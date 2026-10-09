@@ -1,0 +1,125 @@
+{
+  "basis": "design arithmetic, not measured play",
+  "mastery_curve": [
+    30,
+    50,
+    90,
+    140,
+    190,
+    260,
+    340
+  ],
+  "cumulative_mastery": [
+    30,
+    80,
+    170,
+    310,
+    500,
+    760,
+    1100
+  ],
+  "battles_to_5_and_7": {
+    "4": [
+      125,
+      275
+    ],
+    "8": [
+      63,
+      138
+    ],
+    "14": [
+      36,
+      79
+    ]
+  },
+  "levels": [
+    {
+      "level": 0,
+      "dice": "4D6",
+      "mp": 70,
+      "radius": 1,
+      "candidate_external_cells": 8,
+      "fear_tu": 40,
+      "cooldown_tu": 160,
+      "mean_raw_damage": 14.0,
+      "two_target_expected_damage": 21.0
+    },
+    {
+      "level": 1,
+      "dice": "4D6",
+      "mp": 60,
+      "radius": 1,
+      "candidate_external_cells": 8,
+      "fear_tu": 40,
+      "cooldown_tu": 160,
+      "mean_raw_damage": 14.0,
+      "two_target_expected_damage": 21.0
+    },
+    {
+      "level": 2,
+      "dice": "4D6",
+      "mp": 60,
+      "radius": 2,
+      "candidate_external_cells": 24,
+      "fear_tu": 40,
+      "cooldown_tu": 160,
+      "mean_raw_damage": 14.0,
+      "two_target_expected_damage": 21.0
+    },
+    {
+      "level": 3,
+      "dice": "5D6",
+      "mp": 60,
+      "radius": 2,
+      "candidate_external_cells": 24,
+      "fear_tu": 40,
+      "cooldown_tu": 160,
+      "mean_raw_damage": 17.5,
+      "two_target_expected_damage": 26.25
+    },
+    {
+      "level": 4,
+      "dice": "5D6",
+      "mp": 60,
+      "radius": 2,
+      "candidate_external_cells": 24,
+      "fear_tu": 40,
+      "cooldown_tu": 120,
+      "mean_raw_damage": 17.5,
+      "two_target_expected_damage": 26.25
+    },
+    {
+      "level": 5,
+      "dice": "5D6",
+      "mp": 60,
+      "radius": 2,
+      "candidate_external_cells": 24,
+      "fear_tu": 60,
+      "cooldown_tu": 120,
+      "mean_raw_damage": 17.5,
+      "two_target_expected_damage": 26.25
+    },
+    {
+      "level": 6,
+      "dice": "5D6",
+      "mp": 55,
+      "radius": 2,
+      "candidate_external_cells": 24,
+      "fear_tu": 60,
+      "cooldown_tu": 120,
+      "mean_raw_damage": 17.5,
+      "two_target_expected_damage": 26.25
+    },
+    {
+      "level": 7,
+      "dice": "7D6",
+      "mp": 55,
+      "radius": 2,
+      "candidate_external_cells": 24,
+      "fear_tu": 60,
+      "cooldown_tu": 120,
+      "mean_raw_damage": 24.5,
+      "two_target_expected_damage": 36.75
+    }
+  ]
+}

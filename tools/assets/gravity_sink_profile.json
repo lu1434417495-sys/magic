@@ -1,0 +1,23 @@
+{
+  "gravity_sink": {
+    "template": "gravity_sink",
+    "assets": {
+      "atlas": "",
+      "sounds": {
+        "charge": "battle.animation.energy_slash_charge",
+        "flight": "battle.animation.energy_slash_flight",
+        "impact": "battle.animation.energy_slash_impact",
+        "blocked": "battle.animation.energy_slash_blocked",
+        "fizzle": "battle.animation.energy_slash_fizzle"
+      }
+    },
+    "charge_seconds": 0.52,
+    "flight_time_scale": 1.0,
+    "recovery_seconds": 0.76,
+    "impact_hold_seconds": 0.07,
+    "effect_scale": 1.05,
+    "shake_scale": 0.9,
+    "volume_db": -4.0,
+    "tint": "#7b3fa3"
+  }
+}

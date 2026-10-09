@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "domain": "races",
+  "family": "orc",
+  "templates": {},
+  "entries": [
+    {
+      "race_id": "orc",
+      "display_name": "兽人",
+      "description": "具有完整兽首与兽体特征的智慧族群，分为兔、猫、狼、狐、虎、熊、牛、猪八支谱系；15岁成年，自然寿命上限65岁。",
+      "age_profile_id": "orc_age_profile",
+      "default_subrace_id": "tiger_orc",
+      "subrace_ids": [
+        "rabbit_orc",
+        "cat_orc",
+        "wolf_orc",
+        "fox_orc",
+        "tiger_orc",
+        "bear_orc",
+        "bull_orc",
+        "boar_orc"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 10,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "intelligence",
+          "mode": "flat",
+          "value": -2,
+          "value_per_rank": 0,
+          "source_type": "race",
+          "source_id": "orc"
+        }
+      ],
+      "trait_ids": [
+        "darkvision",
+        "menacing"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "intimidation"
+      ],
+      "vision_tags": [
+        "darkvision"
+      ],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc"
+      ],
+      "racial_trait_summary": [
+        "黑暗视觉。",
+        "威吓。",
+        "智力 -2。",
+        "各动物谱系提供独立属性与身体专长。",
+        "15岁成年，30岁中年，45岁老年，55岁暮年；自然寿命上限65岁。"
+      ]
+    }
+  ]
+}

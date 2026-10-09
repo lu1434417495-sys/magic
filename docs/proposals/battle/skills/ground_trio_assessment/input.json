@@ -1,0 +1,2555 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "obsidian_shards_l0_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l1_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 42.0
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l2_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 42.0
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l3_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 42.0
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l4_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 42.0
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l5_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l6_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l7_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l0_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l1_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l2_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 45,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l3_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 45,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l4_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 45,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l5_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 45,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l6_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l7_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "sandstorm_l0_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 3,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 10.5
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l1_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 3,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 10.5
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l2_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 3,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l3_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 3,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l4_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l5_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l6_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_center",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "obsidian_shards_l0_all_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 3; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 44.099999999999994
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l1_all_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 3; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 58.8
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l2_all_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 3; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 58.8
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l3_all_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 3; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 67.2
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l4_all_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 3; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 67.2
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l5_all_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 3; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 84.0
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l6_all_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 3; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 84.0
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l7_all_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 3; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 94.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l7_t20_h80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l7_t20_h160",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l7_t20_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l7_t30_h80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l7_t30_h160",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "obsidian_shards_l7_t30_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l7_t20_h80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l7_t20_h160",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l7_t20_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l7_t30_h80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l7_t30_h160",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "rime_burst_l7_t30_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 31.5
+      },
+      "streams": []
+    },
+    {
+      "id": "sandstorm_l7_t20_h80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_t20_h160",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_t20_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_t30_h80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_t30_h160",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_t30_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "obsidian_shards_l0_one_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 1; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 35.7
+      },
+      "streams": []
+    },
+    {
+      "id": "sandstorm_l0_one_ranged_enemy",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "1 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 1 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 3,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 3.5
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 1,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "obsidian_shards_l5_one_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 1; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 80,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 63.0
+      },
+      "streams": []
+    },
+    {
+      "id": "sandstorm_l5_one_ranged_enemy",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "1 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 1 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 7.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 1,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "obsidian_shards_l7_one_armor_break",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 1; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 40,
+      "costs": {
+        "ap": 2,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 66.5
+      },
+      "streams": []
+    },
+    {
+      "id": "sandstorm_l7_one_ranged_enemy",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "1 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 1 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 7.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 1,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_hit35",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.35, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.275
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_hit85",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.85, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2750000000000006
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_late_phase_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 40,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "sandstorm_l7_late_phase_threat_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not current production definitions. No balance PASS.",
+        "Immediate cast; at most one cast per activation; fixed 160 MP, no regeneration or other MP costs.",
+        "3 living targets with failed damage saves and no defenses, HP overflow, crits or existing marked. 3.5 HP per D6 is dice arithmetic, not canonical damage.",
+        "Obsidian condition count is 0; setup AP/MP and status expiry are not included and must be assessed separately.",
+        "Field coverage is a fixed-position upper bound. Rime movement utility is not converted to HP or denied AP.",
+        "Sand ranged rays all cross the field; 3 enemies, ordinary independent D20, p=0.6, 10 HP on hit; no advantage, prior disadvantage, special dice, movement, dispel or deaths. Prevented HP is a toy counterfactual, not battle replay.",
+        "No interruption, temporal stasis, acceleration, field replacement at different locations or friendly fire in the arithmetic tool."
+      ],
+      "duration_tu": 80,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 3,
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 3,
+        "resource_budget": {
+          "mp": 160,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "threat_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "eligible_ranged_attacks",
+          "count": 3,
+          "interval_tu": 40,
+          "first_event_tu": 40,
+          "marginal_per_event": {
+            "damage_prevented_hp": 2.4
+          }
+        }
+      ]
+    }
+  ]
+}

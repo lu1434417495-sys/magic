@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "domain": "origins",
+  "family": "human",
+  "templates": {},
+  "entries": [
+    {
+      "origin_id": "human_freeman",
+      "allowed_race_ids": [
+        "human"
+      ],
+      "display_name": "自由民",
+      "description": "来自农庄、小镇或旅途的普通人，以自由选择的适应方向和踏实底子开始冒险。",
+      "allows_attribute_choice": true,
+      "is_default": true,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "origin",
+          "source_id": "human_freeman"
+        }
+      ],
+      "trait_ids": [
+        "human_origin_freeman_grounded"
+      ]
+    },
+    {
+      "origin_id": "human_frostash",
+      "allowed_race_ids": [
+        "human"
+      ],
+      "display_name": "霜烬遗民",
+      "description": "在主世界霜烬寒地长期生活的人类，拥有耐寒的体魄。",
+      "allows_attribute_choice": false,
+      "is_default": false,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "constitution",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "origin",
+          "source_id": "human_frostash"
+        }
+      ],
+      "trait_ids": [
+        "human_origin_frostash_cold_endurance"
+      ]
+    },
+    {
+      "origin_id": "human_starfall",
+      "allowed_race_ids": [
+        "human"
+      ],
+      "display_name": "星陨市民",
+      "description": "接受过多族通识与感官辨识训练的星陨城人类。",
+      "allows_attribute_choice": false,
+      "is_default": false,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "intelligence",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "origin",
+          "source_id": "human_starfall"
+        }
+      ],
+      "trait_ids": [
+        "human_origin_starfall_sevenfold_insight"
+      ]
+    },
+    {
+      "origin_id": "human_borderwall",
+      "allowed_race_ids": [
+        "human"
+      ],
+      "display_name": "边墙猎民",
+      "description": "有哨戒、护送与野外防卫经历的边墙人类。",
+      "allows_attribute_choice": false,
+      "is_default": false,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "perception",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "origin",
+          "source_id": "human_borderwall"
+        }
+      ],
+      "trait_ids": [
+        "human_origin_borderwall_watchers_courage"
+      ]
+    },
+    {
+      "origin_id": "human_grayforge",
+      "allowed_race_ids": [
+        "human"
+      ],
+      "display_name": "灰炉炉裔",
+      "description": "在灰炉城工坊中经历炉作、搬运与锻造辅助训练的人类。",
+      "allows_attribute_choice": false,
+      "is_default": false,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "strength",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "origin",
+          "source_id": "human_grayforge"
+        },
+        {
+          "attribute_id": "stamina_max",
+          "mode": "flat",
+          "value": 10,
+          "value_per_rank": 0,
+          "source_type": "origin",
+          "source_id": "human_grayforge"
+        }
+      ],
+      "trait_ids": [
+        "human_origin_grayforge_hearth_strength"
+      ]
+    },
+    {
+      "origin_id": "human_dockside",
+      "allowed_race_ids": [
+        "human"
+      ],
+      "display_name": "港巷子",
+      "description": "熟悉船帮跑腿、攀爬、搬运与狭窄道路穿行的港区人类。",
+      "allows_attribute_choice": false,
+      "is_default": false,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "origin",
+          "source_id": "human_dockside"
+        },
+        {
+          "attribute_id": "stamina_max",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "origin",
+          "source_id": "human_dockside"
+        }
+      ],
+      "trait_ids": [
+        "human_origin_dockside_footwork"
+      ]
+    }
+  ]
+}

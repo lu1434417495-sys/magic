@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "domain": "racial_growth_profiles",
+  "family": "canonical",
+  "templates": {},
+  "entries": [
+    {
+      "profile_id": "drow_growth",
+      "race_id": "drow",
+      "cap": 100,
+      "initial_points": 18,
+      "stages": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "minimum_points": 0,
+          "attribute_modifiers": []
+        },
+        {
+          "stage_id": "teen",
+          "display_name": "少年",
+          "minimum_points": 20,
+          "attribute_modifiers": []
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "青年",
+          "minimum_points": 80,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "willpower",
+              "mode": "flat",
+              "value": 1,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "drow_growth"
+            }
+          ]
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "完全成熟",
+          "minimum_points": 100,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "willpower",
+              "mode": "flat",
+              "value": 2,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "drow_growth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile_id": "gold_elf_growth",
+      "race_id": "elf",
+      "cap": 600,
+      "initial_points": 18,
+      "stages": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "minimum_points": 0,
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "agility", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "perception", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "intelligence", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "willpower", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" }
+          ]
+        },
+        {
+          "stage_id": "teen",
+          "display_name": "少年",
+          "minimum_points": 50,
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "agility", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "perception", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "willpower", "mode": "flat", "value": -1, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" }
+          ]
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "青年",
+          "minimum_points": 150,
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -1, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "agility", "mode": "flat", "value": -1, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -1, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "intelligence", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "willpower", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "mp_max", "mode": "percent", "value": 10, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" }
+          ]
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "成年",
+          "minimum_points": 300,
+          "attribute_modifiers": [
+            { "attribute_id": "perception", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "intelligence", "mode": "flat", "value": 5, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "willpower", "mode": "flat", "value": 3, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "mp_max", "mode": "percent", "value": 20, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" }
+          ]
+        },
+        {
+          "stage_id": "full_potential",
+          "display_name": "完全成熟",
+          "minimum_points": 600,
+          "attribute_modifiers": [
+            { "attribute_id": "perception", "mode": "flat", "value": 4, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "intelligence", "mode": "flat", "value": 8, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "willpower", "mode": "flat", "value": 6, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" },
+            { "attribute_id": "mp_max", "mode": "percent", "value": 30, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "gold_elf_growth" }
+          ]
+        }
+      ]
+    },
+    {
+      "profile_id": "high_elf_growth",
+      "race_id": "elf",
+      "cap": 100,
+      "initial_points": 18,
+      "stages": [
+        { "stage_id": "child", "display_name": "未成熟", "minimum_points": 0, "attribute_modifiers": [] },
+        { "stage_id": "teen", "display_name": "少年", "minimum_points": 20, "attribute_modifiers": [] },
+        { "stage_id": "young_adult", "display_name": "青年", "minimum_points": 80, "attribute_modifiers": [] },
+        { "stage_id": "adult", "display_name": "完全成熟", "minimum_points": 100, "attribute_modifiers": [] }
+      ]
+    },
+    {
+      "profile_id": "wood_elf_growth",
+      "race_id": "elf",
+      "cap": 100,
+      "initial_points": 18,
+      "stages": [
+        { "stage_id": "child", "display_name": "未成熟", "minimum_points": 0, "attribute_modifiers": [] },
+        { "stage_id": "teen", "display_name": "少年", "minimum_points": 20, "attribute_modifiers": [] },
+        {
+          "stage_id": "young_adult",
+          "display_name": "青年",
+          "minimum_points": 80,
+          "attribute_modifiers": [
+            { "attribute_id": "perception", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "wood_elf_growth" }
+          ]
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "完全成熟",
+          "minimum_points": 100,
+          "attribute_modifiers": [
+            { "attribute_id": "perception", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "racial_growth", "source_id": "wood_elf_growth" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "status": "baseline_stale",
+  "baseline_version": "2026-09-15.1",
+  "changed_sources": [
+    "scripts/systems/battle/runtime/BattleTimelineDriver.cs",
+    "scripts/systems/battle/runtime/BattleRuntimeSkillTurnResolver.cs"
+  ],
+  "cases": []
+}

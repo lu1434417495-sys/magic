@@ -1,0 +1,360 @@
+{
+  "schema": 1,
+  "domain": "subraces",
+  "family": "orc",
+  "templates": {},
+  "entries": [
+    {
+      "subrace_id": "rabbit_orc",
+      "parent_race_id": "orc",
+      "display_name": "兔人",
+      "description": "凭借强健后肢跨越地形的兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "strength",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "rabbit_orc"
+        },
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "rabbit_orc"
+        }
+      ],
+      "trait_ids": [
+        "rabbit_powerful_hindlegs"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "racial_rabbit_leap",
+          "minimum_skill_level": 1,
+          "charge_kind": "at_will",
+          "charges": 0
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc",
+        "rabbit_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +2、敏捷 +2",
+        "强健后肢：跳跃距离 +2、弧高 +1。",
+        "出生学会蹬地跃。"
+      ]
+    },
+    {
+      "subrace_id": "cat_orc",
+      "parent_race_id": "orc",
+      "display_name": "猫人",
+      "description": "以敏捷与轻身落地见长的兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 4,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "cat_orc"
+        }
+      ],
+      "trait_ids": [
+        "cat_light_landing"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc",
+        "cat_orc"
+      ],
+      "racial_trait_summary": [
+        "敏捷 +4",
+        "轻身落地：坠落计伤层数减少2。"
+      ]
+    },
+    {
+      "subrace_id": "wolf_orc",
+      "parent_race_id": "orc",
+      "display_name": "狼人",
+      "description": "与近旁同伴协力近战的兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "strength",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "wolf_orc"
+        },
+        {
+          "attribute_id": "perception",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "wolf_orc"
+        }
+      ],
+      "trait_ids": [
+        "wolf_pack_tactics"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc",
+        "wolf_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +2、感知 +2",
+        "狼群协同：邻近合格友军时近战武器攻击检定 +2。"
+      ]
+    },
+    {
+      "subrace_id": "fox_orc",
+      "parent_race_id": "orc",
+      "display_name": "狐人",
+      "description": "擅长用灵活身法降低侧背夹击损失的兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "fox_orc"
+        },
+        {
+          "attribute_id": "perception",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "fox_orc"
+        }
+      ],
+      "trait_ids": [
+        "fox_agile_guard"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc",
+        "fox_orc"
+      ],
+      "racial_trait_summary": [
+        "敏捷 +2、感知 +2",
+        "灵活护身：侧面与背面攻击的AC减罚减少1。"
+      ]
+    },
+    {
+      "subrace_id": "tiger_orc",
+      "parent_race_id": "orc",
+      "display_name": "虎人",
+      "description": "兼具力量与敏捷、善于把握近战暴击的兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "strength",
+          "mode": "flat",
+          "value": 3,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "tiger_orc"
+        },
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "tiger_orc"
+        }
+      ],
+      "trait_ids": [
+        "savage_attacks"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc",
+        "tiger_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +3、敏捷 +2",
+        "野蛮攻击。"
+      ]
+    },
+    {
+      "subrace_id": "bear_orc",
+      "parent_race_id": "orc",
+      "display_name": "熊人",
+      "description": "以厚实体格承受伤害与推拉的兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "strength",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "bear_orc"
+        },
+        {
+          "attribute_id": "constitution",
+          "mode": "flat",
+          "value": 3,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "bear_orc"
+        }
+      ],
+      "trait_ids": [
+        "bear_thick_build"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc",
+        "bear_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +1、体质 +3",
+        "厚实体格：生命上限 +20%，强制位移距离减少1。"
+      ]
+    },
+    {
+      "subrace_id": "bull_orc",
+      "parent_race_id": "orc",
+      "display_name": "牛人",
+      "description": "以强力推击扩大击退距离的兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "strength",
+          "mode": "flat",
+          "value": 4,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "bull_orc"
+        },
+        {
+          "attribute_id": "constitution",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "bull_orc"
+        }
+      ],
+      "trait_ids": [
+        "bull_powerful_shove"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc",
+        "bull_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +4、体质 +1",
+        "强力推击：正距离击退技能的请求距离 +1。"
+      ]
+    },
+    {
+      "subrace_id": "boar_orc",
+      "parent_race_id": "orc",
+      "display_name": "猪人",
+      "description": "以体质、意志与顽强耐力坚持作战的兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "constitution",
+          "mode": "flat",
+          "value": 3,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "boar_orc"
+        },
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "boar_orc"
+        }
+      ],
+      "trait_ids": [
+        "relentless_endurance"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "orc",
+        "boar_orc"
+      ],
+      "racial_trait_summary": [
+        "体质 +3、意志 +2",
+        "顽强耐力。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,874 @@
+{
+  "front_right": [
+    {
+      "region": [
+        161,
+        46,
+        207,
+        363
+      ],
+      "left_foot": [
+        19,
+        357
+      ],
+      "right_foot": [
+        169,
+        341
+      ],
+      "blade_base_point": [
+        39,
+        212
+      ],
+      "blade_tip_point": [
+        131,
+        302
+      ]
+    },
+    {
+      "region": [
+        526,
+        25,
+        229,
+        386
+      ],
+      "left_foot": [
+        31,
+        380
+      ],
+      "right_foot": [
+        182,
+        366
+      ],
+      "blade_base_point": [
+        32,
+        81
+      ],
+      "blade_tip_point": [
+        83,
+        6
+      ]
+    },
+    {
+      "region": [
+        908,
+        10,
+        226,
+        402
+      ],
+      "left_foot": [
+        30,
+        393
+      ],
+      "right_foot": [
+        201,
+        396
+      ],
+      "blade_base_point": [
+        49,
+        56
+      ],
+      "blade_tip_point": [
+        140,
+        3
+      ]
+    },
+    {
+      "region": [
+        141,
+        460,
+        244,
+        341
+      ],
+      "left_foot": [
+        18,
+        335
+      ],
+      "right_foot": [
+        184,
+        335
+      ],
+      "blade_base_point": [
+        119,
+        162
+      ],
+      "blade_tip_point": [
+        238,
+        259
+      ]
+    },
+    {
+      "region": [
+        528,
+        462,
+        276,
+        340
+      ],
+      "left_foot": [
+        17,
+        334
+      ],
+      "right_foot": [
+        188,
+        328
+      ],
+      "blade_base_point": [
+        146,
+        151
+      ],
+      "blade_tip_point": [
+        268,
+        226
+      ]
+    },
+    {
+      "region": [
+        916,
+        461,
+        313,
+        340
+      ],
+      "left_foot": [
+        18,
+        334
+      ],
+      "right_foot": [
+        197,
+        332
+      ],
+      "blade_base_point": [
+        204,
+        204
+      ],
+      "blade_tip_point": [
+        308,
+        269
+      ]
+    },
+    {
+      "region": [
+        149,
+        859,
+        219,
+        348
+      ],
+      "left_foot": [
+        19,
+        342
+      ],
+      "right_foot": [
+        185,
+        332
+      ],
+      "blade_base_point": [
+        59,
+        172
+      ],
+      "blade_tip_point": [
+        174,
+        244
+      ]
+    },
+    {
+      "region": [
+        521,
+        823,
+        234,
+        387
+      ],
+      "left_foot": [
+        32,
+        381
+      ],
+      "right_foot": [
+        193,
+        366
+      ],
+      "blade_base_point": [
+        38,
+        86
+      ],
+      "blade_tip_point": [
+        90,
+        5
+      ]
+    },
+    {
+      "region": [
+        161,
+        46,
+        207,
+        363
+      ],
+      "left_foot": [
+        19,
+        357
+      ],
+      "right_foot": [
+        169,
+        341
+      ],
+      "blade_base_point": [
+        39,
+        212
+      ],
+      "blade_tip_point": [
+        131,
+        302
+      ]
+    }
+  ],
+  "front_left": [
+    {
+      "region": [
+        100,
+        57,
+        286,
+        374
+      ],
+      "left_foot": [
+        79,
+        360
+      ],
+      "right_foot": [
+        248,
+        368
+      ],
+      "blade_base_point": [
+        85,
+        213
+      ],
+      "blade_tip_point": [
+        7,
+        322
+      ]
+    },
+    {
+      "region": [
+        515,
+        26,
+        266,
+        403
+      ],
+      "left_foot": [
+        45,
+        394
+      ],
+      "right_foot": [
+        229,
+        397
+      ],
+      "blade_base_point": [
+        41,
+        95
+      ],
+      "blade_tip_point": [
+        100,
+        8
+      ]
+    },
+    {
+      "region": [
+        906,
+        21,
+        260,
+        412
+      ],
+      "left_foot": [
+        30,
+        406
+      ],
+      "right_foot": [
+        233,
+        402
+      ],
+      "blade_base_point": [
+        46,
+        54
+      ],
+      "blade_tip_point": [
+        156,
+        3
+      ]
+    },
+    {
+      "region": [
+        387,
+        476,
+        408,
+        329
+      ],
+      "left_foot": [
+        168,
+        323
+      ],
+      "right_foot": [
+        386,
+        320
+      ],
+      "blade_base_point": [
+        133,
+        124
+      ],
+      "blade_tip_point": [
+        7,
+        154
+      ]
+    },
+    {
+      "region": [
+        387,
+        476,
+        408,
+        329
+      ],
+      "left_foot": [
+        168,
+        323
+      ],
+      "right_foot": [
+        386,
+        320
+      ],
+      "blade_base_point": [
+        133,
+        124
+      ],
+      "blade_tip_point": [
+        7,
+        154
+      ]
+    },
+    {
+      "region": [
+        130,
+        856,
+        254,
+        358
+      ],
+      "left_foot": [
+        20,
+        352
+      ],
+      "right_foot": [
+        233,
+        352
+      ],
+      "blade_base_point": [
+        35,
+        192
+      ],
+      "blade_tip_point": [
+        134,
+        274
+      ]
+    },
+    {
+      "region": [
+        130,
+        856,
+        254,
+        358
+      ],
+      "left_foot": [
+        20,
+        352
+      ],
+      "right_foot": [
+        233,
+        352
+      ],
+      "blade_base_point": [
+        35,
+        192
+      ],
+      "blade_tip_point": [
+        134,
+        274
+      ]
+    },
+    {
+      "region": [
+        528,
+        825,
+        257,
+        390
+      ],
+      "left_foot": [
+        30,
+        384
+      ],
+      "right_foot": [
+        225,
+        384
+      ],
+      "blade_base_point": [
+        42,
+        84
+      ],
+      "blade_tip_point": [
+        107,
+        7
+      ]
+    },
+    {
+      "region": [
+        100,
+        57,
+        286,
+        374
+      ],
+      "left_foot": [
+        79,
+        360
+      ],
+      "right_foot": [
+        248,
+        368
+      ],
+      "blade_base_point": [
+        85,
+        213
+      ],
+      "blade_tip_point": [
+        7,
+        322
+      ]
+    }
+  ],
+  "back_left": [
+    {
+      "region": [
+        83,
+        73,
+        266,
+        339
+      ],
+      "left_foot": [
+        107,
+        333
+      ],
+      "right_foot": [
+        251,
+        326
+      ],
+      "blade_base_point": [
+        69,
+        118
+      ],
+      "blade_tip_point": [
+        5,
+        74
+      ]
+    },
+    {
+      "region": [
+        529,
+        34,
+        211,
+        378
+      ],
+      "left_foot": [
+        54,
+        372
+      ],
+      "right_foot": [
+        195,
+        366
+      ],
+      "blade_base_point": [
+        141,
+        63
+      ],
+      "blade_tip_point": [
+        61,
+        6
+      ]
+    },
+    {
+      "region": [
+        945,
+        10,
+        218,
+        402
+      ],
+      "left_foot": [
+        57,
+        396
+      ],
+      "right_foot": [
+        199,
+        390
+      ],
+      "blade_base_point": [
+        169,
+        69
+      ],
+      "blade_tip_point": [
+        86,
+        10
+      ]
+    },
+    {
+      "region": [
+        88,
+        433,
+        280,
+        384
+      ],
+      "left_foot": [
+        119,
+        378
+      ],
+      "right_foot": [
+        265,
+        372
+      ],
+      "blade_base_point": [
+        81,
+        70
+      ],
+      "blade_tip_point": [
+        9,
+        9
+      ]
+    },
+    {
+      "region": [
+        509,
+        438,
+        296,
+        378
+      ],
+      "left_foot": [
+        133,
+        372
+      ],
+      "right_foot": [
+        280,
+        367
+      ],
+      "blade_base_point": [
+        82,
+        64
+      ],
+      "blade_tip_point": [
+        8,
+        5
+      ]
+    },
+    {
+      "region": [
+        892,
+        492,
+        293,
+        325
+      ],
+      "left_foot": [
+        131,
+        319
+      ],
+      "right_foot": [
+        278,
+        313
+      ],
+      "blade_base_point": [
+        79,
+        154
+      ],
+      "blade_tip_point": [
+        6,
+        219
+      ]
+    },
+    {
+      "region": [
+        112,
+        879,
+        243,
+        339
+      ],
+      "left_foot": [
+        80,
+        333
+      ],
+      "right_foot": [
+        227,
+        328
+      ],
+      "blade_base_point": [
+        26,
+        186
+      ],
+      "blade_tip_point": [
+        6,
+        200
+      ]
+    },
+    {
+      "region": [
+        527,
+        838,
+        218,
+        379
+      ],
+      "left_foot": [
+        59,
+        373
+      ],
+      "right_foot": [
+        203,
+        368
+      ],
+      "blade_base_point": [
+        152,
+        63
+      ],
+      "blade_tip_point": [
+        85,
+        8
+      ]
+    },
+    {
+      "region": [
+        83,
+        73,
+        266,
+        339
+      ],
+      "left_foot": [
+        107,
+        333
+      ],
+      "right_foot": [
+        251,
+        326
+      ],
+      "blade_base_point": [
+        69,
+        118
+      ],
+      "blade_tip_point": [
+        5,
+        74
+      ]
+    }
+  ],
+  "back_right": [
+    {
+      "region": [
+        149,
+        65,
+        252,
+        339
+      ],
+      "left_foot": [
+        34,
+        316
+      ],
+      "right_foot": [
+        149,
+        333
+      ],
+      "blade_base_point": [
+        191,
+        209
+      ],
+      "blade_tip_point": [
+        246,
+        280
+      ]
+    },
+    {
+      "region": [
+        518,
+        27,
+        212,
+        376
+      ],
+      "left_foot": [
+        47,
+        355
+      ],
+      "right_foot": [
+        164,
+        370
+      ],
+      "blade_base_point": [
+        174,
+        81
+      ],
+      "blade_tip_point": [
+        119,
+        8
+      ]
+    },
+    {
+      "region": [
+        915,
+        22,
+        226,
+        382
+      ],
+      "left_foot": [
+        43,
+        360
+      ],
+      "right_foot": [
+        168,
+        376
+      ],
+      "blade_base_point": [
+        179,
+        63
+      ],
+      "blade_tip_point": [
+        63,
+        4
+      ]
+    },
+    {
+      "region": [
+        503,
+        462,
+        348,
+        327
+      ],
+      "left_foot": [
+        42,
+        307
+      ],
+      "right_foot": [
+        171,
+        321
+      ],
+      "blade_base_point": [
+        252,
+        48
+      ],
+      "blade_tip_point": [
+        340,
+        4
+      ]
+    },
+    {
+      "region": [
+        503,
+        462,
+        348,
+        327
+      ],
+      "left_foot": [
+        42,
+        307
+      ],
+      "right_foot": [
+        171,
+        321
+      ],
+      "blade_base_point": [
+        252,
+        48
+      ],
+      "blade_tip_point": [
+        340,
+        4
+      ]
+    },
+    {
+      "region": [
+        897,
+        473,
+        337,
+        318
+      ],
+      "left_foot": [
+        31,
+        296
+      ],
+      "right_foot": [
+        165,
+        312
+      ],
+      "blade_base_point": [
+        230,
+        122
+      ],
+      "blade_tip_point": [
+        330,
+        76
+      ]
+    },
+    {
+      "region": [
+        138,
+        853,
+        296,
+        331
+      ],
+      "left_foot": [
+        36,
+        310
+      ],
+      "right_foot": [
+        162,
+        325
+      ],
+      "blade_base_point": [
+        213,
+        179
+      ],
+      "blade_tip_point": [
+        291,
+        237
+      ]
+    },
+    {
+      "region": [
+        514,
+        819,
+        210,
+        367
+      ],
+      "left_foot": [
+        46,
+        347
+      ],
+      "right_foot": [
+        167,
+        361
+      ],
+      "blade_base_point": [
+        181,
+        88
+      ],
+      "blade_tip_point": [
+        138,
+        9
+      ]
+    },
+    {
+      "region": [
+        149,
+        65,
+        252,
+        339
+      ],
+      "left_foot": [
+        34,
+        316
+      ],
+      "right_foot": [
+        149,
+        333
+      ],
+      "blade_base_point": [
+        191,
+        209
+      ],
+      "blade_tip_point": [
+        246,
+        280
+      ]
+    }
+  ]
+}

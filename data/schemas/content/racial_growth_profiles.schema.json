@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:magic:content-schema:racial_growth_profiles:v1",
+  "title": "Magic racial_growth_profiles JSON authoring schema",
+  "description": "Strict racial_growth_profiles contract. Cross-domain relations are content IDs.",
+  "$ref": "#/$defs/RacialGrowthProfileJsonDocumentDto",
+  "$defs": {
+    "IdentityAttributeModifierJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attribute_id": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "integer"
+        },
+        "value_per_rank": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attribute_id",
+        "mode",
+        "source_id",
+        "source_type",
+        "value",
+        "value_per_rank"
+      ]
+    },
+    "RacialGrowthProfileJsonDocumentDto": {
+      "description": "Racial growth profile JSON document envelope.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "type": "string",
+          "const": "racial_growth_profiles"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RacialGrowthProfileJsonDto__authoring_profile_id_template_with_ContentJsonTemplateReferenceSchemaDto"
+          }
+        },
+        "family": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "integer",
+          "const": 1
+        },
+        "templates": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RacialGrowthProfileJsonDto__partial_with_ContentJsonTemplateReferenceSchemaDto"
+          }
+        }
+      },
+      "required": [
+        "domain",
+        "entries",
+        "family",
+        "schema",
+        "templates"
+      ]
+    },
+    "RacialGrowthProfileJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cap": {
+          "type": "integer"
+        },
+        "initial_points": {
+          "type": "integer"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "race_id": {
+          "type": "string"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RacialGrowthStageJsonDto"
+          }
+        }
+      },
+      "required": [
+        "cap",
+        "initial_points",
+        "profile_id",
+        "race_id",
+        "stages"
+      ]
+    },
+    "RacialGrowthProfileJsonDto__authoring_profile_id_template_with_ContentJsonTemplateReferenceSchemaDto": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RacialGrowthProfileJsonDto"
+        },
+        {
+          "$ref": "#/$defs/RacialGrowthProfileJsonDto__templated_profile_id_template_with_ContentJsonTemplateReferenceSchemaDto"
+        }
+      ]
+    },
+    "RacialGrowthProfileJsonDto__partial_with_ContentJsonTemplateReferenceSchemaDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cap": {
+          "type": "integer"
+        },
+        "initial_points": {
+          "type": "integer"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "race_id": {
+          "type": "string"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RacialGrowthStageJsonDto"
+          }
+        },
+        "template": {
+          "type": "string",
+          "description": "Optional file-local template identifier consumed and removed by the template merger.",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "RacialGrowthProfileJsonDto__templated_profile_id_template_with_ContentJsonTemplateReferenceSchemaDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cap": {
+          "type": "integer"
+        },
+        "initial_points": {
+          "type": "integer"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "race_id": {
+          "type": "string"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RacialGrowthStageJsonDto"
+          }
+        },
+        "template": {
+          "type": "string",
+          "description": "Optional file-local template identifier consumed and removed by the template merger.",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "profile_id",
+        "template"
+      ]
+    },
+    "RacialGrowthStageJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attribute_modifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IdentityAttributeModifierJsonDto"
+          }
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "minimum_points": {
+          "type": "integer"
+        },
+        "stage_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute_modifiers",
+        "display_name",
+        "minimum_points",
+        "stage_id"
+      ]
+    }
+  }
+}

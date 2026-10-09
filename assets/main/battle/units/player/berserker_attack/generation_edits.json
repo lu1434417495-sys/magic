@@ -1,0 +1,12 @@
+[
+  {
+    "direction": "front_right",
+    "prompt": "Edit this production sprite sheet to FIX CLIPPED OUTLINES AND INSUFFICIENT PADDING only. Keep the exact same character, hand-painted style, nine attack poses, weapon identity, direction and 3x3 grid. Redraw/reframe each of the NINE figures independently at about 82 percent of its present scale inside its own cell. There must be a generous transparent margin on EVERY side inside EVERY cell, at least 24 pixels to all helmet/hood tips, axe heads, knife points and boot soles. Restore any currently cut-off weapon tips or hood outline. NO body part or axe may touch the outer image edge or cross a cell border. This is 9 complete full-body animation figures, not nine cropped panels. Keep same planted feet positions relative to each cell, same scale for all poses. Preserve real transparent RGBA alpha, no painted background, no checkerboard, no labels or frame lines. Do not add/drop/reorder cells or change view direction. Camera remains elevated isometric.",
+    "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84a-8034-7ff1-b040-1f86706f00f1\\exec-8deb5ad8-ccad-4615-9d54-fe4ebcb693f9.png"
+  },
+  {
+    "direction": "back_left",
+    "prompt": "Edit this production sprite sheet to FIX CLIPPED OUTLINES AND INSUFFICIENT PADDING only. Keep the exact same character, hand-painted style, nine attack poses, weapon identity, direction and 3x3 grid. Redraw/reframe each of the NINE figures independently at about 82 percent of its present scale inside its own cell. There must be a generous transparent margin on EVERY side inside EVERY cell, at least 24 pixels to all helmet/hood tips, axe heads, knife points and boot soles. Restore any currently cut-off weapon tips or hood outline. NO body part or axe may touch the outer image edge or cross a cell border. This is 9 complete full-body animation figures, not nine cropped panels. Keep same planted feet positions relative to each cell, same scale for all poses. Preserve real transparent RGBA alpha, no painted background, no checkerboard, no labels or frame lines. Do not add/drop/reorder cells or change view direction. Camera remains elevated isometric.",
+    "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84a-8034-7ff1-b040-1f86706f00f1\\exec-f228d220-3b94-4da3-bec9-d7073bcd1bee.png"
+  }
+]

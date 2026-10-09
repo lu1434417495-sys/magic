@@ -1,0 +1,563 @@
+{
+  "schema": 1,
+  "domain": "races",
+  "family": "canonical",
+  "templates": {},
+  "entries": [
+    {
+      "race_id": "dragonborn",
+      "display_name": "龙裔",
+      "description": "继承龙族血脉的类人族群，以龙息武器和元素抗性为标志。",
+      "age_profile_id": "dragonborn_age_profile",
+      "default_subrace_id": "black_dragonborn",
+      "subrace_ids": [
+        "black_dragonborn",
+        "blue_dragonborn",
+        "brass_dragonborn",
+        "bronze_dragonborn",
+        "copper_dragonborn",
+        "gold_dragonborn",
+        "green_dragonborn",
+        "red_dragonborn",
+        "silver_dragonborn",
+        "white_dragonborn"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 12,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "draconic_ancestry"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [
+        "normal_vision"
+      ],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "dragonborn"
+      ],
+      "racial_growth_profile_id": "dragonborn_growth",
+      "racial_trait_summary": [
+        "龙族血脉。",
+        "龙裔亚种会授予对应吐息武器和元素抗性。"
+      ]
+    },
+    {
+      "race_id": "drow",
+      "display_name": "卓尔",
+      "description": "来自幽暗地域的精灵支系，身手敏捷，意志潜力随成熟逐渐显现。",
+      "age_profile_id": "drow_age_profile",
+      "default_subrace_id": "lolth_sworn_drow",
+      "subrace_ids": [
+        "lolth_sworn_drow",
+        "seldarine_drow"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 6,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "race",
+          "source_id": "drow"
+        }
+      ],
+      "trait_ids": [
+        "fey_ancestry",
+        "superior_darkvision",
+        "trance",
+        "drow_weapon_training",
+        "drow_magic"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "weapon_type_rapier",
+        "weapon_type_shortsword",
+        "weapon_type_hand_crossbow"
+      ],
+      "vision_tags": [
+        "superior_darkvision"
+      ],
+      "save_advantage_tags": [
+        "charm",
+        "sleep"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "drow",
+        "elf"
+      ],
+      "racial_growth_profile_id": "drow_growth",
+      "racial_trait_summary": [
+        "敏捷 +2",
+        "妖精血统：魅惑与睡眠豁免具有优势"
+      ]
+    },
+    {
+      "race_id": "dwarf",
+      "display_name": "矮人",
+      "description": "坚韧而沉稳的族群，拥有强健体魄、黑暗视觉、毒素防护与抵抗强制位移的能力。",
+      "age_profile_id": "dwarf_age_profile",
+      "default_subrace_id": "gold_dwarf",
+      "subrace_ids": [
+        "gold_dwarf",
+        "shield_dwarf",
+        "duergar"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 5,
+      "hit_die_sides": 10,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "constitution",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "race",
+          "source_id": "dwarf"
+        }
+      ],
+      "trait_ids": [
+        "darkvision",
+        "dwarven_resilience",
+        "dwarven_combat_training",
+        "stonecunning",
+        "dwarf_steadfast"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "weapon_type_battleaxe",
+        "weapon_type_handaxe",
+        "weapon_type_light_hammer",
+        "weapon_type_warhammer",
+        "stone_lore"
+      ],
+      "vision_tags": [
+        "darkvision"
+      ],
+      "save_advantage_tags": [
+        "poison"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "poison": "half"
+      },
+      "dialogue_tags": [
+        "dwarf"
+      ],
+      "racial_growth_profile_id": "gold_dwarf_growth",
+      "racial_trait_summary": [
+        "体质 +2",
+        "黑暗视觉与毒素防护",
+        "稳如磐石：击退、风推与空中牵引距离减少 1 格",
+        "矮人战斗训练与岩石智识"
+      ]
+    },
+    {
+      "race_id": "elf",
+      "display_name": "精灵",
+      "description": "长寿的精灵族群，身手敏捷，能更好地抵抗魅惑与睡眠效果。",
+      "age_profile_id": "elf_age_profile",
+      "default_subrace_id": "high_elf",
+      "subrace_ids": [
+        "high_elf",
+        "gold_elf",
+        "wood_elf"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 6,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "race",
+          "source_id": "elf"
+        }
+      ],
+      "trait_ids": [
+        "fey_ancestry",
+        "darkvision",
+        "keen_senses",
+        "trance",
+        "elven_weapon_training"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "perception",
+        "weapon_type_longsword",
+        "weapon_type_shortsword",
+        "weapon_type_shortbow",
+        "weapon_type_longbow"
+      ],
+      "vision_tags": [
+        "darkvision"
+      ],
+      "save_advantage_tags": [
+        "charm",
+        "sleep"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "elf"
+      ],
+      "racial_growth_profile_id": "high_elf_growth",
+      "racial_trait_summary": [
+        "敏捷 +2",
+        "妖精血统：魅惑与睡眠豁免具有优势"
+      ]
+    },
+    {
+      "race_id": "githyanki",
+      "display_name": "吉斯洋基",
+      "description": "来自星界的战士，擅长武艺、星界知识和灵能。",
+      "age_profile_id": "githyanki_age_profile",
+      "default_subrace_id": "standard_githyanki",
+      "subrace_ids": [
+        "standard_githyanki"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 8,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "githyanki_martial_prodigy",
+        "astral_knowledge",
+        "githyanki_psionics"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "weapon_type_longsword",
+        "weapon_type_greatsword",
+        "weapon_type_shortsword",
+        "light_armor",
+        "medium_armor",
+        "astral_knowledge"
+      ],
+      "vision_tags": [
+        "normal_vision"
+      ],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "githyanki"
+      ],
+      "racial_trait_summary": [
+        "武艺奇才。",
+        "星界知识。",
+        "吉斯洋基灵能。"
+      ]
+    },
+    {
+      "race_id": "gnome",
+      "display_name": "侏儒",
+      "description": "小巧而机敏的族群，擅长抵御精神类魔法。",
+      "age_profile_id": "gnome_age_profile",
+      "default_subrace_id": "forest_gnome",
+      "subrace_ids": [
+        "forest_gnome",
+        "deep_gnome",
+        "rock_gnome"
+      ],
+      "body_size_category": "small",
+      "base_speed": 5,
+      "hit_die_sides": 6,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "darkvision",
+        "gnome_cunning",
+        "small_body"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [
+        "darkvision"
+      ],
+      "save_advantage_tags": [
+        "magic",
+        "intelligence",
+        "willpower"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "gnome"
+      ],
+      "racial_trait_summary": [
+        "黑暗视觉。",
+        "侏儒狡黠。",
+        "小型体型。"
+      ]
+    },
+    {
+      "race_id": "half_elf",
+      "display_name": "半精灵",
+      "description": "兼具人类与精灵血脉，成熟较快，拥有灵巧身姿与坚定意志。",
+      "age_profile_id": "half_elf_age_profile",
+      "default_subrace_id": "high_half_elf",
+      "subrace_ids": [
+        "high_half_elf",
+        "wood_half_elf",
+        "drow_half_elf"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 8,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "race",
+          "source_id": "half_elf"
+        },
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "race",
+          "source_id": "half_elf"
+        }
+      ],
+      "trait_ids": [
+        "fey_ancestry",
+        "darkvision",
+        "civil_militia"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "weapon_type_spear",
+        "weapon_type_pike",
+        "weapon_type_halberd",
+        "weapon_type_glaive",
+        "light_armor",
+        "shield"
+      ],
+      "vision_tags": [
+        "darkvision"
+      ],
+      "save_advantage_tags": [
+        "charm",
+        "sleep"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_elf",
+        "elf",
+        "human"
+      ],
+      "racial_trait_summary": [
+        "混合血脉：敏捷 +1、意志 +1",
+        "妖精血统：魅惑与睡眠豁免具有优势"
+      ],
+      "racial_growth_profile_id": "high_half_elf_growth"
+    },
+    {
+      "race_id": "half_orc",
+      "display_name": "半兽人",
+      "description": "拥有黑暗视觉与威吓气势的混血族群，八种兽裔谱系各有不同身体专长。",
+      "age_profile_id": "half_orc_age_profile",
+      "default_subrace_id": "rabbit_half_orc",
+      "subrace_ids": [
+        "rabbit_half_orc",
+        "cat_half_orc",
+        "wolf_half_orc",
+        "fox_half_orc",
+        "tiger_half_orc",
+        "bear_half_orc",
+        "bull_half_orc",
+        "boar_half_orc"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 10,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "intelligence",
+          "mode": "flat",
+          "value": -2,
+          "value_per_rank": 0,
+          "source_type": "race",
+          "source_id": "half_orc"
+        }
+      ],
+      "trait_ids": [
+        "darkvision",
+        "menacing"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "intimidation"
+      ],
+      "vision_tags": [
+        "darkvision"
+      ],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc"
+      ],
+      "racial_trait_summary": [
+        "黑暗视觉。",
+        "威吓。",
+        "智力 -2。",
+        "兽裔谱系提供独立属性与身体专长。"
+      ]
+    },
+    {
+      "race_id": "halfling",
+      "display_name": "半身人",
+      "description": "以幸运、勇气和灵巧步伐闻名的小型族群。",
+      "age_profile_id": "halfling_age_profile",
+      "default_subrace_id": "lightfoot_halfling",
+      "subrace_ids": [
+        "lightfoot_halfling",
+        "strongheart_halfling"
+      ],
+      "body_size_category": "small",
+      "base_speed": 5,
+      "hit_die_sides": 6,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "halfling_luck",
+        "brave",
+        "halfling_nimbleness",
+        "small_body"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [
+        "normal_vision"
+      ],
+      "save_advantage_tags": [
+        "frightened"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "halfling"
+      ],
+      "racial_trait_summary": [
+        "半身人幸运。",
+        "勇敢。",
+        "半身人灵巧。",
+        "小型体型。"
+      ]
+    },
+    {
+      "race_id": "human",
+      "display_name": "人类",
+      "description": "适应力强、训练面广，没有天生黑暗视觉。",
+      "age_profile_id": "human_age_profile",
+      "default_subrace_id": "common_human",
+      "subrace_ids": [
+        "common_human"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 8,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "human_versatility",
+        "civil_militia"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "civilian",
+        "weapon_type_spear",
+        "weapon_type_pike",
+        "weapon_type_halberd",
+        "weapon_type_glaive",
+        "light_armor",
+        "shield"
+      ],
+      "vision_tags": [
+        "normal_vision"
+      ],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "human"
+      ],
+      "racial_trait_summary": [
+        "人类多才：获得的技能熟练度翻倍（战斗、训练、任务等所有来源）。",
+        "公民民兵训练。"
+      ]
+    },
+    {
+      "race_id": "tiefling",
+      "display_name": "提夫林",
+      "description": "带有炼狱血脉的族群，拥有强韧意志和火焰抗性。",
+      "age_profile_id": "tiefling_age_profile",
+      "default_subrace_id": "asmodeus_tiefling",
+      "subrace_ids": [
+        "asmodeus_tiefling",
+        "mephistopheles_tiefling",
+        "zariel_tiefling"
+      ],
+      "body_size_category": "medium",
+      "base_speed": 6,
+      "hit_die_sides": 8,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "race",
+          "source_id": "tiefling"
+        }
+      ],
+      "trait_ids": [
+        "damage_resistance"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [
+        "darkvision"
+      ],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "fire": "half"
+      },
+      "dialogue_tags": [
+        "tiefling"
+      ],
+      "racial_growth_profile_id": "tiefling_growth",
+      "racial_trait_summary": [
+        "意志 +2",
+        "火焰伤害减半"
+      ]
+    }
+  ]
+}

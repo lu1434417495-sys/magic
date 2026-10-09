@@ -1,0 +1,95 @@
+{
+  "obsidian_shards": {
+    "cumulative": [
+      60,
+      150,
+      280,
+      460,
+      700,
+      1020,
+      1450
+    ],
+    "center_direct_by_current_level": [
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "center_rating": 4,
+    "center_battles_0_to_5": 107,
+    "center_extra_battles_5_to_7_after_promotion": 100,
+    "low_direct": 2,
+    "low_rating": 2,
+    "low_battles_0_to_5": 175,
+    "high_direct": 6,
+    "high_rating": 6,
+    "high_battles_0_to_5": 59,
+    "center_without_rating_battles_0_to_5": 280,
+    "policy": "Stage frequencies are assumptions; overflow is retained only between uncapped levels; reaching the effective cap clears current mastery, with no stockpiling at level 5; promotion wait excluded; no training/quest points assumed."
+  },
+  "rime_burst": {
+    "cumulative": [
+      50,
+      125,
+      235,
+      390,
+      600,
+      885,
+      1270
+    ],
+    "center_direct_by_current_level": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3
+    ],
+    "center_rating": 4,
+    "center_battles_0_to_5": 100,
+    "center_extra_battles_5_to_7_after_promotion": 96,
+    "low_direct": 1,
+    "low_rating": 2,
+    "low_battles_0_to_5": 200,
+    "high_direct": 5,
+    "high_rating": 6,
+    "high_battles_0_to_5": 55,
+    "center_without_rating_battles_0_to_5": 300,
+    "policy": "Stage frequencies are assumptions; overflow is retained only between uncapped levels; reaching the effective cap clears current mastery, with no stockpiling at level 5; promotion wait excluded; no training/quest points assumed."
+  },
+  "sandstorm": {
+    "cumulative": [
+      70,
+      170,
+      320,
+      525,
+      800,
+      1170,
+      1670
+    ],
+    "center_direct_by_current_level": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      6,
+      6
+    ],
+    "center_rating": 4,
+    "center_battles_0_to_5": 100,
+    "center_extra_battles_5_to_7_after_promotion": 87,
+    "low_direct": 2,
+    "low_rating": 2,
+    "low_battles_0_to_5": 200,
+    "high_direct": 10,
+    "high_rating": 6,
+    "high_battles_0_to_5": 50,
+    "center_without_rating_battles_0_to_5": 200,
+    "policy": "Stage frequencies are assumptions; overflow is retained only between uncapped levels; reaching the effective cap clears current mastery, with no stockpiling at level 5; promotion wait excluded; no training/quest points assumed."
+  }
+}

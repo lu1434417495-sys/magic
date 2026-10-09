@@ -1,0 +1,23 @@
+{
+  "far_horizon": {
+    "template": "ranged_shot",
+    "assets": {
+      "atlas": "",
+      "sounds": {
+        "charge": "battle.animation.aimed_shot_charge",
+        "flight": "battle.animation.aimed_shot_flight",
+        "impact": "battle.animation.aimed_shot_impact",
+        "blocked": "battle.animation.aimed_shot_blocked",
+        "fizzle": "battle.animation.aimed_shot_fizzle"
+      }
+    },
+    "charge_seconds": 0.72,
+    "flight_time_scale": 0.72,
+    "recovery_seconds": 0.7,
+    "impact_hold_seconds": 0.08,
+    "effect_scale": 1.35,
+    "shake_scale": 1.15,
+    "volume_db": 1.0,
+    "tint": "#f2cf72"
+  }
+}

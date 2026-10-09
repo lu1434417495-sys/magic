@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "skill_id": "racial_rabbit_leap",
+      "display_name": "蹬地跃",
+      "description": "以强健后肢跃向选定的合法空地；跃起后本回合不能继续普通移动。",
+      "learn_source": "subrace",
+      "max_level": 1,
+      "non_core_max_level": 1,
+      "tags": [
+        "racial",
+        "mobility"
+      ],
+      "combat_profile": {
+        "skill_id": "racial_rabbit_leap",
+        "target_mode": "ground",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 10,
+        "aura_cost": 0,
+        "cooldown_tu": 40,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "forced_move_mode": "jump",
+            "forced_move_distance": 4,
+            "jump_base_budget": 2,
+            "jump_str_scale": 0.3,
+            "jump_arc_ratio": 0.4,
+            "jump_range_multiplier": 1
+          }
+        ]
+      },
+      "mastery_curve": [
+        20
+      ]
+    }
+  ],
+  "family": "racial_rabbit",
+  "templates": {},
+  "domain": "skills",
+  "schema": 1
+}

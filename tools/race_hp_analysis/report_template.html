@@ -1,0 +1,1139 @@
+<title>半巨人生命骰对照</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column; a sticky filter rail scopes every chart below it; charts sit on quiet surfaces, numbers in tabular figures. */
+:root {
+  --bg: #f4f5f7;
+  --surface: #fcfcfb;
+  --ink: #12151a;
+  --ink-2: #4a505b;
+  --muted: #858a93;
+  --grid: #e3e5e8;
+  --axis: #c3c7ce;
+  --border: rgba(18, 21, 26, 0.10);
+  --chip: #e9ecf1;
+  --human: #eb6834;
+  --g1: #86b6ef;
+  --g2: #5598e7;
+  --g3: #2a78d6;
+  --g4: #1c5cab;
+  --g5: #104281;
+  --div-neg: #c8403f;
+  --div-mid: #efeeeb;
+  --div-pos: #1c5cab;
+  --good: #006300;
+  --bad: #b3302f;
+  --focus: #2a78d6;
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1013;
+    --surface: #1a1b1d;
+    --ink: #f3f4f6;
+    --ink-2: #c3c6cc;
+    --muted: #8b9099;
+    --grid: #2b2d31;
+    --axis: #3a3d42;
+    --border: rgba(255, 255, 255, 0.10);
+    --chip: #26292e;
+    --human: #d95926;
+    --g1: #184f95;
+    --g2: #256abf;
+    --g3: #3987e5;
+    --g4: #6da7ec;
+    --g5: #9ec5f4;
+    --div-neg: #e06262;
+    --div-mid: #34363a;
+    --div-pos: #6da7ec;
+    --good: #2fb52f;
+    --bad: #ef7a7a;
+    --focus: #6da7ec;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1013;
+  --surface: #1a1b1d;
+  --ink: #f3f4f6;
+  --ink-2: #c3c6cc;
+  --muted: #8b9099;
+  --grid: #2b2d31;
+  --axis: #3a3d42;
+  --border: rgba(255, 255, 255, 0.10);
+  --chip: #26292e;
+  --human: #d95926;
+  --g1: #184f95;
+  --g2: #256abf;
+  --g3: #3987e5;
+  --g4: #6da7ec;
+  --g5: #9ec5f4;
+  --div-neg: #e06262;
+  --div-mid: #34363a;
+  --div-pos: #6da7ec;
+  --good: #2fb52f;
+  --bad: #ef7a7a;
+  --focus: #6da7ec;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.page { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; letter-spacing: 0.01em; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.25; margin: 0 0 10px; }
+h2 { font-size: 21px; line-height: 1.35; margin: 0; }
+h3 { font-size: 15px; margin: 0; font-weight: 650; }
+p { margin: 0; }
+.lede { color: var(--ink-2); max-width: 70ch; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--chip); color: var(--ink-2); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; white-space: nowrap; }
+.chip.ok::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.chip.fail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }
+.dice { font-family: var(--font-mono); font-size: 0.92em; background: var(--chip); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+section { margin-top: 44px; display: grid; gap: 14px; }
+.section-head { display: grid; gap: 6px; }
+.section-head p { color: var(--ink-2); max-width: 75ch; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.findings { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: f; }
+.findings li { display: grid; grid-template-columns: 26px 1fr; gap: 6px; }
+.findings li::before { counter-increment: f; content: counter(f); font-family: var(--font-display); font-weight: 700; color: var(--g4); }
+.findings b { font-weight: 650; }
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rule { display: grid; gap: 4px; padding: 12px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); min-width: 0; }
+.rule .k { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.rule .v { font-family: var(--font-mono); font-size: 13.5px; overflow-wrap: anywhere; }
+.rule .s { font-size: 12.5px; color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.data { width: 100%; font-size: 13px; }
+.data th, .data td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+.data th:first-child, .data td:first-child { text-align: left; }
+.data th.l, .data td.l { text-align: left; white-space: normal; }
+.data thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.data tr.is-base td { background: color-mix(in srgb, var(--human) 9%, transparent); }
+.key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.filters {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  padding-block: 12px; margin-top: 40px; border-bottom: 1px solid var(--border);
+}
+.field { display: grid; gap: 3px; min-width: 0; max-width: 100%; }
+.field label { font-size: 12px; color: var(--muted); letter-spacing: 0.03em; }
+select, input[type="range"] { font: inherit; font-size: 13.5px; }
+select { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+.level { display: flex; align-items: center; gap: 8px; }
+.level output { font-variant-numeric: tabular-nums; min-width: 3.2em; font-weight: 650; }
+input[type="range"] { width: 150px; accent-color: var(--g3); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; padding: 5px 10px; border: 0; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; min-width: 0; }
+.tile .name { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.tile .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.tile .val { font-size: 26px; font-weight: 650; line-height: 1.15; }
+.tile .sub { font-size: 12.5px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; }
+.chart { width: 100%; min-width: 0; position: relative; }
+.chart svg { display: block; overflow: visible; }
+.chart svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+.axis-text { fill: var(--muted); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.axis-title { fill: var(--ink-2); font-size: 11.5px; font-family: var(--font-body); }
+.multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.multiples.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mini { display: grid; gap: 4px; min-width: 0; }
+.mini .t { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+.mini .t span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.note { font-size: 12.5px; color: var(--muted); }
+.heat { font-size: 12px; border-collapse: separate; border-spacing: 2px; }
+.heat th { color: var(--muted); font-weight: 600; padding: 3px 6px; white-space: nowrap; }
+.heat td { text-align: center; padding: 5px 6px; min-width: 52px; border-radius: 4px; white-space: nowrap; cursor: default; }
+.heat td small { display: block; font-size: 10.5px; opacity: 0.85; }
+.heat td.roll { background: transparent; text-align: left; min-width: 90px; }
+.rollbar { display: inline-block; height: 8px; border-radius: 0 3px 3px 0; background: var(--g3); vertical-align: middle; margin-right: 6px; }
+.scale { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.scale .bar { width: 160px; height: 10px; border-radius: 3px; }
+details summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+details[open] summary { margin-bottom: 8px; }
+.tip {
+  position: fixed; z-index: 20; pointer-events: none; min-width: 150px; max-width: 300px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16); padding: 8px 10px; font-size: 12.5px; display: grid; gap: 3px;
+}
+.tip[hidden] { display: none; }
+.tip .h { color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.tip .r { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 6px; }
+.tip .r b { font-variant-numeric: tabular-nums; font-weight: 650; }
+.tip .r i { font-style: normal; color: var(--ink-2); }
+footer { margin-top: 48px; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
+footer ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font-family: var(--font-mono); font-size: 12.5px; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .multiples.five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .page { padding-inline: 16px; }
+  .filters { position: static; }
+  .multiples { grid-template-columns: minmax(0, 1fr); }
+  .rules { grid-template-columns: minmax(0, 1fr); }
+  .multiples.five { grid-template-columns: minmax(0, 1fr); }
+  input[type="range"] { width: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="page">
+  <header>
+    <div class="eyebrow">种族生命骰 · 精确分布</div>
+    <h1>半巨人与人类：生命值逐分位对照</h1>
+    <p class="lede">人类按当前生产内容，半巨人按第五版提案（尚未落地）。每个分支都由骰池逐次卷积精确求出完整分布，再在同一百分位上比较两边的最大生命，没有抽样误差。</p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <section aria-labelledby="h-findings">
+    <div class="section-head"><h2 id="h-findings">要点</h2></div>
+    <div class="panel">
+      <ol class="findings" id="findings"></ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rules">
+    <div class="section-head">
+      <h2 id="h-rules">结算规则与分支</h2>
+      <p>公式与常量由脚本从源码和内容 JSON 读取并校验；半巨人阶段参数取自提案。每个半巨人阶段都假设首次就职前已处在该阶段，之后连续晋升且阶段不变（与提案 5.1 节相同）。</p>
+    </div>
+    <div class="rules" id="rules"></div>
+    <div class="panel scroll"><table class="data" id="branch-table"></table></div>
+  </section>
+
+  <section aria-labelledby="h-dice">
+    <div class="section-head">
+      <h2 id="h-dice">单枚种族骰的分布</h2>
+      <p>人类每次晋升掷 <span class="dice">d8</span>，半巨人按阶段掷 <span class="dice">2d4</span> 到 <span class="dice">6d4</span>。<span class="dice">2d4</span> 与 <span class="dice">d8</span> 上限相同，但掷出 1 的可能被取消，掷出 8 的概率减半，分布向中间收拢。</p>
+    </div>
+    <div class="panel">
+      <div class="multiples" id="dice-multiples"></div>
+      <p class="note" style="margin-top:10px">六个小图共用纵轴（单点概率），横轴各自取该骰池的取值范围。</p>
+    </div>
+    <div class="panel">
+      <h3>同一百分位上的骰点</h3>
+      <p class="note">横轴是百分位，纵轴是掷出的点数。50% 以下 <span class="dice">2d4</span> 稳定高 1–2 点；50% 以上两者大多持平，只有 75%–81.25% 与 87.5%–93.75% 两段 <span class="dice">d8</span> 高 1 点。</p>
+      <div class="legend" id="dice-q-legend" style="margin-top:8px"></div>
+      <div class="chart" id="dice-q"></div>
+    </div>
+  </section>
+
+  <div class="filters" role="group" aria-label="分支筛选">
+    <div class="field"><label for="f-prof">职业生命骰</label><select id="f-prof"></select></div>
+    <div class="field"><label for="f-con">基础ROLL体质</label><select id="f-con"></select></div>
+    <div class="field"><label for="f-human">人类对照</label><select id="f-human"></select></div>
+    <div class="field"><label for="f-level">晋升次数（等级）</label><div class="level"><input type="range" id="f-level" min="0" max="20" step="1" value="20"><output id="f-level-out" for="f-level">20 级</output></div></div>
+    <div class="field"><label for="f-stage">单阶段图表的半巨人阶段</label><select id="f-stage"></select></div>
+    <div class="field"><span class="eyebrow" style="font-size:12px;letter-spacing:0.03em;text-transform:none">差值单位</span><div class="seg" id="f-unit"><button type="button" data-unit="hp" aria-pressed="true">生命值</button><button type="button" data-unit="pct" aria-pressed="false">百分比</button></div></div>
+  </div>
+
+  <section aria-labelledby="h-summary" style="margin-top:22px">
+    <div class="section-head">
+      <h2 id="h-summary">当前分支读数</h2>
+      <p id="summary-caption"></p>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section aria-labelledby="h-gain">
+    <div class="section-head">
+      <h2 id="h-gain">单次晋升的生命增量</h2>
+      <p>增量 = 种族骰 + 职业骰 + 2×体质调整值，最低为 1。这是所有等级曲线的基本单元，战士的 20% 和自由民的 +2 不在这一步。</p>
+    </div>
+    <div class="panel">
+      <div class="legend" id="gain-legend"></div>
+      <div class="chart" id="gain-chart"></div>
+      <details><summary>数据表</summary><div class="scroll"><table class="data" id="gain-table"></table></div></details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-quant">
+    <div class="section-head">
+      <h2 id="h-quant">同一百分位的最大生命</h2>
+      <p>横轴是百分位：50% 是中位数，5% 表示二十个同类角色里倒数第一的运气，95% 表示正数第一。每条线是该种族在这一运气水平下的最大生命。</p>
+    </div>
+    <div class="panel">
+      <div class="legend" id="quant-legend"></div>
+      <div class="chart" id="quant-chart"></div>
+    </div>
+    <div class="panel">
+      <h3>同分位生命差：半巨人 − 人类</h3>
+      <p class="note">每个小图有自己的纵轴，便于看清差值随运气怎样变化。曲线向右下降表示半巨人的优势集中在低运气区；选“按ROLL加权”时，奇偶体质的分布混在一起，曲线会出现锯齿。</p>
+      <div class="multiples five" id="delta-multiples" style="margin-top:10px"></div>
+      <details><summary>数据表</summary><div class="scroll"><table class="data" id="delta-table"></table></div></details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-heat">
+    <div class="section-head">
+      <h2 id="h-heat">等级 × 百分位：差值怎样随晋升扩大</h2>
+      <p id="heat-caption"></p>
+    </div>
+    <div class="panel">
+      <div class="scale" id="heat-scale"></div>
+      <div class="scroll" style="margin-top:8px"><table class="heat" id="heat-table"></table></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fan">
+    <div class="section-head">
+      <h2 id="h-fan">0–20 级生命成长区间</h2>
+      <p id="fan-caption"></p>
+    </div>
+    <div class="panel">
+      <div class="legend" id="fan-legend"></div>
+      <div class="chart" id="fan-chart"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-win">
+    <div class="section-head">
+      <h2 id="h-win">半巨人生命高于人类的概率</h2>
+      <p>同一组基础ROLL，两个角色各自独立掷生命骰。胜率是半巨人最大生命严格更高的概率，平局另计。</p>
+    </div>
+    <div class="panel">
+      <div class="legend" id="win-legend"></div>
+      <div class="chart" id="win-chart"></div>
+      <details><summary>数据表</summary><div class="scroll"><table class="data" id="win-table"></table></div></details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-con">
+    <div class="section-head">
+      <h2 id="h-con">基础ROLL体质的影响</h2>
+      <p>半巨人与部分人类出身都有体质 +1，但调整值每 2 点才变一次。+1 只在基础体质为奇数时多给 1 点调整值，也就是每次晋升 +2 生命。格内为中位差，下方小字为胜率。</p>
+    </div>
+    <div class="panel">
+      <div class="scale" id="con-scale"></div>
+      <div class="scroll" style="margin-top:8px"><table class="heat" id="con-table"></table></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-prof">
+    <div class="section-head">
+      <h2 id="h-prof">不同职业生命骰下的差距</h2>
+      <p id="prof-caption"></p>
+    </div>
+    <div class="panel">
+      <div class="legend" id="prof-legend"></div>
+      <div class="chart" id="prof-chart"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-table">
+    <div class="section-head">
+      <h2 id="h-table">全部种族变体</h2>
+      <p id="table-caption"></p>
+    </div>
+    <div class="panel scroll"><table class="data" id="all-table"></table></div>
+  </section>
+
+  <footer>
+    <h3>口径与限制</h3>
+    <ul id="caveats"></ul>
+  </footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  const D = /*__HP_DATA__*/null;
+  const NS = "http://www.w3.org/2000/svg";
+  const ALPH = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+  const P = D.pGrid;
+  const PI = new Map(P.map((p, i) => [p, i]));
+  const VAR = Object.fromEntries(D.variants.map((v) => [v.key, v]));
+  const PROF = Object.fromEntries(D.professions.map((p) => [p.key, p]));
+  const HUMANS = D.variants.filter((v) => v.group === "human");
+  const STAGES = [
+    { key: "hg_g18", label: "G18–49 · 2d4", short: "G18", color: "--g1" },
+    { key: "hg_g50", label: "G50–79 · 3d4", short: "G50", color: "--g2" },
+    { key: "hg_g80", label: "G80–109 · 4d4", short: "G80", color: "--g3" },
+    { key: "hg_g110", label: "G110–149 · 5d4", short: "G110/130", color: "--g4" },
+    { key: "hg_g150", label: "G150 · 6d4", short: "G150", color: "--g5" },
+  ];
+  const STAGE = Object.fromEntries(STAGES.map((s) => [s.key, s]));
+  const PICKS = [1, 5, 10, 25, 50, 75, 90, 95, 99];
+  const MINUS = "−";
+
+  const state = { prof: "warrior", con: "mix", human: "human_c1_f2", level: 20, stage: "hg_g18", unit: "hp" };
+  try {
+    const saved = JSON.parse(localStorage.getItem("hg-hp-filters") || "null");
+    if (saved && typeof saved === "object") {
+      for (const k of Object.keys(state)) if (k in saved) state[k] = saved[k];
+    }
+  } catch (e) { /* storage unavailable */ }
+  if (!PROF[state.prof]) state.prof = D.professions[D.professions.length - 1].key;
+  if (!D.cons.includes(String(state.con))) state.con = "mix";
+  if (!VAR[state.human]) state.human = HUMANS[0].key;
+  if (!STAGE[state.stage]) state.stage = "hg_g18";
+  state.level = Math.max(0, Math.min(D.maxLevel, Number(state.level) || 0));
+
+  // ---------- data access ----------
+  const qCache = new Map();
+  function decode(s) {
+    const c = s.indexOf(":");
+    let v = parseInt(s.slice(0, c), 10);
+    const out = [v];
+    let i = c + 1;
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === "~") { const j = s.indexOf(".", i); v += parseInt(s.slice(i + 1, j), 10); i = j + 1; }
+      else { v += ALPH.indexOf(ch); i += 1; }
+      out.push(v);
+    }
+    return out;
+  }
+  function Q(vk, con, prof, lv) {
+    const key = vk + "|" + con + "|" + prof + "|" + lv;
+    let r = qCache.get(key);
+    if (!r) {
+      const v = VAR[vk];
+      r = decode(D.quant[v.base][con][prof][lv]).map((x) => x + v.flat);
+      qCache.set(key, r);
+    }
+    return r;
+  }
+  const q = (vk, con, prof, lv, p) => Q(vk, con, prof, lv)[PI.get(p)];
+  const mean = (vk, con, prof, lv) => D.stats[VAR[vk].base][con][prof].mean[lv] + VAR[vk].flat;
+  const sd = (vk, con, prof, lv) => D.stats[VAR[vk].base][con][prof].sd[lv];
+  function win(hk, uk, con, prof, lv) {
+    const w = D.win[VAR[hk].base][uk][con][prof];
+    const gt = w.gt[lv] / 1e4, eq = w.eq[lv] / 1e4;
+    return { gt, eq, lt: Math.max(0, 1 - gt - eq) };
+  }
+  function delta(a, b) { return state.unit === "pct" ? (b ? (a - b) / b * 100 : 0) : a - b; }
+
+  // ---------- formatting ----------
+  const fmtInt = (v) => (v < 0 ? MINUS : "") + Math.abs(Math.round(v)).toLocaleString("zh-CN");
+  const fmt1 = (v) => (v < 0 ? MINUS : "") + Math.abs(v).toFixed(1);
+  function fmtSigned(v, unit) {
+    const u = unit || state.unit;
+    if (u === "pct") { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : r < 0 ? MINUS : "") + Math.abs(r).toFixed(1) + "%"; }
+    const r = Math.round(v);
+    return (r > 0 ? "+" : r < 0 ? MINUS : "") + Math.abs(r);
+  }
+  const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+  const pLabel = (p) => (p === 0 ? "理论最低" : p === 100 ? "理论最高" : (Number.isInteger(p) ? p : p.toFixed(1)) + "%");
+  const conLabel = (c) => (c === "mix" ? "按ROLL加权" : "体质 " + c);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const cvar = (name) => "var(" + name + ")";
+
+  // ---------- svg helpers ----------
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) {
+      if (k === "text") e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function scale(d0, d1, r0, r1) {
+    const k = (r1 - r0) / ((d1 - d0) || 1);
+    const f = (v) => r0 + (v - d0) * k;
+    f.inv = (px) => d0 + (px - r0) / k;
+    return f;
+  }
+  function niceStep(range, count) {
+    const raw = Math.max(range, 1e-9) / Math.max(1, count);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw / mag;
+    return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag;
+  }
+  function niceDomain(min, max, count, integer) {
+    if (min === max) { min -= 1; max += 1; }
+    let st = niceStep(max - min, count);
+    if (integer) st = Math.max(1, Math.round(st));
+    return { lo: Math.floor(min / st) * st, hi: Math.ceil(max / st) * st, step: st };
+  }
+  function tickList(lo, hi, st) {
+    const out = [];
+    for (let v = lo; v <= hi + st * 1e-6; v += st) out.push(Math.round(v * 1e6) / 1e6);
+    return out;
+  }
+
+  // ---------- tooltip ----------
+  const tip = document.getElementById("tip");
+  function showTip(model, x, y) {
+    tip.textContent = "";
+    const h = document.createElement("div");
+    h.className = "h"; h.textContent = model.title; tip.appendChild(h);
+    for (const row of model.rows) {
+      const r = document.createElement("div"); r.className = "r";
+      const k = document.createElement("span"); k.className = "key";
+      k.style.background = row.color ? cvar(row.color) : "transparent";
+      k.style.margin = "0";
+      const b = document.createElement("b"); b.textContent = row.value;
+      const i = document.createElement("i"); i.textContent = row.label;
+      r.append(k, b, i); tip.appendChild(r);
+    }
+    tip.hidden = false;
+    const w = tip.offsetWidth, hh = tip.offsetHeight;
+    let left = x + 14, top = y + 14;
+    if (left + w > window.innerWidth - 8) left = x - w - 14;
+    if (top + hh > window.innerHeight - 8) top = y - hh - 14;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+
+  // ---------- generic line chart ----------
+  // cfg: { xs, series:[{label,color,ys,step,width,opacity}], bands:[{color,lo,hi,opacity}], height,
+  //        xDomain:[a,b], xTicks:[...], xFmt, yFmt, xTitle, yTitle, yDomain:[a,b], refs:[{y,label}], tip(i) }
+  function lineChart(host, cfg) {
+    host.textContent = "";
+    const W = Math.max(cfg.minW || 280, host.clientWidth || 640);
+    const H = cfg.height || 300;
+    const narrow = W < 460;
+    const m = { l: cfg.ml || (narrow ? 42 : 52), r: 12, t: 10, b: cfg.xTitle ? 44 : 28 };
+    const xs = cfg.xs;
+    let yLo = Infinity, yHi = -Infinity;
+    const take = (arr) => { for (const v of arr) if (Number.isFinite(v)) { if (v < yLo) yLo = v; if (v > yHi) yHi = v; } };
+    for (const s of cfg.series) take(s.ys);
+    for (const b of cfg.bands || []) { take(b.lo); take(b.hi); }
+    for (const r of cfg.refs || []) take([r.y]);
+    let dom;
+    if (cfg.yDomain) dom = { lo: cfg.yDomain[0], hi: cfg.yDomain[1], step: cfg.yStep || niceStep(cfg.yDomain[1] - cfg.yDomain[0], 5) };
+    else dom = niceDomain(yLo, yHi, H < 200 ? 3 : 5, cfg.integer);
+    const x = scale(cfg.xDomain[0], cfg.xDomain[1], m.l, W - m.r);
+    const y = scale(dom.lo, dom.hi, H - m.b, m.t);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": cfg.aria || "", tabindex: "0" }, host);
+    const g = el("g", null, svg);
+    for (const t of tickList(dom.lo, dom.hi, dom.step)) {
+      el("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), style: `stroke:${cvar(t === 0 && cfg.zeroAxis ? "--axis" : "--grid")};stroke-width:1` }, g);
+      el("text", { x: m.l - 6, y: y(t) + 3.5, "text-anchor": "end", class: "axis-text", text: (cfg.yFmt || fmtInt)(t) }, g);
+    }
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, style: `stroke:${cvar("--axis")};stroke-width:1` }, g);
+    const xt = (narrow && cfg.xTicksNarrow) || cfg.xTicks || tickList(cfg.xDomain[0], cfg.xDomain[1], niceStep(cfg.xDomain[1] - cfg.xDomain[0], narrow ? 4 : 8));
+    for (const t of xt) {
+      el("line", { x1: x(t), x2: x(t), y1: H - m.b, y2: H - m.b + 4, style: `stroke:${cvar("--axis")}` }, g);
+      el("text", { x: x(t), y: H - m.b + 16, "text-anchor": "middle", class: "axis-text", text: (cfg.xFmt || String)(t) }, g);
+    }
+    if (cfg.xTitle) el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title", text: cfg.xTitle }, g);
+    for (const r of cfg.refs || []) {
+      if (r.y < dom.lo || r.y > dom.hi) continue;
+      el("line", { x1: m.l, x2: W - m.r, y1: y(r.y), y2: y(r.y), style: `stroke:${cvar("--ink-2")};stroke-width:1;opacity:0.55` }, g);
+      if (r.label) el("text", { x: W - m.r - 4, y: y(r.y) - 5, "text-anchor": "end", class: "axis-text", text: r.label }, g);
+    }
+    for (const b of cfg.bands || []) {
+      let d = "";
+      xs.forEach((xv, i) => { d += (i ? "L" : "M") + x(xv).toFixed(1) + "," + y(b.hi[i]).toFixed(1); });
+      for (let i = xs.length - 1; i >= 0; i--) d += "L" + x(xs[i]).toFixed(1) + "," + y(b.lo[i]).toFixed(1);
+      el("path", { d: d + "Z", style: `fill:${cvar(b.color)};opacity:${b.opacity || 0.12};stroke:none` }, g);
+    }
+    for (const s of cfg.series) {
+      let d = "";
+      s.ys.forEach((v, i) => {
+        const px = x(xs[i]).toFixed(1), py = y(v).toFixed(1);
+        if (!i) d += "M" + px + "," + py;
+        else if (s.step) d += "H" + px + "V" + py;
+        else d += "L" + px + "," + py;
+      });
+      el("path", { d, style: `fill:none;stroke:${cvar(s.color)};stroke-width:${s.width || 2};stroke-linejoin:round;stroke-linecap:round;opacity:${s.opacity || 1}` }, g);
+      if (s.dots) s.ys.forEach((v, i) => el("circle", { cx: x(xs[i]), cy: y(v), r: 3, style: `fill:${cvar(s.color)};stroke:${cvar("--surface")};stroke-width:1.5` }, g));
+    }
+    if (!cfg.tip) return;
+    const cross = el("g", { style: "display:none" }, svg);
+    const vline = el("line", { y1: m.t, y2: H - m.b, style: `stroke:${cvar("--ink-2")};stroke-width:1;opacity:0.6` }, cross);
+    const dots = cfg.series.map((s) => el("circle", { r: 4, style: `fill:${cvar(s.color)};stroke:${cvar("--surface")};stroke-width:2` }, cross));
+    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, style: "fill:transparent" }, svg);
+    let cur = -1;
+    function place(i, cx, cy) {
+      cur = i;
+      cross.style.display = "";
+      const px = x(xs[i]);
+      vline.setAttribute("x1", px); vline.setAttribute("x2", px);
+      cfg.series.forEach((s, k) => { dots[k].setAttribute("cx", px); dots[k].setAttribute("cy", y(s.ys[i])); });
+      showTip(cfg.tip(i), cx, cy);
+    }
+    function nearest(px) {
+      const xv = x.inv(px);
+      let best = 0, bd = Infinity;
+      xs.forEach((v, i) => { const d = Math.abs(v - xv); if (d < bd) { bd = d; best = i; } });
+      return best;
+    }
+    hit.addEventListener("pointermove", (ev) => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) * (W / r.width);
+      place(nearest(px), ev.clientX, ev.clientY);
+    });
+    hit.addEventListener("pointerleave", () => { cross.style.display = "none"; hideTip(); });
+    svg.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+      ev.preventDefault();
+      const i = Math.max(0, Math.min(xs.length - 1, (cur < 0 ? 0 : cur) + (ev.key === "ArrowRight" ? 1 : -1)));
+      const r = svg.getBoundingClientRect();
+      place(i, r.left + x(xs[i]) * (r.width / W), r.top + m.t + 10);
+    });
+    svg.addEventListener("blur", () => { cross.style.display = "none"; hideTip(); });
+  }
+
+  function legend(host, items) {
+    host.textContent = "";
+    for (const it of items) {
+      const s = document.createElement("span");
+      const k = document.createElement("span");
+      k.className = "key"; k.style.background = cvar(it.color);
+      if (it.band) { k.style.height = "10px"; k.style.opacity = "0.5"; }
+      s.append(k, document.createTextNode(it.label));
+      host.appendChild(s);
+    }
+  }
+
+  // ---------- color interpolation for heatmaps ----------
+  function hexToRgb(h) {
+    h = h.replace("#", "");
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const toLin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const fromLin = (c) => Math.round(255 * Math.min(1, Math.max(0, c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)));
+  function rgbToOklab([r, g, b]) {
+    r = toLin(r); g = toLin(g); b = toLin(b);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  function oklabToRgb([L, a, b]) {
+    const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+    const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+    const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+    return [fromLin(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), fromLin(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), fromLin(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
+  function diverging(maxAbs) {
+    const neg = rgbToOklab(hexToRgb(css("--div-neg"))), mid = rgbToOklab(hexToRgb(css("--div-mid"))), pos = rgbToOklab(hexToRgb(css("--div-pos")));
+    const f = (v) => {
+      const t = Math.max(-1, Math.min(1, maxAbs ? v / maxAbs : 0));
+      const end = t < 0 ? neg : pos, k = Math.abs(t);
+      const rgb = oklabToRgb(mid.map((c, i) => c + (end[i] - c) * k));
+      const lum = 0.2126 * toLin(rgb[0]) + 0.7152 * toLin(rgb[1]) + 0.0722 * toLin(rgb[2]);
+      return { bg: `rgb(${rgb.join(",")})`, fg: lum > 0.22 ? "#12151a" : "#ffffff" };
+    };
+    f.gradient = () => { const a = f(-maxAbs).bg, b = f(0).bg, c = f(maxAbs).bg; return `linear-gradient(90deg, ${a}, ${b}, ${c})`; };
+    return f;
+  }
+  function scaleLegend(host, maxAbs, negLabel, posLabel) {
+    const f = diverging(maxAbs);
+    host.textContent = "";
+    const a = document.createElement("span"); a.textContent = negLabel + " " + fmtSigned(-maxAbs);
+    const bar = document.createElement("span"); bar.className = "bar"; bar.style.background = f.gradient();
+    const c = document.createElement("span"); c.textContent = fmtSigned(maxAbs) + " " + posLabel;
+    host.append(a, bar, c);
+  }
+  function attachCellTip(td, model) {
+    td.tabIndex = 0;
+    td.addEventListener("pointerenter", (ev) => showTip(model(), ev.clientX, ev.clientY));
+    td.addEventListener("pointermove", (ev) => showTip(model(), ev.clientX, ev.clientY));
+    td.addEventListener("pointerleave", hideTip);
+    td.addEventListener("focus", () => { const r = td.getBoundingClientRect(); showTip(model(), r.right, r.bottom); });
+    td.addEventListener("blur", hideTip);
+  }
+
+  // ---------- static sections ----------
+  function renderMeta() {
+    const meta = document.getElementById("meta");
+    const passed = D.checks.filter((c) => c.ok).length;
+    const dists = Object.keys(D.quant).length * D.cons.length * D.professions.length * (D.maxLevel + 1);
+    const reads = D.variants.length * D.cons.length * D.professions.length * (D.maxLevel + 1) * P.length;
+    const chips = [
+      [`生成于 ${D.generated}`, ""],
+      [`提案数值核对 ${passed}/${D.checks.length}`, passed === D.checks.length ? "ok" : "fail"],
+      [`${dists.toLocaleString("zh-CN")} 个精确分布`, ""],
+      [`${reads.toLocaleString("zh-CN")} 个分位读数`, ""],
+    ];
+    for (const [t, cls] of chips) { const c = document.createElement("span"); c.className = "chip " + cls; c.textContent = t; meta.appendChild(c); }
+  }
+
+  function renderFindings() {
+    const W = "warrior";
+    const best = HUMANS[0].key;
+    const plain = HUMANS[HUMANS.length - 1].key;
+    const frost = HUMANS.find((h) => h.stageCon === 1 && h.flat === 0).key;
+    const d8 = D.dice["d8"], d24 = D.dice["2d4"];
+    const g18L1 = win("hg_g18", frost, "10", W, 1), g18L20 = win("hg_g18", frost, "10", W, 20);
+    const dq = (hg, hu, con, lv, p) => q(hg, con, W, lv, p) - q(hu, con, W, lv, p);
+    const oddMass = ["5", "7", "9", "11", "13"].reduce((s, k) => s + (D.conWeights[k] || 0), 0);
+    const items = [
+      `<b>单骰：<span class="dice">2d4</span> 比 <span class="dice">d8</span> 平均高 0.5，波动小约三成。</b>平均 ${d24.mean.toFixed(1)} 对 ${d8.mean.toFixed(1)}，标准差 ${d24.sd.toFixed(2)} 对 ${d8.sd.toFixed(2)}。中位以下半巨人高 1–2 点（5% 分位 2 对 1）；中位以上大多持平，只有两小段人类高 1 点（如 90% 分位 7 对 8）。`,
+      `<b>G18 对同体质人类，每次晋升只多 0.5。</b>战士 1 级胜率 ${pct(g18L1.gt)}、平局 ${pct(g18L1.eq)}、落后 ${pct(g18L1.lt)}；20 级胜率升到 ${pct(g18L20.gt)}，中位差 ${fmtSigned(dq("hg_g18", frost, "10", 20, 50), "hp")}。低运气端差距更大（1% 分位 ${fmtSigned(dq("hg_g18", frost, "10", 20, 1), "hp")}，99% 分位 ${fmtSigned(dq("hg_g18", frost, "10", 20, 99), "hp")}），前两级的 99% 分位人类还领先 1 点。`,
+      `<b>体质 +1 是否生效取决于奇偶。</b>基础体质为奇数的概率是 ${pct(oddMass)}；此时半巨人对无体质加值的人类每次晋升多 2，战士 20 级中位差约 ${fmtSigned(dq("hg_g18", plain, "11", 20, 50), "hp")}。人类选自由民把 +1 给体质，或选霜烬遗民，就能抵消这部分。`,
+      `<b>对最强的人类配置（自由民体质 +1，另有生命 +2），G18 优势很小。</b>按ROLL加权的战士 20 级：中位差 ${fmtSigned(dq("hg_g18", best, "mix", 20, 50), "hp")}，胜率 ${pct(win("hg_g18", best, "mix", W, 20).gt)}；对无加值人类则是 ${fmtSigned(dq("hg_g18", plain, "mix", 20, 50), "hp")}、${pct(win("hg_g18", plain, "mix", W, 20).gt)}。`,
+      `<b>G50 起不再是运气问题。</b>同体质战士 20 级，G50 中位差 ${fmtSigned(dq("hg_g50", frost, "10", 20, 50), "hp")}、胜率 ${pct(win("hg_g50", frost, "10", W, 20).gt)}；G80 在所有分位都约 ${fmtSigned(dq("hg_g80", frost, "10", 20, 50), "hp")}（<span class="dice">4d4</span> 方差 5 与 <span class="dice">d8</span> 的 5.25 几乎相同，差值曲线是一条平线）；G150 为 ${fmtSigned(dq("hg_g150", frost, "10", 20, 50), "hp")}，且 <span class="dice">6d4</span> 波动更大，高分位差距更大。`,
+      `<b>换职业不改变结论。</b>G18 对最强人类的加权中位差在各职业 20 级都只有约 +8 到 +10；战士的 20% 把差距按比例放大，职业骰越大，同样的绝对差占比越小。`,
+    ];
+    const ol = document.getElementById("findings");
+    for (const html of items) { const li = document.createElement("li"); const d = document.createElement("div"); d.innerHTML = html; li.appendChild(d); ol.appendChild(li); }
+  }
+
+  function renderRules() {
+    const r = D.roll;
+    const rules = [
+      ["基础ROLL", `每项 max(${r.floor}, ${r.count}d${r.sides}${r.offset < 0 ? MINUS + Math.abs(r.offset) : "+" + r.offset})`, `体质 ${D.cons[0]}–${D.cons[D.cons.length - 2]}，所有种族共用同一组ROLL`],
+      ["出生最大生命", `max(1, ${D.hpBase} + 种族骰满值 + 2×调整值)`, "人类 d8 满值 8；半巨人 G18 出生 2d4 满值 8，出生时体质 +1"],
+      ["每次晋升", "max(1, 种族骰 + 职业骰 + 2×调整值)", "体质取晋升前的自身体质；半巨人骰数取当时阶段"],
+      ["体质调整值", "⌊(体质 − 10) / 2⌋", "+1 体质只在跨过偶数门槛时生效"],
+      ["战士“强健”", "⌊纯人物生命 × 1.2⌋", "1 阶授予，不随阶位提高；自由民的 +2 生命在其后叠加"],
+      ["比较口径", "同分位：Q半巨人(p) − Q人类(p)", "两条分布各取同一百分位的值相减；胜率按独立掷骰计算"],
+    ];
+    const host = document.getElementById("rules");
+    for (const [k, v, s] of rules) {
+      const d = document.createElement("div"); d.className = "rule";
+      for (const [cls, t] of [["k", k], ["v", v], ["s", s]]) { const e = document.createElement("div"); e.className = cls; e.textContent = t; d.appendChild(e); }
+      host.appendChild(d);
+    }
+    const t = document.getElementById("branch-table");
+    const rows = [
+      ["人类出身组合", HUMANS.map((h) => h.label + "（" + h.note + "）").join("；"), HUMANS.length],
+      ["半巨人成长阶段", D.variants.filter((v) => v.group === "half_giant").map((v) => v.short.replace("半巨人 ", "") + " " + v.dice + "、体质+" + v.stageCon).join("；"), D.variants.length - HUMANS.length],
+      ["基础ROLL体质", D.cons.slice(0, -1).join("、") + "，外加按 5d3−1 概率加权", D.cons.length],
+      ["职业生命骰", D.professions.map((p) => p.label).join("；"), D.professions.length],
+      ["晋升次数", "0–" + D.maxLevel + "（20 级为本轮设定上限）", D.maxLevel + 1],
+      ["百分位", "理论最低、0.5%、1%–99% 每 1%、99.5%、理论最高", P.length],
+    ];
+    const thead = t.createTHead().insertRow();
+    for (const h of ["维度", "取值", "数量"]) { const th = document.createElement("th"); th.textContent = h; if (h === "取值") th.className = "l"; thead.appendChild(th); }
+    const tb = t.createTBody();
+    for (const row of rows) {
+      const tr = tb.insertRow();
+      row.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c; if (i === 1) td.className = "l"; });
+    }
+  }
+
+  function diceSeries() {
+    return [
+      { key: "d8", label: "d8 人类", color: "--human" },
+      { key: "2d4", label: "2d4 G18", color: "--g1" },
+      { key: "3d4", label: "3d4 G50", color: "--g2" },
+      { key: "4d4", label: "4d4 G80", color: "--g3" },
+      { key: "5d4", label: "5d4 G110/130", color: "--g4" },
+      { key: "6d4", label: "6d4 G150", color: "--g5" },
+    ];
+  }
+
+  function renderDice() {
+    const host = document.getElementById("dice-multiples");
+    host.textContent = "";
+    const yMax = 0.25;
+    for (const s of diceSeries()) {
+      const d = D.dice[s.key];
+      const box = document.createElement("div"); box.className = "mini";
+      const t = document.createElement("div"); t.className = "t";
+      const name = document.createElement("b"); name.textContent = s.label;
+      const st = document.createElement("span"); st.textContent = `均值 ${d.mean.toFixed(1)} · 标准差 ${d.sd.toFixed(2)} · ${d.lo}–${d.lo + d.p.length - 1}`;
+      t.append(name, st); box.appendChild(t);
+      const ch = document.createElement("div"); ch.className = "chart"; box.appendChild(ch);
+      host.appendChild(box);
+      const W = Math.max(220, ch.clientWidth || 300), H = 130, m = { l: 34, r: 6, t: 6, b: 20 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": s.label + " 概率分布" }, ch);
+      const n = d.p.length;
+      const x = scale(0, n, m.l, W - m.r), y = scale(0, yMax, H - m.b, m.t);
+      for (const tv of [0, 0.1, 0.2]) {
+        el("line", { x1: m.l, x2: W - m.r, y1: y(tv), y2: y(tv), style: `stroke:${cvar(tv ? "--grid" : "--axis")}` }, svg);
+        el("text", { x: m.l - 5, y: y(tv) + 3.5, "text-anchor": "end", class: "axis-text", text: (tv * 100).toFixed(0) + "%" }, svg);
+      }
+      const bw = Math.min(24, (W - m.l - m.r) / n - 2);
+      const every = n > 14 ? 3 : n > 8 ? 2 : 1;
+      d.p.forEach((pv, i) => {
+        const v = d.lo + i;
+        const cx = x(i + 0.5), top = y(pv), base = y(0);
+        const r = Math.min(4, bw / 2, base - top);
+        const path = `M${cx - bw / 2},${base}V${top + r}Q${cx - bw / 2},${top} ${cx - bw / 2 + r},${top}H${cx + bw / 2 - r}Q${cx + bw / 2},${top} ${cx + bw / 2},${top + r}V${base}Z`;
+        const bar = el("path", { d: path, style: `fill:${cvar(s.color)}` }, svg);
+        if ((v - d.lo) % every === 0 || i === n - 1) el("text", { x: cx, y: H - 6, "text-anchor": "middle", class: "axis-text", text: v }, svg);
+        const cum = d.p.slice(0, i + 1).reduce((a, b) => a + b, 0);
+        const hitR = el("rect", { x: cx - (W - m.l - m.r) / n / 2, y: m.t, width: (W - m.l - m.r) / n, height: H - m.t - m.b, style: "fill:transparent" }, svg);
+        hitR.addEventListener("pointermove", (ev) => { bar.style.opacity = "0.75"; showTip({ title: `${s.label} 掷出 ${v}`, rows: [{ color: s.color, value: pct(pv, 2), label: "恰好掷出" }, { value: pct(cum, 2), label: "不超过此值" }] }, ev.clientX, ev.clientY); });
+        hitR.addEventListener("pointerleave", () => { bar.style.opacity = "1"; hideTip(); });
+      });
+    }
+    // quantile function of the dice
+    const series = diceSeries();
+    legend(document.getElementById("dice-q-legend"), series);
+    const xs = P.filter((p) => p > 0 && p < 100);
+    const qOf = (d, p) => { let c = 0; for (let i = 0; i < d.p.length; i++) { c += d.p[i]; if (c >= p / 100 - 1e-12) return d.lo + i; } return d.lo + d.p.length - 1; };
+    lineChart(document.getElementById("dice-q"), {
+      xs, xDomain: [0, 100], xTicks: [0, 10, 25, 50, 75, 90, 100], xTicksNarrow: [0, 25, 50, 75, 100], xFmt: (v) => v + "%", xTitle: "百分位",
+      yDomain: [0, 24], yStep: 4, height: 280, integer: true,
+      series: series.map((s) => ({ label: s.label, color: s.color, ys: xs.map((p) => qOf(D.dice[s.key], p)), step: true })),
+      aria: "各种族骰的分位函数",
+      tip: (i) => ({ title: `${pLabel(xs[i])} 分位`, rows: series.map((s) => ({ color: s.color, value: String(qOf(D.dice[s.key], xs[i])), label: s.label })) }),
+    });
+  }
+
+  // ---------- filters ----------
+  function buildFilters() {
+    const prof = document.getElementById("f-prof");
+    for (const p of D.professions) prof.add(new Option(p.label, p.key));
+    const con = document.getElementById("f-con");
+    con.add(new Option("按ROLL加权（5d3−1）", "mix"));
+    for (const c of D.cons) if (c !== "mix") con.add(new Option(`体质 ${c}（${pct(D.conWeights[c])}）`, c));
+    const hu = document.getElementById("f-human");
+    for (const h of HUMANS) hu.add(new Option(h.label.replace("人类 ", "") + " · " + h.note, h.key));
+    const st = document.getElementById("f-stage");
+    for (const s of STAGES) st.add(new Option(s.label, s.key));
+    prof.value = state.prof; con.value = state.con; hu.value = state.human; st.value = state.stage;
+    const lv = document.getElementById("f-level"); lv.value = state.level;
+    const out = document.getElementById("f-level-out");
+    const sync = () => {
+      out.textContent = state.level + " 级";
+      for (const b of document.querySelectorAll("#f-unit button")) b.setAttribute("aria-pressed", String(b.dataset.unit === state.unit));
+      try { localStorage.setItem("hg-hp-filters", JSON.stringify(state)); } catch (e) { /* ignore */ }
+    };
+    prof.addEventListener("change", () => { state.prof = prof.value; sync(); renderDynamic(); });
+    con.addEventListener("change", () => { state.con = con.value; sync(); renderDynamic(); });
+    hu.addEventListener("change", () => { state.human = hu.value; sync(); renderDynamic(); });
+    st.addEventListener("change", () => { state.stage = st.value; sync(); renderDynamic(); });
+    lv.addEventListener("input", () => { state.level = Number(lv.value); sync(); renderDynamic(); });
+    for (const b of document.querySelectorAll("#f-unit button")) b.addEventListener("click", () => { state.unit = b.dataset.unit; sync(); renderDynamic(); });
+    sync();
+  }
+
+  const humanLabel = () => VAR[state.human].label;
+  const scopeText = () => `${PROF[state.prof].label}，${conLabel(state.con)}，对照「${humanLabel()}」`;
+
+  // ---------- dynamic sections ----------
+  function renderTiles() {
+    const { prof, con, human, level } = state;
+    document.getElementById("summary-caption").textContent = `${scopeText()}，${level} 级。大字为同分位中位差，下面是均值差与胜率。`;
+    const host = document.getElementById("tiles"); host.textContent = "";
+    for (const s of STAGES) {
+      const md = delta(q(s.key, con, prof, level, 50), q(human, con, prof, level, 50));
+      const mn = delta(mean(s.key, con, prof, level), mean(human, con, prof, level));
+      const w = win(s.key, human, con, prof, level);
+      const t = document.createElement("div"); t.className = "tile";
+      const n = document.createElement("div"); n.className = "name";
+      const sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = cvar(s.color);
+      n.append(sw, document.createTextNode("半巨人 " + s.label));
+      const v = document.createElement("div"); v.className = "val"; v.textContent = fmtSigned(md);
+      const sub = document.createElement("div"); sub.className = "sub"; sub.textContent = `均值 ${fmtSigned(mn)} · 胜率 ${pct(w.gt)}`;
+      t.append(n, v, sub); host.appendChild(t);
+    }
+  }
+
+  function renderGain() {
+    const { prof, con, human } = state;
+    const sides = String(PROF[prof].sides);
+    const list = [{ key: VAR[human].base, label: "人类 " + VAR[human].dice + (VAR[human].stageCon ? " · 体质+1" : ""), color: "--human" }]
+      .concat(STAGES.map((s) => ({ key: s.key, label: "半巨人 " + s.label, color: s.color })));
+    legend(document.getElementById("gain-legend"), list);
+    const pm = list.map((it) => D.gain[it.key][con][sides]);
+    const lo = Math.min(...pm.map((g) => g.lo)), hi = Math.max(...pm.map((g) => g.lo + g.p.length - 1));
+    const xs = []; for (let v = lo; v <= hi; v++) xs.push(v);
+    const val = (g, v) => (v >= g.lo && v < g.lo + g.p.length ? g.p[v - g.lo] : 0);
+    lineChart(document.getElementById("gain-chart"), {
+      xs, xDomain: [lo - 0.5, hi + 0.5], xTicks: tickList(Math.ceil(lo / 5) * 5, hi, 5).filter((t) => t >= lo), xTitle: "单次晋升增加的最大生命（未计战士 20% 与固定加值）",
+      series: list.map((it, k) => ({ label: it.label, color: it.color, ys: xs.map((v) => val(pm[k], v)) })),
+      yFmt: (v) => (v * 100).toFixed(0) + "%", height: 300, aria: "单次晋升生命增量的概率分布",
+      tip: (i) => ({ title: `增量 ${xs[i]}`, rows: list.map((it, k) => ({ color: it.color, value: pct(val(pm[k], xs[i]), 2), label: it.label })) }),
+    });
+    const t = document.getElementById("gain-table"); t.textContent = "";
+    const head = t.createTHead().insertRow();
+    for (const h of ["变体", "均值", "标准差", "最低", "5%", "50%", "95%", "最高"]) { const th = document.createElement("th"); th.textContent = h; head.appendChild(th); }
+    const tb = t.createTBody();
+    list.forEach((it, k) => {
+      const g = pm[k];
+      const qg = (p) => { let c = 0; for (let i = 0; i < g.p.length; i++) { c += g.p[i]; if (c >= p - 1e-9) return g.lo + i; } return g.lo + g.p.length - 1; };
+      const tr = tb.insertRow();
+      const c0 = tr.insertCell(); const k0 = document.createElement("span"); k0.className = "key"; k0.style.background = cvar(it.color); c0.append(k0, document.createTextNode(it.label));
+      for (const v of [g.mean.toFixed(2), g.sd.toFixed(2), g.lo, qg(0.05), qg(0.5), qg(0.95), g.lo + g.p.length - 1]) tr.insertCell().textContent = v;
+    });
+  }
+
+  function renderQuant() {
+    const { prof, con, human, level } = state;
+    const xs = P.filter((p) => p > 0 && p < 100);
+    const list = [{ key: human, label: humanLabel(), color: "--human" }].concat(STAGES.map((s) => ({ key: s.key, label: "半巨人 " + s.label, color: s.color })));
+    legend(document.getElementById("quant-legend"), list);
+    lineChart(document.getElementById("quant-chart"), {
+      xs, xDomain: [0, 100], xTicks: [0, 5, 10, 25, 50, 75, 90, 95, 100], xTicksNarrow: [0, 25, 50, 75, 100], xFmt: (v) => v + "%", xTitle: `百分位（${level} 级最大生命）`,
+      series: list.map((it) => ({ label: it.label, color: it.color, ys: xs.map((p) => q(it.key, con, prof, level, p)), step: true })),
+      height: 320, integer: true, aria: "同一百分位的最大生命",
+      tip: (i) => ({ title: `${pLabel(xs[i])} 分位 · ${level} 级`, rows: list.map((it) => ({ color: it.color, value: String(q(it.key, con, prof, level, xs[i])), label: it.label })) }),
+    });
+    // small multiples of the quantile difference
+    const host = document.getElementById("delta-multiples"); host.textContent = "";
+    const pending = [];
+    for (const s of STAGES) {
+      const ys = xs.map((p) => delta(q(s.key, con, prof, level, p), q(human, con, prof, level, p)));
+      const box = document.createElement("div"); box.className = "mini";
+      const t = document.createElement("div"); t.className = "t";
+      const b = document.createElement("b"); b.textContent = "半巨人 " + s.label;
+      const sp = document.createElement("span"); sp.textContent = `${fmtSigned(Math.min(...ys))} 至 ${fmtSigned(Math.max(...ys))}`;
+      t.append(b, sp); box.appendChild(t);
+      const ch = document.createElement("div"); ch.className = "chart"; box.appendChild(ch); host.appendChild(box);
+      pending.push({ s, ys, ch });
+    }
+    // Draw after every cell is in the grid so each chart measures its own column.
+    for (const { s, ys, ch } of pending) {
+      let lo = Math.min(0, ...ys), hi = Math.max(0, ...ys);
+      if (hi - lo < (state.unit === "pct" ? 2 : 4)) { const c = (hi + lo) / 2; const half = state.unit === "pct" ? 1 : 2; lo = Math.min(lo, c - half); hi = Math.max(hi, c + half); }
+      const dom = niceDomain(lo, hi, 3, state.unit !== "pct");
+      lineChart(ch, {
+        xs, xDomain: [0, 100], xTicks: [0, 50, 100], xFmt: (v) => v + "%", yDomain: [dom.lo, dom.hi], yStep: dom.step,
+        yFmt: (v) => fmtSigned(v), series: [{ label: s.label, color: s.color, ys, step: true }], height: 150, ml: 46, minW: 150, zeroAxis: true,
+        refs: [{ y: 0 }], aria: s.label + " 同分位生命差",
+        tip: (i) => ({ title: `${pLabel(xs[i])} 分位`, rows: [
+          { color: s.color, value: fmtSigned(ys[i]), label: "差值" },
+          { color: s.color, value: String(q(s.key, con, prof, level, xs[i])), label: "半巨人" },
+          { color: "--human", value: String(q(human, con, prof, level, xs[i])), label: "人类" },
+        ] }),
+      });
+    }
+    const t = document.getElementById("delta-table"); t.textContent = "";
+    const head = t.createTHead().insertRow();
+    for (const h of ["半巨人阶段", ...[0, ...PICKS, 100].map(pLabel)]) { const th = document.createElement("th"); th.textContent = h; head.appendChild(th); }
+    const tb = t.createTBody();
+    const hr = tb.insertRow(); hr.className = "is-base"; hr.insertCell().textContent = humanLabel() + "（绝对值）";
+    for (const p of [0, ...PICKS, 100]) hr.insertCell().textContent = q(human, con, prof, level, p);
+    for (const s of STAGES) {
+      const tr = tb.insertRow(); tr.insertCell().textContent = s.label;
+      for (const p of [0, ...PICKS, 100]) tr.insertCell().textContent = fmtSigned(delta(q(s.key, con, prof, level, p), q(human, con, prof, level, p)));
+    }
+  }
+
+  function renderHeat() {
+    const { prof, con, human, stage } = state;
+    const s = STAGE[stage];
+    document.getElementById("heat-caption").textContent = `半巨人 ${s.label} 减去「${humanLabel()}」的同分位差；${PROF[prof].label}，${conLabel(con)}。蓝色是半巨人领先，红色是人类领先。0 级是出生生命。`;
+    const cols = [0, ...PICKS, 100];
+    const vals = [];
+    for (let lv = 0; lv <= D.maxLevel; lv++) vals.push(cols.map((p) => delta(q(stage, con, prof, lv, p), q(human, con, prof, lv, p))));
+    const inner = vals.flatMap((r) => r.slice(1, -1));
+    const maxAbs = Math.max(1e-9, ...inner.map(Math.abs));
+    const color = diverging(maxAbs);
+    scaleLegend(document.getElementById("heat-scale"), maxAbs, "人类领先", "半巨人领先");
+    const t = document.getElementById("heat-table"); t.textContent = "";
+    const head = t.createTHead().insertRow();
+    const th0 = document.createElement("th"); th0.textContent = "等级"; head.appendChild(th0);
+    for (const p of cols) { const th = document.createElement("th"); th.textContent = pLabel(p); head.appendChild(th); }
+    const tb = t.createTBody();
+    vals.forEach((row, lv) => {
+      const tr = tb.insertRow();
+      const h = document.createElement("th"); h.textContent = lv + " 级"; tr.appendChild(h);
+      row.forEach((v, j) => {
+        const td = tr.insertCell();
+        const c = color(j === 0 || j === cols.length - 1 ? Math.max(-maxAbs, Math.min(maxAbs, v)) : v);
+        td.style.background = c.bg; td.style.color = c.fg;
+        td.textContent = fmtSigned(v);
+        attachCellTip(td, () => ({ title: `${lv} 级 · ${pLabel(cols[j])}`, rows: [
+          { color: s.color, value: String(q(stage, con, prof, lv, cols[j])), label: "半巨人 " + s.label },
+          { color: "--human", value: String(q(human, con, prof, lv, cols[j])), label: humanLabel() },
+          { value: fmtSigned(v), label: "差值" },
+        ] }));
+      });
+    });
+  }
+
+  function renderFan() {
+    const { prof, con, human, stage } = state;
+    const s = STAGE[stage];
+    document.getElementById("fan-caption").textContent = `浅色带是 5%–95%，深色带是 25%–75%，线是中位数。${PROF[prof].label}，${conLabel(con)}。`;
+    const xs = []; for (let lv = 0; lv <= D.maxLevel; lv++) xs.push(lv);
+    const band = (vk, a, b) => ({ lo: xs.map((lv) => q(vk, con, prof, lv, a)), hi: xs.map((lv) => q(vk, con, prof, lv, b)) });
+    legend(document.getElementById("fan-legend"), [{ label: humanLabel(), color: "--human" }, { label: "半巨人 " + s.label, color: s.color }]);
+    lineChart(document.getElementById("fan-chart"), {
+      xs, xDomain: [0, D.maxLevel], xTicks: [0, 5, 10, 15, 20], xFmt: (v) => v + " 级", xTitle: "晋升次数",
+      bands: [
+        Object.assign({ color: "--human", opacity: 0.12 }, band(human, 5, 95)),
+        Object.assign({ color: "--human", opacity: 0.18 }, band(human, 25, 75)),
+        Object.assign({ color: s.color, opacity: 0.14 }, band(stage, 5, 95)),
+        Object.assign({ color: s.color, opacity: 0.22 }, band(stage, 25, 75)),
+      ],
+      series: [
+        { label: humanLabel(), color: "--human", ys: xs.map((lv) => q(human, con, prof, lv, 50)) },
+        { label: s.label, color: s.color, ys: xs.map((lv) => q(stage, con, prof, lv, 50)) },
+      ],
+      height: 340, integer: true, aria: "生命成长区间",
+      tip: (i) => {
+        const lv = xs[i];
+        const row = (vk, color, name) => ({ color, value: `${q(vk, con, prof, lv, 50)}`, label: `${name} 中位（5%–95%：${q(vk, con, prof, lv, 5)}–${q(vk, con, prof, lv, 95)}）` });
+        return { title: `${lv} 级`, rows: [row(stage, s.color, "半巨人"), row(human, "--human", "人类"), { value: fmtSigned(q(stage, con, prof, lv, 50) - q(human, con, prof, lv, 50), "hp"), label: "中位差" }] };
+      },
+    });
+  }
+
+  function renderWin() {
+    const { prof, con, human } = state;
+    const xs = []; for (let lv = 0; lv <= D.maxLevel; lv++) xs.push(lv);
+    legend(document.getElementById("win-legend"), STAGES.map((s) => ({ label: "半巨人 " + s.label, color: s.color })));
+    lineChart(document.getElementById("win-chart"), {
+      xs, xDomain: [0, D.maxLevel], xTicks: [0, 5, 10, 15, 20], xFmt: (v) => v + " 级", xTitle: `晋升次数（对照「${humanLabel()}」）`,
+      yDomain: [0, 1], yStep: 0.25, yFmt: (v) => (v * 100).toFixed(0) + "%", refs: [{ y: 0.5, label: "50%" }],
+      series: STAGES.map((s) => ({ label: s.label, color: s.color, ys: xs.map((lv) => win(s.key, human, con, prof, lv).gt), dots: true })),
+      height: 300, aria: "半巨人生命高于人类的概率",
+      tip: (i) => ({ title: `${xs[i]} 级 · 胜 / 平 / 负`, rows: STAGES.map((s) => { const w = win(s.key, human, con, prof, xs[i]); return { color: s.color, value: pct(w.gt), label: `${s.short}　平 ${pct(w.eq)} · 负 ${pct(w.lt)}` }; }) }),
+    });
+    const t = document.getElementById("win-table"); t.textContent = "";
+    const head = t.createTHead().insertRow();
+    for (const h of ["等级", ...STAGES.map((s) => s.short + " 胜"), ...STAGES.map((s) => s.short + " 平")]) { const th = document.createElement("th"); th.textContent = h; head.appendChild(th); }
+    const tb = t.createTBody();
+    for (const lv of xs) {
+      const tr = tb.insertRow(); tr.insertCell().textContent = lv + " 级";
+      for (const s of STAGES) tr.insertCell().textContent = pct(win(s.key, human, con, prof, lv).gt);
+      for (const s of STAGES) tr.insertCell().textContent = pct(win(s.key, human, con, prof, lv).eq);
+    }
+  }
+
+  function renderCon() {
+    const { prof, human, level } = state;
+    const rows = D.cons.slice(0, -1).concat(["mix"]);
+    const vals = rows.map((c) => STAGES.map((s) => delta(q(s.key, c, prof, level, 50), q(human, c, prof, level, 50))));
+    const maxAbs = Math.max(1e-9, ...vals.flat().map(Math.abs));
+    const color = diverging(maxAbs);
+    scaleLegend(document.getElementById("con-scale"), maxAbs, "人类领先", "半巨人领先");
+    const t = document.getElementById("con-table"); t.textContent = "";
+    const head = t.createTHead().insertRow();
+    for (const h of ["基础体质", "ROLL概率", ...STAGES.map((s) => s.label)]) { const th = document.createElement("th"); th.textContent = h; head.appendChild(th); }
+    const tb = t.createTBody();
+    const wMax = Math.max(...Object.values(D.conWeights));
+    rows.forEach((c, i) => {
+      const tr = tb.insertRow();
+      const h = document.createElement("th"); h.textContent = c === "mix" ? "加权" : c + (Number(c) % 2 ? "（奇）" : ""); tr.appendChild(h);
+      const rc = tr.insertCell(); rc.className = "roll";
+      if (c !== "mix") { const bar = document.createElement("span"); bar.className = "rollbar"; bar.style.width = (D.conWeights[c] / wMax * 54).toFixed(1) + "px"; rc.append(bar, document.createTextNode(pct(D.conWeights[c]))); }
+      else rc.textContent = "100%";
+      STAGES.forEach((s, j) => {
+        const v = vals[i][j]; const w = win(s.key, human, c, prof, level);
+        const td = tr.insertCell(); const col = color(v);
+        td.style.background = col.bg; td.style.color = col.fg;
+        td.textContent = fmtSigned(v);
+        const sm = document.createElement("small"); sm.textContent = pct(w.gt, 0); td.appendChild(sm);
+        attachCellTip(td, () => ({ title: `${conLabel(c)} · ${level} 级 · ${s.label}`, rows: [
+          { color: s.color, value: String(q(s.key, c, prof, level, 50)), label: "半巨人中位" },
+          { color: "--human", value: String(q(human, c, prof, level, 50)), label: "人类中位" },
+          { value: pct(w.gt), label: `胜率（平 ${pct(w.eq)}）` },
+        ] }));
+      });
+    });
+  }
+
+  function renderProf() {
+    const { con, human, level, stage } = state;
+    const s = STAGE[stage];
+    document.getElementById("prof-caption").textContent = `半巨人 ${s.label} 对「${humanLabel()}」，${conLabel(con)}，${level} 级。点为 5%、50%、95% 三个分位上的差值，右侧为胜率。`;
+    legend(document.getElementById("prof-legend"), [{ label: "5% / 95% 分位差", color: "--muted" }, { label: "中位差", color: s.color }]);
+    const host = document.getElementById("prof-chart"); host.textContent = "";
+    const rows = D.professions.map((p) => {
+      const d = (pp) => delta(q(stage, con, p.key, level, pp), q(human, con, p.key, level, pp));
+      return { p, lo: d(5), mid: d(50), hi: d(95), w: win(stage, human, con, p.key, level) };
+    });
+    const W = Math.max(300, host.clientWidth || 640);
+    const narrow = W < 560;
+    const rowH = narrow ? 56 : 40, m = { l: narrow ? 12 : 230, r: 74, t: 8, b: 28 };
+    const H = m.t + m.b + rowH * rows.length;
+    let lo = Math.min(0, ...rows.map((r) => Math.min(r.lo, r.hi))), hi = Math.max(0, ...rows.map((r) => Math.max(r.lo, r.hi)));
+    const dom = niceDomain(lo, hi, narrow ? 3 : 5, state.unit !== "pct");
+    const x = scale(dom.lo, dom.hi, m.l, W - m.r);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "各职业生命差" }, host);
+    for (const t of tickList(dom.lo, dom.hi, dom.step)) {
+      el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, style: `stroke:${cvar(t === 0 ? "--axis" : "--grid")}` }, svg);
+      el("text", { x: x(t), y: H - m.b + 16, "text-anchor": "middle", class: "axis-text", text: fmtSigned(t) }, svg);
+    }
+    rows.forEach((r, i) => {
+      const cy = m.t + rowH * i + (narrow ? rowH - 16 : rowH / 2);
+      el("text", { x: narrow ? m.l : m.l - 10, y: narrow ? cy - 14 : cy + 4, "text-anchor": narrow ? "start" : "end", class: "axis-title", text: r.p.label }, svg);
+      el("line", { x1: x(Math.min(r.lo, r.hi)), x2: x(Math.max(r.lo, r.hi)), y1: cy, y2: cy, style: `stroke:${cvar("--muted")};stroke-width:2;stroke-linecap:round` }, svg);
+      for (const v of [r.lo, r.hi]) el("circle", { cx: x(v), cy, r: 4, style: `fill:${cvar("--muted")};stroke:${cvar("--surface")};stroke-width:2` }, svg);
+      el("circle", { cx: x(r.mid), cy, r: 5.5, style: `fill:${cvar(s.color)};stroke:${cvar("--surface")};stroke-width:2` }, svg);
+      el("text", { x: W - m.r + 8, y: cy + 4, class: "axis-text", text: "胜 " + pct(r.w.gt, 1) }, svg);
+      const hit = el("rect", { x: 0, y: m.t + rowH * i, width: W, height: rowH, style: "fill:transparent" }, svg);
+      hit.addEventListener("pointermove", (ev) => showTip({ title: r.p.label, rows: [
+        { color: "--muted", value: fmtSigned(r.lo), label: "5% 分位差" },
+        { color: s.color, value: fmtSigned(r.mid), label: "中位差" },
+        { color: "--muted", value: fmtSigned(r.hi), label: "95% 分位差" },
+        { value: pct(r.w.gt), label: `胜率（平 ${pct(r.w.eq)}）` },
+      ] }, ev.clientX, ev.clientY));
+      hit.addEventListener("pointerleave", hideTip);
+    });
+  }
+
+  function renderTable() {
+    const { prof, con, human, level } = state;
+    document.getElementById("table-caption").textContent = `${PROF[prof].label}，${conLabel(con)}，${level} 级。胜率与中位差均相对「${humanLabel()}」；半巨人 G110 与 G130 骰数、体质相同，数值一致。`;
+    const t = document.getElementById("all-table"); t.textContent = "";
+    const cols = ["变体", "均值", "标准差", "理论最低", "1%", "5%", "25%", "50%", "75%", "95%", "99%", "理论最高", "中位差", "胜率"];
+    const head = t.createTHead().insertRow();
+    for (const h of cols) { const th = document.createElement("th"); th.textContent = h; head.appendChild(th); }
+    const tb = t.createTBody();
+    for (const v of D.variants) {
+      const tr = tb.insertRow();
+      if (v.key === human) tr.className = "is-base";
+      const c0 = tr.insertCell();
+      const k = document.createElement("span"); k.className = "key";
+      const st = STAGES.find((s) => s.key === v.base);
+      k.style.background = cvar(v.group === "human" ? "--human" : st ? st.color : "--muted");
+      c0.append(k, document.createTextNode(v.label + (v.group === "human" ? "（" + v.note + "）" : "")));
+      const qs = [0, 1, 5, 25, 50, 75, 95, 99, 100].map((p) => q(v.key, con, prof, level, p));
+      const cells = [mean(v.key, con, prof, level).toFixed(1), sd(v.key, con, prof, level).toFixed(1), ...qs,
+        fmtSigned(delta(q(v.key, con, prof, level, 50), q(human, con, prof, level, 50))),
+        v.group === "half_giant" ? pct(win(v.key, human, con, prof, level).gt) : "—"];
+      for (const c of cells) tr.insertCell().textContent = c;
+    }
+  }
+
+  function renderCaveats() {
+    const items = [
+      "半巨人数值来自第五版提案，尚未进入生产内容；当前成长度只在建卡时写入，常规游玩中的半巨人会停在 G18。G50 以上各列描述的是成长入口接通后的潜在强度。",
+      "每个半巨人阶段都假设首次就职前已达到该阶段并保持不变。实际若在晋升途中跨阶段，已完成的晋升不补掷，生命会落在相邻两列之间。",
+      "当前每个职业 max_rank 为 5；20 级按本轮设定的连续同职业晋升计算。多职业时每次晋升按该次职业的骰面结算，可参考对应骰面的列。",
+      "未计入技能训练带来的体质成长、装备、临时效果与其他生命修正。人类种族 trait 与出身 trait 不含生命百分比修正（脚本已校验）。",
+      "同分位差是两条分布在同一百分位上的值相减，不是“差值分布”的分位。胜率按同一组基础ROLL、两边独立掷生命骰计算。",
+      "体质为 4 时调整值为 −3，单次增量可能被“最低 1”截住，半巨人与人类都受影响，因此低体质行的差值会偏小。",
+    ];
+    const ul = document.getElementById("caveats");
+    for (const s of items) { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); }
+    const li = document.createElement("li");
+    li.append(document.createTextNode("重新生成："));
+    const c = document.createElement("code"); c.textContent = "python tools/race_hp_analysis/half_giant_vs_human_hp.py --out tmp/half_giant_hp";
+    li.append(c, document.createTextNode("。脚本同时输出 summary.csv（每个变体×体质×职业×等级的分位与均值）和 pairwise.csv（每组半巨人×人类的胜率与分位差）。"));
+    ul.appendChild(li);
+  }
+
+  function renderDynamic() {
+    hideTip();
+    renderTiles(); renderGain(); renderQuant(); renderHeat(); renderFan(); renderWin(); renderCon(); renderProf(); renderTable();
+  }
+
+  renderMeta(); renderFindings(); renderRules(); buildFilters(); renderCaveats();
+  renderDice(); renderDynamic();
+
+  let lastW = document.querySelector(".page").clientWidth;
+  let timer = 0;
+  new ResizeObserver(() => {
+    const w = document.querySelector(".page").clientWidth;
+    if (Math.abs(w - lastW) < 2) return;
+    lastW = w; clearTimeout(timer);
+    timer = setTimeout(() => { renderDice(); renderDynamic(); }, 120);
+  }).observe(document.querySelector(".page"));
+  const rerender = () => { renderDice(); renderDynamic(); };
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender); } catch (e) { /* old browsers */ }
+  new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>

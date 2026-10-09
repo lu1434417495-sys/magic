@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "domain": "racial_growth_profiles",
+  "family": "tiefling",
+  "templates": {},
+  "entries": [
+    {
+      "profile_id": "tiefling_growth",
+      "race_id": "tiefling",
+      "cap": 18,
+      "initial_points": 18,
+      "stages": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "minimum_points": 0,
+          "attribute_modifiers": []
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "完全成熟",
+          "minimum_points": 18,
+          "attribute_modifiers": []
+        }
+      ]
+    }
+  ]
+}

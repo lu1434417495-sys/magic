@@ -1,0 +1,384 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+public partial class run_battle_ai_state_resolver_regression : LifecycleTestSceneTree
+{
+    private readonly TestHarness _test = new();
+
+    public override void _Initialize()
+    {
+        TestResolvesCustomStateNamesWithoutMutatingUnitState();
+        TestAllyLowHpExcludesSelf();
+        TestNearestEnemyDistanceAndStickyRuleAreDataDriven();
+        TestSkillAffordanceUsesPlanCacheAndContextLazyCache();
+        TestContextLazySkillAffordanceRequiresTypedSkillDefs();
+
+        RequestTestExit(_test.Finish("Battle AI state resolver regression"));
+    }
+
+    private void TestResolvesCustomStateNamesWithoutMutatingUnitState()
+    {
+        Fixture fixture = BuildFixture();
+        EnemyAiBrainDefinition brain = BuildBrain(
+            "hold",
+            Rule("recover_low_hp", 10, "recover", Condition("self_hp_at_or_below_basis_points", basisPoints: 3000)),
+            Rule("hold_default", 20, "hold", Condition("always"))
+        );
+        fixture.Actor.ai_state_id = "hold";
+        fixture.Actor.SetCurrentHp(5);
+        fixture.Actor.attribute_snapshot.SetValue("hp_max", 20);
+
+        BattleAiStateResolver.TransitionResult result = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+
+        _test.Eq(result.PreviousStateId, new StringName("hold"), "resolver 应记录原 state。");
+        _test.Eq(result.StateId, new StringName("recover"), "低血量应按 rule 切到自定义 recover。");
+        _test.Eq(result.RuleId, new StringName("recover_low_hp"), "trace 应记录命中的 rule。");
+        _test.Eq(fixture.Actor.ai_state_id, new StringName("hold"), "resolver 本身不得写 unit_state.ai_state_id。");
+    }
+
+    private void TestAllyLowHpExcludesSelf()
+    {
+        Fixture fixture = BuildFixture();
+        EnemyAiBrainDefinition brain = BuildBrain(
+            "hold",
+            Rule("aid_low_ally", 10, "aid_ally", Condition("ally_hp_at_or_below_basis_points", basisPoints: 5000)),
+            Rule("hold_default", 20, "hold", Condition("always"))
+        );
+        fixture.Actor.SetCurrentHp(1);
+        fixture.Actor.attribute_snapshot.SetValue("hp_max", 20);
+
+        BattleAiStateResolver.TransitionResult selfOnlyResult = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+        _test.Eq(selfOnlyResult.StateId, new StringName("hold"), "ally_hp_at_or_below 不应把自己算成低血友军。");
+
+        fixture.Ally.SetCurrentHp(5);
+        fixture.Ally.attribute_snapshot.SetValue("hp_max", 20);
+        BattleAiStateResolver.TransitionResult allyResult = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+        _test.Eq(allyResult.StateId, new StringName("aid_ally"), "其他同阵营单位低血时才应进入 aid_ally。");
+    }
+
+    private void TestNearestEnemyDistanceAndStickyRuleAreDataDriven()
+    {
+        Fixture fixture = BuildFixture();
+        EnemyAiBrainDefinition brain = BuildBrain(
+            "hold",
+            Rule(
+                "stay_close_range",
+                5,
+                "close_range",
+                Condition("current_state_is", stateIds: new[] { new StringName("close_range") }),
+                Condition("nearest_enemy_distance_at_or_below", maxDistance: 3),
+                fromStateIds: new[] { new StringName("close_range") }
+            ),
+            Rule("enter_close_range", 10, "close_range", Condition("nearest_enemy_distance_at_or_below", maxDistance: 2)),
+            Rule("hold_default", 20, "hold", Condition("always"))
+        );
+        fixture.Actor.ai_state_id = "hold";
+        fixture.Enemy.SetAnchorCoord(new Vector2I(3, 1));
+        fixture.GridService.PlaceUnit(fixture.State, fixture.Enemy, fixture.Enemy.GetAnchorCoord(), true);
+
+        BattleAiStateResolver.TransitionResult enterResult = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+        _test.Eq(enterResult.StateId, new StringName("close_range"), "距离 2 时应进入 close_range。");
+
+        fixture.Actor.ai_state_id = "close_range";
+        fixture.Enemy.SetAnchorCoord(new Vector2I(4, 1));
+        fixture.GridService.PlaceUnit(fixture.State, fixture.Enemy, fixture.Enemy.GetAnchorCoord(), true);
+        BattleAiStateResolver.TransitionResult stickyResult = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+        _test.Eq(stickyResult.RuleId, new StringName("stay_close_range"), "sticky 行为应由 current_state_is + 距离 rule 表达。");
+        _test.Eq(stickyResult.StateId, new StringName("close_range"), "距离 3 时应保持 close_range。");
+    }
+
+    private void TestSkillAffordanceUsesPlanCacheAndContextLazyCache()
+    {
+        Fixture fixture = BuildFixture();
+        SkillDefinition supportSkill = BuildSupportSkill("aid_spell");
+        fixture.Context.SetSkillDefinitions(
+            new Dictionary<StringName, SkillDefinition>
+            {
+                [supportSkill.SkillId] = supportSkill,
+            }
+        );
+        fixture.Actor.SetKnownActiveSkillIds(new[] { supportSkill.SkillId });
+        fixture.Actor.SetKnownSkillLevelTyped(supportSkill.SkillId, 1);
+        EnemyAiBrainDefinition brain = BuildBrain(
+            "hold",
+            Rule("aid_skill_available", 10, "aid_ally", Condition("has_skill_affordance", affordances: new[] { new StringName("ally_heal") })),
+            Rule("hold_default", 20, "hold", Condition("always"))
+        );
+
+        using var plan = new BattleAiRuntimeActionPlan();
+        plan.SetSource(fixture.Actor, brain);
+        plan.SetSkillAffordanceRecordTyped(
+            new BattleAiSkillAffordanceRecord
+            {
+                skill_id = supportSkill.SkillId,
+                affordances = new() { "ally_heal" },
+                action_families = new() { "use_unit_skill" },
+            }
+        );
+        fixture.Context.runtime_action_plan = plan;
+
+        BattleAiStateResolver.TransitionResult planResult = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+        _test.Eq(planResult.StateId, new StringName("aid_ally"), "production path 应优先读取 runtime plan 的 affordance cache。");
+
+        fixture.Context.runtime_action_plan = null;
+        fixture.Actor.ai_state_id = "hold";
+        BattleAiStateResolver.TransitionResult lazyResult = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+        _test.Eq(lazyResult.StateId, new StringName("aid_ally"), "无 plan 的测试路径应按 skill definitions lazy classify。");
+    }
+
+    private void TestContextLazySkillAffordanceRequiresTypedSkillDefs()
+    {
+        Fixture fixture = BuildFixture();
+        SkillDefinition supportSkill = BuildSupportSkill("aid_spell");
+        fixture.Actor.SetKnownActiveSkillIds(new[] { supportSkill.SkillId });
+        fixture.Actor.SetKnownSkillLevelTyped(supportSkill.SkillId, 1);
+        EnemyAiBrainDefinition brain = BuildBrain(
+            "hold",
+            Rule("aid_skill_available", 10, "aid_ally", Condition("has_skill_affordance", affordances: new[] { new StringName("ally_heal") })),
+            Rule("hold_default", 20, "hold", Condition("always"))
+        );
+
+        fixture.Context.SetSkillDefinitions(new Dictionary<StringName, SkillDefinition>());
+        BattleAiStateResolver.TransitionResult missingTypedDefsResult = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+        _test.Eq(missingTypedDefsResult.StateId, new StringName("hold"), "skill definitions lazy cache 不应从空 typed index 恢复。");
+
+        fixture.Context.SetSkillDefinitions(
+            new Dictionary<StringName, SkillDefinition>
+            {
+                [supportSkill.SkillId] = supportSkill,
+            }
+        );
+        BattleAiStateResolver.TransitionResult typedIndexResult = fixture.Resolver.ResolveTyped(
+            fixture.Context,
+            brain
+        );
+        _test.Eq(typedIndexResult.StateId, new StringName("aid_ally"), "skill definitions lazy cache 应消费 typed skill index。");
+    }
+
+    private static Fixture BuildFixture()
+    {
+        var state = new BattleState
+        {
+            battle_id = "resolver_regression",
+            map_size = new Vector2I(6, 4),
+            timeline = new BattleTimelineState(),
+        };
+        for (int y = 0; y < state.map_size.Y; y++)
+        {
+            for (int x = 0; x < state.map_size.X; x++)
+            {
+                var cell = new BattleCellState { coord = new Vector2I(x, y) };
+                state.SetCell(cell.coord, cell);
+            }
+        }
+
+        var gridService = new BattleGridService();
+        BattleUnitState actor = Unit("actor", "hostile", new Vector2I(1, 1));
+        BattleUnitState ally = Unit("ally", "hostile", new Vector2I(1, 2));
+        BattleUnitState enemy = Unit("enemy", "player", new Vector2I(5, 1));
+        AddUnit(gridService, state, actor, true);
+        AddUnit(gridService, state, ally, true);
+        AddUnit(gridService, state, enemy, false);
+
+        var context = new BattleAiContext
+        {
+            state = state,
+            unit_state = actor,
+            grid_service = gridService,
+        };
+        context.SetSkillDefinitions(new Dictionary<StringName, SkillDefinition>());
+
+        return new Fixture
+        {
+            State = state,
+            GridService = gridService,
+            Actor = actor,
+            Ally = ally,
+            Enemy = enemy,
+            Context = context,
+            Resolver = new BattleAiStateResolver(),
+        };
+    }
+
+    private static EnemyAiBrainDefinition BuildBrain(
+        StringName defaultStateId,
+        params EnemyAiTransitionRuleDefinition[] rules
+    )
+    {
+        return new EnemyAiBrainDefinition(
+            "resolver_brain",
+            defaultStateId,
+            BattleAiScoreProfileDefinition.Default,
+            new[]
+            {
+                State("hold"),
+                State("recover"),
+                State("aid_ally"),
+                State("close_range"),
+            },
+            rules ?? Array.Empty<EnemyAiTransitionRuleDefinition>()
+        );
+    }
+
+    private static EnemyAiStateDefinition State(StringName stateId) =>
+        new(
+            stateId,
+            new EnemyAiActionDefinition[] { Wait(new StringName($"{stateId}_wait")) },
+            Array.Empty<EnemyAiGenerationSlotDefinition>()
+        );
+
+    private static WaitActionDefinition Wait(StringName actionId) =>
+        new(
+            actionId,
+            "",
+            BattleAiActionIntent.Positioning,
+            activeRestActionBaseScore: 10,
+            activeRestMinStaminaResidue: 1
+        );
+
+    private static EnemyAiTransitionRuleDefinition Rule(
+        StringName ruleId,
+        int order,
+        StringName targetStateId,
+        params EnemyAiTransitionConditionDefinition[] conditions
+    ) =>
+        Rule(ruleId, order, targetStateId, conditions, Array.Empty<StringName>());
+
+    private static EnemyAiTransitionRuleDefinition Rule(
+        StringName ruleId,
+        int order,
+        StringName targetStateId,
+        EnemyAiTransitionConditionDefinition firstCondition,
+        EnemyAiTransitionConditionDefinition secondCondition,
+        StringName[] fromStateIds
+    ) =>
+        Rule(ruleId, order, targetStateId, new[] { firstCondition, secondCondition }, fromStateIds);
+
+    private static EnemyAiTransitionRuleDefinition Rule(
+        StringName ruleId,
+        int order,
+        StringName targetStateId,
+        EnemyAiTransitionConditionDefinition[] conditions,
+        StringName[] fromStateIds
+    ) =>
+        new(
+            ruleId,
+            order,
+            fromStateIds ?? Array.Empty<StringName>(),
+            targetStateId,
+            conditions ?? Array.Empty<EnemyAiTransitionConditionDefinition>(),
+            ""
+        );
+
+    private static EnemyAiTransitionConditionDefinition Condition(
+        StringName predicate,
+        int basisPoints = -1,
+        int maxDistance = -1,
+        StringName[] stateIds = null,
+        StringName[] affordances = null
+    ) =>
+        new(
+            predicate,
+            basisPoints,
+            maxDistance,
+            stateIds ?? Array.Empty<StringName>(),
+            affordances ?? Array.Empty<StringName>()
+        );
+
+    private static BattleUnitState Unit(StringName unitId, StringName factionId, Vector2I coord)
+    {
+        var unit = new BattleUnitState
+        {
+            unit_id = unitId,
+            display_name = unitId.ToString(),
+            faction_id = factionId,
+            control_mode = "ai",
+        }.WithCombatResourcesForTest(
+            hp: 20,
+            mp: 2,
+            stamina: 2,
+            ap: 2,
+            isAlive: true
+        );
+        unit.SetAnchorCoord(coord);
+        unit.attribute_snapshot.SetValue("hp_max", 20);
+        return unit;
+    }
+
+    private static void AddUnit(
+        BattleGridService gridService,
+        BattleState state,
+        BattleUnitState unit,
+        bool isEnemy
+    )
+    {
+        gridService.PlaceUnit(state, unit, unit.GetAnchorCoord(), true);
+        state.SetUnit(unit);
+        if (isEnemy)
+        {
+            state.enemy_unit_ids.Add(unit.unit_id);
+        }
+        else
+        {
+            state.ally_unit_ids.Add(unit.unit_id);
+        }
+    }
+
+    private static SkillDefinition BuildSupportSkill(StringName skillId) =>
+        TestSkillDefinitionProjection.BuildSkill(
+            skillId,
+            "测试支援",
+            TestSkillDefinitionProjection.BuildCombatProfile(
+                skillId,
+                effects: new[]
+                {
+                    TestSkillDefinitionProjection.BuildEffect(
+                        "heal",
+                        effectTargetTeamFilter: "ally",
+                        power: 8
+                    ),
+                },
+                targetMode: "unit",
+                targetTeamFilter: "ally",
+                targetSelectionMode: BattleTypedNames.ToStringName(
+                    BattleTargetSelectionMode.SingleUnit
+                )
+            )
+        );
+
+    private sealed class Fixture
+    {
+        public BattleState State;
+        public BattleGridService GridService;
+        public BattleUnitState Actor;
+        public BattleUnitState Ally;
+        public BattleUnitState Enemy;
+        public BattleAiContext Context;
+        public BattleAiStateResolver Resolver;
+    }
+}

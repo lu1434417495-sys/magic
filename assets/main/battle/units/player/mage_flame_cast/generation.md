@@ -1,0 +1,10 @@
+# 焚掌喷流四向双掌施法图集
+
+- 生成方式：内置 `image_gen`，以 `basic_mage_4way.png` 和 `mage_attack/front_right.png` 作风格和人物身份参考；原图未修改。
+- 原始输出：`C:\Users\lu\.codex\generated_images\01a0c137-bd83-7201-9820-49b288b58db1\exec-abc3bd87-7917-437b-9f08-72b3a4d7fe7e.png`
+- 项目文件：`atlas.png`，1086 × 1448 RGBA，3 列 × 4 行，每格 362 × 362，左上角 alpha 为 0。
+- 帧：列 0 蓄热、列 1 双掌前推、列 2 收势。实际播放采用第 0 行作为 front_right，第 3 行作为 back_right；front_left、back_left 在播放器中水平镜像各自对应行。第 1、2 行保留在原始产物中，但其姿态方向不够一致，不用于播放。
+
+生成提示词：
+
+> Use case: stylized-concept. Asset type: production 2D isometric battle character animation spritesheet for Godot, transparent PNG with actual alpha. The two supplied images are STYLE AND CHARACTER IDENTITY REFERENCES, not edit targets: preserve the same older gray-haired and bearded male mage, navy blue gold-trimmed hooded robe, belt pouch, boots, painterly realistic game-art rendering, body proportions and isometric camera angle. Make a NEW 3-column by 4-row orthogonal spritesheet of twelve full-body isolated character poses. Exactly equal-sized transparent cells, consistent character scale and feet baseline within every cell, generous empty spacing, no overlap or clipping. Rows top to bottom: front_right, front_left, back_left, back_right as shown by the 4-way reference. Columns left to right: 1) anticipation, shoulders drawn back and BOTH EMPTY HANDS visible near chest gathering heat, 2) contact, BOTH EMPTY HANDS thrust straight forward in that row's direction with clearly distinct outstretched arms and open palms, 3) recovery, both empty hands lower while body returns to guard. Never draw the staff, wand, rod, weapon, orb, flame, magic aura, smoke, ground, background, grid, dividers, captions, text or watermark. The flames will be rendered separately by code. Keep the same feet planted in each cell and stable height in every pose. On back views hands should remain visibly projected past the silhouette in the indicated left/right diagonal. Pure transparent background throughout including gaps between cells, no checkerboard baked in. Aim for clean frame-by-frame production sprites rather than a concept layout.

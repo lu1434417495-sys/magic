@@ -1,0 +1,2371 @@
+{
+  "orbit_status_profiles": {
+    "arcane_orbit_ready": "arcane_orbit"
+  },
+  "fireball": {
+    "template": "projectile_burst",
+    "assets": {
+      "atlas": "battle.animation.fireball_atlas",
+      "sounds": {
+        "charge": "battle.animation.fireball_charge",
+        "flight": "battle.animation.fireball_flight",
+        "burst": "battle.animation.fireball_burst",
+        "fizzle": "battle.animation.fireball_fizzle"
+      }
+    },
+    "charge_seconds": 0.26,
+    "flight_time_scale": 1.0,
+    "recovery_seconds": 0.7,
+    "impact_hold_seconds": 0.05,
+    "effect_scale": 1.0,
+    "shake_scale": 1.0,
+    "volume_db": 0.0,
+    "tint": "#ffffff"
+  },
+  "chain_lightning": {
+    "template": "chain",
+    "assets": {
+      "atlas": "",
+      "sounds": {
+        "charge": "battle.animation.chain_lightning_charge",
+        "arc": "battle.animation.chain_lightning_arc",
+        "impact": "battle.animation.chain_lightning_impact",
+        "blocked": "battle.animation.chain_lightning_blocked",
+        "tail": "battle.animation.chain_lightning_tail",
+        "fizzle": "battle.animation.chain_lightning_fizzle"
+      }
+    },
+    "charge_seconds": 0.22,
+    "flight_time_scale": 1.0,
+    "recovery_seconds": 0.35,
+    "impact_hold_seconds": 0.03,
+    "effect_scale": 1.0,
+    "shake_scale": 1.0,
+    "volume_db": 0.0,
+    "tint": "#ffffff"
+  },
+  "variants": {
+    "gravity_sink": {
+      "template": "gravity_sink",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.52,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.76,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 1.05,
+      "shake_scale": 0.9,
+      "volume_db": -4.0,
+      "tint": "#7b3fa3"
+    },
+    "crystal_pike": {
+      "template": "crystal_pike",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.065,
+      "effect_scale": 1.05,
+      "shake_scale": 0.9,
+      "volume_db": -3.0,
+      "tint": "#8f67ed"
+    },
+    "storm_call": {
+      "template": "storm_call",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.58,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.8,
+      "impact_hold_seconds": 0.085,
+      "effect_scale": 1.05,
+      "shake_scale": 1.05,
+      "volume_db": -3,
+      "tint": "#EAF4FF"
+    },
+    "comet_drop": {
+      "template": "meteor_fall",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.fireball_charge",
+          "flight": "battle.animation.fireball_flight",
+          "impact": "battle.animation.fireball_burst",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.fireball_fizzle"
+        }
+      },
+      "charge_seconds": 0.54,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.9,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 1.15,
+      "shake_scale": 1.25,
+      "volume_db": -2.0,
+      "tint": "#ff9a42"
+    },
+    "hail_storm": {
+      "template": "hail_storm",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.56,
+      "flight_time_scale": 1.08,
+      "recovery_seconds": 0.62,
+      "impact_hold_seconds": 0.055,
+      "effect_scale": 1.0,
+      "shake_scale": 0.82,
+      "volume_db": -4.0,
+      "tint": "#b9efff"
+    },
+    "far_horizon": {
+      "template": "ranged_shot",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.aimed_shot_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.aimed_shot_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.aimed_shot_fizzle"
+        }
+      },
+      "charge_seconds": 0.72,
+      "flight_time_scale": 0.72,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 1.35,
+      "shake_scale": 1.15,
+      "volume_db": 1.0,
+      "tint": "#f2cf72"
+    },
+    "arrow_rain": {
+      "template": "arrow_rain",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.aimed_shot_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.aimed_shot_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.aimed_shot_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.85,
+      "impact_hold_seconds": 0.045,
+      "effect_scale": 1.0,
+      "shake_scale": 0.45,
+      "volume_db": -3.0,
+      "tint": "#ffffff"
+    },
+    "force_lance": {
+      "template": "sequential_lance",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.56,
+      "impact_hold_seconds": 0.045,
+      "effect_scale": 1.0,
+      "shake_scale": 0.65,
+      "volume_db": -3.0,
+      "tint": "#b5acff"
+    },
+    "burning_hands": {
+      "template": "flame_cone",
+      "assets": {
+        "atlas": "battle.animation.fireball_atlas",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.22,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.305,
+      "impact_hold_seconds": 0.035,
+      "effect_scale": 1.0,
+      "shake_scale": 0.55,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "frost_cone": {
+      "template": "frost_cone",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.045,
+      "effect_scale": 1.0,
+      "shake_scale": 0.65,
+      "volume_db": -4.0,
+      "tint": "#b3edff"
+    },
+    "absolute_zero": {
+      "template": "frost_collapse",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.absolute_zero_charge",
+          "flight": "battle.animation.absolute_zero_flight",
+          "impact": "battle.animation.absolute_zero_impact",
+          "blocked": "battle.animation.absolute_zero_blocked",
+          "fizzle": "battle.animation.absolute_zero_fizzle"
+        }
+      },
+      "charge_seconds": 0.44,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.9,
+      "impact_hold_seconds": 0.09,
+      "effect_scale": 1.0,
+      "shake_scale": 1.15,
+      "volume_db": -3.0,
+      "tint": "#96E8FF"
+    },
+    "azure_dragon": {
+      "template": "directional_beam",
+      "assets": {
+        "atlas": "battle.animation.azure_dragon_texture",
+        "sounds": {
+          "charge": "battle.animation.azure_dragon_charge",
+          "flight": "battle.animation.azure_dragon_flight",
+          "impact": "battle.animation.azure_dragon_impact",
+          "blocked": "battle.animation.azure_dragon_blocked",
+          "fizzle": "battle.animation.azure_dragon_fizzle"
+        }
+      },
+      "charge_seconds": 0.66,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.62,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 1.0,
+      "shake_scale": 1.0,
+      "volume_db": -3,
+      "tint": "#39C9D3"
+    },
+    "saint_blade_combo": {
+      "template": "aura_repeat_attack",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.32,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.3,
+      "impact_hold_seconds": 0.045,
+      "effect_scale": 1.0,
+      "shake_scale": 0.55,
+      "volume_db": -3.0,
+      "tint": "#ffe2a1"
+    },
+    "aura_slash": {
+      "template": "energy_slash",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.28,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.34,
+      "impact_hold_seconds": 0.045,
+      "effect_scale": 0.85,
+      "shake_scale": 0.65,
+      "volume_db": -3.0,
+      "tint": "#ffe2a1"
+    },
+    "arcane_orbit": {
+      "template": "orbit",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.38,
+      "flight_time_scale": 0.85,
+      "recovery_seconds": 0.36,
+      "impact_hold_seconds": 0.055,
+      "effect_scale": 1.0,
+      "shake_scale": 1.1,
+      "volume_db": -1.0,
+      "tint": "#ff3048"
+    },
+    "arcane_missile": {
+      "template": "ordered_projectiles",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.36,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.48,
+      "impact_hold_seconds": 0.035,
+      "effect_scale": 1.0,
+      "shake_scale": 0.35,
+      "volume_db": -3.0,
+      "tint": "#c6adff"
+    },
+    "armor_piercer": {
+      "template": "ranged_shot",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.aimed_shot_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.aimed_shot_blocked",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.aimed_shot_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 0.75,
+      "recovery_seconds": 0.62,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.8,
+      "volume_db": 0.0,
+      "tint": "#cde5ef"
+    },
+    "pinning_shot": {
+      "template": "ranged_shot",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.aimed_shot_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.aimed_shot_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.aimed_shot_fizzle"
+        }
+      },
+      "charge_seconds": 0.34,
+      "flight_time_scale": 0.85,
+      "recovery_seconds": 0.68,
+      "impact_hold_seconds": 0.055,
+      "effect_scale": 1.0,
+      "shake_scale": 0.65,
+      "volume_db": 0.0,
+      "tint": "#e9b76b"
+    },
+    "searing_orb": {
+      "template": "projectile_burst",
+      "assets": {
+        "atlas": "battle.animation.fireball_atlas",
+        "sounds": {
+          "charge": "battle.animation.fireball_charge",
+          "flight": "battle.animation.fireball_flight",
+          "burst": "battle.animation.fireball_burst",
+          "fizzle": "battle.animation.fireball_fizzle"
+        }
+      },
+      "charge_seconds": 0.18,
+      "flight_time_scale": 0.85,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 0.68,
+      "shake_scale": 0.6,
+      "volume_db": -3,
+      "tint": "#ffc788"
+    },
+    "aimed_shot": {
+      "template": "ranged_shot",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.aimed_shot_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.aimed_shot_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.aimed_shot_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.44,
+      "impact_hold_seconds": 0.035,
+      "effect_scale": 1.0,
+      "shake_scale": 0.65,
+      "volume_db": 0.0,
+      "tint": "#ebd69a"
+    },
+    "banshee_wail": {
+      "template": "radial_wave",
+      "assets": {
+        "atlas": "battle.animation.banshee_wail_texture",
+        "sounds": {
+          "charge": "battle.animation.banshee_wail_charge",
+          "flight": "battle.animation.banshee_wail_flight",
+          "impact": "battle.animation.banshee_wail_impact",
+          "blocked": "battle.animation.banshee_wail_blocked",
+          "fizzle": "battle.animation.banshee_wail_fizzle"
+        }
+      },
+      "charge_seconds": 0.4,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.76,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 1.0,
+      "shake_scale": 1.0,
+      "volume_db": -5.0,
+      "tint": "#b4eff2"
+    },
+    "obsidian_shards": {
+      "template": "obsidian_shards",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 1.0,
+      "impact_hold_seconds": 0.055,
+      "effect_scale": 0.96,
+      "shake_scale": 0.6,
+      "volume_db": -3,
+      "tint": "#ddd7f0"
+    },
+    "rime_burst": {
+      "template": "rime_burst",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.46,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 1.25,
+      "impact_hold_seconds": 0.045,
+      "effect_scale": 1.0,
+      "shake_scale": 0.22,
+      "volume_db": -3,
+      "tint": "#d9f5ff"
+    },
+    "sandstorm": {
+      "template": "sandstorm",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.sandstorm_charge",
+          "flight": "battle.animation.sandstorm_flight",
+          "impact": "battle.animation.sandstorm_impact",
+          "blocked": "battle.animation.sandstorm_blocked",
+          "fizzle": "battle.animation.sandstorm_fizzle"
+        }
+      },
+      "charge_seconds": 0.55,
+      "flight_time_scale": 1.1,
+      "recovery_seconds": 1.35,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 1.0,
+      "shake_scale": 0.3,
+      "volume_db": -3,
+      "tint": "#e0bc80"
+    },
+    "arcane_cataclysm": {
+      "template": "arcane_cataclysm",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.azure_dragon_charge",
+          "flight": "battle.animation.azure_dragon_flight",
+          "impact": "battle.animation.azure_dragon_impact",
+          "blocked": "battle.animation.azure_dragon_blocked",
+          "fizzle": "battle.animation.azure_dragon_fizzle"
+        }
+      },
+      "charge_seconds": 0.6,
+      "flight_time_scale": 0.92,
+      "recovery_seconds": 0.92,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 0.95,
+      "shake_scale": 0.8,
+      "volume_db": -4,
+      "tint": "#b88aef"
+    },
+    "grave_mist": {
+      "template": "grave_mist",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.banshee_wail_charge",
+          "flight": "battle.animation.banshee_wail_flight",
+          "impact": "battle.animation.banshee_wail_impact",
+          "blocked": "battle.animation.banshee_wail_blocked",
+          "fizzle": "battle.animation.banshee_wail_fizzle"
+        }
+      },
+      "charge_seconds": 0.56,
+      "flight_time_scale": 1.08,
+      "recovery_seconds": 1.05,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.24,
+      "volume_db": -7,
+      "tint": "#ffffff"
+    },
+    "tempest_ring": {
+      "template": "tempest_ring",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.sandstorm_charge",
+          "flight": "battle.animation.sandstorm_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 1.1,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 0.96,
+      "shake_scale": 0.72,
+      "volume_db": -4,
+      "tint": "#69B8FF"
+    },
+    "sunflare_bomb": {
+      "template": "sunflare_bomb",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.82,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.9,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "terra_pulse": {
+      "template": "terra_pulse",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.5,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.78,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.9,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "thunderclap": {
+      "template": "thunderclap",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.24,
+      "flight_time_scale": 0.75,
+      "recovery_seconds": 0.46,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 0.96,
+      "shake_scale": 1.05,
+      "volume_db": -4,
+      "tint": "#D5ECFF"
+    },
+    "ball_lightning": {
+      "template": "ball_lightning",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.46,
+      "flight_time_scale": 1.18,
+      "recovery_seconds": 0.72,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 1.0,
+      "shake_scale": 0.78,
+      "volume_db": -4,
+      "tint": "#E5FBFF"
+    },
+    "whiteout": {
+      "template": "whiteout",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.4,
+      "flight_time_scale": 2.0,
+      "recovery_seconds": 0.92,
+      "impact_hold_seconds": 0.025,
+      "effect_scale": 1.0,
+      "shake_scale": 0.18,
+      "volume_db": -5,
+      "tint": "#ffffff"
+    },
+    "glitter_dust": {
+      "template": "glitter_dust",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.4,
+      "flight_time_scale": 1,
+      "recovery_seconds": 0.8,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 1.0,
+      "shake_scale": 0.25,
+      "volume_db": -4,
+      "tint": "#e3a5ff"
+    },
+    "apocalypse_word": {
+      "template": "apocalypse_word",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.95,
+      "flight_time_scale": 1.6,
+      "recovery_seconds": 1.0,
+      "impact_hold_seconds": 0.2,
+      "effect_scale": 0.95,
+      "shake_scale": 1.8,
+      "volume_db": -4,
+      "tint": "#d991e8",
+      "motion": {
+        "origin": "in_place",
+        "spread": "edge_in",
+        "spread_seconds": 0.24,
+        "caster_pose": "channel",
+        "target_reaction": "recoil",
+        "sound_pitch": 0.72
+      }
+    },
+    "hallucinatory_field": {
+      "template": "hallucinatory_field",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.45,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 1.0,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 0.95,
+      "shake_scale": 0.25,
+      "volume_db": -4,
+      "tint": "#d8b9f3",
+      "motion": {
+        "origin": "hand",
+        "spread": "scatter",
+        "spread_seconds": 0.22,
+        "caster_pose": "swing",
+        "target_reaction": "sway",
+        "sound_pitch": 1.12
+      }
+    },
+    "living_meteor": {
+      "template": "living_meteor",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.8,
+      "flight_time_scale": 1.25,
+      "recovery_seconds": 1.0,
+      "impact_hold_seconds": 0.18,
+      "effect_scale": 0.95,
+      "shake_scale": 1.9,
+      "volume_db": -4.0,
+      "tint": "#ffb66b",
+      "motion": {
+        "origin": "sky",
+        "spread": "center_out",
+        "spread_seconds": 0.16,
+        "caster_pose": "raise",
+        "target_reaction": "recoil",
+        "sound_pitch": 0.74
+      }
+    },
+    "quicksand": {
+      "template": "quicksand",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.5,
+      "flight_time_scale": 1.3,
+      "recovery_seconds": 1.2,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 0.95,
+      "shake_scale": 0.9,
+      "volume_db": -4.0,
+      "tint": "#e1b16a",
+      "motion": {
+        "origin": "ground",
+        "spread": "edge_in",
+        "spread_seconds": 0.2,
+        "caster_pose": "slam",
+        "target_reaction": "sink",
+        "sound_pitch": 0.7
+      }
+    },
+    "silence_orb": {
+      "template": "silence_orb",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 1.05,
+      "recovery_seconds": 0.85,
+      "impact_hold_seconds": 0.1,
+      "effect_scale": 0.95,
+      "shake_scale": 0.35,
+      "volume_db": -4,
+      "tint": "#aa9fed",
+      "motion": {
+        "origin": "hand",
+        "spread": "edge_in",
+        "spread_seconds": 0.18,
+        "caster_pose": "swing",
+        "target_reaction": "recoil",
+        "sound_pitch": 1.18
+      }
+    },
+    "skybreaker": {
+      "template": "skybreaker",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.26,
+      "flight_time_scale": 0.55,
+      "recovery_seconds": 0.62,
+      "impact_hold_seconds": 0.12,
+      "effect_scale": 0.95,
+      "shake_scale": 1.4,
+      "volume_db": -3.0,
+      "tint": "#bdcfff",
+      "motion": {
+        "origin": "sky",
+        "spread": "sweep",
+        "spread_seconds": 0.2,
+        "caster_pose": "raise",
+        "target_reaction": "recoil",
+        "sound_pitch": 1.06
+      }
+    },
+    "starfall_gate": {
+      "template": "starfall_gate",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.6,
+      "flight_time_scale": 1.35,
+      "recovery_seconds": 0.95,
+      "impact_hold_seconds": 0.1,
+      "effect_scale": 0.95,
+      "shake_scale": 1.2,
+      "volume_db": -4.0,
+      "tint": "#ffd18e",
+      "motion": {
+        "origin": "sky",
+        "spread": "scatter",
+        "spread_seconds": 0.26,
+        "caster_pose": "channel",
+        "target_reaction": "recoil",
+        "sound_pitch": 0.9
+      }
+    },
+    "static_field": {
+      "template": "static_field",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.2,
+      "flight_time_scale": 0.7,
+      "recovery_seconds": 0.6,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 0.95,
+      "shake_scale": 0.5,
+      "volume_db": -3.0,
+      "tint": "#a2efd4",
+      "motion": {
+        "origin": "in_place",
+        "spread": "scatter",
+        "spread_seconds": 0.2,
+        "caster_pose": "channel",
+        "target_reaction": "recoil",
+        "sound_pitch": 1.3
+      }
+    },
+    "storm_nexus": {
+      "template": "storm_nexus",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1.1,
+      "recovery_seconds": 0.95,
+      "impact_hold_seconds": 0.09,
+      "effect_scale": 0.95,
+      "shake_scale": 1.0,
+      "volume_db": -3.0,
+      "tint": "#b7b1ee",
+      "motion": {
+        "origin": "hand",
+        "spread": "edge_in",
+        "spread_seconds": 0.22,
+        "caster_pose": "raise",
+        "target_reaction": "recoil",
+        "sound_pitch": 0.86
+      }
+    },
+    "wither_field": {
+      "template": "wither_field",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.55,
+      "flight_time_scale": 1.5,
+      "recovery_seconds": 1.35,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 0.95,
+      "shake_scale": 0,
+      "volume_db": -4,
+      "tint": "#b6c17a",
+      "motion": {
+        "origin": "ground",
+        "spread": "edge_in",
+        "spread_seconds": 0.26,
+        "caster_pose": "channel",
+        "target_reaction": "sink",
+        "sound_pitch": 0.66
+      }
+    },
+    "cold_snap": {
+      "template": "cold_snap",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.24,
+      "flight_time_scale": 0.72,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.1,
+      "effect_scale": 0.96,
+      "shake_scale": 0.6,
+      "volume_db": -4,
+      "tint": "#d4f1ff",
+      "motion": {
+        "origin": "hand",
+        "spread": "center_out",
+        "spread_seconds": 0.22,
+        "caster_pose": "swing",
+        "target_reaction": "recoil",
+        "sound_pitch": 1.15
+      }
+    },
+    "dispel_wave": {
+      "template": "dispel_wave",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.azure_dragon_charge",
+          "flight": "battle.animation.azure_dragon_flight",
+          "impact": "battle.animation.azure_dragon_impact",
+          "blocked": "battle.animation.azure_dragon_blocked",
+          "fizzle": "battle.animation.azure_dragon_fizzle"
+        }
+      },
+      "charge_seconds": 0.36,
+      "flight_time_scale": 0.9,
+      "recovery_seconds": 0.75,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 0.94,
+      "shake_scale": 0.5,
+      "volume_db": -5,
+      "tint": "#b4f2e8",
+      "motion": {
+        "origin": "ground",
+        "spread": "sweep",
+        "spread_seconds": 0.2,
+        "caster_pose": "slam",
+        "target_reaction": "recoil",
+        "sound_pitch": 1.0
+      }
+    },
+    "permafrost_field": {
+      "template": "permafrost_field",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.44,
+      "flight_time_scale": 1.1,
+      "recovery_seconds": 1.05,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 0.97,
+      "shake_scale": 0.6,
+      "volume_db": -4,
+      "tint": "#b9e8f8",
+      "motion": {
+        "origin": "ground",
+        "spread": "center_out",
+        "spread_seconds": 0.24,
+        "caster_pose": "slam",
+        "target_reaction": "sink",
+        "sound_pitch": 0.82
+      }
+    },
+    "arcane_aegis": {
+      "template": "arcane_aegis",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.arcane_ward_charge",
+          "flight": "battle.animation.arcane_ward_flight",
+          "impact": "battle.animation.arcane_ward_impact",
+          "blocked": "battle.animation.arcane_ward_blocked",
+          "fizzle": "battle.animation.arcane_ward_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1.2,
+      "recovery_seconds": 1.1,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 0.94,
+      "shake_scale": 0,
+      "volume_db": -8,
+      "tint": "#dccfff",
+      "motion": {
+        "origin": "sky",
+        "spread": "edge_in",
+        "spread_seconds": 0.18,
+        "caster_pose": "raise",
+        "target_reaction": "lift",
+        "sound_pitch": 1.2
+      }
+    },
+    "mana_font": {
+      "template": "mana_font",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.arcane_ward_charge",
+          "flight": "battle.animation.arcane_ward_flight",
+          "impact": "battle.animation.arcane_ward_impact",
+          "blocked": "battle.animation.arcane_ward_blocked",
+          "fizzle": "battle.animation.arcane_ward_fizzle"
+        }
+      },
+      "charge_seconds": 0.4,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 1.2,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 0.92,
+      "shake_scale": 0,
+      "volume_db": -8,
+      "tint": "#b2efef",
+      "motion": {
+        "origin": "in_place",
+        "spread": "center_out",
+        "spread_seconds": 0.2,
+        "caster_pose": "channel",
+        "target_reaction": "lift",
+        "sound_pitch": 1.1
+      }
+    },
+    "mass_hypnosis": {
+      "template": "mass_hypnosis",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.mesmer_charge",
+          "flight": "battle.animation.mesmer_flight",
+          "impact": "battle.animation.mesmer_impact",
+          "blocked": "battle.animation.mesmer_blocked",
+          "fizzle": "battle.animation.mesmer_fizzle"
+        }
+      },
+      "charge_seconds": 0.6,
+      "flight_time_scale": 1.4,
+      "recovery_seconds": 1.4,
+      "impact_hold_seconds": 0.03,
+      "effect_scale": 0.95,
+      "shake_scale": 0,
+      "volume_db": -7,
+      "tint": "#c8b2f0",
+      "motion": {
+        "origin": "in_place",
+        "spread": "center_out",
+        "spread_seconds": 0.24,
+        "caster_pose": "channel",
+        "target_reaction": "sway",
+        "sound_pitch": 0.92
+      }
+    },
+    "null_zone": {
+      "template": "null_zone",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.mesmer_charge",
+          "flight": "battle.animation.mesmer_flight",
+          "impact": "battle.animation.mesmer_impact",
+          "blocked": "battle.animation.mesmer_blocked",
+          "fizzle": "battle.animation.mesmer_fizzle"
+        }
+      },
+      "charge_seconds": 0.4,
+      "flight_time_scale": 0.95,
+      "recovery_seconds": 1.0,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 0.94,
+      "shake_scale": 0,
+      "volume_db": -7,
+      "tint": "#92b8ef",
+      "motion": {
+        "origin": "hand",
+        "spread": "edge_in",
+        "spread_seconds": 0.2,
+        "caster_pose": "slam",
+        "target_reaction": "sink",
+        "sound_pitch": 0.68
+      }
+    },
+    "sleep_dust": {
+      "template": "sleep_dust",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.mesmer_charge",
+          "flight": "battle.animation.mesmer_flight",
+          "impact": "battle.animation.mesmer_impact",
+          "blocked": "battle.animation.mesmer_blocked",
+          "fizzle": "battle.animation.mesmer_fizzle"
+        }
+      },
+      "charge_seconds": 0.5,
+      "flight_time_scale": 2.0,
+      "recovery_seconds": 1.3,
+      "impact_hold_seconds": 0.02,
+      "effect_scale": 0.95,
+      "shake_scale": 0,
+      "volume_db": -7,
+      "tint": "#dfc3eb",
+      "motion": {
+        "origin": "sky",
+        "spread": "scatter",
+        "spread_seconds": 0.26,
+        "caster_pose": "channel",
+        "target_reaction": "sink",
+        "sound_pitch": 1.25
+      }
+    },
+    "spell_totem": {
+      "template": "spell_totem",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.arcane_ward_charge",
+          "flight": "battle.animation.arcane_ward_flight",
+          "impact": "battle.animation.arcane_ward_impact",
+          "blocked": "battle.animation.arcane_ward_blocked",
+          "fizzle": "battle.animation.arcane_ward_fizzle"
+        }
+      },
+      "charge_seconds": 0.52,
+      "flight_time_scale": 0.85,
+      "recovery_seconds": 1.0,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 0.91,
+      "shake_scale": 0,
+      "volume_db": -8,
+      "tint": "#d8d5a8",
+      "motion": {
+        "origin": "ground",
+        "spread": "center_out",
+        "spread_seconds": 0.14,
+        "caster_pose": "slam",
+        "target_reaction": "lift",
+        "sound_pitch": 0.95
+      }
+    },
+    "spellward": {
+      "template": "spellward",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.arcane_ward_charge",
+          "flight": "battle.animation.arcane_ward_flight",
+          "impact": "battle.animation.arcane_ward_impact",
+          "blocked": "battle.animation.arcane_ward_blocked",
+          "fizzle": "battle.animation.arcane_ward_fizzle"
+        }
+      },
+      "charge_seconds": 0.3,
+      "flight_time_scale": 0.8,
+      "recovery_seconds": 0.9,
+      "impact_hold_seconds": 0.1,
+      "effect_scale": 0.94,
+      "shake_scale": 0,
+      "volume_db": -8,
+      "tint": "#c2e1ef",
+      "motion": {
+        "origin": "in_place",
+        "spread": "simultaneous",
+        "spread_seconds": 0,
+        "caster_pose": "raise",
+        "target_reaction": "lift",
+        "sound_pitch": 1.35
+      }
+    },
+    "arc_net": {
+      "template": "arc_net",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.34,
+      "flight_time_scale": 0.8,
+      "recovery_seconds": 0.66,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 1.0,
+      "shake_scale": 0.4,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "fault_line": {
+      "template": "fault_line",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1.1,
+      "recovery_seconds": 0.9,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 1.04,
+      "shake_scale": 0.65,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "flame_spear": {
+      "template": "flame_spear",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.3,
+      "flight_time_scale": 0.85,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.06,
+      "shake_scale": 0.45,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "glacier_edge": {
+      "template": "glacier_edge",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.44,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.86,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.02,
+      "shake_scale": 0.35,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "phase_beam": {
+      "template": "phase_beam",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.azure_dragon_charge",
+          "flight": "battle.animation.azure_dragon_flight",
+          "impact": "battle.animation.azure_dragon_impact",
+          "blocked": "battle.animation.azure_dragon_blocked",
+          "fizzle": "battle.animation.azure_dragon_fizzle"
+        }
+      },
+      "charge_seconds": 0.38,
+      "flight_time_scale": 0.65,
+      "recovery_seconds": 0.58,
+      "impact_hold_seconds": 0.025,
+      "effect_scale": 1.0,
+      "shake_scale": 0.2,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "soul_chain": {
+      "template": "soul_chain",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.banshee_wail_charge",
+          "flight": "battle.animation.banshee_wail_flight",
+          "impact": "battle.animation.banshee_wail_impact",
+          "blocked": "battle.animation.banshee_wail_blocked",
+          "fizzle": "battle.animation.banshee_wail_fizzle"
+        }
+      },
+      "charge_seconds": 0.5,
+      "flight_time_scale": 1.15,
+      "recovery_seconds": 0.92,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 1.0,
+      "shake_scale": 0.3,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "confusion_wave": {
+      "template": "confusion_wave",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.46,
+      "flight_time_scale": 1.15,
+      "recovery_seconds": 0.9,
+      "impact_hold_seconds": 0.045,
+      "effect_scale": 1.0,
+      "shake_scale": 0.18,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "prism_spray": {
+      "template": "prism_spray",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.4,
+      "flight_time_scale": 0.85,
+      "recovery_seconds": 0.8,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 1.0,
+      "shake_scale": 0.25,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "scorch_wave": {
+      "template": "scorch_wave",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.32,
+      "flight_time_scale": 1.05,
+      "recovery_seconds": 0.88,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 1.0,
+      "shake_scale": 0.5,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "snowblind": {
+      "template": "snowblind",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 1.2,
+      "recovery_seconds": 1.0,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 1.0,
+      "shake_scale": 0.15,
+      "volume_db": -3,
+      "tint": "#ffffff"
+    },
+    "inferno_pillar": {
+      "template": "inferno_pillar",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 0.9,
+      "recovery_seconds": 0.92,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 1.0,
+      "shake_scale": 0.62,
+      "volume_db": -3,
+      "tint": "#f0520a"
+    },
+    "mud_wave": {
+      "template": "mud_wave",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.44,
+      "flight_time_scale": 1.25,
+      "recovery_seconds": 1.05,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 1.0,
+      "shake_scale": 0.48,
+      "volume_db": -3,
+      "tint": "#595023"
+    },
+    "phoenix_arc": {
+      "template": "phoenix_arc",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.38,
+      "flight_time_scale": 1.1,
+      "recovery_seconds": 0.92,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 1.0,
+      "shake_scale": 0.38,
+      "volume_db": -3,
+      "tint": "#ff9a23"
+    },
+    "plasma_beam": {
+      "template": "plasma_beam",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.62,
+      "flight_time_scale": 0.65,
+      "recovery_seconds": 0.68,
+      "impact_hold_seconds": 0.065,
+      "effect_scale": 1.0,
+      "shake_scale": 0.5,
+      "volume_db": -3,
+      "tint": "#39b9ff"
+    },
+    "stone_spike": {
+      "template": "stone_spike",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.energy_slash_charge",
+          "flight": "battle.animation.energy_slash_flight",
+          "impact": "battle.animation.energy_slash_impact",
+          "blocked": "battle.animation.energy_slash_blocked",
+          "fizzle": "battle.animation.energy_slash_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 0.95,
+      "recovery_seconds": 0.98,
+      "impact_hold_seconds": 0.09,
+      "effect_scale": 1.0,
+      "shake_scale": 0.65,
+      "volume_db": -3,
+      "tint": "#6b9198"
+    },
+    "thunder_lance": {
+      "template": "thunder_lance",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.chain_lightning_arc",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.36,
+      "flight_time_scale": 0.6,
+      "recovery_seconds": 0.66,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 1.0,
+      "shake_scale": 0.48,
+      "volume_db": -3,
+      "tint": "#aa8cff"
+    },
+    "void_spike": {
+      "template": "void_spike",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.banshee_wail_charge",
+          "flight": "battle.animation.banshee_wail_flight",
+          "impact": "battle.animation.banshee_wail_impact",
+          "blocked": "battle.animation.banshee_wail_blocked",
+          "fizzle": "battle.animation.banshee_wail_fizzle"
+        }
+      },
+      "charge_seconds": 0.5,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.92,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 1.0,
+      "shake_scale": 0.3,
+      "volume_db": -3,
+      "tint": "#793d9e"
+    },
+    "ember_mine": {
+      "template": "ember_mine",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.4,
+      "flight_time_scale": 0.95,
+      "recovery_seconds": 0.88,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 1.0,
+      "shake_scale": 0.6,
+      "volume_db": -3,
+      "tint": "#ed6b24"
+    },
+    "runic_trap": {
+      "template": "runic_trap",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.azure_dragon_charge",
+          "flight": "battle.animation.azure_dragon_flight",
+          "impact": "battle.animation.azure_dragon_impact",
+          "blocked": "battle.animation.azure_dragon_blocked",
+          "fizzle": "battle.animation.azure_dragon_fizzle"
+        }
+      },
+      "charge_seconds": 0.5,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.8,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.28,
+      "volume_db": -3,
+      "tint": "#f4c766"
+    },
+    "mana_leech": {
+      "template": "mana_leech",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.banshee_wail_charge",
+          "flight": "battle.animation.banshee_wail_flight",
+          "impact": "battle.animation.banshee_wail_impact",
+          "blocked": "battle.animation.banshee_wail_blocked",
+          "fizzle": "battle.animation.banshee_wail_fizzle"
+        }
+      },
+      "charge_seconds": 0.46,
+      "flight_time_scale": 1.2,
+      "recovery_seconds": 1.04,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.22,
+      "volume_db": -3,
+      "tint": "#54c391"
+    },
+    "ashen_mark": {
+      "template": "ashen_mark",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.43,
+      "flight_time_scale": 0.95,
+      "recovery_seconds": 0.63,
+      "impact_hold_seconds": 0.055,
+      "effect_scale": 1.0,
+      "shake_scale": 0.4,
+      "volume_db": -4.0,
+      "tint": "#ff7b39"
+    },
+    "black_flame": {
+      "template": "black_flame",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.62,
+      "flight_time_scale": 1.15,
+      "recovery_seconds": 0.95,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.3,
+      "volume_db": -4.0,
+      "tint": "#a479e6"
+    },
+    "boulder_throw": {
+      "template": "boulder_throw",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.68,
+      "flight_time_scale": 1.2,
+      "recovery_seconds": 0.76,
+      "impact_hold_seconds": 0.085,
+      "effect_scale": 1.0,
+      "shake_scale": 0.85,
+      "volume_db": -4.0,
+      "tint": "#b49b7a"
+    },
+    "cinder_bolt": {
+      "template": "cinder_bolt",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.burning_hands_charge",
+          "flight": "battle.animation.burning_hands_flight",
+          "impact": "battle.animation.burning_hands_impact",
+          "blocked": "battle.animation.burning_hands_blocked",
+          "fizzle": "battle.animation.burning_hands_fizzle"
+        }
+      },
+      "charge_seconds": 0.23,
+      "flight_time_scale": 0.7,
+      "recovery_seconds": 0.44,
+      "impact_hold_seconds": 0.03,
+      "effect_scale": 1.0,
+      "shake_scale": 0.2,
+      "volume_db": -4.0,
+      "tint": "#ffb449"
+    },
+    "conductive_mark": {
+      "template": "conductive_mark",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.39,
+      "flight_time_scale": 0.85,
+      "recovery_seconds": 0.65,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 1.0,
+      "shake_scale": 0.3,
+      "volume_db": -4.0,
+      "tint": "#c8b4ff"
+    },
+    "cryo_lock": {
+      "template": "cryo_lock",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 0.95,
+      "recovery_seconds": 0.82,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.3,
+      "volume_db": -4.0,
+      "tint": "#91e8ff"
+    },
+    "earthen_grasp": {
+      "template": "earthen_grasp",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.6,
+      "flight_time_scale": 1.15,
+      "recovery_seconds": 0.85,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 1.0,
+      "shake_scale": 0.65,
+      "volume_db": -4.0,
+      "tint": "#baa276"
+    },
+    "ether_pull": {
+      "template": "ether_pull",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.5,
+      "flight_time_scale": 1,
+      "recovery_seconds": 0.66,
+      "impact_hold_seconds": 0.045,
+      "effect_scale": 1.0,
+      "shake_scale": 0.2,
+      "volume_db": -4.0,
+      "tint": "#ba9eff"
+    },
+    "fear_whisper": {
+      "template": "fear_whisper",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.65,
+      "flight_time_scale": 1.25,
+      "recovery_seconds": 0.9,
+      "impact_hold_seconds": 0.025,
+      "effect_scale": 1.0,
+      "shake_scale": 0.08,
+      "volume_db": -4.0,
+      "tint": "#d78fc7"
+    },
+    "glacial_prison": {
+      "template": "glacial_prison",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.72,
+      "flight_time_scale": 1.15,
+      "recovery_seconds": 0.95,
+      "impact_hold_seconds": 0.075,
+      "effect_scale": 1.0,
+      "shake_scale": 0.45,
+      "volume_db": -4.0,
+      "tint": "#85d7ff"
+    },
+    "hex_of_frailty": {
+      "template": "hex_of_frailty",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.62,
+      "flight_time_scale": 1.05,
+      "recovery_seconds": 0.82,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "ice_lance": {
+      "template": "ice_lance",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.52,
+      "flight_time_scale": 0.88,
+      "recovery_seconds": 0.72,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "mana_burst": {
+      "template": "mana_burst",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.56,
+      "flight_time_scale": 1.0,
+      "recovery_seconds": 0.74,
+      "impact_hold_seconds": 0.09,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "memory_spike": {
+      "template": "memory_spike",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.24,
+      "flight_time_scale": 0.7,
+      "recovery_seconds": 0.55,
+      "impact_hold_seconds": 0.035,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "mirror_shard": {
+      "template": "mirror_shard",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.43,
+      "flight_time_scale": 1.08,
+      "recovery_seconds": 0.82,
+      "impact_hold_seconds": 0.055,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "phantasmal_blade": {
+      "template": "phantasmal_blade",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.36,
+      "flight_time_scale": 1.05,
+      "recovery_seconds": 0.66,
+      "impact_hold_seconds": 0.055,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "shadow_bolt": {
+      "template": "shadow_bolt",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.34,
+      "flight_time_scale": 1.15,
+      "recovery_seconds": 0.76,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "shatter_lance": {
+      "template": "shatter_lance",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.frost_cone_charge",
+          "flight": "battle.animation.frost_cone_flight",
+          "impact": "battle.animation.frost_cone_impact",
+          "blocked": "battle.animation.frost_cone_blocked",
+          "fizzle": "battle.animation.frost_cone_fizzle"
+        }
+      },
+      "charge_seconds": 0.44,
+      "flight_time_scale": 0.94,
+      "recovery_seconds": 0.86,
+      "impact_hold_seconds": 0.075,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "spark_javelin": {
+      "template": "spark_javelin",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.chain_lightning_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.23,
+      "flight_time_scale": 0.64,
+      "recovery_seconds": 0.46,
+      "impact_hold_seconds": 0.035,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "spellbreaker": {
+      "template": "spellbreaker",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 0.84,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.06,
+      "effect_scale": 1.0,
+      "shake_scale": 0.75,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "bone_chill": {
+      "template": "bone_chill",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.42,
+      "flight_time_scale": 1.05,
+      "recovery_seconds": 0.78,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 0.92,
+      "shake_scale": 0.35,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "life_drain": {
+      "template": "life_drain",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.5,
+      "flight_time_scale": 1.1,
+      "recovery_seconds": 0.86,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 0.98,
+      "shake_scale": 0.4,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "phantom_cage": {
+      "template": "phantom_cage",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.55,
+      "flight_time_scale": 1.15,
+      "recovery_seconds": 0.88,
+      "impact_hold_seconds": 0.04,
+      "effect_scale": 1,
+      "shake_scale": 0.25,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "seal_of_binding": {
+      "template": "seal_of_binding",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.46,
+      "flight_time_scale": 1,
+      "recovery_seconds": 0.7,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 0.95,
+      "shake_scale": 0.5,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "soul_cage": {
+      "template": "soul_cage",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.62,
+      "flight_time_scale": 1.15,
+      "recovery_seconds": 0.92,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 1,
+      "shake_scale": 0.45,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "time_dilate": {
+      "template": "time_dilate",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.65,
+      "flight_time_scale": 1.4,
+      "recovery_seconds": 0.94,
+      "impact_hold_seconds": 0.08,
+      "effect_scale": 0.96,
+      "shake_scale": 0.25,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "arcane_turret": {
+      "template": "arcane_turret",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.48,
+      "flight_time_scale": 1,
+      "recovery_seconds": 0.8,
+      "impact_hold_seconds": 0.07,
+      "effect_scale": 0.95,
+      "shake_scale": 0.55,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "crystal_sentinel": {
+      "template": "crystal_sentinel",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.62,
+      "flight_time_scale": 1.1,
+      "recovery_seconds": 0.95,
+      "impact_hold_seconds": 0.09,
+      "effect_scale": 1,
+      "shake_scale": 0.7,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "ember_wisp": {
+      "template": "ember_wisp",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.32,
+      "flight_time_scale": 1,
+      "recovery_seconds": 0.75,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 0.9,
+      "shake_scale": 0.45,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    },
+    "frost_sprite": {
+      "template": "frost_sprite",
+      "assets": {
+        "atlas": "",
+        "sounds": {
+          "charge": "battle.animation.chain_lightning_charge",
+          "flight": "battle.animation.aimed_shot_flight",
+          "impact": "battle.animation.chain_lightning_impact",
+          "blocked": "battle.animation.aimed_shot_blocked",
+          "fizzle": "battle.animation.chain_lightning_fizzle"
+        }
+      },
+      "charge_seconds": 0.46,
+      "flight_time_scale": 1.25,
+      "recovery_seconds": 0.92,
+      "impact_hold_seconds": 0.05,
+      "effect_scale": 0.92,
+      "shake_scale": 0.3,
+      "volume_db": -4.0,
+      "tint": "#ffffff"
+    }
+  }
+}

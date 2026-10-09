@@ -1,0 +1,744 @@
+[
+  {
+    "path": "scripts/systems/battle/ai/BattleAiActionAssembler.cs",
+    "lines": 1145,
+    "depth": "结构分析",
+    "role": "把 brain authored actions 与 generation slots、可用技能合成每单位 action plan",
+    "sha256": "d5ff0132c5f095705bbfa3cf6f600cd159dddd6ca41a78e118495769ee3cda57"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiActionEvaluatorUtilities.cs",
+    "lines": 415,
+    "depth": "关键链复核",
+    "role": "共享移动候选、可达成本、目标距离和评分元数据构建",
+    "sha256": "e40381505c5e9ce1c40e76f229752f65f44ce669432f067eccfe9d2b7e74a67a"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiActionIntent.cs",
+    "lines": 254,
+    "depth": "结构分析",
+    "role": "动作意图闭集、默认值及技能效果到进攻/生存等意图的推断",
+    "sha256": "518551bdfd6eea078c97bb72f8541839fb684752ba82bf54d85438c6f10aca1d"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiCandidateEvaluationService.cs",
+    "lines": 160,
+    "depth": "关键链复核",
+    "role": "校验 typed candidate request 并分派 evaluator",
+    "sha256": "d2a02a9caedf007291a9bf1daddc7a1e42a5bd9b3298f637a11d3f4173d308bf"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiCandidateOrdering.cs",
+    "lines": 364,
+    "depth": "关键链复核",
+    "role": "正式候选排序及 trace 同序 facts",
+    "sha256": "2dd313f71c42c04441a2c5d4573419c397d8d81ade30144ef87901612060b4c7"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiCandidateRequest.cs",
+    "lines": 303,
+    "depth": "结构分析",
+    "role": "候选请求和 move_to_range 的战术、预算、元数据 DTO",
+    "sha256": "30bbd5662beed777d0ccc1250ef4d018fd1e22764b8d2dbe4faf0a696a2dff96"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiChargeActionEvaluator.cs",
+    "lines": 808,
+    "depth": "结构分析",
+    "role": "枚举 charge 目标落点，评估直线突进技能",
+    "sha256": "aeb5928df0ca97da27616ac2e94517a9d1b6f36005b2002bfe6940bb3fa9aaaf"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiChargePathAoeActionEvaluator.cs",
+    "lines": 849,
+    "depth": "结构分析",
+    "role": "评估冲锋路径沿途范围攻击与重复命中收益",
+    "sha256": "b482f182e5b36f961f68f68cce20136223adad8d8bfeaa74ed94a4e90d067bf3"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiContext.cs",
+    "lines": 1366,
+    "depth": "关键链复核",
+    "role": "单次决策借用 battle/unit/grid/content、回调、缓存与 trace",
+    "sha256": "acdb231c4d27a15dd224b03233d5f09b576f989631d9a7169eabab0055e7af4d"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiDecision.cs",
+    "lines": 53,
+    "depth": "关键链复核",
+    "role": "内部候选结果：命令、score、state transition、patch",
+    "sha256": "1b5cb1f47d0764331e67ed6c0e3771015bc4cace99b1023f5c83fcf6fcfcb59e"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiDecisionCommitter.cs",
+    "lines": 186,
+    "depth": "关键链复核",
+    "role": "生成并提交 AI brain/state/blackboard 的决策 patch",
+    "sha256": "964ba36d81ccd36ed719afa0ec7b4985c2d720148b99921e89a4b07ff510a05b"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiDecisionEngine.cs",
+    "lines": 514,
+    "depth": "关键链复核",
+    "role": "目标模式优先、解析 brain state、枚举动作并选择胜者",
+    "sha256": "93c46486167fffcd91761d1972a3329d60f3679f2d73817c8e581282918ee3fa"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiDecisionResult.cs",
+    "lines": 653,
+    "depth": "关键链复核",
+    "role": "把候选和 turn trace 捕获为脱离 context 的结果",
+    "sha256": "1fe85cab0a455e7556a1a29100af8db03e43d4fe488b4d0a8c75da5f3999d705"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiFailurePolicy.cs",
+    "lines": 178,
+    "depth": "结构分析",
+    "role": "AI 合同/动作/修改违规的日志与失败策略",
+    "sha256": "055c8ed29f9786bf413b47ef65a900481327538a22c25a0dc00d2e2d74e3b6b6"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiGroundRepositionActionEvaluator.cs",
+    "lines": 380,
+    "depth": "结构分析",
+    "role": "地面位移技能的落点集合枚举与评分",
+    "sha256": "8e099d28e724d9dbdd606e982e3f9e9108ffa2f32b4c28c99b171f5625217953"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiGroundSkillActionEvaluator.cs",
+    "lines": 1900,
+    "depth": "关键链复核",
+    "role": "地面技能、方向/范围/多格候选、有效目标与友伤门槛",
+    "sha256": "45f7928fb845eff877178ebb9b93c619228bf132ed782843a364e564dd0c8bb3"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiLayeredBarrierProjection.cs",
+    "lines": 276,
+    "depth": "结构分析",
+    "role": "从现存屏障及新 definition 构建屏障战术价值",
+    "sha256": "4c4dc023f9168c3cbe291738f16cc2e5fed6d962c2a0d532db4cec6187aa6bd4"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMoveToAdvantageActionEvaluator.cs",
+    "lines": 679,
+    "depth": "结构分析",
+    "role": "接敌之外的有利位置/安全位置移动候选",
+    "sha256": "ab4d224fcebd217154b31e6a5b337dfc4b00cd434e2beb9441a59a1ce0a9d220"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMoveToMultiUnitSkillPositionEvaluator.cs",
+    "lines": 790,
+    "depth": "结构分析",
+    "role": "为多目标技能寻找能覆盖目标组的移动位置",
+    "sha256": "e88ea096342649e363d36725eace5eb3606b24ea976d50542e17bef9cacdae93"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMoveToRangeActionEvaluator.cs",
+    "lines": 2549,
+    "depth": "结构分析",
+    "role": "距离契约、screening、路径预算及 move_to_range action 入口",
+    "sha256": "cb7d9980af50e2fd874fdd92dd01d0ffa772d7f90e00d23a043531127439b64f"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMoveToRangeCandidateEvaluator.cs",
+    "lines": 1131,
+    "depth": "结构分析",
+    "role": "用只读 query、单位 snapshot 和路径候选计算距离移动",
+    "sha256": "ee8e33a6cdc2f91b83a7eb03f7c3eba46329c194de0fbfff3374d9d07fe798cd"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMultiUnitSkillEvaluator.cs",
+    "lines": 1190,
+    "depth": "关键链复核",
+    "role": "构造多目标组合、限制候选池/组合数并评分",
+    "sha256": "964c0ce15a893fb18e24056a93091e2b6b720cb693045460b047bd3bf9cbae35"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMutationBarrierSnapshots.cs",
+    "lines": 234,
+    "depth": "结构分析",
+    "role": "分层屏障、每层和 outcome 的 exact snapshot",
+    "sha256": "5056af30c55b6c4c4e0210b2abcfe12f1b6ea5338e176661851a9e828db85756"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMutationGuard.cs",
+    "lines": 189,
+    "depth": "关键链复核",
+    "role": "捕获、比较决策前后状态并构建违规报告",
+    "sha256": "0d636bd6d156e954c7ebe69e831d07ea58d74d233c738833867fe93a4addf7df"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMutationGuardMode.cs",
+    "lines": 5,
+    "depth": "关键链复核",
+    "role": "mutation 检查模式枚举",
+    "sha256": "45b8895718e9f52084c75cb1b333999bb262e70afbcd0f6be78be61ace3ae431"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMutationSnapshot.cs",
+    "lines": 31,
+    "depth": "关键链复核",
+    "role": "对 SnapshotState 的单次快照门面",
+    "sha256": "308e8abc33fbcbc1c179fa9566802a765bf1c9314c15bbccb69f5d270703fb79"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMutationSnapshotModel.cs",
+    "lines": 833,
+    "depth": "结构分析",
+    "role": "稳定值树、类型区分、复制与精确 diff 基础模型",
+    "sha256": "2682a8da354b2e30697f73452b71f0dddea8cff274156896adf31c8a6f60c329"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMutationSnapshots.cs",
+    "lines": 1716,
+    "depth": "关键链复核",
+    "role": "捕获 battle/unit/timeline/cell/装备/状态等权威字段",
+    "sha256": "cceb0b6a3c1e239481d98ee61f1385ee33af1cce92f59f6bd90492bd6d7df458"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMutationStableProjection.cs",
+    "lines": 1869,
+    "depth": "关键链复核",
+    "role": "把嵌套状态、objective、装备与运行期状态投影稳定树",
+    "sha256": "6066dcd33eae6a706908113a99a71f28cec0a7ac38580f5708006eb3e5628f82"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiMutationViolation.cs",
+    "lines": 123,
+    "depth": "结构分析",
+    "role": "违规异常、报告以及 action/callsite metadata",
+    "sha256": "33fb889763b18af425967f279f6879c1e6c4fc89adf05190bb92689a6c2646a2"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiObjectiveActionEvaluator.cs",
+    "lines": 538,
+    "depth": "关键链复核",
+    "role": "Rescue/Escape/Escort/Defense/Intercept/NodeOperation/Control 的目标意图",
+    "sha256": "322b21afb0e99ff212590dc09cc98ea1797004587717f9a9a8b3855d54125972"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiPayloadGuard.cs",
+    "lines": 599,
+    "depth": "结构分析",
+    "role": "对 command/preview/score/trace 等跨决策值执行 forbidden-object 检查",
+    "sha256": "c0da33b315aee1536e853dabd9f0fed88527027b2a918eba612a80a2e5e58cc8"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiQueryService.cs",
+    "lines": 803,
+    "depth": "关键链复核",
+    "role": "提供单位 snapshot、技能记录、距离与正式 movement query 的只读入口",
+    "sha256": "46db7240e9e77d94a13de851432c1fc1bc96c094664ab42a3ec07ca10f8a3f22"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiRandomChainSkillEvaluator.cs",
+    "lines": 777,
+    "depth": "结构分析",
+    "role": "随机链候选池、有效人数和重复命中机会评分",
+    "sha256": "2b977ccae1de012757a125c1c34639133067e83ed567c2ae00d9cad272721f2c"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiRetreatActionEvaluator.cs",
+    "lines": 231,
+    "depth": "结构分析",
+    "role": "从当前可达锚点选择更安全的撤退落点",
+    "sha256": "21db33dbf2c10e46f61c5f80d48cc2fe09f5f50088336681982e8e26ed1d2871"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiRuntimeActionEntry.cs",
+    "lines": 21,
+    "depth": "结构分析",
+    "role": "immutable action definition 与运行期 metadata 的配对",
+    "sha256": "25463498e05389f80a029252464a4f6394ccf1500a4dab3e46dc2e6fd96f1b22"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiRuntimeActionPlan.cs",
+    "lines": 638,
+    "depth": "关键链复核",
+    "role": "每单位、每brain-state的 authored/generated action 缓存",
+    "sha256": "4edcdf6823af756765b8e78e4d5193c59e44aa23b78e65dd503a5490486bb70f"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiSafetyGate.cs",
+    "lines": 75,
+    "depth": "关键链复核",
+    "role": "按 offense/escape/survival/positioning/control/wait 拒绝危险候选",
+    "sha256": "c29d29838a08d2de68f75660b7923699bbe5dad00541b8ae23edaa7c44789819"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreContextAdapter.cs",
+    "lines": 348,
+    "depth": "关键链复核",
+    "role": "把 query 的评分请求绑定到窄 score context",
+    "sha256": "bf5409b1090dd8299e9418100c708dc91ffeb50205f69a4dbe0569c1c6736227"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreInput.cs",
+    "lines": 1320,
+    "depth": "关键链复核",
+    "role": "评分事实、各分项、命令/预览、fingerprint 和 trace 表面",
+    "sha256": "22778cc0166c8541646c625ae394a6acd1cf9d8d36177a4b3d3f360f604c8467"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreOrdering.cs",
+    "lines": 60,
+    "depth": "关键链复核",
+    "role": "较简洁的桶/击杀/总分/命中/成本排序入口",
+    "sha256": "2b3f3f59d894814734e7f9153c9f6d8c192216de32b89d876c003f4ad4fef829"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreProfile.cs",
+    "lines": 393,
+    "depth": "结构分析",
+    "role": "诊断 fixture 用的可变评分参数与 ToDefinition",
+    "sha256": "270b430ca79bf7b9f32ff3a234b049fe3310f2888cf90b84e449413347c0a96d"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreProjection.cs",
+    "lines": 283,
+    "depth": "结构分析",
+    "role": "score/profile 到 plain map 或 Request lease 的投影",
+    "sha256": "7e4a2c409fe79373e3cfc2a21792c99f5d4e1016f23879e4b4bc770f57769abd"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreRuntimeMetadata.cs",
+    "lines": 410,
+    "depth": "结构分析",
+    "role": "生成动作和评价过程的 typed metadata、trace转换与克隆",
+    "sha256": "eaa016603dd992363f43c55af2b17832706bd4dea706ba34723c05ea8a1271ae"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.cs",
+    "lines": 1656,
+    "depth": "关键链复核",
+    "role": "评分主流程、profile选择、缓存作用域和总分聚合",
+    "sha256": "31eb04a0aeeeb21a6f344e77218f0f1b94c1820f45bd13211cd872d8722eebb4"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.Effects.cs",
+    "lines": 2258,
+    "depth": "关键链复核",
+    "role": "逐目标效果计划、伤害/治疗/状态/处决/友伤收益",
+    "sha256": "21055eecdd34a62a022a2590c9fa0a3a62f7ad782f85b00ae4c058990db36432"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.ForcedMove.cs",
+    "lines": 359,
+    "depth": "结构分析",
+    "role": "位移落点的接战、地形、高度和施法者风险评分",
+    "sha256": "6df41130ab751d0fd02475d4b1c3c203f148368c4db145f4b08501ce1fd919d7"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.Guard.cs",
+    "lines": 492,
+    "depth": "结构分析",
+    "role": "guarding 减伤窗口、进攻威胁预算与时间估计",
+    "sha256": "bd7158da46424704fd482b5566107917457c10599c8022562b75546527b22353"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.HealingSuppression.cs",
+    "lines": 231,
+    "depth": "关键链复核",
+    "role": "减疗的分时间段边际拒疗量",
+    "sha256": "faae23e8e466dfecc237cf33ed6b3b61a7bcf5b371754e647080a3e60d31d00c"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.Helpers.cs",
+    "lines": 423,
+    "depth": "结构分析",
+    "role": "评分共享集合、footprint距离、位置目标与资源成本等工具",
+    "sha256": "7fd42b592f1c74fc5ece67ecd595da53b28dc536f5e901b31a1ea8b0390d6b99"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.IncomingDefense.cs",
+    "lines": 107,
+    "depth": "关键链复核",
+    "role": "incoming disadvantage 的下一敌方激活减伤机会",
+    "sha256": "ad8c0040b3485c2bd34a0f7ff249bf6c225aab2780246170a7499b90a6317fe4"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.LineThroughAttack.cs",
+    "lines": 90,
+    "depth": "关键链复核",
+    "role": "贯穿攻击途中与终点的成功数状态期望伤害",
+    "sha256": "13d1da5d388cd4178a22e6ee59f8055feb3054527fd5180a41b3e03113fb2290"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.Position.cs",
+    "lines": 831,
+    "depth": "关键链复核",
+    "role": "位置、距离、威胁、命中预览解释和资源百分比",
+    "sha256": "d00a182fd541b08960747a0b7eca252eaa3212e14906523952ec10c3e9d6c4f8"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.Projection.cs",
+    "lines": 668,
+    "depth": "结构分析",
+    "role": "行动前后威胁与存活风险的 detached 投影",
+    "sha256": "6218f6f9d98df3e6e3cdaad319840e8de02d0f0845c5530f2e44809813387159"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.RangedWeaponReaction.cs",
+    "lines": 260,
+    "depth": "结构分析",
+    "role": "准备型远程武器反应的触发收益/威胁机会",
+    "sha256": "0b8b5ad32802c873ff9fad29651428349d33e49a95ef9ab9be1f74accf66cb4d"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.Scoring.cs",
+    "lines": 1425,
+    "depth": "关键链复核",
+    "role": "damage/save估值、逐段路径收益及标准化辅助",
+    "sha256": "17ba319f403ff6d301db2928567cbc23222f18cf250bd449b73818768f27bb53"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.SequentialLineHit.cs",
+    "lines": 44,
+    "depth": "关键链复核",
+    "role": "顺序连击按到达概率和当前段命中率求期望",
+    "sha256": "e1e06c3a85c5e2af25b111244b36d1e0e5e13223e27213d3c54f3838f85dd830"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.Taunt.cs",
+    "lines": 465,
+    "depth": "关键链复核",
+    "role": "挑衅在下次敌方激活前对盟友的伤害缓解",
+    "sha256": "403b90b4b40c05fcb64dd1b8c301a316ba519ca028c054549722ba795f02bd36"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiScoreService.Vulnerability.cs",
+    "lines": 116,
+    "depth": "关键链复核",
+    "role": "易伤给其他盟友下一激活的最高可支付单体伤害增量",
+    "sha256": "48caf321479d30af38be6002e2ac2e4090f4f6063dc4e7d27942a7fecc80939c"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiService.cs",
+    "lines": 279,
+    "depth": "关键链复核",
+    "role": "AI 服务总入口、profile作用域与mutation诊断包装",
+    "sha256": "f8c542239796a3cbd7e779822c2c4e160ac3dcc9520d45a8f50b2bd3f3e059ab"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiSkillAffordanceClassifier.cs",
+    "lines": 472,
+    "depth": "结构分析",
+    "role": "从技能类型、目标模式和effect role归纳动作族",
+    "sha256": "4d4e575c368153ec3caea3af1f247133abc19676022ab00e5aa54bd19a7c5832"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiSkillAffordanceRecord.cs",
+    "lines": 87,
+    "depth": "结构分析",
+    "role": "一个技能的目标模式、作用角色、动作族和variant分类值",
+    "sha256": "920d8875e84658a6826f26933d8e02eb5164dbee1d1bd2fb5357dd4d6bd4db3f"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiSkillCandidateScoreFacts.cs",
+    "lines": 9,
+    "depth": "结构分析",
+    "role": "蓄力等候选的最终体力与延迟TU事实",
+    "sha256": "726e4d5883dbf167454316b6aa49fbcdfda0a0b982bc6b2f2f6b7e4fe106f414"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiStateResolver.cs",
+    "lines": 459,
+    "depth": "关键链复核",
+    "role": "基于HP、距离、状态和affordance选择brain transition",
+    "sha256": "677a4d3ee31b83506f75b517d0dc7a4ef667d5528f53a2ebf6cd0e15673425d5"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiTurnTracePayloadProjection.cs",
+    "lines": 77,
+    "depth": "结构分析",
+    "role": "turn trace 的 plain/Request lease 输出边界",
+    "sha256": "428eee94f1946c2bbf2f7f5c4f80cd319aec104ec0f373fc5d97d4985506ff33"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiTurnTraceProjection.cs",
+    "lines": 338,
+    "depth": "结构分析",
+    "role": "决策、transition、单位结果、execution result 的detached trace DTO",
+    "sha256": "665de84ccfb10db156a128e505ca9fcb29efba482632286517ff528ecce04685"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiTypedActionHelper.cs",
+    "lines": 878,
+    "depth": "关键链复核",
+    "role": "技能availability、target排序、command构建、effect收集与canonical分流",
+    "sha256": "e8354c150071537dca6c52381451baf5936364e580d0b439c1b0cf9fe6ed033c"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiUnitSkillCandidateEvaluator.cs",
+    "lines": 796,
+    "depth": "关键链复核",
+    "role": "单体技能×目标×variant×蓄力×位移选项的候选评价",
+    "sha256": "bb673115dab7ffbafa11ecbf6c95b39d233c06ec1b2b8ba576c5de5be8838e29"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiUnitSnapshot.cs",
+    "lines": 270,
+    "depth": "关键链复核",
+    "role": "查询层单位/blackboard的plain快照",
+    "sha256": "dc127686e63cf7fb019a7b9bf4ed5e0b3de4c0a4bb06ce4bdf0cdf68f215bdad"
+  },
+  {
+    "path": "scripts/systems/battle/ai/BattleAiWaitActionEvaluator.cs",
+    "lines": 310,
+    "depth": "结构分析",
+    "role": "主动休息、体力恢复目标和无可用攻击时待机",
+    "sha256": "265a812f7ac246167947f6fad3c817ea13385f41c0f8fb4fc742f0669e110d4d"
+  },
+  {
+    "path": "scripts/systems/battle/ai/IBattleAiScoreContext.cs",
+    "lines": 21,
+    "depth": "关键链复核",
+    "role": "评分所需state/unit/grid/catalog/cast-block的最小接口",
+    "sha256": "831a2adce91a41e2ff7ecac2a52b6b2bbc8f29df4fae8787135aac3afaaba672"
+  },
+  {
+    "path": "scripts/systems/battle/ai/MoveToRangeScoreOrdering.cs",
+    "lines": 347,
+    "depth": "结构分析",
+    "role": "距离移动候选的专用事实比较顺序",
+    "sha256": "575b79246a7034fb31de5d34952eced2bbd2519ed76690ff17f761335ffd41e1"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimAnalysisOutput.cs",
+    "lines": 162,
+    "depth": "关键链复核",
+    "role": "分析产物写入结果和批次退出码策略",
+    "sha256": "3226b2a5bee0906aa9be8a1cb5c8805aba4bf1103f2823e3c98466c74dbeaf95"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimContentCatalog.cs",
+    "lines": 67,
+    "depth": "结构分析",
+    "role": "加载/验证scenario JSON并维护definition索引",
+    "sha256": "ed0329191259cb30c89ab49383cb4be3f35a2757bf5e0c23b6b3d8a1dd6e341f"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimContentDefinitionProjector.cs",
+    "lines": 280,
+    "depth": "结构分析",
+    "role": "scenario/unit import model到immutable运行定义",
+    "sha256": "fee270becf5342debe7c79f1ab73b9c656705c53e11bad0edc538e6ef98c8c31"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimContentProvider.cs",
+    "lines": 122,
+    "depth": "关键链复核",
+    "role": "从process ContentSnapshot借用simulation所需definition",
+    "sha256": "5583f4b5bbdc5bed1a656baa8aa19094b25c8f6c6e860669063dac3fbc667da7"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimExecutionLoop.cs",
+    "lines": 361,
+    "depth": "关键链复核",
+    "role": "推进simulation phase并判定结束/停滞/预算/无效runtime",
+    "sha256": "cc8b05ba6be2f28663b326d900eb44708984a44f04fe204da8b129256a08ffe3"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimFactionMetricSummary.cs",
+    "lines": 94,
+    "depth": "结构分析",
+    "role": "阵营累计伤害、治疗、行动与技能计数",
+    "sha256": "77f2de8b05514adb275a4a21081e6133b9c1e6d77e8f16d2ee7fe51aa94a8e9e"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimFilePayloadProjection.cs",
+    "lines": 356,
+    "depth": "结构分析",
+    "role": "JSON文件需要的scenario/profile/run/summary facts",
+    "sha256": "2c52671244eb7a26cb9f59c649dd53239b36c66ce49a7f4a21b2046bf74d6da9"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimFormalCombatFixture.cs",
+    "lines": 1532,
+    "depth": "关键链复核",
+    "role": "用正式建卡、成长、装备与factory构建可重复roster",
+    "sha256": "7a55a65fa7c0b3b4913f9e59702cdb8b58a25262874d5bb839dd17a050f71c00"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimMetricsSnapshot.cs",
+    "lines": 228,
+    "depth": "结构分析",
+    "role": "冻结每单位/阵营指标及plain/lease输出",
+    "sha256": "13a2c5642c13fb899d226671ed1bf15b5eb212297f8162c9d1b2483b76a7ed6e"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimOutputFiles.cs",
+    "lines": 11,
+    "depth": "结构分析",
+    "role": "报告、trace和summary输出路径DTO",
+    "sha256": "4b291480fdb3fb39a228052b061fb25f7e5b665a954f9cb43a7f94cba8af3e26"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimOverrideApplier.cs",
+    "lines": 515,
+    "depth": "关键链复核",
+    "role": "对skills/brain/actions/profile做simulation-local copy-on-write patch",
+    "sha256": "30f577d63ea38465328f3a7bf51c2f4755f3290a75112060a4312e39af4541db"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimOverrideApplyResult.cs",
+    "lines": 32,
+    "depth": "结构分析",
+    "role": "patch后的skills/brains/profile/faction profiles与错误",
+    "sha256": "34bc40e390faa50d83e26da7188e6dee6e74e3850d9bb64905e45e0a9f71d7b5"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimOverridePatchDefinition.cs",
+    "lines": 30,
+    "depth": "结构分析",
+    "role": "一个override的target/path/value及action定位",
+    "sha256": "f69f52f1c22678ba7c78a8e2210e25ae1688c3b8e74cef32c77873f654968632"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimProfileComparison.cs",
+    "lines": 42,
+    "depth": "结构分析",
+    "role": "baseline与candidate的计数/均值/胜率差DTO",
+    "sha256": "53861a786926b2d326995e781a7a55822bb5f2a8551157ef40a4f247c933b41e"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimProfileDefinition.cs",
+    "lines": 28,
+    "depth": "结构分析",
+    "role": "冻结score profile与override patches",
+    "sha256": "1d3c97372ca1f64214d02429337b1feeb9dae0a925585ab70cf009b419afb014"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimProfileReportEntry.cs",
+    "lines": 11,
+    "depth": "结构分析",
+    "role": "profile、summary与逐seed run报告容器",
+    "sha256": "b0860119f7f6da08c8dcd29f32e437a162895911fdde976d7324e3d6aee5aa6f"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimProfileSummary.cs",
+    "lines": 57,
+    "depth": "关键链复核",
+    "role": "completed/unfinished分类及均值/胜率/技能总数",
+    "sha256": "a6d3779c89eb85653122f0f9268ad77a84ec929fd6ff47cdf9404c32f6cf5184"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimReportBuilder.cs",
+    "lines": 369,
+    "depth": "关键链复核",
+    "role": "逐run归类后汇总profile，计算基线比较",
+    "sha256": "e722220783051569b7468ab14ddd29514657b3a4f65a5f0d4ababe412010db39"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimReportFileWriter.cs",
+    "lines": 283,
+    "depth": "结构分析",
+    "role": "唯一产物路径、文件sink和报告/trace/summary写入",
+    "sha256": "25ac0cee566e1d1fb932b137c20b122881bf07956dfa9c2a25b236a2a09c56e8"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimReportProjection.cs",
+    "lines": 704,
+    "depth": "结构分析",
+    "role": "面向Godot边界的report/scenario/profile/metrics投影",
+    "sha256": "7b8e13de74ff20a848e3a591a3841ea26297ebcfb0cd3de121071dec71efaa7d"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimRunner.cs",
+    "lines": 464,
+    "depth": "关键链复核",
+    "role": "profile×seed批次编排、runtime setup/start/loop/report/销毁",
+    "sha256": "a96c92a641a8158cc1b8f7db3c4900eb35ef04cef261893f159f5d8226469214"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimRunReport.cs",
+    "lines": 184,
+    "depth": "关键链复核",
+    "role": "单次run终止状态、冻结终局、指标、trace和最终单位",
+    "sha256": "bf8abefc6dbe1a6220b19e9af97e7c86d5d22f4f82b3ac940c208d5422718751"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimScenarioDefinition.cs",
+    "lines": 239,
+    "depth": "关键链复核",
+    "role": "冻结地图、单位定义、seed、时间和迭代参数",
+    "sha256": "d53e4e6170c1c55234a37673c2ba995592eda7b7bb23f61956a6d438e51f39ec"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimScenarioReport.cs",
+    "lines": 66,
+    "depth": "结构分析",
+    "role": "批次profile报告、比较与输出路径",
+    "sha256": "4bc8b0b6fc018ebbf63ec09bc9341ddedf092c5ab14950fc3475632ec2db510b"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimScenarioUnitEntry.cs",
+    "lines": 32,
+    "depth": "结构分析",
+    "role": "一个单位definition和坐标的scenario条目",
+    "sha256": "ca414bf0a3150efee627daa60f88e1776fda3362db0d405844db21a1494e1b78"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimTerminationKind.cs",
+    "lines": 20,
+    "depth": "关键链复核",
+    "role": "BattleEnded/IdleStall/IterationBudgetExhausted/InvalidRuntime闭集",
+    "sha256": "df46c4ca159632ade6a7998d92176929d69f5d5410dde2365c3ad24c71e43b81"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimTraceSummaryBuilder.cs",
+    "lines": 1552,
+    "depth": "结构分析",
+    "role": "将逐turn trace压缩为动作/失败/技能/最终事实摘要",
+    "sha256": "b8221be177e997291d7aacd0bb45873dfbbd2e5f2c9512106157107f6f17714a"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimTuningParameterCatalog.cs",
+    "lines": 125,
+    "depth": "结构分析",
+    "role": "从统一JSON目录加载可调字段路径和边界",
+    "sha256": "4068111f1b1b921330ccb50eb1e64e6add338c819ea1b16f4f29a50243b7d0b4"
+  },
+  {
+    "path": "scripts/systems/battle/sim/BattleSimUnitDefinition.cs",
+    "lines": 73,
+    "depth": "关键链复核",
+    "role": "冻结unit plain snapshot及运行期装备能力projection seed",
+    "sha256": "24fa6b099d8afa7d2430c5e4f64d3fbc0fd8b246388409de6c304eef17ccb2d5"
+  },
+  {
+    "path": "scripts/systems/battle/sim/generation/EquipmentClosureGenerationBattleSimGate.cs",
+    "lines": 307,
+    "depth": "结构分析",
+    "role": "对生成装备闭包执行指定simulation gate并形成指标判定",
+    "sha256": "7ac34f317098a414872fe2241a17d8689d4ab07820d1660475765a15748a30a8"
+  },
+  {
+    "path": "scripts/systems/battle/sim/generation/EquipmentClosureGenerationBattleSimScenarioFactory.cs",
+    "lines": 268,
+    "depth": "结构分析",
+    "role": "构造候选装备、baseline装备和控制敌方scenario",
+    "sha256": "d84724fb0f396cf9e0dc111ed8193a405c643039d3d7993bd714a80ac1c9d7f8"
+  },
+  {
+    "path": "scripts/systems/battle/sim/generation/SkillGenerationBattleSimGate.cs",
+    "lines": 228,
+    "depth": "结构分析",
+    "role": "对生成技能执行scenario/profile/seed并收集gate结果",
+    "sha256": "ee35b50fec467a4aa5b24d0d5fc4b7fa6210a7760a42ff7c3e51c4aa1dca94d7"
+  },
+  {
+    "path": "scripts/systems/battle/sim/generation/SkillGenerationBattleSimScenarioFactory.cs",
+    "lines": 323,
+    "depth": "结构分析",
+    "role": "判断可支持技能形状并生成强度对照scenario",
+    "sha256": "496a43b78cf56d91d4546a12120eba2b14ea99111e2f997b1c69f30aaeb87c8f"
+  },
+  {
+    "path": "scripts/systems/battle/sim/generation/SkillGenerationBattleSimStrengthProjector.cs",
+    "lines": 103,
+    "depth": "结构分析",
+    "role": "从profile summary映射技能强度sample",
+    "sha256": "e849130e386651529e7eb11a98e608568451d6ecf1ec3d8b964d2100fd5d6a3d"
+  }
+]

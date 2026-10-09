@@ -1,0 +1,915 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "proposed_l0_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 5; assume two actual enemies on the selected ray.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 28
+      },
+      "streams": []
+    },
+    {
+      "id": "proposed_l1_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 5; assume two actual enemies on the selected ray.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 32
+      },
+      "streams": []
+    },
+    {
+      "id": "proposed_l3_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 6; assume two actual enemies on the selected ray.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 39
+      },
+      "streams": []
+    },
+    {
+      "id": "proposed_l6_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 7; assume two actual enemies on the selected ray.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 49
+      },
+      "streams": []
+    },
+    {
+      "id": "proposed_l7_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 7; assume two actual enemies on the selected ray.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 53
+      },
+      "streams": []
+    },
+    {
+      "id": "proposed_l8_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 56
+      },
+      "streams": []
+    },
+    {
+      "id": "proposed_l9_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 60
+      },
+      "streams": []
+    },
+    {
+      "id": "l0_single",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 5; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=1. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 14
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_single",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=1. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 30
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_three",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=3. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 90
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_empty",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=0. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 0
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_immune",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=0. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 0
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_t30",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=2. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 60
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_t20",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=2. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 60
+      },
+      "streams": []
+    },
+    {
+      "id": "l0_t30",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 5; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=2. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 28
+      },
+      "streams": []
+    },
+    {
+      "id": "l0_t20",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 5; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=2. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 28
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_h80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=2. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 60
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_h160",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=2. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 60
+      },
+      "streams": []
+    },
+    {
+      "id": "l0_budget80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 5; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=2. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 80
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 28
+      },
+      "streams": []
+    },
+    {
+      "id": "l9_budget80",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "Actual vulnerable targets per cast=2. Immune case treats all targets as immune.",
+        "v2 proposal: 120 aura per cast. Resource budgets are unchanged from v1; insufficient budgets must yield zero casts."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 120
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 80
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 60
+      },
+      "streams": []
+    },
+    {
+      "id": "withdrawn_v1_l0_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 5; assume two actual enemies on the selected ray.",
+        "WITHDRAWN v1 proposal, 40 aura cost; not current production content. Same 120 aura budget as v2."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 40
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 28
+      },
+      "streams": []
+    },
+    {
+      "id": "withdrawn_v1_l7_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 7; assume two actual enemies on the selected ray.",
+        "WITHDRAWN v1 proposal, 40 aura cost; not current production content. Same 120 aura budget as v2."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 40
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 53
+      },
+      "streams": []
+    },
+    {
+      "id": "withdrawn_v1_l9_two_targets_t40_h320",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Unapproved design and controlled arithmetic only; not canonical preview, runtime verification or a calibrated balance anchor.",
+        "One cast per activation, AP available=2, no competing actions, aura regeneration, movement, death, overkill, reactions, resistance or immunity.",
+        "Each cast affects the stated distinct enemies once; fair independent damage dice have mean 3.5 per d6. Production luck and damage branches are not simulated.",
+        "Comparisons share 120 aura and 12 expected HP per 1 AP reference action, except the explicitly paired 80 aura sensitivity cases. Artificial probes, not estimates of player builds.",
+        "Instant gameplay cast: animation seconds do not advance TU.",
+        "Range 8; assume two actual enemies on the selected ray.",
+        "WITHDRAWN v1 proposal, 40 aura cost; not current production content. Same 120 aura budget as v2."
+      ],
+      "duration_tu": 0,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 2,
+        "mp": 0,
+        "stamina": 0,
+        "aura": 40
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 2,
+        "resource_budget": {
+          "mp": 0,
+          "stamina": 0,
+          "aura": 120
+        },
+        "reference_action_damage_hp": 12,
+        "alternative_damage_per_ap": 12,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 60
+      },
+      "streams": []
+    }
+  ]
+}

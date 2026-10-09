@@ -1,0 +1,986 @@
+[
+  {
+    "path": "scripts/systems/battle/_interop/BattleTypedEnums.cs",
+    "lines": 1081,
+    "depth": "结构分析",
+    "role": "命令/阶段/目标/效果等枚举与 StringName 转换",
+    "observation": "宽共用 interop 映射边界；Unknown/default 的处理须交各入站 validator 明确拒绝。",
+    "sha256": "2e2472c578bf0e281770687cce771659e5f38fe5a9611e00b1041e406a8d2372"
+  },
+  {
+    "path": "scripts/systems/battle/content/BattleEncounterContentRegistry.cs",
+    "lines": 252,
+    "depth": "关键链复核",
+    "role": "正式遭遇 JSON registry 与跨内容引用校验",
+    "observation": "strict import 后投影 immutable definition；有错误时 ProjectDefinitions 拒绝发布。",
+    "sha256": "c0b1e1ccb36255a6f64db5caf4bbd95e60adc2d69b47ff09375393603903b583"
+  },
+  {
+    "path": "scripts/systems/battle/content/BattleEncounterDefinitionProjector.cs",
+    "lines": 87,
+    "depth": "关键链复核",
+    "role": "遭遇 import 到 immutable definition 的唯一分派",
+    "observation": "九种 objective union 明确 switch；map edge 与 world-resolution 枚举显式映射。",
+    "sha256": "f9363a23e041262ce7dd619cc12b6fc714acfda12aa8dc5e23de005719141faa"
+  },
+  {
+    "path": "scripts/systems/battle/content/BattleEncounterImportValidator.cs",
+    "lines": 309,
+    "depth": "结构分析",
+    "role": "遭遇本域语义与 JSON pointer 诊断",
+    "observation": "校验 identity/actor/zone/时间粒度；跨 roster/template 引用在 registry 完成。",
+    "sha256": "4d70df580809566118d20511972ab4d2ec294fbf93facd1a0e4e808442eb0e21"
+  },
+  {
+    "path": "scripts/systems/battle/content/BattleEncounterJsonContracts.cs",
+    "lines": 410,
+    "depth": "结构分析",
+    "role": "遭遇 JSON DTO、import model、封闭类型及 serializer context",
+    "observation": "authoring shape owner，不能作为 live battle 状态容器。",
+    "sha256": "dace94ce2797ad534bd1ee659350a5d3ca04cb9e94b8e1ff200cd8dd8015718e"
+  },
+  {
+    "path": "scripts/systems/battle/content/BattleEncounterJsonImportParser.cs",
+    "lines": 316,
+    "depth": "结构分析",
+    "role": "严格 DTO 解析、objective payload 归一和 offline descriptor",
+    "observation": "拒绝未知 objective payload；建立可复用正式/离线 import domain。",
+    "sha256": "9397b6faffc8abd5cc2eebc1496541ca9127dca17e2738818f5f293e891d2be9"
+  },
+  {
+    "path": "scripts/systems/battle/fate/BattleCalamityStore.cs",
+    "lines": 57,
+    "depth": "结构分析",
+    "role": "战斗内成员 calamity 计数 owner",
+    "observation": "Get/Put/Clear/Snapshot 保持 managed map；与持久角色值区分。",
+    "sha256": "3f39ea89fb761ef3c07081ec520079ce6fa7b7a5e798fb44c3f149ea3cff96a3"
+  },
+  {
+    "path": "scripts/systems/battle/fate/BattleFateAttackRules.cs",
+    "lines": 74,
+    "depth": "结构分析",
+    "role": "自然1/20、幸运暴击门与暴击锁定",
+    "observation": "与 HitResolver/FateAttackFormula 共用纯规则；无角色持久写入。",
+    "sha256": "658fc623da618fb2848177df163cc73feb197005a49868669013c6ab1a54059a"
+  },
+  {
+    "path": "scripts/systems/battle/fate/BattleFateEventBus.cs",
+    "lines": 22,
+    "depth": "结构分析",
+    "role": "同步 typed 命运事件发布",
+    "observation": "Dispatch 按订阅顺序同步执行；Dispose 清空订阅。",
+    "sha256": "ef04c7896bf23497443e91dc0c1d513dbf2c23b63b4fba96b14898c0b2593375"
+  },
+  {
+    "path": "scripts/systems/battle/fate/BattleFateEventPayloads.cs",
+    "lines": 185,
+    "depth": "结构分析",
+    "role": "命运事件及各订阅者输入投影",
+    "observation": "统一 attack/control 事实，避免订阅方解析任意 Dictionary。",
+    "sha256": "1787d28b4d27df15c96e8f64123cd757b2497db35422e8215b482b084ff3133c"
+  },
+  {
+    "path": "scripts/systems/battle/fate/FateAttackFormula.cs",
+    "lines": 72,
+    "depth": "结构分析",
+    "role": "幸运值到暴击门骰/大失败阈值和掷骰",
+    "observation": "IRollSource 提供可替换骰源；公式与真实 battle RNG 接线分离。",
+    "sha256": "897bfbcea808eb2235d458191e3ee934c90c7335ec6ded2d01866fb9bcde5f2c"
+  },
+  {
+    "path": "scripts/systems/battle/fate/FateRuntimeModule.cs",
+    "lines": 656,
+    "depth": "关键链复核",
+    "role": "命运 sidecar 装配、事件路由、战后合并与回滚快照",
+    "observation": "Guidance 先于 Fortune mark 处理；DisposeRuntime 解除 event adapter 与角色网关。",
+    "sha256": "8f78d3f8844c1556c541ec80f213347dd98ee416c81ee0b71b550ad9f0869142"
+  },
+  {
+    "path": "scripts/systems/battle/fate/FortunaGuidanceService.cs",
+    "lines": 265,
+    "depth": "结构分析",
+    "role": "幸运信仰成就的事件/战后/章节条件",
+    "observation": "通过 IFateCharacterGateway 写 achievement/run flag；不直接计算命中。",
+    "sha256": "3fdeef90e0712586ce271369441d7510880a2c2b91a1058281be91d313ec2a6a"
+  },
+  {
+    "path": "scripts/systems/battle/fate/FortuneService.cs",
+    "lines": 149,
+    "depth": "结构分析",
+    "role": "幸运印记一次尝试与确认骰",
+    "observation": "先置 run attempt flag 再投确认骰；该一次性语义须与存档事务一起验证。",
+    "sha256": "45bacd36f7f30bfa8b7fcd50fdad2e0d262f7dfeaf054bcd82727f75342b8def"
+  },
+  {
+    "path": "scripts/systems/battle/fate/IMisfortuneGuidanceBattleQuery.cs",
+    "lines": 9,
+    "depth": "结构分析",
+    "role": "厄运引导读取战斗 calamity/理由的窄 port",
+    "observation": "避免 guidance 依赖完整 battle runtime。",
+    "sha256": "fb1ba53a1d6c22ebe2905148924642dbb572734124f7e1724b1e7bf0638ddb2f"
+  },
+  {
+    "path": "scripts/systems/battle/fate/LowLuckEventService.cs",
+    "lines": 899,
+    "depth": "结构分析",
+    "role": "低幸运战斗/据点事件与奖励事实",
+    "observation": "按 battle id 暂存事件，meta flag 保证一次；提供 rollback snapshot 给上层事务。",
+    "sha256": "ebb4b238078e3b5b3d4a84fc52f21a58e250bed5f32569641b245afdfd158319"
+  },
+  {
+    "path": "scripts/systems/battle/fate/MisfortuneGuidanceService.cs",
+    "lines": 487,
+    "depth": "结构分析",
+    "role": "厄运信仰战后和锻造的成就推进",
+    "observation": "组合 IFateCharacterGateway 与窄 battle query；持久 flag 和战斗来源记录分离。",
+    "sha256": "1ae9068a8e41ebf7815afd8e357e5b59b1132a5ec963d80e753bb28c7bf4ad88"
+  },
+  {
+    "path": "scripts/systems/battle/fate/MisfortuneService.cs",
+    "lines": 791,
+    "depth": "关键链复核",
+    "role": "calamity 来源去重、技能资格及消费",
+    "observation": "按 RuntimeBehaviorKind 分派；BeginBattle 清每战标记，Dispose 解绑 bus。",
+    "sha256": "e9b9e19edd142f705e31bfdfd222c352643c5382174318eee3c2018f45222a50"
+  },
+  {
+    "path": "scripts/systems/battle/fate/MisfortuneSkillCastResult.cs",
+    "lines": 28,
+    "depth": "结构分析",
+    "role": "厄运施法 gate/消耗结果",
+    "observation": "typed success/failure 工厂，把资源副作用结果交上层。",
+    "sha256": "8fa057a827e2bd0a1f28df3ef130fc531c2eb475ebafd956797a14cf7262937c"
+  },
+  {
+    "path": "scripts/systems/battle/fate/MisfortuneTriggerRequest.cs",
+    "lines": 139,
+    "depth": "结构分析",
+    "role": "暴击失败/未命中/倒地等厄运事件输入",
+    "observation": "类型化请求工厂和 FromFateEvent 投影，仍由 service 判有效和去重。",
+    "sha256": "792362634c5fabb4c66d671ff13de471f28fd4090d85eac9af3f7d937a9be1b7"
+  },
+  {
+    "path": "scripts/systems/battle/objectives/BattleEncounterDefinition.cs",
+    "lines": 539,
+    "depth": "结构分析",
+    "role": "九类目标、scenario actor、区域与世界结算的不可变定义",
+    "observation": "构造器校验并冻结列表；只是静态定义，进度/胜负在 runtime objective owner。",
+    "sha256": "3fbbeabab5b4b42508f216c206dd4b5260e4ab36a88997dd9481ea23a6b1614b"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleAirbornePullRules.cs",
+    "lines": 431,
+    "depth": "结构分析",
+    "role": "拉拽空中单位的资格与合法落点计划",
+    "observation": "BuildPlan/CollectLegalDestinations 同时支持 state/read-view；依赖 Grid、屏障和强制位移免疫。",
+    "sha256": "e385eba08bdb37814f7dddd647814f778ec16d42960ab40d10de876b2b4f5c52"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleApproachAttackRules.cs",
+    "lines": 429,
+    "depth": "结构分析",
+    "role": "接近攻击的行进与攻击就绪计划",
+    "observation": "BuildPlan 检查推进距离、停点和高度；位置计划与真正移动提交分开。",
+    "sha256": "74b0733eeb95995850caaea8124fd8e3ccc7c35af5aa50a3a200e895880421d4"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleAreaDirectionRules.cs",
+    "lines": 23,
+    "depth": "结构分析",
+    "role": "范围技能方向转换",
+    "observation": "读取 CombatAreaDirectionMode；垂线方向与普通目标方向在单一入口转换。",
+    "sha256": "dd8b32aea647daf8aafadf17d63c5d5c3e6f3d5beebf291c270dc1b776c3c8c0"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleAttackCheckPolicyService.cs",
+    "lines": 1303,
+    "depth": "关键链复核",
+    "role": "攻击检定上下文、地形/状态/装备修正归并",
+    "observation": "BuildAttackCheck→HitResolver；依赖 IBattleEquipmentAttackCheckQuery，分组堆叠与优劣势影响预览/执行。",
+    "sha256": "920727e01e5c086eafdd65d53018bb5cecce52fc968b64392f7cacacc743042a"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleAttackDeliveryRules.cs",
+    "lines": 36,
+    "depth": "结构分析",
+    "role": "按效果和武器判断攻击投送类型",
+    "observation": "IncludesWeaponDamage 使用正式 effect 可执行规则；提供近战/远程来源事实给反应链。",
+    "sha256": "57bee7c4a4d76435dca5bb69ea7f7bafaaf170d96618373dd415d98687031550"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleBarrierBoundaryRules.cs",
+    "lines": 125,
+    "depth": "结构分析",
+    "role": "单位 footprint 穿越活动屏障边界判断",
+    "observation": "读取 BattleBarrierStore 当前层；返回几何门禁，不消费屏障层。",
+    "sha256": "7b88356488416caf687e1eba2b13571341820a3df7b0257998e5b4706223ae01"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleBarrierGeometryService.cs",
+    "lines": 125,
+    "depth": "结构分析",
+    "role": "屏障覆盖、线段与 footprint 转移的纯几何",
+    "observation": "只算进入/离开/穿越；实际阻挡和层结算由 runtime owner 完成。",
+    "sha256": "525d5dee5aeb0a27bc9ee32389620149a845fe26ae83f2ebbd2a2fdd4c2008b6"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleChainDamagePreparationRules.cs",
+    "lines": 93,
+    "depth": "结构分析",
+    "role": "连锁伤害效果准备和目标分派",
+    "observation": "把 ChainDamageRules 计划及单目标效果冻结到 prepared plan，供预览与执行消费。",
+    "sha256": "a6b6c4e1c6b748ebe500eb804f295ca934e5d097f0c9191c22b263153383a4c2"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleChainDamageRules.cs",
+    "lines": 221,
+    "depth": "结构分析",
+    "role": "按跳数、距离、阵营选择连锁目标",
+    "observation": "读取 BattleStateReadView；确定性候选排序，避免枚举顺序改变弹跳结果。",
+    "sha256": "baf75a37fc4755d0b1c9e3474b9de9cf827a46e47f0eb9ecca5166f3921de714"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleCognitionRules.cs",
+    "lines": 75,
+    "depth": "结构分析",
+    "role": "基础认知与状态/装备认知上限归并",
+    "observation": "取最低有效认知；不从 INT 或敌人类别反推，供目标门禁和挑衅使用。",
+    "sha256": "220cf31b97aa0bf133fdda95df8ca9b71ec5ad7b319010e5ef5c1ba4943c8a99"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleCombatEffectTargetRules.cs",
+    "lines": 231,
+    "depth": "结构分析",
+    "role": "效果目标排序/上限与治疗量计算",
+    "observation": "state 与 read-view 重载并存；血量排序、缺失血量和百分比下限属于同一规则面。",
+    "sha256": "2aa6ed725380b253cae9e49690f630cb5702e87875213d28b40632d789bc1bba"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleCounterattackRules.cs",
+    "lines": 171,
+    "depth": "结构分析",
+    "role": "反击触发映射与参与者资格",
+    "observation": "消费 typed attack fact/readiness；不直接入队或发动攻击，副作用在 runtime。",
+    "sha256": "ca6b945de97add16043bc53166549a57ffb2eb439e7de19b9e84e3a76e7f8cbc"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageBonusConditionRules.cs",
+    "lines": 91,
+    "depth": "结构分析",
+    "role": "效果配置的额外伤害条件判定",
+    "observation": "消费 typed 条件；背袭条件复用 FacingRules，依赖当前目标状态和属性。",
+    "sha256": "604bd63adb81623a03906b5d827afa254684a78c405d25bc53222d87b3b6db3a"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamagePreviewProjection.cs",
+    "lines": 338,
+    "depth": "结构分析",
+    "role": "伤害预览到 Godot collection 的边界投影",
+    "observation": "通过 GodotProjectionLease 拥有嵌套容器；preview 计算本身保持 typed。",
+    "sha256": "dbc3435717d28ca47f9740389e5c82e89725a4ab19fb7901281cb79d37863a89"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamagePreviewRangeProjection.cs",
+    "lines": 105,
+    "depth": "结构分析",
+    "role": "伤害骰区间预览的 Godot 边界投影",
+    "observation": "仅格式/容器投影，不重算伤害或读取 live 状态。",
+    "sha256": "d16e8668280ba0f78b6a04562b9e641e4ca14ed2f038e71d538473fcb4cac20b"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamagePreviewRangeService.cs",
+    "lines": 269,
+    "depth": "结构分析",
+    "role": "技能与武器基础伤害区间估算",
+    "observation": "BuildSkillDamagePreview 消费效果和武器骰；不是完整减伤/死亡拦截后的最终伤害。",
+    "sha256": "2f494ac41f0e2b3eb1427ef0668a479a2425d5365ca1c406f3d079dd81ad2970"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamagePreviewResult.cs",
+    "lines": 780,
+    "depth": "结构分析",
+    "role": "预览 working set、概率分支、结果 DTO",
+    "observation": "CreateDetached/continuation branch 持有副本；分支签名用于合并，不能替代完整状态 codec。",
+    "sha256": "958a4622b68e79a9dfcc3dc472814c35c57ac8617648971ac66d198bebbcd752"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.cs",
+    "lines": 3067,
+    "depth": "关键链复核",
+    "role": "命中后效果循环、伤害应用、死亡与反应主编排",
+    "observation": "ResolveAttackEffects→ResolveEffectsDefinitionCore→ApplyDamageToTargetResult；通过 ports 调装备、致死拦截和副作用。",
+    "sha256": "4bd51f94b099d6fe0c7a925115c75d0b63027b7d20aa717c838d6542849bf706"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.DamageOutcome.cs",
+    "lines": 924,
+    "depth": "关键链复核",
+    "role": "武器/技能/额外伤害的投骰及减伤结果",
+    "observation": "DamageOutcomeResult 先计算 pre-save 结果；多种额外伤害段共用减伤口径。",
+    "sha256": "998a21bb58c84d15535b59811adf3cb51b82f8b3b60c3679b0e5ad287174fa97"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.Dice.cs",
+    "lines": 543,
+    "depth": "结构分析",
+    "role": "骰池、武器加值和装备伤害骰模式",
+    "observation": "正式随机与 min/avg/max preview 模式在该 partial 收敛，额外骰保持伤害标签。",
+    "sha256": "a2ddaf40474c252dc25cf9582470cb094e316caf84c58f7251d3c9221cadea85"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.DtoHelpers.cs",
+    "lines": 1313,
+    "depth": "结构分析",
+    "role": "效果参数读取、状态/护盾与伤害结果辅助构造",
+    "observation": "包含耐久候选与运行时状态构造；命名虽为 helpers，仍含业务分支，改动须跨 partial 阅读。",
+    "sha256": "87124b81a9146e7891f814032833b5e664aae228bbc7237a4a11a3a86ea0fb64"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.Effects.cs",
+    "lines": 1088,
+    "depth": "结构分析",
+    "role": "非标准伤害效果及处决/耐久效果辅助",
+    "observation": "处理 status、heal、execute 等效果结果；部分耐久逻辑已经委托独立 resolver。",
+    "sha256": "96a0074f0b3d67e0831d44ec090019968ce82dd8c2137a08b36a0d8090cd196e"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.Events.cs",
+    "lines": 403,
+    "depth": "结构分析",
+    "role": "攻击/施法事件、战报与 Fate payload",
+    "observation": "命运事件从真实 resolution 元数据产生；报告投影属于边界，不能驱动伤害真相。",
+    "sha256": "45fb905f7e6b0ea0e2dc5f78c9187f0fcb233dc14dab5c881e322ad1824067a2"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.Helpers.cs",
+    "lines": 348,
+    "depth": "结构分析",
+    "role": "类型化和残余 payload 参数读取辅助",
+    "observation": "少数 Godot/CLR 参数桥仍存在；只在明确边界转换，不应新增动态业务状态。",
+    "sha256": "f0eb4d3255d65999074b4f933dbc6a11a53b2c432d15fcc9a8dbc520f3a4e212"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.Mitigation.cs",
+    "lines": 719,
+    "depth": "结构分析",
+    "role": "抗性层级、固定减伤与来源归因",
+    "observation": "读取状态、属性及 IBattleEquipmentDamageQuery；固定减伤与 double 易伤的阶段必须保持一致。",
+    "sha256": "15d87302b7b33cc7ee98dbd585e644a9b6194e2a68ad1148cf2fdadee245ba5a"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.Preview.cs",
+    "lines": 1550,
+    "depth": "关键链复核",
+    "role": "detached 状态上的伤害、豁免和死亡拦截分支估算",
+    "observation": "ResolveDamagePreviewCore 重用 DamageOutcome 与应用投影；概率 continuation 支持串行效果。",
+    "sha256": "d7ee6f06506648e55c01e726472168ca3bd13578938a16afa4d13f380ccf6e20"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.RangedWeaponReactions.cs",
+    "lines": 80,
+    "depth": "结构分析",
+    "role": "远程武器攻击快照及专用反应出口",
+    "observation": "捕获攻击前 weapon snapshot，通过 IBattleRangedWeaponAttackReactionSink 提交结果。",
+    "sha256": "36836d0fc57d833bee97ffc7936b9facf879875821514ef3cc7a8e43b9adc5f4"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.SaveBranch.cs",
+    "lines": 270,
+    "depth": "关键链复核",
+    "role": "豁免成功/失败伤害与豁免后易伤",
+    "observation": "先整数半伤/免疫，再应用 Double；事件保存 pre-save 与 save-adjusted 数值。",
+    "sha256": "38b5ff8977ccf68f2500deb3301b4b09b07d0af77da6571e2dda67e41b003969"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResolver.StatusTickAdvance.cs",
+    "lines": 134,
+    "depth": "结构分析",
+    "role": "来源状态提前结算的执行与 preview",
+    "observation": "BuildStatusTickAdvancePlanTyped/PreviewStatusTickAdvanceOnWorkingSetTyped 复用 tick 计划和伤害链。",
+    "sha256": "004f42af1edbe6b7f11ac0fe6bd27d0e22ceed18e711c6d315ed3df762878896"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResultSummary.cs",
+    "lines": 21,
+    "depth": "结构分析",
+    "role": "战报伤害摘要的 typed 容器",
+    "observation": "仅承载结果汇总值，不拥有单位状态或随机过程。",
+    "sha256": "5244dead1e7c204d36af99d23956964e96295b3c63ff1e87d629526afdfc590f"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDamageResultSummaryProjection.cs",
+    "lines": 45,
+    "depth": "结构分析",
+    "role": "伤害摘要向战报 Dictionary 转换",
+    "observation": "旧报告边界的小投影；不能把投影字典回用为规则输入。",
+    "sha256": "7d3b4b9f5ae3a252729acc89547b1ef7173cf68fb832de56d59c66dbbf3ec17f"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDeathResolutionRules.cs",
+    "lines": 56,
+    "depth": "结构分析",
+    "role": "死亡来源优先级与保护能否拦截",
+    "observation": "通用 fatal 与不同 execute 来源有明确优先级；不亲自改 HP。",
+    "sha256": "1a37a4a214983b1478bf6ee39f7c94027804649961296f476506eece150e3fa4"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDetachedPreviewState.cs",
+    "lines": 77,
+    "depth": "关键链复核",
+    "role": "供伤害与强风预览使用的隔离状态创建",
+    "observation": "复制单位/地格/时间轴；遗漏独立临时边，见 P2 finding。",
+    "sha256": "435ee161e3d4430d72b8d70cff34917203f67b921546e95b0da0a2f30c79d05c"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleDirectionalPiercingRules.cs",
+    "lines": 275,
+    "depth": "结构分析",
+    "role": "定向穿透目标计划、递增体力和衰减",
+    "observation": "构造 skipped-target 原因、伤害百分比及期望衰减；真正连发仍由 runtime 提交。",
+    "sha256": "7a1b202589d4c28d541e1c95997134b1beffe595a022acad42c0454de3d9c0dc"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleEffectCategoryResolver.cs",
+    "lines": 104,
+    "depth": "结构分析",
+    "role": "效果/投射物/技能类别归并",
+    "observation": "类别来自定义而不是技能 id；供通用事件和反应筛选。",
+    "sha256": "0e03fb09fd5d4115b7d9df08ae53b5d5aa886851a28c1e403752f4b7c9be0030"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleEffectTargetRequirementRules.cs",
+    "lines": 69,
+    "depth": "结构分析",
+    "role": "效果级生物类型/认知/死者目标门禁",
+    "observation": "IsSatisfied 两种读取入口共享语义，preview/execution/AI 应一致消费。",
+    "sha256": "87990b03ec25814011a73cc0cba95559c4e4126c5cca7ea37de6d6c4612aa776"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleEnemyDefaultSkillRules.cs",
+    "lines": 59,
+    "depth": "结构分析",
+    "role": "敌人缺省主动技能选择",
+    "observation": "过滤 active、单位目标及敌对效果；属于装配规则，不能替代 authored AI action。",
+    "sha256": "75d685a597e5840f1179c4d7939e28b202cdc94daf91f95bf689d62acf452db1"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleEquipmentAbilityProjectionService.cs",
+    "lines": 482,
+    "depth": "结构分析",
+    "role": "装备/trait 定义投影为战斗能力来源",
+    "observation": "生成 source/binding facts 与生物类型标签；借用内容定义，写 battle-local projection。",
+    "sha256": "059f2ca43b3e29083dc857df46d91aba99095a0080c799dedd0db05485c3c0ae"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleEquipmentDurabilityResolver.cs",
+    "lines": 760,
+    "depth": "结构分析",
+    "role": "耐久伤害候选、豁免、预览与正式提交",
+    "observation": "BuildPreview 不随机选装备；Apply/Select 路径负责真实选择、摧毁与 typed 事件。",
+    "sha256": "65649d84c391621ff58ccf047314793c83c16f1359287cce191ef8b33f0d3ed0"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleEquipmentRequirementRules.cs",
+    "lines": 120,
+    "depth": "结构分析",
+    "role": "盾牌和装备标签要求",
+    "observation": "读取 battle equipment state 与 item definition；保持角色投影和实际装备槽一致。",
+    "sha256": "8251124aba113133dd7e734c0f970f6db7f825c67832e1060fdb023f8730997b"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleExecutionRules.cs",
+    "lines": 247,
+    "depth": "结构分析",
+    "role": "斩杀阈值与灵魂破碎计划",
+    "observation": "等级/属性/目标阶级算 threshold；返回 plan，死亡保护由 DamageResolver 裁决。",
+    "sha256": "34ac4a37558799ea64234d520e373db62eda73d8acc044a3036dad601b3e41b8"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleFacingRules.cs",
+    "lines": 88,
+    "depth": "关键链复核",
+    "role": "占地中心的前侧后划分与防御朝向选择",
+    "observation": "对角边界算侧面，侧/后 AC 惩罚 1/2；不限制攻击者选目标方向。",
+    "sha256": "28a5019678185dbebc7a0d2f9c20e78bf8a555659579f834a2eba75fd65a649b"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleFatalInterceptContracts.cs",
+    "lines": 114,
+    "depth": "结构分析",
+    "role": "致死拦截上下文、正式/预览结果和 arbiter port",
+    "observation": "允许 detached 分支继续后续效果；概率与 guaranteed intercept 是不同事实。",
+    "sha256": "cedf0b555eb18ce69509926662ff7a1a06fae9814a924797746156f1197f4862"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleGroundEffectClipRules.cs",
+    "lines": 52,
+    "depth": "结构分析",
+    "role": "地面范围裁切 context 与无裁切结果",
+    "observation": "把 coord 集合交屏障 owner；不直接施放地形效果。",
+    "sha256": "fe6dd973e19d8602dc1118816726ef4051135c1c21f26951cd7703e045111f74"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleHitResolver.cs",
+    "lines": 1979,
+    "depth": "关键链复核",
+    "role": "基础 AC/d20、优劣势、幸运暴击与命中概率",
+    "observation": "BuildSkillDefinitionAttackCheck 应用面对惩罚；FateAware preview 与 ResolveAttackMetadata 共用阈值规则。",
+    "sha256": "4c7c0327212204b043d00f4837d2bc0ad038f4502ecef1091730f98514724f0f"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleIncomingAttackDisadvantageRules.cs",
+    "lines": 25,
+    "depth": "结构分析",
+    "role": "来袭攻击劣势的有效状态选择",
+    "observation": "对强制命中/既有劣势等场景做贡献判定，避免无贡献状态领取熟练度。",
+    "sha256": "ff2bc3fe6604dd0fcc97bb5be35ebb6ab9f0798f411a28a4dc2cc4a06bb4e430"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleLineThroughAttackRules.cs",
+    "lines": 305,
+    "depth": "结构分析",
+    "role": "贯穿攻击路径、目标和落点计划",
+    "observation": "检查行进路径及 CanCommitLanding；计划合法不代表后续提交时仍合法。",
+    "sha256": "7810721f5ed48767ec56d850c79359db9a35e8c72eaddeb2fb9120690bf6ce86"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattlePositionSwapRules.cs",
+    "lines": 213,
+    "depth": "结构分析",
+    "role": "位置交换资格、双 footprint 校验与提交",
+    "observation": "BuildPlan 与 Commit 分离；提交必须同时维护两个单位占位和几何 revision。",
+    "sha256": "e43f83451e41e4ef55523d02f6a6e00cce24e536e1b12fd0bb503cc73891bb8a"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleRangeService.cs",
+    "lines": 975,
+    "depth": "结构分析",
+    "role": "武器资格、技能射程、威胁范围和位移范围规则",
+    "observation": "大量 state/read-view 重载，读取有效等级 combat definition；改射程须区分攻击和 threat distance。",
+    "sha256": "f96829e8efa33065e073d1adfac67bf53c14bcd84cbc550ea00a4b4d7951e9e1"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleRearAttackRules.cs",
+    "lines": 186,
+    "depth": "关键链复核",
+    "role": "背面切入的有限走廊与最佳落点计划",
+    "observation": "忽略中间单位但检查地形/临时墙/屏障；ProjectSource 在落点副本上重算命中与伤害。",
+    "sha256": "44a3a4260af58e13638ceddee94a13510acbe641feefbe36472e01989fa01ecf"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleRepeatAttackEffectRules.cs",
+    "lines": 116,
+    "depth": "结构分析",
+    "role": "连击阶段的基础效果和伤害倍率投影",
+    "observation": "生成每阶段效果列表；停止条件/资源提交由运行时循环负责。",
+    "sha256": "f6c3835ff13d9569870967cf7e083f0c89c33e24e953bb484f221ae332ff50e5"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleReportFormatter.cs",
+    "lines": 1039,
+    "depth": "结构分析",
+    "role": "攻击、技能、反击和伤害说明文本",
+    "observation": "1039 行且混有 Dictionary 读取；是呈现边界而不是伤害 owner。",
+    "sha256": "c98c036c919a64ef23789d7ec648e231be8819139d422ded90ca2824a190d411"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleRuntimeEffectDefinitions.cs",
+    "lines": 422,
+    "depth": "结构分析",
+    "role": "由规则创建通用运行时效果定义",
+    "observation": "Status/StaticSave/Damage/Heal 等工厂，保证临时效果进入同一执行链。",
+    "sha256": "a00c95400c6c7ed43fe142bb7ac51cd36adee581e2bec4464df53ef642fb2eac"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSaveResolver.cs",
+    "lines": 862,
+    "depth": "结构分析",
+    "role": "豁免 DC、免疫、优势/劣势、等级及概率",
+    "observation": "ResolveSaveResult 与 EstimateSaveSuccessProbabilityResult 分别真实掷骰和穷举概率。",
+    "sha256": "f8f2235d71f1cde40747dc0319060672f60b86ed41834f7e2b371e1abfc463da"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSaveResultProjection.cs",
+    "lines": 67,
+    "depth": "结构分析",
+    "role": "typed 豁免结果/来源转换",
+    "observation": "只投影 save 与概率，不发起新豁免。",
+    "sha256": "10ffd902f3d8c26c332675c32690f02a3840d9644a56732719cc411c818d80df"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSequentialLineHitRules.cs",
+    "lines": 283,
+    "depth": "结构分析",
+    "role": "按线逐格选择命中单位的只读计划",
+    "observation": "使用 Grid、阵营和技能定义；顺序及去重影响逐段消耗。",
+    "sha256": "24cf36b9e5cee859f60e2cee99c8d18147b83096967d9c232c1ca6e800464019"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleShieldPreviewRules.cs",
+    "lines": 282,
+    "depth": "结构分析",
+    "role": "护盾骰范围、属性修正、家族与净增量",
+    "observation": "BuildPreview 与正式 shield service 共享基础值；净增益必须相对现有护盾估算。",
+    "sha256": "3082eecfdfcbfb312e05a9fb82aa12c283e8e7665679601d8cbfc036c313fa57"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSkillCreatureTypeTargetRules.cs",
+    "lines": 42,
+    "depth": "结构分析",
+    "role": "技能级目标生物类型门禁",
+    "observation": "区别于 effect-local RequirementRules；读取单位已投影标签。",
+    "sha256": "bbbcf9b232c921529a7e54d4e9f4ee56584253f624fe916a1dd2429e2fe97037"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSkillResolutionPolicyProjection.cs",
+    "lines": 42,
+    "depth": "结构分析",
+    "role": "技能结算策略的 Godot 投影",
+    "observation": "typed policy 在外层展示/兼容测试边界转换。",
+    "sha256": "304ea132a23b5b4be0211b1e5d7213484a8c0932ee7b6f8d194906b9deabb232"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSkillResolutionRules.cs",
+    "lines": 1271,
+    "depth": "结构分析",
+    "role": "有效技能等级、变体、目标路由与效果拆分",
+    "observation": "Unit/Ground、Fate/force-hit 策略集中；含 scoped level 状态，调用必须成对释放。",
+    "sha256": "25e7a42a0102c8ca3ff81ef7fda3b7eda71d0776787ee8b70d32a2a4affc45b6"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSkillTargetPlanRules.cs",
+    "lines": 382,
+    "depth": "结构分析",
+    "role": "效果目标分组、关联效果与方向格式",
+    "observation": "复用 TargetTeam/EffectTarget/CombatEffectTarget 规则，避免只按 skill profile 的阵营过滤。",
+    "sha256": "8d9be09be562ecd693955ed0c2c580e65f1810ff98d2bfb50f16588d063e2f8f"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSkillWeaponRequirementRules.cs",
+    "lines": 119,
+    "depth": "结构分析",
+    "role": "施法武器前置条件与阻断原因",
+    "observation": "从 typed combat/装备要求返回枚举门禁，UI/AI 不应自己复制判断。",
+    "sha256": "2ed7bab5221f68d59a5bcfb814b527acc02bcbf27bed9334a73ff09c39056f41"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleSourceRetreatRules.cs",
+    "lines": 241,
+    "depth": "结构分析",
+    "role": "攻击后来源后撤方向与实际路径计划",
+    "observation": "cardinal selection、远离目标约束及逐边检查；被阻挡时返回实际可后撤路径。",
+    "sha256": "d29c93b40de41d54a597d51477949c15e6580e1cfe2aa86c3086d4e7a31fdb2a"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleStaminaRecoveryRules.cs",
+    "lines": 75,
+    "depth": "结构分析",
+    "role": "TU 恢复 tick、恢复进度和体力上限",
+    "observation": "读取 resting/属性事实；timeline 才拥有实际推进和提交。",
+    "sha256": "76f028790b9c3494d7a58e681b17ab07359576603a592554f6fc2c51ae81bd47"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleStatusDurationRules.cs",
+    "lines": 146,
+    "depth": "关键链复核",
+    "role": "状态/护盾随 TU 到期与恢复 hook",
+    "observation": "先推进旧护盾再处理到期反应；live 体型恢复经 hooks，detached 投影可直接恢复。",
+    "sha256": "b587c5f01567c0714b5d7af0fc564925f569c6fd7b16e8e6c7170f417c69823d"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleStatusModifierRules.cs",
+    "lines": 171,
+    "depth": "结构分析",
+    "role": "治疗/护盾增益倍率",
+    "observation": "按目标状态汇总 multiplier；与伤害抗性不是同一语义。",
+    "sha256": "da38c8f9fb8ca78c1018434215f3d89df5eed68c8112ba887c530a8f6d5ee259"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleStatusPayloadProjector.cs",
+    "lines": 51,
+    "depth": "结构分析",
+    "role": "将配置的状态参数写入状态实例",
+    "observation": "集中 typed 字段投影，避免各效果分支只复制部分参数。",
+    "sha256": "d1708cab739b4d04a1b517077cab741f0590b92d48ac77a541bcaa423ed1f001"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleStatusSemanticTable.cs",
+    "lines": 1065,
+    "depth": "结构分析",
+    "role": "状态有害性、叠加、解除、认知与 tick 语义表",
+    "observation": "1065 行主语义 owner；来源贡献合并和 duration/tick 推进对多技能共享状态很敏感。",
+    "sha256": "b5abc8c1473122771e831d0d079f669653e08039482135e2d1b89d7caca919b1"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleStatusTickAdvanceRules.cs",
+    "lines": 92,
+    "depth": "关键链复核",
+    "role": "筛选未来来源 tick 并消费其时间点",
+    "observation": "MaxTicks/MaxSources 有界；先推进 NextTickAtTu 再伤害以避免反应重入重复消费。",
+    "sha256": "92cbd933df77e664a0d1d1ab6036cce78d01d9690b966970afcd4da7a7427860"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleTargetTeamRules.cs",
+    "lines": 165,
+    "depth": "结构分析",
+    "role": "效果默认/显式阵营过滤与盟友敌人判定",
+    "observation": "包含 state/read-view 入口；effect filter 优先于 skill profile 默认值。",
+    "sha256": "6c7b2df10147c9f166d81e8fda0a0e8787214df8d3e79e435dc6f989f08308b1"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleTemporalStatusService.cs",
+    "lines": 331,
+    "depth": "结构分析",
+    "role": "静滞/缓速进度、解除和余韵",
+    "observation": "action/cast progress 使用各自 remainder；强制位移和施法门禁也读取此服务。",
+    "sha256": "e060cf6c9dcd68d6d741662cea5c8c0873201ef6fa3452086b318f1a947456fe"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleVaultBehindTargetRules.cs",
+    "lines": 119,
+    "depth": "结构分析",
+    "role": "越肩到目标背后落点的可执行计划",
+    "observation": "区分占位、体型、地形和屏障边；runtime 只消费成功计划。",
+    "sha256": "c394c867b5b88df8793d604ce2cbcd507aed416099cb1e87dbd9e64ffd7c1b16"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleWeaponTrainingRules.cs",
+    "lines": 44,
+    "depth": "结构分析",
+    "role": "当前武器映射训练技能",
+    "observation": "这里是训练内容键映射边界，依据 WeaponProfileKind 而非运行时战斗技能特判。",
+    "sha256": "70b4320d55eadb999b5b5a2ad070aa7bf33a7e598f4cb549d4b25a53fc7eaaf9"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleWeightedStatusOutcomeRules.cs",
+    "lines": 127,
+    "depth": "结构分析",
+    "role": "加权状态抽取与 basis-point 分配",
+    "observation": "执行一次 roll；preview 以条件概率乘正式豁免失败率。",
+    "sha256": "54544467216ad2fa9501650546991813cf4ff0cd3f8968a4a1d92b0f93825fd2"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleWindPushRules.cs",
+    "lines": 261,
+    "depth": "关键链复核",
+    "role": "强风推动目标顺序与落点 preview",
+    "observation": "通过 detached 占位逐格推演；遗漏临时边，且不模拟地形接触提前结束，后者列残余风险。",
+    "sha256": "1bf1f7555a6e01723c3155e40407390787e48e0cf62cdc141b7032bb23b8316f"
+  },
+  {
+    "path": "scripts/systems/battle/rules/BattleWindupRules.cs",
+    "lines": 167,
+    "depth": "结构分析",
+    "role": "蓄力档位上限、费用报价及武器骰倍率",
+    "observation": "以 typed windup profile/力量修正计算；只提供 quote，不直接扣资源。",
+    "sha256": "3370697a7654f18e841695a35c218625267f32df1b5524f7e600295f07f5666c"
+  },
+  {
+    "path": "scripts/systems/battle/rules/DamageApplicationProjection.cs",
+    "lines": 68,
+    "depth": "关键链复核",
+    "role": "既定伤害对护盾/HP 的纯投影",
+    "observation": "处理护盾吸收效率、drain 与致死前事实；正式应用及死亡 preview 共用。",
+    "sha256": "bbb36dec194ab5280a0f4550b3d35c6ed0e54227e4845d03f2221721733d128b"
+  },
+  {
+    "path": "scripts/systems/battle/rules/DamageResolutionContext.cs",
+    "lines": 469,
+    "depth": "结构分析",
+    "role": "伤害来源、save override、preview flag 的 typed context",
+    "observation": "With* 创建新上下文；仅入口允许从 Dictionary 还原。",
+    "sha256": "269896ce365302a0629f33437db9b6015a3b624a83759a0fae0a4b82d2bbc077"
+  },
+  {
+    "path": "scripts/systems/battle/rules/EnemyBattleEquipmentProjectionService.cs",
+    "lines": 202,
+    "depth": "结构分析",
+    "role": "敌人装备状态与属性快照构建",
+    "observation": "从 immutable item/trait/attribute 定义生成战斗快照，不能临场回改 enemy template。",
+    "sha256": "625aab3c26df30159e08c372e9f4a70538678f6c667c2241a195903f34243a49"
+  },
+  {
+    "path": "scripts/systems/battle/rules/EquipmentAbilityUsageRuntime.cs",
+    "lines": 1030,
+    "depth": "结构分析",
+    "role": "装备能力次数/周期的读取和消费",
+    "observation": "battle-local 与持久装备实例使用位置不同；fatal intercept 有独立 attempt gate。",
+    "sha256": "12049c451851582dcf2f7c10d9b6f26cfb761cc0960440e1bce9227cad687d17"
+  },
+  {
+    "path": "scripts/systems/battle/rules/EquipmentDurabilityCommitTypes.cs",
+    "lines": 75,
+    "depth": "结构分析",
+    "role": "耐久提交目标、请求与结果的 typed DTO",
+    "observation": "选择候选和实际扣耐久通过不同请求携带；不拥有装备实例生命周期。",
+    "sha256": "fdf375ecae95b70f13916aa50574d49dab3b48a7f2bd70f3cf450c54005254bf"
+  },
+  {
+    "path": "scripts/systems/battle/rules/EquipmentWeaponProfileOverlayService.cs",
+    "lines": 363,
+    "depth": "结构分析",
+    "role": "装备能力条件满足时覆盖武器投影",
+    "observation": "把骰型/伤害种类等叠入 WeaponProjection；条件变化时需重投影。",
+    "sha256": "4d77a787aa9ea14b1d23d5144c59be2a015847f3fccb6b626adf4840e9743319"
+  },
+  {
+    "path": "scripts/systems/battle/rules/FixedMitigationResult.cs",
+    "lines": 93,
+    "depth": "结构分析",
+    "role": "固定减伤总值、来源与 guard-ignore 调整",
+    "observation": "TrimSources 维持来源与最终量一致；为报告和计算共享摘要。",
+    "sha256": "5411280a82d0610c598ef468671d5b8eb97e16f8943d79e3bdfb1a447f765e39"
+  },
+  {
+    "path": "scripts/systems/battle/rules/IBattleDamageApplicationHook.cs",
+    "lines": 40,
+    "depth": "结构分析",
+    "role": "伤害写 HP 前的拦截/改写 port",
+    "observation": "可取消/改伤害/声明状态变化；DamageResolver 随后重算 projection。",
+    "sha256": "23b5c7e9f764e922d4b2d85e2f943dc3e04cb9bcbc5b50db75258de9ab7f41be"
+  },
+  {
+    "path": "scripts/systems/battle/rules/IBattleEquipmentAttackCheckQuery.cs",
+    "lines": 16,
+    "depth": "结构分析",
+    "role": "命中修正、防御调整与强制暴击查询 port",
+    "observation": "rules 不直接依赖装备 runtime 实现，返回 typed adjustment。",
+    "sha256": "b241eabe9973c0fbc9bcccdfd1aba210e046b954634e91fe14dcf165ac4fdaf4"
+  },
+  {
+    "path": "scripts/systems/battle/rules/IBattleEquipmentCombatReactionSink.cs",
+    "lines": 28,
+    "depth": "结构分析",
+    "role": "命中检查、after-hit、damage-applied 反应 port",
+    "observation": "有副作用的事件出口，与纯装备伤害查询分离。",
+    "sha256": "bd5230b69513917fccc6495cc4173589fd0a3df4119b3afe8659a21ce50eec13"
+  },
+  {
+    "path": "scripts/systems/battle/rules/IBattleEquipmentDamageQuery.cs",
+    "lines": 29,
+    "depth": "结构分析",
+    "role": "装备骰型、减伤、抗性及直接伤害查询 port",
+    "observation": "查询 facts/results 供伤害计算；不得在 preview 查询时写 live state。",
+    "sha256": "e9701fbf8f52668574e81ef8c44b21ebb42c1422874c6b8b6d115ebed268be8f"
+  },
+  {
+    "path": "scripts/systems/battle/rules/IBattleIncomingAttackDisadvantageSink.cs",
+    "lines": 14,
+    "depth": "结构分析",
+    "role": "来袭劣势贡献捕获与熟练度提交 port",
+    "observation": "Capture/Commit 分阶段，避免命中过程中来源状态变化丢失奖励归因。",
+    "sha256": "242b593799f178d76d2b61ad1be6a24d348be2cba6ffb75b8e36aba2da1b6128"
+  },
+  {
+    "path": "scripts/systems/battle/rules/IBattleRatingCharacterGateway.cs",
+    "lines": 170,
+    "depth": "结构分析",
+    "role": "战斗与角色系统的读写网关及投影 DTO",
+    "observation": "评分只读网关和 runtime 资源提交扩展区分；仍是跨系统关键依赖面。",
+    "sha256": "b3bf8b921ae75f889784df9becd6c025d8b6d0ed9f82dabd57e0d50f60309cb1"
+  },
+  {
+    "path": "scripts/systems/battle/rules/PhantasmalKillExecutionRules.cs",
+    "lines": 422,
+    "depth": "结构分析",
+    "role": "分级豁免即死效果的阈值及概率分布",
+    "observation": "按 typed payload 判定 grade；不把具体技能 id 作为执行分支。",
+    "sha256": "c82f0453fc5b3faa0909e95b1cca2a6b90e44b71693c04b72675a8e1b1fe57ba"
+  },
+  {
+    "path": "scripts/systems/battle/rules/TraitTriggerHooks.cs",
+    "lines": 725,
+    "depth": "结构分析",
+    "role": "种族/trait 的自然1重掷、暴击和濒死 hooks",
+    "observation": "依赖 effective-trait instances 与 charges；正式触发和纯估算必须区分。",
+    "sha256": "db653bdf53997e49d1a305d9445f5fc8d3b15e18726424ef304f3aa2815e8aa7"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleEdgeService.cs",
+    "lines": 397,
+    "depth": "关键链复核",
+    "role": "地形柱/边特征派生边缓存及通行查询",
+    "observation": "lazy cache 叠加 TemporaryEdgeFeatures；MarkRuntimeEdgeFacesDirty 负责失效。",
+    "sha256": "b6d534f27112d3a483effb7488ef898b75f1687c3bbf073830f30029574f8bd5"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleGridDistanceService.cs",
+    "lines": 54,
+    "depth": "结构分析",
+    "role": "曼哈顿与多格占地最短距离",
+    "observation": "纯坐标/footprint 计算，统一避免锚点距离代替占地距离。",
+    "sha256": "28e972e5fd69d75ea25fab17aad7577c026ccfc155c539b13527c0f3a12f6f0a"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleGridService.cs",
+    "lines": 2928,
+    "depth": "关键链复核",
+    "role": "棋盘区域、占位、寻路、跨边、地形/高度与位移",
+    "observation": "SetBaseTerrain/SetHeightOffset 同步柱、geometry revision 与边 dirty；PlaceUnit 原子换 footprint。",
+    "sha256": "b9ebbb2e76d917378db7d898f22fd5e8f3fa477c75671c0f6478f61361118121"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleTerrainEffectState.cs",
+    "lines": 892,
+    "depth": "结构分析",
+    "role": "限时地形场的 typed 状态及 codec",
+    "observation": "formal fields 加 residual CLR params，严格字典边界/normal clone/mutation-exact 克隆有不同目的。",
+    "sha256": "9c87ee3181f32df883cda68f926c8cc40456e2b0b5148c8d853d9d7c836e9171"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleTerrainEffectSystem.cs",
+    "lines": 1300,
+    "depth": "关键链复核",
+    "role": "限时地形放置、tick、接触伤害和移动拦停",
+    "observation": "通过 IBattleTerrainEffectRuntime 访问战斗；field_instance_id 去重并管理有效触发次数。",
+    "sha256": "fbe2cb6fcf6e4e6ed083e170089e6bd9b836abcee0712be4b9c958569dccead9"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleTerrainGenerator.cs",
+    "lines": 1832,
+    "depth": "结构分析",
+    "role": "按 seed/profile 构建地形、出生点和质量选优",
+    "observation": "短期 Godot context 输入，输出 BattleTerrainLayout；地形 RNG 与战斗投骰不同 owner。",
+    "sha256": "345d8b5c1db2c8b2cf2b0fe1157b33b7728224a52ead8e4975b5e2af9c12baa5"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleTerrainLayout.cs",
+    "lines": 96,
+    "depth": "关键链复核",
+    "role": "地形生成结果及 cell 所有权移交",
+    "observation": "TakeCells 只允许一次；Dispose 只清理尚未交出的 cell graph。",
+    "sha256": "8d9aade0d13aca5ce801cf8896faf98c16d78f79a6802ae3cf4d02ba77b2f0d5"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleTerrainRules.cs",
+    "lines": 345,
+    "depth": "结构分析",
+    "role": "地形封闭类型、通行、移动成本与营地承载",
+    "observation": "水/飞行等 movement tag 规则集中；IEnumerable/read-view/边界数组重载需保持一致。",
+    "sha256": "c5fe2668f7ff8bdeb324944d837f661dd58f1eef8fef21754d795d97679d3a2b"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleTerrainTopologyService.cs",
+    "lines": 441,
+    "depth": "关键链复核",
+    "role": "水连通分量与流向/深浅水重分类计划",
+    "observation": "Reclassify* 返回变化列表而不提交；调用者负责同步地格、列及 revision。",
+    "sha256": "7391073982d8dcaec6d6952616f0b6e24e5efefd53c156e6ebc54630c151d88c"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/BattleVirtualBoardOverlay.cs",
+    "lines": 139,
+    "depth": "结构分析",
+    "role": "只读路径查询的虚拟占位覆盖",
+    "observation": "ReleaseUnit/PlaceUnit 管理 override；只覆盖占位，不是完整 battle clone。",
+    "sha256": "e7b74d700638ab3814bf91dc0474bd6c66e40b3c5340b4023c4b7450dd51c721"
+  },
+  {
+    "path": "scripts/systems/battle/terrain/IBattleTerrainEffectRuntime.cs",
+    "lines": 54,
+    "depth": "结构分析",
+    "role": "地形效果到战斗状态/伤害/日志/熟练度的 port",
+    "observation": "terrain service 不拿整个 RuntimeModule；约束其副作用出口。",
+    "sha256": "b987aaffb8de2473b8100979ff4bdb9a894261a861b40401c01f464a43e07def"
+  }
+]

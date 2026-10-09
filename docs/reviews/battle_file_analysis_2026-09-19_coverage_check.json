@@ -1,0 +1,42 @@
+{
+  "checked_at": "2026-09-19T12:07:10.979332+08:00",
+  "head": "9d71a0f425e82c4412c7f36b046e555c29a47c9e",
+  "files": 573,
+  "lines": 226352,
+  "depth_counts": {
+    "结构分析": 463,
+    "关键链复核": 110
+  },
+  "missing": [],
+  "removed": [],
+  "changed_since_review": [
+    {
+      "path": "scripts/systems/battle/core/BattleBlinkStrikePresentation.cs",
+      "reviewed_sha256": "a18af3dc03f89b3143bbc1b1bc3bcd3736a1abbcbae8af0603d0affac12215de",
+      "current_sha256": "92dca1b1b223e474d5a97ad74aac873e0ce05ea937a12b718f22104f9ee08858",
+      "reviewed_lines": 44,
+      "current_lines": 47
+    },
+    {
+      "path": "scripts/ui/BattleActionPresentationPlayer.cs",
+      "reviewed_sha256": "c850e01fe88f2919fc34657d59da3ddba7e7d89482c92eb07dd6abdf4429e0f1",
+      "current_sha256": "125f3102c7b010e7d340a99408172a0a1dbefec1c10a9ef7b5cdcf441687f919",
+      "reviewed_lines": 359,
+      "current_lines": 364
+    },
+    {
+      "path": "scripts/ui/BattleBoardController.ActionPresentation.cs",
+      "reviewed_sha256": "8e70ff3d619c93058443025a57fb3330ad30971b5c572656205c8de07786f061",
+      "current_sha256": "2105ecb5dc64bdda9682f907f914735c69579e35a53adc2b91b3021b7fa10075",
+      "reviewed_lines": 130,
+      "current_lines": 141
+    },
+    {
+      "path": "scripts/systems/battle/runtime/BattleBlinkStrikePresentationCapture.cs",
+      "reviewed_sha256": "e8f51759d5dbe224deab38e8fe32dcc938ebabc06c0462a4231be5e9ded186e8",
+      "current_sha256": "06b0224a8e9a9a31f76da0fc26cc087711f5e880c610a9a8ca9a23b1b731b19c",
+      "reviewed_lines": 95,
+      "current_lines": 115
+    }
+  ]
+}

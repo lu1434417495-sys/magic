@@ -1,0 +1,23 @@
+{
+  "storm_call": {
+    "template": "storm_call",
+    "assets": {
+      "atlas": "",
+      "sounds": {
+        "charge": "battle.animation.chain_lightning_charge",
+        "flight": "battle.animation.chain_lightning_arc",
+        "impact": "battle.animation.chain_lightning_impact",
+        "blocked": "battle.animation.chain_lightning_blocked",
+        "fizzle": "battle.animation.chain_lightning_fizzle"
+      }
+    },
+    "charge_seconds": 0.52,
+    "flight_time_scale": 1.0,
+    "recovery_seconds": 0.72,
+    "impact_hold_seconds": 0.075,
+    "effect_scale": 1.0,
+    "shake_scale": 0.95,
+    "volume_db": -3.0,
+    "tint": "#F1E7FF"
+  }
+}

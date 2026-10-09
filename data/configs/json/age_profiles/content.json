@@ -1,0 +1,773 @@
+{
+  "schema": 1,
+  "domain": "age_profiles",
+  "family": "canonical",
+  "templates": {},
+  "entries": [
+    {
+      "profile_id": "dragonborn_age_profile",
+      "race_id": "dragonborn",
+      "child_age": 0,
+      "teen_age": 5,
+      "young_adult_age": 12,
+      "adult_age": 15,
+      "middle_age": 35,
+      "old_age": 60,
+      "venerable_age": 75,
+      "max_natural_age": 80,
+      "stage_rules": [
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Dragonborn young adult natural age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "New dragonborn characters begin at age 18 in this mature natural age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "adult"
+      ],
+      "default_age_by_stage": {
+        "adult": 18
+      }
+    },
+    {
+      "profile_id": "drow_age_profile",
+      "race_id": "drow",
+      "child_age": 0,
+      "teen_age": 20,
+      "young_adult_age": 80,
+      "adult_age": 100,
+      "middle_age": 300,
+      "old_age": 550,
+      "venerable_age": 700,
+      "max_natural_age": 750,
+      "stage_rules": [
+        {
+          "stage_id": "child",
+          "display_name": "Child",
+          "description": "New drow characters begin at age 18 in this narrative stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "teen",
+          "display_name": "Teen",
+          "description": "Drow adolescent narrative age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Drow young adult narrative age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Drow adult narrative age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "middle_age",
+          "display_name": "Middle Age",
+          "description": "Drow middle-age narrative stage without an additional age modifier.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "old",
+          "display_name": "Old",
+          "description": "Drow old-age physical decline.",
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "drow_age_profile" },
+            { "attribute_id": "agility", "mode": "flat", "value": -1, "value_per_rank": 0, "source_type": "age", "source_id": "drow_age_profile" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "drow_age_profile" }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "venerable",
+          "display_name": "Venerable",
+          "description": "Drow venerable-age physical decline.",
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -3, "value_per_rank": 0, "source_type": "age", "source_id": "drow_age_profile" },
+            { "attribute_id": "agility", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "drow_age_profile" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -3, "value_per_rank": 0, "source_type": "age", "source_id": "drow_age_profile" }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "child"
+      ],
+      "default_age_by_stage": {
+        "child": 18
+      }
+    },
+    {
+      "profile_id": "dwarf_age_profile",
+      "race_id": "dwarf",
+      "child_age": 0,
+      "teen_age": 20,
+      "young_adult_age": 35,
+      "adult_age": 50,
+      "middle_age": 150,
+      "old_age": 250,
+      "venerable_age": 320,
+      "max_natural_age": 350,
+      "stage_rules": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "description": "New dwarf characters begin at age 18 in this natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "teen",
+          "display_name": "Teen",
+          "description": "Dwarf adolescent natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Dwarf young-adult natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Dwarf adult natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "middle_age",
+          "display_name": "Middle Age",
+          "description": "Dwarf middle-age natural stage without an additional age modifier.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "old",
+          "display_name": "Old",
+          "description": "Dwarf old-age physical decline.",
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "dwarf_age_profile" },
+            { "attribute_id": "agility", "mode": "flat", "value": -1, "value_per_rank": 0, "source_type": "age", "source_id": "dwarf_age_profile" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "dwarf_age_profile" }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "venerable",
+          "display_name": "Venerable",
+          "description": "Dwarf venerable-age physical decline.",
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -3, "value_per_rank": 0, "source_type": "age", "source_id": "dwarf_age_profile" },
+            { "attribute_id": "agility", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "dwarf_age_profile" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -3, "value_per_rank": 0, "source_type": "age", "source_id": "dwarf_age_profile" }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "child"
+      ],
+      "default_age_by_stage": {
+        "child": 18
+      }
+    },
+    {
+      "profile_id": "elf_age_profile",
+      "race_id": "elf",
+      "child_age": 0,
+      "teen_age": 20,
+      "young_adult_age": 80,
+      "adult_age": 100,
+      "middle_age": 300,
+      "old_age": 550,
+      "venerable_age": 700,
+      "max_natural_age": 750,
+      "stage_rules": [
+        {
+          "stage_id": "child",
+          "display_name": "Child",
+          "description": "New elf characters begin at age 18 in this narrative stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "teen",
+          "display_name": "Teen",
+          "description": "Elf adolescent narrative age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Elf young adult narrative age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Elf adult narrative age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "middle_age",
+          "display_name": "Middle Age",
+          "description": "Elf middle-age narrative stage without an additional age modifier.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "old",
+          "display_name": "Old",
+          "description": "Elf old-age physical decline.",
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "elf_age_profile" },
+            { "attribute_id": "agility", "mode": "flat", "value": -1, "value_per_rank": 0, "source_type": "age", "source_id": "elf_age_profile" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "elf_age_profile" }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "venerable",
+          "display_name": "Venerable",
+          "description": "Elf venerable-age physical decline.",
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -3, "value_per_rank": 0, "source_type": "age", "source_id": "elf_age_profile" },
+            { "attribute_id": "agility", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "elf_age_profile" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -3, "value_per_rank": 0, "source_type": "age", "source_id": "elf_age_profile" }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "child"
+      ],
+      "default_age_by_stage": {
+        "child": 18
+      }
+    },
+    {
+      "profile_id": "gold_elf_age_profile",
+      "race_id": "elf",
+      "child_age": 0,
+      "teen_age": 50,
+      "young_adult_age": 150,
+      "adult_age": 300,
+      "middle_age": 600,
+      "old_age": 1000,
+      "venerable_age": 1300,
+      "max_natural_age": 1500,
+      "stage_rules": [
+        { "stage_id": "child", "display_name": "Child", "description": "New gold elf characters begin at age 18 in this narrative stage.", "attribute_modifiers": [], "trait_ids": [], "trait_summary": [], "selectable_in_creation": true, "reachable_by_aging": true },
+        { "stage_id": "teen", "display_name": "Teen", "description": "Gold elf adolescent narrative age stage.", "attribute_modifiers": [], "trait_ids": [], "trait_summary": [], "selectable_in_creation": false, "reachable_by_aging": true },
+        { "stage_id": "young_adult", "display_name": "Young Adult", "description": "Gold elf young adult narrative age stage.", "attribute_modifiers": [], "trait_ids": [], "trait_summary": [], "selectable_in_creation": false, "reachable_by_aging": true },
+        { "stage_id": "adult", "display_name": "Adult", "description": "Gold elf adult narrative age stage.", "attribute_modifiers": [], "trait_ids": [], "trait_summary": [], "selectable_in_creation": false, "reachable_by_aging": true },
+        { "stage_id": "middle_age", "display_name": "Full Potential", "description": "Gold elf full-potential narrative age stage without an additional age modifier.", "attribute_modifiers": [], "trait_ids": [], "trait_summary": [], "selectable_in_creation": false, "reachable_by_aging": true },
+        {
+          "stage_id": "old",
+          "display_name": "Old",
+          "description": "Gold elf old-age physical decline.",
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "gold_elf_age_profile" },
+            { "attribute_id": "agility", "mode": "flat", "value": -1, "value_per_rank": 0, "source_type": "age", "source_id": "gold_elf_age_profile" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "gold_elf_age_profile" }
+          ],
+          "trait_ids": [], "trait_summary": [], "selectable_in_creation": false, "reachable_by_aging": true
+        },
+        {
+          "stage_id": "venerable",
+          "display_name": "Venerable",
+          "description": "Gold elf venerable-age physical decline.",
+          "attribute_modifiers": [
+            { "attribute_id": "strength", "mode": "flat", "value": -3, "value_per_rank": 0, "source_type": "age", "source_id": "gold_elf_age_profile" },
+            { "attribute_id": "agility", "mode": "flat", "value": -2, "value_per_rank": 0, "source_type": "age", "source_id": "gold_elf_age_profile" },
+            { "attribute_id": "constitution", "mode": "flat", "value": -3, "value_per_rank": 0, "source_type": "age", "source_id": "gold_elf_age_profile" }
+          ],
+          "trait_ids": [], "trait_summary": [], "selectable_in_creation": false, "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": ["child"],
+      "default_age_by_stage": { "child": 18 }
+    },
+    {
+      "profile_id": "githyanki_age_profile",
+      "race_id": "githyanki",
+      "child_age": 0,
+      "teen_age": 12,
+      "young_adult_age": 16,
+      "adult_age": 18,
+      "middle_age": 40,
+      "old_age": 65,
+      "venerable_age": 85,
+      "max_natural_age": 100,
+      "stage_rules": [
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Creation-eligible young adult githyanki age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Default adult githyanki age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "young_adult",
+        "adult"
+      ],
+      "default_age_by_stage": {
+        "adult": 25,
+        "young_adult": 18
+      }
+    },
+    {
+      "profile_id": "gnome_age_profile",
+      "race_id": "gnome",
+      "child_age": 0,
+      "teen_age": 20,
+      "young_adult_age": 30,
+      "adult_age": 40,
+      "middle_age": 150,
+      "old_age": 300,
+      "venerable_age": 450,
+      "max_natural_age": 500,
+      "stage_rules": [
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Creation-eligible young adult gnome age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Default adult gnome age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "young_adult",
+        "adult"
+      ],
+      "default_age_by_stage": {
+        "adult": 50,
+        "young_adult": 35
+      }
+    },
+    {
+      "profile_id": "half_elf_age_profile",
+      "race_id": "half_elf",
+      "child_age": 0,
+      "teen_age": 13,
+      "young_adult_age": 18,
+      "adult_age": 20,
+      "middle_age": 60,
+      "old_age": 120,
+      "venerable_age": 160,
+      "max_natural_age": 180,
+      "stage_rules": [
+        {
+          "stage_id": "child",
+          "display_name": "Child",
+          "description": "Half-elf natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "teen",
+          "display_name": "Teen",
+          "description": "Half-elf natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Half-elf natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Half-elf natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "middle_age",
+          "display_name": "Middle Age",
+          "description": "Half-elf natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "old",
+          "display_name": "Old",
+          "description": "Half-elf natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": -2,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_elf_age_profile"
+            },
+            {
+              "attribute_id": "agility",
+              "mode": "flat",
+              "value": -1,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_elf_age_profile"
+            },
+            {
+              "attribute_id": "constitution",
+              "mode": "flat",
+              "value": -2,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_elf_age_profile"
+            }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "venerable",
+          "display_name": "Venerable",
+          "description": "Half-elf natural age stage; maturity is tracked independently.",
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": -3,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_elf_age_profile"
+            },
+            {
+              "attribute_id": "agility",
+              "mode": "flat",
+              "value": -2,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_elf_age_profile"
+            },
+            {
+              "attribute_id": "constitution",
+              "mode": "flat",
+              "value": -3,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_elf_age_profile"
+            }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "young_adult"
+      ],
+      "default_age_by_stage": {
+        "young_adult": 18
+      }
+    },
+    {
+      "profile_id": "half_orc_age_profile",
+      "race_id": "half_orc",
+      "child_age": 0,
+      "teen_age": 12,
+      "young_adult_age": 16,
+      "adult_age": 18,
+      "middle_age": 35,
+      "old_age": 55,
+      "venerable_age": 70,
+      "max_natural_age": 75,
+      "stage_rules": [
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Creation-eligible young adult half-orc age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Default adult half-orc age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "adult"
+      ],
+      "default_age_by_stage": {
+        "adult": 18
+      }
+    },
+    {
+      "profile_id": "halfling_age_profile",
+      "race_id": "halfling",
+      "child_age": 0,
+      "teen_age": 13,
+      "young_adult_age": 18,
+      "adult_age": 20,
+      "middle_age": 50,
+      "old_age": 100,
+      "venerable_age": 130,
+      "max_natural_age": 150,
+      "stage_rules": [
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Creation-eligible young adult halfling age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Default adult halfling age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "young_adult",
+        "adult"
+      ],
+      "default_age_by_stage": {
+        "adult": 25,
+        "young_adult": 18
+      }
+    },
+    {
+      "profile_id": "human_age_profile",
+      "race_id": "human",
+      "child_age": 0,
+      "teen_age": 13,
+      "young_adult_age": 16,
+      "adult_age": 20,
+      "middle_age": 40,
+      "old_age": 60,
+      "venerable_age": 75,
+      "max_natural_age": 90,
+      "stage_rules": [
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Minimal creation-eligible human age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Minimal default human age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "young_adult",
+        "adult"
+      ],
+      "default_age_by_stage": {
+        "adult": 24,
+        "young_adult": 18
+      }
+    },
+    {
+      "profile_id": "tiefling_age_profile",
+      "race_id": "tiefling",
+      "child_age": 0,
+      "teen_age": 13,
+      "young_adult_age": 16,
+      "adult_age": 18,
+      "middle_age": 40,
+      "old_age": 70,
+      "venerable_age": 90,
+      "max_natural_age": 100,
+      "stage_rules": [
+        {
+          "stage_id": "young_adult",
+          "display_name": "Young Adult",
+          "description": "Tiefling young adult age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "Adult",
+          "description": "Creation-eligible adult tiefling age stage.",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "adult"
+      ],
+      "default_age_by_stage": {
+        "adult": 18
+      }
+    }
+  ]
+}

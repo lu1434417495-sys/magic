@@ -1,0 +1,16 @@
+{
+  "generator": "built-in imagegen",
+  "date": "2026-10-04",
+  "assets": [
+    {
+      "file": "ember_wisp_apparition.png",
+      "prompt": "Use case: stylized-concept. Production fantasy tactical RPG spell VFX sprite: one isolated fiery spirit with a bright gold-white teardrop core and an elegant long curled crimson-orange flame tail, genuine transparent background. Painterly premium game art, three quarter view angled toward lower left. The spirit is a compact comet-like living flame, an expressive forked crown and two swept flame fins, not a person and no face. Delicate layered flame filaments, deep burgundy translucent smoky underside, golden hot edges, a few tiny sparks following the curl. Asymmetric flowing silhouette, the head sits slightly upper-right of center and the tapered curling tail sweeps down-left then back toward the center. No circle or blob, no solid outline. Whole subject fits central 75 percent of square image with transparent padding; rich controlled contrast, not a white overexposed shape. No background, no text, no floor, no ring, no UI.",
+      "transparent_background": true
+    },
+    {
+      "file": "frost_sprite_apparition.png",
+      "prompt": "Use case: stylized-concept. Production fantasy tactical RPG spell VFX sprite: one isolated delicate ice spirit shaped like an elegant small butterfly-moth made of thin prismatic ice, genuine transparent background. Painterly premium game art, slight elevated three quarter view. A slender luminous blue-white central core with four swept airy wings, upper wings long and curved, lower wings small and trailing, asymmetric natural wing sweep. Thin translucent ice membranes, intricate branching featherlike frost veins, dark teal inner folds, pearl blue and lilac refraction along tapered wing edges, tiny glittering ice dust below. This is an ephemeral magical spirit, no human face, no humanoid body. Strong readable beautiful silhouette, wings not circles or flat triangles. Fit full subject in central 75 percent of square composition with transparent padding. No background, no floor, no text, no ring, no UI, no surrounding opaque glow.",
+      "transparent_background": true
+    }
+  ]
+}

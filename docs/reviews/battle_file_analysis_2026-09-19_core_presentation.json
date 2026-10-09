@@ -1,0 +1,1493 @@
+[
+  {
+    "path": "scenes/common/battle_board_prop.tscn",
+    "lines": 21,
+    "depth": "结构分析",
+    "role": "战斗道具场景及 Area/Shape 唯一节点",
+    "sha256": "898d924099bcff6e1257a479bf72fdaa4f41e08de8ed2a59d8532acd354e9595"
+  },
+  {
+    "path": "scenes/ui/battle_board_2d.tscn",
+    "lines": 383,
+    "depth": "结构分析",
+    "role": "棋盘场景，正负高度地形、overlay、marker 与单位层",
+    "sha256": "052a521e290d6ef59aeb63a8329aaab29bc3f5732abe80dba1880bc17680264a"
+  },
+  {
+    "path": "scenes/ui/battle_map_panel.tscn",
+    "lines": 387,
+    "depth": "结构分析",
+    "role": "战斗面板场景，地图 viewport、悬停层及 HUD 容器",
+    "sha256": "1b27186ccd5319c3e9be3aa0c4c03c3652624dbb44af3d5474856d72f63b349d"
+  },
+  {
+    "path": "scripts/systems/battle/core/AttackCheckInput.cs",
+    "lines": 125,
+    "depth": "结构分析",
+    "role": "一次攻击检定的冻结输入，含命中、暴击及方位修正",
+    "sha256": "2c7b3492ddc87c02267f45e56ef1db9dc3091af63d0c6bbe7822023fcbd0f46b"
+  },
+  {
+    "path": "scripts/systems/battle/core/AttackContext.cs",
+    "lines": 66,
+    "depth": "结构分析",
+    "role": "攻击与豁免指定骰序列的消费上下文",
+    "sha256": "4c459e6ec3438eef12a3eaf48b6e211d181507c939538832571b4b4a0066fbe7"
+  },
+  {
+    "path": "scripts/systems/battle/core/AttackEffectResolutionPlainPayload.cs",
+    "lines": 492,
+    "depth": "结构分析",
+    "role": "攻击效果结果与 plain payload 的边界转换",
+    "sha256": "6271d26a6fdda31e0efa77f7154e9975326f509a4e1e22e0053d2db0c2bbf474"
+  },
+  {
+    "path": "scripts/systems/battle/core/AttackEffectResolutionResult.cs",
+    "lines": 1827,
+    "depth": "结构分析",
+    "role": "攻击效果结果及分支、来源、状态等附加事实",
+    "sha256": "59e96a7404d6af4b17ddfece8f50cf0b5a9196c382691f3a96f4bb48f40708e3"
+  },
+  {
+    "path": "scripts/systems/battle/core/AttackPreviewData.cs",
+    "lines": 245,
+    "depth": "结构分析",
+    "role": "命中检定预览与攻击修正明细",
+    "sha256": "53b67d56dae806a2e1f2ab2d939e544b72fa3f371f287808b935e85ca00c2334"
+  },
+  {
+    "path": "scripts/systems/battle/core/AttackResolutionMetadata.cs",
+    "lines": 31,
+    "depth": "结构分析",
+    "role": "本次攻击结算元数据",
+    "sha256": "b56dd12f1e0dd938c1f13313978ccbad8a26c2094a4be3a8d6c12f52bd691f09"
+  },
+  {
+    "path": "scripts/systems/battle/core/AttackRollResult.cs",
+    "lines": 35,
+    "depth": "结构分析",
+    "role": "命中掷骰的值结果",
+    "sha256": "485831be87727e8da6c74aa41edfe7c673eb1df91fa3fe61d1e914271eec4d88"
+  },
+  {
+    "path": "scripts/systems/battle/core/AttackTraitTriggerResult.cs",
+    "lines": 55,
+    "depth": "结构分析",
+    "role": "攻击触发特质的结果",
+    "sha256": "d70a4a490e9937324f3ff17c864f9fd2f1dccb777f87ee7c275d57d1f8e80e5b"
+  },
+  {
+    "path": "scripts/systems/battle/core/AutoCastRequest.cs",
+    "lines": 36,
+    "depth": "结构分析",
+    "role": "自动施法的来源、目标和释放请求",
+    "sha256": "ebbedbe47c90071d87d4af099f830d7c7f466fe6d7bc5c5643f6805bc8920e81"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleAiBlackboard.cs",
+    "lines": 333,
+    "depth": "结构分析",
+    "role": "单位 AI 行为及召唤来源的类型化黑板",
+    "sha256": "6e0e46942cd5df5e56ef25d5469c4cc5a2e399079cfc7a8e287f0f33665d6efc"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleAttackActionContext.cs",
+    "lines": 33,
+    "depth": "结构分析",
+    "role": "逻辑攻击 action id、root 与嵌套上下文",
+    "sha256": "48d91bda6cc5b39c1a6e6b7e8737c042426a207910944bb693cbbe91991b5d9a"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleAttackCheckInputRules.cs",
+    "lines": 42,
+    "depth": "结构分析",
+    "role": "复用检定输入并锁定暴击的纯转换",
+    "sha256": "1709405847e6a6c740dc7c514c594b86312f69e89c60eca315cd99b4d3befae4"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleAttackCheckPolicyContext.cs",
+    "lines": 45,
+    "depth": "结构分析",
+    "role": "攻击策略查询所需的运行上下文",
+    "sha256": "4389ad2f3f362ae6ab05a2014cece6bdd47cedac49087e85ced9fab9f39553e3"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleAttackResolutionFact.cs",
+    "lines": 23,
+    "depth": "结构分析",
+    "role": "正式攻击事实及反应消费端口",
+    "sha256": "4424e7c7f9d2cda2ae7284408e7e98dfe9ff4365cb9cef4d3d50238bd425c3cf"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleAttackRollModifierBundle.cs",
+    "lines": 54,
+    "depth": "结构分析",
+    "role": "攻击修正规格集合与有效修正汇总",
+    "sha256": "b8091d7baa8e825170c8c5369f50b5fb83e0734b85f120f7d0164f0b9bf3bddf"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleAttackRollModifierProjection.cs",
+    "lines": 93,
+    "depth": "结构分析",
+    "role": "攻击修正包的 Godot 边界投影",
+    "sha256": "1e7a4822035b79ff077b36b6db79e36732b1fefdfde12fe1a7f20042a788d18f"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleBarrierInstanceState.cs",
+    "lines": 286,
+    "depth": "结构分析",
+    "role": "分层屏障实例与层集合",
+    "sha256": "541849095f52abf568cfa4d3687458fdf73b38158caa1a7f73343e9234d0f222"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleBarrierLayerState.cs",
+    "lines": 317,
+    "depth": "结构分析",
+    "role": "单层屏障类别、破层技能及通过效果",
+    "sha256": "4d3a1eba9e7946deb7424e65a2be0e2909ec244b4a70ccbdebe82e541a6025bb"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleBarrierOutcomeState.cs",
+    "lines": 165,
+    "depth": "结构分析",
+    "role": "屏障拦截或通过的效果配置态",
+    "sha256": "a3082d24fcd727edad64dc576a4649d6779e96a17b8cea18046b8ede9e7800d5"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleBlinkStrikePresentation.cs",
+    "lines": 44,
+    "depth": "结构分析",
+    "role": "背刺前后和命中瞬间的 detached 单位事实、有序动作条目",
+    "sha256": "a18af3dc03f89b3143bbc1b1bc3bcd3736a1abbcbae8af0603d0affac12215de"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleBoardPropCatalog.cs",
+    "lines": 65,
+    "depth": "结构分析",
+    "role": "道具种类、交互碰撞需求与排序规则",
+    "sha256": "9b1bdaceb69243e836945e7de469e3cb08fc70812da0f8b0c6ac410cfd6171df"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleCellState.cs",
+    "lines": 790,
+    "depth": "结构分析",
+    "role": "格子坐标、高度、占用和地形状态 owner",
+    "sha256": "54d1fdb0180c6b88dd9808a597f04f2777ef3925b8ffc772c61e34ff281ab9d2"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleChainDamagePreviewData.cs",
+    "lines": 62,
+    "depth": "结构分析",
+    "role": "连锁跳跃位置及伤害预览事实",
+    "sha256": "fb62513d3d5229c0e8bfd1f589e4e9576508da6c6b26177b404df7477188a9e9"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleChangeFlags.cs",
+    "lines": 20,
+    "depth": "结构分析",
+    "role": "运行时变化位集合",
+    "sha256": "6b8da9c55ecf6749b5cb98ef0d1f2b4507cff4ffdf27ecf3a864447093ab70a5"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleCognitionCeilingModifierState.cs",
+    "lines": 71,
+    "depth": "结构分析",
+    "role": "装备等来源施加的认知上限与只读视图",
+    "sha256": "04c5e5c1e30a191c0d81503b5d015e12477c7db92446ff2cf043ba92bc2bfd2a"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleCognitionKind.cs",
+    "lines": 35,
+    "depth": "结构分析",
+    "role": "认知枚举与内容名称转换",
+    "sha256": "dd8ce0ccbff0768eab4fffba49c0bb94e19d269a107f433851e82be4ef2a7dbe"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleCommand.cs",
+    "lines": 128,
+    "depth": "关键链复核",
+    "role": "移动、技能、交互、换装及面向命令输入",
+    "sha256": "669b54c0bd80676baf7d71e958ec08a5eb5a58ad2051360f4f4b4f006f3cb1dc"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleCommonSkillOutcome.cs",
+    "lines": 120,
+    "depth": "结构分析",
+    "role": "技能公共目标结果、变化与击倒事实集合",
+    "sha256": "1b731e917f8610754d4172ef5e5e4223f29b9ee89112611c3187ddcab7712c2e"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleConsumedContingencySetupCollection.cs",
+    "lines": 38,
+    "depth": "结构分析",
+    "role": "已消费应急施法配置 id 集合",
+    "sha256": "34cb7a7c7658e467e0568ebdc197f722333313515fd6eba1e36c99502ae69b78"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleControlObjectiveRules.cs",
+    "lines": 80,
+    "depth": "结构分析",
+    "role": "占领区单位归属和完整 footprint 判断",
+    "sha256": "ac190fa3a69457efa3f264dba5c1799de8f95c29ff708d018cfde4a9343a198a"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleCounterattackContracts.cs",
+    "lines": 269,
+    "depth": "结构分析",
+    "role": "反击触发、候选资格和即时攻击可用性契约",
+    "sha256": "a93599003ed90900c1ccdf09ada4d130c84a9c7213f3527bdbaf6840bf295fe5"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleDamagePreviewContracts.cs",
+    "lines": 36,
+    "depth": "结构分析",
+    "role": "伤害骰范围及效果范围的跨层值契约",
+    "sha256": "bac7233795c3fcdad215c901c9f96f9782b24aa9f58ad6d211b8f1c16a308ffd"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleDefeatHandlingOptions.cs",
+    "lines": 23,
+    "depth": "结构分析",
+    "role": "击倒后续处理选项",
+    "sha256": "fd7509eb7920376a381317fb28c51eec05f3f47a3bc93408e7c41337682d277f"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEdgeFaceState.cs",
+    "lines": 61,
+    "depth": "结构分析",
+    "role": "边界断面和移动、占位阻挡结果",
+    "sha256": "9e9d033a85c608874f7cb025b4bf9fe7ef75413c03f83a52d9a0a42acdf2fa50"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEdgeFeatureState.cs",
+    "lines": 371,
+    "depth": "结构分析",
+    "role": "边特征及绘制种类的状态和枚举转换",
+    "sha256": "952dad19322eed42cce494a5a7c21af8f1ced8074c35420294c2f8f9b4b2a8f9"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEffectiveTraitInstanceState.cs",
+    "lines": 202,
+    "depth": "结构分析",
+    "role": "战斗生效特质实例与其骰值",
+    "sha256": "6616750c4577965b388c08f12d734c0bbdddcf5fa8d8f444d80dfaa10bdbfe27"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEffectOrigin.cs",
+    "lines": 126,
+    "depth": "结构分析",
+    "role": "玩家、装备、时间轴、自动施法等效果来源",
+    "sha256": "36f6b3155bc2f70a63f409286f33aef3b42e80369a7e9bc65f9db60a2adb770b"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEnvironmentSnapshot.cs",
+    "lines": 129,
+    "depth": "结构分析",
+    "role": "开战环境标签及世界步的独立快照",
+    "sha256": "e8379335bb8eae906d784643cb4344a35ab94c087999d43d07fd70f3dbfc4f00"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEquipmentAbilityBonusDamageReplacementRules.cs",
+    "lines": 123,
+    "depth": "结构分析",
+    "role": "追加伤害候选组的替换规则",
+    "sha256": "78f8e9de844508726a1e2e83a78cbb224dcfc19d8f04daa3b69bf11fb0546a3b"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEquipmentAbilityImmediateWeaponAttackResult.cs",
+    "lines": 10,
+    "depth": "结构分析",
+    "role": "装备即时武器攻击的结果包装",
+    "sha256": "67339ef8115c3ec76376a25b3e7266fd84b1f5d3053c12c50d971aec0ade81e2"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEquipmentAbilityPreviewContracts.cs",
+    "lines": 30,
+    "depth": "结构分析",
+    "role": "装备能力动作及命令预览结果",
+    "sha256": "be2f3cb1b7a8a5b0ffcccdd38b950c05b80daadc81baf68dd8838fe0e07449b4"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEquipmentAbilityPreviewProjection.cs",
+    "lines": 145,
+    "depth": "结构分析",
+    "role": "装备预览事实的边界投影",
+    "sha256": "cdf783fb0f9410a16e7f90faeae8169d4758f7160dcca8202155c550dc63b153"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEquipmentAbilityReactionContracts.cs",
+    "lines": 355,
+    "depth": "结构分析",
+    "role": "装备命中、检定、耐久、状态等反应输入输出",
+    "sha256": "676d2783239bc35588ea61fb8f0788dd1cb810bb497b68decbdfbb4280e4a0c9"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEquipmentAbilitySourceState.cs",
+    "lines": 333,
+    "depth": "结构分析",
+    "role": "战斗内装备能力来源及绑定投影",
+    "sha256": "d8f7cb2e8613e7d1b14326bfc184d5667c3e70b2b4dfcf90da2eebbb37442f3d"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEquipmentDurabilityPreviewData.cs",
+    "lines": 68,
+    "depth": "结构分析",
+    "role": "装备耐久预览事实与复制",
+    "sha256": "236eb924adc0335a1382ebc30390be516497592f29f7e22b6cc8de33f5550621"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEquipmentTargetMarkState.cs",
+    "lines": 52,
+    "depth": "结构分析",
+    "role": "按来源区分的目标标记及剩余 TU",
+    "sha256": "c6f745a3ddd594b45e9d35194f0555e04b004ad5bb9a9ed04de77b113a8c8c0a"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEventBatch.cs",
+    "lines": 371,
+    "depth": "关键链复核",
+    "role": "单次动作的变化、日志、报告、成长和移动事实",
+    "sha256": "0273e1ebcaea393d85f44981ab9bec4d5a54a503d31303cec2391f25e1dd288e"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleEventBatchProjection.cs",
+    "lines": 372,
+    "depth": "结构分析",
+    "role": "事件批次到短期 Godot lease 的投影",
+    "sha256": "8cda4313850da4c0597630e7d764f1fca8913a5cd8ef749feab3bc297b3ca75b"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleExitObjectiveRules.cs",
+    "lines": 41,
+    "depth": "结构分析",
+    "role": "目标出口接口与完整 footprint 进入出口判断",
+    "sha256": "b2ff42c5a993f8c0651feb41a6362d06522c1c7803e15da5f5f6e9c4de7cf19d"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleFacing.cs",
+    "lines": 20,
+    "depth": "关键链复核",
+    "role": "单位面向字段 owner、四方向及攻击侧枚举",
+    "sha256": "ff5d69b08340df26ee9830c2f01350ebaf88963415ffebd9d45c1287c26c05ea"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleFatePreviewData.cs",
+    "lines": 55,
+    "depth": "结构分析",
+    "role": "命运相关攻击检定预览数据",
+    "sha256": "c609e7fefb38fa5bfe63709e0ca6aa66e60b85f872bb938e0cdc9c97f905e0f8"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleForcedMovePreviewData.cs",
+    "lines": 77,
+    "depth": "结构分析",
+    "role": "强制位移逐目标预览和独立复制",
+    "sha256": "1bcfa41a1b505f9efcd668f657237e81f8aa0d17146573a1987a461486e28dab"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleGroundEffectBarrierClipContext.cs",
+    "lines": 31,
+    "depth": "结构分析",
+    "role": "地面效果与屏障裁剪结果契约",
+    "sha256": "f115b896dafb241f83a0116032711f4b49d44c15d521f8495bab5a9002f6d2c5"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleKillProvenance.cs",
+    "lines": 181,
+    "depth": "结构分析",
+    "role": "击杀的技能、装备和强制暴击来源归因",
+    "sha256": "6137de276363f8639b19e37e6ce7f4773dfdf315e084772baea7be30ccec852e"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleLootConstants.cs",
+    "lines": 135,
+    "depth": "结构分析",
+    "role": "掉落、来源种类及固定名称转换",
+    "sha256": "1435048ad11b4685c844d691d929e96e58b21d09894bf2f9d621b7b62468661d"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleLootEntry.cs",
+    "lines": 169,
+    "depth": "结构分析",
+    "role": "物品、随机装备、指定实例等类型化掉落条目",
+    "sha256": "3465cf1463ff86a4643197cc1ab4a86997a49d45e016d6f44306a34eba634d80"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleLootEntryPayload.cs",
+    "lines": 505,
+    "depth": "结构分析",
+    "role": "掉落条目的边界解析、规范化和投影",
+    "sha256": "847ea4231856435af68d035a1f84ac8315829d8fe29afcf158de4c9eb726bc07"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleMagicBacklashResult.cs",
+    "lines": 217,
+    "depth": "结构分析",
+    "role": "法术控制、反噬和地面反噬结果",
+    "sha256": "259cc23dd45847a31fcdab8cc6e6e2231fd0ce2290e080f7ba3c6b96ee248054"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleMovementPresentation.cs",
+    "lines": 20,
+    "depth": "关键链复核",
+    "role": "复制实际路径供异步播放的只读展示事实",
+    "sha256": "8b5ef68c1b7f5e28f1cd7d9aa8011ee4b216edc4d55dc4dfd59535b91c5310e4"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleObjectiveProgressSnapshot.cs",
+    "lines": 638,
+    "depth": "结构分析",
+    "role": "目标模式及节点、区域、期限的展示快照",
+    "sha256": "b161c36ff29e92e6d1383c2f3c4d727927633a354f295d8b0ef6ff62d486fb2f"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleObjectiveRuntimeCodec.cs",
+    "lines": 105,
+    "depth": "结构分析",
+    "role": "目标、结果、原因和地图边枚举的文本编码",
+    "sha256": "2813aee35a4b24b87f6cad19e48724965a93eef94bf1ca1a71942f94244a6f66"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleObjectiveRuntimeContracts.cs",
+    "lines": 1191,
+    "depth": "结构分析",
+    "role": "多种目标运行态与终局决定契约",
+    "sha256": "2da744c36dc4c9508d65163183d03b46c8af5eb40e34435c3617adc037ec7652"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleObjectiveRuntimeStateFactory.cs",
+    "lines": 755,
+    "depth": "结构分析",
+    "role": "目标开战绑定、出口区和配置合法性构造",
+    "sha256": "4f7a5b70b4cc925fc17e0f2caab6c3e98bfd2a6773d1716c3802701804729a15"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattlePendingCastState.cs",
+    "lines": 109,
+    "depth": "结构分析",
+    "role": "读条中的目标、施法与剩余进度状态",
+    "sha256": "ced1569b391fb1024b1ded45c0f54d5b3510ea3e12360cf916f6c6481d36f153"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattlePositionSwapPreviewData.cs",
+    "lines": 36,
+    "depth": "结构分析",
+    "role": "位置交换双方落点的预览事实",
+    "sha256": "996c2dad89f76c8e365d1e34c1cb867b8413963e37b03402b9298fba2b328161"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattlePreparedChainDamage.cs",
+    "lines": 25,
+    "depth": "结构分析",
+    "role": "连锁伤害的已准备效果与目标计划",
+    "sha256": "a977145931d4b6455d805c949a5d0381ded77c89e13ce31c1f1a5c7c979255af"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattlePreview.cs",
+    "lines": 423,
+    "depth": "结构分析",
+    "role": "规范命令预览聚合及目标、伤害和效果事实",
+    "sha256": "36d2ab19ef395ee35f232603aaf1ba9facfbfbb69855dc713f50bc37b9ad3650"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattlePreviewProjection.cs",
+    "lines": 746,
+    "depth": "结构分析",
+    "role": "命令预览与豁免分支的 Godot lease 投影",
+    "sha256": "ea72cefad14005d72f123695f033d6125e1449038aa5f0fb23b888669e5a265c"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleRangedWeaponAttackReactionContracts.cs",
+    "lines": 45,
+    "depth": "结构分析",
+    "role": "远程攻击前后反应快照与上下文",
+    "sha256": "49183c8f9d5fd1f90b61a3eb1dd1071aff79fc5b5c3509491ccbf4910a9906e9"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleRangedWeaponReactionPreviewData.cs",
+    "lines": 47,
+    "depth": "结构分析",
+    "role": "远程武器反应预览的独立数据",
+    "sha256": "18aaaf8048d21d563771f52dc5cf19b08ec872983f086616a1f151b389c33d47"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleReactionBudgetRules.cs",
+    "lines": 61,
+    "depth": "结构分析",
+    "role": "反应预算校验与单位入场初始化",
+    "sha256": "b723f2feb662eabb72fee0d005beba8faba33da56d4fdbb18f4c914a610778d7"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleRepeatAttackStageSpec.cs",
+    "lines": 262,
+    "depth": "结构分析",
+    "role": "连击段资源、命运参数与命中惩罚规格",
+    "sha256": "11c5b0e0df90332709b2b304df92f6e08d7435944b05d9d84db5d6cccf44d927"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleResolutionResult.cs",
+    "lines": 103,
+    "depth": "结构分析",
+    "role": "战斗最终决定、掉落及溢出结果聚合",
+    "sha256": "7fc0c56a62d637dd16936443e6cad538b5dbf5d49d32de2dc9e60bad60c72cec"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleResourceCaps.cs",
+    "lines": 8,
+    "depth": "结构分析",
+    "role": "单位资源上限的值对象",
+    "sha256": "0b1182b71cfbf25097e21d4fc2045957700d97c7f028c6fa36b114d0b88d4948"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleSaveBranchPreviewData.cs",
+    "lines": 109,
+    "depth": "结构分析",
+    "role": "豁免分支的预览结构和字段合同",
+    "sha256": "a77f49dc6fbafb030e87e9282d38163ccdb3737a615af12e155161ecc069d49f"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleScenarioActorSpawnRequest.cs",
+    "lines": 25,
+    "depth": "结构分析",
+    "role": "剧情角色开战生成请求及独立复制",
+    "sha256": "43102c90c44d863a21d807b9b9a0e481a43929cbef0dc2b3f8835d2e427491f1"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleSkillCastBlockReasonKind.cs",
+    "lines": 98,
+    "depth": "结构分析",
+    "role": "施法阻断原因的类型化闭集",
+    "sha256": "48dfacf4f6ab1c3a69e7227ea41c519fc1db790ee339d09ee455d06043c35e4c"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleSkillEntryRef.cs",
+    "lines": 48,
+    "depth": "结构分析",
+    "role": "已学、装备和作用域技能入口标识",
+    "sha256": "7fb09ba22b3e1bbf016d2c64e0327a1d0f7c17665a69295ae521f675e13ed97e"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleSkillMasteryGrant.cs",
+    "lines": 75,
+    "depth": "结构分析",
+    "role": "技能熟练度增量契约",
+    "sha256": "b0f8aa2c28e6b486f3c7e90941c78fa3acbaa3449ee7930162b8ec216f54b155"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleSpecialProfileGateResult.cs",
+    "lines": 13,
+    "depth": "结构分析",
+    "role": "特殊技能 profile 门禁结果",
+    "sha256": "49b194218dd5cc3ef4e4cbababd1f16661245ce58a4dc14b2a10b58f87dbf2d9"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleSpecialProfileGateResultProjection.cs",
+    "lines": 46,
+    "depth": "结构分析",
+    "role": "特殊技能门禁边界投影",
+    "sha256": "21cb479aebc9f733459ea1a6d4342ab8588a7e08144e1204b1a103770c7dfe58"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleSpecialProfilePreviewFacts.cs",
+    "lines": 118,
+    "depth": "结构分析",
+    "role": "特殊 profile 预览数值和效果摘要基类",
+    "sha256": "9cbeaec6fe5bc22a30e1158673f6a2364fc4a1f8c329044c3e085ef374e0a3f8"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleState.cs",
+    "lines": 1669,
+    "depth": "关键链复核",
+    "role": "战斗单位、格子、索引、几何版本、目标与终局的聚合 owner",
+    "sha256": "347d7f728241bd3e90f1cf4f5eabefc5fe5c2508916a5abc8124542f1cb5edf3"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleStateReadView.cs",
+    "lines": 470,
+    "depth": "关键链复核",
+    "role": "battle、unit、cell、status 的同步借用只读视图",
+    "sha256": "3d529f6780454f238b6f2f16470d7d4de6aee78835797660a3dc5b48afdfe8ff"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleStatusContributionPreviewData.cs",
+    "lines": 50,
+    "depth": "结构分析",
+    "role": "状态来源贡献的预览记录",
+    "sha256": "fe24fbb3e4ed8e6beb2b7a6a44780cd8b4f792ab49eb259ae52d40f6f1a5cc8e"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleStatusEffectCollection.cs",
+    "lines": 159,
+    "depth": "结构分析",
+    "role": "单位状态集合及复制、替换入口",
+    "sha256": "786028f88c9842d70e56e4704aee1c11ff0efeb96d31857e33eaef928d33da87"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleStatusEffectParams.cs",
+    "lines": 302,
+    "depth": "结构分析",
+    "role": "状态参数从边界字典到状态字段的解析",
+    "sha256": "54f1a3ccdabad5f99cac6cbc0d6ede2823e82e28539b460bd8db478315ebc5bf"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleStatusEffectState.cs",
+    "lines": 1845,
+    "depth": "结构分析",
+    "role": "状态持续、堆叠、参数、来源及严格 schema",
+    "sha256": "b067a7480b41779dcec6fedc5af856400b8bf50e59832a01c8a298cafc084eac"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleStatusSourceContributionState.cs",
+    "lines": 250,
+    "depth": "结构分析",
+    "role": "技能与装备等来源贡献身份和状态",
+    "sha256": "fe265a080f3d44ae3cbf96c4a5bf6cab4029ac29691319429f2957871cc4230d"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleStringNameMaps.cs",
+    "lines": 283,
+    "depth": "结构分析",
+    "role": "以 StringName 为键的类型化映射容器",
+    "sha256": "dfb2cbb0fa42606854ffa4ffe4d7c8e32c094fa44f20baa16da37f2f35b4d393"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleTeardown.cs",
+    "lines": 42,
+    "depth": "结构分析",
+    "role": "尽力执行关闭步骤并保留首个异常",
+    "sha256": "478e7711c2d7eb9822a629e301cd23976e9817252b1ffebb63805a4ed0af0dc3"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleTemporalProgressModifierState.cs",
+    "lines": 110,
+    "depth": "结构分析",
+    "role": "行动及读条倍率修正与只读视图",
+    "sha256": "78477613bb152e32ec77c5616a3fb2326d9f2feb2f828c9d3ebf52bc0020b804"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleTemporaryEdgeFeatureState.cs",
+    "lines": 90,
+    "depth": "结构分析",
+    "role": "临时边的来源、位置、期限和复制",
+    "sha256": "538c1a6165affb50f234c229ed04288003b987260f8e2fe094272fc48ab1d930"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleTerrainContactPreviewData.cs",
+    "lines": 11,
+    "depth": "结构分析",
+    "role": "地形接触门槛、次数和期限预览契约",
+    "sha256": "780a2c610b5f7a71ebbf3c0206cda1acf835da66d67d33c0aad049376e0fcc3f"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleTimelineState.cs",
+    "lines": 186,
+    "depth": "关键链复核",
+    "role": "当前 TU、步长、冻结和就绪队列状态",
+    "sha256": "741d34624d5de4aa99882e70520f3ba0272cfc0a6fee80f3fa52f074580fa3e8"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleTimeRules.cs",
+    "lines": 4,
+    "depth": "结构分析",
+    "role": "时间单位粒度常量",
+    "sha256": "05ab35c93e95518e9376cfe86a5108e3048b3406625783e943000ffbd14c9ccb"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitActionClockState.cs",
+    "lines": 99,
+    "depth": "关键链复核",
+    "role": "行动进度、倍率余数与阈值消费 owner",
+    "sha256": "58c98b548bcbb308128ebb2dd7ffe6d07b37c39a796421eaaa8d9a260eaebfbf"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitCastingClockState.cs",
+    "lines": 58,
+    "depth": "结构分析",
+    "role": "读条倍率余数 owner",
+    "sha256": "cc3065135d20019a878e82f11d3ebea987a1fa55a0cadce1920e0c347ecd84ea"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitChargeState.cs",
+    "lines": 148,
+    "depth": "结构分析",
+    "role": "每回合和每战次数 owner",
+    "sha256": "bf769c7015e4f3c9efaeef87f29d81a3a979c6afce71559583b26f3bceab62b8"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitCombatResourceState.cs",
+    "lines": 404,
+    "depth": "结构分析",
+    "role": "HP、MP、体力、气、AP、移动点与生死 owner",
+    "sha256": "d8bcfbdcfd1fa79ebbc72831b11092ddeac1e33e46caa01a60b8829c812a2f49"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitCombatResourceUnlockState.cs",
+    "lines": 147,
+    "depth": "结构分析",
+    "role": "已解锁资源种类 owner 与只读视图",
+    "sha256": "bee55873cd73cb2838ce84668a1838a9e016ba62964a1abba09d9a742942a23c"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitCooldownState.cs",
+    "lines": 189,
+    "depth": "关键链复核",
+    "role": "技能冷却映射和上次推进 TU 锚点 owner",
+    "sha256": "db36b90c4f98ef0d39a3133912d00ff648815207cf91d5c0d59f1ea66608e86e"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitCounterattackCapabilityState.cs",
+    "lines": 147,
+    "depth": "结构分析",
+    "role": "反击能力列表 owner 与查询",
+    "sha256": "ab3ed8ef42f7f924eb33ea64645fac1421ba2eb1792e1dc089664824bde3337d"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitCreatureTypeState.cs",
+    "lines": 125,
+    "depth": "结构分析",
+    "role": "生物种类标签 owner",
+    "sha256": "9fa0cd44b42d9f82c75a904c3242ffc315c1282854d03c96b2af23bf79ad7cf2"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitDamageResistanceState.cs",
+    "lines": 181,
+    "depth": "结构分析",
+    "role": "伤害抗性映射 owner",
+    "sha256": "768f797d13c5be26969e5eb73e54b3c631ad93c887c86ec5dafdb064b5720128"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitEffectiveTraitState.cs",
+    "lines": 337,
+    "depth": "结构分析",
+    "role": "生效特质、标签及骰值 owner",
+    "sha256": "d53ae321d0894635caacc667140bbaecc5318d798cb82bc25e115ffa6950e581"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitEquipmentAbilityProjectionSeed.cs",
+    "lines": 116,
+    "depth": "结构分析",
+    "role": "装备能力投影的规范化种子及应用",
+    "sha256": "f20b7abcb9ab6cd55d9c2f823edc91e883843601992a4d6f3041767bdfd87493"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitEquipmentAbilityProjectionState.cs",
+    "lines": 553,
+    "depth": "结构分析",
+    "role": "装备能力、时间、认知修正 owner 与读取缓存",
+    "sha256": "4e8480db7413def81ab4311a9fa83fbe2e34da7ce9667131607b0eb9a98c5db9"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitGeometryState.cs",
+    "lines": 427,
+    "depth": "结构分析",
+    "role": "单位锚点、体型及占用格 owner",
+    "sha256": "ec68db7d831ba70ee34acdd991d777bde58611a5895159a9a3da3e29e441d157"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitKnownSkillState.cs",
+    "lines": 313,
+    "depth": "结构分析",
+    "role": "已知主动技能及技能等级 owner",
+    "sha256": "d066264d9dbb84b19b5adbd3dbb594f13e3ac7e3b5b8ca97f71c2585a21b7ed5"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitMovementTagState.cs",
+    "lines": 125,
+    "depth": "结构分析",
+    "role": "移动能力标签 owner",
+    "sha256": "b04c0df7b4b7a331963085f6ea6fd8350dc72aa693ac3bd0471439f4154f4c4b"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitReactionState.cs",
+    "lines": 150,
+    "depth": "结构分析",
+    "role": "反应 charge、补充锚点与消费 owner",
+    "sha256": "fb343e6a2345f0a3200c5e097e64c7c775c759bd4af86970780700f679075c68"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitRestState.cs",
+    "lines": 40,
+    "depth": "结构分析",
+    "role": "单位休息状态 owner",
+    "sha256": "92a79f3a024dc48b822515e5b5b199f02b0464695439dce83910032c7643ecbb"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitSaveModifierState.cs",
+    "lines": 360,
+    "depth": "结构分析",
+    "role": "豁免优势、劣势、免疫和加值 owner",
+    "sha256": "77e00805165644a7133a920d9962bf8120c424f578cd165bf2fcc7485efeb630"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitShieldState.cs",
+    "lines": 142,
+    "depth": "结构分析",
+    "role": "护盾量、种类、期限及吸收 owner",
+    "sha256": "0fb78cf3bf522ff013385cd3bca903407ffcd11a6d34008c568dac6f82e5e2c8"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitState.Counterattack.cs",
+    "lines": 554,
+    "depth": "结构分析",
+    "role": "单位聚合上反击能力和预算的类型化入口",
+    "sha256": "54017aed8ad6c75d3d5038b66751f0b5a8ddebfe8ddba95f7eee097602ab6917"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitState.cs",
+    "lines": 3664,
+    "depth": "关键链复核",
+    "role": "单位组件聚合、查询/写入网关、复制及严格 schema",
+    "sha256": "89a30fd75a1e4ada3ddbe1bfbf2d0ecfedd7b420f77f143fb460650281f95f74"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitStatePlainSnapshot.cs",
+    "lines": 573,
+    "depth": "结构分析",
+    "role": "单位与属性的 plain 快照边界",
+    "sha256": "e712e412b0023cbbc5ba1129173693c862d6169aa018fea8ee05838620cd2781"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitTurnState.cs",
+    "lines": 91,
+    "depth": "结构分析",
+    "role": "本回合已行动、已移动和移动锁定 owner",
+    "sha256": "fc0365a262267ce759cb1b3c2507f2540c4025bd22e5d78241944c7c1bc6fee5"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitVisionProficiencyState.cs",
+    "lines": 172,
+    "depth": "结构分析",
+    "role": "视野和熟练标签 owner",
+    "sha256": "48d4ae3296f587a27421ca34eef324382bff9e84b72874082ff0d92b55a5cbcf"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleUnitWeaponProjectionState.cs",
+    "lines": 391,
+    "depth": "结构分析",
+    "role": "当前武器种类、伤害骰及投影 owner",
+    "sha256": "3009044efbee61463a111fe57003dc7142ae39e547c68044e4471537463abede"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleWeaponAttackOutcomeContracts.cs",
+    "lines": 474,
+    "depth": "结构分析",
+    "role": "普通、反击、装备即时攻击公共结果",
+    "sha256": "2d727eb02fc6678ecd099f4dcb9d043be0c3e6889311407a1d55d5e384b93670"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleWeaponRangeType.cs",
+    "lines": 39,
+    "depth": "结构分析",
+    "role": "近远程武器与攻击传递方式枚举",
+    "sha256": "4b46bf08d60d6759ef3f5dbc3847d16843a7833ce2444bc63f070eddb515cd04"
+  },
+  {
+    "path": "scripts/systems/battle/core/BattleWindupSnapshot.cs",
+    "lines": 57,
+    "depth": "结构分析",
+    "role": "蓄力过程的只读状态快照",
+    "sha256": "15e3532898126dd2c844378230d789019dd949b12a984cffa0078656e37565b2"
+  },
+  {
+    "path": "scripts/systems/battle/core/CombatResourceKind.cs",
+    "lines": 89,
+    "depth": "结构分析",
+    "role": "战斗资源种类及名称映射",
+    "sha256": "546f12f1594c3e7cc4a280dfeec4a7f8b6c6e16c16c28b725f62dfb20dbba3e1"
+  },
+  {
+    "path": "scripts/systems/battle/core/ContingencyFrozenTriggerFacts.cs",
+    "lines": 37,
+    "depth": "结构分析",
+    "role": "应急触发时冻结的事实与目标信息",
+    "sha256": "9242fe346c9c88401d084f34f7b3da544ca3dd8129f50ece90aed4794ddcfcec"
+  },
+  {
+    "path": "scripts/systems/battle/core/ContingencyHookFact.cs",
+    "lines": 200,
+    "depth": "结构分析",
+    "role": "应急事件钩子事实和触发来源",
+    "sha256": "f24bcd6208427a68aae3b310d2827f40365215a1891538aa643b99b4b6bcc235"
+  },
+  {
+    "path": "scripts/systems/battle/core/ContingencyReleaseContext.cs",
+    "lines": 21,
+    "depth": "结构分析",
+    "role": "应急自动施法释放上下文",
+    "sha256": "64145ad622c8f6283a1573a42fee27f19d3c7e3a86175b6dfde219b6d3a81dd8"
+  },
+  {
+    "path": "scripts/systems/battle/core/ContingencyTargetResolutionResult.cs",
+    "lines": 66,
+    "depth": "结构分析",
+    "role": "应急施法目标选择结果",
+    "sha256": "2d94ad65372f205c04c41651091507a7c77b1a1edc663d7be033af7836c186aa"
+  },
+  {
+    "path": "scripts/systems/battle/core/DamageApplicationInput.cs",
+    "lines": 213,
+    "depth": "结构分析",
+    "role": "伤害应用时的来源、伤害标签和附加选项",
+    "sha256": "020567bfdb77c5d2168f6e48395fdcc3743170ccec22c7d1e1ebae43dce80928"
+  },
+  {
+    "path": "scripts/systems/battle/core/EquipmentAttackDefenseAdjustment.cs",
+    "lines": 93,
+    "depth": "结构分析",
+    "role": "装备攻击防御修正的值结果",
+    "sha256": "6b6eb5ab928d84c28b85ea8940115cfec7054286aba529af915139ac1be013c4"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmCastContext.cs",
+    "lines": 20,
+    "depth": "结构分析",
+    "role": "陨石群施法上下文",
+    "sha256": "681d8e10c8e8b835ed48e2119551b78518d50292c2aa28f714f5429105663a19"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmCommitResult.cs",
+    "lines": 49,
+    "depth": "结构分析",
+    "role": "陨石群正式提交结果",
+    "sha256": "e5848839c00fe2991bed9822a8c50e59ff71ccb0989e6ee21e7640618bedc939"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmComponentFact.cs",
+    "lines": 43,
+    "depth": "结构分析",
+    "role": "陨石分量效果事实",
+    "sha256": "5192dbf12b6bba47f6981db23a8d3f18becd574ac6b9eb2c7bb0040621b7e75e"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmNumericSummary.cs",
+    "lines": 579,
+    "depth": "结构分析",
+    "role": "陨石群伤害与友伤数值汇总",
+    "sha256": "146762b779295f7d32e85c1cc20ad5ff2a42a46585edc7d89348ddaf7e149646"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmPreviewFacts.cs",
+    "lines": 54,
+    "depth": "结构分析",
+    "role": "陨石群预览事实",
+    "sha256": "68c65b1d3b8c6263b0cf6ee5b053e831f2c4266ed2f6024d5b41dd70697f2950"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmProfileData.cs",
+    "lines": 363,
+    "depth": "结构分析",
+    "role": "陨石群圈层、分量和地形配置的不可变投影",
+    "sha256": "538714095022f00a51aee9b0db29ae26ae960312d77e302de48e41384fd04657"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmProjection.cs",
+    "lines": 365,
+    "depth": "结构分析",
+    "role": "陨石群结果和摘要的边界投影",
+    "sha256": "b0d054c90e1e16630ba61b68919dab280d4be37f22e2e3cde771eb767a4a42f2"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmReportEntry.cs",
+    "lines": 116,
+    "depth": "结构分析",
+    "role": "陨石群报告条目",
+    "sha256": "86c1ab2179e07c4825c997413a25a27e48e7b0d39344439de8a7e25fee07e549"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmTargetOutcome.cs",
+    "lines": 34,
+    "depth": "结构分析",
+    "role": "陨石群单目标结果",
+    "sha256": "3e4080ef15dc2e25e231b17b7388f41407a5ba62e07431105cc1c2073535afaf"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmTargetPlan.cs",
+    "lines": 45,
+    "depth": "结构分析",
+    "role": "陨石群目标、主坐标与圈层计划",
+    "sha256": "25916c75e3814ceca8b4c3602db46ab899770fa6caab0750c3f073333f842cae"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmTerrainEffectFact.cs",
+    "lines": 12,
+    "depth": "结构分析",
+    "role": "陨石群地形效果事实",
+    "sha256": "28d50286d59d2ac2841f80ec6db5aad259917857f6b74ecd7f7785e24ed250a3"
+  },
+  {
+    "path": "scripts/systems/battle/core/meteor_swarm/MeteorSwarmTerrainSummaryFact.cs",
+    "lines": 27,
+    "depth": "结构分析",
+    "role": "陨石群地形汇总事实",
+    "sha256": "925c7c25bb67d6e0bdf79da440f33571ec1136575a88592c02172d3345f16318"
+  },
+  {
+    "path": "scripts/systems/battle/core/MovementQueryResults.cs",
+    "lines": 318,
+    "depth": "结构分析",
+    "role": "可达、距离带、路径等类型化查询结果",
+    "sha256": "52d01cbce856d9fc2897e288d8e4f989021eb624a40e44515859815b5727f3eb"
+  },
+  {
+    "path": "scripts/systems/battle/core/SkillCostTransaction.cs",
+    "lines": 44,
+    "depth": "结构分析",
+    "role": "技能资源和冷却费用事务数据",
+    "sha256": "358e5fdd5199e1e27891e295de54dc140250f8836457da183fbfa5060cf55177"
+  },
+  {
+    "path": "scripts/systems/battle/core/special_profiles/BattleSpecialProfileDefinitionProjector.cs",
+    "lines": 114,
+    "depth": "结构分析",
+    "role": "特殊 profile ImportModel 到 definition 的投影",
+    "sha256": "46c50b960a66b31ffd7364befabf5068126ab124103bfd8d97e81cab1fd8c1ef"
+  },
+  {
+    "path": "scripts/systems/battle/core/special_profiles/BattleSpecialProfileImportValidator.cs",
+    "lines": 203,
+    "depth": "结构分析",
+    "role": "manifest 与 profile 导入语义校验",
+    "sha256": "cdeb6932e535ea7f9392e0e786b066a8941c4df4b6be2c51ec336e7aa485d350"
+  },
+  {
+    "path": "scripts/systems/battle/core/special_profiles/BattleSpecialProfileJsonContracts.cs",
+    "lines": 472,
+    "depth": "结构分析",
+    "role": "特殊 profile JSON DTO、导入模型和领域规则",
+    "sha256": "3d95df447cfef5dfb6874423c51c96ee3c7370575b202397993de033ef98ad66"
+  },
+  {
+    "path": "scripts/systems/battle/core/special_profiles/BattleSpecialProfileJsonImportParser.cs",
+    "lines": 285,
+    "depth": "结构分析",
+    "role": "特殊 profile JSON 解析及离线校验域",
+    "sha256": "c6ebebd2d08696705e35721a2892402f8ca04de9d37530122b0cd9e47771a3ca"
+  },
+  {
+    "path": "scripts/systems/battle/core/special_profiles/BattleSpecialProfileManifestDefinition.cs",
+    "lines": 55,
+    "depth": "结构分析",
+    "role": "特殊 profile manifest 及延后能力定义",
+    "sha256": "182394a5d443494cec0155676ff5a5aff0d2ae7cc3bae2876d29e1c6b41fd4bd"
+  },
+  {
+    "path": "scripts/systems/battle/core/special_profiles/BattleSpecialProfileRegistry.cs",
+    "lines": 254,
+    "depth": "结构分析",
+    "role": "特殊 profile 内容发现、重建和校验",
+    "sha256": "6fe57623e2f52667ce5403261722eefd44ddd03b67b37ed511681f2e52f51bf4"
+  },
+  {
+    "path": "scripts/systems/battle/core/special_profiles/BattleSpecialProfileRuntimeView.cs",
+    "lines": 68,
+    "depth": "结构分析",
+    "role": "运行期借用特殊 profile 的只读索引",
+    "sha256": "2da19174ef7773dc3d937022ccf1c7ec1e121d2a155fa266df4926f4b0a120f9"
+  },
+  {
+    "path": "scripts/systems/battle/core/WeaponDice.cs",
+    "lines": 64,
+    "depth": "结构分析",
+    "role": "武器伤害骰状态和复制",
+    "sha256": "5eeb20d5bde0396cafea349a1a3eb747342306a8690bcbce0750458cfb471e92"
+  },
+  {
+    "path": "scripts/systems/battle/core/WeaponDiceProjection.cs",
+    "lines": 15,
+    "depth": "结构分析",
+    "role": "武器骰的 Godot 字典投影",
+    "sha256": "581bd7bbd87cb47611decf31a7e4b06f71030f1ae902c9ea4dee9c8e3875474d"
+  },
+  {
+    "path": "scripts/systems/battle/core/WeaponProjection.cs",
+    "lines": 146,
+    "depth": "结构分析",
+    "role": "武器完整投影状态及边界解析",
+    "sha256": "25fce682478bfee6d93c051f4705a9e049c8c9ecb3b0d6b640cc0030f8e80f9b"
+  },
+  {
+    "path": "scripts/systems/battle/presentation/BattleBoardRenderSnapshot.cs",
+    "lines": 526,
+    "depth": "关键链复核",
+    "role": "棋盘格、边、单位及增量的独立只读展示快照",
+    "sha256": "765703e472f8d6c70a6b76d872ade5799bf734b03e1751a7b20224ec5818837a"
+  },
+  {
+    "path": "scripts/systems/battle/presentation/BattleHoverSnapshot.cs",
+    "lines": 139,
+    "depth": "结构分析",
+    "role": "悬停对象属性、状态与预览快照",
+    "sha256": "b9cc115af550812ca9798304d4f19df0e6688f0b97cb0e6ab4abbe615ee2c614"
+  },
+  {
+    "path": "scripts/systems/battle/presentation/BattleHudAdapter.cs",
+    "lines": 2621,
+    "depth": "结构分析",
+    "role": "将运行事实与规范预览投影为 HUD 和悬停模型",
+    "sha256": "54e85437b3810b64ac80e530664d200e57919b8364634207e22d339a7de9a114"
+  },
+  {
+    "path": "scripts/systems/battle/presentation/BattleHudSnapshot.cs",
+    "lines": 1634,
+    "depth": "结构分析",
+    "role": "HUD 技能槽、时间轴、资源和命令栏模型及边界数据",
+    "sha256": "f16900687cbd7d0ca9d67e92265cf4b089a00644987f7ad7943799a9e7423b73"
+  },
+  {
+    "path": "scripts/systems/battle/presentation/BattleUnitFacingArt.cs",
+    "lines": 26,
+    "depth": "结构分析",
+    "role": "基础人物四方向贴图资产映射",
+    "sha256": "63b87089d9514d4c610bca6ddd4902d033d4320c07bdda85e6f7961f8839cd9c"
+  },
+  {
+    "path": "scripts/systems/battle/presentation/IBattleHudContext.cs",
+    "lines": 72,
+    "depth": "结构分析",
+    "role": "HUD 所需查询/预览端口及 session 适配",
+    "sha256": "4403b17bdb7e09adf9c1ce6e3265e699d2bc97ca7f6a8f8f8db1cd774d3ae181"
+  },
+  {
+    "path": "scripts/systems/game_runtime/BattlePresentationDelta.cs",
+    "lines": 83,
+    "depth": "关键链复核",
+    "role": "HUD、选择、单位、全棋盘和日志刷新标志及变化列表",
+    "sha256": "152725b7d5c6678d8973feb27ff81b1a2795faaef986d410a180482931576283"
+  },
+  {
+    "path": "scripts/systems/game_runtime/BattlePresentationDeltaFactory.cs",
+    "lines": 119,
+    "depth": "关键链复核",
+    "role": "运行时变化标志到展示刷新范围的映射",
+    "sha256": "aa5ef9a0f97fdc8b9c6e9777b48a8a2e6738c44918725d55e734974c5bd6255b"
+  },
+  {
+    "path": "scripts/systems/game_runtime/BattleRefreshMode.cs",
+    "lines": 19,
+    "depth": "结构分析",
+    "role": "应用层命令的旧式刷新级别枚举",
+    "sha256": "6ac73bf4a1bfe085076910cc35196e6e5e3b64663397dabeec7d5349d990955d"
+  },
+  {
+    "path": "scripts/systems/game_runtime/BattleSessionFacade.cs",
+    "lines": 1129,
+    "depth": "关键链复核",
+    "role": "应用战斗会话入口、命令门禁与当前选择交互",
+    "sha256": "28f779d024443b8f1311d77a545b5e2ea65d250911b247f0fcc0537d82caf24f"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeBattleLootCommitService.cs",
+    "lines": 962,
+    "depth": "结构分析",
+    "role": "战利品逐条提交及整体回滚编排",
+    "sha256": "82545853dcf209cb8ce6deb0144be868c99b8ee2f0b5cf110185b0dfe605d3ca"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeBattleSelection.cs",
+    "lines": 3057,
+    "depth": "结构分析",
+    "role": "技能、变体、坐标、单位槽位与移动选择会话",
+    "sha256": "8d619a200d13137adf06ceb01f7ef80806730c2858b8bcea8bb14bfe71fb6b1e"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeBattleSelectionState.cs",
+    "lines": 92,
+    "depth": "结构分析",
+    "role": "技能选择阶段和目标列表状态",
+    "sha256": "840809a9cda2e97ebb4c9b3adbb91e5247beca2990bb9c5be0ceaf685e021080"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeBattleWritebackProjection.cs",
+    "lines": 41,
+    "depth": "结构分析",
+    "role": "战后写回结果的短期 Godot 投影",
+    "sha256": "3d64e4eb77583c76b807400351584e76f1a42175a103fa8df0be0d7b50ce485a"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeBattleWritebackService.cs",
+    "lines": 535,
+    "depth": "结构分析",
+    "role": "战中装备、背包、应急消费的战后写回校验与应用",
+    "sha256": "f7bbd12be4e567d0a3394743ec13ccd6d483dd68ad5a9d317f5df8c14f70b0fc"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeFacade.BattleHudContext.cs",
+    "lines": 54,
+    "depth": "结构分析",
+    "role": "facade 对 HUD 查询能力的适配",
+    "sha256": "f957fc809aa0964c0058d86820360e81e7340f75e47123d87c48590d767b5d90"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeFacade.BattleLootPort.cs",
+    "lines": 269,
+    "depth": "结构分析",
+    "role": "战利品仓库、命运和唯一装备池事务端口",
+    "sha256": "5ffa1b8774028a9e35185a0580cee46bc012edbf2d1d20c74784ac6daae98f23"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeFacade.BattleResolution.cs",
+    "lines": 729,
+    "depth": "结构分析",
+    "role": "开战重试、确认、最终结算及世界同步事务",
+    "sha256": "116663c1789d1eacdd92c49b74fc706c5ce7b5a101f273b1db55b2e5861605d1"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeFacade.BattleSelectionPort.cs",
+    "lines": 109,
+    "depth": "结构分析",
+    "role": "facade 对选择会话查询与命令端口的适配",
+    "sha256": "4988638fbd098b20b0c3fd9dc15a8ed4540417523ab4e3d074ea7e4e1a3ce584"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeFacade.BattleSessionPort.cs",
+    "lines": 123,
+    "depth": "结构分析",
+    "role": "facade 对战斗 session 能力的适配",
+    "sha256": "98a2ad80ec59b7d4495d5dc844f755de4bcd77807c7b173fca09392f2ead1883"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimeFacade.BattleWritebackPort.cs",
+    "lines": 91,
+    "depth": "结构分析",
+    "role": "facade 对战后写回能力的适配",
+    "sha256": "d759f9f593b153c0e422b020529c0a766dac64ca86456a170eaa23eb3c357f73"
+  },
+  {
+    "path": "scripts/systems/game_runtime/GameRuntimePendingBattleGenerationRequest.cs",
+    "lines": 50,
+    "depth": "结构分析",
+    "role": "待生成战斗的种子、encounter 和 plain context",
+    "sha256": "829b3a6c418e0d3f0d5170bf6b919045af2563241c04c9cc5d7bb2bf70cbd51b"
+  },
+  {
+    "path": "scripts/systems/game_runtime/IBattleSeedSource.cs",
+    "lines": 4,
+    "depth": "结构分析",
+    "role": "战斗种子获取端口",
+    "sha256": "dc860b882e2ee088521537a15948524c26ad959c837447bf2d176952fd84f30b"
+  },
+  {
+    "path": "scripts/systems/game_runtime/IGameRuntimeBattleLootCommitPort.cs",
+    "lines": 80,
+    "depth": "结构分析",
+    "role": "战利品事务检查点及仓库提交能力",
+    "sha256": "1aca1954a0c7f55854ae7bf438a5b29953d31082514efc9a490f60d18b13e697"
+  },
+  {
+    "path": "scripts/systems/game_runtime/IGameRuntimeBattleSelectionPort.cs",
+    "lines": 58,
+    "depth": "结构分析",
+    "role": "选择会话的查询、提交及结果能力端口",
+    "sha256": "197787b7582c9146c2ec6f66920bd7c7fa4525a816a6ebaa1551c6e7c6385454"
+  },
+  {
+    "path": "scripts/systems/game_runtime/IGameRuntimeBattleSessionPort.cs",
+    "lines": 70,
+    "depth": "结构分析",
+    "role": "战斗会话与选择服务的组合端口",
+    "sha256": "dd55994bb04d39ea386a1184454bf08efec011ed2dc8af1c45b9a2089302987b"
+  },
+  {
+    "path": "scripts/systems/game_runtime/IGameRuntimeBattleWritebackPort.cs",
+    "lines": 9,
+    "depth": "结构分析",
+    "role": "战后背包和单位装备写回端口",
+    "sha256": "5341d766b1cac8f7a38fe3aac2d457f47744143183e08da56c47edd0fc8dbdeb"
+  },
+  {
+    "path": "scripts/systems/game_runtime/TrueRandomBattleSeedSource.cs",
+    "lines": 5,
+    "depth": "结构分析",
+    "role": "正式随机种子实现",
+    "sha256": "5c7ddab15b977b51f543c1f693f7eee0a40c4e2812bf88c5a10205bae3260fbf"
+  },
+  {
+    "path": "scripts/ui/BattleActionPresentationPlayer.cs",
+    "lines": 359,
+    "depth": "结构分析",
+    "role": "背刺分阶段计时、命中拍点、临时节点及材质清理",
+    "sha256": "c850e01fe88f2919fc34657d59da3ddba7e7d89482c92eb07dd6abdf4429e0f1"
+  },
+  {
+    "path": "scripts/ui/BattleBoard2D.cs",
+    "lines": 745,
+    "depth": "结构分析",
+    "role": "棋盘 Node2D 场景接线、输入拾取、相机和快照管理",
+    "sha256": "0e9ec382a3f3c20566c1f5095050bd2155651d621cc72b523f47e977860451a8"
+  },
+  {
+    "path": "scripts/ui/BattleBoardController.ActionPresentation.cs",
+    "lines": 130,
+    "depth": "结构分析",
+    "role": "移动与背刺的有序播放队列和 token 展示姿态适配",
+    "sha256": "8e70ff3d619c93058443025a57fb3330ad30971b5c572656205c8de07786f061"
+  },
+  {
+    "path": "scripts/ui/BattleBoardController.cs",
+    "lines": 2209,
+    "depth": "结构分析",
+    "role": "棋盘渲染 owner、节点/素材绑定及资源 lease",
+    "sha256": "0dc663afac288da1a56293e05d1e000370612ba22f131f509f42940fde145e18"
+  },
+  {
+    "path": "scripts/ui/BattleBoardController.Facing.cs",
+    "lines": 64,
+    "depth": "关键链复核",
+    "role": "单位朝向换图、脚点和血条位置的本地展示",
+    "sha256": "267dd1cc65c32fe8d8f25d9e55601a9e59c02e451e45aaf6f3f89564b3e950d1"
+  },
+  {
+    "path": "scripts/ui/BattleBoardController.Hover.cs",
+    "lines": 57,
+    "depth": "结构分析",
+    "role": "按贴图 alpha 及遮挡顺序拾取人物",
+    "sha256": "24cb61fd067bea17348af2e37c04aa8f3c3918001a7892e1d5e578ee533b5119"
+  },
+  {
+    "path": "scripts/ui/BattleBoardController.Movement.cs",
+    "lines": 107,
+    "depth": "关键链复核",
+    "role": "按实际路径逐格播放位置、深度及朝向",
+    "sha256": "3ad2edde358cf54a94484bbc56538ae78bf9e275cd400aacb7345ff72998b149"
+  },
+  {
+    "path": "scripts/ui/BattleBoardController.Obstacles.cs",
+    "lines": 85,
+    "depth": "结构分析",
+    "role": "阻挡边及临时墙的可见提示",
+    "sha256": "c68c31d2b4bae96abf927bef1bb16877fa8aeb2b220afa604bc3fc94508431bc"
+  },
+  {
+    "path": "scripts/ui/BattleBoardController.TerrainArt.cs",
+    "lines": 345,
+    "depth": "结构分析",
+    "role": "地形表面、岩壁与装饰统一绘制顺序",
+    "sha256": "b292c848bef992fe85f12fb39a30c2a6e0cdc81185f460643d63878c116f0e95"
+  },
+  {
+    "path": "scripts/ui/BattleBoardProp.cs",
+    "lines": 233,
+    "depth": "结构分析",
+    "role": "战斗道具节点及交互形状生命周期",
+    "sha256": "59ba5a756e4e38193b58611a094ccfe4e1aa0efca5cea2a7ac61b4b902fee6f6"
+  },
+  {
+    "path": "scripts/ui/BattleBoardRenderProfile.cs",
+    "lines": 453,
+    "depth": "结构分析",
+    "role": "等距投影、高度、素材 source 和绘制参数",
+    "sha256": "ec7e84edd8984ac329a313c14f2e45f5a8c7b90389ddabcf07a7312fb69bda31"
+  },
+  {
+    "path": "scripts/ui/BattleHoverPreviewOverlay.cs",
+    "lines": 521,
+    "depth": "结构分析",
+    "role": "悬停详情布局、状态列表和指针停留",
+    "sha256": "889739d9c8486460f27c5b777631c4673a9470fa6ed13aad8dcb6b737b750499"
+  },
+  {
+    "path": "scripts/ui/BattleMapPanel.CommandDock.cs",
+    "lines": 471,
+    "depth": "结构分析",
+    "role": "指令按钮创建、启用态与文字呈现",
+    "sha256": "3099edeb9f20dbe290447250d545799bb1091dadd5e0c2f76acd60721fc5e65e"
+  },
+  {
+    "path": "scripts/ui/BattleMapPanel.cs",
+    "lines": 1543,
+    "depth": "关键链复核",
+    "role": "战斗面板、首帧 reveal、快照投影、输入和悬停缓存",
+    "sha256": "d62fb0778d665a9351093d1a0971b921540f977e7ca46727fc1bb573f21308c0"
+  },
+  {
+    "path": "scripts/ui/BattleMapPanel.Equipment.cs",
+    "lines": 751,
+    "depth": "结构分析",
+    "role": "战中装备背包弹层、选择及命令桥接",
+    "sha256": "6071f00a39d8898cbc9fc6b5d041342125dfe588ebb3246aa7872b79e79dbbca"
+  },
+  {
+    "path": "scripts/ui/BattleMapPanel.Facing.cs",
+    "lines": 67,
+    "depth": "关键链复核",
+    "role": "结束面向按钮、悬停预览与确认信号",
+    "sha256": "e99219b0d162184f877fbcac203d38f319e74a94f1a4a253bca41564303523ab"
+  },
+  {
+    "path": "scripts/ui/BattleMapPanel.Movement.cs",
+    "lines": 56,
+    "depth": "关键链复核",
+    "role": "移动动画启动及完成事件桥接",
+    "sha256": "d9b88c5839be5ddcd2a941b0541b2d506e47f5c0c4c431453ddb80038b229559"
+  },
+  {
+    "path": "scripts/ui/BattleMapPanel.SkillGrid.cs",
+    "lines": 377,
+    "depth": "结构分析",
+    "role": "技能槽创建、内容图标解析和禁用样式",
+    "sha256": "d38039e1b38746a2afb7f48a03b02927b1451c1d4af1631d39196ae1e07a17d2"
+  },
+  {
+    "path": "scripts/ui/BattleMapPanel.Styles.cs",
+    "lines": 74,
+    "depth": "结构分析",
+    "role": "面板局部主题与装饰",
+    "sha256": "369b916b3a6b5830b523909d5fa0852c496026509f0b0cf8880772ef9a623308"
+  },
+  {
+    "path": "scripts/ui/BattleMapPanel.TimelineBadges.cs",
+    "lines": 262,
+    "depth": "结构分析",
+    "role": "时间轴、状态徽标及 tooltip 文案",
+    "sha256": "14625eaf090fe3beae5b3e680a31397b3e9cf4a9b11cb90c8a90bb26283b29f2"
+  },
+  {
+    "path": "scripts/ui/BattleShadowStrikeEffect.cs",
+    "lines": 281,
+    "depth": "结构分析",
+    "role": "烟雾、刀光、命中和护盾的可 seek 纯绘制节点",
+    "sha256": "932118c57ccd5267d1731569b634866e0a42a882f691dcfeaa03f011ded5c3f4"
+  },
+  {
+    "path": "scripts/ui/BattleSkillSlotButton.cs",
+    "lines": 117,
+    "depth": "结构分析",
+    "role": "技能悬停计时、浮层定位和销毁",
+    "sha256": "1b3e49d9d1ac7d85efb1f500290d5dbfc8661cddd3d0f5391970f995bed4b08d"
+  },
+  {
+    "path": "scripts/ui/BattleSkillTooltipPanel.cs",
+    "lines": 246,
+    "depth": "结构分析",
+    "role": "技能说明与熟练度浮层排版绘制",
+    "sha256": "45c1ce268fd0629c7a38e16765b0bf5b528a4fe98ce795daa95fd4ab456b912b"
+  },
+  {
+    "path": "scripts/ui/BattleTerrainPaintLayer.cs",
+    "lines": 20,
+    "depth": "结构分析",
+    "role": "地形贴片绘制命令集合",
+    "sha256": "ee1a8e0dd1923e5fed9fd19bef9f6638a2b44c815f0dcf022a2d9c0d7fb417ad"
+  },
+  {
+    "path": "scripts/ui/BattleUiTheme.cs",
+    "lines": 154,
+    "depth": "结构分析",
+    "role": "战斗 UI 色彩和样式工厂",
+    "sha256": "1061fa065da70f1d1d5465e2975abe3e4541e7612d071481cb2bf36c337c66d9"
+  },
+  {
+    "path": "scripts/ui/BattleUnitSpriteTexture.cs",
+    "lines": 11,
+    "depth": "结构分析",
+    "role": "图集人物贴图及双脚接触点资产类型",
+    "sha256": "2217cf0c727f7fed34277b19d2f586ea4b5ca4747bad190fbc2efd4d7201a0a0"
+  },
+  {
+    "path": "scripts/ui/BattleUnitTokenDecoration.cs",
+    "lines": 67,
+    "depth": "结构分析",
+    "role": "单位脚点阴影、无贴图徽牌与朝向绘制",
+    "sha256": "2e5c7a5ab9532074385feb5ca04eda3aa0cb491f3689a52575e9d476d3572fe7"
+  }
+]

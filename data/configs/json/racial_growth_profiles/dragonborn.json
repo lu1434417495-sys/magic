@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "domain": "racial_growth_profiles",
+  "family": "dragonborn",
+  "templates": {},
+  "entries": [
+    {
+      "profile_id": "dragonborn_growth",
+      "race_id": "dragonborn",
+      "cap": 15,
+      "initial_points": 15,
+      "stages": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "minimum_points": 0,
+          "attribute_modifiers": []
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "完全成熟",
+          "minimum_points": 15,
+          "attribute_modifiers": []
+        }
+      ]
+    }
+  ]
+}

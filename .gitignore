@@ -1,0 +1,178 @@
+.godot/
+.import/
+*.import
+# Painted battle textures rely on their mipmap import settings.
+!assets/main/battle/terrain/canyon_painted/*.png.import
+# Player sprites also retain mipmaps when checked out on another machine.
+!assets/main/battle/units/player/basic_*.png.import
+# Four-direction warrior attack sheets use the same mipmap/alpha import contract.
+!assets/main/battle/units/player/*_attack/*.png.import
+# Fireball flipbook needs transparent edges and mipmaps at battle camera scales.
+!assets/main/battle/effects/fireball/fire_atlas.png.import
+*.translation
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# Runtime logs
+*.log
+
+# Non-text content never enters Git, including accepted production assets.
+# Images, animation frames, audio, video, 3D models, fonts, archives and binaries
+# stay on disk only; .githooks/pre-commit also rejects any binary blob (see AGENTS.md).
+# Images
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+*.tga
+*.tif
+*.tiff
+*.ico
+*.icns
+*.svg
+*.svgz
+*.psd
+*.psb
+*.kra
+*.xcf
+*.ase
+*.aseprite
+*.exr
+*.hdr
+*.dds
+*.ktx
+*.ktx2
+*.basis
+# Audio
+*.wav
+*.mp3
+*.ogg
+*.oga
+*.opus
+*.flac
+*.aac
+*.m4a
+*.wma
+*.aif
+*.aiff
+*.mid
+*.midi
+# Video
+*.mp4
+*.webm
+*.avi
+*.mov
+*.mkv
+*.m4v
+*.ogv
+*.wmv
+*.flv
+# 3D models and scenes
+*.fbx
+*.glb
+*.gltf
+*.obj
+*.mtl
+*.blend
+*.blend1
+*.dae
+*.3ds
+*.stl
+*.ply
+*.usd
+*.usdz
+*.abc
+*.vox
+# Fonts
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.eot
+# Archives
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.tgz
+*.bz2
+*.xz
+# Binaries, packed Godot resources and office documents
+*.dll
+*.exe
+*.pdb
+*.so
+*.dylib
+*.pck
+*.res
+*.scn
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+
+# Local captures and diagnostics
+*_runtime_stdout.log
+*_runtime_stderr.log
+verify_*.out
+tools/battle_sim_tuner/results/
+
+# Generated review pages and transcripts are disposable, not repository assets.
+# New animation work/captures belong outside the checkout (see AGENTS.md).
+# Keep review prose, manifests, and reusable scripts visible to Git.
+/docs/reviews/evidence/**/gallery*.html
+/docs/reviews/evidence/**/before-after.html
+/docs/reviews/evidence/**/*.stdout.txt
+/docs/reviews/evidence/**/*.stderr.txt
+
+# Python cache artifacts
+__pycache__/
+*.py[cod]
+
+# Local Codex/MindFS state
+.mindfs/
+.ralph/local/
+.ralph/runs/
+.ralph/reviews/
+.ralph/*.json
+!.ralph/output_schema.json
+!.ralph/prd.example.json
+!.ralph/review_output.schema.json
+!.ralph/review_state.json
+
+# Local temp and editor state
+.worktrees/
+.tmp/
+tmp/
+tmp_*.json
+tmp_*_llm_packet/
+.tmp_battle_sim/
+tests/battle_runtime/reports/
+tests/battle_runtime/benchmarks/profiles/
+artifacts/coverage/
+.vscode/
+.claude/skills
+.claude/settings.local.json
+.claude/*.lock
+*.uid
+
+# Runtime save files; keep committed fixtures explicit
+data/saves/*
+.tmp_tuner/
+tools/battle_sim_tuner/.venv/
+tools/battle_sim_tuner/dataset/
+
+# Independent architecture analyzer build outputs
+tools/architecture/Magic.ArchitectureAnalyzers/bin/
+tools/architecture/Magic.ArchitectureAnalyzers/obj/
+tools/architecture/Magic.ArchitectureAnalyzers.Tests/bin/
+tools/architecture/Magic.ArchitectureAnalyzers.Tests/obj/
+tools/architecture/.inventory/

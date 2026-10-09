@@ -1,0 +1,4 @@
+interface:
+  display_name: "Weapon Ability Landing"
+  short_description: "Land concrete configured weapon abilities"
+  default_prompt: "Use $weapon-ability-landing to implement this selected weapon within its approved scope and verify the real battle behavior."

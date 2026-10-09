@@ -1,0 +1,1965 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "l0_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l0_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l0_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l1_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l1_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l1_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l2_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l2_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l2_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l3_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l3_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l3_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l4_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l4_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l4_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l6_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l6_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l6_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l7_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 80,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 36.75
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l7_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 160,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 36.75
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l7_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 36.75
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n1_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 1 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 13.125
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 1,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp60_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 60,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp180_t30_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp180_t20_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 20,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase40_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 40,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase5_existing1_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase0_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 0,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase0_existing0_threat_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "threat_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 0,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l0_h400_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 400,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l7_h400_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 400,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 36.75
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l0_h320_n4_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 4 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 42.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 4,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n4_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 4 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 52.5
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 4,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l7_h320_n4_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 4 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 73.5
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 4,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l5_h320_n2_mp110_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 110,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l6_h320_n2_mp110_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 60,
+      "cooldown_tu": 120,
+      "costs": {
+        "ap": 1,
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 40,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 110,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 26.25
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "l0_h320_n2_mp180_t30_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "source_sha256": {},
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "duration_tu": 40,
+      "cooldown_tu": 160,
+      "costs": {
+        "ap": 1,
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0
+      },
+      "scenario": {
+        "horizon_tu": 320,
+        "caster_interval_tu": 30,
+        "ap_per_activation": 1,
+        "resource_budget": {
+          "mp": 180,
+          "stamina": 0,
+          "aura": 0
+        },
+        "reference_action_damage_hp": 6,
+        "alternative_damage_per_ap": 6,
+        "same_tu_order": "cast_first"
+      },
+      "on_cast": {
+        "damage_dealt_hp": 21.0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "count": 2,
+          "interval_tu": 40,
+          "first_event_tu": 5,
+          "marginal_per_event": {
+            "damage_prevented_hp": 1.2
+          }
+        }
+      ]
+    }
+  ]
+}

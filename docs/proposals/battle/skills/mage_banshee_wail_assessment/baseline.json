@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "baseline_version": "banshee-radial-v2-design-assumptions-2026-09-21",
+  "reference_turn_tu": 40,
+  "tu_step": 5,
+  "source_sha256": {},
+  "calibration": "Uncalibrated authored timing/benefit assumptions only; no runtime-certified baseline or reviewed role anchor."
+}

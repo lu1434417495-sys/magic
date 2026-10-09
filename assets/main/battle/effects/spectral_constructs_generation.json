@@ -1,0 +1,16 @@
+{
+  "generator": "built-in imagegen",
+  "date": "2026-10-04",
+  "assets": [
+    {
+      "file": "arcane_turret_construct.png",
+      "prompt": "Use case: stylized-concept. Asset type: production game VFX sprite, ONE isolated temporary arcane turret construct on genuine transparent background, square 1024x1024 composition. A polished fantasy tactical RPG painterly sprite seen from a 35 degree elevated isometric view, facing toward lower right. Compact elegant hovering three-footed magical siege turret, dark polished amethyst metal housing with sculpted bronze ribs, three curved split feet, an exposed brilliant violet-white spherical core cradled inside a crescent mechanism, small pointed faceted crystals around the housing and short cannon aperture. Clear readable solid silhouette, broad material highlights and deep purple shaded planes, rimmed lavender and warm gold glints. Rich designed object, NOT a wireframe or schematic. Shape occupies middle 75% of canvas, full object including tips and feet visible, feet baseline around 82% image height. Subtle short transparent violet energy filaments can surround the core but no large VFX clouds, no ground plane, no opaque shadow rectangle, no scene, no text, no border, no UI, no pedestal circle. Leave transparent margins. We will animate the sprite with shader assembling and dissolving it; generate one sharp final assembled pose.",
+      "transparent_background": true
+    },
+    {
+      "file": "crystal_sentinel_construct.png",
+      "prompt": "Use case: stylized-concept. Asset type: production game VFX sprite, ONE isolated ephemeral crystal shield guardian on genuine transparent background, square 1024x1024 composition. Polished fantasy tactical RPG painterly game sprite, 35 degree elevated isometric view, facing lower left. A half-body guardian materialized from prismatic aquamarine quartz: angular crested helmet with a shadowed face slit, broad layered crystalline shoulder armor, two powerful forearms gripping an ornate elongated kite shield in front. Shield has bevelled glass thickness and six broad fractured prismatic faces, deep teal and indigo interior planes, near-white cyan top left edge highlights, tiny warm gold seams around a central jewel. Lower body tapers into a few translucent crystal shards, no legs, no platform. Noble and solid sculptural silhouette, deliberately designed guardian rather than plain rectangle. Rich cut crystal refraction with readable dark-mid-bright values, moderate transparency near the bottom, no excessive white bloom. Entire shape within central 78% of canvas, base near 83% height, transparent padding all sides. NO background, no scenery, no floor, no circular pedestal, no UI, no text, no border. One complete three quarter assembled pose, we will animate the shield slam and dissolution in-engine.",
+      "transparent_background": true
+    }
+  ]
+}

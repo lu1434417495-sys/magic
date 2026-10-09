@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic 项目架构 UML 图（签名级图 2026-07-26 · 计量与结论复核 2026-08-14）</title>
+<!-- 本地 vendored 依赖（离线可用），加载失败时回退 CDN -->
+<script src="vendor/mermaid.min.js"></script>
+<script>window.mermaid || document.write('<script src="https:\/\/cdn.jsdelivr.net\/npm\/mermaid@10.9.1\/dist\/mermaid.min.js"><\/script>')</script>
+<script src="vendor/svg-pan-zoom.min.js"></script>
+<script>window.svgPanZoom || document.write('<script src="https:\/\/cdn.jsdelivr.net\/npm\/svg-pan-zoom@3.6.1\/dist\/svg-pan-zoom.min.js"><\/script>')</script>
+<style>
+  :root {
+    --bg: #0b0f16; --panel: #141b28; --panel2: #1c2637;
+    --text: #e8eef6; --muted: #93a2b8; --accent: #5ea1ff; --accent2: #a371f7;
+    --warn: #f0883e; --danger: #f85149; --ok: #3fb950; --border: #2b3a55;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; padding: 0; color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; line-height: 1.65;
+    background:
+      radial-gradient(1200px 500px at 85% -100px, rgba(163,113,247,.10), transparent 60%),
+      radial-gradient(1000px 480px at 5% -80px, rgba(94,161,255,.12), transparent 60%),
+      var(--bg);
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #2c3a52; border-radius: 6px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #3b4d6e; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  header {
+    padding: 40px 48px 26px; position: relative; overflow: hidden;
+    background: linear-gradient(120deg, #131c2c 0%, #172032 55%, #1a1f36 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  header::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(600px 200px at 80% 0%, rgba(163,113,247,.14), transparent 65%);
+  }
+  header h1 {
+    margin: 0 0 10px; font-size: 28px; letter-spacing: .5px; position: relative;
+    background: linear-gradient(90deg, #fff 30%, #9ec7ff 70%, #c9a8ff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header .sub { color: var(--muted); font-size: 13.5px; max-width: 1100px; position: relative; }
+  .stats { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; position: relative; }
+  .stat {
+    background: rgba(28,38,55,.72); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 20px; min-width: 158px; backdrop-filter: blur(6px);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .stat:hover { transform: translateY(-3px); border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(94,161,255,.16); }
+  .stat .num { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .stat .num.bad { color: var(--danger); }
+  .stat .num.good { color: var(--ok); }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  nav {
+    padding: 10px 48px; position: sticky; top: 0; z-index: 20;
+    background: rgba(15,20,30,.82); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  }
+  nav a {
+    color: #b7c9e8; text-decoration: none; font-size: 12.5px;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid transparent;
+    transition: all .15s ease; white-space: nowrap;
+  }
+  nav a:hover { color: #fff; background: rgba(94,161,255,.16); border-color: rgba(94,161,255,.4); }
+
+  main { padding: 28px 48px 90px; max-width: 1600px; margin: 0 auto; }
+  section {
+    margin-bottom: 40px; scroll-margin-top: 64px;
+    background: linear-gradient(180deg, rgba(24,32,48,.55), rgba(20,27,40,.35));
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px 26px 26px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.25);
+  }
+  h2 {
+    font-size: 19px; margin: 4px 0 10px; padding-left: 14px; position: relative;
+    border-left: 4px solid transparent;
+    border-image: linear-gradient(180deg, var(--accent), var(--accent2)) 1;
+  }
+  h2 .tag {
+    font-size: 11.5px; vertical-align: middle; margin-left: 10px; font-weight: 400;
+    color: #9db6dd; background: rgba(94,161,255,.12);
+    border: 1px solid rgba(94,161,255,.28); border-radius: 999px; padding: 2px 10px;
+  }
+  .desc { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
+
+  .diagram {
+    background: #ffffff; border-radius: 12px; border: 1px solid #d5deeb;
+    position: relative; overflow: hidden; height: 80vh; min-height: 540px;
+    box-shadow: 0 6px 28px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.4);
+  }
+  .diagram .mermaid { width: 100%; height: 100%; }
+  .diagram .mermaid svg { width: 100%; height: 100%; cursor: grab; display: block; }
+  .diagram .mermaid svg:active { cursor: grabbing; }
+  .zoom-toolbar {
+    position: absolute; top: 12px; right: 12px; z-index: 5; display: flex; gap: 4px;
+    background: rgba(255,255,255,.88); backdrop-filter: blur(6px);
+    border: 1px solid #d3dcea; border-radius: 10px; padding: 4px;
+    box-shadow: 0 4px 14px rgba(30,50,90,.18);
+  }
+  .zoom-toolbar button {
+    width: 32px; height: 32px; border: none; background: transparent; border-radius: 7px;
+    font-size: 15px; font-weight: 700; color: #3b4b66; cursor: pointer; line-height: 1; padding: 0;
+    transition: background .12s ease, color .12s ease;
+  }
+  .zoom-toolbar button:hover { background: #e3ecfa; color: #1d4ed8; }
+  .zoom-hint {
+    position: absolute; bottom: 10px; left: 12px; z-index: 5; font-size: 11px;
+    color: #7c8aa0; pointer-events: none; background: rgba(255,255,255,.85);
+    border: 1px solid #e2e8f2; padding: 2px 10px; border-radius: 999px;
+  }
+  .diagram.fullscreen { position: fixed; inset: 0; z-index: 100; height: 100vh; border-radius: 0; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
+  .legend span { background: rgba(28,38,55,.6); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 12px; }
+
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; margin-top: 12px;
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  th, td { padding: 9px 13px; text-align: left; vertical-align: top;
+    border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+  th:last-child, td:last-child { border-right: none; }
+  tr:last-child td { border-bottom: none; }
+  th { background: var(--panel2); font-weight: 600; color: #c7d6ee; }
+  td { background: rgba(22,30,45,.55); }
+  tbody tr:nth-child(even) td, tr:nth-child(even) td { background: rgba(28,38,56,.45); }
+  tr:hover td { background: rgba(94,161,255,.08); }
+  .good { color: var(--ok); }
+  .warn-t { color: var(--warn); }
+
+  code {
+    background: rgba(94,161,255,.12); border: 1px solid rgba(94,161,255,.2);
+    padding: 1px 7px; border-radius: 6px; font-size: 12.5px; color: #ffb86b;
+  }
+  .callout {
+    border: 1px solid rgba(240,136,62,.45); background: rgba(240,136,62,.07);
+    border-left-width: 4px; border-radius: 10px; padding: 12px 18px; margin: 14px 0; font-size: 13.5px;
+  }
+  .callout.danger { border-color: rgba(248,81,73,.5); background: rgba(248,81,73,.07); }
+  .callout.ok { border-color: rgba(63,185,80,.5); background: rgba(63,185,80,.07); }
+  .callout.info { border-color: rgba(94,161,255,.5); background: rgba(94,161,255,.07); }
+
+  footer {
+    padding: 26px 48px; color: var(--muted); font-size: 12px; text-align: center;
+    border-top: 1px solid var(--border); background: rgba(15,20,30,.6);
+  }
+  .back-top {
+    position: fixed; right: 26px; bottom: 26px; z-index: 50;
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(94,161,255,.4);
+    background: rgba(20,28,42,.85); backdrop-filter: blur(8px); color: var(--accent);
+    font-size: 20px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.4);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+    transform: translateY(8px);
+  }
+  .back-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .back-top:hover { background: rgba(94,161,255,.22); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Magic 项目架构 UML 图 <span style="font-size:15px;color:var(--muted)">签名级结构图 2026-07-26 绘 · 计量与结论 2026-08-14 复核</span></h1>
+  <div class="sub">
+    <b>两层数据源，请分别对待：</b>
+    <b>①结构层</b>——24 张图的类名、字段类型、方法签名（含参数/返回类型）、接口成员、Setup 接线与 signal 路由，
+    绘于 2026-07-26 工作区 @ <code>ff2c2f65</code>，逐文件核对源码原文；本次<b>未</b>逐图重验，仅修正下方“本次复核范围”列出的项。
+    <b>②计量与结论层</b>——顶部指标、总量画像、末尾差异表，重测于 2026-08-14 工作区 @ <code>6545d837</code>（距绘图 83 个提交）。
+    可见性记号：<code>+</code> public、<code>~</code> internal、<code>-</code> private、<code>#</code> protected；
+    泛型以 <code>~T~</code> 表示（mermaid 语法约束）；<code>$</code> 后缀 = static。
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num">1,079 / 361,352</div><div class="lbl">scripts/ .cs 文件数 / 总行数（+8.8% / +19.3%）</div></div>
+    <div class="stat"><div class="num bad">54.1%</div><div class="lbl">battle 域占比（457 文件 / 195,535 行）↑52.9%</div></div>
+    <div class="stat"><div class="num">549 / 251,536</div><div class="lbl">tests/ .cs 文件数 / 行数（≈0.70:1）</div></div>
+    <div class="stat"><div class="num good">0</div><div class="lbl">越层豁免 baseline entries（禁则零例外）</div></div>
+    <div class="stat"><div class="num good">10 层 / 5 禁则</div><div class="lbl">layer_rules.json + Roslyn analyzer 编译期强制</div></div>
+    <div class="stat"><div class="num">13 / 20 / 14</div><div class="lbl">facade port 接口 / 内容 Registry / AI evaluator</div></div>
+  </div>
+</header>
+
+<nav>
+  <a href="#revision">08-14复核</a>
+  <a href="#overview">画像</a>
+  <a href="#d1">①分层</a><a href="#d2">②生命周期</a><a href="#d3">③内容宿主</a><a href="#d4">④内容族</a>
+  <a href="#d5">⑤持久化</a><a href="#d6">⑥world</a><a href="#d7">⑦facade端口</a><a href="#d8">⑧facade组合</a>
+  <a href="#d9">⑨settlement</a><a href="#d10">⑩战斗状态</a><a href="#d11">⑪module接线</a><a href="#d12">⑫技能执行链</a>
+  <a href="#d13">⑬rules</a><a href="#d14">⑭装备能力运行时</a><a href="#d15">⑮contingency</a><a href="#d16">⑯AI</a>
+  <a href="#d17">⑰presentation</a><a href="#d18">⑱sim</a><a href="#d19">⑲player数据</a><a href="#d20">⑳progression</a>
+  <a href="#d21">㉑inventory</a><a href="#d22">㉒enemies</a><a href="#d23">㉓装备能力内容</a><a href="#d24">㉔UI信号</a>
+  <a href="#delta">差异</a>
+</nav>
+
+<main>
+
+<section id="revision">
+  <h2>2026-08-14 复核记录 <span class="tag">工作区 @ 6545d837 · 距上次绘图 83 个提交</span></h2>
+
+  <div class="callout danger">
+    <b>纠正一个持续误导的结论：C# 的 <code>namespace</code> 不提供任何访问控制。</b>
+    C# 只有 <code>public</code> / <code>internal</code>（<b>程序集</b>范围）/ <code>private</code> / <code>protected</code> / <code>file</code>（文件范围），
+    <b>不存在 namespace 级别的可见性</b>。给 <code>battle/rules/</code> 加上 <code>namespace Magic.Battle.Rules</code> 之后，
+    <code>player/</code> 那边写个 <code>using</code> 照样编译通过——一条越层边都拦不住。
+    因此旧版评审（<code>architecture_review_2026-07-19.md</code>）P0-1 用“<code>namespace</code> 声明数 = 0”作为“无边界强制”的证据，
+    <b>度量的是一个与边界无关的量</b>，其原始建议“引入 namespace 让越层边编译失败”在语言语义上不成立。
+    本页顶部原有的“namespace 声明 = 0”指标卡已据此撤下，换为真正有强制力的指标（baseline 豁免数）。
+    命名空间数<b>至今仍为 0</b>，但这个事实不构成架构问题；真正的边界由下面的 analyzer 承担。
+    要让 <code>internal</code> 恢复语义则需拆程序集——当前 <code>magic.csproj</code> 是单个 Godot 游戏程序集
+    （<code>Godot.NET.Sdk/4.6.2</code>，<code>RootNamespace=Magic</code>），685 个 internal 类 / 774 个 public 类中
+    <code>internal</code> 实际等于“全项目可见”，该项仍待单独评估。
+  </div>
+
+  <div class="callout ok">
+    <b>边界强制已落地且零豁免。</b>
+    <code>magic.csproj</code> 以 <code>OutputItemType="Analyzer"</code> 挂载 <code>Magic.ArchitectureAnalyzers</code>，
+    配 <code>layer_rules.json</code> + <code>layer_baseline.json</code> 两个 <code>AdditionalFiles</code>：10 层、5 条 denyRules、
+    <code>pathMappings</code> 精确到单文件、<code>symbolOverrides</code> 可按符号纠正归属。
+    <code>MAGICARCH001</code>（越层依赖）/<code>002</code>（partial 跨层）/<code>003</code>（未分类源文件）/<code>900</code>（配置错误）
+    全部为 <code>DiagnosticSeverity.Error</code>，违反即编译失败；<code>layer_baseline.json</code> 的
+    <code>entries</code> 为 <b>空数组</b>——当前无任何历史豁免，即旧评审图⑥ 的 6 条越层边已全部清零。
+  </div>
+
+  <div class="callout info">
+    <b>本次复核范围（未做的事同样重要）。</b>
+    <b>已重测：</b>顶部 6 个指标、总量画像全表、末尾差异表、以及下列因数值漂移而就地修正的图注——
+    图①（Registry 19→20）、图⑩（<code>BattleUnitState</code> 3431+571→3527+563 行）、图⑪（module 7→8 partial）、
+    图⑭（<code>BattleEquipmentAbilityRuntimeService</code> 2226→3611 行、9→10 resolver）、图⑯（13→14 evaluator）。
+    <b>未重测：</b>24 张图的<b>签名级</b>内容（字段类型、方法参数/返回类型、接口成员、Setup 接线、signal 路由）
+    仍是 2026-07-26 @ <code>ff2c2f65</code> 的快照，本次<b>未</b>逐一重验。83 个提交之后，
+    引用具体签名前请对照源码确认。
+  </div>
+</section>
+
+<section id="overview">
+  <h2>总量画像 <span class="tag">2026-08-14 实测 @ 6545d837</span></h2>
+  <table>
+    <tr><th>区域</th><th>文件数</th><th>行数</th><th>占比</th><th>较 07-26</th><th>层归属（layer_rules.json）</th></tr>
+    <tr><td><code>scripts/systems/battle</code></td><td>457</td><td>195,535</td><td><b>54.11%</b></td><td class="warn-t">+52 / +35,365</td><td>runtime→application；ai/rules/terrain/fate→domain_runtime；core+_interop→domain_state；presentation→presentation；sim→tooling</td></tr>
+    <tr><td>├ runtime/ · ai/ · core/+_interop · 其余</td><td>119 · 69 · 131 · 138</td><td>67,963 · 40,785 · 33,075 · 53,712</td><td>18.8% · 11.3% · 9.2% · 14.9%</td><td class="warn-t">runtime +12,688<br>ai +6,545</td><td></td></tr>
+    <tr><td><code>scripts/player</code></td><td>258</td><td>52,583</td><td>14.55%</td><td>+21 / +9,824</td><td>content_authoring / content_definition / domain_state</td></tr>
+    <tr><td><code>scripts/systems/game_runtime</code></td><td>71</td><td>34,636</td><td>9.59%</td><td>0 / +4,137</td><td>application（facade/proxy/WorldMapSystem 列 composition）</td></tr>
+    <tr><td><code>scripts/ui</code></td><td>37</td><td>18,877</td><td>5.22%</td><td>0 / +1,805</td><td>presentation</td></tr>
+    <tr><td><code>scripts/systems/progression</code></td><td>49</td><td>16,317</td><td>4.52%</td><td>0 / +1,657</td><td>domain_runtime（CharacterManagementModule 列 composition）</td></tr>
+    <tr><td><code>scripts/systems/world</code> / <code>settlement</code></td><td>33 + 19</td><td>10,362 + 3,919</td><td>3.95%</td><td>+1 / +1,706</td><td>domain_runtime（*Data/*State→domain_state，*Definition→content_definition）</td></tr>
+    <tr><td><code>scripts/enemies</code></td><td>61</td><td>8,153</td><td>2.26%</td><td>+3 / +1,053</td><td>content_authoring + content_definition</td></tr>
+    <tr><td>persistence / content / platform / lifecycle / inventory / attributes / fate</td><td>93</td><td>20,542</td><td>5.68%</td><td>+4 / +2,496</td><td>infrastructure / domain_runtime / content_authoring</td></tr>
+    <tr><td><code>scripts/dev_tools</code></td><td>1</td><td>428</td><td>0.12%</td><td>—</td><td>tooling（<code>AiTraceRecorder</code> 单列 infrastructure）</td></tr>
+    <tr><td><code>scripts/utils</code></td><td class="good">0</td><td class="good">0</td><td class="good">已清空</td><td class="good">保持</td><td>e7644ed2 杂物已迁回各域 owner</td></tr>
+    <tr><td><b>合计</b></td><td><b>1,079</b></td><td><b>361,352</b></td><td><b>100%</b></td><td><b>+87 / +58,471</b></td><td>逐文件计量，无未归类残余</td></tr>
+  </table>
+</section>
+
+<section id="d1">
+  <h2>图 ① 全局分层与依赖禁则 <span class="tag">layer_rules.json · Roslyn analyzer 编译期强制</span></h2>
+  <p class="desc">10 个逻辑层，允许方向自上而下；红色虚线为 5 条 denyRules（违反即编译错误）。<code>GameRuntimeFacade.*</code>、<code>BattleRuntimeModule.*</code>、<code>CharacterManagementModule.*</code>、<code>GameSession.*</code> 被显式划入 composition（组合根，可向下穿层接线）。</p>
+  <div class="diagram"><pre class="mermaid">
+flowchart TB
+    subgraph CA["content_authoring · .tres Resource + Registry"]
+        CA1["SkillDef / ItemDef / TraitDef / EnemyTemplateDef<br/>20 个 *ContentRegistry<br/>scripts/player · scripts/enemies"]
+    end
+    subgraph CD["content_definition · frozen 运行时定义"]
+        CD1["SkillDefinition / ItemDefinition / TraitDefinition<br/>EnemyTemplateDefinition / EnemyAiBrainDefinition<br/>ContentSnapshot · BattleAttackRollModifierSpec"]
+    end
+    subgraph DS["domain_state · 纯数据状态"]
+        DS1["PartyState / UnitProgress / WarehouseState<br/>BattleState / BattleUnitState(+19 substates)<br/>WorldRuntimeData / WorldMap*Data"]
+    end
+    subgraph DR["domain_runtime · 领域服务"]
+        DR1["battle/ai·rules·terrain·fate<br/>systems/progression · inventory · attributes<br/>settlement · world"]
+    end
+    subgraph AP["application · 编排"]
+        AP1["game_runtime/**（handler/service 群）<br/>battle/runtime（BattleRuntimeModule）<br/>GameContentCatalog · SkillCatalog"]
+    end
+    subgraph PR["presentation · 投影/渲染"]
+        PR1["scripts/ui/**<br/>battle/presentation（BattleHudAdapter）<br/>GameRuntimeSnapshotBuilder"]
+    end
+    subgraph CP["composition · 组合根"]
+        CP1["GameSession · GameRoot · ProcessContentHost<br/>GameRuntimeFacade · WorldMapSystem<br/>BattleRuntimeModule · CharacterManagementModule<br/>ApplicationLifetimeCoordinator"]
+    end
+    INF["infrastructure · platform / persistence / lifecycle<br/>GameLog · FileIOCoordinator · SaveSerializer · GodotProjectionLease"]
+    TESTS["tests（502 文件）"]:::ext
+    TOOL["tooling · dev_tools · tools/ · battle/sim"]:::ext
+
+    CA --> CD --> DS --> DR --> AP --> PR --> CP
+    INF -.横向基础层.-> CA & CD & DS & DR & AP & PR & CP
+
+    CA -. 禁则3 authoring→runtime/upper .-> DR
+    CD -. 禁则2 definition→runtime/upper .-> DR
+    DR -. 禁则4 domain_runtime→authoring/presentation/composition .-> CP
+    AP -. 禁则5 application→authoring/presentation .-> PR
+    CP -. 禁则1 production→tests/tooling .-> TESTS
+
+    classDef ext fill:#f5f5f5,stroke:#999,stroke-dasharray:4 3;
+    linkStyle 8,9,10,11,12 stroke:#d33,stroke-width:2px,stroke-dasharray:5 4;
+  </pre></div>
+</section>
+
+<section id="d2">
+  <h2>图 ② 生命周期与 shutdown 管线 <span class="tag">lifecycle · 状态机转移表为源码原文</span></h2>
+  <p class="desc"><code>ApplicationLifetimeCoordinator</code> 是进程 shutdown 唯一 owner；管线 8 步顺序与两道闸门（NonTerminalCount==0）取自 <code>ApplicationShutdownPipeline.RunAsync</code> 原文；状态机转移表取自 <code>ApplicationShutdownStateMachine.IsLegalTransition</code>。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction LR
+
+    class ApplicationLifetimeCoordinator {
+        &lt;&lt;Node, IApplicationShutdownHooks · 699 行>>
+        -Dictionary~string, ParticipantRegistration~ _participants
+        -ApplicationShutdownPipeline _pipeline
+        -ProcessContentHost _contentHost
+        -GameSession _activeSession
+        +AttachSession(GameSession)
+        +CloseSessionAsync() / NotifySessionClosed()
+        +RequestShutdownAsync(ShutdownRequest)
+        +RegisterParticipant(IApplicationShutdownParticipant)
+        +UnregisterParticipant(IApplicationShutdownParticipant)
+        +CloseParticipantsAsync()
+        +RunShutdownAndQuitAsync()
+    }
+    class IApplicationShutdownHooks {
+        &lt;&lt;interface · 7 成员>>
+        QuiesceAsync(ShutdownReport)
+        DrainRuntimeAsync(ShutdownReport)
+        DrainSceneAsync(ShutdownReport)
+        CanReleaseProcessContent(report, out failure) bool
+        ReleaseContentAsync(ShutdownReport)
+        CanRunFinalizerBarrier(report, out failure) bool
+        RunFinalizerBarrier(ShutdownReport)
+    }
+    class IApplicationShutdownParticipant {
+        &lt;&lt;interface>>
+        ShutdownParticipantId string
+        ShutdownStage ApplicationShutdownParticipantStage
+        ShutdownOrder int
+        CloseForApplicationShutdownAsync(ShutdownReport)
+    }
+    class ApplicationShutdownPipeline {
+        &lt;&lt;internal sealed · 298 行>>
+        -IApplicationShutdownHooks _hooks
+        -LifecycleAuditRegistry _audit
+        +RunAsync(ShutdownReport) ShutdownReport
+        ①Quiescing→②runtime-drain→③scene-drain
+        ④release-gate(NonTerminal==0)→⑤content-release
+        ⑥barrier-gate→⑦finalizer-barrier→⑧quit
+    }
+    class ApplicationShutdownStateMachine {
+        &lt;&lt;internal sealed · 43 行>>
+        +Phase ApplicationShutdownPhase
+        +TryAdvance(next) bool
+    }
+    class LifecycleAuditRegistry {
+        &lt;&lt;internal sealed · Shared 单例 · 649 行>>
+        +RegisterActive / UnregisterActive
+        +RegisterProcessContentRoot / ReleaseProcessContentRoot
+        +SetActiveContentSnapshotEpoch()
+        +TryTransferActiveDomain(kind, id, src, dst, out failure)
+        +RegisterLegacyDebt(...)
+        +RecordShutdownPhase(phase, duration, failure)
+        +CaptureSnapshot() LifecycleAuditSnapshot
+    }
+    class AuditRecords["6 个 audit record（internal sealed record）"] {
+        LifecycleLegacyDebtSnapshot
+        LifecycleWeakDiagnosticSnapshot
+        LifecycleProcessContentRootSnapshot
+        LifecycleShutdownPhaseAuditSnapshot
+        LifecycleAuditActivitySnapshot
+        LifecycleAuditSnapshot（聚合 · NonTerminalCount）
+    }
+    class ShutdownReport {
+        &lt;&lt;internal sealed>>
+        +PhaseHistory / Failures / LegacyDebt
+        +TryAdvancePhase() / RecordFailure()
+    }
+    class GameSession {
+        &lt;&lt;Stage=Session, Order=0>>
+    }
+    class WorldMapSystem {
+        &lt;&lt;Stage=Runtime>>
+    }
+    class HeadlessGameTestSession {
+        &lt;&lt;headless 测试会话>>
+    }
+
+    ApplicationLifetimeCoordinator ..|> IApplicationShutdownHooks
+    ApplicationLifetimeCoordinator *-- ApplicationShutdownPipeline
+    ApplicationLifetimeCoordinator o-- IApplicationShutdownParticipant : WeakReference 注册表
+    ApplicationShutdownPipeline ..> IApplicationShutdownHooks : 逐阶段回调
+    ApplicationShutdownPipeline ..> ApplicationShutdownStateMachine
+    ApplicationShutdownPipeline ..> LifecycleAuditRegistry : 闸门读 NonTerminalCount
+    ApplicationShutdownPipeline ..> ShutdownReport
+    LifecycleAuditRegistry *-- AuditRecords
+    GameSession ..|> IApplicationShutdownParticipant
+    WorldMapSystem ..|> IApplicationShutdownParticipant
+    HeadlessGameTestSession ..|> IApplicationShutdownParticipant
+  </pre></div>
+  <p class="legend"><span>状态机转移表：Running→Quiescing→RuntimeDrained→SceneDrained→ContentReleased→FinalizersDrained→QuitRequested；Quiescing 起各阶段可跳 FinalizerBarrierSkipped→QuitRequested</span></p>
+</section>
+
+<section id="d3">
+  <h2>图 ③ 内容宿主与发布 <span class="tag">content · 单进程单实例 + borrower 审计</span></h2>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction LR
+
+    class ProcessContentHost {
+        &lt;&lt;internal sealed · IContentResourceLoader · 315 行>>
+        -Dictionary~string, Resource~ _roots
+        -Dictionary~string, WeakReference~object~~ _snapshotBorrowers
+        -Func~IContentResourceLoader, long, ContentSnapshotBuildArtifact~ _build
+        -ContentSnapshotPublication _publication
+        +LoadCanonical~T~(path) T
+        +BuildAndSeal()
+        +GetSnapshot() ContentSnapshot
+        +RegisterSnapshotBorrower(id, borrower)
+        +UnregisterSnapshotBorrower(id)
+        +Quiesce() / ReleaseSnapshot()
+        静态 _processHostCreated 强制单实例
+    }
+    class ContentSnapshotPublication {
+        &lt;&lt;internal sealed · 发布状态机>>
+        +Epoch long / IsSealed bool
+        +BuildAndSeal(candidateEpoch, project, rollBack, publishEpoch, onPublished)
+        +GetSnapshot() ContentSnapshot
+        +Release()
+    }
+    class ContentSnapshot {
+        &lt;&lt;internal sealed · immutable · 136 行>>
+        +Epoch long
+        +Skills IReadOnlyDictionary~StringName, SkillDefinition~
+        +Traits / Professions / Achievements / Quests
+        +Races / Subraces / AgeProfiles
+        +Bloodlines / BloodlineStages
+        +Ascensions / AscensionStages / StageAdvancements
+        +FaithDeities / BarrierProfiles / ContingencyTemplates
+        +Items / Recipes
+        +EquipmentAbilityPacks / EquipmentAbilityBindings
+        +WorldGenerations IReadOnlyDictionary~string, WorldGenerationDefinition~
+        +BattleSpecialProfiles IBattleSpecialProfileView
+        +EnemyTemplates / EnemyBrains / EncounterRosters
+        +BattleEncounters / BattleSimProfiles
+        +IdentityCatalog ProgressionIdentityCatalogData
+        -Freeze~TKey,TValue~()$ 深拷贝 ReadOnlyDictionary
+    }
+    class ContentSnapshotBuilder {
+        &lt;&lt;internal sealed · 242 行 · 装配点>>
+        -IContentResourceLoader _loader
+        +Build(epoch) ContentSnapshotBuildArtifact
+        创建 8 个 Registry + 5 个 validator
+    }
+    class GameRoot {
+        &lt;&lt;public sealed · 76 行>>
+        -GameContentCatalog _contentCatalog
+        -WeakReference~GameSession~ _sessionRef
+        ~BindSnapshot(GameSession, ContentSnapshot)
+        +GetContentCatalogTyped()
+    }
+    class GameContentCatalog {
+        &lt;&lt;public sealed · 213 行>>
+        -long _revision / _snapshotEpoch
+        -SkillCatalog _skillCatalog 懒建
+        -15 个 typed 字典字段 + IBattleSpecialProfileView
+        ~BindSnapshot(GameSession, ContentSnapshot)
+        ~ClearSessionBinding() revision++
+        +GetSkillDefinitionsTyped() 等 15 族访问器
+        +GetSkillCatalogTyped() ISkillCatalog
+    }
+    class SkillCatalog {
+        &lt;&lt;public sealed : ISkillCatalog>>
+        -GameContentCatalog _catalog
+        按 revision 缓存 derived effective profile
+    }
+    class ISkillCatalog {
+        &lt;&lt;public interface>>
+    }
+    class IContentResourceLoader {
+        &lt;&lt;interface>>
+        LoadCanonical~T~(path)
+    }
+
+    ProcessContentHost *-- ContentSnapshotPublication
+    ContentSnapshotPublication *-- ContentSnapshot
+    ProcessContentHost ..|> IContentResourceLoader
+    ProcessContentHost ..> ContentSnapshotBuilder : _build 委托
+    ContentSnapshotBuilder ..> ContentSnapshot : Freeze 后产出
+    GameRoot *-- GameContentCatalog
+    GameContentCatalog ..> ContentSnapshot : 借用（BindSnapshot + revision 失效）
+    GameContentCatalog *-- SkillCatalog
+    SkillCatalog ..|> ISkillCatalog
+  </pre></div>
+</section>
+
+<section id="d4">
+  <h2>图 ④ 内容族全清单：Def → Registry → Definition <span class="tag">14 progression 族 + 7 个独立 Registry</span></h2>
+  <p class="desc"><code>ContentSnapshotBuilder.Build</code> 直接装配 8 个 Registry；<code>ProgressionContentRegistry</code>（2314 行）内部再聚合 12 个子 Registry 产出 14 族索引。Achievement 族无独立 Registry（<code>_register_seed_achievements()</code> 内建）；StageAdvancement 的 Def 类名是 <code>StageAdvancementModifier</code>。</p>
+  <div class="diagram"><pre class="mermaid">
+flowchart TB
+    subgraph Builder["ContentSnapshotBuilder.Build(epoch)"]
+        direction TB
+        PCR["ProgressionContentRegistry<br/>: IValidatableRegistry, IDisposable"]
+        ICR["ItemContentRegistry<br/>665 行"]
+        RCR["RecipeContentRegistry<br/>: IValidatableRegistry"]
+        ECR["EnemyContentRegistry<br/>624 行 → EnemyContentDefinitionGraph"]
+        BCR["BarrierContentRegistry"]
+        BSPR["BattleSpecialProfileRegistry<br/>→ IBattleSpecialProfileView"]
+        BECR["BattleEncounterContentRegistry"]
+        FCR["FaithContentRegistry"]
+    end
+
+    subgraph PF["ProgressionContentRegistry 聚合的 14 族（Def → 子Registry → Definition）"]
+        direction TB
+        F1["SkillDef → SkillContentRegistry(867行) → SkillDefinition(2846行)"]
+        F2["ProfessionDef → ProfessionContentRegistry → ProfessionDefinition"]
+        F3["AchievementDef → （内建 _register_seed_achievements） → AchievementDefinition"]
+        F4["QuestDef → QuestContentRegistry → QuestDefinition(556行)"]
+        F5["ContingencySetupTemplateDef → ContingencyTemplateContentRegistry → ContingencySetupTemplateDefinition"]
+        F6["RaceDef → RaceContentRegistry → RaceDefinition"]
+        F7["SubraceDef → SubraceContentRegistry → SubraceDefinition"]
+        F8["TraitDef → TraitContentRegistry(487行) → TraitDefinition(347行)"]
+        F9["AgeProfileDef → AgeContentRegistry → AgeProfileDefinition"]
+        F10["BloodlineDef / BloodlineStageDef → BloodlineContentRegistry → BloodlineDefinition / BloodlineStageDefinition"]
+        F11["AscensionDef / AscensionStageDef → AscensionContentRegistry → AscensionDefinition / AscensionStageDefinition"]
+        F12["StageAdvancementModifier → StageAdvancementContentRegistry → StageAdvancementDefinition"]
+        F13["EquipmentAbilityContentPackDef → EquipmentAbilityContentRegistry(390行) → Pack/BindingDefinition"]
+        F14["SkillContentRegistry+TraitContentRegistry+Age/Bloodline/Ascension → IdentityContentRegistryBase 族"]
+    end
+
+    subgraph Independent["独立族（不进 ProgressionContentRegistry）"]
+        I1["ItemDef(390行) → ItemContentRegistry → ItemDefinition(554行)"]
+        I2["RecipeDef → RecipeContentRegistry → RecipeDefinition"]
+        I3["EnemyTemplateDef(988行) / EnemyAiBrainDef(156行) / WildEncounterRosterDef<br/>→ EnemyContentRegistry → EnemyTemplateDefinition(255行) / EnemyAiBrainDefinition(43行) / WildEncounterRosterDefinition"]
+        I4["BarrierProfileDef → BarrierContentRegistry → BarrierProfileDefinition"]
+        I5["BattleEncounterDef → BattleEncounterContentRegistry → BattleEncounterDefinition"]
+        I6["BattleSpecialProfileDef → BattleSpecialProfileRegistry → BattleSpecialProfileRuntimeView"]
+        I7["FaithDeityDef → FaithContentRegistry → FaithDeityDefinition"]
+    end
+
+    PCR --> PF
+    PF --> SNAP["ContentSnapshot（28 个 typed IReadOnlyDictionary + IdentityCatalog）"]
+    Independent --> SNAP
+    Builder --> SNAP
+    SNAP --> HOST["ProcessContentHost.BuildAndSeal → GameRoot.BindSnapshot → GameContentCatalog"]
+  </pre></div>
+</section>
+
+<section id="d5">
+  <h2>图 ⑤ 存档与持久化 <span class="tag">persistence · GameSession 5 partial 方法族</span></h2>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction LR
+
+    class GameSession {
+        &lt;&lt;Node, autoload · partial×5 · ~4962 行>>
+        ~GameRoot _game_root
+        +SaveSerializer _save_serializer
+        -SaveRepository _save_repository 懒建
+        -GameLogService _log_service
+        -ContentSnapshot _contentSnapshot
+        -ProcessContentHost _contentBorrowerHost
+        ~PartyState _party_state
+        -bool _runtime_save_dirty + StringNameList scopes
+        +StartNewGame(string) int
+        +CreateNewSave(...)×4 int
+        +LoadSave(string save_id) int
+        +SaveGameState() int
+        +CommitRuntimeState(StringName reason)
+        +FlushGameState() / ClearPersistedGame()
+        +SetWorldData() / SetPartyState(PartyState)
+        +MarkRuntimeStateDirty(StringName scope)
+        +QueuePostDecodeSave(StringName reason)
+        +RestoreRuntimeState(GDictionary)
+        +AllocateEquipmentInstanceId() StringName
+        +CurrentSaveVersion$ int
+        ~BindContent(ContentSnapshot)
+        ~BindContentBorrower(ProcessContentHost, string)
+    }
+    class GS_Partials["partial 文件方法族（族内为代表方法数）"] {
+        GameSession.cs 2035行： 生命周期~15 · 存档入口~9 · 提交~10 · 内容访问~11
+        .CharacterCreation.cs 737行： 建卡/默认小队/起始技能武器 21方法
+        .SaveIndexAndFileIO.cs 829行： 原子写/save index 读写合并 ~19方法
+        .ContentValidation.cs 131行： 域快照校验 8方法
+        .Helpers.cs 132行： static Variant 读取 12方法
+    }
+    class SaveSchemaVersions {
+        &lt;&lt;internal static · 唯一权威>>
+        SaveVersion = 17
+        SaveIndexVersion = 4
+        MaxActiveMemberCount = 4
+    }
+    class SaveSerializer {
+        &lt;&lt;public sealed · 1444 行>>
+        +Setup(saveVersion, saveIndexVersion, maxActive)
+        ~BuildSavePayloadLease(...) GodotProjectionLease
+        ~BuildTrustedSavePayloadLease(...)
+        ~TryDecodePayload(payload, path, meta, out SaveDecodeResult)
+        +BuildSaveMetaPlain(...) / TryNormalizeSaveMetaPlain(...)
+        +GetWorldData*ValidationError 族×7
+        +NormalizePartyState(PartyState) PartyState
+        ~TryNormalizeWorldDataPlain()×2
+        ~SerializeWorldDataPlain(...)
+        ~IsValidSaveIdToken / TryReadSaveIndexPayloadPlain
+        ~BuildSaveIndexPayloadLease(...)
+    }
+    class SaveRepository {
+        &lt;&lt;internal sealed · 187 行>>
+        -SaveSerializer _serializer
+        ~ReadSavePayload()
+        ~WriteSavePayloadAtomically()
+        ~ReplaceFileAtomically / RenameFile / RemoveFileIfExists
+    }
+    class FileIOCoordinator {
+        &lt;&lt;public static · 418 行>>
+        原子写 / replace / recover 原语
+    }
+    class WorldRuntimeData {
+        &lt;&lt;internal sealed · 623 行>>
+        +MapSeed long / WorldStep int
+        +NextEquipmentInstanceSerial int
+        +ActiveSubmapId string
+        +Settlements / EncounterAnchors / ResourceNodes
+        +WorldEvents / WorldNpcs IReadOnlyList
+        +Empty()$ / DuplicateState()
+        +FromDictionary(GDictionary)$
+        +BuildSaveSnapshotPlain()
+        +TryHarvestResourceNode(coord, out node, out remaining)
+        +TrySetSettlementState(id, WorldMapSettlementStateData)
+    }
+    class WorldRuntimeSaveSchema {
+        &lt;&lt;internal static · 60 行 · 键名唯一来源>>
+        MapSeed / WorldStep / NextEquipmentInstanceSerial
+        ActiveSubmapId / SubmapReturnStack / Settlements
+        WorldEvents / EncounterAnchors / ResourceNodes
+        MountedSubmaps / WorldNpcs / FogStates
+        PlayerStartCoord / PlayerStartSettlementId/Name
+        RequiredFields / OptionalFields / RequiredArrayFields
+    }
+    class PartyState {
+        &lt;&lt;partial · version=8>>
+        ~BuildSaveSnapshotPlain() Dictionary~string,object~
+        ~ToDictionaryLease(ownerId) GodotProjectionLease
+        +FromDictionary(GDictionary)$ 严格15键+version==8
+    }
+    class GameSessionPersistenceOptions {
+        &lt;&lt;internal sealed record>>
+        Production = user://saves
+        ForLifecycleSoak(runId)
+    }
+
+    GameSession *-- GS_Partials
+    GameSession *-- SaveSerializer
+    GameSession *-- SaveRepository
+    GameSession *-- PartyState
+    GameSession ..> GameSessionPersistenceOptions
+    GameSession ..> SaveSchemaVersions : const 引用
+    SaveSerializer ..> SaveSchemaVersions : Setup 注入
+    SaveRepository ..> FileIOCoordinator : 全部 IO 委托
+    SaveSerializer ..> PartyState : SerializePartyStatePlain
+    SaveSerializer ..> WorldRuntimeData : 世界载荷构建/校验
+    WorldRuntimeData ..> WorldRuntimeSaveSchema : FromDictionary 读键
+    SaveSerializer ..> WorldRuntimeSaveSchema : 校验字段族
+  </pre></div>
+</section>
+
+<section id="d6">
+  <h2>图 ⑥ world 子系统 <span class="tag">domain_runtime · root/active 双份世界状态</span></h2>
+  <p class="desc"><code>WorldMapDataContext</code> 持有 root/active 双份 <code>WorldRuntimeData</code>（submap 进出时切换）+ 6 个坐标索引字典；<code>WorldMapSpawnSystem</code> 只在世界生成期使用，唯一公开入口 <code>BuildWorldTyped</code>。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class WorldMapDataContext {
+        &lt;&lt;public sealed · 1726 行>>
+        +string active_map_id / active_map_display_name
+        -WorldRuntimeData _rootRuntimeData / _activeRuntimeData
+        -bool _activeWorldUsesRoot
+        -6 个坐标/id 索引字典
+        +BindRootWorldData(GDictionary | WorldRuntimeData)
+        +SyncActiveWorldContext(genDef, grid, player, selected)
+        +EnterSubmap(id, srcMap, srcCoord) SubmapEnterResult
+        +ReturnFromActiveSubmap(coord) SubmapReturnResult
+        ~GetSettlementAt / GetWorldNpcAt / GetEncounterAnchorAt
+        ~GetActiveEncounterAnchors(includeCleared)
+        +MarkSettlementVisited(id) / SetActiveSettlementState(...)
+        +SaveActiveWorldFogState(WorldMapFogSystem)
+        ~EnsureSubmapGenerated(submapId)
+    }
+    class WorldRuntimeData {
+        &lt;&lt;internal sealed · 见图⑤>>
+        root 与 active 双引用
+    }
+    class WorldMapSpawnSystem {
+        &lt;&lt;public sealed · 2173 行>>
+        -RuntimeRandom _rng
+        -WorldGenerationDefinition _generationDefinition
+        -WorldMapGridSystem _gridSystem
+        -facility/settlement 库字典 + 名称池
+        ~BuildWorldTyped(genDef, grid) WorldBuildData
+        -GenerateSettlements/GenerateWorldNpcs/...
+        嵌套 9 个 InstanceData DTO
+    }
+    class WorldMapGridSystem {
+        &lt;&lt;public sealed · 215 行>>
+        -Dictionary~Vector2I, WorldMapOccupantState~ _occupiedCells
+        -Dictionary~string, WorldMapFootprintState~ _footprintsByEntityId
+        +Setup(worldSizeChunks, chunkSize)
+        +GetCell(coord) WorldMapCellData
+        +CanPlaceFootprint(origin, size)
+        +RegisterFootprint(entityId, origin, size)
+    }
+    class WorldMapFogSystem {
+        &lt;&lt;public sealed · 497 行>>
+        -Dictionary~string, WorldMapFogFactionState~ _statesByFaction
+        +PersistentStateVersion$ = 2
+        +Setup(size, persistentState)
+        ~RebuildVisibilityForFaction(faction, visionSources)
+        +MarkExplored(coord, faction)
+        ~RevealDiamond(center, range, faction) List~Vector2I~
+        +IsVisible / IsExplored(coord, faction)
+        ~BuildPersistentStatePlain()
+    }
+    class WorldTimeSystem {
+        &lt;&lt;public static>>
+        StepsPerDay=15 · DaysPerMonth=30
+        StepToDay/StepToMonth/IsNightStep$
+        AdvanceWorldStep(old, delta) WorldTimeAdvanceResult$
+    }
+    class WildEncounterGrowthSystem {
+        &lt;&lt;public sealed>>
+        ~ApplyStepAdvance(anchors, oldStep, newStep, encounters, rosters)
+        ~ApplyBattleSuppression(anchor, worldStep, ...)
+    }
+    class EncounterRosterBuilder {
+        &lt;&lt;public sealed : IDisposable>>
+        -3 个 Definition 索引字典
+        ~Setup(battleEncounters, rosters, enemyTemplates)
+        ~BuildEnemyUnitStatesFromDefinitions(anchor, 6族定义, …) IReadOnlyList~BattleUnitState~
+        ~BuildScenarioActorUnitsFromDefinitions(...)
+        ~BuildLootEntriesPlain(...)
+    }
+    class WorldData["数据 POCO（均 FromDictionary + BuildSaveSnapshotPlain）"] {
+        WorldMapSettlementRecordData（sealed 不可变 + WithSettlementState）
+        WorldMapNpcData / WorldMapEventData（sealed + Empty）
+        EncounterAnchorData（可变 · DuplicateState · EncounterAnchorKind）
+        WorldMapResourceNodeData（3 种 Kind 常量 + WithRemainingCharges）
+        WorldMapMountedSubmapData（submap 世界载荷持有者）
+    }
+
+    WorldMapDataContext "1" *-- "2" WorldRuntimeData : root/active
+    WorldMapDataContext ..> WorldMapSpawnSystem : EnsureSubmapGenerated
+    WorldMapDataContext ..> WorldMapGridSystem : SyncActiveWorldContext
+    WorldMapDataContext ..> WorldMapFogSystem : fog 物化/保存
+    WorldMapSpawnSystem ..> WorldMapGridSystem : 占位
+    WorldRuntimeData *-- WorldData
+    EncounterRosterBuilder ..> WorldData : EncounterAnchorData 输入
+    WildEncounterGrowthSystem ..> WorldData : 成长/压制
+  </pre></div>
+</section>
+
+<section id="d7">
+  <h2>图 ⑦ GameRuntimeFacade 与 13 个端口接口 <span class="tag">成员级 · sidecar 唯一通道</span></h2>
+  <p class="desc">facade 一个类实现全部 13 个 port（主声明 2 个 + 11 个 partial 各显式实现 1 个）；大接口按方法族列出（族后数字 = 方法数），小接口列全部成员。所有 sidecar 仅持 <code>WeakReference~Port~</code>。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction LR
+
+    class GameRuntimeFacade {
+        &lt;&lt;sealed partial×16 · ~75 internal 字段>>
+        +Setup(GameSession)
+        +Command*Typed 命令族（Commands.cs · ~50 命令）
+        ~CommitRuntimeTransaction(tx, reason) RuntimeCommitResult
+        ~IssueBattleCommand(BattleCommand) BattleRefreshMode
+        ~PreviewBattleCommand(BattleCommand) BattlePreview
+        ~FinalizeBattleResolution(BattleResolutionResult) bool
+    }
+
+    class IGameRuntimeSnapshotSource {
+        &lt;&lt;public interface · 74 方法>>
+        状态/模态族×8: GetStatusText / GetActiveModalKind / IsBattleActive…
+        世界/地图族×12: GetPlayerCoord / GetSelectedSettlementData / GetWorldStep…
+        队伍/成员族×9: GetPartyState / GetMemberAttributeSnapshot…
+        据点窗口数据族×8: GetShopWindowDataSnapshotPlain / GetForgeWindowDataSnapshotPlain…
+        仓库/应急族×3: GetWarehouseWindowDataSnapshotPlain…
+        战斗查询族×25: GetBattleState / GetSelectedBattleSkillPreview / GetBattleTerrainCountsSnapshotTyped…
+        奖励/晋升族×4: GetSnapshotReward / GetCurrentPromotionPromptSnapshotPlain…
+        其他×5: GetGameSession / GetBattleRuntime / GetLogSnapshotPlain…
+    }
+    class IBattleHudContext {
+        &lt;&lt;interface · battle/presentation · 10 成员>>
+        GetBattleState() BattleState
+        GetEquipmentAbilityBindings() IReadOnlyDictionary
+        GetBattleWorldStep() int
+        PreviewBattleCommand(BattleCommand) BattlePreview
+        GetItemDefinitions() / GetSkillDefinitions()
+        GetSkillCatalog() ISkillCatalog
+        GetPartyMemberState(StringName) PartyMemberState
+        GetMemberAttributeSnapshotForEquipmentView(id, EquipmentState)
+        GetBattleSkillCastBlockMessage(unit, skillId) string
+    }
+    class IGameRuntimeBattleSessionPort {
+        &lt;&lt;interface · 33 成员>>
+        GetBattleSelection() IBattleSelectionSessionSurface
+        AdvanceBattle(int) BattleEventBatch
+        IssueBattleCommand(BattleCommand) BattleEventBatch
+        PreviewBattleCommand(BattleCommand) BattlePreview
+        BeginBattleStart(anchor, seed, ctx) StringName
+        FinalizeBattleResolution(BattleResolutionResult) bool
+        GetBattleResolutionResult() / ConsumeBattleResolutionResult()
+        SetPublishedBattleState(BattleState) / SetActiveModalKind(kind)
+        SetPendingPromotionPrompt(ctx) / TryOpenCharacterInfoAtBattleCoord(coord)
+        + GetBattleMovementReachableCoords / RecordCommandBattleBatch 等
+    }
+    class IGameRuntimeBattleSelectionPort {
+        &lt;&lt;interface · 31 成员>>
+        选中态 get/set×10: SetSelectedSkillId / SetTargetCoords / SetBattleSelectedCoord…
+        查询×12: GetRuntimeBattleActiveUnit / GetBattleGridService / GetSkillCatalog…
+        命令×3: IssueBattleCommand / RefreshBattleSelectionState / UpdateStatus
+        + FormatCoord / IsBattleActive / GetBattleSkillCastBlockMessage…
+    }
+    class IGameRuntimeBattleLootCommitPort {
+        &lt;&lt;interface · 12 成员>>
+        TryPrepareBattleLootCommit() bool
+        CaptureBattleLootCommitCheckpoint() IBattleLootCommitCheckpoint
+        RestoreBattleLootCommitCheckpoint(checkpoint)
+        ResolveBattleLootItemDefinitionKind(itemId) kind
+        AddBattleLootItem(itemId, qty) BattleLootWarehouseAddResult
+        AddBattleLootEquipmentInstance(EquipmentInstanceState)
+        TryRollBattleLootEquipment(itemId, qty, luck, out instances)
+        Get/Set/ClearBattleLootFateRunFlag(flagId)
+    }
+    class IGameRuntimeBattleWritebackPort {
+        &lt;&lt;interface · 2 成员>>
+        ApplyBattleLocalPartyState(PartyState)
+        ReportBattleLocalWritebackInvariantFailure(msg, contextJson)
+    }
+    class IGameRuntimeCommandLogPort {
+        &lt;&lt;interface · 4 成员>>
+        CaptureCommandLogStatusMessage() string
+        CaptureCommandLogRuntimeSnapshot() CommandLogRuntimeSnapshot
+        CaptureCommandLogBattleUnits(ids) IReadOnlyList
+        RecordCommandLogEvent(level, domain, eventId, msg, ctx)
+    }
+    class IGameRuntimeCharacterInfoQuery {
+        &lt;&lt;interface · 6 成员>>
+        FormatCoord(Vector2I) string
+        GetSkillDisplayName(StringName) string
+        HasPartyMember(StringName) bool
+        TryGetItemDefinition(id, out ItemDefinition)
+        TryGetTraitDefinition(id, out TraitDefinition)
+        GetIdentitySummary(StringName) GDictionary
+    }
+    class IGameRuntimePartyCommandPort {
+        &lt;&lt;interface : Query + MutationPort · 12 成员>>
+        CapturePartyCommandSnapshot() PartyCommandSnapshot
+        OpenPartyManagement(msg) / SelectPartyMember(id, msg)
+        ApplyPartyLeaderChange(id, msg)
+        ApplyPartyRosterChange(active, reserve, msg)
+        EquipPartyItemAndPersist(...) PartyEquipmentCommandResult
+        UnequipPartyItemAndPersist(id, slotId)
+        ClosePartyManagementAndPresentPendingReward(msg)
+    }
+    class IGameRuntimeQuestCommandPort {
+        &lt;&lt;interface · 12 成员>>
+        AcceptQuestAndSyncParty(questId, allowReaccept) bool
+        ApplyDirectQuestProgressAndSyncParty(...) QuestProgressApplyResultData
+        CompleteQuestAndSyncParty(id) bool
+        SubmitItemObjectiveAndSyncParty(id, objectiveId)
+        ClaimQuestRewardAndSyncParty(id) QuestClaimResultData
+        GetQuestCommandDefData / GetQuestCommandStateData(id)
+        PersistQuestPartyState() Error
+    }
+    class IGameRuntimeRewardFlowPort {
+        &lt;&lt;interface · 30 成员>>
+        modal×5: GetActiveModalKind / CloseDismissibleModal…
+        晋升×7: BuildPromotionPrompt / PromoteProfession / SubmitBattlePromotionChoice…
+        奖励×9: GetActiveReward / ApplyPendingCharacterReward / EnqueueCharacterRewards…
+        持久化×3: PersistPartyState / SyncPartyStateFromCharacterManagement…
+    }
+    class IGameRuntimeWarehousePort {
+        &lt;&lt;interface · 9 成员>>
+        CaptureWarehouseCommandContext() WarehouseCommandContextSnapshot
+        CaptureWarehouseWindowSnapshot() WarehouseWindowSnapshot
+        OpenWarehouse(entryLabel) / CloseWarehouseAndPresentPendingReward(msg)
+        DiscardOneAndStage(itemId, instanceId) WarehouseDiscardMutationResult
+        DiscardAllAndStage(itemId)
+        UseItemAndStage(itemId, memberId, options) WarehouseUseMutationResult
+        AddItemAndStage(itemId, qty) WarehouseAddMutationResult
+    }
+    class IGameRuntimeSettlementCommandPort {
+        &lt;&lt;interface : 5 子接口组合 · ~90 成员>>
+        StatePort×26: GetPartyState / GetSettlementRecordLease / GetPartyWarehouseService…
+        ContentPort×10: GetItemDefinitions / GetQuestDefinitions / CommandAcceptQuestTyped…
+        TransactionPort×8: CaptureRuntimeTransactionRollbackState / CommitRuntimeTransaction…
+        ModalPort×26: Set/Clear/GetActiveShopContext(Plain|Lease)×4 窗口…
+        WorldPort×13: RevealWorldFogDiamond / MarkSettlementVisited / CaptureSettlementEntrySnapshot…
+    }
+
+    GameRuntimeFacade ..|> IGameRuntimeSnapshotSource
+    GameRuntimeFacade ..|> IBattleHudContext
+    GameRuntimeFacade ..|> IGameRuntimeBattleSessionPort
+    GameRuntimeFacade ..|> IGameRuntimeBattleSelectionPort
+    GameRuntimeFacade ..|> IGameRuntimeBattleLootCommitPort
+    GameRuntimeFacade ..|> IGameRuntimeBattleWritebackPort
+    GameRuntimeFacade ..|> IGameRuntimeCommandLogPort
+    GameRuntimeFacade ..|> IGameRuntimeCharacterInfoQuery
+    GameRuntimeFacade ..|> IGameRuntimePartyCommandPort
+    GameRuntimeFacade ..|> IGameRuntimeQuestCommandPort
+    GameRuntimeFacade ..|> IGameRuntimeRewardFlowPort
+    GameRuntimeFacade ..|> IGameRuntimeWarehousePort
+    GameRuntimeFacade ..|> IGameRuntimeSettlementCommandPort
+  </pre></div>
+</section>
+
+<section id="d8">
+  <h2>图 ⑧ facade 组合结构、sidecar 接线和命令双路径 <span class="tag">组合根内部</span></h2>
+  <p class="desc">左：UI 路径 <code>WorldMapSystem → WorldMapRuntimeProxy → facade</code>；右：headless 路径 <code>GameTextCommandRunner → HeadlessGameTestSession → facade</code>（无 proxy，直调 Command*Typed）。中：facade 持有的 sidecar 全部经 <code>Setup(port)</code> 注入对应 port 的弱引用。下：<code>RuntimeTransaction</code> 提交-回滚族。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class WorldMapSystem {
+        &lt;&lt;Control · 1651 行 · UI 组合根>>
+        +WorldMapView / BattleMapPanel / 15 个 Window 字段
+        +_Ready: new facade → Setup(session) → new proxy
+        +ConnectSignals(): 40+ 条 signal→proxy 路由（图㉔）
+        +RenderWindows(modalId): RuntimeModalKinds.ToPayloadValue 投影
+    }
+    class WorldMapRuntimeProxy {
+        &lt;&lt;internal sealed · 746 行>>
+        -GameRuntimeFacade _runtime
+        -WorldMapSystem _renderTarget
+        查询面 ~55 方法（世界×15/战斗×16/窗口×10/队伍×7/快照×3）
+        命令面 ~42 方法： RunRuntimeCommand(() => _runtime.CommandXxxTyped(...))
+        -RenderRuntimeCommandResult(result) → 回推 renderTarget
+    }
+    class GameTextCommandRunner {
+        &lt;&lt;public sealed · 1531 行 · tooling 测试口>>
+        -HeadlessGameTestSession _session
+        +ExecuteLine(string) GameTextCommandResult
+        命令域: world/party/quest/settlement/shop/warehouse/battle/expect…
+    }
+    class HeadlessGameTestSession {
+        &lt;&lt;public sealed : IApplicationShutdownParticipant · 1638 行>>
+        -GameSession _gameSession
+        -GameRuntimeFacade _runtime
+        +initialize() / SettleFrames(n)
+        +CreateNewGameTyped(presetId) SessionCommandOutcome
+        +StartBattleByKindTyped(kind) / FinishActiveBattleTyped(faction)
+        +BuildSnapshotPlain() / BuildTextSnapshot()
+        直接 new facade + Setup（无 proxy）
+    }
+    class GameRuntimeFacade {
+        &lt;&lt;组合根 · 见图⑦>>
+        -BindRuntimeSidecarOwners(): 12 个 sidecar.Setup(this-as-port)
+    }
+    class Sidecars["12 个 sidecar（WeakReference~对应Port~）"] {
+        GameRuntimeSnapshotBuilder ← IGameRuntimeSnapshotSource
+        GameRuntimeCommandLogger ← IGameRuntimeCommandLogPort
+        GameRuntimeCharacterInfoBuilder ← IGameRuntimeCharacterInfoQuery
+        BattleSessionFacade ← IGameRuntimeBattleSessionPort
+        GameRuntimeBattleSelection ← IGameRuntimeBattleSelectionPort
+        GameRuntimeBattleWritebackService ← IGameRuntimeBattleWritebackPort
+        GameRuntimeBattleLootCommitService ← IGameRuntimeBattleLootCommitPort
+        GameRuntimeSettlementCommandHandler ← IGameRuntimeSettlementCommandPort
+        GameRuntimeWarehouseHandler ← IGameRuntimeWarehousePort
+        GameRuntimePartyCommandHandler ← IGameRuntimePartyCommandPort
+        GameRuntimeRewardFlowHandler ← IGameRuntimeRewardFlowPort
+        GameRuntimeQuestCommandHandler ← IGameRuntimeQuestCommandPort
+    }
+    class OwnedServices["facade 直接持有的领域对象（internal 字段）"] {
+        WorldMapDataContext / WorldMapGridSystem / WorldMapFogSystem
+        WildEncounterGrowthSystem / EncounterRosterBuilder
+        BattleRuntimeModule _battle_runtime / BattleState _battle_state
+        CharacterManagementModule / PartyState
+        PartyWarehouseService / PartyEquipmentService / PartyItemUseService
+        EquipmentDropService / EquipmentTraitRollService
+    }
+    class RuntimeTransaction {
+        &lt;&lt;internal sealed · 311 行>>
+        +PersistPartyState / PersistWorldData / PersistPlayerCoord
+        +MarkPartyChanged() / MarkWorldChanged() / MarkPlayerCoordChanged()
+        +Commit(GameSession, RuntimeStateSource, StringName) RuntimeCommitResult
+        +Rollback(GameRuntimeFacade, RuntimeTransactionRollbackState)
+    }
+    class RuntimeTransactionRollbackState {
+        &lt;&lt;internal sealed>>
+        +Capture(runtime, scopes)$ / Restore(runtime, tx)
+        PartyState（DuplicateState）/ WorldRuntimeData / Vector2I
+        SessionRollbackSnapshot: GameSession 保存标记 8 字段
+    }
+    class RuntimeCommitResult {
+        &lt;&lt;internal sealed>>
+        Ok / PartyError / WorldError / PlayerError / CommitError
+        FirstError() int
+    }
+    class RuntimeStateSource {
+        &lt;&lt;internal sealed>>
+        3 个 Func provider: PartyState / WorldRuntimeData / Vector2I
+    }
+
+    WorldMapSystem *-- WorldMapRuntimeProxy
+    WorldMapSystem *-- GameRuntimeFacade : _Ready 创建
+    WorldMapRuntimeProxy ..> GameRuntimeFacade : 命令/查询转发
+    WorldMapRuntimeProxy ..> WorldMapSystem : render 回推
+    GameTextCommandRunner *-- HeadlessGameTestSession
+    HeadlessGameTestSession *-- GameRuntimeFacade : 直持（测试注入 session）
+    GameRuntimeFacade *-- Sidecars : Setup(this) 注入 port
+    Sidecars ..> GameRuntimeFacade : 仅经 WeakReference~Port~
+    GameRuntimeFacade *-- OwnedServices
+    GameRuntimeFacade ..> RuntimeTransaction : Capture/Commit/Rollback
+    RuntimeTransaction ..> RuntimeStateSource
+    RuntimeTransaction ..> RuntimeCommitResult
+    RuntimeTransactionRollbackState ..> RuntimeTransaction : Restore
+  </pre></div>
+</section>
+
+<section id="d9">
+  <h2>图 ⑨ settlement 命令处理族 <span class="tag">application · handler + 4 子组件交叉 Setup</span></h2>
+  <p class="desc"><code>GameRuntimeSettlementCommandHandler</code>（2821 行）只经 <code>IGameRuntimeSettlementCommandPort</code> 回 facade；构造期交叉 Setup 4 个内部组件（子 handler 直接持 owner 引用，非接口）。回滚快照 <code>SettlementCommandRollbackSnapshot</code> 含 14 个字段（RuntimeTransactionRollbackState + modal/据点上下文全套）。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class GameRuntimeSettlementCommandHandler {
+        &lt;&lt;public sealed · 2821 行>>
+        -WeakReference~IGameRuntimeSettlementCommandPort~ _runtimePortRef
+        ~SettlementShopService _shop_service
+        ~SettlementForgeService _forge_service
+        ~SettlementResearchService _research_service
+        ~QuestAcceptRequirementEvaluator _quest_accept_evaluator
+        +SetupRuntime(IGameRuntimeSettlementCommandPort)
+        +OnSettlementActionRequested(SettlementActionRequest)
+        +CommandExecuteSettlementActionRuntimeTyped(...) RuntimeCommandResult
+        +CommandShopBuyTyped / CommandShopSellTyped / CommandStagecoachTravelTyped
+        -ValidateSettlementActionRequestTyped(...) SettlementActionValidationResult
+        ~CaptureRollbackSnapshot(RuntimeTransaction) SettlementCommandRollbackSnapshot
+        ~PersistChangesTyped(tx, reason) SettlementPersistResult
+        ~GetSettlementWindowData(id) GDictionary
+        +GetShopWindowDataSnapshotPlain() 等 6 窗口快照
+    }
+    class GameRuntimeContractBoardCommandHandler {
+        &lt;&lt;internal sealed · 1307 行>>
+        ~_open_contract_board_modal(id, payload)
+        ~_open_bounty_board_modal(id, payload)
+        ~_submit_contract_board_quest_action(...) GDictionary
+        ~_submit_bounty_board_quest_action(...)
+        +GetContractBoardWindowDataSnapshotPlain()
+        +GetBountyBoardWindowDataSnapshotPlain()
+        嵌套 ContractBoardQuestData
+    }
+    class GameRuntimeNpcQuestOfferCommandHandler {
+        &lt;&lt;internal sealed · 466 行>>
+        ~_try_open_npc_quest_offer(...) bool
+        ~_submit_npc_quest_offer_action(...) GDictionary
+        +GetNpcQuestOfferWindowDataSnapshotPlain()
+        嵌套 NpcQuestOfferActionRequest.TryParse
+    }
+    class GameRuntimeServiceWindowCommandHandler {
+        &lt;&lt;internal sealed · 736 行>>
+        +OpenShopModalTyped(id, payload) RuntimeCommandResult
+        ~_open_forge_modal(id, payload)
+        ~_open_stagecoach_modal(id, payload)
+        +CommandShopBuyTyped / CommandShopSellTyped
+        +CommandStagecoachTravelTyped(settlementId)
+        ~BuildStagecoachDestinationData(...)
+        嵌套 StagecoachDestinationData
+    }
+    class GameRuntimeSettlementWindowDataBuilder {
+        &lt;&lt;internal sealed · 463 行>>
+        ~GetSettlementWindowData(settlementId) GDictionary
+        ~BuildServiceMetadataTyped(...) SettlementServiceMetadata
+        ~_build_service_entries / _build_member_options
+        ~_resolve_service_panel_kind(data) SettlementPanelKind
+        ~CloneActiveShopContextPlain() 等 4 上下文克隆
+    }
+    class SettlementShopService {
+        &lt;&lt;public sealed · 831 行>>
+        +BuildWindowDataTyped(...) SettlementShopWindowBuildResult
+        +BuyTyped(...) SettlementShopTradeResult
+        +SellTyped(...) SettlementShopTradeResult
+    }
+    class SettlementForgeService {
+        &lt;&lt;public sealed · 863 行>>
+        +IsSupportedInteraction(scriptId) bool
+        +HasAvailableRecipeTyped(...) bool
+        ~ExecuteRecipeResultTyped(...) SettlementServiceResult
+        +BuildWindowDataTyped(...) GDictionary
+    }
+    class SettlementResearchService {
+        &lt;&lt;public class · 583 行>>
+        +IsSupportedInteraction(scriptId)
+        ~BuildServiceMetadataTyped(party, payload)
+        ~ExecuteTyped(...) SettlementServiceResult
+        #GetResearchRewardCatalogCore() virtual
+    }
+    class SettlementActionValidationPolicy {
+        &lt;&lt;internal static · 100 行>>
+        ValidateResolvedService(...) SettlementActionValidationResult$
+    }
+    class SettlementServiceResult {
+        &lt;&lt;public sealed>>
+        +Success / Message / GoldDelta
+        +PersistPartyState / PersistWorldData / PersistPlayerCoord
+        ~SetPendingCharacterRewardsTyped(...)
+        ~SetQuestProgressEventsTyped(...)
+    }
+    class SettlementModalContexts["SettlementModalContext（abstract）+ 4 sealed 子类"] {
+        SettlementContractBoardContext / SettlementShopContext
+        SettlementForgeContext / SettlementStagecoachContext
+        BuildSnapshotPlain() / ProjectLease(ownerId, reason)
+    }
+    class RuntimeTransaction {
+        &lt;&lt;见图⑧>>
+    }
+
+    GameRuntimeSettlementCommandHandler *-- GameRuntimeContractBoardCommandHandler
+    GameRuntimeSettlementCommandHandler *-- GameRuntimeNpcQuestOfferCommandHandler
+    GameRuntimeSettlementCommandHandler *-- GameRuntimeServiceWindowCommandHandler
+    GameRuntimeSettlementCommandHandler *-- GameRuntimeSettlementWindowDataBuilder
+    GameRuntimeSettlementCommandHandler *-- SettlementShopService
+    GameRuntimeSettlementCommandHandler *-- SettlementForgeService
+    GameRuntimeSettlementCommandHandler *-- SettlementResearchService
+    GameRuntimeSettlementCommandHandler ..> SettlementActionValidationPolicy
+    GameRuntimeSettlementCommandHandler ..> RuntimeTransaction : 提交/回滚
+    SettlementShopService ..> SettlementServiceResult
+    SettlementForgeService ..> SettlementServiceResult
+    SettlementResearchService ..> SettlementServiceResult
+    GameRuntimeSettlementCommandHandler ..> SettlementModalContexts : 4 窗口上下文
+    GameRuntimeContractBoardCommandHandler ..> GameRuntimeNpcQuestOfferCommandHandler : 交叉引用（构造 Setup）
+    GameRuntimeServiceWindowCommandHandler ..> GameRuntimeSettlementWindowDataBuilder
+  </pre></div>
+</section>
+
+<section id="d10">
+  <h2>图 ⑩ 战斗状态核心：BattleState / BattleUnitState + 19 substates <span class="tag">domain_state · 全部展开</span></h2>
+  <p class="desc">19 个 substate 全部为 <code>internal sealed class</code>（core/ 下单文件），行数为实测；<code>BattleUnitState</code> 主类保留身份字段与 ~40 个 <code>RestoreXxxForMutationSnapshotExact</code> 转发器。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction LR
+
+    class BattleState {
+        &lt;&lt;public partial · 1648 行>>
+        +battle_id StringName / seed long / phase
+        +map_size Vector2I / world_coord / encounter_anchor_id
+        +attack_roll_nonce long / terrain_profile_id
+        +StringNameList attack_disadvantage_tags
+        +ally_unit_ids / enemy_unit_ids
+        +BattleTimelineState timeline / active_unit_id
+        +StringList log_entries
+        +WarehouseState party_backpack_view / modal_state
+        -Dictionary~StringName, BattleUnitState~ _unitsById
+        -Dictionary~Vector2I, BattleCellState~ _cellsByCoord
+        -BattleBarrierStore _layeredBarrierStore
+        -List~BattleEquipmentTargetMarkState~ _equipmentTargetMarks
+        -List~BattleTemporaryEdgeFeatureState~ _temporaryEdgeFeatures
+        -Dictionary~Vector3I, BattleEdgeFaceState~ _runtimeEdgeFaces
+        ~TryGetUnitTyped / GetUnitsTyped / GetUnitView
+        ~SetUnits / SetCells / RebuildCellColumns
+        ~SetEquipmentTargetMark(...) bool
+        +ResetLogEntries / GetUnitEquipmentView
+        +ObjectiveRuntimeState / FinalDecision
+    }
+    class BattleTimelineState {
+        &lt;&lt;public class · 185 行>>
+        +StringNameList ready_unit_ids
+        +DuplicateState() / ToDictionary() / FromDictionary()$
+    }
+    class BattleCellState
+    class BattleBarrierStore
+    class BattleObjectiveRuntimeState
+    class BattleStateReadView {
+        &lt;&lt;只读视图 · 370 行>>
+    }
+    class BattleUnitReadView
+
+    class BattleUnitState {
+        &lt;&lt;public partial×2 · 3527+563 行 @08-14>>
+        +unit_id / source_member_id / enemy_template_id
+        +display_name / faction_id / control_mode
+        +ai_brain_id / ai_state_id / encounter_actor_id
+        +AttributeSnapshot attribute_snapshot
+        +EquipmentState equipment_view
+        +IsAlive() / MarkDead() / ReviveWithHp(hp, max)
+        +ApplyHpDamage(int) / ApplyHealing(int, max)
+        ~SpendSkillCosts(SkillCostTransaction, …)
+        +HasStatusEffect(StringName) bool
+        ~HasPendingCast() / IsCasting()
+        ~GetCooldownTyped(skillId) int
+        +FromDictionary(GDictionary)$
+        ~RestoreXxxForMutationSnapshotExact ×18
+    }
+    class S1["BattleUnitGeometryState · 427 行 · 占位/锚点"]
+    class S2["BattleUnitCombatResourceState · 388 行 · hp/mp/stamina/aura"]
+    class S3["BattleUnitEffectiveTraitState · 337 行 · 生效特质"]
+    class S4["BattleUnitSaveModifierState · 330 行 · 豁免修正"]
+    class S5["BattleUnitKnownSkillState · 313 行 · 已知技能"]
+    class S6["BattleUnitWeaponProjectionState · 352 行 · 武器投影"]
+    class S7["BattleUnitEquipmentAbilityProjectionState · 432 行 · 装备能力投影"]
+    class S8["BattleUnitCooldownState · 189 行 · 冷却"]
+    class S9["BattleUnitDamageResistanceState · 181 行 · 伤害抗性"]
+    class S10["BattleUnitVisionProficiencyState · 172 行 · 视觉/熟练"]
+    class S11["BattleUnitChargeState · 148 行 · 充能"]
+    class S12["BattleUnitCombatResourceUnlockState · 147 行 · 资源解锁"]
+    class S13["BattleUnitShieldState · 142 行 · 护盾"]
+    class S14["BattleUnitCreatureTypeState · 125 行 · 生物类型"]
+    class S15["BattleUnitMovementTagState · 125 行 · 移动标签"]
+    class S16["BattleUnitActionClockState · 99 行 · 行动时钟"]
+    class S17["BattleUnitTurnState · 91 行 · 回合标志"]
+    class S18["BattleUnitCastingClockState · 58 行 · 读条时钟"]
+    class S19["BattleUnitRestState · 40 行 · 休息"]
+    class Coll["非 substate 组合"] {
+        BattleStatusEffectCollection _statusEffects
+        BattleConsumedContingencySetupCollection _consumedContingencySetups
+        BattleAiBlackboard ai_blackboard
+    }
+
+    BattleState "1" *-- "*" BattleUnitState : _unitsById
+    BattleState "1" *-- "*" BattleCellState : _cellsByCoord
+    BattleState *-- BattleTimelineState
+    BattleState *-- BattleBarrierStore
+    BattleState *-- BattleObjectiveRuntimeState
+    BattleStateReadView ..> BattleState : 只读包装
+    BattleUnitReadView ..> BattleUnitState : 只读包装
+
+    BattleUnitState *-- S1
+    BattleUnitState *-- S2
+    BattleUnitState *-- S3
+    BattleUnitState *-- S4
+    BattleUnitState *-- S5
+    BattleUnitState *-- S6
+    BattleUnitState *-- S7
+    BattleUnitState *-- S8
+    BattleUnitState *-- S9
+    BattleUnitState *-- S10
+    BattleUnitState *-- S11
+    BattleUnitState *-- S12
+    BattleUnitState *-- S13
+    BattleUnitState *-- S14
+    BattleUnitState *-- S15
+    BattleUnitState *-- S16
+    BattleUnitState *-- S17
+    BattleUnitState *-- S18
+    BattleUnitState *-- S19
+    BattleUnitState *-- Coll
+  </pre></div>
+</section>
+
+<section id="d11">
+  <h2>图 ⑪ BattleRuntimeModule 接线全景 <span class="tag">绘图时 7 partial · 08-14 已 8 个 · 7 borrower 全展开</span></h2>
+  <p class="desc"><code>setup()</code> 14 个可选参数注入 7 族内容索引 + gateway；<code>FinishSetup()</code> 依次 Setup 全部服务。两个组合容器：<code>BattleRuntimeServices</code>（9 个 owner-local 服务）与 <code>BattleRuntimeModuleBorrowerSet</code>（7 个 borrower，正序 Setup / 逆序 DisposeRuntime / CaptureTopology）。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class BattleRuntimeModule {
+        &lt;&lt;public sealed partial×7 : IDisposable · 主文件 2913 行>>
+        +BattleState _state / BattleGridService _grid_service
+        ~IBattleRuntimeCharacterGateway _characterGateway
+        ~ISkillCatalog _skillCatalog
+        ~6 个内容索引 Dictionary
+        ~setup(gateway, skill_defs, enemy_templates, enemy_ai_brains, encounter_builder, drop_service, item_defs, terrain_generator, id_allocator, skill_catalog, special_profile_view, trait_defs, ability_bindings, barrier_defs)
+        -FinishSetup(encounter_builder, drop_service, terrain_gen, allocator)
+        ~StartBattle(anchor, seed, objectiveDef, ctx) BattleState
+        +IssueCommand(BattleCommand) BattleEventBatch
+        +advance(tick_count) BattleEventBatch
+        ~EndBattle(BattleEndOptions) BattleEndResult
+        +GetDamageResolver() / GetHitResolver() / GetGridService()
+        +PreviewCommand(cmd) BattlePreview
+    }
+    class ModulePartials["partial 文件方法族"] {
+        .AiTrace.cs 356行: SetAiTraceEnabled / GetAiTurnTracesTyped
+        .ContentSync.cs 376行: SyncContentCatalogsTyped / ReplaceEnemy*Typed
+        .DomainPorts.cs 57行: IBattleTerrainEffectRuntime + IMisfortuneGuidanceBattleQuery 显式实现
+        .Objectives.cs 501行: InitializeBattleObjective / FlushBattleOutcomeEvaluation
+        .RuntimeEffects.cs 645行: ApplyGround*/Shield/Mastery 运行时效果
+        .Helpers.cs 159行: static Godot 集合转换
+    }
+    class BattleRuntimeServices {
+        &lt;&lt;internal sealed : IDisposable · 438 行>>
+        +BattleMovementService Movement
+        +BattleGroundEffectService GroundEffects
+        +BattleSpecialSkillResolver SpecialSkills
+        +BattleMovementQueryService AiMovementQuery
+        +BattleAiScoreContextAdapter AiScoreContextAdapter
+        +BattleAiQueryService AiQuery
+        +BattleAiCandidateEvaluationService AiCandidateEvaluation
+        +BattleAiContext AiDecisionContext
+        +BattleContingencySystem Contingencies
+        ~SetupRuntimeSidecars(module, IBattleContingencyRuntimePort)
+        ~BeginBattle(epoch) / EndBattle()
+        ~PrepareAiContextForDecision(BattleAiDecisionContextSetup)
+        ~BindAiHelperServicesForDecision(BattleAiHelperBindingContext, ctx)
+        上下文 struct: BattleAiDecisionContextSetup(13字段) / BattleAiHelperBindingContext(17字段)
+    }
+    class BattleRuntimeModuleBorrower {
+        &lt;&lt;internal abstract · 11 行起>>
+        -WeakReference~BattleRuntimeModule~ _runtimeRef
+        #BattleRuntimeModule _runtime
+        ~Setup(module) / IsBoundTo(module) bool
+        ~DisposeRuntime() virtual
+        ~ActiveDependencyCount int
+    }
+    class BattleRuntimeModuleBorrowerSet {
+        &lt;&lt;internal sealed · 126 行>>
+        -BattleRuntimeModuleBorrower 数组 _borrowers
+        ~Setup(module) 正序
+        ~DisposeRuntime(ref firstFailure) 逆序
+        ~CaptureTopology(module) TopologySnapshot(Signature, Registered, Bound, ActiveDeps)
+    }
+    class B1["BattleSpawnPlacementService<br/>PlaceUnitsTyped(units, coords, isAlly, side)<br/>_find_spawn_anchor / _score_spawn_anchor"]
+    class B2["BattleSpecialSkillGateService<br/>ApplyUnitSkillSpecialEffectsResult(9参)<br/>_set_runtime_status_effect(~30可选参)<br/>_is_doom_shift/crown_break/black_crown_seal 族"]
+    class B3["BattleMovementCommandService<br/>_handle_move_command(unit, cmd, batch)<br/>_move_unit_along_validated_path / _swap_unit_positions<br/>PickForcedMoveCoord / ScoreForcedMoveCoord"]
+    class B4["BattleMetricsReportService<br/>AppendResultReportEntry(batch, result)<br/>PushEffectOrigin(origin) IDisposable scope<br/>RecordBattleContributionResult(7参)"]
+    class B5["BattleAiDecisionBindingService<br/>TryGetActionPlan(unitId, out plan)<br/>_build_ai_action_plans / _prepare_ai_context_for_decision<br/>BuildAiSkillScoreInput / BuildAiActionScoreInput / BuildAiQueryActionScoreInput"]
+    class B6["BattleContingencyBridgeService<br/>: IBattleContingencyRuntimePort<br/>ExecuteAutoCast(request, batch)<br/>EmitContingencyHpAndStatusHooks / SpellAffected / PositionChanged<br/>ExecuteQueuedContingencyReleases(facts, batch)"]
+    class B7["BattleCommandPreviewService<br/>PreviewCommand(cmd) BattlePreview<br/>PreviewMove/Skill/ChangeEquipment/WaitCommand"]
+
+    BattleRuntimeModule *-- ModulePartials
+    BattleRuntimeModule *-- BattleRuntimeServices
+    BattleRuntimeModule *-- BattleRuntimeModuleBorrowerSet
+    BattleRuntimeModuleBorrowerSet "1" *-- "7" BattleRuntimeModuleBorrower
+    BattleRuntimeModuleBorrower <|-- B1
+    BattleRuntimeModuleBorrower <|-- B2
+    BattleRuntimeModuleBorrower <|-- B3
+    BattleRuntimeModuleBorrower <|-- B4
+    BattleRuntimeModuleBorrower <|-- B5
+    BattleRuntimeModuleBorrower <|-- B6
+    BattleRuntimeModuleBorrower <|-- B7
+    BattleRuntimeModuleBorrower ..> BattleRuntimeModule : WeakReference
+  </pre></div>
+</section>
+
+<section id="d12">
+  <h2>图 ⑫ 技能执行链 <span class="tag">IssueCommand → orchestrator → resolvers · 签名级</span></h2>
+  <p class="desc">命令主链：<code>BattleRuntimeModule.IssueCommand</code> → <code>BattleSkillExecutionOrchestrator._handle_skill_command</code> →（读条）<code>BattleCastingTimeService</code> →（回合成本/冷却）<code>BattleRuntimeSkillTurnResolver</code> →（结算）<code>BattleDamageResolver</code>。orchestrator 组合 4 个子服务并 Setup 互注。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class BattleSkillExecutionOrchestrator {
+        &lt;&lt;internal sealed partial×6 · ~3717 行>>
+        -WeakReference~BattleRuntimeModule~ _runtimeRef
+        ~Setup(BattleRuntimeModule) / DisposeRuntime()
+        ~_handle_skill_command(unit, cmd, batch)
+        ~_handle_unit_skill_command(unit, cmd, skillDef, castVariant, effects, batch) bool
+        ~_handle_ground_skill_command(...) bool
+        ~_handle_meteor_swarm_skill_command(...) bool
+        ~ResolvePendingCast(unit, BattlePendingCastState, batch) bool
+        ~ExecuteAutoCast(AutoCastRequest, batch) bool · .AutoCast.cs
+        ~ResolveUnitSkillEffectResult(...) UnitSkillEffectResolution
+        ~_apply_unit_skill_result(...) bool
+        ~CommitEquipmentSkillUsageIfNeeded(unit, cmd, batch, outcome) bool
+        ~GetUnitSkillTargetAffordance(...) BattleUnitSkillTargetAffordance
+        ~PreviewGroundEffectBarrierClipContext(...) GroundEffectBarrierClipContext · .GroundBarrierClip.cs
+    }
+    class BattleSkillPreviewService {
+        &lt;&lt;internal sealed>>
+        ~Setup(runtime, owner, targetValidationService)
+        ~_preview_skill_command / _preview_unit_skill_command / _preview_ground_skill_command
+        ~BuildUnitSkillDamagePreviewTyped(...) SkillDamagePreview?
+        ~AppendDamageResultLogLines(batch, subject, target, result)
+    }
+    class BattleSkillTargetValidationService {
+        &lt;&lt;internal sealed>>
+        ~Setup(runtime, owner, randomChainSkillService)
+        ~_validate_unit_skill_targets_result(...) BattleUnitSkillValidationResult
+        ~_validate_unit_skill_preview_targets_result(...)
+        ~_can_skill_target_unit(...) bool
+        ~FindSingleExecuteEffect(...) (Effect, ErrorMessage)
+    }
+    class BattleChainDamageService {
+        &lt;&lt;internal sealed>>
+        ~Setup(runtime, owner, skillPreviewService)
+        ~_apply_chain_damage_effects(src, primary, skillDef, effects, primaryResolution, batch, …)
+        ~_is_within_chain_radius / _is_chain_path_clear
+        record: ChainDamageParameters.FromEffect / ChainDamageHop
+    }
+    class BattleRandomChainSkillService {
+        &lt;&lt;internal sealed>>
+        ~Setup(runtime, owner, targetValidationService)
+        ~_handle_random_chain_unit_skill_command(...) bool
+        ~BuildRandomChainTargetPool(...) List~BattleUnitState~
+    }
+    class BattleCastingTimeService {
+        &lt;&lt;internal sealed · 734 行>>
+        -WeakReference~BattleRuntimeModule~
+        ~TryHandleCastingSkillStart(unit, cmd, skillDef, unitCast, groundCast, routesToUnit, batch) bool
+        ~AdvancePendingCasts(elapsedTu, batch, stasisFrozenIds)
+        ~CompleteReadyPendingCasts(batch)
+        ~ReconcilePendingCasts(batch) / HandleCancelCast(cmd, batch)
+        嵌套 PendingCastStartPayload: Denied/AllowedUnit/AllowedGround
+    }
+    class BattleRuntimeSkillTurnResolver {
+        &lt;&lt;internal sealed · 2676 行>>
+        -WeakReference~BattleRuntimeModule~
+        ~ResolveTurnControlStatusResult(unit, batch) BattleTurnControlStatusResult
+        ~ConsumeSkillCosts(unit, skillDef, castVariant, batch) bool
+        ~ConsumePendingCastResourceCosts(..., out SkillCostTransaction) bool
+        ~ConsumeCastingFailureApCost(unit, tx, batch, critFail)
+        ~StartSkillCooldownFromTransaction(unit, tx, batch)
+        ~RefundSkillCostTransaction(unit, tx, policy, batch)
+        ~ApplyTurnStartStatusesResult(unit, batch) BattleStatusTickResult
+        ~ResolveBaseSkillRange(unit, skillDef) int
+    }
+    class BattleTimelineDriver {
+        &lt;&lt;internal sealed · ~690 行>>
+        -WeakReference~BattleRuntimeModule~
+        ~AdvanceTimeline(tickCount, batch)
+        ~ApplyTimelineStep(batch, tuDelta)
+        ~ResolveTimelineStatusPhase(batch, tuDelta)
+        ~CollectTimelineReadyUnits(batch, tuDelta, skipIds)
+        ~EndActiveTurn(batch) / ActivateNextReadyUnit(batch)
+        ~SortReadyUnitIdsByActionPriority()
+        ~ResolveTimelineTuPerTick(ctx) int
+        ~ApplyStaminaRecovery(unit, tuDelta) bool
+    }
+    class BattleDamageResolver {
+        &lt;&lt;rules · 图⑬>>
+    }
+    class BattleRuntimeModule {
+        &lt;&lt;hub · 图⑪>>
+    }
+
+    BattleRuntimeModule *-- BattleSkillExecutionOrchestrator
+    BattleRuntimeModule *-- BattleCastingTimeService
+    BattleRuntimeModule *-- BattleRuntimeSkillTurnResolver
+    BattleRuntimeModule *-- BattleTimelineDriver
+    BattleSkillExecutionOrchestrator *-- BattleSkillPreviewService
+    BattleSkillExecutionOrchestrator *-- BattleSkillTargetValidationService
+    BattleSkillExecutionOrchestrator *-- BattleChainDamageService
+    BattleSkillExecutionOrchestrator *-- BattleRandomChainSkillService
+    BattleSkillExecutionOrchestrator ..> BattleDamageResolver : 伤害结算
+    BattleSkillExecutionOrchestrator ..> BattleRuntimeSkillTurnResolver : 成本/冷却（经 hub）
+    BattleCastingTimeService ..> BattleSkillExecutionOrchestrator : ResolvePendingCast
+    BattleCastingTimeService ..> BattleRuntimeSkillTurnResolver : 成本事务（经 hub）
+    BattleTimelineDriver ..> BattleRuntimeModule : _record_turn_started / _prepare_ai_turn 等 ~14 回调
+    BattleSkillPreviewService ..> BattleSkillTargetValidationService : 互注
+    BattleChainDamageService ..> BattleSkillPreviewService : 互注
+    BattleRandomChainSkillService ..> BattleSkillTargetValidationService : 互注
+  </pre></div>
+</section>
+
+<section id="d13">
+  <h2>图 ⑬ rules 层：解析器与窄接口端口 <span class="tag">依赖方向单边 · 签名级</span></h2>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class BattleDamageResolver {
+        &lt;&lt;public partial×10 : IDisposable · 主文件 2397 行>>
+        -Dictionary~StringName, SkillDefinition~ _skillDefinitionIndex
+        -BattleFateEventBus _fate_event_bus
+        -BattleReportFormatter _report_formatter
+        -TraitTriggerHooks _trait_trigger_hooks
+        -BattleHitResolver _hit_resolver
+        -IBattleDamageApplicationHook _damage_application_hook
+        -IBattleEquipmentDamageQuery _equipment_ability_damage_query
+        -IBattleEquipmentCombatReactionSink _equipment_ability_reaction_sink
+        -BattleEquipmentDurabilityResolver _equipmentDurabilityResolver
+        +SetSkillDefinitions(defs) / SetHitResolver(resolver)
+        +SetDamageApplicationHook(hook)
+        +SetEquipmentAbilityPorts(damageQuery, reactionSink)
+        partial: .DtoHelpers 1256 · .Effects 1085 · .DamageOutcome 874
+        partial: .Mitigation 468 · .Dice 440 · .Events 402
+        partial: .Helpers 348 · .Preview 340 · .SaveBranch 262
+    }
+    class BattleHitResolver {
+        &lt;&lt;public class : IDisposable · 1722 行>>
+        +BuildRepeatAttackStageHitCheck(...) AttackCheckInput
+        +BuildFateAwareRepeatAttackStageHitCheck(...)
+        +BuildRepeatAttackPreview(...) AttackPreviewData
+        +RollAttackCheck(state, AttackCheckInput) AttackRollResult virtual
+        +RollHitRate(state, percent) AttackRollResult virtual
+        +ResolveAttackMetadata(src, dst, check, ctx) AttackResolutionMetadata virtual
+        +ResolveSpellControlMetadataTyped(src, ctx) virtual
+        +RollAttackDie(size, disadvantage, ctx) int virtual
+        +FormatAttackCheckPreview / FormatAttackCheckResolution
+    }
+    class BattleSaveResolver {
+        &lt;&lt;public static · 817 行>>
+        ResolveSaveResult(src, dst, effectDef, BattleSaveContext) BattleSaveResult$
+        ResolveSaveDegree(natural, total, dc) BattleSaveDegreeKind$
+        EstimateSaveSuccessProbabilityResult(...)$
+        ResolveSaveDc(src, effectDef, ctx) int$
+        配套: BattleSaveContext（sealed + WithSaveRollOverride 工厂）
+        配套: BattleSaveResult（record struct · 13 字段）
+    }
+    class BattleSkillResolutionRules {
+        &lt;&lt;public sealed : IDisposable · 1206 行>>
+        +BuildSkillResolutionPolicy(skillDef, unit, variantId, targets, target)
+        +ShouldResolveUnitSkillAsFateAttack(...) bool
+        +ResolveGroundCastVariantDefinition / ResolveUnitCastVariantDefinition
+        +ResolveCommandRouteCastVariantDefinition(...)
+        +ResolveEffectTargetFilter(skillDef, effectDef) StringName
+    }
+    class BattleAttackCheckPolicyService {
+        &lt;&lt;rules · 1141 行>>
+        -IBattleEquipmentAttackCheckQuery _equipmentAttackCheckQuery
+        ~Setup(hitResolver, terrainEffectSystem, query)
+    }
+    class BattleEquipmentDurabilityResolver {
+        &lt;&lt;internal sealed · 583 行>>
+        ~ApplyEquipmentDurabilityDamageEffect(...) EquipmentDurabilityDamageEffectResult
+        ~ApplyEquipmentDurabilityDamageToSelection(request) CommitResult
+        ~SelectEquipmentForDurabilityDamage(query) SelectionResult
+    }
+    class BattleRangeService {
+        &lt;&lt;public static · 645 行>>
+        GetWeaponAttackRange(unit)$
+        GetEffectiveSkillRange(unit, skillDef [, ISkillCatalog])$
+        GetEffectiveSkillThreatRange(unit, skillDef)$
+        ResolveBaseSkillRange(unit, skillDef)$
+    }
+    class BattleReportFormatter {
+        &lt;&lt;public sealed · 834 行>>
+        ~BuildAttackReportEntry(...) Dictionary ×2
+        ~BuildSkillEventEntry / BuildSkillEventEntryPlain
+        ~AppendDamageResultLogLines(batch, subject, target, result)
+        ~FormatMeteorSwarmSummary(entry)
+    }
+
+    class IBattleDamageApplicationHook {
+        &lt;&lt;interface · rules/>>
+        BeforeDamageResolved(BattleDamageApplicationHookContext) Result
+    }
+    class IBattleEquipmentDamageQuery {
+        &lt;&lt;interface · rules/>>
+        CollectBonusDamageDiceOnHit(...)
+        ResolveDamageRollModeOverride(...)
+        CollectDamageReductions(...)
+    }
+    class IBattleEquipmentCombatReactionSink {
+        &lt;&lt;interface · rules/>>
+        ResolveAttackCheck(ctx) bool
+        ResolveAfterHit(ctx) AfterHitResult
+        ResolveHitReceived(ctx) AfterHitResult
+        ResolveDamageApplied(ctx)
+        RefreshEquipmentProjectionAfterDurabilityDestruction(ctx)
+    }
+    class IBattleEquipmentAttackCheckQuery {
+        &lt;&lt;interface · rules/>>
+        CollectAttackRollModifierCandidates(ctx) List~BattleAttackRollModifierSpec~
+        CollectAttackDefenseAdjustment(...)
+        ResolveCriticalHitOverride(...)
+    }
+
+    BattleDamageResolver *-- BattleHitResolver : SetHitResolver
+    BattleDamageResolver *-- BattleEquipmentDurabilityResolver
+    BattleDamageResolver ..> BattleReportFormatter
+    BattleDamageResolver ..> IBattleDamageApplicationHook : Set 注入
+    BattleDamageResolver ..> IBattleEquipmentDamageQuery : Set 注入
+    BattleDamageResolver ..> IBattleEquipmentCombatReactionSink : Set 注入
+    BattleDamageResolver ..> BattleSaveResolver : 豁免结算
+    BattleAttackCheckPolicyService ..> IBattleEquipmentAttackCheckQuery
+    BattleAttackCheckPolicyService ..> BattleHitResolver
+    BattleSkillResolutionRules ..> BattleRangeService
+  </pre></div>
+  <p class="legend"><span>接口实现者见图⑭：BattleContingencySystem ..|> IBattleDamageApplicationHook；BattleEquipmentAbilityRuntimeService ..|> IBattleEquipmentCombatReactionSink；BattleEquipmentAttackModifierResolver ..|> 两个 Query</span></p>
+</section>
+
+<section id="d14">
+  <h2>图 ⑭ 装备能力运行时 <span class="tag">runtime · 绘图时 9 resolver · 08-14 已 10 个</span></h2>
+  <p class="desc"><code>BattleEquipmentAbilityRuntimeService</code> 是事件入口编排 + roll gate；resolver 在 <code>Setup</code> 中互相注入（真实类型与互注参数为 07-26 核对结果）。3 个端口属性把 rules 层接口转发到对应 resolver。
+  <b class="warn-t">08-14 体量回潮：主文件 2226 → 3,611 行（+62%），已是全项目最大单文件</b>——拆出的 resolver 全部仍在，是主文件自身重新长大，见末尾差异表。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class BattleEquipmentAbilityRuntimeService {
+        &lt;&lt;internal sealed : IBattleEquipmentCombatReactionSink · 3611 行 @08-14>>
+        -BattleRuntimeModule _runtime（强引用）
+        -BattleDamageResolver _damageResolver
+        ~Setup(BattleRuntimeModule, BattleDamageResolver)
+        +AttackCheckQuery IBattleEquipmentAttackCheckQuery → _attackModifierResolver
+        +DamageQuery IBattleEquipmentDamageQuery → _attackModifierResolver
+        +ReactionSink IBattleEquipmentCombatReactionSink → this
+        ~ResolveAttackCheck(ctx) bool
+        ~ResolveAfterHit(ctx) AfterHitResult
+        ~ResolveHitReceived(ctx) AfterHitResult
+        ~ResolveTurnEnd(ctx) bool
+        ~ResolveDamageApplied(ctx) bool
+        ~ResolveGrantedSkillUsed(ctx) bool
+        ~ResolveOnKill(ctx) OnKillResult
+        ~AdvanceTargetMarkDurations(unit, elapsedTu, batch)
+        ~CollectAttackRollModifierCandidates(ctx) List~BattleAttackRollModifierSpec~
+        ~CollectDamageReductions(ctx) IReadOnlyList
+        ~CollectActiveBindings(unit) IEnumerable~ActiveEquipmentAbilityBinding~
+        +RollDiceExpression(DiceExpressionDefinition)$ int
+    }
+    class R1["BattleEquipmentSummonResolver<br/>Setup(runtime, owner, conditionEvaluator, abilityStateResolver)"]
+    class R2["BattleEquipmentTargetMarkResolver<br/>Setup(runtime, owner, conditionEvaluator, skillTriggerActionResolver, abilityStateResolver)"]
+    class R3["BattleEquipmentAbilityConditionEvaluator<br/>Setup(runtime, owner, summonResolver, targetMarkResolver, abilityStateResolver)"]
+    class R4["BattleEquipmentStatusActionResolver<br/>Setup(runtime, owner, targetMarkResolver, abilityStateResolver)"]
+    class R5["BattleEquipmentSkillTriggerActionResolver<br/>Setup(runtime, owner)"]
+    class R6["BattleEquipmentAreaActionResolver<br/>Setup(runtime, owner)"]
+    class R7["BattleEquipmentDirectEffectActionResolver<br/>Setup(runtime, owner, conditionEvaluator, abilityStateResolver)"]
+    class R8["BattleEquipmentAbilityStateResolver<br/>Setup(runtime)"]
+    class R9["BattleEquipmentAttackModifierResolver<br/>Setup(owner, conditionEvaluator, summonResolver, directEffectActionResolver)<br/>..|> IBattleEquipmentAttackCheckQuery + IBattleEquipmentDamageQuery"]
+    class Contracts["契约 DTO（core/BattleEquipmentAbilityReactionContracts.cs · 264 行）"] {
+        BattleEquipmentAbilityAttackCheckContext
+        BattleEquipmentAbilityAfterHitContext / AfterHitResult
+        BattleEquipmentAbilityDamageAppliedContext
+        BattleEquipmentAbilityTurnEndContext / OnKillContext / OnKillResult
+        BattleEquipmentAbilityGrantedSkillUsedContext
+        BattleEquipmentAbilityDamageReductionContext / Result
+    }
+    class Binding["ActiveEquipmentAbilityBinding（record struct）"] {
+        BattleEquipmentAbilitySourceReadView Source
+        EquipmentAbilityBindingDefinition Binding
+    }
+
+    BattleEquipmentAbilityRuntimeService *-- R1
+    BattleEquipmentAbilityRuntimeService *-- R2
+    BattleEquipmentAbilityRuntimeService *-- R3
+    BattleEquipmentAbilityRuntimeService *-- R4
+    BattleEquipmentAbilityRuntimeService *-- R5
+    BattleEquipmentAbilityRuntimeService *-- R6
+    BattleEquipmentAbilityRuntimeService *-- R7
+    BattleEquipmentAbilityRuntimeService *-- R8
+    BattleEquipmentAbilityRuntimeService *-- R9
+    BattleEquipmentAbilityRuntimeService ..> Contracts : 事件入参/出参
+    BattleEquipmentAbilityRuntimeService ..> Binding : CollectActiveBindings 产物
+    R9 ..> R3 : conditionEvaluator
+    R9 ..> R1 : summonResolver
+    R9 ..> R7 : directEffectActionResolver
+    R2 ..> R5 : skillTriggerActionResolver
+    R1 ..> R8 : abilityStateResolver
+    R3 ..> R1 : summonResolver
+    R3 ..> R2 : targetMarkResolver
+  </pre></div>
+</section>
+
+<section id="d15">
+  <h2>图 ⑮ contingency（触发术）运行时 <span class="tag">IBattleDamageApplicationHook + IBattleContingencyRuntimePort</span></h2>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class BattleContingencySystem {
+        &lt;&lt;internal sealed : IBattleDamageApplicationHook, IDisposable · 1195 行>>
+        -WeakReference~IBattleContingencyRuntimePort~ _runtimePortRef
+        -ContingencyTargetResolverService _targetResolver
+        -Dictionary~StringName, BattleContingencyInstance~ _instancesById
+        ~Setup(IBattleContingencyRuntimePort)
+        ~ResetForBattle(PartyState, BattleState)
+        +BeforeDamageResolved(ctx) BattleDamageApplicationHookResult
+        ~OnHookFact(ContingencyHookFact)
+        ~EnterReleaseContext(instanceId, frozenFacts, …) ContingencyReleaseContext
+        ~BuildAutoCastRequestsForRelease(ctx, facts, batch) IReadOnlyList~AutoCastRequest~
+        ~ExecuteQueuedReleaseContexts(facts, batch) int
+        ~ExecuteNextSequentialAutoCastForOwner(ownerUnitId, batch) int
+        ~ResolveStoredSpellTargetsForRelease(ctx, facts)
+        ~BuildSnapshot() / BuildSnapshotPlain()
+    }
+    class BattleContingencyInstance {
+        &lt;&lt;internal sealed>>
+        InstanceId / SetupId / OwnerMemberId
+        OwnerUnitId / CasterUnitId / Setup / Suppressed
+        SetSuppressed(bool)
+    }
+    class IBattleContingencyRuntimePort {
+        &lt;&lt;interface · runtime/>>
+        GetBattleState() BattleState
+        GetGridService() BattleGridService
+        GetSkillDefinition(id) SkillDefinition
+        ResolveSourceSkillGrantSourceType(...)
+        AllocateSourceEventId(prefix) StringName
+        ExecuteAutoCast(AutoCastRequest, BattleEventBatch)
+        RefreshUnitOverlay(unitId)
+    }
+    class BattleContingencyBridgeService {
+        &lt;&lt;borrower · port 实现者 · 图⑪ B6>>
+        ExecuteAutoCast → module 回环
+    }
+    class ContingencyTargetResolverService {
+        &lt;&lt;internal sealed · 纯解析无 Setup>>
+        ~ResolveTarget(ContingencyTargetResolutionRequest) Result
+        -ResolveSelf / ResolveFrozenUnit / ResolveNearestEnemy
+        -ResolveOwnerCenteredArea / ResolveEmptyCell
+        -ResolveSkillAreaCells(state, grid, owner, skillDef, anchor)
+    }
+    class BattleDamageResolver {
+        &lt;&lt;rules · hook 调用方>>
+        BeforeDamageResolved 在伤害结算前回调
+    }
+    class PartyContingencySetupService {
+        &lt;&lt;progression · 战斗外 setup/charge>>
+        +SaveSetup(memberId, ContingencyMatrixSetupState) MutationResult
+        +ChargeSetup(memberId, setupId) MutationResult
+        +ClearCharge(memberId, setupId)
+        +BuildStatus(memberId, setupId)
+    }
+
+    BattleContingencySystem *-- BattleContingencyInstance
+    BattleContingencySystem *-- ContingencyTargetResolverService
+    BattleContingencySystem ..|> IBattleDamageApplicationHook
+    BattleContingencySystem ..> IBattleContingencyRuntimePort : 唯一回 runtime 通道
+    BattleContingencyBridgeService ..|> IBattleContingencyRuntimePort
+    BattleDamageResolver ..> BattleContingencySystem : hook（SetDamageApplicationHook）
+    PartyContingencySetupService ..> BattleContingencySystem : 战斗外装配（经 facade/CMM）
+  </pre></div>
+</section>
+
+<section id="d16">
+  <h2>图 ⑯ AI 决策链 <span class="tag">绘图时 13 evaluator · 08-14 已 14 个</span></h2>
+  <p class="desc"><code>BattleAiDecisionEngine.EvaluateEntry</code> 按 <code>EnemyAiActionKind switch</code> 强转 <code>EnemyAiActionDefinition</code> 子类并调对应 evaluator 的 <code>Evaluate</code>；objective evaluator 在 brain 解析之前运行。共享逻辑在两个 static 工具类。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction LR
+
+    class BattleAiService {
+        &lt;&lt;internal sealed : IDisposable · 270 行>>
+        -Dictionary~StringName, EnemyAiBrainDefinition~ _enemyAiBrains
+        -BattleAiScoreService _scoreService
+        -BattleAiStateResolver _stateResolver
+        -BattleAiDecisionEngine _decisionEngine
+        +MutationGuardMode BattleAiMutationGuardMode
+        ~Setup(brains, BattleDamageResolver)
+        ~ChooseCommand(BattleAiContext, bool captureTrace) BattleAiDecisionResult
+        ~SetScoreProfile / SetFactionScoreProfiles / GetScoreProfile
+        ChooseCommandImpl: ??= 绑定 2 个评分回调 → engine
+    }
+    class BattleAiDecisionEngine {
+        &lt;&lt;internal sealed · 854 行>>
+        ~ChooseCommandImpl(context, brains, stateResolver, waitFactory, scoreService)
+        -EvaluateEntry(context, entry): EnemyAiActionKind switch 分派
+        -CompareScoreInput / IsBetterScoreInput 多级比较
+        嵌套 ScoreInputFacts（~28 字段）/ RuntimeActionResolution
+    }
+    class E0["BattleAiObjectiveActionEvaluator · 513 行<br/>Evaluate(context) ← 最先执行（brain 解析前）"]
+    class E1["BattleAiUnitSkillCandidateEvaluator · 529 行"]
+    class E2["BattleAiGroundSkillActionEvaluator · 1660 行"]
+    class E3["BattleAiMultiUnitSkillEvaluator · 788 行"]
+    class E4["BattleAiMoveToMultiUnitSkillPositionEvaluator · 726 行"]
+    class E5["BattleAiRandomChainSkillEvaluator · 727 行"]
+    class E6["BattleAiChargeActionEvaluator · 751 行"]
+    class E7["BattleAiChargePathAoeActionEvaluator · 789 行"]
+    class E8["BattleAiMoveToRangeActionEvaluator · 2354 行<br/>内用 BattleAiMoveToRangeCandidateEvaluator(1067) + MoveToRangeScoreOrdering(329)"]
+    class E9["BattleAiMoveToAdvantageActionEvaluator · 653 行"]
+    class E10["BattleAiGroundRepositionActionEvaluator · 307 行"]
+    class E11["BattleAiRetreatActionEvaluator · 232 行"]
+    class E12["BattleAiWaitActionEvaluator · 308 行"]
+    class Util["static 共享工具"] {
+        BattleAiActionEvaluatorUtilities · 315 行
+        BattleAiTypedActionHelper · 784 行
+        BattleAiSafetyGate · 70 行（IsEligible）
+        BattleAiDecisionCommitter · 175 行（AttachStatePatch）
+    }
+    class BattleAiScoreService {
+        &lt;&lt;public sealed partial×6 : IDisposable · ~5200 行>>
+        -BattleDamageResolver _damageResolver
+        -BattleAiScoreProfileDefinition 默认/派系/brain 三级
+        ~Setup(BattleDamageResolver)
+        ~BuildSkillScoreInput(...) BattleAiScoreInput
+        ~BuildActionScoreInput(...) BattleAiScoreInput
+        ~BeginDecisionScope(state, unit) / EndDecisionScope()
+        partial: .Effects 1816 · .Scoring 1367 · .Position 744 · .Projection 509 · .Helpers 395
+    }
+    class BattleAiContext {
+        &lt;&lt;public class : IBattleAiScoreContext · 1306 行>>
+        +BattleState state / BattleUnitState unit_state
+        +BattleGridService grid_service
+        +BattleAiScoreProfileDefinition active_score_profile
+        ~BattleAiRuntimeActionPlan runtime_action_plan
+        ~BattleAiQueryService ai_query_service
+        ~BattleAiCandidateEvaluationService candidate_evaluator
+        5 个 Func 回调: skill/action_score_input · preview_command · move_cost · cast_block_reason
+        +PushActionMetadata / PopActionMetadata
+        +MarkActionTraceChosen / ClearRuntimeBindings
+    }
+    class BattleAiMutationGuard {
+        &lt;&lt;internal sealed · 189 行 · 仅 DIAGNOSTICS 编译路径>>
+        +Capture(BattleAiContext)
+        +ValidateTyped(context) List~string~
+        +ValidateReportTyped(...) BattleAiMutationViolationReport
+        白名单: ai_brain_id / ai_state_id + 8 blackboard 键
+        支撑: SnapshotModel 755 · Snapshots 1529 · StableProjection 1571 · BarrierSnapshots 222
+    }
+    class BattleAiActionAssembler {
+        &lt;&lt;internal sealed · 1094 行>>
+        -BattleAiSkillAffordanceClassifier _classifier
+        ~BuildUnitActionPlan(unit, brain, skillDefs) BattleAiRuntimeActionPlan
+        authored actions(StateOrder) + generated actions(GenerationSlots×action_families)
+    }
+    class BattleAiStateResolver {
+        &lt;&lt;internal sealed>>
+        ResolveTyped(context, brain): TransitionRules → EnemyAiStateDefinition
+    }
+    class EnemyAiBrainDefinition {
+        &lt;&lt;internal sealed · frozen · 43 行>>
+        BrainId / DefaultStateId
+        ScoreProfile BattleAiScoreProfileDefinition
+        States IReadOnlyDictionary~StringName, EnemyAiStateDefinition~
+        StateOrder / TransitionRules
+    }
+
+    BattleAiService *-- BattleAiDecisionEngine
+    BattleAiService *-- BattleAiScoreService
+    BattleAiService *-- BattleAiStateResolver
+    BattleAiService ..> BattleAiMutationGuard : #if MAGIC_AI_MUTATION_DIAGNOSTICS
+    BattleAiDecisionEngine "1" *-- "13" E0
+    BattleAiDecisionEngine *-- E1
+    BattleAiDecisionEngine *-- E2
+    BattleAiDecisionEngine *-- E3
+    BattleAiDecisionEngine *-- E4
+    BattleAiDecisionEngine *-- E5
+    BattleAiDecisionEngine *-- E6
+    BattleAiDecisionEngine *-- E7
+    BattleAiDecisionEngine *-- E8
+    BattleAiDecisionEngine *-- E9
+    BattleAiDecisionEngine *-- E10
+    BattleAiDecisionEngine *-- E11
+    BattleAiDecisionEngine *-- E12
+    E0 ..> Util
+    E8 ..> Util
+    BattleAiDecisionEngine ..> BattleAiContext
+    BattleAiDecisionEngine ..> EnemyAiBrainDefinition : ResolveBrain
+    BattleAiDecisionEngine ..> BattleAiScoreService : CompareScoreInput
+    BattleAiActionAssembler ..> BattleAiContext : runtime_action_plan 产物
+    BattleAiStateResolver ..> EnemyAiBrainDefinition : TransitionRules
+  </pre></div>
+</section>
+
+<section id="d17">
+  <h2>图 ⑰ presentation：HUD 适配器与快照族 <span class="tag">唯一只读入口 IBattleHudContext</span></h2>
+  <p class="desc"><code>BattleHudAdapter</code>（2339 行）把 runtime 状态压成 <code>BattleHudSnapshot</code> 根快照（~30 属性）；18 个 snapshot 类型全部 <code>internal sealed</code> 并实现 marker 接口 <code>IBattlePresentationSnapshotValue</code>（CanonicalFacts）。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class IBattleHudContext {
+        &lt;&lt;interface · 65 行 · 10 成员 · 图⑦>>
+    }
+    class GameRuntimeFacade {
+        &lt;&lt;BattleHudContext.cs partial 实现>>
+    }
+    class BattleHudSessionContext {
+        &lt;&lt;internal sealed · 包 GameSession 的降级实现>>
+        battle 成员返回 null；内容/成员查询转发 session
+    }
+    class BattleHudAdapter {
+        &lt;&lt;public sealed : IDisposable · 2339 行>>
+        -IBattleHudContext _context
+        常量: QUEUE_ENTRY_LIMIT=7 · SKILL_GRID_SIZE=20 · LOG_LIMIT=3 · EQUIP_AP=2
+        +SetupRuntimeContext(IBattleHudContext)
+        ~BuildSnapshot(state, coord, skillId, …12参) BattleHudSnapshot
+        ~BuildHoverPreview(...) BattleHoverSnapshot
+        HUD 组装族×10: BuildQueueEntries / BuildFocusUnitSnapshot / BuildSkillSlots…
+        装备面板族×9: BuildEquipmentPanelSnapshot / PreviewBackpackEquipmentEntryChange…
+        预览族×6: BuildSelectedSkillDamagePreview / SaveBranchPreview / FatePreview…
+        上下文取值族×5: GetEffectiveSkillCosts / GetEffectiveCombatDefinition…
+        +BuildRecentBattleLogLines$
+    }
+    class BattleHudSnapshot {
+        &lt;&lt;internal sealed 根快照 · ~30 属性>>
+        HeaderTitle / RoundBadge / ModeText
+        QueueEntries / FocusUnit / SkillSlots
+        SelectedSkill* 预览族（Hit/SaveBranch/Fate/Damage）
+        CommandDock / HintText / RecentBattleLogLines
+        EquipmentPanel / Barriers / ObjectiveProgress
+        +BuildLease() GodotProjectionLease
+    }
+    class Snapshots["18 个 snapshot 类型（BattleHudSnapshot.cs 1478 行 + Hover/Board 2 文件）"] {
+        BattlePresentationPayload（FromAttackPreview/FromSaveBranch）
+        BattleHudRoundBadgeSnapshot · BattleHudResourceLineSnapshot
+        BattleHudResourceInfoSnapshot（Hp/Mp/Stamina/Aura/Ap/Move 6 线）
+        BattleHudStatusEffectSnapshot · BattleHudFocusUnitSnapshot
+        BattleHudQueueEntrySnapshot（+static Overflow）
+        BattleHudSkillSlotSnapshot（20 格 · Cooldown/DisabledReason）
+        BattleHudFateBadgeSnapshot · BattleHudCommandDockSnapshot
+        BattleHudEquipmentSlotSnapshot · BattleHudBackpackEntrySnapshot
+        BattleHudEquipmentPanelSnapshot
+        BattleHudBarrierSnapshot（层数/RemainingTu）
+        BattleHudObjectiveProgressSnapshot（9 种 BattleObjectiveMode 文案）
+        BattleHudObjectiveNodeSnapshot · BattleHudControlZoneSnapshot
+        BattleHoverSnapshot : IBattlePresentationSnapshotValue
+    }
+    class IBattlePresentationSnapshotValue {
+        &lt;&lt;marker interface>>
+        CanonicalFacts IReadOnlyDictionary
+    }
+    class BattleBoardSnapshotBuilder {
+        &lt;&lt;internal · BattleBoardRenderSnapshot.cs 461 行>>
+        → BattleBoardRenderSnapshot（public）/ Cell/Edge/Unit snapshot
+    }
+    class BattleMapPanel {
+        &lt;&lt;Control · partial×6 · ~3269 行 · 纯 renderer>>
+        -BattleHudAdapter _hud_adapter
+        -BattleBoardSnapshotBuilder _board_snapshot_builder
+        -WorldMapRuntimeProxy _runtime_proxy
+        10 个 [Signal] 上行（图㉔）
+    }
+
+    GameRuntimeFacade ..|> IBattleHudContext
+    BattleHudSessionContext ..|> IBattleHudContext
+    BattleHudAdapter ..> IBattleHudContext : 唯一取数口
+    BattleHudAdapter ..> BattleHudSnapshot : 构建
+    BattleHudSnapshot *-- Snapshots
+    Snapshots ..|> IBattlePresentationSnapshotValue
+    BattleMapPanel *-- BattleHudAdapter
+    BattleMapPanel *-- BattleBoardSnapshotBuilder
+  </pre></div>
+</section>
+
+<section id="d18">
+  <h2>图 ⑱ 战斗模拟（tooling） <span class="tag">battle/sim · headless 复用同一 runtime</span></h2>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class BattleSimRunner {
+        &lt;&lt;public sealed · 454 行>>
+        -BattleSimContentProvider _contentProvider
+        -BattleSimOverrideApplier _overrideApplier
+        -BattleSimExecutionLoop _executionLoop
+        -BattleSimReportBuilder _reportBuilder
+        -BattleSimReportFileWriter _reportFileWriter
+        -BattleTerrainGenerator _terrainGenerator
+        -Func~BattleRuntimeModule~ _runtimeFactory
+        MaxIdleLoops = 25
+        ~RunScenario(BattleSimScenarioDefinition, profileDefs) BattleSimScenarioReport
+        -_RunSingleSimulation(scenario, profile, seed)
+        setup → SetAiTrace/ScoreProfile → StartBattleBorrowingContext → loop.Run
+    }
+    class BattleSimContentProvider {
+        &lt;&lt;public sealed : IDisposable · 46 行>>
+        包装 ContentSnapshot
+        GetSkillDefinitionsTyped / GetBarrierProfileDefinitionsTyped
+        GetEnemyTemplatesTyped / GetEnemyAiBrainsTyped / GetBattleSimProfilesTyped
+    }
+    class BattleSimExecutionLoop {
+        &lt;&lt;public sealed · 345 行>>
+        DefaultMaxIdleLoops=25 · TimelineTicksPerStep=1
+        +Run(runtime, state, maxIter, maxIdle, manualPolicy, ticksPerStep) Result
+        +AdvanceStep(runtime, state, policy, ticks) BattleEventBatch
+        +HasReadyUnits(state) bool
+        +ResolveTerminationKind(runtime, state, …)$ BattleSimTerminationKind
+    }
+    class BattleSimOverrideApplier {
+        &lt;&lt;public sealed · 513 行>>
+        ~ApplyProfileTyped(skillDefs, brains, profile) OverrideApplyResult
+        patch.TargetType 分派: skill / brain / action / ai_score_profile / faction_ai_score_profile
+    }
+    class BattleSimReportBuilder {
+        &lt;&lt;public sealed · 369 行>>
+        ~BuildProfileSummary(profile, runs) BattleSimProfileSummary
+        ~BuildProfileComparisons(entries) List~BattleSimProfileComparison~
+        按 TerminationKind 分桶 · 胜率/技能计数/派系指标聚合
+    }
+    class BattleSimReportFileWriter {
+        &lt;&lt;internal sealed · 283 行>>
+        DefaultReportDirectory = user://simulation_reports
+        ~Write(...) BattleSimOutputFiles
+        report.json + turn_trace.jsonl + trace_summary.json
+    }
+    class IBattleSimOutputFileSink {
+        &lt;&lt;interface>>
+        Write(path, ownerLabel, Action~FileAccess~)
+    }
+    class GodotBattleSimOutputFileSink {
+        &lt;&lt;internal sealed · NativeLeaseScope + FileAccess>>
+    }
+    class BattleSimScenarioReport {
+        &lt;&lt;public sealed · 66 行>>
+        Scenario / GeneratedAtUnix / ProfileEntries / Comparisons / OutputFiles
+        派生: RunCount / CompletedRunCount / StalledRunCount / IsComplete…
+    }
+    class BattleRuntimeModule {
+        &lt;&lt;runtimeFactory 复用 · 图⑪>>
+    }
+    class BattleSimFormalCombatFixture {
+        &lt;&lt;public sealed · 1459 行 · 亦实现 IBattleRuntimeCharacterGateway>>
+    }
+
+    BattleSimRunner *-- BattleSimContentProvider
+    BattleSimRunner *-- BattleSimOverrideApplier
+    BattleSimRunner *-- BattleSimExecutionLoop
+    BattleSimRunner *-- BattleSimReportBuilder
+    BattleSimRunner *-- BattleSimReportFileWriter
+    BattleSimRunner ..> BattleRuntimeModule : _runtimeFactory
+    BattleSimExecutionLoop ..> BattleRuntimeModule : Run/AdvanceStep
+    BattleSimReportFileWriter ..> IBattleSimOutputFileSink
+    GodotBattleSimOutputFileSink ..|> IBattleSimOutputFileSink
+    BattleSimRunner ..> BattleSimScenarioReport : 产物
+    BattleSimRunner ..> BattleSimFormalCombatFixture
+  </pre></div>
+</section>
+
+<section id="d19">
+  <h2>图 ⑲ player 数据聚合 <span class="tag">domain_state · 字段级</span></h2>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class PartyState {
+        &lt;&lt;public partial×2 · version=8 · 778+841 行>>
+        +int gold
+        +StringName leader_member_id / main_character_member_id
+        +Dictionary~StringName,bool~ fate_run_flags / meta_flags
+        +StringNameList active_member_ids / reserve_member_ids
+        +PartyMemberStateCollection member_states
+        +List~PendingCharacterReward~ pending_character_rewards
+        -QuestJournalState quest_journal
+        +WarehouseState warehouse_state
+        +GetGold/SetGold/AddGold/CanAfford/SpendGold
+        ~BuildSaveSnapshotPlain() 15 键
+        ~ToDictionaryLease(ownerId)
+        +FromDictionary(GDictionary)$ version==8 强校验
+        +DuplicateState()
+    }
+    class PartyMemberStateCollection
+    class PartyMemberState {
+        &lt;&lt;public partial · 970 行 · 34 个存档字段>>
+        +StringName member_id / faction_id / portrait_id
+        +string display_name
+        +UnitProgress progression
+        +EquipmentState equipment_state
+        +List~TraitInstanceState~ trait_instances
+        +int current_hp / current_mp / current_aura
+        +bool is_dead → current_hp &lt;= 0
+        身份族: race_id/subrace_id/age_years/age_profile_id/
+        effective_age_stage_id(+source_type/id)/body_size(_category)/versatility_pick
+        血脉升华族: bloodline_id(_stage)/ascension_id(_stage)/
+        ascension_started_at_world_step/original_race_id_before_ascension
+        -List~ContingencyMatrixSetupState~ _contingencyMatrixSetups
+        +ToDictionary() / FromDictionary()$ / DuplicateState()
+    }
+    class UnitProgress {
+        &lt;&lt;public class · 1411 行 · version=1>>
+        +StringName unit_id / int character_level
+        +UnitBaseAttributes unit_base_attributes
+        +UnitReputationState reputation_state
+        -Dictionary~StringName, UnitSkillProgress~ _skills
+        -professions/achievement_progress/attribute_growth_progress
+        -merged_skill_source_map/pending_profession_choices
+        -known_knowledge_ids/blocked_relearn_skill_ids
+        +StringName active_level_trigger_core_skill_id
+        ~SkillsTyped / ProfessionsTyped / AchievementProgressTyped
+        +ToDictionary() / FromDictionary()$ / DuplicateState()
+    }
+    class UnitBaseAttributes {
+        &lt;&lt;public class>>
+        +strength/agility/constitution/perception/intelligence/willpower int
+        +UnitCustomStatMap custom_stats
+        +GetHiddenLuckAtBirth / GetFaithLuckBonus / GetEffectiveLuck
+        +GetCombatLuckScore / GetDropLuck
+        常量: EffectiveLuck[-6,7] · DropLuckMax=5
+    }
+    class EquipmentState {
+        &lt;&lt;public class · 340 行>>
+        -Dictionary~StringName, EquipmentEntryState~ _equipped_slots
+        -Dictionary~StringName, StringName~ _slot_to_entry_slot
+        +SetEquippedEntry(entrySlot, itemId, occupied, instance) bool
+        +GetEquippedInstance(slot) / PopEquippedInstance(slot)
+        +ClearSlot / ClearEntrySlot
+        +ToDictionary() 1 键 / FromDictionary()$
+    }
+    class WarehouseState {
+        &lt;&lt;public class · 208 行>>
+        +List~WarehouseStackState~ stacks
+        +List~EquipmentInstanceState~ equipment_instances
+        +AddStack / RemoveStackAt / ReplaceStacks
+        +ToDictionary() 2 键 / FromDictionary()$
+    }
+    class EquipmentInstanceState {
+        &lt;&lt;public class · 613 行>>
+        +StringName instance_id / item_id
+        +int rarity（RarityTier: COMMON…LEGENDARY）
+        +int current_durability
+        +List~TraitInstanceState~ trait_instances
+        +List~EquipmentAbilityUsagePeriodState~ ability_usage_periods
+        +List~EquipmentAbilityPersistentCounterState~ ability_persistent_counters
+        +CreateInstance(itemId, instanceId)$ / CreateTransientInstance(itemId)$
+        +FormatInstanceId(serial)$ → eq_D6 式
+        +ToDictionary() 7 键 / FromDictionary()$
+    }
+    class QuestJournalState {
+        &lt;&lt;internal sealed · 304 行 · 唯一 owner>>
+        -Dictionary~StringName, QuestState~ _active / _claimable / _failed
+        -HashSet~StringName~ _rewarded
+        ~TryAcceptNewQuest / TryRecordObjectiveProgress(..., out QuestState)
+        ~TryMarkClaimable / TryMarkRewarded / TryMarkFailed(id, step, reason, ctx)
+        ~Get/Set/Has/Remove/Clear 族 · DuplicateState()
+        对外只返回克隆
+    }
+    class QuestState {
+        &lt;&lt;public class · 469 行>>
+        +StringName quest_id / status_id（QuestStatusKind）
+        +QuestObjectiveProgressState objective_progress
+        +4 个 *_at_world_step = -1
+        +StringName failure_reason_id
+        +QuestProgressContext last_progress_context
+        +RecordObjectiveProgress(objectiveId, delta, targetValue, ctx)
+        +HasCompletedAllObjectives(QuestDefinition)
+        +MarkAccepted / MarkCompleted / MarkRewardClaimed / MarkFailed
+        +ToDictionary() 9 键 / FromDictionary()$
+    }
+    class PendingCharacterReward {
+        &lt;&lt;public class · 59 行 · 已纯化>>
+        +StringName reward_id / member_id / source_type / source_id
+        +string member_name / source_label / summary_text
+        +List~PendingCharacterRewardEntry~ entries
+        读档: PendingCharacterRewardPayload.ReadSavePayload
+    }
+
+    PartyState *-- PartyMemberStateCollection
+    PartyMemberStateCollection "1" *-- "*" PartyMemberState
+    PartyMemberState *-- UnitProgress
+    PartyMemberState *-- EquipmentState
+    UnitProgress *-- UnitBaseAttributes
+    PartyState *-- QuestJournalState
+    QuestJournalState "1" *-- "*" QuestState
+    PartyState *-- WarehouseState
+    WarehouseState "1" *-- "*" EquipmentInstanceState
+    PartyState "1" *-- "*" PendingCharacterReward
+  </pre></div>
+</section>
+
+<section id="d20">
+  <h2>图 ⑳ progression 服务群 <span class="tag">domain_runtime · CharacterManagementModule 网关全景</span></h2>
+  <p class="desc"><code>CharacterManagementModule</code>（partial×4，~4359 行）实现 3 个 gateway 接口供 battle/fate/物品使用；构造期聚合 10 个服务。<code>ProgressionService</code> 经 <code>ProgressionServiceFactory</code> 装配 3 个子服务（SkillMergeService 依赖 AssignmentService）。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class CharacterManagementModule {
+        &lt;&lt;public sealed partial×4 : 3 gateway, IDisposable · ~4359 行>>
+        -PartyState _party_state
+        -ProgressionIdentityCatalogData _progression_identity_catalog
+        -BloodlineApplyService / AscensionApplyService / StageAdvancementApplyService
+        -PartyWarehouseService / PartyEquipmentService / PartyContingencySetupService
+        -QuestProgressService / CharacterBattleWritebackService / CharacterTraitService
+        -ProgressionServiceFactory _progression_service_factory
+        +setup(PartyState, skillDefs, professionDefs, achievementDefs, itemDefs, questDefs, idAllocator, identityCatalog) ×4 重载（可选 hasQuestCatalog / traitDefs）
+        +GetPartyState() / GetMemberState(StringName)
+        +GetMemberAttributeSnapshot(StringName) AttributeSnapshot
+        +LearnSkill(memberId, skillId) bool
+        +PromoteProfession(memberId, professionId, selection) CharacterProgressionDelta
+        +ApplyPendingCharacterReward(reward) CharacterProgressionDelta
+        +CommitBattleResources(memberId, hp, mp, aura) BattleResourceCommitResult
+        +CommitBattleDeath(memberId) / FlushAfterBattle() int
+        partial: .ContentDefs(811) · .NestedTypes(849) · .Helpers(69)
+    }
+    class IBattleRuntimeCharacterGateway {
+        &lt;&lt;interface : IBattleRatingCharacterGateway · 18 成员>>
+        GetPartyState() / GetItemDefsTyped() / GetItemDef(id)
+        GetMemberState(id) / GetMemberAttributeSnapshotForEquipmentView(id, view)
+        GetMemberWeaponProjectionForEquipmentViewTyped(id, view)
+        BuildEffectiveTraitProjectionForEquipmentView(id, view)
+        BuildPassiveSourceContext(id, progression)
+        PromoteProfession(id, professionId, selection)
+        CommitBattleResources(id, hp, mp, aura)
+        Validate/CommitContingencyConsumedSetups(id, setupIds)
+        CommitBattleDeath(id) / FlushAfterBattle()
+        GrantBattleMastery / GrantSkillMasteryFromSource(8参)
+        RecordAchievementEvent(id, type, amount, subjectId, meta)
+        + 基接口: BuildPendingSkillMasteryReward(5参)
+    }
+    class IFateCharacterGateway {
+        &lt;&lt;interface : ICharacterMemberStateQuery>>
+        GetPartyState() PartyState
+        UnlockAchievement(memberId, achievementId, summary) bool
+    }
+    class ICharacterSkillLearningGateway {
+        &lt;&lt;interface>>
+        GetPracticeSkillLearnStatus(memberId, skillId) PracticeSkillLearnStatus
+        LearnSkill(memberId, skillId, confirmPracticeReplacement) bool
+    }
+    class ProgressionService {
+        &lt;&lt;public sealed · per-member 服务图根>>
+        -UnitProgress _unit_progress
+        -ProfessionRuleService / ProfessionAssignmentService / SkillMergeService
+        +SetupDefinitions(progress, skillDefs, professionDefs [, 3 服务])
+        +LearnSkill(skillId) / CanLearnSkill(skillId) / LearnKnowledge(id)
+        +GrantRacialSkill(grant, sourceType, sourceId)
+        +SetSkillCore(skillId, enabled)
+        +CanPromoteProfession(id) / PromoteProfession(id, selection)
+        +RecalculateCharacterLevel() int
+        +CalculateProfessionHitPointGain(hitDie, con)$ int
+    }
+    class SubProgression["3 个子服务（ProfessionRuleService/ AssignmentService/ SkillMergeService）"] {
+        CanUnlockProfession / CanRankUpProfession / CanSatisfyTagRules…
+        AssignCoreSkillToProfession / PromoteNonCoreToCore…
+        MergeSkills(srcIds, resultId, keepCore, professionId)
+    }
+    class ProgressionServiceFactory {
+        &lt;&lt;internal sealed · 标准装配器>>
+        ~Build(progress, skillDefs, professionDefs) ProgressionService
+    }
+    class ApplyServices["身份应用服务（Setup(identityCatalog)）"] {
+        BloodlineApplyService: ApplyBloodline / RevokeBloodline
+        AscensionApplyService: ApplyAscension / RevokeAscension(restoreRace)
+        StageAdvancementApplyService: Add/RemoveStageAdvancementModifier
+        FaithService: ExecuteDevotion(party, memberId, deityId) FaithDevotionResult
+    }
+    class GrowthServices["成长服务群"] {
+        AttributeGrowthService: ApplyAttributeProgressTyped(attrId, amount, reason)
+        PracticeGrowthService: CanLearnPracticeSkillTyped / ApplyReplacement / ApplyDailyGrowthToMember
+        LevelGrowthEvaluationService: SetActiveTriggerCoreSkillTyped / ApplyLevelUpTyped
+        QuestProgressService: AcceptQuest / RecordProgress / ClaimReward / ApplyQuestProgressEventsTyped
+        CharacterBattleWritebackService: CommitResources / CommitDeath / CommitKo / FlushAfterBattle
+        PartyContingencySetupService: SaveSetup / ChargeSetup / ClearCharge / BuildStatus
+        CharacterTraitService: BuildEffectiveTraits(memberId, equipmentOverride)
+        MisfortuneBlackOmenService: TryRunHook(hookId, payload) / GrantDoomMark
+        RacialSkillGrantService$: BackfillParty / RevokeOrphanParty
+    }
+
+    CharacterManagementModule ..|> IBattleRuntimeCharacterGateway
+    CharacterManagementModule ..|> IFateCharacterGateway
+    CharacterManagementModule ..|> ICharacterSkillLearningGateway
+    CharacterManagementModule *-- ProgressionServiceFactory
+    CharacterManagementModule *-- ApplyServices
+    CharacterManagementModule ..> GrowthServices : 构造聚合/调用
+    ProgressionServiceFactory ..> ProgressionService : Build
+    ProgressionService *-- SubProgression
+    SubProgression ..> SubProgression : SkillMergeService → AssignmentService
+  </pre></div>
+</section>
+
+<section id="d21">
+  <h2>图 ㉑ inventory 与 attributes <span class="tag">domain_runtime · 签名级</span></h2>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class PartyWarehouseService {
+        &lt;&lt;public sealed : IDisposable>>
+        -PartyState _party_state / 物品定义索引
+        -WarehouseState _party_backpack_view
+        -Func~StringName~ _equipment_instance_id_allocator
+        -EquipmentTraitRollService _equipment_trait_roll_service
+        +Setup(PartyState, itemDefs, allocator, traitRollService)
+        +GetTotalCapacity() / GetUsedSlots() / GetFreeSlots() / IsOverCapacity()
+        +CountItem(itemId) int
+        ~AddItemTyped(itemId, qty) WarehouseAddItemResult
+        ~RemoveItemTyped(itemId, qty) WarehouseRemoveItemResult
+        ~PreviewAddItemTyped / PreviewBatchSwapTyped / CommitBatchSwapTyped
+        ~PreviewBatchQuantitySwapTyped / CommitBatchQuantitySwapTyped
+        ~AddEquipmentInstanceTyped(instance, forceNewId)
+        ~RemoveEquipmentInstanceTyped(itemId, instanceId)
+        +TakeEquipmentInstanceByInstanceId(instanceId, expectedItemId)
+        ~CaptureWarehouseStateForTransaction() WarehouseState
+        ~RestoreWarehouseStateForTransaction(snapshot)
+        嵌套: WarehouseBatchItemEntry / WarehouseAddItemResult / WarehouseRemoveItemResult
+    }
+    class PartyEquipmentService {
+        &lt;&lt;public class>>
+        -PartyWarehouseService _warehouse_service（可 own）
+        -Func~StringName, EquipmentState, AttributeSnapshot~ _requirementSnapshotProvider
+        +Setup(PartyState, itemDefs, warehouseService, allocator, snapshotProvider)
+        ~PreviewEquipTyped(memberId, itemId, slotId, instanceId) EquipPreviewResult
+        ~EquipItemTyped(memberId, itemId, slotId, instanceId) EquipmentActionResult ×3 重载
+        ~UnequipItemTyped(memberId, slotId) EquipmentActionResult
+        ~BuildAttributeModifiersTyped(EquipmentState) IReadOnlyList~AttributeModifierDefinition~
+        嵌套: EquipmentDisplacedEntry / EquipPreviewResult / ActionResult / ViewEntry
+    }
+    class PartyItemUseService {
+        &lt;&lt;public class>>
+        -ICharacterSkillLearningGateway _skillLearningGateway
+        +Setup(PartyState, itemDefs, skillDefs, warehouseService, gateway)
+        ~UseItemTyped(itemId, memberId, options) PartyItemUseResult
+        嵌套: PartyItemUseOptions(ConfirmPracticeReplacement) / Result（fluent With*）
+    }
+    class EquipmentDropService {
+        &lt;&lt;public class : IDisposable>>
+        +RollDrops(dropTableId, dropLuck) List~object~
+        +RollDropRarity(dropLuck) int
+        +RollItemInstances(itemId, qty, dropLuck) List~EquipmentInstanceState~ virtual
+    }
+    class EquipmentTraitRollService {
+        &lt;&lt;public class : IDisposable>>
+        +ctor(IEnumerable~TraitDefinition~)
+        +MintWithRolls(EquipmentInstanceState, ItemDefinition)
+        +ValidateRehydrated(instance) bool
+    }
+    class AttributeService {
+        &lt;&lt;public sealed>>
+        常量: HP_MAX/MP_MAX/STAMINA_MAX/AURA_MAX/ACTION_POINTS/ATTACK_BONUS…
+        BASE_ARMOR_CLASS=8 · DEFAULT_CHARACTER_ACTION_THRESHOLD=30
+        -AttributeSourceContext _context
+        -AttributeSnapshot _cached_snapshot / bool _snapshot_dirty
+        +Setup(UnitProgress)
+        ~SetupContext(AttributeSourceContext)
+        +InvalidateSnapshot()
+        +GetBaseValue(attrId) / GetTotalValue(attrId) / GetModifier(attrId) int
+        +GetActionPoints() int
+        +GetSnapshot() AttributeSnapshot
+        +ApplyPermanentAttributeChange(attrId, delta, source) bool
+    }
+    class AttributeSourceContext {
+        &lt;&lt;public sealed · 输入聚合 · 全 public 字段>>
+        unit_progress / skill_definitions / profession_defs
+        race_def / subrace_def / age_stage_rule
+        bloodline_def(_stage) / ascension_def(_stage)
+        versatility_pick / reserved_mp_max
+        trait/equipment/passive/temporary 4 组 AttributeModifierDefinition
+        stage_advancement_modifiers
+        +SetEffectiveAgeStage(rule, sourceType, sourceId)
+    }
+    class AttributeSnapshot {
+        &lt;&lt;public class · player/progression>>
+        -Dictionary~StringName, int~ _values
+        +SetValue(attrId, value)（自动同步 *_modifier）
+        +GetValue / HasValue
+        +ToDictionary()
+        +CalculateScoreModifier(score)$ floor((score-10)/2)
+        +CalculateSpellProficiencyBonus(level)$
+        +GetBaseAttributeModifierId(attrId)$
+    }
+
+    PartyEquipmentService ..> PartyWarehouseService : 可取/可持
+    PartyItemUseService ..> PartyWarehouseService
+    PartyItemUseService ..> ICharacterSkillLearningGateway : 学技能书（图⑳ CMM 实现）
+    PartyWarehouseService ..> EquipmentTraitRollService : 入库时铸造 trait
+    PartyWarehouseService ..> EquipmentDropService : 战利品 roll
+    AttributeService ..> AttributeSourceContext : 输入
+    AttributeService ..> AttributeSnapshot : 输出缓存
+  </pre></div>
+</section>
+
+<section id="d22">
+  <h2>图 ㉒ enemies 内容链 <span class="tag">10 基础对 + 12 动作对全清单</span></h2>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class EnemyContentRegistry {
+        &lt;&lt;public sealed : IValidatableRegistry, IDisposable · 624 行>>
+        -Dictionary~StringName, EnemyTemplateDef~ _enemy_templates
+        -Dictionary~StringName, EnemyAiBrainDef~ _enemy_ai_brains
+        -Dictionary~StringName, WildEncounterRosterDef~ _wild_encounter_rosters
+        ~ProjectDefinitions(ctx) EnemyContentDefinitionGraph
+        校验上下文: EnemyContentValidationContext(ItemDefinition, SkillDefinition)
+    }
+    class EnemyTemplateDef {
+        &lt;&lt;Resource · 988 行>>
+        +ToDefinition(itemDefinitions) EnemyTemplateDefinition
+    }
+    class EnemyTemplateDefinition {
+        &lt;&lt;internal sealed · 255 行 · frozen>>
+        TemplateId / DisplayName / BrainId / InitialStateId
+        EnemyCount / BodySize / CreatureLevel / HitDieSides / ActionThreshold
+        Tags / SaveAdvantageTags / DamageResistances
+        BaseAttributeOverrides / SkillLevels / SkillIds / DropEntries
+        Weapon EnemyWeaponProjectionDefinition（12 属性）
+        DerivedHpMax / DerivedAttackBonus
+        +GetInitialStateId(brain) fallback engage
+        +GetSkillLevel(skillId, fallback=1)
+        嵌套 record: EnemyWeaponDiceDefinition(DiceCount, DiceSides, FlatBonus)
+    }
+    class EnemyAiBrainDef {
+        &lt;&lt;Resource · 156 行>>
+        brain_id / default_state_id
+        score_profile BattleAiScoreProfile
+        states EnemyAiStateDef[]
+        transition_rules EnemyAiTransitionRuleDef[]
+        +ToDefinition() EnemyAiBrainDefinition
+    }
+    class EnemyAiBrainDefinition {
+        &lt;&lt;internal sealed · 43 行 · 图⑯>>
+    }
+    class DefPairs["基础 Def → Definition 对（10 对）"] {
+        EnemyTemplateDef → EnemyTemplateDefinition
+        EnemyAiBrainDef → EnemyAiBrainDefinition
+        EnemyAiStateDef → EnemyAiStateDefinition
+        EnemyAiTransitionRuleDef → EnemyAiTransitionRuleDefinition
+        EnemyAiTransitionConditionDef → EnemyAiTransitionConditionDefinition
+        EnemyAiGenerationSlotDef → EnemyAiGenerationSlotDefinition
+        DropEntryDef → DropEntryDefinition（record）
+        WildEncounterRosterDef → WildEncounterRosterDefinition
+        WildEncounterRosterStageDef → WildEncounterRosterStageDefinition
+        WildEncounterRosterUnitEntryDef → WildEncounterRosterUnitEntryDefinition（record）
+    }
+    class EnemyAiAction {
+        &lt;&lt;Resource · 动作基类>>
+    }
+    class EnemyAiActionDefinition {
+        &lt;&lt;internal abstract · 运行时基类>>
+    }
+    class ActionPairs["12 动作对（actions/ → definitions/，均 sealed : EnemyAiActionDefinition）"] {
+        UseUnitSkillAction → UseUnitSkillActionDefinition
+        UseGroundSkillAction → UseGroundSkillActionDefinition
+        UseMultiUnitSkillAction → UseMultiUnitSkillActionDefinition
+        MoveToMultiUnitSkillPositionAction → MoveToMultiUnitSkillPositionActionDefinition
+        UseRandomChainSkillAction → UseRandomChainSkillActionDefinition
+        UseChargeAction → UseChargeActionDefinition
+        UseChargePathAoeAction → UseChargePathAoeActionDefinition
+        MoveToRangeAction → MoveToRangeActionDefinition
+        MoveToAdvantagePositionAction → MoveToAdvantagePositionActionDefinition
+        UseGroundRepositionSkillAction → UseGroundRepositionSkillActionDefinition
+        RetreatAction → RetreatActionDefinition
+        WaitAction → WaitActionDefinition
+    }
+
+    EnemyContentRegistry *-- EnemyTemplateDef
+    EnemyContentRegistry *-- EnemyAiBrainDef
+    EnemyContentRegistry ..> DefPairs : 持有/转换
+    EnemyTemplateDef ..> EnemyTemplateDefinition : ToDefinition
+    EnemyAiBrainDef ..> EnemyAiBrainDefinition : ToDefinition
+    EnemyAiAction --|> Resource :（[GlobalClass] .tres）
+    EnemyAiActionDefinition <|-- ActionPairs
+    EnemyAiAction ..> EnemyAiActionDefinition : 一一对应 ToDefinition
+  </pre></div>
+</section>
+
+<section id="d23">
+  <h2>图 ㉓ 装备能力内容链 <span class="tag">authoring → definition → runtime handler 目录</span></h2>
+  <p class="desc">authoring 实体集中在 <code>EquipmentAbilityAuthoringDefs.cs</code>（574 行），53 个同名 1 行 stub 文件是 .tres 脚本锚点。<code>EquipmentAbilityBuiltInHandlerSpecs</code> 内置 3 条件 + 26 动作 + 10 个 trigger→timing 映射。挂载路径：<code>ItemDef.trait_ids → TraitDef.trait_id → BindingDef.trait_id</code>。</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+    direction TB
+
+    class EquipmentAbilityContentPackDef {
+        &lt;&lt;Resource [GlobalClass]>>
+        pack_id / schema_version=1 / load_order
+        dependencies StringName[]
+        bindings EquipmentAbilityBindingDef[]
+    }
+    class EquipmentAbilityBindingDef {
+        &lt;&lt;Resource>>
+        binding_id / trait_id / override_mode=add / replaces_binding_id
+        allowed_source_kinds / required_trait_categories
+        required_item_tags / supported_equipment_type_ids
+        state_schemas / granted_actions
+        temporal_progress_modifiers / weapon_profile_overlays / world_effects
+        reactions EquipmentAbilityReactionDef[]
+    }
+    class EquipmentAbilityReactionDef {
+        &lt;&lt;Resource>>
+        reaction_id / trigger / timing / priority
+        once_scope / requires_player_confirmation
+        condition_group EquipmentAbilityConditionGroupDef
+        roll_gate EquipmentRollGateDef
+        outcome_table EquipmentOutcomeTableDef
+        actions EquipmentAbilityActionDef[]
+    }
+    class EquipmentAbilityConditionGroupDef {
+        &lt;&lt;Resource · 递归>>
+        mode / negate
+        conditions EquipmentAbilityConditionDef[]
+        groups Resource[]（递归边故意 Resource 化）
+    }
+    class PayloadDefs["29 个具体 PayloadDef（均 [GlobalClass] Resource）"] {
+        条件×3: HasStatus / CompareFact / HasEquipmentTag
+        动作×26: AddDamageDice / ImmediateWeaponAttack / DealDamage
+        Heal / HealFromFact / AttackRollBonus / AttackRollAdvantage
+        CriticalHitOverride / DamageRollModeOverride / DamageReduction
+        LootQuantityMultiplier / ApplyStatus / ModifyActionPoints
+        ScheduleAreaEffect / ApplyBattleTerrainEffectAfterCheck
+        ApplyEdgeFeature / ModifyAbilityState / MarkTarget / ClearStatus
+        TriggerSkill / GrantSkill / SummonUnits / ConsumeSummonedUnits
+        ConsumeStatusStacks / SummonedUnitAttackRollModifier
+        EquipmentDurabilityDamage
+    }
+    class EquipmentAbilityContentRegistry {
+        &lt;&lt;internal sealed : IDisposable · 390 行>>
+        -_packsById / _bindingsById / _bindingsByTraitId
+        -_conditionSpecs / _actionSpecs / _triggerTimingSpecs
+        ~Rebuild(packs, ValidationContext) RegistryBuildResult(Success, Revision, Errors)
+        校验: EquipmentAbilityBindingValidator
+        ValidationContext: KnownTraitIds / KnownSkillIds / KnownStatusIds
+    }
+    class EquipmentAbilityBuiltInHandlerSpecs {
+        &lt;&lt;internal static · 420 行>>
+        BuildConditionSpecs() 3 条
+        BuildActionSpecs() 26 条（8 条带 preview consumer support）
+        BuildTriggerTimingSpecs() 10 条 trigger→timing 映射
+        HandlerSpec: HandlerId / Kind / Version / PayloadResourceType /
+        PayloadDefinitionType / MutationPolicy / ConsumerSupport / StateAccess
+    }
+    class RuntimeDefs["运行时 Definition（EquipmentAbilityRuntimeDefinitions.cs · 1001 行）"] {
+        EquipmentAbilityContentPackDefinition（PackId/LoadOrder/Bindings）
+        EquipmentAbilityBindingDefinition（BindingId/TraitId/4 个 IReadOnlySet/6 个 List）
+        EquipmentAbilityReactionDefinition（Trigger/Timing/Priority/ConditionGroup/…）
+        EquipmentConditionGroupDefinition（递归）
+        抽象基: ConditionPayloadDefinition(3 子类) / ActionPayloadDefinition(26 子类)
+        枚举×14: TriggerKind / TimingKind / HandlerKind / MutationPolicyKind…
+    }
+    class RuntimeConsumers["runtime 消费方（图⑭）"] {
+        BattleEquipmentAbilityRuntimeService
+        + 9 resolver
+    }
+
+    EquipmentAbilityContentPackDef *-- EquipmentAbilityBindingDef
+    EquipmentAbilityBindingDef *-- EquipmentAbilityReactionDef
+    EquipmentAbilityReactionDef *-- EquipmentAbilityConditionGroupDef
+    EquipmentAbilityConditionGroupDef *-- EquipmentAbilityConditionGroupDef : 递归
+    EquipmentAbilityReactionDef ..> PayloadDefs : condition/action payload
+    EquipmentAbilityContentRegistry ..> EquipmentAbilityContentPackDef : 加载
+    EquipmentAbilityContentRegistry ..> EquipmentAbilityBuiltInHandlerSpecs : 内置目录
+    EquipmentAbilityContentRegistry ..> RuntimeDefs : Rebuild 投影
+    EquipmentAbilityBuiltInHandlerSpecs ..> RuntimeDefs : Payload 类型对映射
+    RuntimeDefs ..> RuntimeConsumers : CollectActiveBindings
+  </pre></div>
+</section>
+
+<section id="d24">
+  <h2>图 ㉔ UI 与信号路由 <span class="tag">presentation · ConnectSignals 接线表原文</span></h2>
+  <p class="desc">全部 Window 只发 signal + 渲染 snapshot；<code>WorldMapSystem.ConnectSignals()</code> 是唯一路由点。下表为核心路由（signal 名与 proxy 方法均为源码原文）。<code>BattleMapPanel</code> 实际 10 个 signal（含 battle_loading_state_changed）。</p>
+  <div class="diagram"><pre class="mermaid">
+flowchart LR
+    subgraph Windows["Window（: ModalWindowShell）"]
+        SW["SettlementWindow 1053行<br/>action_requested(6参) / closed"]
+        SHW["ShopWindow 1077行<br/>action_requested(3参) / closed<br/>+ event ForgeActionRequested"]
+        PW["PartyManagementWindow 1538行<br/>leader_change / roster_change<br/>warehouse / contingency_setup_requested / closed"]
+        WHW["PartyWarehouseWindow 695行<br/>discard_one / discard_all / use_requested / closed"]
+        CSW["ContingencySetupWindow 294行<br/>save / charge / clear_charge_requested / closed"]
+        PCW["PromotionChoiceWindow 504行<br/>choice_submitted(3参) / cancelled"]
+        MRW["MasteryRewardWindow 157行 · confirmed"]
+        SEW["SubmapEntryWindow 318行 · confirmed / cancelled"]
+        BBW["BountyBoardWindow / NpcQuestOfferDialog<br/>action_requested(3参) / closed"]
+        BMP["BattleMapPanel（纯 renderer）<br/>cell_clicked/right/hovered<br/>skill_slot_selected / resolve_pressed<br/>cycle_variant / clear_skill<br/>equip/unequip_requested / loading_state_changed"]
+        WMV["WorldMapView 718行<br/>cell_clicked / cell_right_clicked"]
+    end
+
+    subgraph Router["WorldMapSystem（ConnectSignals · 40+ 路由）"]
+        WMS["signal → _on_* handler"]
+    end
+
+    subgraph Proxy["WorldMapRuntimeProxy 命令面"]
+        C1["CommandExecuteSettlementAction(SettlementActionRequest)"]
+        C2["CommandShopBuy / CommandShopSell"]
+        C3["CommandSetPartyLeader / ApplyPartyRoster / CommandOpenPartyWarehouse"]
+        C4["CommandWarehouseDiscardOne/All · CommandWarehouseUseItem"]
+        C5["SaveContingency/Charge/ClearCharge（直连 facade）"]
+        C6["SubmitPromotionChoice / CancelPromotionChoice / ConfirmActiveReward"]
+        C7["CommandConfirmSubmapEntry / BattleStart / ResourceHarvest / Cancel"]
+        C8["SelectBattleCell / CommandBattleSelectSkill / CommandBattleWaitOrResolve<br/>CommandBattleCycleVariant / CommandBattleClearSkill"]
+        C9["SelectWorldCell / InspectWorldCell"]
+        C10["CommandCloseActiveModal"]
+    end
+
+    SW -->|action_requested| WMS --> C1
+    SHW -->|action_requested / ForgeActionRequested| WMS --> C2
+    PW -->|leader / roster / warehouse| WMS --> C3
+    WHW -->|discard / use| WMS --> C4
+    CSW -->|save / charge / clear| WMS --> C5
+    PCW -->|choice / cancel| WMS --> C6
+    MRW -->|confirmed| WMS --> C6
+    SEW -->|confirmed / cancelled（按 modalId 分派）| WMS --> C7
+    BBW -->|action_requested| WMS --> C1
+    BMP -->|10 signal| WMS --> C8
+    WMV -->|click / right-click| WMS --> C9
+    Windows -->|closed 族| WMS --> C10
+
+    C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & C10 --> FAC["GameRuntimeFacade.Command*Typed<br/>→ RuntimeCommandResult → RenderRuntimeCommandResult<br/>→ WorldMapSystem.RenderWindows(modalId)<br/>按 RuntimeModalKinds.ToPayloadValue 逐窗口 Show/Hide"]
+  </pre></div>
+  <div class="callout info">
+    战斗格子悬停（battle_cell_hovered）只触发 <code>PreviewSelectedBattleSkillAtCoord</code> 预览高亮，不下发命令；contingency 三个 signal 直连 facade（不经 proxy）是少数例外。
+  </div>
+</section>
+
+<section id="delta">
+  <h2>与 2026-07-19 旧版评审的差异 <span class="tag">07-26 首测（22 个重构提交后）+ 08-14 复核（再 83 个提交后）</span></h2>
+  <table>
+    <tr><th>旧评审条目（07-19 md）</th><th>2026-07-26 实测</th><th>2026-08-14 复核 @6545d837</th><th>图</th></tr>
+    <tr><td>BattleUnitState 2797 行 god object（P2-9）</td><td class="good">19 个 typed substate 组合（e4b5b003），行数 40~432 不等；主类 3431+571 行但状态访问经 substate 间接</td><td class="warn-t">substate 结构保持 19 个；主类继续长到 <b>3527+563 行</b>。物理拆分稳定，god object 的<b>结构</b>问题未动</td><td>⑩</td></tr>
+    <tr><td>BattleAiMutationGuard 3208~3438 行（P3-14）</td><td class="good">189 行核心 + 快照模型 4 文件；#if MAGIC_AI_MUTATION_DIAGNOSTICS 排除出 Release</td><td class="good">保持 189 行；<code>#if</code> 闸门仍在（<code>BattleAiService.cs:93</code> 唯一启用点）。<b>本条可关闭</b></td><td>⑯</td></tr>
+    <tr><td>GameRuntimeFacade 7 partial / ~5316 行，sidecar 回指 facade 本体</td><td>16 partial；13 个 port 接口为唯一能力面，12 个 sidecar 只持 WeakReference~Port~；字段仍 internal</td><td class="good"><b>16→18 partial / 合计 7,914 行</b>。port 面保持 13 个未扩散。<b>暴露面须按种类拆读</b>：字段数较评审时 ~75 本就是下降的，真正的大开门在 internal <b>方法</b>。<br><b>2026-08-14 已整改</b>：internal 声明 344→<b>266</b>，其中字段 52→<b>23</b>、方法 287→<b>238</b>。做法：①71 个零外部引用成员直接转 private；②<code>RuntimeTransaction</code> 唯一的 production 字段读改走 <code>CaptureRootWorldSnapshot()</code>/<code>BindRootWorldData()</code>/<code>ActiveGameSession</code>，并把它对 <code>GameSession</code> 的裸字段写收进 <code>RestoreRuntimeStateForRollback()</code>；③测试对 9 个状态字段的 175 处读取改走 <code>IGameRuntimeSnapshotSource</code> 既有 getter，夹具构造收敛为单一 <code>SetupForTestFixture()</code>。全套件 469/470</td><td>⑦⑧</td></tr>
+    <tr><td>无边界强制：全局命名空间，越层编译期不可见（P0-1）</td><td class="good">layer_rules.json + Roslyn analyzer + baseline 编译期强制 10 层 5 禁则（c42c5845）</td><td class="good">保持；<code>layer_baseline.json</code> <code>entries</code> 仍为<b>空数组</b>（零豁免）。<b>注意原条目的证据是错的</b>：C# namespace 无访问控制，见顶部纠正</td><td>①</td></tr>
+    <tr><td>违规 1：PartyState → PendingCharacterReward(systems/progression)</td><td class="good">已消除，PendingCharacterReward 纯化</td><td class="good">保持；<code>systems/progression/</code> 下仅余两个孤儿 <code>.uid</code>，无 <code>.cs</code>。<b>可关闭</b></td><td>⑲</td></tr>
+    <tr><td>违规 2：CombatEffectDef → BattleAttackRollModifierSpec(battle/core)</td><td class="warn-t">降级存续：spec 移至 content/skills；16 个 player 文件仍引用 battle/_interop</td><td class="good"><b>应判已解</b>：spec 现属 <code>content/skills</code>→content_definition，<code>CombatEffectDef</code> 属 content_authoring，authoring→definition 不在任何 denyRule 内；_interop 引用面降至 14 文件且显式划层。空 baseline 是机械证明</td><td>④</td></tr>
+    <tr><td>违规 3：DamageResolver ⇄ EquipmentAbilityRuntimeService 循环</td><td class="good">已解并细化为 3 个窄接口（2 Query + 1 Sink）</td><td class="good">保持：<code>IBattleEquipmentDamageQuery</code> / <code>IBattleEquipmentAttackCheckQuery</code> / <code>IBattleEquipmentCombatReactionSink</code> 均在。<b>可关闭</b>（注意 07-19 md 写的接口名 <code>IBattleEquipmentAbilityReactionService</code> 已不存在，按名检索会扑空）</td><td>⑬⑭</td></tr>
+    <tr><td>违规 4/5：registry → AttributeService；Builder → utils validator</td><td class="good">scripts/utils 已清空（e7644ed2）</td><td class="good">保持 0 个 .cs；<code>WorldMapContentValidator</code>/<code>WorldPresetRegistry</code> 稳定在 <code>systems/content/world/</code>。<b>可关闭</b></td><td>④</td></tr>
+    <tr><td>AI evaluator 12 个无公共接口（图 5）</td><td>13 个（新增 Objective evaluator），仍无公共基类；共享逻辑下沉 4 个 static 工具类</td><td class="warn-t"><b>14 个</b>，仍无公共基类/接口（全部 <code>internal sealed class</code> 独立声明）；<code>IBattleAiScoreContext</code> 只约束打分上下文，不约束 evaluator 本身</td><td>⑯</td></tr>
+    <tr><td>序列化散布 ~15 个 State 类（P3-17）</td><td>仍在（101 处 ToDictionary / 49 文件）</td><td class="warn-t">继续扩散：<b>125 处 To/FromDictionary 方法声明 / 74 个文件</b>（同口径：方法声明数，不含 LINQ 调用）。<code>PartyState.SaveSnapshot</code> 780→<b>846 行</b></td><td>⑤</td></tr>
+    <tr><td>BattleRuntimeModule 服务接线 ×3 重复（P2-12）</td><td class="warn-t">FinishSetup 单链 + BorrowerSet 集中 7 个 borrower；~40 个 internal 服务字段 hub 形态未变</td><td class="warn-t">生产路径确为 <code>FinishSetup</code> 单链（L432）；但同一段 Setup 序列仍被复制 3 份——<code>_ensure_sidecars_ready()</code>(L1533) 整段复制，<code>ConfigureDamageResolverForTests</code>(L1687)/<code>ConfigureHitResolverForTests</code>(L1735) 各复制子集，<b>4 处需同步</b>。另：这两个 <code>public *ForTests</code> 钩子常驻 production</td><td>⑪</td></tr>
+    <tr><td>WorldMapRuntimeProxy 740 行宽 pass-through（P2-13）</td><td>746 行：查询面 ~55 + 命令面 ~42 方法，定位明确</td><td class="good">746 行，一行未变。已定性为“有职责的包装层”，<b>可关闭</b></td><td>⑧</td></tr>
+    <tr><td class="warn-t"><b>新增（07-26 后出现，旧评审无此条）</b></td><td>—</td><td class="warn-t"><b>拆分回潮</b>：<code>BattleEquipmentAbilityRuntimeService</code> 2,226→<b>3,611 行（+62%）</b>，已回到其 07-19 拆分前水位（7,472 行）的 48%，并成为全项目最大单文件；拆出的 10 个 resolver 全部仍在，是主文件自身重新长大。Top10 大文件中 battle 占 6 个，并新进 <code>SkillDefinition</code> 3,513 / <code>SkillCombatProfileValidator</code> 3,104 / <code>GameRuntimeBattleSelection</code> 3,057</td><td>⑭</td></tr>
+  </table>
+  <div class="callout info">
+    <b>总体格局（2026-08-14 复核）</b>：<b>边界侧已经赢了</b>——P0 的“无边界强制”“循环依赖”与图⑥ 全部 6 条越层边均已闭环，且由空 baseline 的 analyzer 机械保证不回潮；07-19 md 的 17 条问题清单中 <b>7 条可正式关闭</b>（1 边界强制 / 4 循环依赖 / 6 越层边 / 11 Def 常量重复 / 13 proxy 定性 / 14 诊断体量 / 15 utils 抽屉），2 条部分收敛（7 modal 表示 / 8 字典往返），<b>8 条仍开放</b>（2/3/5/9/10/12/16/17，其中 10 已定性为「不修」）。
+    <b>剩余债务全部在“层内”，analyzer 按定义抓不到</b>：① 两个 composition hub 的 internal 暴露面与两阶段构造（<code>setup()</code> 仍 14 参）——<b>两个 hub 的问题形状完全不同，已据此分别处理</b>：facade 的生产侧封装本就基本干净（52 个字段里仅 4 个被 production 外部读），<b>2026-08-14 已整改到字段 23 / 方法 238</b>，剩余为 collaborator 对象与 238 个 internal 方法（其中 177 个被 <code>WorldMapRuntimeProxy</code>、<code>SettlementCommandHandler</code> 等既定协作者调用，应逐步归入对应 port）；<b>module 则完全不同</b>——50 个字段里 <b>39 个</b>被 production 外部读、分布在 <b>61 个文件</b>，且字段几乎全是<b>服务引用</b>（<code>_layered_barrier_service</code> 被 16 个文件读、<code>_skill_resolution_rules</code> 10 个），是真正的 service locator，改可见性无效。<br>
+    <b>2026-08-14 已启动按消费者逐个解耦，并建立防回潮机制</b>：首个消费者 <code>BattleTimelineDriver</code> 完成——它原持 <code>WeakReference&lt;BattleRuntimeModule&gt;</code> 穿透 hub 取 19 个成员（6 服务 + 12 方法 + state），现改为只依赖 <code>IBattleTimelineRuntimePort</code>（22 个<b>行为</b>成员，不暴露服务对象），由 <code>BattleTimelineBridgeService</code>（一个 <code>BattleRuntimeModuleBorrower</code>）实现，与既有 <code>IBattleContingencyRuntimePort</code> 同一套模式。
+    <b>关键是那道棘轮</b>：新增 <code>battle_runtime_isolated</code> 层 + <code>battle-isolated-to-hub</code> 禁则，已解耦的消费者<b>再引用 <code>BattleRuntimeModule</code> 即编译失败</b>（已实测验证）——针对的正是本页记录过的回潮失败模式。后续每解耦一个消费者，只需把文件加进该层的 pathMappings。<br>
+    该禁则当场逼出一处真实残留：<code>BattleDefeatHandlingOptions</code> 这个纯数据值对象声明在 <code>BattleRuntimeModule.cs</code> 内因而被归为 composition，已下移至 <code>battle/core/</code>（domain_state），与其字段类型 <code>BattleKillProvenance</code> 同层。全套件 470/470——注意 <code>layer_rules.json</code> 把 hub 显式划入 composition，其宽接触面<b>按设计合法</b>，门禁结构上无法报警；② battle 域占比继续上升（51% → 52.9% → <b>54.1%</b>）；③ State 自描述序列化扩散到 74 文件；④ 14 evaluator 仍无公共接口，facade 端口成员仍宽（SnapshotSource 65 / SettlementCommandPort ~100）；⑤ 已拆分文件出现体量回潮，说明“拆文件”不等于“拆职责”。
+    <b>下一步性价比最高的仍是建议 3（收敛 facade 字段可见性 internal → private + 明确方法）</b>——它是唯一既没被 analyzer 覆盖、又持续恶化的一项。
+  </div>
+</section>
+
+</main>
+
+<footer>
+  结构图生成 2026-07-26 @ ff2c2f65（签名级静态分析；scripts/ 992 个 .cs / 302,881 行）·
+  计量与结论复核 2026-08-14 @ 6545d837（scripts/ 1,079 个 .cs / 361,352 行；tests/ 549 个 .cs / 251,536 行）——
+  24 张图的签名级内容未在本次重验，引用前请对照源码 ·
+  前版评审：docs/reviews/architecture_review_2026-07-19.md（时点记录，其 P0-1 的 namespace 证据已被本页顶部纠正）
+</footer>
+
+<button class="back-top" id="backTop" title="返回顶部">↑</button>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'default',
+    flowchart: { curve: 'basis', htmlLabels: true, useMaxWidth: false },
+    class: { useMaxWidth: false },
+    securityLevel: 'loose'
+  });
+
+  function addToolbar(container, pz) {
+    const bar = document.createElement('div');
+    bar.className = 'zoom-toolbar';
+    const mk = (label, title, fn) => {
+      const b = document.createElement('button');
+      b.textContent = label; b.title = title;
+      b.addEventListener('click', fn);
+      bar.appendChild(b);
+      return b;
+    };
+    mk('+', '放大', () => pz.zoomIn());
+    mk('−', '缩小', () => pz.zoomOut());
+    mk('⤢', '适应窗口', () => { pz.resize(); pz.fit(); pz.center(); });
+    mk('⟳', '重置', () => pz.resetZoom());
+    mk('⛶', '全屏切换', () => {
+      container.classList.toggle('fullscreen');
+      setTimeout(() => { pz.resize(); pz.fit(); pz.center(); }, 50);
+    });
+    container.appendChild(bar);
+    const hint = document.createElement('div');
+    hint.className = 'zoom-hint';
+    hint.textContent = '滚轮缩放 · 拖拽平移 · 双击放大';
+    container.appendChild(hint);
+  }
+
+  // 逐图独立渲染：任何一张图失败只影响自身，其余图照常渲染并获得缩放能力
+  async function renderDiagram(container, index) {
+    const pre = container.querySelector('.mermaid');
+    if (!pre) return;
+    const source = pre.textContent;
+    try {
+      const { svg } = await mermaid.render('arch-diagram-' + index, source);
+      pre.innerHTML = svg;
+      const svgEl = pre.querySelector('svg');
+      if (!svgEl) throw new Error('mermaid 未产出 svg');
+      svgEl.style.maxWidth = 'none';
+      const pz = svgPanZoom(svgEl, {
+        zoomEnabled: true, controlIconsEnabled: false,
+        fit: true, center: true, minZoom: 0.1, maxZoom: 20,
+        // 滚轮/双击由下方手动桥接（部分环境下 svg-pan-zoom 自带监听不生效）
+        dblClickZoomEnabled: false, mouseWheelZoomEnabled: false,
+        preventMouseEventsDefault: true, contain: false
+      });
+      // 滚轮缩放（以鼠标位置为中心）
+      container.addEventListener('wheel', e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.25 : 0.8;
+        const rect = svgEl.getBoundingClientRect();
+        pz.zoomAtPointBy(factor, { x: e.clientX - rect.left, y: e.clientY - rect.top });
+      }, { passive: false });
+      // 双击放大
+      container.addEventListener('dblclick', e => {
+        e.preventDefault();
+        const rect = svgEl.getBoundingClientRect();
+        pz.zoomAtPointBy(1.6, { x: e.clientX - rect.left, y: e.clientY - rect.top });
+      });
+      addToolbar(container, pz);
+    } catch (err) {
+      console.error('diagram #' + (index + 1) + ' render failed:', err);
+      const box = document.createElement('div');
+      box.style.cssText = 'position:absolute;inset:12px;overflow:auto;background:#fff6f6;' +
+        'border:1px solid #d33;border-radius:8px;padding:14px;color:#a33;' +
+        'font:13px/1.6 monospace;white-space:pre-wrap;z-index:6;';
+      box.textContent = '该图解析失败（其余图不受影响，可正常缩放）。\n\n' +
+        (err && err.message ? err.message : String(err)) +
+        '\n\n—— 图源 ——\n' + source.slice(0, 2000);
+      container.appendChild(box);
+    }
+  }
+
+  (async () => {
+    const containers = [...document.querySelectorAll('.diagram')];
+    // 串行渲染（mermaid.render 对同 id 并发不安全），但每张图独立 try/catch
+    for (let i = 0; i < containers.length; i++) {
+      await renderDiagram(containers[i], i);
+    }
+  })();
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.diagram.fullscreen .zoom-toolbar button[title="全屏切换"]')
+        .forEach(b => b.click());
+    }
+  });
+
+  // 返回顶部
+  const backTop = document.getElementById('backTop');
+  window.addEventListener('scroll', () => {
+    backTop.classList.toggle('show', window.scrollY > 600);
+  }, { passive: true });
+  backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+
+</body>
+</html>

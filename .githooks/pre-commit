@@ -1,0 +1,19 @@
+#!/bin/sh
+# Repository policy: Git holds text only. Images, animation frames, audio, video,
+# 3D models, fonts, archives and other binaries stay on disk (see AGENTS.md).
+# Enable once per clone: git config core.hooksPath .githooks
+
+banned_ext='[.](png|jpe?g|gif|webp|bmp|tga|tiff?|ico|icns|svgz?|psd|psb|kra|xcf|ase|aseprite|exr|hdr|dds|ktx2?|basis|wav|mp3|ogg|oga|opus|flac|aac|m4a|wma|aiff?|midi?|mp4|webm|avi|mov|mkv|m4v|ogv|wmv|flv|fbx|glb|gltf|obj|mtl|blend1?|dae|3ds|stl|ply|usdz?|abc|vox|ttf|otf|woff2?|eot|zip|7z|rar|tar|gz|tgz|bz2|xz|dll|exe|pdb|so|dylib|pck|res|scn|pdf|docx?|xlsx?|pptx?)$'
+
+rejected=$(git -c core.quotepath=off diff --cached --numstat --no-renames --diff-filter=ACMT |
+	awk -F '\t' -v re="$banned_ext" '
+		$1 == "-" && $2 == "-" { print "  binary:    " $3; next }
+		tolower($3) ~ re { print "  extension: " $3 }
+	')
+
+if [ -n "$rejected" ]; then
+	echo "pre-commit: non-text content is not allowed in this repository:" >&2
+	echo "$rejected" >&2
+	echo "Keep these files on disk only; unstage with: git restore --staged <path>" >&2
+	exit 1
+fi

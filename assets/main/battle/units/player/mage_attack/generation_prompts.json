@@ -1,0 +1,81 @@
+{
+  "generator": "built-in image_gen",
+  "reference": "../basic_mage_4way.png",
+  "layout": "3x3 row-major",
+  "poses": [
+    "Guard",
+    "Raise",
+    "Backswing",
+    "Swing",
+    "Contact",
+    "FollowThrough",
+    "Retract",
+    "Recover",
+    "ReturnGuard"
+  ],
+  "prompts": [
+    {
+      "kind": "mage",
+      "direction": "front_right",
+      "prompt": "Use case: stylized-concept. Asset type: production 2D hand-painted isometric tactical-RPG character animation sprite atlas, TRANSPARENT alpha PNG, square 1536 by 1536. Reference image is the existing exact character identity, outfit, colors, weapon and four-view camera guide. Create ONE atlas for ONE direction only. Exactly 3 columns by 3 rows, exactly 9 full-body isolated animation poses, row-major timeline, equal 512x512 cells, no labels/grid/text/borders. Same character scale and fixed planted boot contact points in every cell; center between feet at cell-local (256,465), allow plenty of transparent padding around head and entire staff. No cropping, no overlap between cells. Orthographic mildly elevated three-quarter camera stays completely fixed. Hand-painted detailed fantasy game illustration matching reference, clean cutout silhouette. These MUST be DIFFERENT articulated arm, shoulder, torso and staff poses of one real continuous attack/casting motion, not nine standing copies and not simply rotating the whole character image. Timeline: 00 Guard relaxed original stance; 01 Raise staff forearm and free casting hand; 02 Backswing pull staff and shoulders back to gather force; 03 Swing torso and arms begin driving forward; 04 Contact extend the staff head decisively in the facing target direction with clear forward casting gesture; 05 FollowThrough slight forward torso lean, staff and sleeve follow motion; 06 Retract pull staff and free hand back; 07 Recover elbows relax and body rises; 08 ReturnGuard same neutral pose as 00. Staff remains a long complete continuous wooden staff in the SAME hand throughout, use a controlled arc with the tip kept inside each cell. Preserve anatomy and exact clothing in all nine frames. No magical projectiles, glows, sparks, auras, VFX, shadows on ground, floors or background colors; true transparent empty background.\nCharacter: elderly white man with shoulder-length wavy silver hair, full grey beard, deep navy-blue hooded robe with intricate gold embroidery and long hanging panels, brown leather belt and small gold-marked leather spell pouch, brown boots. Long knotted wooden staff with a large faceted blue crystal at its head, exactly as reference. Hood is down behind neck. No hat, no armor, no book, no sword. FRONT-RIGHT: face and chest visible, nose and attack direction point diagonally to SCREEN RIGHT and slightly DOWN; copy the upper-right character in the reference sheet."
+    },
+    {
+      "kind": "mage",
+      "direction": "front_left",
+      "prompt": "Use case: stylized-concept. Asset type: production 2D hand-painted isometric tactical-RPG character animation sprite atlas, TRANSPARENT alpha PNG, square 1536 by 1536. Reference image is the existing exact character identity, outfit, colors, weapon and four-view camera guide. Create ONE atlas for ONE direction only. Exactly 3 columns by 3 rows, exactly 9 full-body isolated animation poses, row-major timeline, equal 512x512 cells, no labels/grid/text/borders. Same character scale and fixed planted boot contact points in every cell; center between feet at cell-local (256,465), allow plenty of transparent padding around head and entire staff. No cropping, no overlap between cells. Orthographic mildly elevated three-quarter camera stays completely fixed. Hand-painted detailed fantasy game illustration matching reference, clean cutout silhouette. These MUST be DIFFERENT articulated arm, shoulder, torso and staff poses of one real continuous attack/casting motion, not nine standing copies and not simply rotating the whole character image. Timeline: 00 Guard relaxed original stance; 01 Raise staff forearm and free casting hand; 02 Backswing pull staff and shoulders back to gather force; 03 Swing torso and arms begin driving forward; 04 Contact extend the staff head decisively in the facing target direction with clear forward casting gesture; 05 FollowThrough slight forward torso lean, staff and sleeve follow motion; 06 Retract pull staff and free hand back; 07 Recover elbows relax and body rises; 08 ReturnGuard same neutral pose as 00. Staff remains a long complete continuous wooden staff in the SAME hand throughout, use a controlled arc with the tip kept inside each cell. Preserve anatomy and exact clothing in all nine frames. No magical projectiles, glows, sparks, auras, VFX, shadows on ground, floors or background colors; true transparent empty background.\nCharacter: elderly white man with shoulder-length wavy silver hair, full grey beard, deep navy-blue hooded robe with intricate gold embroidery and long hanging panels, brown leather belt and small gold-marked leather spell pouch, brown boots. Long knotted wooden staff with a large faceted blue crystal at its head, exactly as reference. Hood is down behind neck. No hat, no armor, no book, no sword. FRONT-LEFT: face and chest visible, nose and attack direction point diagonally to SCREEN LEFT and slightly DOWN; copy the upper-left character in the reference sheet."
+    },
+    {
+      "kind": "mage",
+      "direction": "back_left",
+      "prompt": "Use case: stylized-concept. Asset type: production 2D hand-painted isometric tactical-RPG character animation sprite atlas, TRANSPARENT alpha PNG, square 1536 by 1536. Reference image is the existing exact character identity, outfit, colors, weapon and four-view camera guide. Create ONE atlas for ONE direction only. Exactly 3 columns by 3 rows, exactly 9 full-body isolated animation poses, row-major timeline, equal 512x512 cells, no labels/grid/text/borders. Same character scale and fixed planted boot contact points in every cell; center between feet at cell-local (256,465), allow plenty of transparent padding around head and entire staff. No cropping, no overlap between cells. Orthographic mildly elevated three-quarter camera stays completely fixed. Hand-painted detailed fantasy game illustration matching reference, clean cutout silhouette. These MUST be DIFFERENT articulated arm, shoulder, torso and staff poses of one real continuous attack/casting motion, not nine standing copies and not simply rotating the whole character image. Timeline: 00 Guard relaxed original stance; 01 Raise staff forearm and free casting hand; 02 Backswing pull staff and shoulders back to gather force; 03 Swing torso and arms begin driving forward; 04 Contact extend the staff head decisively in the facing target direction with clear forward casting gesture; 05 FollowThrough slight forward torso lean, staff and sleeve follow motion; 06 Retract pull staff and free hand back; 07 Recover elbows relax and body rises; 08 ReturnGuard same neutral pose as 00. Staff remains a long complete continuous wooden staff in the SAME hand throughout, use a controlled arc with the tip kept inside each cell. Preserve anatomy and exact clothing in all nine frames. No magical projectiles, glows, sparks, auras, VFX, shadows on ground, floors or background colors; true transparent empty background.\nCharacter: elderly white man with shoulder-length wavy silver hair, full grey beard, deep navy-blue hooded robe with intricate gold embroidery and long hanging panels, brown leather belt and small gold-marked leather spell pouch, brown boots. Long knotted wooden staff with a large faceted blue crystal at its head, exactly as reference. Hood is down behind neck. No hat, no armor, no book, no sword. BACK-LEFT: back of head and back of robe dominate; character faces diagonally to SCREEN LEFT and UP, away from camera; copy the lower-left character in the reference sheet. Do not turn into a front view."
+    },
+    {
+      "kind": "mage",
+      "direction": "back_right",
+      "prompt": "Use case: stylized-concept. Asset type: production 2D hand-painted isometric tactical-RPG character animation sprite atlas, TRANSPARENT alpha PNG, square 1536 by 1536. Reference image is the existing exact character identity, outfit, colors, weapon and four-view camera guide. Create ONE atlas for ONE direction only. Exactly 3 columns by 3 rows, exactly 9 full-body isolated animation poses, row-major timeline, equal 512x512 cells, no labels/grid/text/borders. Same character scale and fixed planted boot contact points in every cell; center between feet at cell-local (256,465), allow plenty of transparent padding around head and entire staff. No cropping, no overlap between cells. Orthographic mildly elevated three-quarter camera stays completely fixed. Hand-painted detailed fantasy game illustration matching reference, clean cutout silhouette. These MUST be DIFFERENT articulated arm, shoulder, torso and staff poses of one real continuous attack/casting motion, not nine standing copies and not simply rotating the whole character image. Timeline: 00 Guard relaxed original stance; 01 Raise staff forearm and free casting hand; 02 Backswing pull staff and shoulders back to gather force; 03 Swing torso and arms begin driving forward; 04 Contact extend the staff head decisively in the facing target direction with clear forward casting gesture; 05 FollowThrough slight forward torso lean, staff and sleeve follow motion; 06 Retract pull staff and free hand back; 07 Recover elbows relax and body rises; 08 ReturnGuard same neutral pose as 00. Staff remains a long complete continuous wooden staff in the SAME hand throughout, use a controlled arc with the tip kept inside each cell. Preserve anatomy and exact clothing in all nine frames. No magical projectiles, glows, sparks, auras, VFX, shadows on ground, floors or background colors; true transparent empty background.\nCharacter: elderly white man with shoulder-length wavy silver hair, full grey beard, deep navy-blue hooded robe with intricate gold embroidery and long hanging panels, brown leather belt and small gold-marked leather spell pouch, brown boots. Long knotted wooden staff with a large faceted blue crystal at its head, exactly as reference. Hood is down behind neck. No hat, no armor, no book, no sword. BACK-RIGHT: back of head and back of robe dominate; character faces diagonally to SCREEN RIGHT and UP, away from camera; copy the lower-right character in the reference sheet. Do not turn into a front view."
+    }
+  ],
+  "corrections": [
+    {
+      "kind": "mage",
+      "direction": "back_left",
+      "prompt": "Use case: precise-object-edit. Edit this exact transparent 3x3 nine-frame hand-painted mage sprite atlas. KEEP the exact layout, every character scale, boot position, deep blue gold robe, silver hair, long blue-crystal staff, transparent alpha, and the BACK-LEFT facing seen from behind. Correct ONLY the incorrect staff hand in frame 02 (top-right cell) and frame 06 (bottom-left cell). In those two frames the staff MUST be gripped by the SAME SCREEN-LEFT arm that grips it in frame 00 top-left and frame 01 top-middle. The left side shoulder in the picture supplies the bent casting elbow; raise that SCREEN-LEFT staff hand near/above the LEFT shoulder, keep staff on the left side, staff blue tip pointed toward upper-left. The SCREEN-RIGHT arm is the empty free casting hand and must NOT hold the staff. This is a mirrored arm-pose correction within those two cells only, NOT a horizontal flip of the character or whole sheet. Back of head and robe continue facing away toward SCREEN LEFT in all frames. Do not change the other seven frames. Preserve the whole continuous long staff with 20px clear padding inside each cell; no cutting off tips, no VFX, no opaque background, no text.",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-da1688fd-846d-47b1-91f7-ea72a5e50685.png"
+    }
+  ],
+  "back_left_final": {
+    "kind": "mage",
+    "direction": "back_left",
+    "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-29d62974-b802-47fd-95b7-af366879fddb.png",
+    "prompt": "Use case: precise-object-edit. This input is a finished transparent 3x3 animation atlas for the BACK-RIGHT direction. Create the matching BACK-LEFT atlas by reflecting EACH CHARACTER horizontally WITHIN ITS OWN CELL. Keep the nine cells and their row-major chronological order exactly where they are; do NOT reverse the column order. In every frame the character must now look upper-left away from camera, back still visible. The casting long wooden blue-crystal STAFF must be held on SCREEN LEFT consistently in all nine frames (including top-right windup and bottom-left retract), exactly the reflected pose of the reference. The empty hand is the other hand throughout. Match the original detailed hand-painted style, robe, all identity features, each pose's arm articulation, feet and scale. Keep actual alpha transparency and full complete weapon tips, boots, garment inside their cells. No VFX/background/text/grid. Result is exactly nine different animation poses with the same time order as input: Guard, Raise, Backswing, Swing, Contact, FollowThrough, Retract, Recover, ReturnGuard. This requested reflection applies to each sprite, not to positions of the cells."
+  },
+  "selected_outputs": [
+    {
+      "kind": "mage",
+      "direction": "front_right",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-d38580a5-2db5-4004-a748-9f57ecfbb227.png"
+    },
+    {
+      "kind": "mage",
+      "direction": "front_left",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-f7f4c0f0-f591-4221-8a0d-a98a0458a3ee.png"
+    },
+    {
+      "kind": "mage",
+      "direction": "back_right",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-29d62974-b802-47fd-95b7-af366879fddb.png"
+    },
+    {
+      "kind": "mage",
+      "direction": "back_left",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-b70b83e3-c2d5-48ba-a62f-21ba9112c106.png"
+    }
+  ],
+  "visual_review": "Four directions verified; same outfit and original staff/wand retained; articulated attacks, no VFX. Back-left hand consistency corrected using a mirrored-direction redraw of reviewed back-right sheet. Per-frame boot anchor calibration required; exact pixel coordinates vary in generated art.",
+  "selected_correction": "none; first targeted correction was discarded",
+  "actual_image_size": [1254, 1254],
+  "pixel_format": "RGBA",
+  "alpha_range": [0, 255],
+  "opaque_border_pixels_each_output": 0,
+  "status": "complete"
+}

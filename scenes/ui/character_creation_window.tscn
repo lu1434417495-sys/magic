@@ -1,0 +1,592 @@
+[gd_scene load_steps=7 format=3]
+; Scene purpose: Fullscreen illustrated character creation; only the current choice is revealed.
+; Review focus: verify unique node names match @onready bindings, per-row PanelContainer wraps badge/name/value/threshold cells, and ScanContainer clip_contents stays enabled.
+
+[ext_resource type="Script" path="res://scripts/ui/CharacterCreationWindow.cs" id="1_ccw"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/character_creation_theme.tres" id="2_creation_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/character_creation/fate_observatory.png" id="3_observatory"]
+[ext_resource type="Texture2D" path="res://assets/ui/character_creation/astral_rule.svg" id="4_rule"]
+[ext_resource type="Shader" path="res://assets/ui/character_creation/reading_veil.gdshader" id="5_veil"]
+
+[sub_resource type="ShaderMaterial" id="ReadingVeil"]
+resource_local_to_scene = true
+shader = ExtResource("5_veil")
+shader_parameter/ui_start = 0.47
+
+[node name="CharacterCreationWindow" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ccw")
+theme = ExtResource("2_creation_theme")
+
+[node name="CreationBackdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_observatory")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+material = SubResource("ReadingVeil")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.008, 0.012, 0.02, 0.08)
+
+[node name="BookSignature" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.055
+anchor_top = 0.875
+anchor_right = 0.34
+anchor_bottom = 0.975
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Realm" type="Label" parent="BookSignature"]
+layout_mode = 2
+mouse_filter = 2
+text = "D R A G O N   R E A L M"
+theme_override_colors/font_color = Color(0.78, 0.64, 0.42, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="BookTitle" type="Label" parent="BookSignature"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CreationBookTitle"
+text = "命运之书"
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.47
+anchor_top = 0.06
+anchor_right = 0.95
+anchor_bottom = 0.94
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(600, 600)
+layout_mode = 2
+theme_type_variation = &"CreationPanel"
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 26
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ChapterLabel" type="Label" parent="CenterContainer/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.64, 0.42, 1)
+theme_override_font_sizes/font_size = 13
+text = "命 运 之 书"
+
+[node name="TitleRow" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content"]
+layout_mode = 2
+alignment = 0
+theme_override_constants/separation = 14
+
+[node name="TitleLineLeft" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/TitleRow"]
+custom_minimum_size = Vector2(72, 2)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.78, 0.62, 0.3, 0.85)
+
+[node name="TitleSigilLeft" type="Label" parent="CenterContainer/Panel/Margin/Content/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.32, 1)
+theme_override_font_sizes/font_size = 22
+text = "◆"
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.46, 1)
+theme_override_font_sizes/font_size = 30
+text = "建卡"
+
+[node name="ChapterSubtitle" type="Label" parent="CenterContainer/Panel/Margin/Content"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.7, 0.67, 0.59, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="ChapterRule" type="TextureRect" parent="CenterContainer/Panel/Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 18)
+mouse_filter = 2
+texture = ExtResource("4_rule")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="TitleSigilRight" type="Label" parent="CenterContainer/Panel/Margin/Content/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.32, 1)
+theme_override_font_sizes/font_size = 22
+text = "◆"
+
+[node name="TitleLineRight" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/TitleRow"]
+custom_minimum_size = Vector2(72, 2)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.78, 0.62, 0.3, 0.85)
+
+[node name="ScanContainer" type="Control" parent="CenterContainer/Panel/Margin/Content"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ScanLight" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/ScanContainer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(110, 3)
+layout_mode = 0
+offset_right = 110.0
+offset_bottom = 3.0
+color = Color(1.0, 0.78, 0.32, 0.55)
+
+[node name="StatusRow" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="RerollCountLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 18
+text = "Reroll 次数：0"
+
+[node name="LuckTierLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "出生运势 +2  ✦✦✦✦✦"
+
+[node name="NamePhase" type="VBoxContainer" parent="CenterContainer/Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NameIntroLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/NamePhase"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.756863, 0.835294, 0.956863, 1)
+theme_override_font_sizes/font_size = 15
+text = "请输入主角姓名。留空则使用默认名称“主角”。"
+
+[node name="NameInput" type="LineEdit" parent="CenterContainer/Panel/Margin/Content/NamePhase"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "主角"
+max_length = 24
+
+[node name="NameButtons" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content/NamePhase"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="NameCancelButton" type="Button" parent="CenterContainer/Panel/Margin/Content/NamePhase/NameButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "取消"
+
+[node name="NameConfirmButton" type="Button" parent="CenterContainer/Panel/Margin/Content/NamePhase/NameButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+text = "铭刻姓名"
+
+[node name="AttributePhase" type="VBoxContainer" parent="CenterContainer/Panel/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NamePreviewLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 15
+text = "角色名："
+
+[node name="AttributeHint" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.756863, 0.835294, 0.956863, 1)
+theme_override_font_sizes/font_size = 14
+text = "每项属性范围 4-14。预期下限只能输入 4-14 的数字；4 表示不额外约束，若任一项下限 > 4，点击 Reroll 将连续重掷直到所有结果 ≥ 下限或按 Stop 停止。"
+
+[node name="AttributeList" type="VBoxContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StrengthRow" type="PanelContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/StrengthRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Badge" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/StrengthRow/HBox"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.85, 0.35, 0.3, 1)
+
+[node name="NameLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/StrengthRow/HBox"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "力量"
+
+[node name="Spacer" type="Control" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/StrengthRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StrengthValueLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/StrengthRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 22
+text = "—"
+horizontal_alignment = 2
+
+[node name="GeqLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/StrengthRow/HBox"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.756863, 0.835294, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "≥"
+horizontal_alignment = 1
+
+[node name="StrengthThresholdSpinBox" type="SpinBox" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/StrengthRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+min_value = 4.0
+max_value = 14.0
+value = 4.0
+rounded = true
+allow_greater = false
+allow_lesser = false
+
+[node name="AgilityRow" type="PanelContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/AgilityRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Badge" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/AgilityRow/HBox"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.45, 0.82, 0.55, 1)
+
+[node name="NameLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/AgilityRow/HBox"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "敏捷"
+
+[node name="Spacer" type="Control" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/AgilityRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AgilityValueLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/AgilityRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 22
+text = "—"
+horizontal_alignment = 2
+
+[node name="GeqLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/AgilityRow/HBox"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.756863, 0.835294, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "≥"
+horizontal_alignment = 1
+
+[node name="AgilityThresholdSpinBox" type="SpinBox" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/AgilityRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+min_value = 4.0
+max_value = 14.0
+value = 4.0
+rounded = true
+allow_greater = false
+allow_lesser = false
+
+[node name="ConstitutionRow" type="PanelContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/ConstitutionRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Badge" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/ConstitutionRow/HBox"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.95, 0.6, 0.32, 1)
+
+[node name="NameLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/ConstitutionRow/HBox"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "体质"
+
+[node name="Spacer" type="Control" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/ConstitutionRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ConstitutionValueLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/ConstitutionRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 22
+text = "—"
+horizontal_alignment = 2
+
+[node name="GeqLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/ConstitutionRow/HBox"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.756863, 0.835294, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "≥"
+horizontal_alignment = 1
+
+[node name="ConstitutionThresholdSpinBox" type="SpinBox" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/ConstitutionRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+min_value = 4.0
+max_value = 14.0
+value = 4.0
+rounded = true
+allow_greater = false
+allow_lesser = false
+
+[node name="PerceptionRow" type="PanelContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/PerceptionRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Badge" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/PerceptionRow/HBox"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.45, 0.72, 0.95, 1)
+
+[node name="NameLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/PerceptionRow/HBox"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "感知"
+
+[node name="Spacer" type="Control" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/PerceptionRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PerceptionValueLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/PerceptionRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 22
+text = "—"
+horizontal_alignment = 2
+
+[node name="GeqLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/PerceptionRow/HBox"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.756863, 0.835294, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "≥"
+horizontal_alignment = 1
+
+[node name="PerceptionThresholdSpinBox" type="SpinBox" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/PerceptionRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+min_value = 4.0
+max_value = 14.0
+value = 4.0
+rounded = true
+allow_greater = false
+allow_lesser = false
+
+[node name="IntelligenceRow" type="PanelContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/IntelligenceRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Badge" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/IntelligenceRow/HBox"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.6, 0.5, 0.92, 1)
+
+[node name="NameLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/IntelligenceRow/HBox"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "智力"
+
+[node name="Spacer" type="Control" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/IntelligenceRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="IntelligenceValueLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/IntelligenceRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 22
+text = "—"
+horizontal_alignment = 2
+
+[node name="GeqLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/IntelligenceRow/HBox"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.756863, 0.835294, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "≥"
+horizontal_alignment = 1
+
+[node name="IntelligenceThresholdSpinBox" type="SpinBox" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/IntelligenceRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+min_value = 4.0
+max_value = 14.0
+value = 4.0
+rounded = true
+allow_greater = false
+allow_lesser = false
+
+[node name="WillpowerRow" type="PanelContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/WillpowerRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Badge" type="ColorRect" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/WillpowerRow/HBox"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.95, 0.85, 0.42, 1)
+
+[node name="NameLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/WillpowerRow/HBox"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "意志"
+
+[node name="Spacer" type="Control" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/WillpowerRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="WillpowerValueLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/WillpowerRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 22
+text = "—"
+horizontal_alignment = 2
+
+[node name="GeqLabel" type="Label" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/WillpowerRow/HBox"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.756863, 0.835294, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "≥"
+horizontal_alignment = 1
+
+[node name="WillpowerThresholdSpinBox" type="SpinBox" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeList/WillpowerRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+min_value = 4.0
+max_value = 14.0
+value = 4.0
+rounded = true
+allow_greater = false
+allow_lesser = false
+
+[node name="AttributeButtons" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content/AttributePhase"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="AttributeCancelButton" type="Button" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "取消"
+
+[node name="RerollButton" type="Button" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+text = "Reroll"
+
+[node name="StopButton" type="Button" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+disabled = true
+text = "Stop"
+
+[node name="ConfirmButton" type="Button" parent="CenterContainer/Panel/Margin/Content/AttributePhase/AttributeButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+text = "确认"

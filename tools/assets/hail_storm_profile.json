@@ -1,0 +1,23 @@
+{
+  "hail_storm": {
+    "template": "hail_storm",
+    "assets": {
+      "atlas": "",
+      "sounds": {
+        "charge": "battle.animation.frost_cone_charge",
+        "flight": "battle.animation.frost_cone_flight",
+        "impact": "battle.animation.frost_cone_impact",
+        "blocked": "battle.animation.frost_cone_blocked",
+        "fizzle": "battle.animation.frost_cone_fizzle"
+      }
+    },
+    "charge_seconds": 0.5,
+    "flight_time_scale": 1.0,
+    "recovery_seconds": 0.78,
+    "impact_hold_seconds": 0.055,
+    "effect_scale": 1.0,
+    "shake_scale": 0.75,
+    "volume_db": -4.0,
+    "tint": "#b9efff"
+  }
+}

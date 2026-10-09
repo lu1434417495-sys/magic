@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "domain": "age_profiles",
+  "family": "orc",
+  "templates": {},
+  "entries": [
+    {
+      "profile_id": "orc_age_profile",
+      "race_id": "orc",
+      "child_age": 0,
+      "teen_age": 10,
+      "young_adult_age": 13,
+      "adult_age": 15,
+      "middle_age": 30,
+      "old_age": 45,
+      "venerable_age": 55,
+      "max_natural_age": 65,
+      "stage_rules": [
+        {
+          "stage_id": "child",
+          "display_name": "儿童",
+          "description": "兽人的儿童生理阶段。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "teen",
+          "display_name": "少年",
+          "description": "兽人的少年生理阶段。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "青年",
+          "description": "兽人的青年生理阶段。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "成年",
+          "description": "兽人的成年生理阶段。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "middle_age",
+          "display_name": "中年",
+          "description": "兽人的中年生理阶段。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "old",
+          "display_name": "老年",
+          "description": "兽人的老年生理阶段。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "venerable",
+          "display_name": "暮年",
+          "description": "兽人的暮年生理阶段。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "adult"
+      ],
+      "default_age_by_stage": {
+        "adult": 18
+      }
+    }
+  ]
+}

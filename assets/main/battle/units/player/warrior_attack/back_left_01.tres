@@ -1,0 +1,14 @@
+[gd_resource type="AtlasTexture" script_class="BattleUnitSpriteTexture" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/main/battle/units/player/warrior_attack/back_left.png" id="1_atlas"]
+[ext_resource type="Script" path="res://scripts/ui/BattleUnitSpriteTexture.cs" id="2_sprite"]
+
+[resource]
+script = ExtResource("2_sprite")
+atlas = ExtResource("1_atlas")
+region = Rect2(529, 34, 211, 378)
+filter_clip = true
+LeftFootContact = Vector2(54, 372)
+RightFootContact = Vector2(195, 366)
+BladeBasePoint = Vector2(141, 63)
+BladeTipPoint = Vector2(61, 6)

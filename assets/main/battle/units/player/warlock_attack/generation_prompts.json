@@ -1,0 +1,87 @@
+{
+  "generator": "built-in image_gen",
+  "reference": "../basic_warlock_4way.png",
+  "layout": "3x3 row-major",
+  "poses": [
+    "Guard",
+    "Raise",
+    "Backswing",
+    "Swing",
+    "Contact",
+    "FollowThrough",
+    "Retract",
+    "Recover",
+    "ReturnGuard"
+  ],
+  "prompts": [
+    {
+      "kind": "warlock",
+      "direction": "front_right",
+      "prompt": "Use case: stylized-concept. Asset type: production 2D hand-painted isometric tactical-RPG character animation sprite atlas on TRUE TRANSPARENT alpha background. One square 1536x1536 PNG, exactly 3x3 equal cells, 9 isolated full-body character poses, left-to-right then top-to-bottom. ONE viewing direction in the entire sheet. Reference image defines exact identity and outfit. Subject is the same pale male warlock with dark purple hood raised over head, dark layered purple-black embroidered robe and shoulder cape, round metal cloak clasp, leather bracers, belt with hanging gold pentacle/crescent trinkets, brown boots. Keep the SHORT dark wooden wand with small purple crystal tip and the closed brown leather spellbook from the reference: wand held in his casting hand, spellbook continuously cradled against his ribs by the OTHER arm. Do NOT replace the wand with a long staff or sword; do NOT drop the book. Fixed mildly elevated isometric camera. Preserve costume, proportions and facing in every frame. Match the painterly realistic fantasy game art exactly. Boots stay planted at the SAME positions within every cell; torso may twist and lean slightly, shoulder/elbow/wrist articulation must be obvious. Keep complete character and wand within every cell with generous transparent margins. No grid, words, numbers, floor, ground shadows, background, glows, magic effects, particles, projectiles or extra objects.\nNine distinct articulated animation poses: 00 Guard original relaxed stance; 01 Raise the WAND forearm; 02 Backswing cock the wand casting hand behind and above the same shoulder, elbow bent, torso gathering force; 03 Swing drive that elbow and wand forward toward the facing direction; 04 Contact extend that SAME wand arm toward the facing target, a decisive casting/thrust gesture, book still held against chest; 05 FollowThrough slight torso lean and continued wrist sweep; 06 Retract bending the wand elbow back toward torso; 07 Recover relax shoulders and lower wand; 08 ReturnGuard back to original pose. The book-holding hand NEVER becomes the wand hand. No repeated standing poses, no whole-image rotation, no hand switching.\nFRONT-RIGHT, face and chest visible, hood opening and nose point diagonally SCREEN RIGHT and slightly DOWN. Use the reference UPPER-RIGHT view."
+    },
+    {
+      "kind": "warlock",
+      "direction": "front_left",
+      "prompt": "Use case: stylized-concept. Asset type: production 2D hand-painted isometric tactical-RPG character animation sprite atlas on TRUE TRANSPARENT alpha background. One square 1536x1536 PNG, exactly 3x3 equal cells, 9 isolated full-body character poses, left-to-right then top-to-bottom. ONE viewing direction in the entire sheet. Reference image defines exact identity and outfit. Subject is the same pale male warlock with dark purple hood raised over head, dark layered purple-black embroidered robe and shoulder cape, round metal cloak clasp, leather bracers, belt with hanging gold pentacle/crescent trinkets, brown boots. Keep the SHORT dark wooden wand with small purple crystal tip and the closed brown leather spellbook from the reference: wand held in his casting hand, spellbook continuously cradled against his ribs by the OTHER arm. Do NOT replace the wand with a long staff or sword; do NOT drop the book. Fixed mildly elevated isometric camera. Preserve costume, proportions and facing in every frame. Match the painterly realistic fantasy game art exactly. Boots stay planted at the SAME positions within every cell; torso may twist and lean slightly, shoulder/elbow/wrist articulation must be obvious. Keep complete character and wand within every cell with generous transparent margins. No grid, words, numbers, floor, ground shadows, background, glows, magic effects, particles, projectiles or extra objects.\nNine distinct articulated animation poses: 00 Guard original relaxed stance; 01 Raise the WAND forearm; 02 Backswing cock the wand casting hand behind and above the same shoulder, elbow bent, torso gathering force; 03 Swing drive that elbow and wand forward toward the facing direction; 04 Contact extend that SAME wand arm toward the facing target, a decisive casting/thrust gesture, book still held against chest; 05 FollowThrough slight torso lean and continued wrist sweep; 06 Retract bending the wand elbow back toward torso; 07 Recover relax shoulders and lower wand; 08 ReturnGuard back to original pose. The book-holding hand NEVER becomes the wand hand. No repeated standing poses, no whole-image rotation, no hand switching.\nFRONT-LEFT, face and chest visible, hood opening and nose point diagonally SCREEN LEFT and slightly DOWN. Use the reference UPPER-LEFT view."
+    },
+    {
+      "kind": "warlock",
+      "direction": "back_left",
+      "prompt": "Use case: stylized-concept. Asset type: production 2D hand-painted isometric tactical-RPG character animation sprite atlas on TRUE TRANSPARENT alpha background. One square 1536x1536 PNG, exactly 3x3 equal cells, 9 isolated full-body character poses, left-to-right then top-to-bottom. ONE viewing direction in the entire sheet. Reference image defines exact identity and outfit. Subject is the same pale male warlock with dark purple hood raised over head, dark layered purple-black embroidered robe and shoulder cape, round metal cloak clasp, leather bracers, belt with hanging gold pentacle/crescent trinkets, brown boots. Keep the SHORT dark wooden wand with small purple crystal tip and the closed brown leather spellbook from the reference: wand held in his casting hand, spellbook continuously cradled against his ribs by the OTHER arm. Do NOT replace the wand with a long staff or sword; do NOT drop the book. Fixed mildly elevated isometric camera. Preserve costume, proportions and facing in every frame. Match the painterly realistic fantasy game art exactly. Boots stay planted at the SAME positions within every cell; torso may twist and lean slightly, shoulder/elbow/wrist articulation must be obvious. Keep complete character and wand within every cell with generous transparent margins. No grid, words, numbers, floor, ground shadows, background, glows, magic effects, particles, projectiles or extra objects.\nNine distinct articulated animation poses: 00 Guard original relaxed stance; 01 Raise the WAND forearm; 02 Backswing cock the wand casting hand behind and above the same shoulder, elbow bent, torso gathering force; 03 Swing drive that elbow and wand forward toward the facing direction; 04 Contact extend that SAME wand arm toward the facing target, a decisive casting/thrust gesture, book still held against chest; 05 FollowThrough slight torso lean and continued wrist sweep; 06 Retract bending the wand elbow back toward torso; 07 Recover relax shoulders and lower wand; 08 ReturnGuard back to original pose. The book-holding hand NEVER becomes the wand hand. No repeated standing poses, no whole-image rotation, no hand switching.\nBACK-LEFT, the back of the purple hood and cloak dominate, character faces diagonally SCREEN LEFT and UP away from camera. Use the reference LOWER-LEFT view; NEVER show the front chest or a full face."
+    },
+    {
+      "kind": "warlock",
+      "direction": "back_right",
+      "prompt": "Use case: stylized-concept. Asset type: production 2D hand-painted isometric tactical-RPG character animation sprite atlas on TRUE TRANSPARENT alpha background. One square 1536x1536 PNG, exactly 3x3 equal cells, 9 isolated full-body character poses, left-to-right then top-to-bottom. ONE viewing direction in the entire sheet. Reference image defines exact identity and outfit. Subject is the same pale male warlock with dark purple hood raised over head, dark layered purple-black embroidered robe and shoulder cape, round metal cloak clasp, leather bracers, belt with hanging gold pentacle/crescent trinkets, brown boots. Keep the SHORT dark wooden wand with small purple crystal tip and the closed brown leather spellbook from the reference: wand held in his casting hand, spellbook continuously cradled against his ribs by the OTHER arm. Do NOT replace the wand with a long staff or sword; do NOT drop the book. Fixed mildly elevated isometric camera. Preserve costume, proportions and facing in every frame. Match the painterly realistic fantasy game art exactly. Boots stay planted at the SAME positions within every cell; torso may twist and lean slightly, shoulder/elbow/wrist articulation must be obvious. Keep complete character and wand within every cell with generous transparent margins. No grid, words, numbers, floor, ground shadows, background, glows, magic effects, particles, projectiles or extra objects.\nNine distinct articulated animation poses: 00 Guard original relaxed stance; 01 Raise the WAND forearm; 02 Backswing cock the wand casting hand behind and above the same shoulder, elbow bent, torso gathering force; 03 Swing drive that elbow and wand forward toward the facing direction; 04 Contact extend that SAME wand arm toward the facing target, a decisive casting/thrust gesture, book still held against chest; 05 FollowThrough slight torso lean and continued wrist sweep; 06 Retract bending the wand elbow back toward torso; 07 Recover relax shoulders and lower wand; 08 ReturnGuard back to original pose. The book-holding hand NEVER becomes the wand hand. No repeated standing poses, no whole-image rotation, no hand switching.\nBACK-RIGHT, the back of the purple hood and cloak dominate, character faces diagonally SCREEN RIGHT and UP away from camera. Use the reference LOWER-RIGHT view; NEVER show the front chest or a full face."
+    }
+  ],
+  "corrections": [
+    {
+      "kind": "warlock",
+      "direction": "back_left",
+      "prompt": "Use case: precise-object-edit. Edit this exact transparent 3x3 nine-frame hand-painted warlock sprite atlas. KEEP layout, scale, boots, purple hood and embroidered robe, closed brown book, short purple-crystal wand, genuine alpha transparency, BACK-LEFT view from behind. Correct ONLY frame 02 (top-right) and frame 06 (bottom-left), which incorrectly move the wand to the other hand. In those two cells, the wand MUST be held by the SAME SCREEN-LEFT casting arm as in frames 00 and 01. Raise the SCREEN-LEFT elbow and hold the short purple wand near/above the LEFT shoulder; the other arm continuously cradles the brown book against the ribs and never holds the wand. Both windup and retract should be clearly different articulated poses but with identical hand assignment as the other frames. DO NOT mirror the body or change facing; back of hood still looks upper-left away from camera. Other seven cells unchanged. Keep complete wand and boots within each cell with ample transparent margin, no VFX/text/background.",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-8ec09e3f-6ea2-49aa-918e-1af5e254a055.png"
+    },
+    {
+      "kind": "warlock",
+      "direction": "front_left",
+      "prompt": "Use case: precise-object-edit. Edit this exact transparent 3x3 nine-frame hand-painted warlock sprite atlas. Correct ONLY frame 02, the TOP-RIGHT cell. Its windup face currently points RIGHT although all other poses face LEFT; turn only its hood/head/nose/eye gaze to face SCREEN LEFT, matching the other eight front-left poses. Keep the same high bent casting-arm windup pose, but lower the wand hand and entire short wand enough that the purple crystal tip has at least 30 pixels of transparent margin from the TOP edge of the sheet; the entire wand must be complete. Maintain the same casting hand as other poses and keep the brown book held in opposite arm. Preserve ALL other cells exactly, current sprite size, boots, purple embroidered costume, alpha transparency. No VFX, no grid/text, no opaque background.",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-c73ee360-7ae6-474a-9711-bead9a245aa9.png"
+    }
+  ],
+  "back_left_final": {
+    "kind": "warlock",
+    "direction": "back_left",
+    "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-4c182a21-0fe5-4657-b2bd-a72d898714d8.png",
+    "prompt": "Use case: precise-object-edit. This input is a finished transparent 3x3 animation atlas for the BACK-RIGHT direction. Create the matching BACK-LEFT atlas by reflecting EACH CHARACTER horizontally WITHIN ITS OWN CELL. Keep the nine cells and their row-major chronological order exactly where they are; do NOT reverse the column order. In every frame the character must now look upper-left away from camera, back still visible. The casting short purple-crystal WAND must be held on SCREEN LEFT consistently in all nine frames (including top-right windup and bottom-left retract), exactly the reflected pose of the reference. The book is still cradled by the opposite arm throughout. Match the original detailed hand-painted style, robe, all identity features, each pose's arm articulation, feet and scale. Keep actual alpha transparency and full complete weapon tips, boots, garment inside their cells. No VFX/background/text/grid. Result is exactly nine different animation poses with the same time order as input: Guard, Raise, Backswing, Swing, Contact, FollowThrough, Retract, Recover, ReturnGuard. This requested reflection applies to each sprite, not to positions of the cells."
+  },
+  "selected_outputs": [
+    {
+      "kind": "warlock",
+      "direction": "front_right",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-d27a28d9-d55b-4dc1-a14d-ffc0ca649607.png"
+    },
+    {
+      "kind": "warlock",
+      "direction": "front_left",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-ca2cf4b9-5d4a-40d6-95c3-501c0fbc7bb7.png"
+    },
+    {
+      "kind": "warlock",
+      "direction": "back_right",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-4c182a21-0fe5-4657-b2bd-a72d898714d8.png"
+    },
+    {
+      "kind": "warlock",
+      "direction": "back_left",
+      "source": "C:\\Users\\lu\\.codex\\generated_images\\01a0b84b-1269-7701-a543-c8fc93c90865\\exec-14c00d2c-6321-4828-b3b7-43ac2e9de43a.png"
+    }
+  ],
+  "visual_review": "Four directions verified; same outfit and original staff/wand retained; articulated attacks, no VFX. Back-left hand consistency corrected using a mirrored-direction redraw of reviewed back-right sheet. Per-frame boot anchor calibration required; exact pixel coordinates vary in generated art.",
+  "selected_correction": "front_left: head direction and wand tip margin",
+  "actual_image_size": [1254, 1254],
+  "pixel_format": "RGBA",
+  "alpha_range": [0, 255],
+  "opaque_border_pixels_each_output": 0,
+  "status": "complete"
+}

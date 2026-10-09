@@ -1,0 +1,23 @@
+{
+  "crystal_pike": {
+    "template": "crystal_pike",
+    "assets": {
+      "atlas": "",
+      "sounds": {
+        "charge": "battle.animation.frost_cone_charge",
+        "flight": "battle.animation.frost_cone_flight",
+        "impact": "battle.animation.frost_cone_impact",
+        "blocked": "battle.animation.frost_cone_blocked",
+        "fizzle": "battle.animation.frost_cone_fizzle"
+      }
+    },
+    "charge_seconds": 0.48,
+    "flight_time_scale": 1.0,
+    "recovery_seconds": 0.7,
+    "impact_hold_seconds": 0.065,
+    "effect_scale": 1.05,
+    "shake_scale": 0.9,
+    "volume_db": -3.0,
+    "tint": "#8f67ed"
+  }
+}

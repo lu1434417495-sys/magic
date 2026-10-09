@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虹光法球 · 画面分镜</title>
+<style>
+  :root { color-scheme:dark; --bg:#101417; --panel:#191e21; --line:#343b40; --ink:#e9e9e3; --muted:#abb2b3; --gold:#dbbc83; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif; }
+  main { max-width:1500px; padding:30px 36px; margin:auto; }
+  header { display:flex; justify-content:space-between; align-items:end; gap:22px; margin-bottom:22px; }
+  .eyebrow { color:var(--gold); font-size:11px; letter-spacing:.2em; margin:0 0 5px; }
+  h1 { font-size:28px; font-weight:500; line-height:1.4; margin:0; }
+  h2 { font-size:16px; font-weight:500; margin:0 0 12px; }
+  p { margin:0; } a { color:var(--gold); text-underline-offset:4px; }
+  .notice { color:var(--muted); max-width:365px; font-size:12px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:25px; }
+  .stage { position:relative; width:100%; aspect-ratio:1.53; min-height:340px; background:#333a3d; overflow:hidden; }
+  canvas { display:block; width:100%; height:100%; }
+  .stage-tag { position:absolute; left:18px; top:14px; color:#f5eddd; background:#181b20c9; padding:5px 9px; font-size:12px; pointer-events:none; }
+  .stage-caption { position:absolute; bottom:15px; left:18px; right:18px; display:flex; align-items:end; justify-content:space-between; gap:20px; pointer-events:none; }
+  .stage-caption span { color:#fff6e4; background:#171b20d9; padding:7px 12px; font-size:13px; }
+  #sceneNote { max-width:70%; }
+  .unit-note { background:transparent!important; color:#302b25!important; font-size:11px!important; }
+  aside { padding-top:3px; }
+  .group { border-bottom:1px solid var(--line); padding:0 0 20px; margin-bottom:20px; }
+  .group:last-child { border:0; margin-bottom:0; }
+  .controls { display:flex; flex-wrap:wrap; gap:7px; }
+  button,select { font:inherit; color:var(--ink); background:#21272b; border:1px solid #444c51; border-radius:3px; min-height:36px; padding:5px 11px; }
+  button { cursor:pointer; } button:hover { background:#313b41; } button[aria-pressed="true"] { background:#ead8b2; color:#242525; border-color:#ead8b2; }
+  select { width:100%; } label { color:var(--muted); font-size:12px; display:block; margin:0 0 6px; }
+  button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #98cfea; outline-offset:3px; }
+  .spacer { height:15px; } .small { font-size:12px; color:var(--muted); }
+  .layer-list { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+  .layer-list li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 0; font-size:12px; }
+  .layer-list i { display:inline-block; width:16px; height:4px; vertical-align:middle; margin-right:9px; background:var(--hue); }
+  .layer-list .broken { opacity:.4; text-decoration:line-through; } .layer-list em { font-style:normal; color:var(--gold); font-size:11px; }
+  .playback { padding:17px 0 14px; display:flex; gap:14px; align-items:center; border-bottom:1px solid var(--line); }
+  .playback button { min-width:74px; } .scrub { flex:1; } .scrub label { display:flex; justify-content:space-between; margin:0; }
+  .loop-control { display:flex; align-items:center; gap:5px; margin:0; white-space:nowrap; font-size:12px; }
+  .loop-control input { accent-color:var(--gold); }
+  input[type="range"] { width:100%; accent-color:var(--gold); cursor:pointer; margin:5px 0 0; }
+  .summary { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:22px; }
+  .summary p { font-size:13px; color:var(--muted); } .summary strong { display:block; color:var(--ink); font-size:14px; font-weight:500; margin-bottom:5px; }
+  footer { margin-top:25px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:11px; color:#858f93; }
+  [hidden] { display:none!important; }
+  @media(max-width:1000px) { main { padding:22px; } .layout { grid-template-columns:minmax(0,1fr) 210px; gap:18px; } h1 { font-size:24px; } .stage { min-height:360px; } }
+  @media(max-width:760px) { header { align-items:start; flex-direction:column; gap:10px; } .layout { grid-template-columns:1fr; } aside { display:grid; grid-template-columns:1fr 1fr; gap:20px; } .group { border:0; margin:0; } .group:last-child { grid-column:1/-1; } .layer-list { grid-template-columns:1fr 1fr; } .stage { min-height:330px; } .summary { grid-template-columns:1fr; gap:13px; } }
+  @media(max-width:430px) { main { padding:16px; } aside { grid-template-columns:1fr; } .stage { min-height:305px; } .stage-caption { left:10px; right:10px; bottom:10px; } .stage-caption span { font-size:11px; } .stage-tag { left:10px; font-size:11px; } .unit-note { display:none; } #sceneNote { max-width:100%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><p class="eyebrow">BATTLE VFX / DESIGN STUDY 04</p><h1>虹光法球 · 流光与棱晶</h1></div>
+    <p class="notice">设计示意 · 尚未实施<br>复用项目角色与地面素材；造型、节奏、透明度供评审，非 Godot 实机画面。</p>
+  </header>
+  <div class="layout">
+    <section aria-label="屏障动画分镜">
+      <div class="stage">
+        <canvas id="scene" role="img" aria-label="等距砂岩棋盘上的虹光屏障概念分镜，使用已有角色素材"></canvas>
+        <div class="stage-tag" id="stageTag">固定锚点 · 七层 · 半径 2 格</div>
+        <div class="stage-caption"><span id="sceneNote">虹彩光幕 · 旋转符文 · 悬浮棱晶</span><span class="unit-note">概念构图 / 平坦地形</span></div>
+      </div>
+      <div class="playback">
+        <button type="button" id="play">播放</button>
+        <div class="scrub"><label for="timeline"><span id="phase">常驻</span><span id="timeReadout">1.50 / 3.00 秒</span></label><input id="timeline" type="range" min="0" max="1000" value="500" aria-label="分镜时间"></div>
+        <label class="loop-control"><input id="loop" type="checkbox" checked>循环</label>
+      </div>
+      <div class="summary">
+        <p><strong>边界先于装饰</strong>轮廓贴合实际覆盖格。圆润的体积感留给上方薄膜。</p>
+        <p><strong>晶冠显示层数</strong>七个固定槽位，亮晶片表示尚存色层。最外层加亮框，已破层留下暗槽。</p>
+        <p><strong>人物始终可读</strong>前膜更淡；血条、数字与状态文字始终位于效果前方。</p>
+      </div>
+    </section>
+    <aside aria-label="设计分镜控制">
+      <div class="group">
+        <h2>观感对照</h2>
+        <div class="controls" id="comparison"><button type="button" data-strength="original" aria-pressed="false">原稿</button><button type="button" data-strength="enhanced" aria-pressed="false">增强</button><button type="button" data-strength="ornate" aria-pressed="true">华丽</button></div>
+      </div>
+      <div class="group">
+        <h2>效果家族</h2>
+        <label for="family">切换外观</label>
+        <select id="family"><option value="sphere">虹光法球 · 固定七层</option><option value="single">单色虹光 · 固定一层</option><option value="ward">魔力护盾 · 抗性示意</option><option value="root">力场束缚 · 当前定身</option></select>
+        <div class="spacer"></div>
+        <label for="color" id="colorLabel">样例起始外层</label>
+        <select id="color"><option value="0">1 红 · 完整七层</option><option value="1">2 橙 · 已破红层</option><option value="2">3 黄 · 已破两层</option><option value="3">4 绿 · 已破三层</option><option value="4">5 蓝 · 已破四层</option><option value="5">6 靛 · 已破五层</option><option value="6">7 紫 · 只剩末层</option></select>
+        <div id="layerSamples"><div class="spacer"></div><label>层数对照</label><div class="controls" id="layerPresets"><button type="button" data-remaining="7" aria-pressed="true">7 层</button><button type="button" data-remaining="4" aria-pressed="false">4 层</button><button type="button" data-remaining="1" aria-pressed="false">1 层</button></div></div>
+      </div>
+      <div class="group">
+        <h2>分镜</h2>
+        <div class="controls" id="actions"><button type="button" data-action="idle" aria-pressed="true">常驻</button><button type="button" data-action="create" aria-pressed="false">建立</button><button type="button" data-action="block" aria-pressed="false">拦截</button><button type="button" data-action="break" aria-pressed="false">破层</button><button type="button" data-action="expire" aria-pressed="false">消散</button></div>
+        <div class="spacer"></div><p class="small" id="actionHint" aria-live="polite">完整轮廓与虹彩亮带常驻，人物前方保持透明。</p>
+      </div>
+      <div class="group">
+        <h2 id="layerTitle">色层顺序</h2><ol class="layer-list" id="layers"></ol>
+        <div class="spacer"></div><p class="small" id="ruleNote">当前外层表示破解顺序。不同攻击可由其他尚存色层阻挡；本分镜展示当前层接触。</p>
+      </div>
+    </aside>
+  </div>
+  <footer><span>2026.09.20 · 画面提案 · 不含游戏规则模拟与音频</span><a href="prismatic_barrier_visuals.md">查看完整设计与实现边界</a></footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canvas = $('scene'), ctx = canvas.getContext('2d');
+  const colors = ['#EE6960','#F3A653','#ECD879','#71BC8C','#75B2DC','#9087D1','#C48CD5'];
+  const vividColors = ['#FF637F','#FFAE56','#FFE66C','#59E7A8','#65CEFF','#9C92FF','#EB9CFF'];
+  const names = ['红','橙','黄','绿','蓝','靛','紫'];
+  const textures = ['热裂纹','酸蚀流纹','细电丝','颗粒雾纹','放射结晶','错位双线','内卷碎光'];
+  const actionNames = {idle:'常驻',create:'建立',block:'拦截',break:'破层',expire:'消散'};
+  const duration = {idle:3,create:.8,block:.7,break:.8,expire:.4};
+  const hints = {idle:'低透明膜面，约 3 秒一次轻微呼吸。',create:'地面轮廓先显现，薄膜向上合拢，七色依序稳定。',block:'来袭效果停在接触点；球内目标保持原状。',break:'这次破解效果仍被阻挡，随后只剥离当前色层。',expire:'顶部先淡去，地面轮廓最后熄灭。'};
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { family:'sphere', action:'idle', color:0, p:.25, playing:!reducedMotion, last:0, strength:'ornate', loop:true, clock:0 };
+  const assets = {};
+  const paths = { ground:'../../../../assets/main/battle/terrain/canyon_painted/sandstone_ground.png', mage:'../../../../assets/main/battle/units/player/mage_attack/front_right.png', warrior:'../../../../assets/main/battle/units/player/warrior_attack/front_left.png' };
+  const clamp = (n,a=0,b=1) => Math.max(a,Math.min(b,n));
+  const smooth = n => {n=clamp(n);return n*n*(3-2*n);};
+  const mix = (a,b,t) => a+(b-a)*t;
+  const alpha = (hex,a) => {const v=parseInt(hex.slice(1),16);return `rgba(${v>>16},${(v>>8)&255},${v&255},${clamp(a)})`;};
+  const enhanced = () => state.strength!=='original';
+  const ornate = () => state.strength==='ornate';
+  const durationFor = () => ornate()?({idle:8,create:1.35,block:1.0,break:1.2,expire:.85})[state.action]:duration[state.action];
+  const effectColor = index => (enhanced()?vividColors:colors)[index];
+  function layerSample() {
+    const single=state.family==='single',brokenNow=state.action==='break'&&state.p>.5,expired=state.action==='expire'&&state.p>=1;
+    const first=state.color+(brokenNow?1:0),indices=expired?[]:single?(brokenNow?[]:[state.color]):Array.from({length:Math.max(0,7-first)},(_,i)=>first+i);
+    return {first,indices,remaining:indices.length,total:single?1:7};
+  }
+  let cw=1080,ch=700,unit=88,origin={x:535,y:450},layerStateKey='';
+  let frameRequest=0;
+  function project(x,y,z=0) { return {x:origin.x+(x-y)*unit,y:origin.y+(x+y)*unit*.5-z}; }
+  function path(points,close=true) {ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(close)ctx.closePath();}
+  function line(a,b,color,width=1) {ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+  function glow(p,color,radius,a=.4) { const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,radius);g.addColorStop(0,alpha(color,a));g.addColorStop(1,alpha(color,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fill(); }
+  function polyBoundary(radius) {
+    const cells=[],lookup=new Set(),edges=[];
+    for(let x=-radius;x<=radius;x++)for(let y=-radius;y<=radius;y++)if(Math.abs(x)+Math.abs(y)<=radius){cells.push([x,y]);lookup.add(`${x},${y}`);}
+    for(const [x,y] of cells) {
+      if(!lookup.has(`${x},${y-1}`)) edges.push([[x-.5,y-.5],[x+.5,y-.5]]);
+      if(!lookup.has(`${x+1},${y}`)) edges.push([[x+.5,y-.5],[x+.5,y+.5]]);
+      if(!lookup.has(`${x},${y+1}`)) edges.push([[x+.5,y+.5],[x-.5,y+.5]]);
+      if(!lookup.has(`${x-1},${y}`)) edges.push([[x-.5,y+.5],[x-.5,y-.5]]);
+    }
+    const byStart=new Map(edges.map(e=>[e[0].join(','),e]));
+    const ordered=[edges[0][0]];let edge=edges[0];
+    for(let n=0;n<edges.length-1;n++){ordered.push(edge[1]);edge=byStart.get(edge[1].join(','));}
+    return ordered.map(p=>project(...p));
+  }
+  function ground() {
+    ctx.fillStyle='#a08b63';ctx.fillRect(0,0,cw,ch);
+    if(assets.ground) ctx.drawImage(assets.ground,0,0,cw,ch);
+    ctx.fillStyle='rgba(74,69,52,.16)';ctx.fillRect(0,0,cw,ch);
+    for(let n=-12;n<=12;n++) {
+      line(project(n-.5,-12),project(n-.5,12),'rgba(63,59,47,.35)',.9);
+      line(project(-12,n-.5),project(12,n-.5),'rgba(63,59,47,.35)',.9);
+    }
+    const vignette=ctx.createRadialGradient(origin.x,origin.y-100,60,origin.x,origin.y-80,cw*.74);
+    vignette.addColorStop(0,'rgba(30,32,29,0)');vignette.addColorStop(1,'rgba(30,32,29,.26)');ctx.fillStyle=vignette;ctx.fillRect(0,0,cw,ch);
+  }
+  function textAt(text,x,y,color='#faf1d9',size=18) {
+    ctx.font=`500 ${size}px "Microsoft YaHei",sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#292b29';ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);
+  }
+  function person(which,coord,opacity=1) {
+    const p=project(coord[0],coord[1]), mage=which==='mage';
+    const s=unit*(mage?1.56:1.68),w=s*(mage?181/350:286/374);
+    ctx.save();ctx.globalAlpha=opacity;
+    ctx.fillStyle='rgba(32,29,24,.24)';ctx.beginPath();ctx.ellipse(p.x,p.y-1,w*.5,unit*.12,0,0,Math.PI*2);ctx.fill();
+    if(assets[which]) ctx.drawImage(assets[which],mage?117:100,57,mage?181:286,mage?350:374,p.x-w*.55,p.y-s,w,s);
+    else {ctx.fillStyle=mage?'#506377':'#737b80';ctx.fillRect(p.x-w*.3,p.y-s*.8,w*.6,s*.8);}
+    ctx.restore();return {x:p.x,y:p.y-s-14,bottom:p};
+  }
+  function healthBar(head,name,ratio=1) {
+    const w=75;ctx.fillStyle='#333834';ctx.fillRect(head.x-w/2-2,head.y-14,w+4,14);ctx.fillStyle='#71a96a';ctx.fillRect(head.x-w/2,head.y-12,w*ratio,10);
+    textAt(name,head.x,head.y-21,'#fff3d9',12);
+  }
+  function shellPoint(b,t,height) {const angle=t*Math.PI*.5,k=Math.cos(angle);return {x:origin.x+(b.x-origin.x)*k,y:origin.y+(b.y-origin.y)*k-height*Math.sin(angle)};}
+  function shellOriginal(boundary,height,front,opacity,activeColors,build=1) {
+    const visible=clamp(build),steps=13;
+    for(let i=0;i<boundary.length;i++) {
+      const a=boundary[i],b=boundary[(i+1)%boundary.length];
+      if(((a.y+b.y)/2>=origin.y)!==front)continue;
+      for(let k=0;k<steps;k++) {
+        const t0=k/steps,t1=(k+1)/steps;if(t0>=visible)continue;
+        const p=[shellPoint(a,t0,height),shellPoint(b,t0,height),shellPoint(b,Math.min(t1,visible),height),shellPoint(a,Math.min(t1,visible),height)];
+        path(p);ctx.fillStyle=alpha(activeColors[0]||'#eeeeee',opacity*(front?.035:.075));ctx.fill();
+      }
+      const seam=[];for(let t=0;t<=visible;t+=.04)seam.push(shellPoint(a,t,height));
+      if(i%3===0) {path(seam,false);ctx.lineWidth=1;ctx.strokeStyle=alpha('#fff5df',opacity*(front?.10:.28));ctx.stroke();}
+      if(i%7===1&&visible>.75) {
+        const highlight=[];for(let t=.35;t<=Math.min(.78,visible);t+=.025)highlight.push(shellPoint(a,t,height));
+        path(highlight,false);ctx.lineWidth=1.8;ctx.strokeStyle=alpha('#fff7e5',opacity*(front?.22:.46));ctx.stroke();
+      }
+    }
+    // Horizontal refraction bands share one shell: no separate gameplay radii.
+    const stripeCount=activeColors.length;
+    for(let c=0;c<stripeCount;c++) {
+      const t=.045+c*.009;if(t>visible)continue;
+      for(let i=0;i<boundary.length;i++) {
+        const a=boundary[i],b=boundary[(i+1)%boundary.length];if(((a.y+b.y)/2>=origin.y)!==front)continue;
+        const pa=shellPoint(a,t,height),pb=shellPoint(b,t,height);
+        line(pa,pb,alpha(activeColors[c],opacity*(c===0?.84:.32)),c===0?2:1);
+      }
+    }
+    // A few curved seams show the dome volume without filling it with light.
+    for(const x of [-.68,0,.68]) {
+      const angle=Math.acos(Math.abs(x)),radius=unit*(state.family==='single'?1.52:2.65);
+      ctx.beginPath();
+      for(let n=0;n<=44;n++) {
+        const theta=n/44*Math.PI,t=Math.sin(theta);
+        const sx=origin.x+x*radius,sy=origin.y+Math.cos(theta)*radius*.50*Math.sqrt(1-x*x)-height*t*Math.sqrt(1-x*x);
+        if((Math.cos(theta)>=0)!==front) {continue;}
+        if(n===0||n===23)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);
+      }
+      if(visible>.97){ctx.lineWidth=1.25;ctx.strokeStyle=alpha(activeColors[0]||'#eee',opacity*(front?.12:.24));ctx.stroke();}
+    }
+  }
+  function convexHull(points) {
+    const sorted=points.slice().sort((a,b)=>a.x-b.x||a.y-b.y);
+    const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    const lower=[],upper=[];
+    for(const p of sorted){while(lower.length>=2&&cross(lower.at(-2),lower.at(-1),p)<=0)lower.pop();lower.push(p);}
+    for(let i=sorted.length-1;i>=0;i--){const p=sorted[i];while(upper.length>=2&&cross(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p);}
+    lower.pop();upper.pop();return lower.concat(upper);
+  }
+  function energyStroke(points,color,width,opacity,closed=false) {
+    if(points.length<2||opacity<=0)return;
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    path(points,closed);ctx.strokeStyle=alpha('#242b43',opacity*.64);ctx.lineWidth=width+4;ctx.stroke();
+    path(points,closed);ctx.strokeStyle=alpha(color,opacity*.27);ctx.lineWidth=width+10;ctx.shadowColor=color;ctx.shadowBlur=14;ctx.stroke();
+    path(points,closed);ctx.strokeStyle=alpha(color,opacity);ctx.lineWidth=width;ctx.shadowBlur=6;ctx.stroke();
+    ctx.restore();
+  }
+  function shell(boundary,height,front,opacity,activeColors,build=1) {
+    if(ornate()){ornateShell(boundary,height,front,opacity,activeColors,build);return;}
+    if(!enhanced()){shellOriginal(boundary,height,front,opacity,activeColors,build);return;}
+    const visible=clamp(build),palette=activeColors.length?activeColors:[effectColor(state.color)];
+    if(visible<.005||opacity<=0)return;
+    // The upper silhouette is derived from the same footprint surface, never a new range.
+    if(!front) {
+      const samples=[];
+      for(const b of boundary)for(let k=0;k<=30;k++)samples.push(shellPoint(b,visible*k/30,height));
+      const hull=convexHull(samples);
+      path(hull);
+      const glass=ctx.createLinearGradient(origin.x,origin.y-height,origin.x,origin.y+unit);
+      glass.addColorStop(0,alpha('#3E427D',opacity*.22));
+      glass.addColorStop(.58,alpha('#696DC1',opacity*.10));
+      glass.addColorStop(1,alpha('#536DA0',opacity*.03));
+      ctx.fillStyle=glass;ctx.fill();
+      const upper=hull.filter(p=>p.y<=origin.y+1).sort((a,b)=>a.x-b.x);
+      // Readable dispersion is concentrated in the rim, leaving the middle clear.
+      for(let c=0;c<palette.length;c++) {
+        const inset=c*3.8,band=upper.map(p=>({x:origin.x+(p.x-origin.x)*(1-inset/(unit*3)),y:p.y+inset}));
+        energyStroke(band,palette[c],c===0?3.1:2.1,opacity*(c===0?.98:.83));
+      }
+      const highlight=upper.filter(p=>p.x<origin.x-unit*.1&&p.x>origin.x-unit*2.1);
+      path(highlight,false);ctx.strokeStyle=alpha('#FFF5EA',opacity*.84);ctx.lineWidth=1.3;ctx.stroke();
+    }
+    for(let i=0;i<boundary.length;i++) {
+      const a=boundary[i],b=boundary[(i+1)%boundary.length];
+      if(((a.y+b.y)/2>=origin.y)!==front)continue;
+      const color=palette[i%palette.length];
+      for(let k=0;k<18;k++) {
+        const t0=k/18,t1=Math.min((k+1)/18,visible);if(t0>=visible)continue;
+        const edgeWeight=Math.pow(Math.abs((a.x+b.x)*.5-origin.x)/(unit*3),1.2);
+        const points=[shellPoint(a,t0,height),shellPoint(b,t0,height),shellPoint(b,t1,height),shellPoint(a,t1,height)];
+        path(points);ctx.fillStyle=alpha(color,opacity*(front?.035+edgeWeight*.08:.12+edgeWeight*.10));ctx.fill();
+      }
+      if(i%4===1) {
+        const seam=[];for(let k=0;k<=28;k++)seam.push(shellPoint(a,visible*k/28,height));
+        energyStroke(seam,color,front?1.2:1.6,opacity*(front?.20:.40));
+      }
+      if(i%5===2&&visible>.55) {
+        const patch=[shellPoint(a,.35,height),shellPoint(b,.44,height),shellPoint(b,Math.min(.76,visible),height),shellPoint(a,Math.min(.86,visible),height)];
+        path(patch);ctx.fillStyle=alpha(color,opacity*(front?.065:.14));ctx.fill();
+      }
+    }
+    // Low refraction ribbons follow the footprint; their spacing is purely visual.
+    for(let c=0;c<palette.length;c++) {
+      const t=.055+c*.019;if(t>visible)continue;
+      for(let i=0;i<boundary.length;i++) {
+        const a=boundary[i],b=boundary[(i+1)%boundary.length];if(((a.y+b.y)/2>=origin.y)!==front)continue;
+        line(shellPoint(a,t,height),shellPoint(b,t,height),alpha(palette[c],opacity*(c===0?.9:.66)),c===0?2.8:1.8);
+      }
+    }
+    // A slow travelling glint keeps the field visible in motion, even with one layer.
+    for(let n=0;n<3;n++) {
+      const i=(n*7+2)%boundary.length,b=boundary[i];if((b.y>=origin.y)!==front)continue;
+      const t=.28+((state.p*.35+n*.19)%.55);if(t>visible)continue;
+      const p=shellPoint(b,t,height),color=palette[n%palette.length];glow(p,color,15,opacity*.75);
+      line({x:p.x-5,y:p.y},{x:p.x+5,y:p.y},alpha('#FFF7EC',opacity*.9),1.5);
+      line({x:p.x,y:p.y-8},{x:p.x,y:p.y+8},alpha(color,opacity*.95),1.6);
+    }
+  }
+  function baseContour(boundary,color,opacity) {
+    if(ornate()) {
+      path(boundary);ctx.lineWidth=5;ctx.strokeStyle=alpha('#322950',opacity*.62);ctx.stroke();
+      ctx.save();ctx.shadowColor=color;ctx.shadowBlur=14;path(boundary);ctx.strokeStyle=alpha(color,opacity*.82);ctx.lineWidth=2.6;ctx.stroke();ctx.restore();
+      path(boundary);ctx.lineWidth=.9;ctx.strokeStyle=alpha('#FFF0D8',opacity*.72);ctx.stroke();return;
+    }
+    if(enhanced()) {
+      energyStroke(boundary,color,3.8,opacity,true);
+      path(boundary);ctx.lineWidth=1.25;ctx.strokeStyle=alpha('#FFF0D8',opacity*.85);ctx.stroke();
+      return;
+    }
+    path(boundary);ctx.strokeStyle=alpha('#3e3736',opacity*.70);ctx.lineWidth=5;ctx.stroke();
+    path(boundary);ctx.strokeStyle=alpha(color,opacity*.94);ctx.lineWidth=2;ctx.stroke();
+    const p=project(0,0);ctx.beginPath();ctx.ellipse(p.x,p.y,12,5,0,0,Math.PI*2);ctx.strokeStyle=alpha('#f1e7d0',opacity*.5);ctx.lineWidth=1;ctx.stroke();
+  }
+  function contactPoint(boundary,height) {
+    const left=boundary.reduce((best,p)=>p.x<best.x?p:best,boundary[0]);return shellPoint(left,.20,height);
+  }
+  function impact(point,color,q,breakLayer=false) {
+    if(q<0||q>1)return;
+    if(ornate())ornateImpact(point,color,q,breakLayer);
+    const fade=Math.sin(Math.PI*clamp(q));
+    glow(point,color,unit*(enhanced()?1.04:.7),fade*(enhanced()?.9:.58));
+    if(enhanced()) {
+      glow(point,'#FFF6E8',unit*.22,fade*.95);
+      for(let n=0;n<3;n++) {
+        const r=unit*(.22+q*.78+n*.085),ring=[];
+        for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;ring.push({x:point.x+Math.cos(a)*r*.57,y:point.y+Math.sin(a)*r});}
+        energyStroke(ring,color,3.5-n*.75,(1-q)*(.95-n*.18));
+      }
+    }
+    for(let n=0;n<2;n++) {ctx.beginPath();ctx.ellipse(point.x,point.y,(14+q*60+n*9)*.55,14+q*60+n*9,-.22,0,Math.PI*2);ctx.strokeStyle=alpha(color,(1-q)*(.8-n*.2));ctx.lineWidth=2.4-n*.6;ctx.stroke();}
+    for(let n=0;n<11;n++) {
+      const a=n*2.3999,r=unit*(.16+.7*q),x=point.x+Math.cos(a)*r*.68,y=point.y+Math.sin(a)*r;
+      if(breakLayer) {const s=enhanced()?1.7:1;path([{x,y:y-4*s},{x:x+4*s,y:y+2*s},{x:x-3*s,y:y+5*s}]);ctx.fillStyle=alpha(color,1-q);ctx.fill();}
+      else line({x,y},{x:x+Math.cos(a)*8,y:y+Math.sin(a)*8},alpha(color,1-q),1.5);
+    }
+  }
+  function projectile(point,color,q) {
+    if(q<0||q>1)return;
+    const from={x:point.x-unit*2.65,y:point.y-unit*.25},t=smooth(q),p={x:mix(from.x,point.x,t),y:mix(from.y,point.y,t)};
+    line({x:p.x-50,y:p.y-5},p,'rgba(68,49,37,.55)',6);line({x:p.x-44,y:p.y-4},p,alpha(color,.86),3);glow(p,color,17,.6);
+    ctx.fillStyle='#ffefd0';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();
+  }
+  function fragments(boundary,height,q,color) {
+    if(q<0||q>1)return;
+    for(let i=0;i<boundary.length;i++) {
+      const p=shellPoint(boundary[i],.3+(i%3)*.17,height),x=p.x+(p.x-origin.x)*q*.11,y=p.y-q*unit*.27;
+      ctx.save();ctx.translate(x,y);ctx.rotate((i%2?1:-1)*q*2);if(enhanced()){ctx.scale(ornate()?2.3:1.65,ornate()?2.3:1.65);ctx.shadowColor=color;ctx.shadowBlur=8;}path([{x:-3,y:-6},{x:5,y:0},{x:0,y:9}]);ctx.fillStyle=alpha(color,(1-q)*(enhanced()?1:.75));ctx.fill();if(ornate()){ctx.strokeStyle=alpha('#FFF3E1',1-q);ctx.lineWidth=.6;ctx.stroke();}ctx.restore();
+    }
+  }
+  function ward(back,opacity) {
+    const p=project(0,0),h=unit*1.48;
+    if(ornate()) {
+      for(let n=0;n<22;n++) {
+        const a=n/22*Math.PI*2+state.clock*.28;if((Math.sin(a)<0)!==back)continue;
+        const spark={x:p.x+Math.cos(a)*unit*.60,y:p.y-h*.48+Math.sin(a)*unit*.19+Math.sin(a*2+state.clock)*unit*.34};
+        star(spark,2.2+n%3,vividColors[n%7],opacity*.65,0);
+      }
+    }
+    for(let i=0;i<4;i++) {
+      const isBack=i<2;if(isBack!==back)continue;
+      const a=i*Math.PI*.5+.4,x=p.x+Math.cos(a)*unit*.44,y=p.y-h*.5+Math.sin(a)*unit*.31;
+      const color=effectColor([0,4,2,6][i]);if(enhanced())glow({x,y},color,29,opacity*.34);
+      ctx.save();ctx.translate(x,y);ctx.rotate(a*.3);if(enhanced())ctx.scale(1.30,1.30);path([{x:0,y:-22},{x:11,y:0},{x:0,y:21},{x:-11,y:0}]);ctx.fillStyle=alpha(color,opacity*(enhanced()?.36:.18));ctx.fill();ctx.strokeStyle=alpha(color,opacity);ctx.lineWidth=enhanced()?2.6:1.7;ctx.stroke();if(enhanced())line({x:0,y:-18},{x:0,y:15},alpha('#FFF5E9',opacity*.8),1);ctx.restore();
+    }
+    if(!back){ctx.beginPath();ctx.ellipse(p.x,p.y-3,unit*.5,unit*.2,0,.1,2.8);ctx.strokeStyle=alpha('#cfbbdc',opacity*.75);ctx.lineWidth=1.7;ctx.stroke();}
+  }
+  function bind(back,opacity) {
+    const p=project(0,0),color='#91d5df';
+    ctx.save();if(enhanced()){ctx.shadowColor='#54E5FF';ctx.shadowBlur=12;}
+    for(let j=0;j<2;j++) {ctx.beginPath();ctx.ellipse(p.x,p.y-7-j*23,unit*.43,unit*.18,0,back?Math.PI:0,back?Math.PI*2:Math.PI);ctx.strokeStyle=alpha(color,opacity*.9);ctx.lineWidth=enhanced()?4:2.5;ctx.stroke();}
+    for(let n=0;n<6;n++) {const a=n*Math.PI/3,front=Math.sin(a)>0;if(front===back)continue;const p1={x:p.x+Math.cos(a)*unit*.43,y:p.y+Math.sin(a)*unit*.18-5};line(p1,{x:p1.x,y:p1.y-45},alpha(color,opacity*.65),1.7);}
+    ctx.restore();
+  }
+  function boundaryAt(boundary,u) {
+    const f=((u%1+1)%1)*boundary.length,i=Math.floor(f),a=boundary[i],b=boundary[(i+1)%boundary.length];
+    return {x:mix(a.x,b.x,f-i),y:mix(a.y,b.y,f-i)};
+  }
+  function ornatePoint(base,t,height) {
+    const x=base.x-origin.x,y=(base.y-origin.y)*2,a=Math.atan2(y,x),r=unit*(state.family==='single'?1.5:3);
+    const round=Math.sin(Math.PI*t)*.9;
+    return shellPoint({x:mix(base.x,origin.x+Math.cos(a)*r,round),y:mix(base.y,origin.y+Math.sin(a)*r*.5,round)},t,height);
+  }
+  function softStroke(points,color,width,opacity,blur=12) {
+    if(points.length<2||opacity<=0)return;
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor=color;ctx.shadowBlur=blur;
+    path(points,false);ctx.lineWidth=width;ctx.strokeStyle=alpha(color,opacity);ctx.stroke();ctx.restore();
+  }
+  function star(p,size,color,opacity,rotation=0) {
+    if(opacity<=0)return;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(rotation);
+    ctx.shadowColor=color;ctx.shadowBlur=size*3;
+    ctx.fillStyle=alpha(color,opacity);ctx.beginPath();
+    for(let n=0;n<8;n++){const a=n*Math.PI/4,r=n%2?size*.15:size*(n%4===0?1:.72);n?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();
+    ctx.fillStyle=alpha('#FFFBE9',opacity*.96);ctx.beginPath();ctx.arc(0,0,Math.max(.6,size*.17),0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  function rune(p,angle,size,seed,color,opacity) {
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.scale(size,size);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=.14;
+    ctx.strokeStyle=alpha(color,opacity);ctx.shadowColor=color;ctx.shadowBlur=5;ctx.beginPath();
+    ctx.moveTo(-.45,.5);ctx.lineTo(0,-.65);ctx.lineTo(.45,.5);
+    if(seed%3===0){ctx.moveTo(-.35,.05);ctx.lineTo(.4,.05);ctx.moveTo(0,-.5);ctx.lineTo(0,.65);}
+    else if(seed%3===1){ctx.moveTo(-.55,-.25);ctx.lineTo(.5,.23);ctx.moveTo(-.28,.5);ctx.lineTo(.28,.5);}
+    else {ctx.moveTo(-.45,-.5);ctx.lineTo(.45,-.5);ctx.moveTo(-.25,.18);ctx.lineTo(.2,-.05);ctx.lineTo(.35,.55);}
+    ctx.stroke();ctx.restore();
+  }
+  function ornateFloor(boundary,palette,opacity) {
+    const c=palette[0]||effectColor(state.color),r=unit*(state.family==='single'?1.5:3);
+    ctx.save();path(boundary);ctx.clip();
+    const light=ctx.createRadialGradient(origin.x,origin.y,0,origin.x,origin.y,r);
+    light.addColorStop(0,alpha('#8D85F7',opacity*.08));light.addColorStop(.55,alpha(c,opacity*.15));light.addColorStop(1,alpha('#7899FF',opacity*.24));ctx.fillStyle=light;ctx.fillRect(origin.x-r,origin.y-r,r*2,r*2);
+    ctx.translate(origin.x,origin.y);ctx.scale(1,.5);ctx.rotate(state.clock*.055);
+    for(let k=0;k<2;k++) {
+      const radius=r*(.56+k*.19);ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.strokeStyle=alpha('#FFE6B4',opacity*(k?.28:.18));ctx.lineWidth=1.5;ctx.stroke();
+      for(let n=0;n<24;n++){const a=n/24*Math.PI*2,p={x:Math.cos(a)*radius,y:Math.sin(a)*radius};rune(p,a+Math.PI/2,6,n,'#FFE3AA',opacity*.45);}
+    }
+    ctx.restore();
+  }
+  function ornateShell(boundary,height,front,opacity,activeColors,build=1) {
+    const visible=clamp(build),palette=activeColors.length?activeColors:[effectColor(state.color)],time=state.clock;
+    if(visible<.005||opacity<=0)return;
+    const count=64,steps=18,small=state.family==='single';
+    // A curved surface gives the light a volume; the tactical footprint remains exact.
+    if(!front) {
+      const samples=[];for(const b of boundary)for(let k=0;k<=28;k++)samples.push(ornatePoint(b,visible*k/28,height));
+      const hull=convexHull(samples);path(hull);
+      const glass=ctx.createLinearGradient(0,origin.y-height,0,origin.y+unit);
+      glass.addColorStop(0,alpha('#463685',opacity*.28));glass.addColorStop(.32,alpha('#6355B0',opacity*.19));glass.addColorStop(.7,alpha('#5378BA',opacity*.08));glass.addColorStop(1,alpha('#9395EA',0));ctx.fillStyle=glass;ctx.fill();
+      const upper=hull.filter(p=>p.y<=origin.y+1).sort((a,b)=>a.x-b.x);
+      const rim=ctx.createLinearGradient(origin.x-unit*3,0,origin.x+unit*3,0);
+      palette.forEach((c,i)=>rim.addColorStop(palette.length===1?0:i/(palette.length-1),alpha(c,opacity*.93)));
+      if(palette.length===1)rim.addColorStop(1,alpha(palette[0],opacity*.93));
+      ctx.save();path(upper,false);ctx.strokeStyle=rim;ctx.lineWidth=3.2;ctx.shadowColor=palette[0];ctx.shadowBlur=22;ctx.stroke();ctx.restore();
+      // The current outer layer owns the strongest contour; inner colors remain iridescent.
+      softStroke(upper,palette[0],4.8,opacity*.62,17);
+    }
+    // Uneven translucent facets and softly moving bands replace the stacked wire outlines.
+    for(let i=0;i<count;i++) {
+      const a=boundaryAt(boundary,i/count),b=boundaryAt(boundary,(i+1)/count);if(((a.y+b.y)/2>=origin.y)!==front)continue;
+      for(let k=0;k<steps;k++) {
+        const t0=k/steps,t1=Math.min((k+1)/steps,visible);if(t0>=visible)continue;
+        const wave=.5+.5*Math.sin(i*.37+k*.39-time*.6+Math.sin(k*.72+i*.13));
+        const phase=i/count*palette.length+k*.085+time*.035;
+        const col=palette[Math.floor((phase%palette.length+palette.length)%palette.length)];
+        const edge=Math.pow(clamp(Math.abs((a.x+b.x)*.5-origin.x)/(unit*2.6)),1.4);
+        path([ornatePoint(a,t0,height),ornatePoint(b,t0,height),ornatePoint(b,t1,height),ornatePoint(a,t1,height)]);
+        ctx.fillStyle=alpha(col,opacity*(front?.02+edge*.07:.065+wave*.085));ctx.fill();
+      }
+    }
+    for(let n=0;n<12;n++) {
+      const u=n/12+time*.006,b=boundaryAt(boundary,u);if((b.y>=origin.y)!==front)continue;
+      const col=palette[n%3===0?0:n%palette.length],left=[],right=[],core=[];
+      const strength=front?.15:.64;
+      for(let k=0;k<=38;k++) {
+        const t=.06+k/38*.89;if(t>visible)break;
+        const drift=.025*Math.sin(t*7+time*.4+n*1.7),p=ornatePoint(boundaryAt(boundary,u+drift),t,height);
+        const w=(8+Math.sin(t*Math.PI)*19)*(state.family==='single'?.7:1);
+        left.push({x:p.x-w,y:p.y});right.push({x:p.x+w,y:p.y});core.push(p);
+      }
+      if(left.length<2)continue;path(left.concat(right.reverse()));
+      const curtain=ctx.createLinearGradient(0,origin.y-height,0,origin.y+unit*.5);
+      curtain.addColorStop(0,alpha(col,0));curtain.addColorStop(.25,alpha(col,opacity*strength*.75));curtain.addColorStop(.65,alpha(col,opacity*strength));curtain.addColorStop(1,alpha(col,0));ctx.fillStyle=curtain;ctx.fill();
+      softStroke(core,col,3.8,opacity*(front?.18:.75),19);
+    }
+    // Broad ribbons carry the brightest color around the shoulder of the dome.
+    for(let ribbon=0;ribbon<2;ribbon++)for(let n=0;n<96;n++) {
+      const u=n/96,b=boundaryAt(boundary,u),next=boundaryAt(boundary,u+1/96);
+      if(((b.y+next.y)/2>=origin.y)!==front)continue;
+      const t=.29+ribbon*.34+.085*Math.sin(u*Math.PI*2-time*.22+ribbon*2),t2=.29+ribbon*.34+.085*Math.sin((u+1/96)*Math.PI*2-time*.22+ribbon*2);
+      if(t+.015>visible||t2+.015>visible)continue;
+      const a=ornatePoint(b,t,height),z=ornatePoint(next,t2,height),col=ribbon===0?palette[0]:palette[Math.floor((u*palette.length+ribbon+time*.07)%palette.length)];
+      const edge=clamp((Math.abs((a.x+z.x)*.5-origin.x)/unit-.65)/1.1),power=opacity*(front?.10+edge*.65:.83);
+      path([ornatePoint(b,t-.018,height),ornatePoint(next,t2-.018,height),ornatePoint(next,t2+.018,height),ornatePoint(b,t+.018,height)]);
+      ctx.fillStyle=alpha(col,power*.58);ctx.fill();
+      softStroke([a,z],col,3.4,power,16);softStroke([a,z],'#FFF4D9',.9,power*.85,4);
+    }
+    // Two slowly counter-rotating inscriptions belong to the surface, not another range.
+    for(let ring=0;ring<2;ring++) {
+      const level=.20+ring*.36,rotation=time*(ring?-.009:.012),points=[];
+      for(let n=0;n<=96;n++) {
+        const u=n/96+rotation,b=boundaryAt(boundary,u),t=level+.045*Math.sin(u*Math.PI*4+time*.16);
+        if((b.y>=origin.y)!==front||t>visible){if(points.length>1)softStroke(points,'#FFE7AC',.95,opacity*(front?.30:.65),7);points.length=0;continue;}
+        points.push(ornatePoint(b,t,height));
+      }
+      if(points.length>1)softStroke(points,'#FFE7AC',.95,opacity*(front?.30:.65),7);
+      const glyphCount=small?16:24;
+      for(let n=0;n<glyphCount;n++) {
+        const u=n/glyphCount+rotation,b=boundaryAt(boundary,u),t=level+.045*Math.sin(u*Math.PI*4+time*.16);if((b.y>=origin.y)!==front||t>visible)continue;
+        const p=ornatePoint(b,t,height),next=ornatePoint(boundaryAt(boundary,u+.002),t,height),angle=Math.atan2(next.y-p.y,next.x-p.x);
+        rune(p,angle,(ring?10:11)*(small?.75:1),n+ring,'#FFF0C9',opacity*(front?.48:.95));
+      }
+    }
+    // Suspended crystal facets and scattered firefly light have independent, slow motion.
+    const crystalCount=small?6:0;
+    for(let n=0;n<crystalCount;n++) {
+      const u=n/crystalCount+time*.009,b=boundaryAt(boundary,u),t=.18+(n%4)*.17+.035*Math.sin(time*.9+n);if((b.y>=origin.y)!==front||t>visible)continue;
+      const p=ornatePoint(b,t,height),col=palette[n%palette.length],size=(n%3===0?15:10)*(state.family==='single'?.75:1);
+      crystal(p,size,col,opacity*(front?.60:.92),Math.sin(time*.5+n)*.3);
+    }
+    for(let n=0;n<(small?32:58);n++) {
+      const u=(n*.6180339+time*.003)%1,t=.08+((n*.271+time*.030)% .83),b=boundaryAt(boundary,u);if((b.y>=origin.y)!==front||t>visible)continue;
+      const p=ornatePoint(b,t,height),pulse=.25+.75*Math.pow(.5+.5*Math.sin(time*1.25+n*2.1),3),col=n%3===0?'#FFF4D8':palette[n%palette.length];
+      const size=n%13===0?8:1.8+n%3*.85;
+      star(p,size,col,opacity*pulse*(front?.52:.90),time*.07);
+    }
+    if(!front&&visible>.90) {
+      const top={x:origin.x,y:origin.y-height-10},size=state.family==='single'?21:31;
+      glow(top,palette[0],unit*.58,opacity*.42);
+      ctx.save();ctx.translate(top.x,top.y);ctx.rotate(time*.16);
+      for(let ring=0;ring<2;ring++) {
+        const points=[];for(let n=0;n<5;n++){const a=n*Math.PI*.5+ring*Math.PI*.25;points.push({x:Math.cos(a)*size,y:Math.sin(a)*size});}
+        softStroke(points,ring?palette[0]:'#FFEDBC',1.25,opacity*.85,8);
+      }
+      ctx.restore();
+      if(small)crystal(top,size*.53,palette[0],opacity,.06*Math.sin(time));
+      star(top,size*.75,'#FFF5D8',opacity*.88,time*.06);
+      for(let n=0;n<4;n++){const a=n*Math.PI*.5+time*.16;star({x:top.x+Math.cos(a)*size,y:top.y+Math.sin(a)*size},4,palette[n%palette.length],opacity*.9,0);}
+    }
+  }
+  function crystal(p,size,color,opacity,angle) {
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.shadowColor=color;ctx.shadowBlur=11;
+    const face=ctx.createLinearGradient(-size,0,size,0);face.addColorStop(0,alpha(color,opacity*.3));face.addColorStop(.43,alpha('#FFFAE7',opacity*.9));face.addColorStop(.5,alpha(color,opacity*.8));face.addColorStop(1,alpha('#BECFFF',opacity*.36));
+    path([{x:0,y:-size*1.6},{x:size*.6,y:0},{x:0,y:size*1.4},{x:-size*.6,y:0}]);ctx.fillStyle=face;ctx.fill();ctx.strokeStyle=alpha('#FFF3DF',opacity*.86);ctx.lineWidth=.85;ctx.stroke();
+    line({x:0,y:-size*1.6},{x:0,y:size*1.4},alpha('#FFFFEF',opacity*.6),.8);ctx.restore();
+  }
+  function layerCrown(height,opacity,build,sample) {
+    if(state.family!=='sphere'||!ornate())return;
+    const reveal=smooth((build-.72)/.22)*opacity;if(reveal<=0)return;
+    const center={x:origin.x,y:origin.y-height-61},points=[];
+    for(let i=0;i<7;i++)points.push({x:center.x+(i-3)*37,y:center.y+(i-3)*(i-3)*2.8});
+    ctx.save();
+    softStroke(points,'#31253F',4,reveal*.7,0);
+    softStroke(points,'#FFE8B4',1,reveal*.53,7);
+    for(let i=0;i<7;i++) {
+      const p=points[i],alive=sample.indices.includes(i),current=alive&&i===sample.first,c=effectColor(i),size=current?14:10;
+      if(alive) {
+        glow(p,c,current?30:19,reveal*(current?.65:.25));
+        crystal(p,size,c,reveal*(current?1:.88),0);
+        if(current) {
+          const frame=[{x:p.x,y:p.y-29},{x:p.x+14,y:p.y},{x:p.x,y:p.y+26},{x:p.x-14,y:p.y},{x:p.x,y:p.y-29}];
+          softStroke(frame,'#FFF6D8',1.8,reveal,6);
+          star({x:p.x,y:p.y-29},4,c,reveal,0);
+        }
+      } else {
+        path([{x:p.x,y:p.y-14},{x:p.x+7,y:p.y},{x:p.x,y:p.y+12},{x:p.x-7,y:p.y}]);
+        ctx.fillStyle=alpha('#292B34',reveal*.55);ctx.fill();ctx.strokeStyle=alpha('#827D84',reveal*.65);ctx.lineWidth=1.2;ctx.stroke();
+        line({x:p.x-4,y:p.y},{x:p.x+4,y:p.y},alpha('#BDB3AA',reveal*.6),1.2);
+      }
+      ctx.globalAlpha=reveal*(alive?1:.62);textAt(String(i+1),p.x,p.y+39,alive?'#FFF4D8':'#C8C0B4',15);ctx.globalAlpha=1;
+    }
+    // One slot shatters at the same phase as its material disappears from the dome.
+    if(state.action==='break'&&state.p>.5&&state.p<.85) {
+      const q=(state.p-.5)/.35,p=points[state.color],c=effectColor(state.color);
+      for(let n=0;n<8;n++) {const a=n*Math.PI/4;crystal({x:p.x+Math.cos(a)*q*49,y:p.y+Math.sin(a)*q*31-q*13},4,c,reveal*(1-q),q+n);}
+    }
+    ctx.restore();
+  }
+  function ornateImpact(point,color,q,breaking) {
+    const flash=Math.pow(1-q,1.5),radius=unit*(.28+q*1.2);
+    glow(point,'#FFFBE8',unit*.34,flash*.92);glow(point,color,unit*1.5,flash*.55);
+    for(let n=0;n<18;n++) {
+      const a=n*Math.PI*2/18+.24,r=radius*(.75+(n%3)*.15),p={x:point.x+Math.cos(a)*r*.74,y:point.y+Math.sin(a)*r};
+      softStroke([point,{x:mix(point.x,p.x,.65)+Math.sin(n)*8,y:mix(point.y,p.y,.65)},p],n%3?'#FFEBD0':color,breaking?1.6:1,flash*.65,8);
+      if(breaking&&n%2===0)crystal(p,5+(n%3),color,(1-q)*.94,q+n);
+      else star(p,3+n%3,color,(1-q)*.8,q);
+    }
+  }
+  function render() {
+    const box=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    if(canvas.width!==Math.round(box.width*dpr)||canvas.height!==Math.round(box.height*dpr)){canvas.width=Math.round(box.width*dpr);canvas.height=Math.round(box.height*dpr);}
+    cw=1080;ch=box.height/box.width*cw;ctx.setTransform(canvas.width/cw,0,0,canvas.width/cw,0,0);
+    unit=Math.min(90,ch*.14);origin={x:cw*.55,y:ch*.63};
+    ground();
+    let opacity=1,build=1;
+    const p=state.p,isField=state.family==='sphere'||state.family==='single';
+    if(state.action==='create') {opacity=smooth(p/.25);build=smooth((p-.2)/.58);}
+    if(state.action==='expire') opacity=1-smooth(p);
+    opacity*=.96+Math.sin(p*6.283)*.04;
+    const sample=layerSample(),active=sample.indices.map(effectColor);
+    const radius=state.family==='single'?1:2,boundary=polyBoundary(radius),height=unit*(state.family==='single'?(ornate()?2.4:1.95):ornate()?2.87:2.65);
+    const coat=active.length?opacity:opacity*(1-smooth((p-.5)/.4));
+    if(isField) {
+      if(ornate())ornateFloor(boundary,active,coat);
+      shell(boundary,height,false,coat,active,build);
+      baseContour(boundary,active[0]||effectColor(state.color),coat);
+    } else if(state.family==='ward') ward(true,opacity);
+    else bind(true,opacity);
+    const target=person('mage',[0,0]);
+    const companion=isField?person('warrior',[.5,1.05]):person('warrior',[2.4,-.8]);
+    if(isField) shell(boundary,height,true,coat,active,build);
+    else if(state.family==='ward') ward(false,opacity);
+    else bind(false,opacity);
+    if(isField&&(state.action==='block'||state.action==='break')) {
+      const hit=contactPoint(boundary,height),col=effectColor(state.color);
+      projectile(hit,state.action==='break'?'#b4dfff':col,p/.37);
+      impact(hit,col,(p-.37)/.56,state.action==='break');
+      if(state.action==='break')fragments(boundary,height,(p-.48)/.5,col);
+      if(p>.4&&p<.94)textAt(state.action==='break'?`${names[state.color]}层破解`:`${names[state.color]}层 · 阻挡`,hit.x,hit.y-unit*.86,'#ffedcb',19);
+    }
+    if(isField)layerCrown(height,coat,build,sample);
+    // UI is deliberately last: translucent surfaces never tint captions or health bars.
+    const sampleHpRatio=state.family==='ward'&&state.action==='block'&&p>.3?.88:1;
+    healthBar(target,state.family==='root'?'受束缚目标':'施法者',sampleHpRatio);healthBar(companion,state.family==='root'?'施法者':'友军');
+    if(state.family==='ward'&&state.action==='block') {const pulse=Math.sin(Math.PI*p);glow({x:target.x,y:target.bottom.y-unit*.7},colors[4],unit*.53,pulse*.4);healthBar(target,'施法者',sampleHpRatio);if(p>.3&&p<.9){textAt('−12',target.x,target.y-60,'#fff0d0',27);textAt('抗性生效',target.x,target.y-40,'#d5c3eb',14);}}
+    $('timeline').value=Math.round(p*1000);$('timeReadout').textContent=`${(p*durationFor()).toFixed(2)} / ${durationFor().toFixed(2)} 秒`;
+    if(state.action==='create')$('phase').textContent=p<.22?'施法':p<.45?'地面描边':p<.8?'成膜':'稳定';
+    else $('phase').textContent=state.family==='ward'&&state.action==='block'?'减伤':actionNames[state.action];
+    updateLayers();
+  }
+  function updateLayers() {
+    const field=state.family==='sphere'||state.family==='single';
+    const sample=layerSample(),current=sample.remaining?sample.first:7;
+    const key=[state.family,state.color,current,state.action].join(':');if(key===layerStateKey)return;layerStateKey=key;
+    const layerText=sample.remaining?`剩余 ${sample.remaining} / ${sample.total} 层 · 最外层 ${names[sample.first]}`:state.action==='expire'?'屏障已消散':'剩余 0 / '+sample.total+' 层 · 全层已破';
+    if(field)$('stageTag').textContent=`${layerText} · 半径 ${state.family==='single'?1:2} 格`;
+    $('scene').setAttribute('aria-label',field?`虹光屏障设计分镜，${layerText}。${state.family==='sphere'&&sample.remaining>0?'顶部七槽晶冠中，亮晶片表示尚存色层，暗槽表示已破。':''}`:'等距砂岩棋盘上的屏障概念分镜，使用已有角色素材');
+    $('layerTitle').textContent=field?`色层顺序 · ${sample.remaining} / ${sample.total}`:'画面语义';$('layers').replaceChildren();
+    document.querySelectorAll('[data-remaining]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.remaining)===sample.remaining)));
+    if(field) for(let i=0;i<7;i++) {
+      if(state.family==='single'&&i!==state.color)continue;
+      const li=document.createElement('li');li.style.setProperty('--hue',colors[i]);if(i<current)li.className='broken';
+      const label=document.createElement('span'),swatch=document.createElement('i');label.append(swatch,document.createTextNode(`${i+1} ${names[i]} · ${textures[i]}`));
+      const mark=document.createElement('em');mark.textContent=state.action==='expire'&&state.p>=1?'已消散':i===current?'当前层':i<current?'已破':'';li.append(label,mark);$('layers').append(li);
+    } else {
+      const lines=state.family==='ward'?['非物理伤害减半','随人物移动','当前为低等级抗性示意']:['脚边两道束环','短竖向力线','不表示地形阻挡'];
+      for(const text of lines){const li=document.createElement('li');li.textContent=text;$('layers').append(li);}
+    }
+  }
+  function updateUI() {
+    const field=state.family==='sphere'||state.family==='single';
+    document.querySelectorAll('[data-strength]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.strength===state.strength)));
+    $('color').disabled=!field;$('color').hidden=!field;$('colorLabel').hidden=!field;$('colorLabel').textContent=state.family==='single'?'单色屏障颜色':'样例起始外层';
+    [...$('color').options].forEach((option,i)=>option.textContent=state.family==='single'?`${i+1} ${names[i]} · ${textures[i]}`:`${i+1} ${names[i]} · ${i===0?'完整七层':i===6?'只剩末层':`已破${i}层`}`);
+    document.querySelectorAll('[data-action]').forEach(button=>{
+      button.hidden=(button.dataset.action==='break'&&!field)||(button.dataset.action==='block'&&state.family==='root');
+      button.setAttribute('aria-pressed',String(button.dataset.action===state.action));
+      button.textContent=button.dataset.action==='block'&&state.family==='ward'?'减伤':actionNames[button.dataset.action];
+    });
+    const tags={ward:'魔力护盾 · 非物理抗性 · 低等级示意',root:'当前机制：定身 · 不生成阻路墙'};
+    if(!field)$('stageTag').textContent=tags[state.family];
+    $('layerSamples').hidden=state.family!=='sphere';
+    const wardHints={idle:'小棱片保持低亮度，随人物移动。',create:'棱光向肩侧、腰侧聚拢，形成贴身薄片。',block:'示例数字仅说明排版：显示实际掉血，再给抗性反馈。',expire:'贴身棱片逐渐暗下，脚边短弧随之消失。'};
+    $('actionHint').textContent=state.family==='ward'?wardHints[state.action]:state.family==='root'?'束环只在定身施加成功后常驻，豁免成功不留下束缚。':ornate()&&state.action==='idle'?'虹彩光幕持续流动，符文缓慢旋转，棱晶与星点在膜面闪烁。':enhanced()&&state.action==='idle'?'完整轮廓与虹彩亮带常驻；剩下一层时仍能看清穹顶。':hints[state.action];
+    const notes={idle:'外层清晰，内层只留细微色散',create:'描边 → 成膜 → 稳定',block:'光止于边界，目标不受本次攻击',break:'裂纹扩散，当前色层从整圈剥离',expire:'顶部先淡去，地面轮廓最后熄灭'};
+    $('sceneNote').textContent=state.family==='ward'?'贴身棱片 · 受击仍显示实际伤害':state.family==='root'?'脚边束缚 · 空地没有不可通行墙':ornate()&&state.family==='sphere'&&state.action==='idle'?'亮晶片 = 尚存层 · 亮框 = 当前外层':ornate()&&state.action==='idle'?'单色光幕 · 旋转符文 · 悬浮棱晶':enhanced()&&state.action==='idle'?'完整轮廓光 · 可辨认的虹彩膜面':state.family==='single'&&state.action==='idle'?'一色薄膜，复用固定边界与接触纹理':notes[state.action];
+    updateLayers();
+    $('ruleNote').textContent=field?'当前外层表示破解顺序。不同攻击可由其他尚存色层阻挡；本分镜展示当前层接触。':state.family==='ward'?'魔力护盾使非物理伤害减半。此处演示低等级抗性；5级起还会获得额外吸收护盾。':'力场墙当前生产配置为定身状态；真正墙体需要另行确定玩法。';
+    $('play').textContent=state.playing?'暂停':'播放';
+  }
+  function startPlayback(){cancelAnimationFrame(frameRequest);state.last=performance.now();if(state.playing)frameRequest=requestAnimationFrame(tick);}
+  function setAction(action) {state.action=action;state.p=ornate()&&!reducedMotion?0:action==='idle'?.5:action==='create'?.76:action==='expire'?.45:.63;state.playing=ornate()&&!reducedMotion;updateUI();render();startPlayback();}
+  $('family').addEventListener('change',e=>{state.family=e.target.value;setAction('idle');});
+  $('color').addEventListener('change',e=>{state.color=Number(e.target.value);updateUI();render();});
+  $('layerPresets').addEventListener('click',e=>{const button=e.target.closest('[data-remaining]');if(!button)return;state.color=7-Number(button.dataset.remaining);$('color').value=state.color;setAction('idle');});
+  $('comparison').addEventListener('click',e=>{const button=e.target.closest('[data-strength]');if(!button)return;state.strength=button.dataset.strength;updateUI();render();});
+  $('actions').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)setAction(b.dataset.action);});
+  $('timeline').addEventListener('input',e=>{state.playing=false;state.p=Number(e.target.value)/1000;state.clock=state.p*durationFor();updateUI();render();startPlayback();});
+  $('loop').addEventListener('change',e=>{state.loop=e.target.checked;});
+  $('play').addEventListener('click',()=>{state.playing=!state.playing;if(state.playing&&state.p>=1)state.p=0;startPlayback();updateUI();});
+  function tick(now) {if(!state.playing)return;const elapsed=clamp((now-state.last)/1000,0,.06);state.last=now;state.clock+=elapsed;state.p=clamp(state.p+elapsed/durationFor());render();if(state.p>=1){if(state.loop){state.p=0;}else{state.playing=false;updateUI();}}if(state.playing)frameRequest=requestAnimationFrame(tick);}
+  new ResizeObserver(render).observe(canvas);
+  updateUI();render();startPlayback();
+  for(const [name,url] of Object.entries(paths)){const img=new Image();img.onload=()=>{assets[name]=img;render();};img.onerror=()=>{$('sceneNote').textContent='素材加载失败：请从项目路径打开此分镜';};img.src=url;}
+})();
+</script>
+</body>
+</html>

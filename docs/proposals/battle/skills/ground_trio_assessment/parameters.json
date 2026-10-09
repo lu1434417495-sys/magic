@@ -1,0 +1,287 @@
+{
+  "status": "proposed_not_implemented",
+  "models": {
+    "obsidian_shards": {
+      "title": "黑曜石碎群",
+      "ap": 2,
+      "radius": 1,
+      "mastery_curve": [
+        60,
+        90,
+        130,
+        180,
+        240,
+        320,
+        430
+      ],
+      "direct_center": [
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4
+      ],
+      "levels": [
+        {
+          "level": 0,
+          "dice": 3,
+          "mp": 60,
+          "range": 4,
+          "cooldown": 80,
+          "ratio_percent": 140
+        },
+        {
+          "level": 1,
+          "dice": 4,
+          "mp": 60,
+          "range": 4,
+          "cooldown": 80,
+          "ratio_percent": 140
+        },
+        {
+          "level": 2,
+          "dice": 4,
+          "mp": 55,
+          "range": 4,
+          "cooldown": 80,
+          "ratio_percent": 140
+        },
+        {
+          "level": 3,
+          "dice": 4,
+          "mp": 55,
+          "range": 4,
+          "cooldown": 80,
+          "ratio_percent": 160
+        },
+        {
+          "level": 4,
+          "dice": 4,
+          "mp": 55,
+          "range": 5,
+          "cooldown": 80,
+          "ratio_percent": 160
+        },
+        {
+          "level": 5,
+          "dice": 5,
+          "mp": 55,
+          "range": 5,
+          "cooldown": 80,
+          "ratio_percent": 160
+        },
+        {
+          "level": 6,
+          "dice": 5,
+          "mp": 55,
+          "range": 5,
+          "cooldown": 40,
+          "ratio_percent": 160
+        },
+        {
+          "level": 7,
+          "dice": 5,
+          "mp": 55,
+          "range": 5,
+          "cooldown": 40,
+          "ratio_percent": 180
+        }
+      ]
+    },
+    "rime_burst": {
+      "title": "冻雾爆",
+      "ap": 2,
+      "radius": 1,
+      "mastery_curve": [
+        50,
+        75,
+        110,
+        155,
+        210,
+        285,
+        385
+      ],
+      "direct_center": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3
+      ],
+      "levels": [
+        {
+          "level": 0,
+          "dice": 2,
+          "mp": 50,
+          "range": 4,
+          "cooldown": 120,
+          "duration": 40,
+          "move_cost_delta": 1
+        },
+        {
+          "level": 1,
+          "dice": 3,
+          "mp": 50,
+          "range": 4,
+          "cooldown": 120,
+          "duration": 40,
+          "move_cost_delta": 1
+        },
+        {
+          "level": 2,
+          "dice": 3,
+          "mp": 45,
+          "range": 4,
+          "cooldown": 120,
+          "duration": 40,
+          "move_cost_delta": 1
+        },
+        {
+          "level": 3,
+          "dice": 3,
+          "mp": 45,
+          "range": 4,
+          "cooldown": 80,
+          "duration": 40,
+          "move_cost_delta": 1
+        },
+        {
+          "level": 4,
+          "dice": 3,
+          "mp": 45,
+          "range": 5,
+          "cooldown": 80,
+          "duration": 40,
+          "move_cost_delta": 1
+        },
+        {
+          "level": 5,
+          "dice": 3,
+          "mp": 45,
+          "range": 5,
+          "cooldown": 80,
+          "duration": 60,
+          "move_cost_delta": 1
+        },
+        {
+          "level": 6,
+          "dice": 3,
+          "mp": 40,
+          "range": 5,
+          "cooldown": 80,
+          "duration": 60,
+          "move_cost_delta": 1
+        },
+        {
+          "level": 7,
+          "dice": 3,
+          "mp": 40,
+          "range": 5,
+          "cooldown": 80,
+          "duration": 60,
+          "move_cost_delta": 2
+        }
+      ]
+    },
+    "sandstorm": {
+      "title": "沙暴术",
+      "ap": 3,
+      "mastery_curve": [
+        70,
+        100,
+        150,
+        205,
+        275,
+        370,
+        500
+      ],
+      "direct_center": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6
+      ],
+      "levels": [
+        {
+          "level": 0,
+          "dice": 1,
+          "mp": 60,
+          "range": 5,
+          "cooldown": 160,
+          "duration": 60,
+          "radius": 2
+        },
+        {
+          "level": 1,
+          "dice": 1,
+          "mp": 55,
+          "range": 5,
+          "cooldown": 160,
+          "duration": 60,
+          "radius": 2
+        },
+        {
+          "level": 2,
+          "dice": 2,
+          "mp": 55,
+          "range": 5,
+          "cooldown": 160,
+          "duration": 60,
+          "radius": 2
+        },
+        {
+          "level": 3,
+          "dice": 2,
+          "mp": 55,
+          "range": 6,
+          "cooldown": 160,
+          "duration": 60,
+          "radius": 2
+        },
+        {
+          "level": 4,
+          "dice": 2,
+          "mp": 55,
+          "range": 6,
+          "cooldown": 120,
+          "duration": 60,
+          "radius": 2
+        },
+        {
+          "level": 5,
+          "dice": 2,
+          "mp": 55,
+          "range": 6,
+          "cooldown": 120,
+          "duration": 80,
+          "radius": 2
+        },
+        {
+          "level": 6,
+          "dice": 2,
+          "mp": 50,
+          "range": 6,
+          "cooldown": 120,
+          "duration": 80,
+          "radius": 2
+        },
+        {
+          "level": 7,
+          "dice": 2,
+          "mp": 50,
+          "range": 6,
+          "cooldown": 120,
+          "duration": 80,
+          "radius": 3
+        }
+      ]
+    }
+  }
+}

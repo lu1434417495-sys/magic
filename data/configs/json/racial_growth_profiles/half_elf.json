@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "domain": "racial_growth_profiles",
+  "family": "half_elf",
+  "templates": {},
+  "entries": [
+    {
+      "profile_id": "high_half_elf_growth",
+      "race_id": "half_elf",
+      "cap": 20,
+      "initial_points": 18,
+      "stages": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "minimum_points": 0,
+          "attribute_modifiers": []
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "青年",
+          "minimum_points": 18,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "intelligence",
+              "mode": "flat",
+              "value": 1,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "high_half_elf_growth"
+            }
+          ]
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "完全成熟",
+          "minimum_points": 20,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "intelligence",
+              "mode": "flat",
+              "value": 2,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "high_half_elf_growth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile_id": "wood_half_elf_growth",
+      "race_id": "half_elf",
+      "cap": 20,
+      "initial_points": 18,
+      "stages": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "minimum_points": 0,
+          "attribute_modifiers": []
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "青年",
+          "minimum_points": 18,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "perception",
+              "mode": "flat",
+              "value": 1,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "wood_half_elf_growth"
+            }
+          ]
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "完全成熟",
+          "minimum_points": 20,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "perception",
+              "mode": "flat",
+              "value": 2,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "wood_half_elf_growth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile_id": "drow_half_elf_growth",
+      "race_id": "half_elf",
+      "cap": 20,
+      "initial_points": 18,
+      "stages": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "minimum_points": 0,
+          "attribute_modifiers": []
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "青年",
+          "minimum_points": 18,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "willpower",
+              "mode": "flat",
+              "value": 1,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "drow_half_elf_growth"
+            }
+          ]
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "完全成熟",
+          "minimum_points": 20,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "willpower",
+              "mode": "flat",
+              "value": 2,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "drow_half_elf_growth"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

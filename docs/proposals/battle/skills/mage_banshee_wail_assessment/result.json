@@ -1,0 +1,3647 @@
+{
+  "status": "arithmetic_only",
+  "baseline_version": "banshee-radial-v2-design-assumptions-2026-09-21",
+  "calibration": "Uncalibrated authored timing/benefit assumptions only; no runtime-certified baseline or reviewed role anchor.",
+  "cases": [
+    {
+      "id": "l0_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.5,
+      "spent": {
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 110,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 3.5,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.3,
+        "damage_prevented_hp": 0.03428571428571429,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l0_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 110,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 3.5,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.3,
+        "damage_prevented_hp": 0.03428571428571429,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l0_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        160
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 80,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 140,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 42.0,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 7.0,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.3,
+        "damage_prevented_hp": 0.03428571428571429,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l1_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.5,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 3.5,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.35,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l1_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 3.5,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.35,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l1_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        160
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 80,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 42.0,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 7.0,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.35,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l2_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.5,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 3.5,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.35,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l2_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 3.5,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.35,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l2_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        160
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 80,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 42.0,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 7.0,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.35,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l3_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.5,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 4.375,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l3_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 4.375,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l3_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        160
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 80,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 52.5,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 8.75,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l4_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.3333333333333333,
+      "gap_per_ideal_cycle_tu": 80,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 40,
+      "horizon_coverage": 0.5,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 4.375,
+        "damage_prevented_hp": 0.39999999999999997,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l4_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.3333333333333333,
+      "gap_per_ideal_cycle_tu": 80,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 80,
+      "horizon_coverage": 0.5,
+      "spent": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 52.5,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 8.75,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.04,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l4_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.3333333333333333,
+      "gap_per_ideal_cycle_tu": 80,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 120,
+      "horizon_coverage": 0.375,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 7.199999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 6
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 1.2,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.039999999999999994,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 60,
+      "horizon_coverage": 0.75,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 4.375,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.08,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 100,
+      "horizon_coverage": 0.625,
+      "spent": {
+        "mp": 120,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 52.5,
+        "damage_prevented_hp": 7.199999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 6
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 8.75,
+        "damage_prevented_hp": 1.2,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 3.5999999999999996,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.05999999999999999,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 14.399999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 12
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.07999999999999999,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l6_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 60,
+      "horizon_coverage": 0.75,
+      "spent": {
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 125,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 4.375,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4772727272727273,
+        "damage_prevented_hp": 0.08727272727272727,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l6_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 100,
+      "horizon_coverage": 0.625,
+      "spent": {
+        "mp": 110,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 52.5,
+        "damage_prevented_hp": 7.199999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 6
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 8.75,
+        "damage_prevented_hp": 1.2,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 3.5999999999999996,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4772727272727273,
+        "damage_prevented_hp": 0.06545454545454545,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l6_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 165,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 15,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 14.399999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 12
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4772727272727273,
+        "damage_prevented_hp": 0.08727272727272727,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l7_h80_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 60,
+      "horizon_coverage": 0.75,
+      "spent": {
+        "mp": 55,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 125,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 6.125,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.6681818181818182,
+        "damage_prevented_hp": 0.08727272727272727,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l7_h160_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 100,
+      "horizon_coverage": 0.625,
+      "spent": {
+        "mp": 110,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 70,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 73.5,
+        "damage_prevented_hp": 7.199999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 6
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 12.25,
+        "damage_prevented_hp": 1.2,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 3.5999999999999996,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.6681818181818182,
+        "damage_prevented_hp": 0.06545454545454545,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l7_h320_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 165,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 15,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 110.25,
+        "damage_prevented_hp": 14.399999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 12
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 18.375,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.6681818181818182,
+        "damage_prevented_hp": 0.08727272727272727,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n1_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 1 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 39.375,
+        "damage_prevented_hp": 7.199999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 6
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 6.5625,
+        "damage_prevented_hp": 1.2,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.21875,
+        "damage_prevented_hp": 0.039999999999999994,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp60_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "insufficient_mp",
+      "first_failed_cast_tu": 120,
+      "covered_tu": 60,
+      "horizon_coverage": 0.1875,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 4.375,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.08,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp180_t30_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 14.399999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 12
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.07999999999999999,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp180_t20_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 14.399999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 12
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.07999999999999999,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase40_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 12.0,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 10
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 2.0,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.0,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.06666666666666667,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase5_existing1_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 0,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 0,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 12
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 0.0,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 0.0,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.0,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase0_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 14.399999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 12
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.07999999999999999,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp180_t40_phase0_existing0_threat_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "threat_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 78.75,
+        "damage_prevented_hp": 7.199999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 6
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 13.125,
+        "damage_prevented_hp": 1.2,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.039999999999999994,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l0_h400_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        160
+      ],
+      "cast_count": 2,
+      "stop_reason": "insufficient_mp",
+      "first_failed_cast_tu": 320,
+      "covered_tu": 80,
+      "horizon_coverage": 0.2,
+      "spent": {
+        "mp": 140,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 42.0,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 7.0,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.3,
+        "damage_prevented_hp": 0.03428571428571429,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l7_h400_n2_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "insufficient_mp",
+      "first_failed_cast_tu": 360,
+      "covered_tu": 180,
+      "horizon_coverage": 0.45,
+      "spent": {
+        "mp": 165,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 15,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 110.25,
+        "damage_prevented_hp": 14.399999999999999,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 12
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 18.375,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.6681818181818182,
+        "damage_prevented_hp": 0.08727272727272727,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l0_h320_n4_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 4 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 160,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.25,
+      "gap_per_ideal_cycle_tu": 120,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        160
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 80,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 140,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 42.0,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 84.0,
+        "damage_prevented_hp": 9.6,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 8
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 14.0,
+        "damage_prevented_hp": 1.5999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 42.0,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.6,
+        "damage_prevented_hp": 0.06857142857142857,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n4_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 4 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 180,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 52.5,
+        "damage_prevented_hp": 9.6,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 8
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 157.5,
+        "damage_prevented_hp": 28.799999999999997,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 24
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 52.5,
+        "damage_prevented_hp": 9.6,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.875,
+        "damage_prevented_hp": 0.15999999999999998,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l7_h320_n4_mp180_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 4 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120,
+        240
+      ],
+      "cast_count": 3,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 180,
+      "horizon_coverage": 0.5625,
+      "spent": {
+        "mp": 165,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 3
+      },
+      "resource_remaining": {
+        "mp": 15,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 73.5,
+        "damage_prevented_hp": 9.6,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 8
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 220.5,
+        "damage_prevented_hp": 28.799999999999997,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 24
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 36.75,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 73.5,
+        "damage_prevented_hp": 9.6,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 1.3363636363636364,
+        "damage_prevented_hp": 0.17454545454545453,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 18,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l5_h320_n2_mp110_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0
+      ],
+      "cast_count": 1,
+      "stop_reason": "insufficient_mp",
+      "first_failed_cast_tu": 120,
+      "covered_tu": 60,
+      "horizon_coverage": 0.1875,
+      "spent": {
+        "mp": 60,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 1
+      },
+      "resource_remaining": {
+        "mp": 50,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 4.375,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4375,
+        "damage_prevented_hp": 0.08,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 6,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l6_h320_n2_mp110_t40_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-2 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 120,
+      "duration_in_reference_turns": 1.5,
+      "ideal_cycle_coverage": 0.5,
+      "gap_per_ideal_cycle_tu": 60,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        120
+      ],
+      "cast_count": 2,
+      "stop_reason": "insufficient_mp",
+      "first_failed_cast_tu": 240,
+      "covered_tu": 120,
+      "horizon_coverage": 0.375,
+      "spent": {
+        "mp": 110,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 0,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 52.5,
+        "damage_prevented_hp": 9.6,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 8
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 8.75,
+        "damage_prevented_hp": 1.5999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 26.25,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.4772727272727273,
+        "damage_prevented_hp": 0.08727272727272727,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    },
+    {
+      "id": "l0_h320_n2_mp180_t30_phase5_existing0_cast_first",
+      "basis": "controlled_assumption",
+      "assumptions": [
+        "Proposed content, not a runtime or calibrated balance result.",
+        "Fixed 2 actual living enemies in caster-centered 360-degree radius-1 area on each cast; no deaths, movement, barriers, reactions or immunity.",
+        "50% save success; fair D6 damage times 0.75; ignores integer rounding, mitigation, luck, criticals and equipment.",
+        "For soft-control illustration only: independent ordinary hit rate 0.60 to 0.36 on failed-save half of targets; 10 HP on hit.",
+        "Affected-event counts are geometric time-window counts, not actual successful fears; effect value uses a 0.5 failure-probability factor.",
+        "Enemy attacks every 40 TU. AP denied=0. No counterattack-prevention value is invented.",
+        "1 AP available per activation, no regeneration or competing spells. Alternative action=6 HP/AP is an arbitrary probe."
+      ],
+      "policy": "instant; at most one cast/activation; earliest legal recast; no regeneration",
+      "same_tu_order": "cast_first",
+      "actual_cycle_tu": 180,
+      "duration_in_reference_turns": 1.0,
+      "ideal_cycle_coverage": 0.2222222222222222,
+      "gap_per_ideal_cycle_tu": 140,
+      "refresh_overlap_tu": 0,
+      "cast_times_tu": [
+        0,
+        180
+      ],
+      "cast_count": 2,
+      "stop_reason": "horizon",
+      "first_failed_cast_tu": null,
+      "covered_tu": 80,
+      "horizon_coverage": 0.25,
+      "spent": {
+        "mp": 140,
+        "stamina": 0,
+        "aura": 0,
+        "ap": 2
+      },
+      "resource_remaining": {
+        "mp": 40,
+        "stamina": 0,
+        "aura": 0
+      },
+      "single_cast_marginal": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "single_cast_streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 2
+        }
+      ],
+      "horizon_marginal": {
+        "damage_dealt_hp": 42.0,
+        "damage_prevented_hp": 4.8,
+        "effective_healing_hp": 0,
+        "enemy_ap_denied": 0,
+        "ally_ap_gained": 0,
+        "safe_move_cells": 0
+      },
+      "streams": [
+        {
+          "id": "ordinary_attack_opportunities",
+          "affected_events": 4
+        }
+      ],
+      "hp_lanes_in_reference_actions": {
+        "damage_dealt_hp": 7.0,
+        "damage_prevented_hp": 0.7999999999999999,
+        "effective_healing_hp": 0.0
+      },
+      "metric_per_ap": {
+        "damage_dealt_hp": 21.0,
+        "damage_prevented_hp": 2.4,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "metric_per_mp": {
+        "damage_dealt_hp": 0.3,
+        "damage_prevented_hp": 0.03428571428571429,
+        "effective_healing_hp": 0.0,
+        "enemy_ap_denied": 0.0,
+        "ally_ap_gained": 0.0,
+        "safe_move_cells": 0.0
+      },
+      "foregone_alternative_damage_hp": 12,
+      "balance_verdict": "requires_role_anchor_comparison"
+    }
+  ]
+}

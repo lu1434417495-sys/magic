@@ -1,0 +1,464 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+public partial class run_battle_ai_random_chain_behavior_regression : LifecycleTestSceneTree
+{
+    private readonly TestHarness _test = new();
+
+    public override void _Initialize()
+    {
+        RunAfterProcessStartup(Run);
+    }
+
+    private void Run()
+    {
+        try
+        {
+            TestRandomChainActionUsesCandidatePoolNotTargetIds();
+        }
+        catch (Exception exception)
+        {
+            _test.Fail($"Unhandled exception: {exception}");
+        }
+
+        RequestTestExit(_test.Finish("Battle AI random-chain behavior regression"));
+    }
+
+    private void TestRandomChainActionUsesCandidatePoolNotTargetIds()
+    {
+        SkillDefinition randomChainSkill = BuildTestRandomChainSkill("ai_random_chain_score_test");
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent(randomChainSkill);
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        BattleState state = BuildFlatState(new Vector2I(6, 3));
+        BattleUnitState chainUser = BuildAiUnit(
+            "random_chain_action_user",
+            "Random chain actor",
+            "hostile",
+            new Vector2I(1, 1),
+            "melee_aggressor",
+            "engage",
+            new[] { "ai_random_chain_score_test" },
+            30,
+            2
+        );
+        BattleUnitState targetA = BuildManualUnit(
+            "random_chain_candidate_a",
+            "Candidate A",
+            "player",
+            new Vector2I(2, 1),
+            new[] { "warrior_heavy_strike" }
+        );
+        BattleUnitState targetB = BuildManualUnit(
+            "random_chain_candidate_b",
+            "Candidate B",
+            "player",
+            new Vector2I(3, 1),
+            new[] { "warrior_heavy_strike" }
+        );
+        AddUnitToState(runtime, state, chainUser, isEnemy: true);
+        AddUnitToState(runtime, state, targetA, isEnemy: false);
+        AddUnitToState(runtime, state, targetB, isEnemy: false);
+        runtime.SetupStateForTests(state);
+
+        BattleAiContext aiContext = BuildAiContext(runtime, chainUser);
+        aiContext.trace_enabled = true;
+        var action = new UseRandomChainSkillActionDefinition(
+            "random_chain_probe",
+            "",
+            "positioning",
+            new[] { randomChainSkill.SkillId },
+            "nearest_enemy",
+            1,
+            3,
+            "candidate_pool",
+            1
+        );
+
+        BattleAiDecision decision = new BattleAiRandomChainSkillEvaluator().Evaluate(
+            action,
+            aiContext
+        );
+        _test.True(decision?.command != null, "Random-chain action should produce a legal command.");
+        if (decision?.command == null)
+        {
+            return;
+        }
+
+        _test.Eq(
+            decision.command.target_unit_ids.Count,
+            0,
+            "Random-chain commands should not carry deterministic target_unit_ids."
+        );
+        BattlePreview preview = runtime.PreviewCommand(decision.command);
+        _test.True(preview?.allowed == true, "Random-chain command should pass preview_command.");
+        _test.Eq(
+            preview?.target_unit_ids.Count ?? -1,
+            0,
+            "Random-chain preview should not fabricate deterministic target ids."
+        );
+        AssertArrayContains(
+            preview?.random_chain_candidate_unit_ids,
+            targetA.unit_id,
+            "Random-chain preview should expose candidate A in the candidate pool."
+        );
+        AssertArrayContains(
+            preview?.random_chain_candidate_unit_ids,
+            targetB.unit_id,
+            "Random-chain preview should expose candidate B in the candidate pool."
+        );
+        int targetAHpBefore = targetA.GetCurrentHp();
+        int targetBHpBefore = targetB.GetCurrentHp();
+        state.active_unit_id = chainUser.unit_id;
+        state.phase = "unit_acting";
+        chainUser.SetCurrentAp(2);
+        BattleEventBatch batch = runtime.IssueCommand(decision.command);
+        _test.True(
+            batch != null && batch.log_lines.Count > 0,
+            "Random-chain command execution should return battle feedback."
+        );
+        _test.True(
+            targetA.GetCurrentHp() < targetAHpBefore || targetB.GetCurrentHp() < targetBHpBefore,
+            "Random-chain command execution should damage at least one candidate from the pool."
+        );
+
+        BattleAiScoreInput scoreInput = decision.score_input;
+        _test.True(scoreInput != null, "Random-chain action should attach a score input.");
+        if (scoreInput == null)
+        {
+            return;
+        }
+        _test.Eq(
+            scoreInput.action_kind,
+            (StringName)"random_chain_skill",
+            "Random-chain scoring should use the dedicated action kind."
+        );
+        _test.Eq(
+            scoreInput.target_unit_ids.Count,
+            0,
+            "Random-chain scoring should not treat the candidate pool as target_unit_ids."
+        );
+        _test.Eq(scoreInput.target_count, 0, "Random-chain target_count should stay deterministic.");
+        _test.Eq(
+            scoreInput.random_chain_candidate_pool_count,
+            2,
+            "Random-chain scoring should record the candidate pool size."
+        );
+        AssertArrayContains(
+            scoreInput.random_chain_candidate_unit_ids,
+            targetA.unit_id,
+            "Random-chain scoring should record candidate A."
+        );
+        AssertArrayContains(
+            scoreInput.random_chain_candidate_unit_ids,
+            targetB.unit_id,
+            "Random-chain scoring should record candidate B."
+        );
+        _test.True(
+            scoreInput.effective_target_count > 0,
+            "Random-chain scoring should produce positive expected effective target count."
+        );
+        _test.True(
+            scoreInput.total_score > 0,
+            "Random-chain scoring should produce a positive score."
+        );
+        _test.Eq(
+            scoreInput.random_chain_selection_policy,
+            (StringName)"random_from_living_pool",
+            "Random-chain scoring should identify the runtime random selection policy."
+        );
+        _test.Eq(
+            scoreInput.random_chain_score_estimate_policy,
+            (StringName)"expected_value",
+            "Random-chain scoring should identify the expected-value estimate policy."
+        );
+
+        IReadOnlyList<AiActionTrace> actionTraces = aiContext.GetActionTracesTyped();
+        _test.True(actionTraces.Count > 0, "Random-chain action should write an AI trace.");
+        if (actionTraces.Count == 0)
+        {
+            return;
+        }
+        IReadOnlyDictionary<string, object> metadata = actionTraces[0].Metadata;
+        _test.Eq(
+            ReadString(metadata, "action_kind"),
+            "random_chain_skill",
+            "Random-chain trace should mark the dedicated action kind."
+        );
+        IReadOnlyList<string> candidatePoolUnitIds = ReadStringList(
+            metadata,
+            "candidate_pool_unit_ids"
+        );
+        _test.True(
+            System.Linq.Enumerable.Contains(candidatePoolUnitIds, targetA.unit_id.ToString())
+                && System.Linq.Enumerable.Contains(candidatePoolUnitIds, targetB.unit_id.ToString()),
+            "Random-chain trace metadata should record candidate pool ids."
+        );
+    }
+
+    private static BattleRuntimeScope BuildRuntimeWithEnemyContent(params SkillDefinition[] extraSkills)
+    {
+        var gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        var runtime = new BattleRuntimeModule();
+        var skillDefinitions = new Dictionary<StringName, SkillDefinition>(
+            gameSession.GetSkillDefinitionsTyped()
+        );
+        foreach (SkillDefinition skill in extraSkills ?? Array.Empty<SkillDefinition>())
+        {
+            if (skill != null && skill.SkillId != (StringName)"")
+            {
+                skillDefinitions[skill.SkillId] = skill;
+            }
+        }
+        runtime.setup(
+            null,
+            skillDefinitions,
+            gameSession.GetEnemyTemplateDefinitions(),
+            gameSession.GetEnemyAiBrainDefinitions(),
+            null
+        );
+        runtime.ConfigureHitResolverForTests(new FixedHitResolver(10));
+        var damageResolver = new FixedSuccessOneDamageResolver();
+        damageResolver.SetSkillDefinitions(runtime.GetSkillDefinitionIndexTyped());
+        runtime.ConfigureDamageResolverForTests(damageResolver);
+        return new BattleRuntimeScope(runtime, gameSession);
+    }
+
+    private static BattleState BuildFlatState(Vector2I mapSize)
+    {
+        var state = new BattleState
+        {
+            battle_id = "ai_random_chain_behavior_regression",
+            phase = "timeline_running",
+            map_size = mapSize,
+            timeline = new BattleTimelineState(),
+        };
+        for (int y = 0; y < mapSize.Y; y++)
+        {
+            for (int x = 0; x < mapSize.X; x++)
+            {
+                var cell = new BattleCellState
+                {
+                    coord = new Vector2I(x, y),
+                    base_terrain = BattleTerrainRules.ToStringName(BattleTerrainKind.Land),
+                    base_height = 4,
+                    height_offset = 0,
+                };
+                cell.RecalculateRuntimeValues();
+                state.SetCell(cell.coord, cell);
+            }
+        }
+        state.RebuildCellColumns();
+        return state;
+    }
+
+    private static BattleAiContext BuildAiContext(BattleRuntimeModule runtime, BattleUnitState unitState)
+    {
+        runtime._ensure_ai_action_plan_for_unit(unitState);
+        runtime.TryGetAiActionPlanForUnit(
+            unitState.unit_id,
+            out BattleAiRuntimeActionPlan actionPlan
+        );
+        var context = new BattleAiContext
+        {
+            state = runtime._state,
+            unit_state = unitState,
+            grid_service = runtime._grid_service,
+            move_cost_callback = (unit, targetCoord) =>
+                runtime._get_ai_move_query_cost(unit.unit_id, unit.GetAnchorCoord(), targetCoord),
+            runtime_action_plan = actionPlan,
+        };
+        context.SetSkillDefinitions(runtime.GetSkillDefinitionIndexTyped());
+        runtime._bind_ai_helper_services_for_decision(unitState, context);
+        return context;
+    }
+
+    private static BattleUnitState BuildAiUnit(
+        StringName unitId,
+        string displayName,
+        StringName factionId,
+        Vector2I coord,
+        StringName brainId,
+        StringName stateId,
+        IReadOnlyList<string> skillIds,
+        int currentHp,
+        int currentAp
+    )
+    {
+        var unit = new BattleUnitState
+        {
+            unit_id = unitId,
+            display_name = displayName,
+            faction_id = factionId,
+            control_mode = "ai",
+            ai_brain_id = brainId,
+            ai_state_id = stateId,
+        }.WithCombatResourcesForTest(
+            hp: currentHp,
+            mp: 120,
+            stamina: 8,
+            ap: currentAp,
+            isAlive: true
+        );
+        unit.SetAnchorCoord(coord);
+        unit.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Mp));
+        SeedBaseAttributesAndArmorClass(unit, Math.Max(currentHp, 24), 8, 12);
+        unit.attribute_snapshot.SetValue("mp_max", 120);
+        unit.attribute_snapshot.SetValue("action_points", Math.Max(currentAp, 2));
+        foreach (string rawSkillId in skillIds)
+        {
+            StringName skillId = rawSkillId;
+            unit.AddKnownActiveSkill(skillId);
+            unit.SetKnownSkillLevelTyped(skillId, 1);
+        }
+        return unit;
+    }
+
+    private static BattleUnitState BuildManualUnit(
+        StringName unitId,
+        string displayName,
+        StringName factionId,
+        Vector2I coord,
+        IReadOnlyList<string> skillIds
+    )
+    {
+        var unit = new BattleUnitState
+        {
+            unit_id = unitId,
+            display_name = displayName,
+            faction_id = factionId,
+            control_mode = "manual",
+        }.WithCombatResourcesForTest(
+            hp: 30,
+            ap: 2,
+            isAlive: true
+        );
+        unit.SetAnchorCoord(coord);
+        SeedBaseAttributesAndArmorClass(unit, 30, 8, 6);
+        unit.attribute_snapshot.SetValue("action_points", 2);
+        foreach (string rawSkillId in skillIds)
+        {
+            StringName skillId = rawSkillId;
+            unit.AddKnownActiveSkill(skillId);
+            unit.SetKnownSkillLevelTyped(skillId, 1);
+        }
+        return unit;
+    }
+
+    private void AddUnitToState(
+        BattleRuntimeModule runtime,
+        BattleState state,
+        BattleUnitState unit,
+        bool isEnemy
+    )
+    {
+        state.SetUnit(unit);
+        if (isEnemy)
+        {
+            state.enemy_unit_ids.Add(unit.unit_id);
+        }
+        else
+        {
+            state.ally_unit_ids.Add(unit.unit_id);
+        }
+        _test.True(
+            runtime._grid_service.PlaceUnit(state, unit, unit.GetAnchorCoord(), true),
+            $"Test unit {unit.unit_id} should be placeable."
+        );
+    }
+
+    private static void SeedBaseAttributesAndArmorClass(
+        BattleUnitState unit,
+        int hpMax,
+        int staminaMax,
+        int attackBonus
+    )
+    {
+        foreach (StringName attributeId in UnitBaseAttributes.GetBaseAttributeIdsTyped())
+        {
+            if (!unit.attribute_snapshot.HasValue(attributeId))
+            {
+                unit.attribute_snapshot.SetValue(attributeId, 10);
+            }
+        }
+        unit.attribute_snapshot.SetValue("hp_max", hpMax);
+        unit.attribute_snapshot.SetValue("stamina_max", staminaMax);
+        unit.attribute_snapshot.SetValue(AttributeService.ToStringName(AttributeIdKind.AttackBonus), attackBonus);
+        unit.attribute_snapshot.SetValue(AttributeService.ToStringName(AttributeIdKind.ArmorClass), 10);
+    }
+
+    private static SkillDefinition BuildTestRandomChainSkill(StringName skillId) =>
+        TestSkillDefinitionProjection.BuildSkill(
+            skillId,
+            "Test random chain",
+            TestSkillDefinitionProjection.BuildCombatProfile(
+                skillId,
+                effects: new[]
+                {
+                    TestSkillDefinitionProjection.BuildEffect(
+                        "damage",
+                        power: 12,
+                        damageTag: "physical_slash"
+                    ),
+                },
+                targetMode: "unit",
+                targetTeamFilter: "enemy",
+                targetSelectionMode: BattleTypedNames.ToStringName(
+                    BattleTargetSelectionMode.RandomChain
+                ),
+                rangePattern: "single",
+                rangeValue: 3,
+                apCost: 1,
+                maxHitsPerTarget: 1
+            )
+        );
+
+    private static string ReadString(IReadOnlyDictionary<string, object> source, string key)
+    {
+        return source != null
+            && source.TryGetValue(key, out object value)
+            && value is string text
+            ? text
+            : "";
+    }
+
+    private static IReadOnlyList<string> ReadStringList(
+        IReadOnlyDictionary<string, object> source,
+        string key
+    )
+    {
+        return source != null
+            && source.TryGetValue(key, out object value)
+            && value is IReadOnlyList<string> values
+            ? values
+            : Array.Empty<string>();
+    }
+
+    private void AssertArrayContains(
+        IEnumerable<StringName> values,
+        StringName expected,
+        string message
+    )
+    {
+        _test.True(values != null && System.Linq.Enumerable.Contains(values, expected), message);
+    }
+
+    private sealed class BattleRuntimeScope : IDisposable
+    {
+        private readonly GameSession _gameSession;
+
+        internal BattleRuntimeScope(BattleRuntimeModule runtime, GameSession gameSession)
+        {
+            Runtime = runtime;
+            _gameSession = gameSession;
+        }
+
+        internal BattleRuntimeModule Runtime { get; }
+
+        public void Dispose()
+        {
+            BattleTestFixture.DisposeBattleFixture(Runtime, Runtime?._state);
+            _gameSession?.Dispose();
+        }
+    }
+}

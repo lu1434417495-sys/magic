@@ -1,0 +1,1369 @@
+{
+  "schema": 1,
+  "domain": "subraces",
+  "family": "canonical",
+  "templates": {},
+  "entries": [
+    {
+      "subrace_id": "asmodeus_tiefling",
+      "parent_race_id": "tiefling",
+      "display_name": "阿斯摩蒂尔斯提夫林",
+      "description": "与阿斯摩蒂尔斯和炼狱魔法相连的提夫林。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "perception",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "asmodeus_tiefling"
+        }
+      ],
+      "trait_ids": [],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [
+        "charm"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "tiefling",
+        "asmodeus_tiefling"
+      ],
+      "racial_trait_summary": [
+        "感知 +2",
+        "魅惑豁免具有优势"
+      ]
+    },
+    {
+      "subrace_id": "black_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "黑龙裔",
+      "description": "继承黑龙血脉、与酸蚀力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "black_dragonborn" },
+        { "attribute_id": "agility", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "black_dragonborn" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "black_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_black_thick_scales"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_acid_line",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "acid": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "black_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "力量 +1、敏捷 +1、体质 +2",
+        "厚鳞：自然护甲 AC +1。",
+        "酸蚀直线龙息。",
+        "酸蚀抗性。"
+      ]
+    },
+    {
+      "subrace_id": "blue_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "蓝龙裔",
+      "description": "继承蓝龙血脉、与闪电力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "constitution", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "blue_dragonborn" },
+        { "attribute_id": "perception", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "blue_dragonborn" },
+        { "attribute_id": "intelligence", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "blue_dragonborn" },
+        { "attribute_id": "willpower", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "blue_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_blue_energy_reserve"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_lightning_line",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "lightning": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "blue_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "体质 +1、感知 +1、智力 +2、意志 +1",
+        "蓄能。",
+        "闪电直线龙息。",
+        "闪电抗性。"
+      ]
+    },
+    {
+      "subrace_id": "brass_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "黄铜龙裔",
+      "description": "继承黄铜龙血脉、与火焰力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "agility", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "brass_dragonborn" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "brass_dragonborn" },
+        { "attribute_id": "intelligence", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "brass_dragonborn" },
+        { "attribute_id": "willpower", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "brass_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_brass_guarded_mind"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_fire_line",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "fire": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "brass_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "敏捷 +1、体质 +1、智力 +1、意志 +2",
+        "心志自守：魅惑豁免具有优势。",
+        "火焰直线龙息。",
+        "火焰抗性。"
+      ]
+    },
+    {
+      "subrace_id": "bronze_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "青铜龙裔",
+      "description": "继承青铜龙血脉、与闪电力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "bronze_dragonborn" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "bronze_dragonborn" },
+        { "attribute_id": "perception", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "bronze_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_bronze_steadfast_body"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_lightning_line",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "lightning": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "bronze_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "力量 +2、体质 +2、感知 +1",
+        "稳固身躯：指定技能的推拉距离减少 1 格，最低为 0。",
+        "闪电直线龙息。",
+        "闪电抗性。"
+      ]
+    },
+    {
+      "subrace_id": "common_human",
+      "parent_race_id": "human",
+      "display_name": "普通人类",
+      "description": "标准人类血脉选项。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "human"
+      ],
+      "racial_trait_summary": []
+    },
+    {
+      "subrace_id": "copper_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "铜龙裔",
+      "description": "继承铜龙血脉、与酸蚀力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "agility", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "copper_dragonborn" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "copper_dragonborn" },
+        { "attribute_id": "intelligence", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "copper_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_copper_agile_steps"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_acid_line",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "acid": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "copper_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "敏捷 +2、体质 +1、智力 +1",
+        "灵巧步伐：闪避 AC +1。",
+        "酸蚀直线龙息。",
+        "酸蚀抗性。"
+      ]
+    },
+    {
+      "subrace_id": "deep_gnome",
+      "parent_race_id": "gnome",
+      "display_name": "地底侏儒",
+      "description": "幽暗地域的侏儒，拥有高级黑暗视觉。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "superior_darkvision",
+        "deep_gnome_camouflage"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "stealth"
+      ],
+      "vision_tags": [
+        "superior_darkvision"
+      ],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "gnome",
+        "deep_gnome"
+      ],
+      "racial_trait_summary": [
+        "高级黑暗视觉。",
+        "石中伪装。"
+      ]
+    },
+    {
+      "subrace_id": "drow_half_elf",
+      "parent_race_id": "half_elf",
+      "display_name": "卓尔半精灵",
+      "description": "兼具人类与卓尔血脉，意志随成长度提高，善于抵御幻术。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "drow_magic"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [
+        "darkvision"
+      ],
+      "save_advantage_tags": [
+        "illusion"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_elf",
+        "drow"
+      ],
+      "racial_trait_summary": [
+        "意志成长：成长度 18 时 +1，20 时 +2",
+        "幻术豁免具有优势"
+      ],
+      "racial_growth_profile_id_override": "drow_half_elf_growth"
+    },
+    {
+      "subrace_id": "duergar",
+      "parent_race_id": "dwarf",
+      "display_name": "灰矮人",
+      "description": "幽暗地域的矮人，拥有高级黑暗视觉和灰矮人韧性。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "duergar_resilience",
+        "superior_darkvision"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [
+        "superior_darkvision"
+      ],
+      "save_advantage_tags": [
+        "charm",
+        "paralysis",
+        "illusion"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "psychic": "half"
+      },
+      "dialogue_tags": [
+        "dwarf",
+        "duergar"
+      ],
+      "racial_trait_summary": [
+        "智力成长：成长度 35 时 +1，50 时 +2",
+        "心灵伤害减半",
+        "魅惑、麻痹与幻术豁免具有优势",
+        "高级黑暗视觉"
+      ],
+      "racial_growth_profile_id_override": "duergar_growth"
+    },
+    {
+      "subrace_id": "forest_gnome",
+      "parent_race_id": "gnome",
+      "display_name": "森林侏儒",
+      "description": "拥有森林血脉身份标记的侏儒。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "forest_gnome_magic"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "forest_lore"
+      ],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "gnome",
+        "forest_gnome"
+      ],
+      "racial_trait_summary": [
+        "森林侏儒魔法。"
+      ]
+    },
+    {
+      "subrace_id": "gold_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "金龙裔",
+      "description": "继承金龙血脉、与火焰力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "gold_dragonborn" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "gold_dragonborn" },
+        { "attribute_id": "intelligence", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "gold_dragonborn" },
+        { "attribute_id": "willpower", "mode": "flat", "value": 3, "value_per_rank": 0, "source_type": "subrace", "source_id": "gold_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_gold_draconic_composure"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_fire_cone",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "fire": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "gold_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "力量 +1、体质 +1、智力 +1、意志 +3",
+        "龙威定心：普通恐惧与龙威豁免具有优势。",
+        "火焰锥形龙息。",
+        "火焰抗性。"
+      ]
+    },
+    {
+      "subrace_id": "gold_dwarf",
+      "parent_race_id": "dwarf",
+      "display_name": "黄金矮人",
+      "description": "传承黄金矮人血脉的矮人。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "dwarven_toughness"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "dwarven_toughness"
+      ],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "dwarf",
+        "gold_dwarf"
+      ],
+      "racial_trait_summary": [
+        "感知成长：成长度 35 时 +1，50 时 +2",
+        "矮人坚韧：生命上限 +20%"
+      ],
+      "racial_growth_profile_id_override": "gold_dwarf_growth"
+    },
+    {
+      "subrace_id": "green_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "绿龙裔",
+      "description": "继承绿龙血脉、与毒素力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "agility", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "green_dragonborn" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "green_dragonborn" },
+        { "attribute_id": "perception", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "green_dragonborn" },
+        { "attribute_id": "intelligence", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "green_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_green_illusion_insight"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_poison_cone",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "poison": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "green_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "敏捷 +1、体质 +1、感知 +1、智力 +2",
+        "识破幻象：幻术豁免具有优势。",
+        "毒素锥形龙息。",
+        "毒素抗性。"
+      ]
+    },
+    {
+      "subrace_id": "gold_elf",
+      "parent_race_id": "elf",
+      "display_name": "金精灵",
+      "description": "高等精灵谱系中发育漫长、成熟潜力极高的支系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "elf",
+        "high_elf",
+        "gold_elf"
+      ],
+      "age_profile_id_override": "gold_elf_age_profile",
+      "racial_growth_profile_id_override": "gold_elf_growth",
+      "racial_trait_summary": [
+        "未成熟：六项基础属性各 -2",
+        "漫长成长：成长度 300 时成年，600 时完全成熟",
+        "完全成熟时：感知 +4、智力 +8、意志 +6"
+      ]
+    },
+    {
+      "subrace_id": "high_elf",
+      "parent_race_id": "elf",
+      "display_name": "高等精灵",
+      "description": "天生聪慧的精灵支系，开局即获得智力加成。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "intelligence",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "high_elf"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "percent",
+          "value": 10,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "high_elf"
+        }
+      ],
+      "trait_ids": [
+        "racial_spell_grant"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "elf",
+        "high_elf"
+      ],
+      "racial_trait_summary": [
+        "天生聪慧：智力 +2"
+      ]
+    },
+    {
+      "subrace_id": "high_half_elf",
+      "parent_race_id": "half_elf",
+      "display_name": "高等半精灵",
+      "description": "拥有高等精灵血脉，智力随成长度提高。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "percent",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "high_half_elf"
+        }
+      ],
+      "trait_ids": [
+        "racial_spell_grant"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_elf",
+        "high_elf"
+      ],
+      "racial_trait_summary": [
+        "智力成长：成长度 18 时 +1，20 时 +2"
+      ],
+      "racial_growth_profile_id_override": "high_half_elf_growth"
+    },
+    {
+      "subrace_id": "lightfoot_halfling",
+      "parent_race_id": "halfling",
+      "display_name": "轻足半身人",
+      "description": "拥有轻足隐匿身份的半身人。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "naturally_stealthy"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "stealth"
+      ],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "halfling",
+        "lightfoot_halfling"
+      ],
+      "racial_trait_summary": [
+        "天生隐匿。"
+      ]
+    },
+    {
+      "subrace_id": "lolth_sworn_drow",
+      "parent_race_id": "drow",
+      "display_name": "罗丝誓约卓尔",
+      "description": "效忠罗丝的卓尔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "drow",
+        "lolth_sworn"
+      ],
+      "racial_trait_summary": [
+        "意志成长：成长度 80 时 +1，100 时 +2"
+      ]
+    },
+    {
+      "subrace_id": "mephistopheles_tiefling",
+      "parent_race_id": "tiefling",
+      "display_name": "墨菲斯托费利斯提夫林",
+      "description": "与墨菲斯托费利斯和炼狱奥术相连的提夫林。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "intelligence",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "mephistopheles_tiefling"
+        }
+      ],
+      "trait_ids": [
+        "tiefling_infernal_arcana"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "tiefling",
+        "mephistopheles_tiefling"
+      ],
+      "racial_trait_summary": [
+        "智力 +2"
+      ]
+    },
+    {
+      "subrace_id": "red_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "红龙裔",
+      "description": "继承红龙血脉、与火焰力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 3, "value_per_rank": 0, "source_type": "subrace", "source_id": "red_dragonborn" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "red_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_red_burning_endurance"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_fire_cone",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "fire": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "red_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "力量 +3、体质 +2",
+        "炽热耐力：体力上限 +10。",
+        "火焰锥形龙息。",
+        "火焰抗性。"
+      ]
+    },
+    {
+      "subrace_id": "rock_gnome",
+      "parent_race_id": "gnome",
+      "display_name": "岩侏儒",
+      "description": "拥有工匠与学识身份的侏儒。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "artificers_lore"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "artificer_lore"
+      ],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "gnome",
+        "rock_gnome"
+      ],
+      "racial_trait_summary": [
+        "工匠学识。"
+      ]
+    },
+    {
+      "subrace_id": "seldarine_drow",
+      "parent_race_id": "drow",
+      "display_name": "瑟达琳卓尔",
+      "description": "追随瑟达琳而非罗丝的卓尔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "drow",
+        "seldarine"
+      ],
+      "racial_trait_summary": [
+        "意志成长：成长度 80 时 +1，100 时 +2"
+      ]
+    },
+    {
+      "subrace_id": "shield_dwarf",
+      "parent_race_id": "dwarf",
+      "display_name": "盾矮人",
+      "description": "拥有盾矮人护甲训练身份的矮人。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "shield_dwarf_armor_training"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "light_armor",
+        "medium_armor"
+      ],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "dwarf",
+        "shield_dwarf"
+      ],
+      "racial_trait_summary": [
+        "力量成长：成长度 35 时 +1，50 时 +2",
+        "披甲行家：穿着有效身体护甲时护甲 AC +1"
+      ],
+      "racial_growth_profile_id_override": "shield_dwarf_growth"
+    },
+    {
+      "subrace_id": "silver_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "银龙裔",
+      "description": "继承银龙血脉、与寒霜力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "constitution", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "silver_dragonborn" },
+        { "attribute_id": "perception", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "silver_dragonborn" },
+        { "attribute_id": "willpower", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "silver_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_silver_frostscale_resilience"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_freeze_cone",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "freeze": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "silver_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "体质 +2、感知 +1、意志 +2",
+        "霜鳞韧性：生命上限 +10%。",
+        "寒霜锥形龙息。",
+        "寒霜抗性。"
+      ]
+    },
+    {
+      "subrace_id": "standard_githyanki",
+      "parent_race_id": "githyanki",
+      "display_name": "吉斯洋基",
+      "description": "标准吉斯洋基血脉选项。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "githyanki"
+      ],
+      "racial_trait_summary": []
+    },
+    {
+      "subrace_id": "rabbit_half_orc",
+      "parent_race_id": "half_orc",
+      "display_name": "兔裔半兽人",
+      "description": "凭借强健后肢跨越地形的半兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "rabbit_half_orc" },
+        { "attribute_id": "agility", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "rabbit_half_orc" }
+      ],
+      "trait_ids": [
+        "rabbit_powerful_hindlegs"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "racial_rabbit_leap",
+          "minimum_skill_level": 1,
+          "charge_kind": "at_will",
+          "charges": 0
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc",
+        "rabbit_half_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +2、敏捷 +2",
+        "强健后肢：跳跃距离 +2、弧高 +1。",
+        "出生学会蹬地跃。"
+      ]
+    },
+    {
+      "subrace_id": "cat_half_orc",
+      "parent_race_id": "half_orc",
+      "display_name": "猫裔半兽人",
+      "description": "以敏捷与轻身落地见长的半兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "agility", "mode": "flat", "value": 4, "value_per_rank": 0, "source_type": "subrace", "source_id": "cat_half_orc" }
+      ],
+      "trait_ids": [
+        "cat_light_landing"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc",
+        "cat_half_orc"
+      ],
+      "racial_trait_summary": [
+        "敏捷 +4",
+        "轻身落地：坠落计伤层数减少2。"
+      ]
+    },
+    {
+      "subrace_id": "wolf_half_orc",
+      "parent_race_id": "half_orc",
+      "display_name": "狼裔半兽人",
+      "description": "与近旁同伴协力近战的半兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "wolf_half_orc" },
+        { "attribute_id": "perception", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "wolf_half_orc" }
+      ],
+      "trait_ids": [
+        "wolf_pack_tactics"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc",
+        "wolf_half_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +2、感知 +2",
+        "狼群协同：邻近合格友军时近战武器攻击检定 +2。"
+      ]
+    },
+    {
+      "subrace_id": "fox_half_orc",
+      "parent_race_id": "half_orc",
+      "display_name": "狐裔半兽人",
+      "description": "擅长用灵活身法降低侧背夹击损失的半兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "agility", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "fox_half_orc" },
+        { "attribute_id": "perception", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "fox_half_orc" }
+      ],
+      "trait_ids": [
+        "fox_agile_guard"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc",
+        "fox_half_orc"
+      ],
+      "racial_trait_summary": [
+        "敏捷 +2、感知 +2",
+        "灵活护身：侧面与背面攻击的AC减罚减少1。"
+      ]
+    },
+    {
+      "subrace_id": "tiger_half_orc",
+      "parent_race_id": "half_orc",
+      "display_name": "虎裔半兽人",
+      "description": "兼具力量与敏捷、善于把握近战暴击的半兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 3, "value_per_rank": 0, "source_type": "subrace", "source_id": "tiger_half_orc" },
+        { "attribute_id": "agility", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "tiger_half_orc" }
+      ],
+      "trait_ids": [
+        "savage_attacks"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc",
+        "tiger_half_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +3、敏捷 +2",
+        "野蛮攻击。"
+      ]
+    },
+    {
+      "subrace_id": "bear_half_orc",
+      "parent_race_id": "half_orc",
+      "display_name": "熊裔半兽人",
+      "description": "以厚实体格承受伤害与推拉的半兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "bear_half_orc" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 3, "value_per_rank": 0, "source_type": "subrace", "source_id": "bear_half_orc" }
+      ],
+      "trait_ids": [
+        "bear_thick_build"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc",
+        "bear_half_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +1、体质 +3",
+        "厚实体格：生命上限 +20%，强制位移距离减少1。"
+      ]
+    },
+    {
+      "subrace_id": "bull_half_orc",
+      "parent_race_id": "half_orc",
+      "display_name": "牛裔半兽人",
+      "description": "以强力推击扩大击退距离的半兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 4, "value_per_rank": 0, "source_type": "subrace", "source_id": "bull_half_orc" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "subrace", "source_id": "bull_half_orc" }
+      ],
+      "trait_ids": [
+        "bull_powerful_shove"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc",
+        "bull_half_orc"
+      ],
+      "racial_trait_summary": [
+        "力量 +4、体质 +1",
+        "强力推击：正距离击退技能的请求距离 +1。"
+      ]
+    },
+    {
+      "subrace_id": "boar_half_orc",
+      "parent_race_id": "half_orc",
+      "display_name": "猪裔半兽人",
+      "description": "以体质、意志与顽强耐力坚持作战的半兽人谱系。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "constitution", "mode": "flat", "value": 3, "value_per_rank": 0, "source_type": "subrace", "source_id": "boar_half_orc" },
+        { "attribute_id": "willpower", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "boar_half_orc" }
+      ],
+      "trait_ids": [
+        "relentless_endurance"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_orc",
+        "orc",
+        "boar_half_orc"
+      ],
+      "racial_trait_summary": [
+        "体质 +3、意志 +2",
+        "顽强耐力。"
+      ]
+    },
+    {
+      "subrace_id": "strongheart_halfling",
+      "parent_race_id": "halfling",
+      "display_name": "强心半身人",
+      "description": "拥有强心韧性的半身人。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [
+        "damage_resistance",
+        "save_advantage"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [
+        "poison"
+      ],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "poison": "half"
+      },
+      "dialogue_tags": [
+        "halfling",
+        "strongheart_halfling"
+      ],
+      "racial_trait_summary": [
+        "强心韧性：毒素伤害减半，毒素豁免具有优势"
+      ]
+    },
+    {
+      "subrace_id": "white_dragonborn",
+      "parent_race_id": "dragonborn",
+      "display_name": "白龙裔",
+      "description": "继承白龙血脉、与寒霜力量相连的龙裔。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        { "attribute_id": "strength", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "white_dragonborn" },
+        { "attribute_id": "constitution", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "subrace", "source_id": "white_dragonborn" }
+      ],
+      "trait_ids": [
+        "dragon_breath",
+        "damage_resistance",
+        "dragonborn_white_tundra_hunter"
+      ],
+      "racial_granted_skills": [
+        {
+          "skill_id": "dragon_breath_freeze_cone",
+          "minimum_skill_level": 1,
+          "charge_kind": "per_battle",
+          "charges": 1
+        }
+      ],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {
+        "freeze": "half"
+      },
+      "dialogue_tags": [
+        "dragonborn",
+        "white_dragonborn"
+      ],
+      "racial_trait_summary": [
+        "力量 +2、体质 +2",
+        "冰原追猎：战斗移动点容量 +1。",
+        "寒霜锥形龙息。",
+        "寒霜抗性。"
+      ]
+    },
+    {
+      "subrace_id": "wood_elf",
+      "parent_race_id": "elf",
+      "display_name": "木精灵",
+      "description": "拥有迅捷移动和木精灵血脉的精灵。",
+      "body_size_category_override": "",
+      "speed_bonus": 1,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "wood_elf"
+        }
+      ],
+      "trait_ids": [
+        "fleet_of_foot",
+        "mask_of_the_wild"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "stealth"
+      ],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "elf",
+        "wood_elf"
+      ],
+      "racial_growth_profile_id_override": "wood_elf_growth",
+      "racial_trait_summary": [
+        "迅捷步伐：移动点容量 +1",
+        "感知成长：成长度 80 时 +1，100 时 +2"
+      ]
+    },
+    {
+      "subrace_id": "wood_half_elf",
+      "parent_race_id": "half_elf",
+      "display_name": "木半精灵",
+      "description": "拥有木精灵血脉，步伐轻捷，感知随成长度提高。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "wood_half_elf"
+        }
+      ],
+      "trait_ids": [
+        "fleet_of_foot",
+        "mask_of_the_wild"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [
+        "stealth"
+      ],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_elf",
+        "wood_elf"
+      ],
+      "racial_trait_summary": [
+        "迅捷步伐：移动点容量 +1",
+        "感知成长：成长度 18 时 +1，20 时 +2"
+      ],
+      "racial_growth_profile_id_override": "wood_half_elf_growth"
+    },
+    {
+      "subrace_id": "zariel_tiefling",
+      "parent_race_id": "tiefling",
+      "display_name": "扎瑞尔提夫林",
+      "description": "与扎瑞尔和武斗型炼狱魔法相连的提夫林。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [
+        {
+          "attribute_id": "strength",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "subrace",
+          "source_id": "zariel_tiefling"
+        }
+      ],
+      "trait_ids": [
+        "tiefling_battle_endurance"
+      ],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "tiefling",
+        "zariel_tiefling"
+      ],
+      "racial_trait_summary": [
+        "力量 +2",
+        "体力上限 +10"
+      ]
+    }
+  ]
+}

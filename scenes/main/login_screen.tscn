@@ -1,0 +1,199 @@
+[gd_scene load_steps=11 format=3 uid="uid://dragon_login_scene"]
+
+[ext_resource type="Script" path="res://scripts/ui/LoginScreen.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/main/login/backgroud.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/ui/world_preset_picker_window.tscn" id="3_world_preset"]
+[ext_resource type="PackedScene" path="res://scenes/ui/save_list_window.tscn" id="4_save_list"]
+[ext_resource type="PackedScene" path="res://scenes/ui/display_settings_window.tscn" id="5_display_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/character_creation_window.tscn" id="6_character_creation"]
+[ext_resource type="Shader" path="res://assets/main/login/menu_veil.gdshader" id="7_veil"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/login_theme.tres" id="8_theme"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_veil"]
+shader = ExtResource("7_veil")
+
+[sub_resource type="SystemFont" id="SystemFont_title"]
+font_names = PackedStringArray("Georgia", "Times New Roman")
+font_weight = 400
+
+[node name="LoginScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+start_scene_path = "res://scenes/main/world_map.tscn"
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MenuVeil" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_veil")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CenterWrap" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelRoot" type="MarginContainer" parent="CenterWrap"]
+layout_mode = 1
+anchor_left = 0.06
+anchor_right = 0.06
+anchor_bottom = 1.0
+offset_right = 340.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 30
+
+[node name="MarginRoot" type="CenterContainer" parent="CenterWrap/PanelRoot"]
+layout_mode = 2
+
+[node name="VBoxRoot" type="VBoxContainer" parent="CenterWrap/PanelRoot/MarginRoot"]
+custom_minimum_size = Vector2(316, 0)
+layout_mode = 2
+theme = ExtResource("8_theme")
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+layout_mode = 2
+text = "DRAGON\nREALM"
+theme_override_colors/font_color = Color(0.945, 0.865, 0.68, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_constants/line_spacing = -7
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = SubResource("SystemFont_title")
+theme_override_font_sizes/font_size = 62
+
+[node name="Subtitle" type="Label" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+layout_mode = 2
+text = "请选择你的入口"
+theme_override_colors/font_color = Color(0.75, 0.7, 0.61, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="TitleBreath" type="Control" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleRule" type="ColorRect" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.82, 0.65, 0.37, 0.52)
+
+[node name="MenuBreath" type="Control" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+custom_minimum_size = Vector2(0, 9)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StartButton" type="Button" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../QuitButton")
+focus_neighbor_bottom = NodePath("../LoadButton")
+theme_type_variation = &"LoginPrimaryButton"
+text = "新建游戏"
+alignment = 0
+
+[node name="LoadButton" type="Button" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../StartButton")
+focus_neighbor_bottom = NodePath("../TestButton")
+text = "加载存档"
+alignment = 0
+
+[node name="TestButton" type="Button" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../LoadButton")
+focus_neighbor_bottom = NodePath("../SettingsButton")
+text = "测试地图"
+alignment = 0
+
+[node name="SettingsButton" type="Button" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../TestButton")
+focus_neighbor_bottom = NodePath("../QuitButton")
+text = "游戏设置"
+alignment = 0
+
+[node name="QuitButton" type="Button" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../SettingsButton")
+focus_neighbor_bottom = NodePath("../StartButton")
+text = "退出游戏"
+alignment = 0
+
+[node name="StatusBreath" type="Control" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusRule" type="ColorRect" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.7, 0.58, 0.39, 0.28)
+
+[node name="StatusLabel" type="Label" parent="CenterWrap/PanelRoot/MarginRoot/VBoxRoot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+theme_override_colors/font_color = Color(0.8, 0.77, 0.69, 1)
+theme_override_constants/line_spacing = 3
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="WorldPresetPickerWindow" parent="." instance=ExtResource("3_world_preset")]
+unique_name_in_owner = true
+
+[node name="SaveListWindow" parent="." instance=ExtResource("4_save_list")]
+unique_name_in_owner = true
+
+[node name="DisplaySettingsWindow" parent="." instance=ExtResource("5_display_settings")]
+unique_name_in_owner = true
+
+[node name="CharacterCreationWindow" parent="." instance=ExtResource("6_character_creation")]
+unique_name_in_owner = true

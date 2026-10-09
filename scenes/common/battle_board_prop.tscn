@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3]
+; Scene purpose: Battle board prop scene containing the prop node and optional interaction area.
+; Review focus: verify external resources, root-node ownership, and major subtrees stay aligned.
+
+
+; External scripts, scenes, and shared assets referenced by this scene.
+[ext_resource type="Script" path="res://scripts/ui/BattleBoardProp.cs" id="1_prop"]
+
+; Root node and primary scene tree.
+[node name="BattleBoardProp" type="Node2D"]
+script = ExtResource("1_prop")
+
+[node name="InteractionArea" type="Area2D" parent="."]
+unique_name_in_owner = true
+monitoring = false
+monitorable = false
+
+[node name="InteractionShape" type="CollisionShape2D" parent="InteractionArea"]
+unique_name_in_owner = true
+position = Vector2(0, -16)
+disabled = true
