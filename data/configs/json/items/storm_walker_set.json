@@ -1,0 +1,486 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "storm_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_storm_walker_head",
+      "display_name": "风暴行者头冠",
+      "description": "雷电伤害减半；雷暴中感知检定 +3。",
+      "icon_asset_id": "item.storm_walker.head",
+      "is_stackable": false,
+      "base_price": 17500,
+      "buy_price": 17500,
+      "sell_price": 8750,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "metal",
+        "medium_armor",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.head"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_storm_walker_head"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 3
+    },
+    {
+      "item_id": "armor_storm_walker_body",
+      "display_name": "风暴行者链甲",
+      "description": "雷电伤害减半；敌方主直接雷击有 50% 概率被吸收并储存一层电荷。",
+      "icon_asset_id": "item.storm_walker.body",
+      "is_stackable": false,
+      "base_price": 31000,
+      "buy_price": 31000,
+      "sell_price": 15500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "metal",
+        "medium_armor",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.body"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_storm_walker_body"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 3
+    },
+    {
+      "item_id": "armor_storm_walker_hands",
+      "display_name": "风暴行者护手",
+      "description": "近战主直接伤害附加 1D4 雷电；同组只取最高档。",
+      "icon_asset_id": "item.storm_walker.hands",
+      "is_stackable": false,
+      "base_price": 13500,
+      "buy_price": 13500,
+      "sell_price": 6750,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "metal",
+        "medium_armor",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.hands"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_storm_walker_hands"
+        },
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_storm_walker_hands"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "armor_storm_walker_feet",
+      "display_name": "风暴行者胫甲",
+      "description": "移动容量 +2；雷暴中额外移动容量候选 +3，与斗篷同组取最高。",
+      "icon_asset_id": "item.storm_walker.feet",
+      "is_stackable": false,
+      "base_price": 13500,
+      "buy_price": 13500,
+      "sell_price": 6750,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "metal",
+        "medium_armor",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.feet"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_storm_walker_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_storm_walker_feet"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_storm_walker_cloak_6",
+      "display_name": "风暴行者斗篷",
+      "description": "雷电伤害减半；移动容量 +1；雷暴移动候选 +2；每日一次引雷。",
+      "icon_asset_id": "item.storm_walker.cloak",
+      "is_stackable": false,
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.cloak"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_storm_walker_cloak_6"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_storm_walker_necklace_6",
+      "display_name": "风暴行者项链",
+      "description": "雷暴中的雷电伤害产生 1D6 共鸣；每日一次敌方雷电豁免预警。",
+      "icon_asset_id": "item.storm_walker.necklace",
+      "is_stackable": false,
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.necklace"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_storm_walker_necklace_6"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 15,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_storm_walker_necklace_6"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_storm_walker_ring_1_6",
+      "display_name": "风暴行者雷霆戒指",
+      "description": "力量检定 +2；每日三个近战主直接伤害段各附加 1D8 雷电。",
+      "icon_asset_id": "item.storm_walker.ring_1",
+      "is_stackable": false,
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.ring_1"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_storm_walker_ring_1_6"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_storm_walker_ring_1_6"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_storm_walker_ring_2_6",
+      "display_name": "风暴行者疾风戒指",
+      "description": "每日一次顺风：准备下一次自身行动，届时移动容量 +2。",
+      "icon_asset_id": "item.storm_walker.ring_2",
+      "is_stackable": false,
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.ring_2"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_storm_walker_ring_2_6"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_storm_walker_ring_2_6"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_storm_walker_ring_2_6"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_storm_walker_trinket_6",
+      "display_name": "风暴行者风暴瓶",
+      "description": "奥秘与自然检定 +2；每日一次释放风暴；可预知未来一世界日天气。",
+      "icon_asset_id": "item.storm_walker.trinket",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.trinket"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_storm_walker_badge_6",
+      "display_name": "风暴行者徽章",
+      "description": "威吓与说服检定 +2。",
+      "icon_asset_id": "item.storm_walker.badge",
+      "is_stackable": false,
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "storm_walker_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.storm_walker.badge"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    }
+  ]
+}

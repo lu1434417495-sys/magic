@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "storm_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "storm_walker_set",
+      "display_name": "风暴行者",
+      "description": "驾驭雷电与疾风的十件传奇装备。套装门槛为 3/5/7/10 件。",
+      "member_item_ids": [
+        "armor_storm_walker_head",
+        "armor_storm_walker_body",
+        "armor_storm_walker_hands",
+        "armor_storm_walker_feet",
+        "acc_storm_walker_cloak_6",
+        "acc_storm_walker_necklace_6",
+        "acc_storm_walker_ring_1_6",
+        "acc_storm_walker_ring_2_6",
+        "acc_storm_walker_trinket_6",
+        "acc_storm_walker_badge_6"
+      ],
+      "usage_anchor_item_id": "armor_storm_walker_body",
+      "thresholds": [
+        {
+          "threshold_id": "thunder_omen",
+          "required_piece_count": 3,
+          "display_name": "雷鸣先兆",
+          "description": "雷电伤害减半；战斗初始行动进度 +5。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.storm_walker.3.thunder_omen"
+          ]
+        },
+        {
+          "threshold_id": "thunder_fist",
+          "required_piece_count": 5,
+          "display_name": "雷拳",
+          "description": "近战主直接伤害附加 1D6 雷电，替代护手 1D4。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.storm_walker.5.thunder_fist"
+          ]
+        },
+        {
+          "threshold_id": "storm_charge",
+          "required_piece_count": 7,
+          "display_name": "雷霆蓄势",
+          "description": "开战获得 1 层电荷；移动与敌方雷击充能，近战命令放电 1D6。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.storm_walker.7.storm_charge"
+          ]
+        },
+        {
+          "threshold_id": "avatar",
+          "required_piece_count": 10,
+          "display_name": "风暴化身",
+          "description": "每战一次以 1 AP 化身 240 TU：补满电荷、移动容量 +2，并形成两格雷暴光环。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.storm_walker.10.avatar"
+          ]
+        }
+      ]
+    }
+  ]
+}

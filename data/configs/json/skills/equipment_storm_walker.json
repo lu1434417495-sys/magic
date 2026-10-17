@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "storm_walker_set",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_storm_walker_call_lightning",
+      "icon_id": "mage_chain_lightning",
+      "display_name": "引雷",
+      "description": "2 AP，每世界日一次，仅在雷暴中使用。6 格内一名敌人承受 3D10 雷电伤害；敏捷豁免 DC 16 失败时麻痹 60 TU，成功仍承受全额伤害。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "storm_walker_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_storm_walker_call_lightning",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 2,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "lightning",
+            "dice_count": 3,
+            "dice_sides": 10,
+            "effect_target_team_filter": "enemy"
+          },
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "paralyzed",
+            "power": 1,
+            "duration_tu": 60,
+            "stack_limit": 1,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "paralysis",
+            "damage_tag": "lightning"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_storm_walker_tailwind",
+      "icon_id": "mage_chain_lightning",
+      "display_name": "顺风",
+      "description": "1 AP，每世界日一次。准备下一次自身行动，届时移动容量 +2。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "storm_walker_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_storm_walker_tailwind",
+        "attack_resolution_mode": "direct_effect",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_storm_walker_storm_bottle",
+      "icon_id": "mage_chain_lightning",
+      "display_name": "释放风暴",
+      "description": "3 AP，每世界日一次。自身及周围 3 格内所有单位进行力量豁免 DC 16；失败承受 2D10 雷电并倒地 60 TU，成功不受伤害。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "storm_walker_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_storm_walker_storm_bottle",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "target_selection_mode": "single_coord",
+        "range_value": 0,
+        "area_pattern": "radius",
+        "area_value": 3,
+        "area_origin_mode": "caster",
+        "ap_cost": 3,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "lightning",
+            "dice_count": 2,
+            "dice_sides": 10,
+            "duration_tu": 60,
+            "effect_target_team_filter": "any",
+            "save_dc": 16,
+            "save_ability": "strength",
+            "save_tag": "strength",
+            "save_partial_on_success": false,
+            "save_failure_status_id": "prone"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_storm_walker_avatar",
+      "icon_id": "mage_chain_lightning",
+      "display_name": "风暴化身",
+      "description": "1 AP，每战一次，持续 240 TU。成熟并补满三层电荷，移动容量 +2；两格内敌人受到 1D6 雷电光环伤害，同一目标每 120 TU 一次。雷暴中攻击与六类属性豁免 +2。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "storm_walker_set"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_storm_walker_avatar",
+        "attack_resolution_mode": "direct_effect",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

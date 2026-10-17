@@ -1,0 +1,303 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+public partial class run_storm_walker_unique_acquisition_regression : LifecycleTestSceneTree
+{
+    private const string TestWorldConfig = "test";
+    private static readonly StringName StormWalkerSetId = "storm_walker_set";
+    private readonly TestHarness _test = new();
+
+    public override void _Initialize() => RunAfterProcessStartup(Run);
+
+    private void Run()
+    {
+        RunCase("new-save", TestNewSaveSeedsOnlyRegisteredSets);
+        RunCase("explicit-drop", TestExplicitDropReturnsOverflowAndDoesNotDuplicate);
+        RequestTestExit(_test.Finish("Storm Walker unique acquisition regression"));
+    }
+
+    private void RunCase(string name, Action test)
+    {
+        try
+        {
+            test?.Invoke();
+        }
+        catch (Exception exception)
+        {
+            _test.Fail($"{name} threw {exception.GetType().Name}: {exception.Message}\n{exception.StackTrace}");
+        }
+    }
+
+    private void TestNewSaveSeedsOnlyRegisteredSets()
+    {
+        IReadOnlyList<StringName> registeredSetIds =
+            GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
+        _test.Eq(registeredSetIds.Count, 5, "世界唯一装备初始化应注册五套正式套装。");
+        _test.True(Contains(registeredSetIds, "phoenix_rebirth_set"), "注册表应保留凤凰套装。");
+        _test.True(Contains(registeredSetIds, "frost_warden_set"), "注册表应保留霜冻守望者套装。");
+        _test.True(Contains(registeredSetIds, "flame_mage_set"), "注册表应保留灰烬之环套装。");
+        _test.True(Contains(registeredSetIds, "silvermoon_ranger_set"), "注册表应保留银月游侠套装。");
+        _test.True(Contains(registeredSetIds, StormWalkerSetId), "注册表应包含风暴行者套装。");
+
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        try
+        {
+            session.SetRandomStartingSkillSelectorForTests(_ => "mage_arcane_missile");
+            Error createError = (Error)session.CreateNewSave(TestWorldConfig);
+            _test.Eq(createError, Error.Ok, "CreateNewSave 应完成五个已注册套装的唯一池初始化。");
+            if (createError != Error.Ok)
+                return;
+
+            WorldUniqueEquipmentPoolState pool = ReadSessionWorldData(session)?.UniqueEquipmentPool;
+            _test.True(pool != null, "新存档应拥有世界唯一装备池。");
+            if (pool == null)
+                return;
+            _test.Eq(pool.PoolId, "world_unique_equipment_pool", "新档池应使用通用 pool_id。");
+            _test.Eq(pool.RemainingInstanceCount, 50, "新档池应有五套各十件，共五十件。");
+
+            GearSetDefinition stormSet = session
+                .GetContentCatalogTyped()
+                .GetGearSetDefinitionsTyped()[StormWalkerSetId];
+            var expectedItems = new HashSet<StringName>(stormSet.MemberItemIds);
+            var actualItems = new HashSet<StringName>();
+            var instanceIds = new HashSet<StringName>();
+            using var traitRollService = new EquipmentTraitRollService(
+                session.GetTraitDefsTyped().Values
+            );
+            foreach (EquipmentInstanceState instance in pool.SnapshotInstances())
+            {
+                instanceIds.Add(instance.instance_id);
+                if (!expectedItems.Contains(instance.item_id))
+                    continue;
+                actualItems.Add(instance.item_id);
+                _test.Eq(
+                    instance.rarity,
+                    (int)EquipmentInstanceState.RarityTier.LEGENDARY,
+                    $"{instance.item_id} 应以传奇稀有度初始化。"
+                );
+                _test.Eq(
+                    instance.current_durability,
+                    EquipmentDurabilityRules.GetDefaultCurrentDurability(instance.rarity),
+                    $"{instance.item_id} 应拥有传奇默认耐久。"
+                );
+                _test.True(
+                    traitRollService.ValidateRehydrated(instance),
+                    $"{instance.item_id} 的装备 trait 应可重载。"
+                );
+            }
+            _test.Eq(actualItems.Count, 10, "唯一池应覆盖风暴行者十个不同成员。");
+            _test.Eq(instanceIds.Count, 50, "五套的五十件实例 ID 应全局唯一。");
+            foreach (StringName memberItemId in expectedItems)
+                _test.True(actualItems.Contains(memberItemId), $"唯一池缺少风暴成员 {memberItemId}。");
+        }
+        finally
+        {
+            CleanupSession(session);
+        }
+    }
+
+    private void TestExplicitDropReturnsOverflowAndDoesNotDuplicate()
+    {
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameRuntimeFacade runtime = null;
+        try
+        {
+            Error createError = (Error)session.CreateNewSave(TestWorldConfig);
+            _test.Eq(createError, Error.Ok, "显式掉落回归前置应能创建新档。");
+            if (createError != Error.Ok)
+                return;
+
+            EnsureWarehouseCapacity(session.GetPartyState(), 0);
+            runtime = new GameRuntimeFacade();
+            runtime.Setup(session);
+            runtime._equipment_drop_service?.Dispose();
+            var countingDropService = new CountingEquipmentDropService();
+            runtime._equipment_drop_service = countingDropService;
+
+            WorldUniqueEquipmentPoolState pool = runtime
+                .GetActiveWorldRuntimeData()
+                ?.UniqueEquipmentPool;
+            GearSetDefinition stormSet = session
+                .GetContentCatalogTyped()
+                .GetGearSetDefinitionsTyped()[StormWalkerSetId];
+            StringName stormItemId = stormSet.MemberItemIds[0];
+            EquipmentInstanceState seeded = FindPoolInstanceByItem(pool, stormItemId);
+            _test.True(seeded != null, "显式掉落前唯一池应包含目标风暴实例。");
+            if (seeded == null)
+                return;
+
+            BattleResolutionResult overflowResolution = BuildRandomEquipmentResolution(stormItemId);
+            GameRuntimeBattleLootCommitService.BattleLootCommitResult overflowCommit =
+                BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, overflowResolution, out RuntimeCommandResult overflowSettlement);
+            _test.True(overflowCommit.Ok, "仓库无容量时唯一装备应进入正式 overflow 路径。");
+            _test.Eq(overflowCommit.CommittedItemCount, 1, "仓库无容量时风暴实例仍应先进入战后暂存。");
+            _test.True(overflowSettlement?.Ok == true, "仓库无容量时默认战利品结算应成功并放弃该实例。");
+            _test.Eq(pool.RemainingInstanceCount, 50, "overflow 应把风暴原实例退回 reserve。");
+            _test.True(
+                FindPoolInstanceByItem(pool, stormItemId)?.instance_id == seeded.instance_id,
+                "overflow 回池后应保持原 instance_id。"
+            );
+            _test.Eq(
+                countingDropService.RollItemInstancesCallCount,
+                0,
+                "显式风暴请求不得调用普通装备生成器。"
+            );
+
+            EnsureWarehouseCapacity(session.GetPartyState(), 20);
+            BattleResolutionResult acquireResolution = BuildRandomEquipmentResolution(stormItemId);
+            GameRuntimeBattleLootCommitService.BattleLootCommitResult acquireCommit =
+                BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, acquireResolution, out _);
+            _test.True(acquireCommit.Ok, "有容量时应取得唯一池中的风暴原实例。");
+            _test.Eq(acquireCommit.CommittedItemCount, 1, "有容量时应提交一件风暴装备。");
+            _test.Eq(pool.RemainingInstanceCount, 49, "成功获取后唯一池应只减少一件。");
+            EquipmentInstanceState acquired = FindWarehouseInstance(
+                session.GetPartyState().warehouse_state,
+                seeded.instance_id
+            );
+            _test.True(acquired != null, "共享仓库应收到初始化时的风暴实例。");
+            _test.Eq(acquired?.item_id ?? new StringName(""), stormItemId, "获取的 item_id 应保持。");
+
+            BattleResolutionResult unavailableResolution = BuildRandomEquipmentResolution(stormItemId);
+            GameRuntimeBattleLootCommitService.BattleLootCommitResult unavailableCommit =
+                BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, unavailableResolution, out _);
+            _test.True(unavailableCommit.Ok, "显式风暴缺货应以无掉落方式 fail closed。");
+            _test.Eq(unavailableCommit.CommittedItemCount, 0, "显式缺货不得提交复制品。");
+            _test.Eq(pool.RemainingInstanceCount, 49, "显式缺货不得继续消耗唯一池。");
+            _test.Eq(
+                CountWarehouseInstancesByItem(session.GetPartyState().warehouse_state, stormItemId),
+                1,
+                "显式缺货不得向仓库增加同 item_id 的复制品。"
+            );
+            _test.Eq(
+                countingDropService.RollItemInstancesCallCount,
+                0,
+                "显式风暴缺货也不得回退到普通装备生成器。"
+            );
+        }
+        finally
+        {
+            runtime?.Dispose();
+            CleanupSession(session);
+        }
+    }
+
+    private static BattleResolutionResult BuildRandomEquipmentResolution(StringName itemId)
+    {
+        BattleResolutionResult result = BattleObjectiveTestFactory.CreateEliminationResolution("player");
+        result.SetLootEntries(
+            new[]
+            {
+                BattleLootEntry.CreateRandomEquipment(
+                    BattleLootSourceKind.EnemyUnit,
+                    "storm_walker_unique_enemy",
+                    "风暴唯一掉落测试敌人",
+                    "storm_walker_unique_drop",
+                    itemId,
+                    1,
+                    0
+                ),
+            }
+        );
+        return result;
+    }
+
+    private static bool Contains(IReadOnlyList<StringName> values, StringName expected)
+    {
+        foreach (StringName value in values)
+        {
+            if (value == expected)
+                return true;
+        }
+        return false;
+    }
+
+    private static WorldRuntimeData ReadSessionWorldData(GameSession session)
+    {
+        using GodotProjectionLease<Godot.Collections.Dictionary> lease = session.GetWorldDataLease();
+        return WorldRuntimeData.FromDictionary(lease.Value);
+    }
+
+    private static EquipmentInstanceState FindPoolInstanceByItem(
+        WorldUniqueEquipmentPoolState pool,
+        StringName itemId
+    )
+    {
+        foreach (EquipmentInstanceState instance in pool?.SnapshotInstances()
+            ?? Array.Empty<EquipmentInstanceState>())
+        {
+            if (instance?.item_id == itemId)
+                return instance;
+        }
+        return null;
+    }
+
+    private static EquipmentInstanceState FindWarehouseInstance(
+        WarehouseState warehouse,
+        StringName instanceId
+    )
+    {
+        foreach (EquipmentInstanceState instance in warehouse?.GetNonEmptyEquipmentInstancesTyped()
+            ?? Array.Empty<EquipmentInstanceState>())
+        {
+            if (instance?.instance_id == instanceId)
+                return instance;
+        }
+        return null;
+    }
+
+    private static int CountWarehouseInstancesByItem(WarehouseState warehouse, StringName itemId)
+    {
+        int count = 0;
+        foreach (EquipmentInstanceState instance in warehouse?.GetNonEmptyEquipmentInstancesTyped()
+            ?? Array.Empty<EquipmentInstanceState>())
+        {
+            if (instance?.item_id == itemId)
+                count++;
+        }
+        return count;
+    }
+
+    private static void EnsureWarehouseCapacity(PartyState party, int capacity)
+    {
+        if (party == null)
+            return;
+        bool assigned = false;
+        foreach (PartyMemberState member in party.GetMemberStates())
+        {
+            UnitBaseAttributes attributes = member?.progression?.unit_base_attributes;
+            if (attributes == null)
+                continue;
+            attributes.custom_stats[PartyWarehouseService.StorageSpaceAttributeId] = assigned
+                ? 0
+                : Mathf.Max(capacity, 0);
+            assigned = true;
+        }
+    }
+
+    private static void CleanupSession(GameSession session)
+    {
+        if (session == null)
+            return;
+        if (session.HasActiveWorld())
+            session.UnloadActiveWorld();
+        session.ClearPersistedGame();
+        session.Dispose();
+    }
+
+    private sealed class CountingEquipmentDropService : EquipmentDropService
+    {
+        internal int RollItemInstancesCallCount { get; private set; }
+
+        public override List<EquipmentInstanceState> RollItemInstances(
+            StringName itemId,
+            int quantity,
+            int dropLuck
+        )
+        {
+            RollItemInstancesCallCount++;
+            return base.RollItemInstances(itemId, quantity, dropLuck);
+        }
+    }
+}
+
