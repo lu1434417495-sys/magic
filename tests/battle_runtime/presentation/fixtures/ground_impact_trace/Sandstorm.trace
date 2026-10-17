@@ -1,0 +1,156 @@
+kind Sandstorm
+case damage
+player BattleSandstormPresentationPlayer ContactTime=1.0120 DurationSeconds=2.4020
+stage 0 Anticipation
+sound 0 Sandstorm Charge -6.000 0.880
+sound 66 Sandstorm Flight -6.000 0.820
+stage 66 Strike
+sound 122 Sandstorm Impact -6.000 0.720
+stage 122 Impact
+impact 122
+caption 123 SandstormResultpreview_target_0 "−30" Details="斩击"
+caption 123 SandstormResultpreview_target_1 "−30" Details="斩击"
+caption 123 SandstormResultpreview_target_2 "−30" Details="斩击"
+caption 123 SandstormResultpreview_target_3 "−30" Details="斩击"
+stage 127 Recovery
+stage 289 None
+end 289 finished=True
+hash tokens ebda1301 ad5b3670 6f20f21d e6ac4ef4 3b9a8e13 a883cce4 88b36ef6 88b36ef6 88b36ef6 07d96c6c
+hash effects 70624149 f23ed56e 32cdeb30 f3fb275a 0fb4dd4d 36577f63 45eeff07 e10d8343 45b55a19 06abd401
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 9ed2ca96 a60e7a6f aa6ca32c 211ce39f 150c6ec8 e75a2528
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c9134d61 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final 89beb6d9
+case save
+player BattleSandstormPresentationPlayer ContactTime=1.0120 DurationSeconds=2.4020
+stage 0 Anticipation
+sound 0 Sandstorm Charge -6.000 0.880
+sound 66 Sandstorm Flight -6.000 0.820
+stage 66 Strike
+sound 122 Sandstorm Impact -6.000 0.720
+stage 122 Impact
+impact 122
+caption 123 SandstormResultpreview_target_0 "−15" Details="斩击 · 豁免成功·半伤"
+caption 123 SandstormResultpreview_target_1 "−15" Details="斩击 · 豁免成功·半伤"
+caption 123 SandstormResultpreview_target_2 "−15" Details="斩击 · 豁免成功·半伤"
+caption 123 SandstormResultpreview_target_3 "−15" Details="斩击 · 豁免成功·半伤"
+stage 127 Recovery
+stage 289 None
+end 289 finished=True
+hash tokens ebda1301 ad5b3670 6f20f21d e6ac4ef4 1834d322 eba659b1 771b70cd 771b70cd 771b70cd 16291300
+hash effects 70624149 f23ed56e 32cdeb30 f3fb275a 0fb4dd4d 36577f63 45eeff07 e10d8343 45b55a19 06abd401
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 1cac7a98 afbc3806 0d65f02d b97de308 a2b0afe3 6b0a86f9
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c9134d61 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final 099cd5bc
+case shield
+player BattleSandstormPresentationPlayer ContactTime=1.0120 DurationSeconds=2.4020
+stage 0 Anticipation
+sound 0 Sandstorm Charge -6.000 0.880
+sound 66 Sandstorm Flight -6.000 0.820
+stage 66 Strike
+sound 122 Sandstorm Impact -6.000 0.720
+stage 122 Impact
+impact 122
+caption 123 SandstormResultpreview_target_0 "护盾 −30" Details="斩击"
+caption 123 SandstormResultpreview_target_1 "护盾 −30" Details="斩击"
+caption 123 SandstormResultpreview_target_2 "护盾 −30" Details="斩击"
+caption 123 SandstormResultpreview_target_3 "护盾 −30" Details="斩击"
+stage 127 Recovery
+stage 289 None
+end 289 finished=True
+hash tokens ebda1301 ad5b3670 6f20f21d e6ac4ef4 6774fe21 469b42db 982ef428 982ef428 982ef428 ab075b92
+hash effects 70624149 f23ed56e 32cdeb30 f3fb275a 0fb4dd4d 36577f63 45eeff07 e10d8343 45b55a19 06abd401
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 e928d44a 6f4ebb6b dd42a50e 1f2e1c5d 8124b4bf 39018b2b
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c9134d61 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final b8363d5a
+case kill
+player BattleSandstormPresentationPlayer ContactTime=1.0120 DurationSeconds=2.4020
+stage 0 Anticipation
+sound 0 Sandstorm Charge -6.000 0.880
+sound 66 Sandstorm Flight -6.000 0.820
+stage 66 Strike
+sound 122 Sandstorm Impact -6.000 0.720
+stage 122 Impact
+impact 122
+caption 123 SandstormResultpreview_target_0 "−18" Details="斩击"
+caption 123 SandstormResultpreview_target_1 "−18" Details="斩击"
+caption 123 SandstormResultpreview_target_2 "−18" Details="斩击"
+caption 123 SandstormResultpreview_target_3 "−18" Details="斩击"
+stage 127 Recovery
+stage 289 None
+end 289 finished=True
+hash tokens 65d81327 e3acf141 7ddea5a8 42ed5960 33c76b22 c71dfd3e 1c2dd635 94116017 ae416aa5 e63b36f5
+hash effects 70624149 f23ed56e 32cdeb30 f3fb275a 0fb4dd4d 36577f63 45eeff07 e10d8343 45b55a19 06abd401
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 f17f6246 3d2d7072 e7c3fe9d a61fca42 a0f31524 f42ab0d8
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c9134d61 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final 8fa88dec
+case blocked
+player BattleSandstormPresentationPlayer ContactTime=1.0120 DurationSeconds=2.4020
+stage 0 Anticipation
+sound 0 Sandstorm Charge -6.000 0.880
+sound 66 Sandstorm Flight -6.000 0.820
+stage 66 Strike
+sound 122 Sandstorm Blocked -6.000 0.780
+stage 122 Impact
+impact 122
+caption 123 SandstormBarrierpreview_barrier "阻断"
+stage 127 Recovery
+stage 289 None
+end 289 finished=True
+hash tokens ebda1301 ad5b3670 6f20f21d e6ac4ef4 a494b9d1 982ef428 982ef428 982ef428 982ef428 ab075b92
+hash effects 2e604c0d f4dd428d f7419bf5 b8dfaece c0ed7c6d 9629620a c627a060 2be7d09d 03b513d7 ecde25f6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 abc3e0c2 0187c3e0 ea37e420 03ebbd47 9df1826b daee6aba
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final e9bfc009
+case fizzle
+player BattleSandstormPresentationPlayer ContactTime=1.0120 DurationSeconds=0.7900
+stage 0 Anticipation
+sound 0 Sandstorm Charge -6.000 0.880
+sound 66 Sandstorm Fizzle -6.000 0.820
+stage 66 Strike
+stage 95 None
+end 95 finished=True
+hash tokens ebda1301 ad5b3670 6f20f21d f9717e99
+hash effects 0d146e57 b5c1980b bfaa8777 6d334f48
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986 69bf386d
+final e9bfc009
+case north_height
+player BattleSandstormPresentationPlayer ContactTime=1.0120 DurationSeconds=2.4020
+stage 0 Anticipation
+sound 0 Sandstorm Charge -6.000 0.880
+sound 66 Sandstorm Flight -6.000 0.820
+stage 66 Strike
+sound 122 Sandstorm Impact -6.000 0.720
+stage 122 Impact
+impact 122
+caption 123 SandstormResultpreview_target_0 "−30" Details="斩击"
+caption 123 SandstormResultpreview_target_1 "−30" Details="斩击"
+stage 127 Recovery
+stage 289 None
+end 289 finished=True
+hash tokens d4834084 d8c8a0dd 51e276e0 e71e0777 acd8be3f e9d20c6a 86c5a08f 86c5a08f 86c5a08f 792df70a
+hash effects c5ab7ddc c388b5b6 e6b75c76 8d2328b1 540563d2 acab3d39 0f5a1a4e d0c06a4f 66ce9564 158b59b8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 0a51a307 a7581b14 64c8ba2a aa811e11 5c03b485 91de42f0
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c9134d61 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final b93a2f4f
+case artless_caster
+player BattleSandstormPresentationPlayer ContactTime=1.0120 DurationSeconds=2.4020
+stage 0 Anticipation
+sound 0 Sandstorm Charge -6.000 0.880
+sound 66 Sandstorm Flight -6.000 0.820
+stage 66 Strike
+sound 122 Sandstorm Impact -6.000 0.720
+stage 122 Impact
+impact 122
+caption 123 SandstormResultpreview_target_0 "−30" Details="斩击"
+caption 123 SandstormResultpreview_target_1 "−30" Details="斩击"
+caption 123 SandstormResultpreview_target_2 "−30" Details="斩击"
+caption 123 SandstormResultpreview_target_3 "−30" Details="斩击"
+stage 127 Recovery
+stage 289 None
+end 289 finished=True
+hash tokens fb9da16a 7bc28bef 4561278e 947e6d85 1335c867 ca764e4a 36ab6888 02a0dad3 53b5e0f4 68f3d8b3
+hash effects c23e2709 8fb1cdcc bfba0ccf 75ee6f14 e68fde4c b737f6fc 0101ab2a 196043f9 6df00ba5 54e34f39
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 9ed2ca96 a60e7a6f aa6ca32c 211ce39f 150c6ec8 e75a2528
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c9134d61 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final 5c0fe232

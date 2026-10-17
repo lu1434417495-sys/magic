@@ -1,0 +1,156 @@
+kind BurningHands
+case damage
+player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
+stage 0 Anticipation
+sound 0 FlameCone Charge -3.000 1.000
+stage 27 Strike
+sound 46 FlameCone Flight -5.000 1.000
+sound 80 FlameCone Impact -4.000 1.000
+stage 80 Impact
+impact 80
+caption 81 FlameConeResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 84 Recovery
+stage 121 None
+end 121 finished=True
+hash tokens c078f1db 4602e3fe 4a0191d1 c8d78557 c79f3021
+hash effects 51c0b560 6022b45f b36fa7fe a60205c7 fcffe09a
+hash captions 4fd0bfc1 4fd0bfc1 db4bc10b 254a4441 7aa4a4fc
+hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
+final 67e99c85
+case save
+player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
+stage 0 Anticipation
+sound 0 FlameCone Charge -3.000 1.000
+stage 27 Strike
+sound 46 FlameCone Flight -5.000 1.000
+sound 80 FlameCone Impact -4.000 1.000
+stage 80 Impact
+impact 80
+caption 81 FlameConeResultpreview_target_0 "−15" Details="火焰 · 豁免成功·半伤"
+caption 81 FlameConeResultpreview_target_1 "−15" Details="火焰 · 豁免成功·半伤"
+caption 81 FlameConeResultpreview_target_2 "−15" Details="火焰 · 豁免成功·半伤"
+caption 81 FlameConeResultpreview_target_3 "−15" Details="火焰 · 豁免成功·半伤"
+stage 84 Recovery
+stage 121 None
+end 121 finished=True
+hash tokens c078f1db 4602e3fe c5649194 ceb6d636 3cf53bec
+hash effects 51c0b560 6022b45f 41487955 6b69ccb1 6562ca10
+hash captions 4fd0bfc1 4fd0bfc1 7d81286e 9bed90b4 93c68302
+hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
+final 54c857bd
+case shield
+player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
+stage 0 Anticipation
+sound 0 FlameCone Charge -3.000 1.000
+stage 27 Strike
+sound 46 FlameCone Flight -5.000 1.000
+sound 80 FlameCone Impact -4.000 1.000
+stage 80 Impact
+impact 80
+caption 81 FlameConeResultpreview_target_0 "护盾 −30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_1 "护盾 −30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_2 "护盾 −30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_3 "护盾 −30" Details="火焰 · 灼烧"
+stage 84 Recovery
+stage 121 None
+end 121 finished=True
+hash tokens c078f1db 4602e3fe 79f54917 19217350 f4162d81
+hash effects 51c0b560 6022b45f b36fa7fe a60205c7 fcffe09a
+hash captions 4fd0bfc1 4fd0bfc1 2a6f72a6 a6ef8dbd 8e877b7b
+hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
+final c72fb59c
+case kill
+player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
+stage 0 Anticipation
+sound 0 FlameCone Charge -3.000 1.000
+stage 27 Strike
+sound 46 FlameCone Flight -5.000 1.000
+sound 80 FlameCone Impact -4.000 1.000
+stage 80 Impact
+impact 80
+caption 81 FlameConeResultpreview_target_0 "−18" Details="火焰"
+caption 81 FlameConeResultpreview_target_1 "−18" Details="火焰"
+caption 81 FlameConeResultpreview_target_2 "−18" Details="火焰"
+caption 81 FlameConeResultpreview_target_3 "−18" Details="火焰"
+stage 84 Recovery
+stage 121 None
+end 121 finished=True
+hash tokens f5059be4 dcf291e4 f8e52a67 67c76550 de670ce8
+hash effects 51c0b560 6022b45f 41487955 6b69ccb1 6562ca10
+hash captions 4fd0bfc1 4fd0bfc1 62df92ab c580d128 df9a4c40
+hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
+final fff6869a
+case blocked
+player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
+stage 0 Anticipation
+sound 0 FlameCone Charge -3.000 1.000
+stage 27 Strike
+sound 46 FlameCone Flight -5.000 1.000
+sound 80 FlameCone Blocked -4.000 1.000
+stage 80 Impact
+impact 80
+caption 81 FlameConeBarrierpreview_barrier "阻断"
+stage 84 Recovery
+stage 121 None
+end 121 finished=True
+hash tokens c078f1db 4602e3fe e4c0e4aa 67c7a483 f4162d81
+hash effects 0cb009b9 bcda9077 4e67e0e6 36ce2b14 e63f925e
+hash captions 4fd0bfc1 4fd0bfc1 1c679e64 101277aa 460ad208
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 6f565b1f
+final c72fb59c
+case fizzle
+player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=0.4400
+stage 0 Anticipation
+sound 0 FlameCone Charge -3.000 1.000
+sound 27 FlameCone Fizzle -4.000 1.000
+stage 27 Strike
+stage 53 None
+end 53 finished=True
+hash tokens c078f1db 79636bd4
+hash effects 55073353 9c418c95
+hash captions 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 93920784
+final c72fb59c
+case north_height
+player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
+stage 0 Anticipation
+sound 0 FlameCone Charge -3.000 1.000
+stage 27 Strike
+sound 46 FlameCone Flight -5.000 1.000
+sound 80 FlameCone Impact -4.000 1.000
+stage 80 Impact
+impact 80
+caption 81 FlameConeResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+stage 84 Recovery
+stage 121 None
+end 121 finished=True
+hash tokens ebd78441 210b35b4 523745cc e85b0818 8562629a
+hash effects e895437c a6de8fe6 c05fcd9c 629b46e4 b0dc349b
+hash captions 4fd0bfc1 4fd0bfc1 efa4bb67 5d240778 b5495faf
+hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
+final a671721c
+case artless_caster
+player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
+stage 0 Anticipation
+sound 0 FlameCone Charge -3.000 1.000
+stage 27 Strike
+sound 46 FlameCone Flight -5.000 1.000
+sound 80 FlameCone Impact -4.000 1.000
+stage 80 Impact
+impact 80
+caption 81 FlameConeResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 81 FlameConeResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 84 Recovery
+stage 121 None
+end 121 finished=True
+hash tokens 8ce68f64 ce20ddeb bda906ff 7fdcef47 1655676b
+hash effects 01177568 edb80218 d4356b91 4ae71d23 3a810f84
+hash captions 4fd0bfc1 4fd0bfc1 db4bc10b 254a4441 7aa4a4fc
+hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
+final 4418996e

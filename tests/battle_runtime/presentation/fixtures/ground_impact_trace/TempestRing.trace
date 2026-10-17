@@ -1,0 +1,156 @@
+kind TempestRing
+case damage
+player BattleTempestRingPresentationPlayer ContactTime=0.8380 DurationSeconds=1.5880
+stage 0 Anticipation
+sound 0 TempestRing Charge -5.000 0.940
+sound 51 TempestRing Flight -5.000 1.040
+stage 51 Strike
+sound 101 TempestRing Impact -4.000 1.060
+stage 101 Impact
+impact 101
+caption 102 TempestRingResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens 648ad396 c7899444 f9d9a92b 0d654a7d 8bdb38cf 152f1383 f3e6fdd7
+hash effects 0f2f0304 4eedc034 3bae3e02 a409c031 5705d965 b1a046d5 e37d6ace
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8c17d11b c8bb4721 23b256a8 3dbe0b5a
+hash camera bfefe986 bfefe986 bfefe986 8f689f56 bfefe986 bfefe986 6f6e354e
+final 3ce7e0e2
+case save
+player BattleTempestRingPresentationPlayer ContactTime=0.8380 DurationSeconds=1.5880
+stage 0 Anticipation
+sound 0 TempestRing Charge -5.000 0.940
+sound 51 TempestRing Flight -5.000 1.040
+stage 51 Strike
+sound 101 TempestRing Impact -4.000 1.060
+stage 101 Impact
+impact 101
+caption 102 TempestRingResultpreview_target_0 "−15" Details="闪电 · 豁免成功·半伤"
+caption 102 TempestRingResultpreview_target_1 "−15" Details="闪电 · 豁免成功·半伤"
+caption 102 TempestRingResultpreview_target_2 "−15" Details="闪电 · 豁免成功·半伤"
+caption 102 TempestRingResultpreview_target_3 "−15" Details="闪电 · 豁免成功·半伤"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens 648ad396 c7899444 f9d9a92b a1af4ee2 4232a338 fc26411f d500d19f
+hash effects 0f2f0304 4eedc034 3bae3e02 c7882530 7832ef0a 7c4e0f2d 882107f3
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4bfd4bfe 5319d935 57b135da 17cd2d5f
+hash camera bfefe986 bfefe986 bfefe986 8f689f56 bfefe986 bfefe986 6f6e354e
+final 49ace9f4
+case shield
+player BattleTempestRingPresentationPlayer ContactTime=0.8380 DurationSeconds=1.5880
+stage 0 Anticipation
+sound 0 TempestRing Charge -5.000 0.940
+sound 51 TempestRing Flight -5.000 1.040
+stage 51 Strike
+sound 101 TempestRing Impact -4.000 1.060
+stage 101 Impact
+impact 101
+caption 102 TempestRingResultpreview_target_0 "护盾 −30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_1 "护盾 −30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_2 "护盾 −30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_3 "护盾 −30" Details="闪电 · 感电"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens 648ad396 c7899444 f9d9a92b 89202fce 1118ff57 960346cf 84c0f34c
+hash effects 0f2f0304 4eedc034 3bae3e02 a409c031 5705d965 b1a046d5 e37d6ace
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 73840b99 f4239a1a f3f099eb 121587ce
+hash camera bfefe986 bfefe986 bfefe986 8f689f56 bfefe986 bfefe986 6f6e354e
+final d404f7a8
+case kill
+player BattleTempestRingPresentationPlayer ContactTime=0.8380 DurationSeconds=1.5880
+stage 0 Anticipation
+sound 0 TempestRing Charge -5.000 0.940
+sound 51 TempestRing Flight -5.000 1.040
+stage 51 Strike
+sound 101 TempestRing Impact -4.000 1.060
+stage 101 Impact
+impact 101
+caption 102 TempestRingResultpreview_target_0 "−18" Details="闪电"
+caption 102 TempestRingResultpreview_target_1 "−18" Details="闪电"
+caption 102 TempestRingResultpreview_target_2 "−18" Details="闪电"
+caption 102 TempestRingResultpreview_target_3 "−18" Details="闪电"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens 03acc0fc f093acd7 c4455082 fc8ac1c1 f901ba2e 20e4ef2e 2ccedb1f
+hash effects 0f2f0304 4eedc034 3bae3e02 c7882530 7832ef0a 7c4e0f2d 882107f3
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a441a378 8a85efd2 d31b0278 6ea4aae3
+hash camera bfefe986 bfefe986 bfefe986 8f689f56 bfefe986 bfefe986 6f6e354e
+final fb200825
+case blocked
+player BattleTempestRingPresentationPlayer ContactTime=0.8380 DurationSeconds=1.5880
+stage 0 Anticipation
+sound 0 TempestRing Charge -5.000 0.940
+sound 51 TempestRing Flight -5.000 1.040
+stage 51 Strike
+sound 101 TempestRing Blocked -4.000 0.920
+stage 101 Impact
+impact 101
+caption 102 TempestRingBarrierpreview_barrier "阻断"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens 648ad396 c7899444 f9d9a92b 7056f5f1 8d727ddb 960346cf 84c0f34c
+hash effects e269cc36 cd456271 7ea4a153 a98a7907 7d186c7b 97d9d152 0dbc99ce
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 76ac5660 12df2519 515f8626 19ccb1fb
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
+final d404f7a8
+case fizzle
+player BattleTempestRingPresentationPlayer ContactTime=0.8380 DurationSeconds=0.6600
+stage 0 Anticipation
+sound 0 TempestRing Charge -5.000 0.940
+sound 51 TempestRing Fizzle -5.000 1.040
+stage 51 Strike
+stage 80 None
+end 80 finished=True
+hash tokens 648ad396 c7899444 be305bee
+hash effects 0bdca039 c7d2a568 9af29730
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 fcc4e920
+final d404f7a8
+case north_height
+player BattleTempestRingPresentationPlayer ContactTime=0.8380 DurationSeconds=1.5880
+stage 0 Anticipation
+sound 0 TempestRing Charge -5.000 0.940
+sound 51 TempestRing Flight -5.000 1.040
+stage 51 Strike
+sound 101 TempestRing Impact -4.000 1.060
+stage 101 Impact
+impact 101
+caption 102 TempestRingResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_1 "−30" Details="闪电 · 感电"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens fa49ec02 e4456d77 d801f93e 58b4d18e 192bef9c 85071ccb aee884d1
+hash effects 9285387e c71604ff 98adc98a 4a499f4e 1d3a79da 8667674b e120cb7b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 955e3201 a4e357b7 74809b6d 025bab12
+hash camera bfefe986 bfefe986 bfefe986 8f689f56 bfefe986 bfefe986 6f6e354e
+final fb5b019b
+case artless_caster
+player BattleTempestRingPresentationPlayer ContactTime=0.8380 DurationSeconds=1.5880
+stage 0 Anticipation
+sound 0 TempestRing Charge -5.000 0.940
+sound 51 TempestRing Flight -5.000 1.040
+stage 51 Strike
+sound 101 TempestRing Impact -4.000 1.060
+stage 101 Impact
+impact 101
+caption 102 TempestRingResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 102 TempestRingResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens 907759f0 4cc80bcf 9b361855 2395b448 4603436d ec111f81 c23f0c75
+hash effects e764418a 26a76d7b 9c2ce383 986c879b f3f0dbb8 27283049 918d81f0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8c17d11b c8bb4721 23b256a8 3dbe0b5a
+hash camera bfefe986 bfefe986 bfefe986 8f689f56 bfefe986 bfefe986 6f6e354e
+final 67d84e5d

@@ -1,0 +1,156 @@
+kind MudWave
+case damage
+player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
+stage 0 Anticipation
+sound 0 MudWave Charge -6.000 0.720
+sound 53 MudWave Flight -5.000 0.680
+stage 53 Strike
+sound 122 MudWave Impact -3.000 0.660
+stage 122 Impact
+impact 122
+caption 123 MudWaveResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_1 "−30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_2 "−30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_3 "−30" Details="钝击 · 标记"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens 596f2798 f541df8e 1269f427 9bcef444 85c5e113 50f244d6 7d20be6e 7d20be6e bd1e9d07
+hash effects 0aeba1b0 1aa6f356 20ef5b73 2388d825 bb8a2c55 3b8ab7c8 2db69ce4 1b7299b2 b069ff4f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 23441059 8b96857d aa32d1be 91eeecae 87e4b0cf
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
+final 9879b58a
+case save
+player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
+stage 0 Anticipation
+sound 0 MudWave Charge -6.000 0.720
+sound 53 MudWave Flight -5.000 0.680
+stage 53 Strike
+sound 122 MudWave Impact -3.000 0.660
+stage 122 Impact
+impact 122
+caption 123 MudWaveResultpreview_target_0 "−15" Details="钝击 · 豁免成功·半伤"
+caption 123 MudWaveResultpreview_target_1 "−15" Details="钝击 · 豁免成功·半伤"
+caption 123 MudWaveResultpreview_target_2 "−15" Details="钝击 · 豁免成功·半伤"
+caption 123 MudWaveResultpreview_target_3 "−15" Details="钝击 · 豁免成功·半伤"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens 596f2798 f541df8e 1269f427 9bcef444 86a50a36 198caf60 6f9d5ade 6f9d5ade 3e2b95a2
+hash effects 0aeba1b0 1aa6f356 20ef5b73 2388d825 bb8a2c55 3b8ab7c8 2db69ce4 1b7299b2 b069ff4f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2ed1374e fe5e8949 7ddf52e5 4d213091 3eb20a97
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
+final 36631983
+case shield
+player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
+stage 0 Anticipation
+sound 0 MudWave Charge -6.000 0.720
+sound 53 MudWave Flight -5.000 0.680
+stage 53 Strike
+sound 122 MudWave Impact -3.000 0.660
+stage 122 Impact
+impact 122
+caption 123 MudWaveResultpreview_target_0 "护盾 −30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_1 "护盾 −30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_2 "护盾 −30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_3 "护盾 −30" Details="钝击 · 标记"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens 596f2798 f541df8e 1269f427 9bcef444 14750b06 7bc55bb1 82d38113 82d38113 9c166ead
+hash effects 0aeba1b0 1aa6f356 20ef5b73 2388d825 bb8a2c55 3b8ab7c8 2db69ce4 1b7299b2 b069ff4f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 99ab72d0 580a711d 0da3e762 bf6c7fbc f158fb5c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
+final d0582169
+case kill
+player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
+stage 0 Anticipation
+sound 0 MudWave Charge -6.000 0.720
+sound 53 MudWave Flight -5.000 0.680
+stage 53 Strike
+sound 122 MudWave Impact -3.000 0.660
+stage 122 Impact
+impact 122
+caption 123 MudWaveResultpreview_target_0 "−18" Details="钝击"
+caption 123 MudWaveResultpreview_target_1 "−18" Details="钝击"
+caption 123 MudWaveResultpreview_target_2 "−18" Details="钝击"
+caption 123 MudWaveResultpreview_target_3 "−18" Details="钝击"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens 87c3638d 42960853 4c7772d8 50671912 5273fdaa 1ebda2e6 e6cf9798 fd409168 afd4a79d
+hash effects 0aeba1b0 1aa6f356 20ef5b73 2388d825 bb8a2c55 3b8ab7c8 2db69ce4 1b7299b2 b069ff4f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 bc70d9eb d42c6432 751a3717 3320900e 067c3792
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
+final ca79b6d3
+case blocked
+player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
+stage 0 Anticipation
+sound 0 MudWave Charge -6.000 0.720
+sound 53 MudWave Flight -5.000 0.680
+stage 53 Strike
+sound 122 MudWave Blocked -3.000 0.740
+stage 122 Impact
+impact 122
+caption 123 MudWaveBarrierpreview_barrier "阻断"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens 596f2798 f541df8e 1269f427 9bcef444 cefd3413 82d38113 82d38113 82d38113 9c166ead
+hash effects 2930432d 868ffa61 b7f17cd5 11846b09 be38a75b d562e14c b37d3432 f6263360 33cbd024
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 7181314e aaedbd78 e039b8be 966f412a b87fbd20
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final d0582169
+case fizzle
+player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=0.6800
+stage 0 Anticipation
+sound 0 MudWave Charge -6.000 0.720
+sound 53 MudWave Fizzle -5.000 0.680
+stage 53 Strike
+stage 82 None
+end 82 finished=True
+hash tokens 596f2798 f541df8e 1bba8cf4
+hash effects 48bc9197 0451b774 9a57b0b9
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 93920784
+final d0582169
+case north_height
+player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
+stage 0 Anticipation
+sound 0 MudWave Charge -6.000 0.720
+sound 53 MudWave Flight -5.000 0.680
+stage 53 Strike
+sound 122 MudWave Impact -3.000 0.660
+stage 122 Impact
+impact 122
+caption 123 MudWaveResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_1 "−30" Details="钝击 · 标记"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens 5ca42b80 625be87f 9d18ed8a 9ed1c9c0 115b6ad6 60361414 a5f3f30e a5f3f30e 89b4f91a
+hash effects a5387514 5b557182 c95da541 feb3a730 8a75b26a 3a204ad2 8bc52cd6 5c6b6d7a 3249e4f4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 ffe64c14 7c8f827a 31bf8a86 b4c790c3 5882e00b
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
+final 34969149
+case artless_caster
+player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
+stage 0 Anticipation
+sound 0 MudWave Charge -6.000 0.720
+sound 53 MudWave Flight -5.000 0.680
+stage 53 Strike
+sound 122 MudWave Impact -3.000 0.660
+stage 122 Impact
+impact 122
+caption 123 MudWaveResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_1 "−30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_2 "−30" Details="钝击 · 标记"
+caption 123 MudWaveResultpreview_target_3 "−30" Details="钝击 · 标记"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens 6f9ed9ec 50eeff6e 74c577f3 74c577f3 87d1327f d98320b1 59a2d0f0 60ae660e 728b455b
+hash effects 5a1ab3cc 298a2b3b f64f2402 f278d99e 5ad0d39d 8a4d9aa2 60352ccc abe0565f 01d63b17
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 23441059 8b96857d aa32d1be 91eeecae 87e4b0cf
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
+final 57c543b7

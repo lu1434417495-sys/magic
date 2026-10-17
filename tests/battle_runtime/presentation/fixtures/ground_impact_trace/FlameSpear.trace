@@ -1,0 +1,157 @@
+kind FlameSpear
+case damage
+player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
+stage 0 Anticipation
+sound 0 FlameSpear Charge -5.000 0.920
+sound 36 FlameSpear Flight -4.000 1.080
+stage 36 Strike
+sound 62 FlameSpear Impact -3.000 1.120
+stage 62 Impact
+impact 62
+caption 63 FlameSpearResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 69 Recovery
+stage 153 None
+end 153 finished=True
+hash tokens c4fdfe5d f62b2e07 8b161781 cf9332f5 aef72ce0 9781af99
+hash effects a9ba1699 4214a3da ffd13685 416c5a5c 25e039f0 a6544407
+hash captions 4fd0bfc1 4fd0bfc1 a785ce5a 10dc8287 89de7c22 3a44737d
+hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
+final 275b7410
+case save
+player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
+stage 0 Anticipation
+sound 0 FlameSpear Charge -5.000 0.920
+sound 36 FlameSpear Flight -4.000 1.080
+stage 36 Strike
+sound 62 FlameSpear Impact -3.000 1.120
+stage 62 Impact
+impact 62
+caption 63 FlameSpearResultpreview_target_0 "−15" Details="火焰 · 豁免成功·半伤"
+caption 63 FlameSpearResultpreview_target_1 "−15" Details="火焰 · 豁免成功·半伤"
+caption 63 FlameSpearResultpreview_target_2 "−15" Details="火焰 · 豁免成功·半伤"
+caption 63 FlameSpearResultpreview_target_3 "−15" Details="火焰 · 豁免成功·半伤"
+stage 69 Recovery
+stage 153 None
+end 153 finished=True
+hash tokens c4fdfe5d f62b2e07 81728a39 daa82be1 917b7311 5b27d6dd
+hash effects a9ba1699 4214a3da ffd13685 416c5a5c 25e039f0 a6544407
+hash captions 4fd0bfc1 4fd0bfc1 3912070c c5011836 e902ceb9 4ff6a8fb
+hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
+final 50021496
+case shield
+player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
+stage 0 Anticipation
+sound 0 FlameSpear Charge -5.000 0.920
+sound 36 FlameSpear Flight -4.000 1.080
+stage 36 Strike
+sound 62 FlameSpear Impact -3.000 1.120
+stage 62 Impact
+impact 62
+caption 63 FlameSpearResultpreview_target_0 "护盾 −30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_1 "护盾 −30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_2 "护盾 −30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_3 "护盾 −30" Details="火焰 · 灼烧"
+stage 69 Recovery
+stage 153 None
+end 153 finished=True
+hash tokens c4fdfe5d f62b2e07 b0b80074 6614540f b7da84b2 66afe8fd
+hash effects a9ba1699 4214a3da ffd13685 416c5a5c 25e039f0 a6544407
+hash captions 4fd0bfc1 4fd0bfc1 9db428b8 1df5a3d2 20e5d2a0 0066b80d
+hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
+final f81419ff
+case kill
+player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
+stage 0 Anticipation
+sound 0 FlameSpear Charge -5.000 0.920
+sound 36 FlameSpear Flight -4.000 1.080
+stage 36 Strike
+sound 62 FlameSpear Impact -3.000 1.120
+stage 62 Impact
+impact 62
+caption 63 FlameSpearResultpreview_target_0 "−18" Details="火焰"
+caption 63 FlameSpearResultpreview_target_1 "−18" Details="火焰"
+caption 63 FlameSpearResultpreview_target_2 "−18" Details="火焰"
+caption 63 FlameSpearResultpreview_target_3 "−18" Details="火焰"
+stage 69 Recovery
+stage 153 None
+end 153 finished=True
+hash tokens ac0acb67 a452df41 b627e074 409e39c4 519f55f9 e63b9543
+hash effects a9ba1699 4214a3da ffd13685 416c5a5c 25e039f0 a6544407
+hash captions 4fd0bfc1 4fd0bfc1 5922a940 4e0a0879 1c911e8a 2d2ae275
+hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
+final 71b241dc
+case blocked
+player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
+stage 0 Anticipation
+sound 0 FlameSpear Charge -5.000 0.920
+sound 36 FlameSpear Flight -4.000 1.080
+stage 36 Strike
+sound 62 FlameSpear Blocked -3.000 0.860
+stage 62 Impact
+impact 62
+caption 63 FlameSpearBarrierpreview_barrier "阻断"
+stage 69 Recovery
+stage 153 None
+end 153 finished=True
+hash tokens c4fdfe5d f62b2e07 9c6613fb 6614540f b7da84b2 66afe8fd
+hash effects 961bba59 d37007df 7e1ff46d 8e26c131 6e95de89 347318ab
+hash captions 4fd0bfc1 4fd0bfc1 71c7afba b7c54d21 cf66b83b c759eb1c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
+final f81419ff
+case fizzle
+player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=0.5400
+stage 0 Anticipation
+sound 0 FlameSpear Charge -5.000 0.920
+sound 36 FlameSpear Fizzle -4.000 1.080
+stage 36 Strike
+stage 62 Impact
+stage 65 None
+end 65 finished=True
+hash tokens c4fdfe5d f62b2e07 4470f0aa
+hash effects 0d0c29b2 e5a5081a c84a1443
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 69bf386d
+final f81419ff
+case north_height
+player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
+stage 0 Anticipation
+sound 0 FlameSpear Charge -5.000 0.920
+sound 36 FlameSpear Flight -4.000 1.080
+stage 36 Strike
+sound 62 FlameSpear Impact -3.000 1.120
+stage 62 Impact
+impact 62
+caption 63 FlameSpearResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+stage 69 Recovery
+stage 153 None
+end 153 finished=True
+hash tokens e3e80917 238e232e a86c7b40 55998e22 969e209e 3c3a5d12
+hash effects c13947a9 39b53d9a 63ab80a2 daef213a b3c8b74d 04423ca0
+hash captions 4fd0bfc1 4fd0bfc1 0fdc2e20 5e08c277 3336d634 7789220a
+hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
+final b0ee9a7e
+case artless_caster
+player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
+stage 0 Anticipation
+sound 0 FlameSpear Charge -5.000 0.920
+sound 36 FlameSpear Flight -4.000 1.080
+stage 36 Strike
+sound 62 FlameSpear Impact -3.000 1.120
+stage 62 Impact
+impact 62
+caption 63 FlameSpearResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 63 FlameSpearResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 69 Recovery
+stage 153 None
+end 153 finished=True
+hash tokens bd3ee11b 55f33fec b0c6c570 3b23185e c49fa577 fdeccef4
+hash effects a07d25f8 41f5c7e3 4192d2c6 5b335dc8 919257f7 84a75c6e
+hash captions 4fd0bfc1 4fd0bfc1 a785ce5a 10dc8287 89de7c22 3a44737d
+hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
+final 83755539

@@ -1,0 +1,156 @@
+kind DispelWave
+case damage
+player BattleOrganicBurstPresentationPlayer ContactTime=0.7200 DurationSeconds=1.7300
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.030
+sound 44 OrganicBurst Flight -7.000 0.970
+stage 44 Strike
+sound 87 OrganicBurst Impact -6.000 1.000
+stage 87 Impact
+impact 87
+caption 87 OrganicBurstResultpreview_target_0 "−30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_1 "−30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_2 "−30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_3 "−30" Details="力场 · 标记"
+stage 94 Recovery
+stage 208 None
+end 208 finished=True
+hash tokens fcf568a2 1c133b6c 4febcf2f 14ab43bf 8084140a 79b42e9b 79b42e9b
+hash effects df786184 4697fd9f 8c2ec5b0 a64d58c6 aa3a0214 2d106090 a4e1dc59
+hash captions 4fd0bfc1 4fd0bfc1 f9744ea8 a2feefde fc003b44 de0b66bd 825c80ba
+hash camera bfefe986 bfefe986 24d40450 424d55cd a0ff6e23 bfefe986 bfefe986
+final 870597d9
+case save
+player BattleOrganicBurstPresentationPlayer ContactTime=0.7200 DurationSeconds=1.7300
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.030
+sound 44 OrganicBurst Flight -7.000 0.970
+stage 44 Strike
+sound 87 OrganicBurst Impact -6.000 1.000
+stage 87 Impact
+impact 87
+caption 87 OrganicBurstResultpreview_target_0 "−15" Details="力场 · 豁免成功·半伤"
+caption 87 OrganicBurstResultpreview_target_1 "−15" Details="力场 · 豁免成功·半伤"
+caption 87 OrganicBurstResultpreview_target_2 "−15" Details="力场 · 豁免成功·半伤"
+caption 87 OrganicBurstResultpreview_target_3 "−15" Details="力场 · 豁免成功·半伤"
+stage 94 Recovery
+stage 208 None
+end 208 finished=True
+hash tokens fcf568a2 1c133b6c 74426286 c9aa7fc9 132e70a6 e8fa3081 e8fa3081
+hash effects df786184 4697fd9f 8c2ec5b0 a64d58c6 aa3a0214 2d106090 a4e1dc59
+hash captions 4fd0bfc1 4fd0bfc1 92b09752 35a6d621 ef4c3df3 b5b71bb4 11b57474
+hash camera bfefe986 bfefe986 24d40450 424d55cd a0ff6e23 bfefe986 bfefe986
+final 90a45b25
+case shield
+player BattleOrganicBurstPresentationPlayer ContactTime=0.7200 DurationSeconds=1.7300
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.030
+sound 44 OrganicBurst Flight -7.000 0.970
+stage 44 Strike
+sound 87 OrganicBurst Impact -6.000 1.000
+stage 87 Impact
+impact 87
+caption 87 OrganicBurstResultpreview_target_0 "护盾 −30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_1 "护盾 −30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_2 "护盾 −30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_3 "护盾 −30" Details="力场 · 标记"
+stage 94 Recovery
+stage 208 None
+end 208 finished=True
+hash tokens fcf568a2 1c133b6c 42205fd1 f7c17663 43c0ea97 75bc397f 75bc397f
+hash effects df786184 4697fd9f 8c2ec5b0 a64d58c6 aa3a0214 2d106090 a4e1dc59
+hash captions 4fd0bfc1 4fd0bfc1 dad1b359 98f28c2f ff9ee79b af65048f 2f5af7a3
+hash camera bfefe986 bfefe986 24d40450 424d55cd a0ff6e23 bfefe986 bfefe986
+final e65749a2
+case kill
+player BattleOrganicBurstPresentationPlayer ContactTime=0.7200 DurationSeconds=1.7300
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.030
+sound 44 OrganicBurst Flight -7.000 0.970
+stage 44 Strike
+sound 87 OrganicBurst Impact -6.000 1.000
+stage 87 Impact
+impact 87
+caption 87 OrganicBurstResultpreview_target_0 "−18" Details="力场"
+caption 87 OrganicBurstResultpreview_target_1 "−18" Details="力场"
+caption 87 OrganicBurstResultpreview_target_2 "−18" Details="力场"
+caption 87 OrganicBurstResultpreview_target_3 "−18" Details="力场"
+stage 94 Recovery
+stage 208 None
+end 208 finished=True
+hash tokens 0be2c904 6780ceeb e14b34f7 9884775d 48eb3214 d449c13f 65fbef44
+hash effects df786184 4697fd9f 8c2ec5b0 a64d58c6 aa3a0214 2d106090 a4e1dc59
+hash captions 4fd0bfc1 4fd0bfc1 093320d9 16f8ad91 a265be50 dfd890af 12358af6
+hash camera bfefe986 bfefe986 24d40450 424d55cd a0ff6e23 bfefe986 bfefe986
+final 206f8ed9
+case blocked
+player BattleOrganicBurstPresentationPlayer ContactTime=0.7200 DurationSeconds=1.7300
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.030
+sound 44 OrganicBurst Flight -7.000 0.970
+stage 44 Strike
+sound 87 OrganicBurst Blocked -6.000 1.000
+stage 87 Impact
+impact 87
+caption 87 OrganicBurstBarrierpreview_barrier "阻断"
+stage 94 Recovery
+stage 208 None
+end 208 finished=True
+hash tokens fcf568a2 1c133b6c c39dc68f e17b2d5e 5c31d4cd 75bc397f 75bc397f
+hash effects bcebd1ac 501a93f3 5a0d4ead 6e17b394 30016996 2a898074 0c5fae2f
+hash captions 4fd0bfc1 4fd0bfc1 7ca6d195 468292db 75c696aa e2f31b1f ab8670d4
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
+final e65749a2
+case fizzle
+player BattleOrganicBurstPresentationPlayer ContactTime=0.7200 DurationSeconds=0.6000
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.030
+sound 44 OrganicBurst Fizzle -7.000 0.970
+stage 44 Strike
+stage 72 None
+end 72 finished=True
+hash tokens fcf568a2 1c133b6c 01625f02
+hash effects 7c562926 61c836ed 491a1a47
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 aecc4643
+final e65749a2
+case north_height
+player BattleOrganicBurstPresentationPlayer ContactTime=0.7200 DurationSeconds=1.7300
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.030
+sound 44 OrganicBurst Flight -7.000 0.970
+stage 44 Strike
+sound 87 OrganicBurst Impact -6.000 1.000
+stage 87 Impact
+impact 87
+caption 87 OrganicBurstResultpreview_target_0 "−30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_1 "−30" Details="力场 · 标记"
+stage 94 Recovery
+stage 208 None
+end 208 finished=True
+hash tokens 4d5d8a46 357ae93f 3cf25e14 3e61215a 29230cba 779b4558 779b4558
+hash effects 2860ac26 64adfcce dd282b51 0f0e8db0 e0de7d06 3faee4fe 757f5cb9
+hash captions 4fd0bfc1 4fd0bfc1 56862218 d47c970c 788b14ee 5f6954b5 c2a338da
+hash camera bfefe986 bfefe986 24d40450 424d55cd a0ff6e23 bfefe986 bfefe986
+final 177869ac
+case artless_caster
+player BattleOrganicBurstPresentationPlayer ContactTime=0.7200 DurationSeconds=1.7300
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.030
+sound 44 OrganicBurst Flight -7.000 0.970
+stage 44 Strike
+sound 87 OrganicBurst Impact -6.000 1.000
+stage 87 Impact
+impact 87
+caption 87 OrganicBurstResultpreview_target_0 "−30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_1 "−30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_2 "−30" Details="力场 · 标记"
+caption 87 OrganicBurstResultpreview_target_3 "−30" Details="力场 · 标记"
+stage 94 Recovery
+stage 208 None
+end 208 finished=True
+hash tokens eafa9bc1 7e9ac891 6d0befc2 e5699f2c 64fb200f dd649156 2a7c66f4
+hash effects b39b33b7 2c276e78 7d2c2d04 211e1fbf 7ff0ea08 c60ac727 17507840
+hash captions 4fd0bfc1 4fd0bfc1 f9744ea8 a2feefde fc003b44 de0b66bd 825c80ba
+hash camera bfefe986 bfefe986 24d40450 424d55cd a0ff6e23 bfefe986 bfefe986
+final 9885f3c9

@@ -1,0 +1,156 @@
+kind StormNexus
+case damage
+player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.886
+sound 58 OrganicBurst Flight -7.000 0.834
+stage 58 Strike
+sound 116 OrganicBurst Impact -6.000 0.860
+stage 116 Impact
+impact 116
+caption 117 OrganicBurstResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 127 Recovery
+stage 267 None
+end 267 finished=True
+hash tokens 4350adba 12c318d2 12c318d2 606ba36e 7df8f557 81471e62 88b36ef6 88b36ef6 d98fbb90
+hash effects bd355cad 9b45e0fd 41da01ef 27cc8772 b30e19cf f673119c 6bf8e352 de56b5dc 68161c31
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a539cc96 e06ad491 67e4a434 84d62552 9e85ebbb 679f3623
+hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
+final 47568d13
+case save
+player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.886
+sound 58 OrganicBurst Flight -7.000 0.834
+stage 58 Strike
+sound 116 OrganicBurst Impact -6.000 0.860
+stage 116 Impact
+impact 116
+caption 117 OrganicBurstResultpreview_target_0 "−15" Details="闪电 · 豁免成功·半伤"
+caption 117 OrganicBurstResultpreview_target_1 "−15" Details="闪电 · 豁免成功·半伤"
+caption 117 OrganicBurstResultpreview_target_2 "−15" Details="闪电 · 豁免成功·半伤"
+caption 117 OrganicBurstResultpreview_target_3 "−15" Details="闪电 · 豁免成功·半伤"
+stage 127 Recovery
+stage 267 None
+end 267 finished=True
+hash tokens 4350adba 12c318d2 12c318d2 4a277bc5 354468c5 1c57d3a7 771b70cd 771b70cd 5e1d10ce
+hash effects bd355cad 9b45e0fd 41da01ef 27cc8772 b30e19cf f673119c 6bf8e352 de56b5dc 68161c31
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 26147501 9583f6e2 0f24ce70 0a1d71f9 4c79a680 64da71ae
+hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
+final 085dd146
+case shield
+player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.886
+sound 58 OrganicBurst Flight -7.000 0.834
+stage 58 Strike
+sound 116 OrganicBurst Impact -6.000 0.860
+stage 116 Impact
+impact 116
+caption 117 OrganicBurstResultpreview_target_0 "护盾 −30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_1 "护盾 −30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_2 "护盾 −30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_3 "护盾 −30" Details="闪电 · 感电"
+stage 127 Recovery
+stage 267 None
+end 267 finished=True
+hash tokens 4350adba 12c318d2 12c318d2 1c5c13c6 ed411c78 2a11c30f 982ef428 982ef428 272c05e2
+hash effects bd355cad 9b45e0fd 41da01ef 27cc8772 b30e19cf f673119c 6bf8e352 de56b5dc 68161c31
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 190ff3d2 df26590f b1beed0e ab3e0bca 51d700f3 9290f93f
+hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
+final e9bfc009
+case kill
+player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.886
+sound 58 OrganicBurst Flight -7.000 0.834
+stage 58 Strike
+sound 116 OrganicBurst Impact -6.000 0.860
+stage 116 Impact
+impact 116
+caption 117 OrganicBurstResultpreview_target_0 "−18" Details="闪电"
+caption 117 OrganicBurstResultpreview_target_1 "−18" Details="闪电"
+caption 117 OrganicBurstResultpreview_target_2 "−18" Details="闪电"
+caption 117 OrganicBurstResultpreview_target_3 "−18" Details="闪电"
+stage 127 Recovery
+stage 267 None
+end 267 finished=True
+hash tokens 39e6d50b e6720b05 e6720b05 ee791e2c a26790be 19b40a8f 240e5a9d 8a1f7ca9 7e0ac4d6
+hash effects bd355cad 9b45e0fd 41da01ef 27cc8772 b30e19cf f673119c 6bf8e352 de56b5dc 68161c31
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5275755a 8625d2c9 0724eda2 a8ed30dd 058bc08b f4985e5c
+hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
+final d2ce8d84
+case blocked
+player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.886
+sound 58 OrganicBurst Flight -7.000 0.834
+stage 58 Strike
+sound 116 OrganicBurst Blocked -6.000 0.860
+stage 116 Impact
+impact 116
+caption 117 OrganicBurstBarrierpreview_barrier "阻断"
+stage 127 Recovery
+stage 267 None
+end 267 finished=True
+hash tokens 4350adba 12c318d2 12c318d2 12c318d2 3511481c 25f7218b 982ef428 982ef428 272c05e2
+hash effects 0edda5c3 0e716689 b12e5545 6794c50b 00e43432 e7940d5f 01547ed4 b9dcd3eb 2f08d04e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8c80df97 65655064 3b995bfd c44ed51c d71b8e06 c73640a0
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
+final e9bfc009
+case fizzle
+player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=0.7200
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.886
+sound 58 OrganicBurst Fizzle -7.000 0.834
+stage 58 Strike
+stage 87 None
+end 87 finished=True
+hash tokens 4350adba 12c318d2 625fd176
+hash effects 70e761e3 be69c3cb ed81c2a1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986
+final e9bfc009
+case north_height
+player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.886
+sound 58 OrganicBurst Flight -7.000 0.834
+stage 58 Strike
+sound 116 OrganicBurst Impact -6.000 0.860
+stage 116 Impact
+impact 116
+caption 117 OrganicBurstResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_1 "−30" Details="闪电 · 感电"
+stage 127 Recovery
+stage 267 None
+end 267 finished=True
+hash tokens ebd44d60 0aadd64f 0aadd64f 1e08b65d cbf2bb41 333ca546 86c5a08f 86c5a08f 8b028ec5
+hash effects 426a5acd 8230d64a c1f5217b a8c27481 792c2531 21cb02c0 7b4ecae2 9b46520d 205c3370
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b8ec3b2d 820caa22 c016aec3 c9e9191a ddedc322 4a43ec7e
+hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
+final d92cfcbd
+case artless_caster
+player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.886
+sound 58 OrganicBurst Flight -7.000 0.834
+stage 58 Strike
+sound 116 OrganicBurst Impact -6.000 0.860
+stage 116 Impact
+impact 116
+caption 117 OrganicBurstResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 117 OrganicBurstResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 127 Recovery
+stage 267 None
+end 267 finished=True
+hash tokens 2ecabc32 f521ebf3 5e35783a 3e8dd31a d96926b0 ede04f58 1c74b8f5 1529aff8 0e778b34
+hash effects efa3de39 ca15dbe0 f1d3808a d95ffa36 554c5a29 591859c9 908d9d1f 3a2752ca 9a1ddff0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a539cc96 e06ad491 67e4a434 84d62552 9e85ebbb 679f3623
+hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
+final 868f243f

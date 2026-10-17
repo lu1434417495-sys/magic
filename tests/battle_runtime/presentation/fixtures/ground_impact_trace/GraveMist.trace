@@ -1,0 +1,156 @@
+kind GraveMist
+case damage
+player BattleGraveMistPresentationPlayer ContactTime=1.0352 DurationSeconds=2.1452
+stage 0 Anticipation
+sound 0 GraveMist Charge -7.000 0.820
+sound 68 GraveMist Flight -7.000 0.780
+stage 68 Strike
+sound 125 GraveMist Impact -6.000 0.800
+stage 125 Impact
+impact 125
+caption 126 GraveMistResultpreview_target_0 "−30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_1 "−30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_2 "−30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_3 "−30" Details="负能量 · 衰弱咒"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens e21fee9d ad5b3670 92eaf1a8 e6ac4ef4 6e874ccc 5b3c4c12 88b36ef6 88b36ef6 0d62af77
+hash effects 5523156b d55c4109 f831dcae dfc6788c f2d57480 7f42e55d 9d995a60 5c991cda 7b9fcf01
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 362ae28c f6995fb1 b908cc93 5609ac76 ac3d3cfb
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 9addc262 bfefe986 bfefe986 bfefe986 fcc4e920
+final 47568d13
+case save
+player BattleGraveMistPresentationPlayer ContactTime=1.0352 DurationSeconds=2.1452
+stage 0 Anticipation
+sound 0 GraveMist Charge -7.000 0.820
+sound 68 GraveMist Flight -7.000 0.780
+stage 68 Strike
+sound 125 GraveMist Impact -6.000 0.800
+stage 125 Impact
+impact 125
+caption 126 GraveMistResultpreview_target_0 "−15" Details="负能量 · 豁免成功·半伤"
+caption 126 GraveMistResultpreview_target_1 "−15" Details="负能量 · 豁免成功·半伤"
+caption 126 GraveMistResultpreview_target_2 "−15" Details="负能量 · 豁免成功·半伤"
+caption 126 GraveMistResultpreview_target_3 "−15" Details="负能量 · 豁免成功·半伤"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens e21fee9d ad5b3670 92eaf1a8 e6ac4ef4 41f81ca5 6d021427 771b70cd 771b70cd 9401de09
+hash effects 5523156b d55c4109 f831dcae dfc6788c f2d57480 7f42e55d 9d995a60 5c991cda 7b9fcf01
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 ae9f1e64 12d852da bad2be9f 956fef80 b84a2c9f
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 9addc262 bfefe986 bfefe986 bfefe986 fcc4e920
+final 085dd146
+case shield
+player BattleGraveMistPresentationPlayer ContactTime=1.0352 DurationSeconds=2.1452
+stage 0 Anticipation
+sound 0 GraveMist Charge -7.000 0.820
+sound 68 GraveMist Flight -7.000 0.780
+stage 68 Strike
+sound 125 GraveMist Impact -6.000 0.800
+stage 125 Impact
+impact 125
+caption 126 GraveMistResultpreview_target_0 "护盾 −30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_1 "护盾 −30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_2 "护盾 −30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_3 "护盾 −30" Details="负能量 · 衰弱咒"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens e21fee9d ad5b3670 92eaf1a8 e6ac4ef4 52f4a00d a6eef652 982ef428 982ef428 ba7b1dca
+hash effects 5523156b d55c4109 f831dcae dfc6788c f2d57480 7f42e55d 9d995a60 5c991cda 7b9fcf01
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 fbbfaf69 77a8e63b 31334d21 0d81da75 61fb7ccf
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 9addc262 bfefe986 bfefe986 bfefe986 fcc4e920
+final e9bfc009
+case kill
+player BattleGraveMistPresentationPlayer ContactTime=1.0352 DurationSeconds=2.1452
+stage 0 Anticipation
+sound 0 GraveMist Charge -7.000 0.820
+sound 68 GraveMist Flight -7.000 0.780
+stage 68 Strike
+sound 125 GraveMist Impact -6.000 0.800
+stage 125 Impact
+impact 125
+caption 126 GraveMistResultpreview_target_0 "−18" Details="负能量"
+caption 126 GraveMistResultpreview_target_1 "−18" Details="负能量"
+caption 126 GraveMistResultpreview_target_2 "−18" Details="负能量"
+caption 126 GraveMistResultpreview_target_3 "−18" Details="负能量"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens 57ef576e e3acf141 9889b009 42ed5960 b47f913d 2ca05809 6075d7d3 35bf27e0 ebe6d253
+hash effects 5523156b d55c4109 f831dcae dfc6788c f2d57480 7f42e55d 9d995a60 5c991cda 7b9fcf01
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4899a800 f4c3f42d 910a0102 1015f313 90077661
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 9addc262 bfefe986 bfefe986 bfefe986 fcc4e920
+final d2ce8d84
+case blocked
+player BattleGraveMistPresentationPlayer ContactTime=1.0352 DurationSeconds=2.1452
+stage 0 Anticipation
+sound 0 GraveMist Charge -7.000 0.820
+sound 68 GraveMist Flight -7.000 0.780
+stage 68 Strike
+sound 125 GraveMist Blocked -6.000 0.800
+stage 125 Impact
+impact 125
+caption 126 GraveMistBarrierpreview_barrier "阻断"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens e21fee9d ad5b3670 92eaf1a8 e6ac4ef4 a494b9d1 eca909f2 982ef428 982ef428 ba7b1dca
+hash effects d0c7cfca 4baa4e36 e42e74bc 51d2acd8 fffecbad 68bfc431 8447e7ba 5dae21cf 9237020b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 b1c73cd7 77f82a83 c5cb9d22 c0d0926c 78db8e41
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final e9bfc009
+case fizzle
+player BattleGraveMistPresentationPlayer ContactTime=1.0352 DurationSeconds=0.8000
+stage 0 Anticipation
+sound 0 GraveMist Charge -7.000 0.820
+sound 68 GraveMist Fizzle -7.000 0.780
+stage 68 Strike
+stage 97 None
+end 97 finished=True
+hash tokens e21fee9d ad5b3670 92eaf1a8 d709aea5
+hash effects 8292d0d0 f55a0ebb c754a5e7 fe73fb43
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986 aa6dd7fa
+final e9bfc009
+case north_height
+player BattleGraveMistPresentationPlayer ContactTime=1.0352 DurationSeconds=2.1452
+stage 0 Anticipation
+sound 0 GraveMist Charge -7.000 0.820
+sound 68 GraveMist Flight -7.000 0.780
+stage 68 Strike
+sound 125 GraveMist Impact -6.000 0.800
+stage 125 Impact
+impact 125
+caption 126 GraveMistResultpreview_target_0 "−30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_1 "−30" Details="负能量 · 衰弱咒"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens dd878f14 d8c8a0dd e848fadc e71e0777 86de08d9 ce1113b8 86c5a08f 86c5a08f f7786f94
+hash effects 6321296a 5db605cb 35c6f122 63a53bd3 140c6ba0 71984077 bf503d78 535eba4a 431c9273
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 26ffa4d4 9c1f8abc 32ec2fcd 6d03554b 352f6ae4
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 9addc262 bfefe986 bfefe986 bfefe986 fcc4e920
+final d92cfcbd
+case artless_caster
+player BattleGraveMistPresentationPlayer ContactTime=1.0352 DurationSeconds=2.1452
+stage 0 Anticipation
+sound 0 GraveMist Charge -7.000 0.820
+sound 68 GraveMist Flight -7.000 0.780
+stage 68 Strike
+sound 125 GraveMist Impact -6.000 0.800
+stage 125 Impact
+impact 125
+caption 126 GraveMistResultpreview_target_0 "−30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_1 "−30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_2 "−30" Details="负能量 · 衰弱咒"
+caption 126 GraveMistResultpreview_target_3 "−30" Details="负能量 · 衰弱咒"
+stage 132 Recovery
+stage 258 None
+end 258 finished=True
+hash tokens ea101202 8651363f d491b999 5e35783a 22f57f39 5dca5fdd b5becc2d 2a6a4f81 5802efe4
+hash effects c50358b3 0df0b347 49ba357a 0dc5190a 9e91d0ba dcd422ce 887c9eca 496c4693 8bcfbdd2
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 362ae28c f6995fb1 b908cc93 5609ac76 ac3d3cfb
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 9addc262 bfefe986 bfefe986 bfefe986 fcc4e920
+final 868f243f

@@ -1,0 +1,156 @@
+kind ColdSnap
+case damage
+player BattleOrganicBurstPresentationPlayer ContactTime=0.5568 DurationSeconds=1.5768
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.184
+sound 29 OrganicBurst Flight -7.000 1.115
+stage 29 Strike
+sound 67 OrganicBurst Impact -6.000 1.150
+stage 67 Impact
+impact 67
+caption 69 OrganicBurstResultpreview_target_0 "−30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_1 "−30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_2 "−30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_3 "−30" Details="寒冰 · 寒冰易伤"
+stage 79 Recovery
+stage 190 None
+end 190 finished=True
+hash tokens 6b8bde05 fcfff34e 119fc907 1af4da34 79b42e9b 79b42e9b 3149220b
+hash effects 84355ff0 a5e8ab09 be7a5365 5f82bade 34e3c02d dc7b3b41 0207a45e
+hash captions 4fd0bfc1 4fd0bfc1 3e7eff4f 4b75f4b9 4e755072 cae6b1bc 3e2bafbe
+hash camera bfefe986 bfefe986 06a7bd7c bfefe986 bfefe986 bfefe986 6f6e354e
+final 870597d9
+case save
+player BattleOrganicBurstPresentationPlayer ContactTime=0.5568 DurationSeconds=1.5768
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.184
+sound 29 OrganicBurst Flight -7.000 1.115
+stage 29 Strike
+sound 67 OrganicBurst Impact -6.000 1.150
+stage 67 Impact
+impact 67
+caption 69 OrganicBurstResultpreview_target_0 "−15" Details="寒冰 · 豁免成功·半伤 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_1 "−15" Details="寒冰 · 豁免成功·半伤 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_2 "−15" Details="寒冰 · 豁免成功·半伤 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_3 "−15" Details="寒冰 · 豁免成功·半伤 · 寒冰易伤"
+stage 79 Recovery
+stage 190 None
+end 190 finished=True
+hash tokens 6b8bde05 fcfff34e 93e70edf 78492f92 e8fa3081 e8fa3081 ebe81f40
+hash effects 84355ff0 a5e8ab09 be7a5365 5f82bade 34e3c02d dc7b3b41 0207a45e
+hash captions 4fd0bfc1 4fd0bfc1 0ff3733f fdca6846 d87c1c83 075cdb23 c91374d6
+hash camera bfefe986 bfefe986 06a7bd7c bfefe986 bfefe986 bfefe986 6f6e354e
+final 90a45b25
+case shield
+player BattleOrganicBurstPresentationPlayer ContactTime=0.5568 DurationSeconds=1.5768
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.184
+sound 29 OrganicBurst Flight -7.000 1.115
+stage 29 Strike
+sound 67 OrganicBurst Impact -6.000 1.150
+stage 67 Impact
+impact 67
+caption 69 OrganicBurstResultpreview_target_0 "护盾 −30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_1 "护盾 −30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_2 "护盾 −30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_3 "护盾 −30" Details="寒冰 · 寒冰易伤"
+stage 79 Recovery
+stage 190 None
+end 190 finished=True
+hash tokens 6b8bde05 fcfff34e 25548ef5 db499a27 75bc397f 75bc397f 1c16a2a8
+hash effects 84355ff0 a5e8ab09 be7a5365 5f82bade 34e3c02d dc7b3b41 0207a45e
+hash captions 4fd0bfc1 4fd0bfc1 4dad0cb5 9a8d3a14 69caf0f0 7f1ac312 00c7c57c
+hash camera bfefe986 bfefe986 06a7bd7c bfefe986 bfefe986 bfefe986 6f6e354e
+final e65749a2
+case kill
+player BattleOrganicBurstPresentationPlayer ContactTime=0.5568 DurationSeconds=1.5768
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.184
+sound 29 OrganicBurst Flight -7.000 1.115
+stage 29 Strike
+sound 67 OrganicBurst Impact -6.000 1.150
+stage 67 Impact
+impact 67
+caption 69 OrganicBurstResultpreview_target_0 "−18" Details="寒冰"
+caption 69 OrganicBurstResultpreview_target_1 "−18" Details="寒冰"
+caption 69 OrganicBurstResultpreview_target_2 "−18" Details="寒冰"
+caption 69 OrganicBurstResultpreview_target_3 "−18" Details="寒冰"
+stage 79 Recovery
+stage 190 None
+end 190 finished=True
+hash tokens 0aa24936 b002124a 89519544 dfa4c0a2 ff4b0ce9 f1c7d7a3 fa81119a
+hash effects 84355ff0 a5e8ab09 be7a5365 5f82bade 34e3c02d dc7b3b41 0207a45e
+hash captions 4fd0bfc1 4fd0bfc1 eeb28353 d4fe8a7d 0ebeede7 78d510ed 3f37b9ae
+hash camera bfefe986 bfefe986 06a7bd7c bfefe986 bfefe986 bfefe986 6f6e354e
+final 206f8ed9
+case blocked
+player BattleOrganicBurstPresentationPlayer ContactTime=0.5568 DurationSeconds=1.5768
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.184
+sound 29 OrganicBurst Flight -7.000 1.115
+stage 29 Strike
+sound 67 OrganicBurst Blocked -6.000 1.150
+stage 67 Impact
+impact 67
+caption 69 OrganicBurstBarrierpreview_barrier "阻断"
+stage 79 Recovery
+stage 190 None
+end 190 finished=True
+hash tokens 6b8bde05 fcfff34e e3202fd5 2dc32f75 75bc397f 75bc397f 1c16a2a8
+hash effects a4f2435f 14bd9165 ec42e075 7ff3132e 39c8c27c b02118fc 227234cf
+hash captions 4fd0bfc1 4fd0bfc1 3b5779fd 207d9af7 ad5814e5 720b46c5 2bdfeb56
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
+final e65749a2
+case fizzle
+player BattleOrganicBurstPresentationPlayer ContactTime=0.5568 DurationSeconds=0.4800
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.184
+sound 29 OrganicBurst Fizzle -7.000 1.115
+stage 29 Strike
+stage 58 None
+end 58 finished=True
+hash tokens 6b8bde05 fcfff34e
+hash effects bc25876e 39b0d091
+hash captions 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986
+final e65749a2
+case north_height
+player BattleOrganicBurstPresentationPlayer ContactTime=0.5568 DurationSeconds=1.5768
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.184
+sound 29 OrganicBurst Flight -7.000 1.115
+stage 29 Strike
+sound 67 OrganicBurst Impact -6.000 1.150
+stage 67 Impact
+impact 67
+caption 69 OrganicBurstResultpreview_target_0 "−30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_1 "−30" Details="寒冰 · 寒冰易伤"
+stage 79 Recovery
+stage 190 None
+end 190 finished=True
+hash tokens 38b9f51e 20e6b857 c3b7fb7e d49aa579 779b4558 779b4558 36f9f82f
+hash effects 218198b2 6fb5cf79 33b4cd9d 96b11377 a6171a3b 6fd8e5b1 e8fcf319
+hash captions 4fd0bfc1 4fd0bfc1 b69e045a bbd2e192 40a54d80 e1253cb4 876b5e57
+hash camera bfefe986 bfefe986 06a7bd7c bfefe986 bfefe986 bfefe986 6f6e354e
+final 177869ac
+case artless_caster
+player BattleOrganicBurstPresentationPlayer ContactTime=0.5568 DurationSeconds=1.5768
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.184
+sound 29 OrganicBurst Flight -7.000 1.115
+stage 29 Strike
+sound 67 OrganicBurst Impact -6.000 1.150
+stage 67 Impact
+impact 67
+caption 69 OrganicBurstResultpreview_target_0 "−30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_1 "−30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_2 "−30" Details="寒冰 · 寒冰易伤"
+caption 69 OrganicBurstResultpreview_target_3 "−30" Details="寒冰 · 寒冰易伤"
+stage 79 Recovery
+stage 190 None
+end 190 finished=True
+hash tokens 06debf76 792610e3 960e29cd 85ee927c eb4efbd3 6089ec08 33f86e24
+hash effects 6dc44936 2c6d818d 0f20d7b3 21632e29 4eff8cb3 bcfe81c9 ab07d574
+hash captions 4fd0bfc1 4fd0bfc1 3e7eff4f 4b75f4b9 4e755072 cae6b1bc 3e2bafbe
+hash camera bfefe986 bfefe986 06a7bd7c bfefe986 bfefe986 bfefe986 6f6e354e
+final 9885f3c9

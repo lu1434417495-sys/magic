@@ -1,0 +1,156 @@
+kind EmberMine
+case damage
+player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
+stage 0 Anticipation
+sound 0 EmberMine Charge -6.000 0.840
+sound 48 EmberMine Flight -5.000 0.880
+stage 48 Strike
+sound 101 EmberMine Impact -3.000 0.900
+stage 101 Impact
+impact 101
+caption 102 EmberMineResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 111 Recovery
+stage 216 None
+end 216 finished=True
+hash tokens c4fdfe5d e568770c 2f653ffe 01fcf6b9 7a011432 aef72ce0 aef72ce0 2cccc1dc
+hash effects 8f720c25 62510282 05030ee2 4c9e8bec cfc9f158 eacb2d49 f54e043d f1bbd678
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ccfac2fd ce286e15 c970a06b 14616737 225fa9d1
+hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 275b7410
+case save
+player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
+stage 0 Anticipation
+sound 0 EmberMine Charge -6.000 0.840
+sound 48 EmberMine Flight -5.000 0.880
+stage 48 Strike
+sound 101 EmberMine Impact -3.000 0.900
+stage 101 Impact
+impact 101
+caption 102 EmberMineResultpreview_target_0 "−15" Details="火焰 · 豁免成功·半伤"
+caption 102 EmberMineResultpreview_target_1 "−15" Details="火焰 · 豁免成功·半伤"
+caption 102 EmberMineResultpreview_target_2 "−15" Details="火焰 · 豁免成功·半伤"
+caption 102 EmberMineResultpreview_target_3 "−15" Details="火焰 · 豁免成功·半伤"
+stage 111 Recovery
+stage 216 None
+end 216 finished=True
+hash tokens c4fdfe5d e568770c 2f653ffe 287cc27f c59d0a76 917b7311 917b7311 bf3ca528
+hash effects 8f720c25 62510282 05030ee2 4c9e8bec cfc9f158 eacb2d49 f54e043d f1bbd678
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cca2bcde c68a5854 40cf82a9 e1730e24 c09c7f67
+hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 50021496
+case shield
+player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
+stage 0 Anticipation
+sound 0 EmberMine Charge -6.000 0.840
+sound 48 EmberMine Flight -5.000 0.880
+stage 48 Strike
+sound 101 EmberMine Impact -3.000 0.900
+stage 101 Impact
+impact 101
+caption 102 EmberMineResultpreview_target_0 "护盾 −30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_1 "护盾 −30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_2 "护盾 −30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_3 "护盾 −30" Details="火焰 · 灼烧"
+stage 111 Recovery
+stage 216 None
+end 216 finished=True
+hash tokens c4fdfe5d e568770c 2f653ffe 7ec0ff10 e8db4776 b7da84b2 b7da84b2 8ed856d1
+hash effects 8f720c25 62510282 05030ee2 4c9e8bec cfc9f158 eacb2d49 f54e043d f1bbd678
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ccaf008c 662b86ab 498fc655 eadbc839 4e5c7170
+hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
+final f81419ff
+case kill
+player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
+stage 0 Anticipation
+sound 0 EmberMine Charge -6.000 0.840
+sound 48 EmberMine Flight -5.000 0.880
+stage 48 Strike
+sound 101 EmberMine Impact -3.000 0.900
+stage 101 Impact
+impact 101
+caption 102 EmberMineResultpreview_target_0 "−18" Details="火焰"
+caption 102 EmberMineResultpreview_target_1 "−18" Details="火焰"
+caption 102 EmberMineResultpreview_target_2 "−18" Details="火焰"
+caption 102 EmberMineResultpreview_target_3 "−18" Details="火焰"
+stage 111 Recovery
+stage 216 None
+end 216 finished=True
+hash tokens ac0acb67 349e0b51 daa6d84d c9afd777 7feff01d 2e231408 8fdef228 b110fc6e
+hash effects 8f720c25 62510282 05030ee2 4c9e8bec cfc9f158 eacb2d49 f54e043d f1bbd678
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6670171d 8674bd5d 441eeb5f e2932e4a 0f05214e
+hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 71b241dc
+case blocked
+player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
+stage 0 Anticipation
+sound 0 EmberMine Charge -6.000 0.840
+sound 48 EmberMine Flight -5.000 0.880
+stage 48 Strike
+sound 101 EmberMine Blocked -3.000 0.760
+stage 101 Impact
+impact 101
+caption 102 EmberMineBarrierpreview_barrier "阻断"
+stage 111 Recovery
+stage 216 None
+end 216 finished=True
+hash tokens c4fdfe5d e568770c 2f653ffe 2a55e5ff f152fa1e b7da84b2 b7da84b2 8ed856d1
+hash effects 403c2ed7 166588ae 5bc355f5 3100dcf4 b1deb93e ed42651b 80bdf95b 547b8116
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a490ab5f 230ba690 0f0a562b a3f71349 57e483cb
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
+final f81419ff
+case fizzle
+player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=0.6400
+stage 0 Anticipation
+sound 0 EmberMine Charge -6.000 0.840
+sound 48 EmberMine Fizzle -5.000 0.880
+stage 48 Strike
+stage 77 None
+end 77 finished=True
+hash tokens c4fdfe5d e568770c abac5834
+hash effects 2fbdee24 d9de0449 ac09ba67
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 c9b5f179
+final f81419ff
+case north_height
+player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
+stage 0 Anticipation
+sound 0 EmberMine Charge -6.000 0.840
+sound 48 EmberMine Flight -5.000 0.880
+stage 48 Strike
+sound 101 EmberMine Impact -3.000 0.900
+stage 101 Impact
+impact 101
+caption 102 EmberMineResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+stage 111 Recovery
+stage 216 None
+end 216 finished=True
+hash tokens 9ac18fec 2acd959e 8d65bcf4 3d79ee25 72753936 4a53825b 4a53825b 16be0b3e
+hash effects dc3ab06c c5f2eba9 c945caa0 abbae84f 2731bdc3 becd6341 c44bcaab e1a94428
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f2974e50 03aadb8c 8cccfa27 d327cc29 4ace27ed
+hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
+final c13d4ab5
+case artless_caster
+player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
+stage 0 Anticipation
+sound 0 EmberMine Charge -6.000 0.840
+sound 48 EmberMine Flight -5.000 0.880
+stage 48 Strike
+sound 101 EmberMine Impact -3.000 0.900
+stage 101 Impact
+impact 101
+caption 102 EmberMineResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 102 EmberMineResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 111 Recovery
+stage 216 None
+end 216 finished=True
+hash tokens 536735c4 133b4077 08d59f77 3e27bf68 27f26b05 fb308c28 f4765947 63cc90f3
+hash effects 9bdfa1bc 87da201a a2cfb91b ef614b5f 062bbfd6 d1797c07 2dbfca89 861b6664
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ccfac2fd ce286e15 c970a06b 14616737 225fa9d1
+hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 83755539

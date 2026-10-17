@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 // Typed fact-to-template binding. Presets never inspect a skill id or run combat rules.
 internal static class BattleAnimationTemplate
 {
@@ -182,4 +184,18 @@ internal sealed class BattlePresentationPlaybackOptions
 {
     internal bool Muted { get; set; }
     internal bool ManualVisualClock { get; set; }
+    // Diagnostic observer only. Every requested cue is recorded, including muted
+    // and headless playback; recording never changes what is played.
+    internal BattlePresentationSoundRecord SoundRecord { get; set; }
+}
+
+internal readonly record struct BattlePresentationSoundEntry(
+    string Owner, BattleAnimationSound Cue, float VolumeDb, float Pitch);
+
+internal sealed class BattlePresentationSoundRecord
+{
+    private readonly List<BattlePresentationSoundEntry> _entries = new();
+    internal IReadOnlyList<BattlePresentationSoundEntry> Entries => _entries;
+    internal void Add(BattlePresentationSoundEntry entry) => _entries.Add(entry);
+    internal void Clear() => _entries.Clear();
 }

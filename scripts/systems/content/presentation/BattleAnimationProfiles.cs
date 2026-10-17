@@ -337,6 +337,81 @@ internal sealed record BattleAnimationProfiles
         }
     }
 
+    // Only ground-style mappings live here; unrecognized styles retain the ordered inference below.
+    private static BattleAnimationTemplateKind? ResolveGroundTemplate(BattleGroundPresentationStyle style) =>
+        style switch
+        {
+            BattleGroundPresentationStyle.Fireball => BattleAnimationTemplateKind.ProjectileBurst,
+            BattleGroundPresentationStyle.ArcNet => BattleAnimationTemplateKind.ArcNet,
+            BattleGroundPresentationStyle.FaultLine => BattleAnimationTemplateKind.FaultLine,
+            BattleGroundPresentationStyle.FlameSpear => BattleAnimationTemplateKind.FlameSpear,
+            BattleGroundPresentationStyle.GlacierEdge => BattleAnimationTemplateKind.GlacierEdge,
+            BattleGroundPresentationStyle.PhaseBeam => BattleAnimationTemplateKind.PhaseBeam,
+            BattleGroundPresentationStyle.SoulChain => BattleAnimationTemplateKind.SoulChain,
+            BattleGroundPresentationStyle.ConfusionWave => BattleAnimationTemplateKind.ConfusionWave,
+            BattleGroundPresentationStyle.PrismSpray => BattleAnimationTemplateKind.PrismSpray,
+            BattleGroundPresentationStyle.ScorchWave => BattleAnimationTemplateKind.ScorchWave,
+            BattleGroundPresentationStyle.InfernoPillar => BattleAnimationTemplateKind.InfernoPillar,
+            BattleGroundPresentationStyle.MudWave => BattleAnimationTemplateKind.MudWave,
+            BattleGroundPresentationStyle.PhoenixArc => BattleAnimationTemplateKind.PhoenixArc,
+            BattleGroundPresentationStyle.PlasmaBeam => BattleAnimationTemplateKind.PlasmaBeam,
+            BattleGroundPresentationStyle.StoneSpike => BattleAnimationTemplateKind.StoneSpike,
+            BattleGroundPresentationStyle.ThunderLance => BattleAnimationTemplateKind.ThunderLance,
+            BattleGroundPresentationStyle.VoidSpike => BattleAnimationTemplateKind.VoidSpike,
+            BattleGroundPresentationStyle.ArcaneTurret => BattleAnimationTemplateKind.ArcaneTurret,
+            BattleGroundPresentationStyle.CrystalSentinel => BattleAnimationTemplateKind.CrystalSentinel,
+            BattleGroundPresentationStyle.EmberWisp => BattleAnimationTemplateKind.EmberWisp,
+            BattleGroundPresentationStyle.FrostSprite => BattleAnimationTemplateKind.FrostSprite,
+            BattleGroundPresentationStyle.EmberMine => BattleAnimationTemplateKind.EmberMine,
+            BattleGroundPresentationStyle.RunicTrap => BattleAnimationTemplateKind.RunicTrap,
+            BattleGroundPresentationStyle.ManaLeech => BattleAnimationTemplateKind.ManaLeech,
+            BattleGroundPresentationStyle.Snowblind => BattleAnimationTemplateKind.Snowblind,
+            BattleGroundPresentationStyle.RadialWave => BattleAnimationTemplateKind.RadialWave,
+            BattleGroundPresentationStyle.FrostCollapse => BattleAnimationTemplateKind.FrostCollapse,
+            BattleGroundPresentationStyle.FrostCone => BattleAnimationTemplateKind.FrostCone,
+            BattleGroundPresentationStyle.FlameCone => BattleAnimationTemplateKind.FlameCone,
+            BattleGroundPresentationStyle.ArrowRain => BattleAnimationTemplateKind.ArrowRain,
+            BattleGroundPresentationStyle.MeteorFall => BattleAnimationTemplateKind.MeteorFall,
+            BattleGroundPresentationStyle.HailStorm => BattleAnimationTemplateKind.HailStorm,
+            BattleGroundPresentationStyle.CrystalPike => BattleAnimationTemplateKind.CrystalPike,
+            BattleGroundPresentationStyle.GravitySink => BattleAnimationTemplateKind.GravitySink,
+            BattleGroundPresentationStyle.ObsidianShards => BattleAnimationTemplateKind.ObsidianShards,
+            BattleGroundPresentationStyle.RimeBurst => BattleAnimationTemplateKind.RimeBurst,
+            BattleGroundPresentationStyle.Sandstorm => BattleAnimationTemplateKind.Sandstorm,
+            BattleGroundPresentationStyle.ArcaneCataclysm => BattleAnimationTemplateKind.ArcaneCataclysm,
+            BattleGroundPresentationStyle.GraveMist => BattleAnimationTemplateKind.GraveMist,
+            BattleGroundPresentationStyle.TempestRing => BattleAnimationTemplateKind.TempestRing,
+            BattleGroundPresentationStyle.SunflareBomb => BattleAnimationTemplateKind.SunflareBomb,
+            BattleGroundPresentationStyle.TerraPulse => BattleAnimationTemplateKind.TerraPulse,
+            BattleGroundPresentationStyle.Thunderclap => BattleAnimationTemplateKind.Thunderclap,
+            BattleGroundPresentationStyle.BallLightning => BattleAnimationTemplateKind.BallLightning,
+            BattleGroundPresentationStyle.Whiteout => BattleAnimationTemplateKind.Whiteout,
+            BattleGroundPresentationStyle.GlitterDust => BattleAnimationTemplateKind.GlitterDust,
+            BattleGroundPresentationStyle.ApocalypseWord => BattleAnimationTemplateKind.ApocalypseWord,
+            BattleGroundPresentationStyle.HallucinatoryField => BattleAnimationTemplateKind.HallucinatoryField,
+            BattleGroundPresentationStyle.LivingMeteor => BattleAnimationTemplateKind.LivingMeteor,
+            BattleGroundPresentationStyle.Quicksand => BattleAnimationTemplateKind.Quicksand,
+            BattleGroundPresentationStyle.SilenceOrb => BattleAnimationTemplateKind.SilenceOrb,
+            BattleGroundPresentationStyle.Skybreaker => BattleAnimationTemplateKind.Skybreaker,
+            BattleGroundPresentationStyle.StarfallGate => BattleAnimationTemplateKind.StarfallGate,
+            BattleGroundPresentationStyle.StaticField => BattleAnimationTemplateKind.StaticField,
+            BattleGroundPresentationStyle.StormNexus => BattleAnimationTemplateKind.StormNexus,
+            BattleGroundPresentationStyle.WitherField => BattleAnimationTemplateKind.WitherField,
+            BattleGroundPresentationStyle.ColdSnap => BattleAnimationTemplateKind.ColdSnap,
+            BattleGroundPresentationStyle.DispelWave => BattleAnimationTemplateKind.DispelWave,
+            BattleGroundPresentationStyle.PermafrostField => BattleAnimationTemplateKind.PermafrostField,
+            BattleGroundPresentationStyle.ArcaneAegis => BattleAnimationTemplateKind.ArcaneAegis,
+            BattleGroundPresentationStyle.ManaFont => BattleAnimationTemplateKind.ManaFont,
+            BattleGroundPresentationStyle.MassHypnosis => BattleAnimationTemplateKind.MassHypnosis,
+            BattleGroundPresentationStyle.NullZone => BattleAnimationTemplateKind.NullZone,
+            BattleGroundPresentationStyle.SleepDust => BattleAnimationTemplateKind.SleepDust,
+            BattleGroundPresentationStyle.SpellTotem => BattleAnimationTemplateKind.SpellTotem,
+            BattleGroundPresentationStyle.Spellward => BattleAnimationTemplateKind.Spellward,
+            BattleGroundPresentationStyle.StormCall => BattleAnimationTemplateKind.StormCall,
+            BattleGroundPresentationStyle.DirectionalBeam => BattleAnimationTemplateKind.DirectionalBeam,
+            _ => null,
+        };
+
     internal void ValidateSkillReferences(IReadOnlyDictionary<StringName, SkillDefinition> skills)
     {
         foreach (var (id, skill) in skills)
@@ -344,142 +419,8 @@ internal sealed record BattleAnimationProfiles
             var combat = skill.CombatProfile;
             if (combat == null || string.IsNullOrEmpty(combat.AnimationProfileId.ToString())) continue;
             BattleAnimationTemplateKind kind;
-            if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.Fireball)
-                kind = BattleAnimationTemplateKind.ProjectileBurst;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ArcNet)
-                kind = BattleAnimationTemplateKind.ArcNet;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.FaultLine)
-                kind = BattleAnimationTemplateKind.FaultLine;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.FlameSpear)
-                kind = BattleAnimationTemplateKind.FlameSpear;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.GlacierEdge)
-                kind = BattleAnimationTemplateKind.GlacierEdge;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.PhaseBeam)
-                kind = BattleAnimationTemplateKind.PhaseBeam;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.SoulChain)
-                kind = BattleAnimationTemplateKind.SoulChain;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ConfusionWave)
-                kind = BattleAnimationTemplateKind.ConfusionWave;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.PrismSpray)
-                kind = BattleAnimationTemplateKind.PrismSpray;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ScorchWave)
-                kind = BattleAnimationTemplateKind.ScorchWave;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.InfernoPillar)
-                kind = BattleAnimationTemplateKind.InfernoPillar;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.MudWave)
-                kind = BattleAnimationTemplateKind.MudWave;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.PhoenixArc)
-                kind = BattleAnimationTemplateKind.PhoenixArc;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.PlasmaBeam)
-                kind = BattleAnimationTemplateKind.PlasmaBeam;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.StoneSpike)
-                kind = BattleAnimationTemplateKind.StoneSpike;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ThunderLance)
-                kind = BattleAnimationTemplateKind.ThunderLance;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.VoidSpike)
-                kind = BattleAnimationTemplateKind.VoidSpike;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ArcaneTurret)
-                kind = BattleAnimationTemplateKind.ArcaneTurret;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.CrystalSentinel)
-                kind = BattleAnimationTemplateKind.CrystalSentinel;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.EmberWisp)
-                kind = BattleAnimationTemplateKind.EmberWisp;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.FrostSprite)
-                kind = BattleAnimationTemplateKind.FrostSprite;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.EmberMine)
-                kind = BattleAnimationTemplateKind.EmberMine;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.RunicTrap)
-                kind = BattleAnimationTemplateKind.RunicTrap;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ManaLeech)
-                kind = BattleAnimationTemplateKind.ManaLeech;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.Snowblind)
-                kind = BattleAnimationTemplateKind.Snowblind;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.RadialWave)
-                kind = BattleAnimationTemplateKind.RadialWave;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.FrostCollapse)
-                kind = BattleAnimationTemplateKind.FrostCollapse;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.FrostCone)
-                kind = BattleAnimationTemplateKind.FrostCone;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.FlameCone)
-                kind = BattleAnimationTemplateKind.FlameCone;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ArrowRain)
-                kind = BattleAnimationTemplateKind.ArrowRain;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.MeteorFall)
-                kind = BattleAnimationTemplateKind.MeteorFall;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.HailStorm)
-                kind = BattleAnimationTemplateKind.HailStorm;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.CrystalPike)
-                kind = BattleAnimationTemplateKind.CrystalPike;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.GravitySink)
-                kind = BattleAnimationTemplateKind.GravitySink;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ObsidianShards)
-                kind = BattleAnimationTemplateKind.ObsidianShards;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.RimeBurst)
-                kind = BattleAnimationTemplateKind.RimeBurst;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.Sandstorm)
-                kind = BattleAnimationTemplateKind.Sandstorm;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ArcaneCataclysm)
-                kind = BattleAnimationTemplateKind.ArcaneCataclysm;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.GraveMist)
-                kind = BattleAnimationTemplateKind.GraveMist;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.TempestRing)
-                kind = BattleAnimationTemplateKind.TempestRing;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.SunflareBomb)
-                kind = BattleAnimationTemplateKind.SunflareBomb;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.TerraPulse)
-                kind = BattleAnimationTemplateKind.TerraPulse;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.Thunderclap)
-                kind = BattleAnimationTemplateKind.Thunderclap;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.BallLightning)
-                kind = BattleAnimationTemplateKind.BallLightning;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.Whiteout)
-                kind = BattleAnimationTemplateKind.Whiteout;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.GlitterDust)
-                kind = BattleAnimationTemplateKind.GlitterDust;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ApocalypseWord)
-                kind = BattleAnimationTemplateKind.ApocalypseWord;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.HallucinatoryField)
-                kind = BattleAnimationTemplateKind.HallucinatoryField;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.LivingMeteor)
-                kind = BattleAnimationTemplateKind.LivingMeteor;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.Quicksand)
-                kind = BattleAnimationTemplateKind.Quicksand;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.SilenceOrb)
-                kind = BattleAnimationTemplateKind.SilenceOrb;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.Skybreaker)
-                kind = BattleAnimationTemplateKind.Skybreaker;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.StarfallGate)
-                kind = BattleAnimationTemplateKind.StarfallGate;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.StaticField)
-                kind = BattleAnimationTemplateKind.StaticField;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.StormNexus)
-                kind = BattleAnimationTemplateKind.StormNexus;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.WitherField)
-                kind = BattleAnimationTemplateKind.WitherField;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ColdSnap)
-                kind = BattleAnimationTemplateKind.ColdSnap;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.DispelWave)
-                kind = BattleAnimationTemplateKind.DispelWave;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.PermafrostField)
-                kind = BattleAnimationTemplateKind.PermafrostField;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ArcaneAegis)
-                kind = BattleAnimationTemplateKind.ArcaneAegis;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.ManaFont)
-                kind = BattleAnimationTemplateKind.ManaFont;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.MassHypnosis)
-                kind = BattleAnimationTemplateKind.MassHypnosis;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.NullZone)
-                kind = BattleAnimationTemplateKind.NullZone;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.SleepDust)
-                kind = BattleAnimationTemplateKind.SleepDust;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.SpellTotem)
-                kind = BattleAnimationTemplateKind.SpellTotem;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.Spellward)
-                kind = BattleAnimationTemplateKind.Spellward;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.StormCall)
-                kind = BattleAnimationTemplateKind.StormCall;
-            else if (combat.GroundPresentationStyle == BattleGroundPresentationStyle.DirectionalBeam)
-                kind = BattleAnimationTemplateKind.DirectionalBeam;
+            if (ResolveGroundTemplate(combat.GroundPresentationStyle) is { } groundTemplate)
+                kind = groundTemplate;
             else if (combat.EffectDefinitions.Any(effect => effect.EffectKind == BattleEffectKind.ChainDamage)
                 && combat.EffectDefinitions.Any(effect => effect.EffectKind == BattleEffectKind.Damage && effect.DamageTag == "lightning"))
                 kind = BattleAnimationTemplateKind.Chain;

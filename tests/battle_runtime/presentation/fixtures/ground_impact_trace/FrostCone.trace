@@ -1,0 +1,156 @@
+kind FrostCone
+case damage
+player BattleFrostConePresentationPlayer ContactTime=0.7600 DurationSeconds=1.5050
+stage 0 Anticipation
+sound 0 FrostCone Charge -3.000 1.000
+sound 51 FrostCone Flight -3.000 1.000
+stage 51 Strike
+sound 92 FrostCone Impact -3.000 1.000
+stage 92 Impact
+impact 92
+caption 93 FrostConeResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 97 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens fbe34a21 9be11370 6733976d 1a35a703 7a7277cf 19f431cc db1cfde3
+hash effects 51a656a2 a214e489 a31a77b0 b796fe8a 15cf8631 a8bece12 92757a80
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bdcba67f 16f4f42b af714105 716db5c8
+hash camera bfefe986 bfefe986 bfefe986 ded409b5 bfefe986 bfefe986 6f565b1f
+final 0d291ced
+case save
+player BattleFrostConePresentationPlayer ContactTime=0.7600 DurationSeconds=1.5050
+stage 0 Anticipation
+sound 0 FrostCone Charge -3.000 1.000
+sound 51 FrostCone Flight -3.000 1.000
+stage 51 Strike
+sound 92 FrostCone Impact -3.000 1.000
+stage 92 Impact
+impact 92
+caption 93 FrostConeResultpreview_target_0 "−15" Details="寒冰 · 豁免成功"
+caption 93 FrostConeResultpreview_target_1 "−15" Details="寒冰 · 豁免成功"
+caption 93 FrostConeResultpreview_target_2 "−15" Details="寒冰 · 豁免成功"
+caption 93 FrostConeResultpreview_target_3 "−15" Details="寒冰 · 豁免成功"
+stage 97 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens fbe34a21 9be11370 6733976d 9b567d41 6fc4a3ea f774b350 f1b835dd
+hash effects 51a656a2 a214e489 a31a77b0 b796fe8a 15cf8631 a8bece12 92757a80
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2ec67576 a32412c7 99de6e67 c329021a
+hash camera bfefe986 bfefe986 bfefe986 ded409b5 bfefe986 bfefe986 6f565b1f
+final e28fe7ed
+case shield
+player BattleFrostConePresentationPlayer ContactTime=0.7600 DurationSeconds=1.5050
+stage 0 Anticipation
+sound 0 FrostCone Charge -3.000 1.000
+sound 51 FrostCone Flight -3.000 1.000
+stage 51 Strike
+sound 92 FrostCone Impact -3.000 1.000
+stage 92 Impact
+impact 92
+caption 93 FrostConeResultpreview_target_0 "护盾 −30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_1 "护盾 −30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_2 "护盾 −30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_3 "护盾 −30" Details="寒冰 · 减速"
+stage 97 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens fbe34a21 9be11370 6733976d e4df014a 3967c9d7 22453593 18594bd7
+hash effects 51a656a2 a214e489 a31a77b0 b796fe8a 15cf8631 a8bece12 92757a80
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 404eb57a acc6aaff 89c28bb9 d8a07bc2
+hash camera bfefe986 bfefe986 bfefe986 ded409b5 bfefe986 bfefe986 6f565b1f
+final c29215f8
+case kill
+player BattleFrostConePresentationPlayer ContactTime=0.7600 DurationSeconds=1.5050
+stage 0 Anticipation
+sound 0 FrostCone Charge -3.000 1.000
+sound 51 FrostCone Flight -3.000 1.000
+stage 51 Strike
+sound 92 FrostCone Impact -3.000 1.000
+stage 92 Impact
+impact 92
+caption 93 FrostConeResultpreview_target_0 "−18" Details="寒冰"
+caption 93 FrostConeResultpreview_target_1 "−18" Details="寒冰"
+caption 93 FrostConeResultpreview_target_2 "−18" Details="寒冰"
+caption 93 FrostConeResultpreview_target_3 "−18" Details="寒冰"
+stage 97 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens 8cb58767 4047b71f aea94fb7 2d27a880 c8301eed 3d2c9992 cc53fd7c
+hash effects 51a656a2 a214e489 a31a77b0 b796fe8a 15cf8631 a8bece12 92757a80
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 510aedae 515b88b3 d2cf51e5 5256552b
+hash camera bfefe986 bfefe986 bfefe986 ded409b5 bfefe986 bfefe986 6f565b1f
+final 7ad6c7ea
+case blocked
+player BattleFrostConePresentationPlayer ContactTime=0.7600 DurationSeconds=1.5050
+stage 0 Anticipation
+sound 0 FrostCone Charge -3.000 1.000
+sound 51 FrostCone Flight -3.000 1.000
+stage 51 Strike
+sound 92 FrostCone Blocked -3.000 1.000
+stage 92 Impact
+impact 92
+caption 93 FrostConeBarrierpreview_barrier "阻断"
+stage 97 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens fbe34a21 9be11370 6733976d e263702e 41a39bab 1f83315f 18594bd7
+hash effects af918a0a e87bfc34 81a28300 699210e6 aa8b1fea 4a33212d 812d0ec1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e64e2343 f90bd741 8146428e e19c7554
+hash camera bfefe986 bfefe986 bfefe986 ded409b5 bfefe986 bfefe986 6f565b1f
+final c29215f8
+case fizzle
+player BattleFrostConePresentationPlayer ContactTime=0.7600 DurationSeconds=0.7000
+stage 0 Anticipation
+sound 0 FrostCone Charge -3.000 1.000
+sound 51 FrostCone Fizzle -3.000 1.000
+stage 51 Strike
+stage 84 None
+end 84 finished=True
+hash tokens fbe34a21 9be11370 118a3eb1
+hash effects 3295f627 c50b9312 cd401211
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 8e874a4d
+final c29215f8
+case north_height
+player BattleFrostConePresentationPlayer ContactTime=0.7600 DurationSeconds=1.5050
+stage 0 Anticipation
+sound 0 FrostCone Charge -3.000 1.000
+sound 51 FrostCone Flight -3.000 1.000
+stage 51 Strike
+sound 92 FrostCone Impact -3.000 1.000
+stage 92 Impact
+impact 92
+caption 93 FrostConeResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_1 "−30" Details="寒冰 · 减速"
+stage 97 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens 42661781 37b0b9c2 14e06b1a 9dadad07 77d2ff66 8ff55d63 3b25b7f6
+hash effects d97bb9f3 471c6fb6 cb636947 80e14486 708c2b02 fab632bb 361dcdb8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1f8427c8 7fb24cc3 1a52ce9b 4d1221c5
+hash camera bfefe986 bfefe986 bfefe986 ded409b5 bfefe986 bfefe986 6f565b1f
+final 70756493
+case artless_caster
+player BattleFrostConePresentationPlayer ContactTime=0.7600 DurationSeconds=1.5050
+stage 0 Anticipation
+sound 0 FrostCone Charge -3.000 1.000
+sound 51 FrostCone Flight -3.000 1.000
+stage 51 Strike
+sound 92 FrostCone Impact -3.000 1.000
+stage 92 Impact
+impact 92
+caption 93 FrostConeResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 93 FrostConeResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 97 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens 57176072 4ae5aee9 b9c46f0e f8da9ecc 61db3eb5 6703be73 cce0e2a9
+hash effects b896690e 6ed96a7f 0447edc5 d29b5b3d 45acf254 4574df2c 8c56e750
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bdcba67f 16f4f42b af714105 716db5c8
+hash camera bfefe986 bfefe986 bfefe986 ded409b5 bfefe986 bfefe986 6f565b1f
+final f9551462

@@ -1,0 +1,156 @@
+kind NullZone
+case damage
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8180 DurationSeconds=2.0980
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.700
+sound 48 OrganicBurst Flight -7.000 0.660
+stage 48 Strike
+sound 99 OrganicBurst Impact -6.000 0.680
+stage 99 Impact
+impact 99
+caption 99 OrganicBurstResultpreview_target_0 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_1 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_2 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_3 "生效" Details="束缚"
+stage 108 Recovery
+stage 252 None
+end 252 finished=True
+hash tokens f156710e fbfdde94 493343e8 5300a2c4 55466cee e5d1740a af6486cd 75bc397f 40962c99
+hash effects a32d7b33 94d4521a ac1eef92 08fdd269 19d514a4 d3ec7be1 cbeed1f9 fb35dd60 eade53aa
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 df09a83a af42679f 49f7e07c c3b6c4c6 f52bf983 badc4625
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final e65749a2
+case save
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8180 DurationSeconds=2.0980
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.700
+sound 48 OrganicBurst Flight -7.000 0.660
+stage 48 Strike
+sound 99 OrganicBurst Impact -6.000 0.680
+stage 99 Impact
+impact 99
+caption 99 OrganicBurstResultpreview_target_0 "豁免成功"
+caption 99 OrganicBurstResultpreview_target_1 "豁免成功"
+caption 99 OrganicBurstResultpreview_target_2 "豁免成功"
+caption 99 OrganicBurstResultpreview_target_3 "豁免成功"
+stage 108 Recovery
+stage 252 None
+end 252 finished=True
+hash tokens f156710e fbfdde94 493343e8 a5236e55 f3c2cd7b 49b77051 75bc397f 75bc397f 40962c99
+hash effects a32d7b33 94d4521a ac1eef92 08fdd269 19d514a4 d3ec7be1 cbeed1f9 fb35dd60 eade53aa
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 eb56c8e0 7ccfb048 bc05515b 2adefae2 51b5a18c 71e01ed2
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final e65749a2
+case shield
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8180 DurationSeconds=2.0980
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.700
+sound 48 OrganicBurst Flight -7.000 0.660
+stage 48 Strike
+sound 99 OrganicBurst Impact -6.000 0.680
+stage 99 Impact
+impact 99
+caption 99 OrganicBurstResultpreview_target_0 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_1 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_2 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_3 "生效" Details="束缚"
+stage 108 Recovery
+stage 252 None
+end 252 finished=True
+hash tokens f156710e fbfdde94 493343e8 5300a2c4 55466cee e5d1740a af6486cd 75bc397f 40962c99
+hash effects a32d7b33 94d4521a ac1eef92 08fdd269 19d514a4 d3ec7be1 cbeed1f9 fb35dd60 eade53aa
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 df09a83a af42679f 49f7e07c c3b6c4c6 f52bf983 badc4625
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final e65749a2
+case kill
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8180 DurationSeconds=2.0980
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.700
+sound 48 OrganicBurst Flight -7.000 0.660
+stage 48 Strike
+sound 99 OrganicBurst Impact -6.000 0.680
+stage 99 Impact
+impact 99
+caption 99 OrganicBurstResultpreview_target_0 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_1 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_2 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_3 "生效" Details="束缚"
+stage 108 Recovery
+stage 252 None
+end 252 finished=True
+hash tokens f156710e fbfdde94 493343e8 5300a2c4 55466cee e5d1740a af6486cd 75bc397f 40962c99
+hash effects a32d7b33 94d4521a ac1eef92 08fdd269 19d514a4 d3ec7be1 cbeed1f9 fb35dd60 eade53aa
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 df09a83a af42679f 49f7e07c c3b6c4c6 f52bf983 badc4625
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final e65749a2
+case blocked
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8180 DurationSeconds=2.0980
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.700
+sound 48 OrganicBurst Flight -7.000 0.660
+stage 48 Strike
+sound 99 OrganicBurst Blocked -6.000 0.680
+stage 99 Impact
+impact 99
+caption 99 OrganicBurstBarrierpreview_barrier "阻断"
+stage 108 Recovery
+stage 252 None
+end 252 finished=True
+hash tokens f156710e fbfdde94 493343e8 a5236e55 f3c2cd7b 49b77051 75bc397f 75bc397f 40962c99
+hash effects 64580b43 c162728f 41801b2c bc4721fd 7575d3b7 dd3e939a e5c883f3 c0527382 7cfecafb
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9d1fba4f 9015f8dc 7445c73d fada3c95 7d3b2b68 75cb7422
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final e65749a2
+case fizzle
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8180 DurationSeconds=0.6400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.700
+sound 48 OrganicBurst Fizzle -7.000 0.660
+stage 48 Strike
+stage 77 None
+end 77 finished=True
+hash tokens f156710e fbfdde94 41122451
+hash effects 7e5aa8fd 9ca71920 272d0a54
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 c9b5f179
+final e65749a2
+case north_height
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8180 DurationSeconds=2.0980
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.700
+sound 48 OrganicBurst Flight -7.000 0.660
+stage 48 Strike
+sound 99 OrganicBurst Impact -6.000 0.680
+stage 99 Impact
+impact 99
+caption 99 OrganicBurstResultpreview_target_0 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_1 "生效" Details="束缚"
+stage 108 Recovery
+stage 252 None
+end 252 finished=True
+hash tokens e04b3336 1fb94c2f 6d74cf9c 7e9fff4c 256ab3f9 226d51dc 45a59eda 3cb50c61 2b30c07a
+hash effects ffc2eaa9 2519942e a5a76c7f dd466ae9 f15ee479 e1847376 f4550020 4b85668d 754ac08b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c4b0aa4e af200d7b bb3d24ab bac34852 d04c1f24 eafef033
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final 289b5899
+case artless_caster
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8180 DurationSeconds=2.0980
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.700
+sound 48 OrganicBurst Flight -7.000 0.660
+stage 48 Strike
+sound 99 OrganicBurst Impact -6.000 0.680
+stage 99 Impact
+impact 99
+caption 99 OrganicBurstResultpreview_target_0 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_1 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_2 "生效" Details="束缚"
+caption 99 OrganicBurstResultpreview_target_3 "生效" Details="束缚"
+stage 108 Recovery
+stage 252 None
+end 252 finished=True
+hash tokens 489348fa 585becc2 792610e3 5f3e5fa1 be01e82d bd80cb81 d7ef329d 1eed9b1f 63636817
+hash effects a339623d 57b38dff f815f248 c5387f96 a52c7901 96532f7c 89c26176 fdaf7506 dbf18027
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 df09a83a af42679f 49f7e07c c3b6c4c6 f52bf983 badc4625
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final 5bd040fb

@@ -1,0 +1,156 @@
+kind EmberWisp
+case damage
+player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
+stage 0 Anticipation
+sound 0 EmberWisp Charge -6.000 1.180
+sound 39 EmberWisp Flight -6.000 1.220
+stage 39 Strike
+sound 104 EmberWisp Impact -4.000 1.120
+stage 104 Impact
+impact 104
+caption 105 EmberWispResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 110 Recovery
+stage 200 None
+end 200 finished=True
+hash tokens 1a1a1467 838e7cc1 56ff1fb3 c7590dda 5017273a cc0bbbef 207979af
+hash effects b10182bb 2a5d5ee6 6aa92147 c365f1e4 6731a315 a79440d8 2d08e4bf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a9ea67b2 118e7881 f64a9fad 2da56394
+hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
+final 2fba47f4
+case save
+player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
+stage 0 Anticipation
+sound 0 EmberWisp Charge -6.000 1.180
+sound 39 EmberWisp Flight -6.000 1.220
+stage 39 Strike
+sound 104 EmberWisp Impact -4.000 1.120
+stage 104 Impact
+impact 104
+caption 105 EmberWispResultpreview_target_0 "−15" Details="火焰 · 豁免成功·半伤"
+caption 105 EmberWispResultpreview_target_1 "−15" Details="火焰 · 豁免成功·半伤"
+caption 105 EmberWispResultpreview_target_2 "−15" Details="火焰 · 豁免成功·半伤"
+caption 105 EmberWispResultpreview_target_3 "−15" Details="火焰 · 豁免成功·半伤"
+stage 110 Recovery
+stage 200 None
+end 200 finished=True
+hash tokens 1a1a1467 838e7cc1 56ff1fb3 e84c5da6 a1e83ebf d1ac5c3b 089dd8e4
+hash effects b10182bb 2a5d5ee6 6aa92147 c365f1e4 6731a315 a79440d8 2d08e4bf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 78e04c14 88d300b8 2d75b5f1 7b0289d6
+hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
+final b8c94a61
+case shield
+player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
+stage 0 Anticipation
+sound 0 EmberWisp Charge -6.000 1.180
+sound 39 EmberWisp Flight -6.000 1.220
+stage 39 Strike
+sound 104 EmberWisp Impact -4.000 1.120
+stage 104 Impact
+impact 104
+caption 105 EmberWispResultpreview_target_0 "护盾 −30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_1 "护盾 −30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_2 "护盾 −30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_3 "护盾 −30" Details="火焰 · 灼烧"
+stage 110 Recovery
+stage 200 None
+end 200 finished=True
+hash tokens 1a1a1467 838e7cc1 56ff1fb3 1777dd17 3789a820 74f11a66 4792f3a4
+hash effects b10182bb 2a5d5ee6 6aa92147 c365f1e4 6731a315 a79440d8 2d08e4bf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e8267055 63fcf96e b5770c7d 0e0f38dc
+hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
+final 18645015
+case kill
+player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
+stage 0 Anticipation
+sound 0 EmberWisp Charge -6.000 1.180
+sound 39 EmberWisp Flight -6.000 1.220
+stage 39 Strike
+sound 104 EmberWisp Impact -4.000 1.120
+stage 104 Impact
+impact 104
+caption 105 EmberWispResultpreview_target_0 "−18" Details="火焰"
+caption 105 EmberWispResultpreview_target_1 "−18" Details="火焰"
+caption 105 EmberWispResultpreview_target_2 "−18" Details="火焰"
+caption 105 EmberWispResultpreview_target_3 "−18" Details="火焰"
+stage 110 Recovery
+stage 200 None
+end 200 finished=True
+hash tokens 9e1db7e3 4b8e82e5 3c1d945e 8096eafb 3829d0c6 4a246ca7 3138c752
+hash effects b10182bb 2a5d5ee6 6aa92147 c365f1e4 6731a315 a79440d8 2d08e4bf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ff8e5214 f818823f 981f1e18 0b878c3e
+hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
+final a96321a0
+case blocked
+player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
+stage 0 Anticipation
+sound 0 EmberWisp Charge -6.000 1.180
+sound 39 EmberWisp Flight -6.000 1.220
+stage 39 Strike
+sound 104 EmberWisp Blocked -4.000 0.820
+stage 104 Impact
+impact 104
+caption 105 EmberWispBarrierpreview_barrier "阻断"
+stage 110 Recovery
+stage 200 None
+end 200 finished=True
+hash tokens 1a1a1467 838e7cc1 56ff1fb3 30f6d8a2 cce815df 74f11a66 4792f3a4
+hash effects 304accb1 08168065 828d3ff0 b3820447 52680fbc 74e335bd af365106
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ecf1eb47 c652a936 80c0c821 f0a6f33f
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final 18645015
+case fizzle
+player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=0.5400
+stage 0 Anticipation
+sound 0 EmberWisp Charge -6.000 1.180
+sound 39 EmberWisp Fizzle -6.000 1.220
+stage 39 Strike
+stage 65 None
+end 65 finished=True
+hash tokens 1a1a1467 838e7cc1 f74b6c80
+hash effects 1b50f043 43a2294a 2289e760
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 69bf386d
+final 18645015
+case north_height
+player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
+stage 0 Anticipation
+sound 0 EmberWisp Charge -6.000 1.180
+sound 39 EmberWisp Flight -6.000 1.220
+stage 39 Strike
+sound 104 EmberWisp Impact -4.000 1.120
+stage 104 Impact
+impact 104
+caption 105 EmberWispResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+stage 110 Recovery
+stage 200 None
+end 200 finished=True
+hash tokens 396d9063 3025557c e1214452 106b7f6d 3c34730e 59bdd365 264b1805
+hash effects 352456d2 c1225773 36e0078c 9aaf959b 91bf026d ddff2ebd 2091720d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 629de369 08c474c0 ec1d2c2e 5a453b23
+hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
+final 4ea96e40
+case artless_caster
+player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
+stage 0 Anticipation
+sound 0 EmberWisp Charge -6.000 1.180
+sound 39 EmberWisp Flight -6.000 1.220
+stage 39 Strike
+sound 104 EmberWisp Impact -4.000 1.120
+stage 104 Impact
+impact 104
+caption 105 EmberWispResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 105 EmberWispResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 110 Recovery
+stage 200 None
+end 200 finished=True
+hash tokens 9280f703 c4410576 dad9dd19 43906488 eb947137 27c71490 905725e3
+hash effects b92e0359 4d280289 9995d082 dd20d2a2 7392b8c6 a567d0c1 75602a0e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a9ea67b2 118e7881 f64a9fad 2da56394
+hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
+final 5a732c05

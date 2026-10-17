@@ -1,0 +1,156 @@
+kind CrystalPike
+case damage
+player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
+stage 0 Anticipation
+sound 0 CrystalPike Charge -5.000 1.000
+sound 58 CrystalPike Flight -5.000 1.000
+stage 58 Strike
+sound 99 CrystalPike Impact -3.000 1.000
+stage 99 Impact
+impact 99
+caption 99 CrystalPikeResultpreview_target_0 "−30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_1 "−30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_2 "−30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_3 "−30" Details="穿刺 · 标记"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens e21fee9d 1c5c2349 27333b30 c5a4afcd 23d37393 88b36ef6 32fb8c69
+hash effects bcb6de7b d1e01b8f 1c910903 fa9d8653 a40700f3 07872dac ac900c83
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4e6f5290 e9585a43 d52d81a7 f96632aa
+hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
+final 47568d13
+case save
+player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
+stage 0 Anticipation
+sound 0 CrystalPike Charge -5.000 1.000
+sound 58 CrystalPike Flight -5.000 1.000
+stage 58 Strike
+sound 99 CrystalPike Impact -3.000 1.000
+stage 99 Impact
+impact 99
+caption 99 CrystalPikeResultpreview_target_0 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 99 CrystalPikeResultpreview_target_1 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 99 CrystalPikeResultpreview_target_2 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 99 CrystalPikeResultpreview_target_3 "−15" Details="穿刺 · 豁免成功·半伤"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens e21fee9d 1c5c2349 27333b30 c52c8219 a8b5823f 771b70cd cfa60f1e
+hash effects bcb6de7b d1e01b8f 1c910903 fa9d8653 a40700f3 07872dac ac900c83
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e2948cbb 26e56c05 bee755b6 70bb1bcf
+hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
+final 085dd146
+case shield
+player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
+stage 0 Anticipation
+sound 0 CrystalPike Charge -5.000 1.000
+sound 58 CrystalPike Flight -5.000 1.000
+stage 58 Strike
+sound 99 CrystalPike Impact -3.000 1.000
+stage 99 Impact
+impact 99
+caption 99 CrystalPikeResultpreview_target_0 "护盾 −30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_1 "护盾 −30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_2 "护盾 −30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_3 "护盾 −30" Details="穿刺 · 标记"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens e21fee9d 1c5c2349 27333b30 bfc73428 da2c28b5 982ef428 0854659b
+hash effects bcb6de7b d1e01b8f 1c910903 fa9d8653 a40700f3 07872dac ac900c83
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6e2e416d 8a836dc9 29fee398 7d22ada5
+hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
+final e9bfc009
+case kill
+player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
+stage 0 Anticipation
+sound 0 CrystalPike Charge -5.000 1.000
+sound 58 CrystalPike Flight -5.000 1.000
+stage 58 Strike
+sound 99 CrystalPike Impact -3.000 1.000
+stage 99 Impact
+impact 99
+caption 99 CrystalPikeResultpreview_target_0 "−18" Details="穿刺"
+caption 99 CrystalPikeResultpreview_target_1 "−18" Details="穿刺"
+caption 99 CrystalPikeResultpreview_target_2 "−18" Details="穿刺"
+caption 99 CrystalPikeResultpreview_target_3 "−18" Details="穿刺"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens 57ef576e d78125fb cbc5cf3d be60f7a6 d3e980bb cb0b5bea c6e5d477
+hash effects bcb6de7b d1e01b8f 1c910903 fa9d8653 a40700f3 07872dac ac900c83
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bcccf46c c6488174 06c9022d ac778e2a
+hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
+final d2ce8d84
+case blocked
+player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
+stage 0 Anticipation
+sound 0 CrystalPike Charge -5.000 1.000
+sound 58 CrystalPike Flight -5.000 1.000
+stage 58 Strike
+sound 99 CrystalPike Blocked -3.000 1.000
+stage 99 Impact
+impact 99
+caption 99 CrystalPikeBarrierpreview_barrier "阻断"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens e21fee9d 1c5c2349 27333b30 e545432a 25f7218b 982ef428 0854659b
+hash effects 6372e935 5792de3c d9640f1f 15eb8253 ad497950 78ae702d d7c7f4d0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f77ab78c 79d41b7e 10dd7f8f 2b52752d
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
+final e9bfc009
+case fizzle
+player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=0.7200
+stage 0 Anticipation
+sound 0 CrystalPike Charge -5.000 1.000
+sound 58 CrystalPike Fizzle -5.000 1.000
+stage 58 Strike
+stage 87 None
+end 87 finished=True
+hash tokens e21fee9d 1c5c2349 aefdc2ab
+hash effects 654c19eb 46538607 7c7cde69
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986
+final e9bfc009
+case north_height
+player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
+stage 0 Anticipation
+sound 0 CrystalPike Charge -5.000 1.000
+sound 58 CrystalPike Flight -5.000 1.000
+stage 58 Strike
+sound 99 CrystalPike Impact -3.000 1.000
+stage 99 Impact
+impact 99
+caption 99 CrystalPikeResultpreview_target_0 "−30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_1 "−30" Details="穿刺 · 标记"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens dd878f14 ea93314a a8661e90 fc778bfc 09585ca4 86c5a08f 47b8f095
+hash effects bbc3cb7a 58316702 84c42263 c3272f84 36cd5ecc 0078700e 316e9b0b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c7ff842e 5aae5955 7af9cbe3 d244d098
+hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
+final d92cfcbd
+case artless_caster
+player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
+stage 0 Anticipation
+sound 0 CrystalPike Charge -5.000 1.000
+sound 58 CrystalPike Flight -5.000 1.000
+stage 58 Strike
+sound 99 CrystalPike Impact -3.000 1.000
+stage 99 Impact
+impact 99
+caption 99 CrystalPikeResultpreview_target_0 "−30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_1 "−30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_2 "−30" Details="穿刺 · 标记"
+caption 99 CrystalPikeResultpreview_target_3 "−30" Details="穿刺 · 标记"
+stage 107 Recovery
+stage 191 None
+end 191 finished=True
+hash tokens 49a47cbf 950cdee6 123dc0fe 31b38028 7e5119c6 b9c213b3 76c3b8b3
+hash effects c0c3c6a9 2582112d 739701e9 ac61be16 e37f5fac 2046afc0 cce5c7f8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4e6f5290 e9585a43 d52d81a7 f96632aa
+hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
+final 868f243f

@@ -16,6 +16,7 @@ public partial class run_battle_presentation_components_regression : LifecycleTe
             CheckInvalidEvents();
             CheckPoseAndFeedback();
             CheckOwnedChildren();
+            CheckGroundImpactCaptions();
         }
         catch (Exception exception) { _test.Fail(exception.ToString()); }
         finally { RequestTestExit(_test.Finish("Battle presentation components regression")); }
@@ -144,5 +145,40 @@ public partial class run_battle_presentation_components_regression : LifecycleTe
                 "Owned children are freed before the parent and cleanup is idempotent.");
         }
         finally { parent.Free(); }
+    }
+
+    private void CheckGroundImpactCaptions()
+    {
+        StringName burning = "burning";
+        BattleActionUnitSnapshot Unit(bool alive, params StringName[] statuses) => new(
+            "caption_target", "Target", "enemy", "", Vector2I.Zero, Vector2I.One, BattleFacing.South,
+            0, alive ? 10 : 0, 20, 0, 0, alive,
+            StatusVisuals: Array.ConvertAll(statuses, id => new BattleStatusVisualSnapshot(id, 1)));
+        BattleGroundImpactTarget Hit(int damage, bool immune = false, bool saved = false) => new(
+            Unit(true), Unit(true), damage, 0, saved, false, immune, Array.Empty<BattleGroundImpactSave>())
+        {
+            AppliedStatusIds = new[] { burning },
+        };
+        string burningLabel = BattleStatusSemanticTable.GetDisplayLabel(burning);
+
+        var statusOnly = BattleGroundImpactPresentationPlayerBase.DescribeResult(Hit(0), Unit(true, burning));
+        _test.Eq(statusOnly.Label, "生效", "A visible status without damage reads as applied, not negated.");
+        _test.Eq(statusOnly.Details, burningLabel, "Status details use the shared status display label.");
+
+        var damaged = BattleGroundImpactPresentationPlayerBase.DescribeResult(Hit(7, saved: true), Unit(true, burning));
+        _test.Eq(damaged.Label, "−7", "Damage keeps the numeric label.");
+        _test.Eq(damaged.Details, $"豁免成功·半伤 · {burningLabel}", "Save and status details keep their order.");
+
+        var expired = BattleGroundImpactPresentationPlayerBase.DescribeResult(Hit(0, immune: true), Unit(true));
+        _test.Eq(expired.Label, "免疫", "A status absent from the impact snapshot is not claimed.");
+        _test.Eq(expired.Details, "", "Absent statuses add no details.");
+
+        var killed = BattleGroundImpactPresentationPlayerBase.DescribeResult(Hit(0), Unit(false, burning));
+        _test.Eq(killed.Label, "抵消", "A defeated target does not report a lingering status.");
+
+        var missed = BattleGroundImpactPresentationPlayerBase.DescribeResult(
+            Hit(0) with { HasAttackRoll = true, Hit = false, Critical = true }, Unit(true, burning));
+        _test.Eq(missed.Label, "未命中", "A missed attack roll reads as a miss.");
+        _test.Eq(missed.Details, "", "A miss reports neither critical nor status details.");
     }
 }

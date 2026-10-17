@@ -18,6 +18,27 @@
 
 `BattlePresentationHitFeedback` 共用基于原色的闪白和基于原透明度的死亡淡出。连击与旋斩各自保留原有反馈色彩、后仰方式、强度与时间曲线。死亡、复活和是否隐藏仍由播放器根据当前事实决定；组件不持有额外的存活状态。
 
+## 地面单次接触播放器基类
+
+`BattleGroundImpactPresentationPlayerBase` 是消费 `BattleGroundImpactPresentation` 的播放器基类，对应单体法术的 `BattleUnitSpellPresentationPlayerBase`。基类拥有：参与者登记与前 / 接触 / 后快照映射、施法朝向与攻击帧、释放 → 唯一接触 → 结束时间线与时钟钳制、shader 材质 lease、屏障效果去重与"阻断"飘字、接触时的血量 / 姿态投影、目标飘字、受击后仰 / 闪色 / 死亡淡出、震屏与音效，以及取消或结束时复原最终状态。测试读取的 `CastFacing`、`AppliedUnitCount`、`VisualCellCoords`、`DurationSeconds`、`ContactTime`、`UsesAttackPoses` 也由基类提供。
+
+各技能用 `BattleGroundImpactTiming` 写明自己的接触延迟、施法姿势阈值、施法倾身、受击后仰 / 闪色 / 淡出速率、四段音效和震屏波形，基类不提供默认值。子类只负责创建效果节点、按 `BattleGroundImpactFrame` 驱动它们，以及必要的材质解绑。
+
+目标飘字统一由 `DescribeResult` 生成：未命中 → 伤害 → 护盾 → 生效 → 免疫 → 抵消；附注依次为暴击、伤害同时被护盾吸收的部分、豁免结果、接触快照上仍可见的状态（`BattleStatusSemanticTable.GetDisplayLabel`）。已死亡目标和接触时已不可见的状态不计入"生效"。
+
+已迁入：岩刺术、日耀焚弹。其余地面播放器仍各自实现同一流程；迁入前后用下节的回放轨迹基线确认编排不变。
+
+## 地面播放器回放轨迹基线
+
+`tests/battle_runtime/presentation/run_ground_impact_playback_trace_regression.cs` 用制作预览的样例事实在正式棋盘上按 1/120 秒固定步长回放每个产生地面单次接触事实的预览种类，每种覆盖伤害、豁免、护盾、击杀、屏障阻挡、施法中断、北向高差和无攻击帧施法者（倾身后备路径）八个分支。每个种类的轨迹存为 `tests/battle_runtime/presentation/fixtures/ground_impact_trace/<种类>.trace` 文本：
+
+- 可读事件：音效请求（来源、音效类型、音量、音高）、阶段切换、唯一接触帧、飘字主文本与附注、结束帧，以及播放器的接触时刻与总时长。
+- 每 0.25 秒一段的状态哈希：人物 token 子树、效果节点子树、飘字、震屏后的画布变换；节点记录可见性、颜色、层级、材质类型、变换、贴图路径、文本，以及游戏脚本节点的值字段（Seek 输入、阶段、种子、色调等）。结束后再记录一次复原状态的哈希。
+
+基线默认逐行比对，差异会报出所在分支、行号和期望 / 实际值。`MAGIC_GROUND_TRACE_RECORD=1` 重录基线（同一进程连放两次，不一致则拒绝写入）；`MAGIC_GROUND_TRACE_KINDS` / `MAGIC_GROUND_TRACE_EXCLUDE` 选择种类；`MAGIC_GROUND_TRACE_DUMP_DIR` 把每个采样帧的完整状态写到外部目录，供逐字段比对。新增地面种类没有基线时测试失败，需要录制后提交。迁移播放器时，基线应在迁移前从旧实现录制；只有确认差异全部属于预期改动后才重录。
+
+轨迹要求回放确定：效果种子只能来自冻结事实（格位、坐标等），不能使用 `StringName.GetHashCode()`、实例 ID 或运行时随机数。音效通过 `BattlePresentationPlaybackOptions.SoundRecord` 观察；它只记录 `BattlePresentationResources.Play` 收到的请求（静音和 headless 也记录），不改变实际播放。
+
 ## 时间事件
 
 `BattlePresentationEventCursor<T>` 持有一份固定的、有序事件副本。事件时间必须有限、非负且非递减；相同时间的事件保留声明顺序。`AdvanceTo` 一次消费所有已跨过的边界，不重复执行已消费事件，回调中的重入不会打乱顺序；取消后不再执行剩余事件。
@@ -39,7 +60,8 @@
 
 ## 验证入口
 
-- `tests/battle_runtime/presentation/run_battle_presentation_components_regression.cs`：事件顺序、重复采样、重入、取消、非法时间、姿态恢复、脚点固定、反馈原色和挂在角色下的临时节点清理。
+- `tests/battle_runtime/presentation/run_battle_presentation_components_regression.cs`：事件顺序、重复采样、重入、取消、非法时间、姿态恢复、脚点固定、反馈原色、挂在角色下的临时节点清理和地面接触飘字口径。
+- `tests/battle_runtime/presentation/run_ground_impact_playback_trace_regression.cs`：全部地面单次接触预览种类的音效、时序、飘字、受击反馈、效果状态、震屏与复原基线。
 - `tests/world_map/runtime/run_combo_strike_presentation_regression.cs`：正式命令逐段血量、卡帧、当前十种外观四方向、站姿恢复和取消。
 - `tests/world_map/runtime/run_whirlwind_presentation_regression.cs`：正式路径、零步/阻断/推挤、角色帧与脚点、卡帧和取消。
 - 近战、蓄力重击、火球、雷电、参与者和预览专项分别保护共享资源组件的现有消费者。

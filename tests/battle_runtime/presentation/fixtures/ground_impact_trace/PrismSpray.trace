@@ -1,0 +1,156 @@
+kind PrismSpray
+case damage
+player BattlePrismSprayPresentationPlayer ContactTime=0.6635 DurationSeconds=1.5035
+stage 0 Anticipation
+sound 0 PrismSpray Charge -7.000 1.130
+sound 48 PrismSpray Flight -6.000 1.180
+stage 48 Strike
+sound 80 PrismSpray Impact -5.000 1.160
+stage 80 Impact
+impact 80
+caption 81 PrismSprayResultpreview_target_0 "−30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_1 "−30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_2 "−30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_3 "−30" Details="光耀 · 标记"
+stage 85 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens a0bea644 566c73cc 50b78c6c ba67a6b7 7d20be6e 7d20be6e d043f11b
+hash effects a75038fd b95a1f3a a11c075a 58a3f5c4 1b59a58d 12cf2f8a ee8ff2a3
+hash captions 4fd0bfc1 4fd0bfc1 66f6109d 6f179ac2 a7ccbf95 981254f0 0b41e1b5
+hash camera bfefe986 bfefe986 79e3c966 ad5c3002 bfefe986 bfefe986 6f565b1f
+final 9879b58a
+case save
+player BattlePrismSprayPresentationPlayer ContactTime=0.6635 DurationSeconds=1.5035
+stage 0 Anticipation
+sound 0 PrismSpray Charge -7.000 1.130
+sound 48 PrismSpray Flight -6.000 1.180
+stage 48 Strike
+sound 80 PrismSpray Impact -5.000 1.160
+stage 80 Impact
+impact 80
+caption 81 PrismSprayResultpreview_target_0 "−15" Details="光耀 · 敏捷豁免成功·半伤"
+caption 81 PrismSprayResultpreview_target_1 "−15" Details="光耀 · 敏捷豁免成功·半伤"
+caption 81 PrismSprayResultpreview_target_2 "−15" Details="光耀 · 敏捷豁免成功·半伤"
+caption 81 PrismSprayResultpreview_target_3 "−15" Details="光耀 · 敏捷豁免成功·半伤"
+stage 85 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens a0bea644 566c73cc 6515c62c 96430828 6f9d5ade 6f9d5ade dca599fe
+hash effects ebf74e95 68abc12a 4473de2d 618ac3bc b50f3c38 3d0eebf5 aed4c522
+hash captions 4fd0bfc1 4fd0bfc1 c4bc708c 15f0dfdd 101891da ae26b882 76a888a9
+hash camera bfefe986 bfefe986 79e3c966 ad5c3002 bfefe986 bfefe986 6f565b1f
+final 36631983
+case shield
+player BattlePrismSprayPresentationPlayer ContactTime=0.6635 DurationSeconds=1.5035
+stage 0 Anticipation
+sound 0 PrismSpray Charge -7.000 1.130
+sound 48 PrismSpray Flight -6.000 1.180
+stage 48 Strike
+sound 80 PrismSpray Impact -5.000 1.160
+stage 80 Impact
+impact 80
+caption 81 PrismSprayResultpreview_target_0 "护盾 −30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_1 "护盾 −30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_2 "护盾 −30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_3 "护盾 −30" Details="光耀 · 标记"
+stage 85 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens a0bea644 566c73cc 0f48bb91 75073990 82d38113 82d38113 135e7c05
+hash effects a75038fd b95a1f3a a11c075a 58a3f5c4 1b59a58d 12cf2f8a ee8ff2a3
+hash captions 4fd0bfc1 4fd0bfc1 067a5906 46ee9b57 c3cb9b7c 36d8a49a 59392a0d
+hash camera bfefe986 bfefe986 79e3c966 ad5c3002 bfefe986 bfefe986 6f565b1f
+final d0582169
+case kill
+player BattlePrismSprayPresentationPlayer ContactTime=0.6635 DurationSeconds=1.5035
+stage 0 Anticipation
+sound 0 PrismSpray Charge -7.000 1.130
+sound 48 PrismSpray Flight -6.000 1.180
+stage 48 Strike
+sound 80 PrismSpray Impact -5.000 1.160
+stage 80 Impact
+impact 80
+caption 81 PrismSprayResultpreview_target_0 "−18" Details="光耀"
+caption 81 PrismSprayResultpreview_target_1 "−18" Details="光耀"
+caption 81 PrismSprayResultpreview_target_2 "−18" Details="光耀"
+caption 81 PrismSprayResultpreview_target_3 "−18" Details="光耀"
+stage 85 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens 35117e6b fd98d1e1 1b466a12 deb5ca0d 212cccbb a9096816 5d39ca1b
+hash effects ebf74e95 68abc12a 4473de2d 618ac3bc b50f3c38 3d0eebf5 aed4c522
+hash captions 4fd0bfc1 4fd0bfc1 5b04aa40 41eef26a c8a24c34 55edeeca d78a6d11
+hash camera bfefe986 bfefe986 79e3c966 ad5c3002 bfefe986 bfefe986 6f565b1f
+final ca79b6d3
+case blocked
+player BattlePrismSprayPresentationPlayer ContactTime=0.6635 DurationSeconds=1.5035
+stage 0 Anticipation
+sound 0 PrismSpray Charge -7.000 1.130
+sound 48 PrismSpray Flight -6.000 1.180
+stage 48 Strike
+sound 80 PrismSpray Blocked -5.000 1.160
+stage 80 Impact
+impact 80
+caption 81 PrismSprayBarrierpreview_barrier "阻断"
+stage 85 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens a0bea644 566c73cc 3bb606fb 3a84bc94 82d38113 82d38113 135e7c05
+hash effects e38bbdf8 14b21a39 375aec17 b0e5df5f 97618ab5 d756d354 99fd5bc7
+hash captions 4fd0bfc1 4fd0bfc1 124a8bec 14330a3f 0874149d 70b9f0b0 3518f42f
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f565b1f
+final d0582169
+case fizzle
+player BattlePrismSprayPresentationPlayer ContactTime=0.6635 DurationSeconds=0.6200
+stage 0 Anticipation
+sound 0 PrismSpray Charge -7.000 1.130
+sound 48 PrismSpray Fizzle -6.000 1.180
+stage 48 Strike
+stage 75 None
+end 75 finished=True
+hash tokens a0bea644 566c73cc 2a03a254
+hash effects aa5c4d0e b6112e66 60667fae
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 c9b5f179
+final d0582169
+case north_height
+player BattlePrismSprayPresentationPlayer ContactTime=0.6635 DurationSeconds=1.5035
+stage 0 Anticipation
+sound 0 PrismSpray Charge -7.000 1.130
+sound 48 PrismSpray Flight -6.000 1.180
+stage 48 Strike
+sound 80 PrismSpray Impact -5.000 1.160
+stage 80 Impact
+impact 80
+caption 81 PrismSprayResultpreview_target_0 "−30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_1 "−30" Details="光耀 · 标记"
+stage 85 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens 6e992cd2 bbaa1c67 a1351849 5cce8f06 a5f3f30e a5f3f30e e3497292
+hash effects ebb52acd a2e5f28d 5245a344 4c74516f ff6fc1aa d13e22ad 8d338ab9
+hash captions 4fd0bfc1 4fd0bfc1 34a7bc5b b0552041 d4bdd693 60c350cc 023e2632
+hash camera bfefe986 bfefe986 79e3c966 ad5c3002 bfefe986 bfefe986 6f565b1f
+final 34969149
+case artless_caster
+player BattlePrismSprayPresentationPlayer ContactTime=0.6635 DurationSeconds=1.5035
+stage 0 Anticipation
+sound 0 PrismSpray Charge -7.000 1.130
+sound 48 PrismSpray Flight -6.000 1.180
+stage 48 Strike
+sound 80 PrismSpray Impact -5.000 1.160
+stage 80 Impact
+impact 80
+caption 81 PrismSprayResultpreview_target_0 "−30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_1 "−30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_2 "−30" Details="光耀 · 标记"
+caption 81 PrismSprayResultpreview_target_3 "−30" Details="光耀 · 标记"
+stage 85 Recovery
+stage 181 None
+end 181 finished=True
+hash tokens f3e5210f c69869d7 ac63b707 a95b5fc6 49a28d1a a0ba4e1b 847ec031
+hash effects 217fa8fa 2932e573 0d92e97d 6cca2d63 e7538a0f f968b713 5487df2f
+hash captions 4fd0bfc1 4fd0bfc1 66f6109d 6f179ac2 a7ccbf95 981254f0 0b41e1b5
+hash camera bfefe986 bfefe986 79e3c966 ad5c3002 bfefe986 bfefe986 6f565b1f
+final 57c543b7

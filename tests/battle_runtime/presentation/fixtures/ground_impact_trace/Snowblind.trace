@@ -1,0 +1,156 @@
+kind Snowblind
+case damage
+player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
+stage 0 Anticipation
+sound 0 Snowblind Charge -7.000 1.040
+sound 51 Snowblind Flight -6.000 1.080
+stage 51 Strike
+sound 103 Snowblind Impact -6.000 1.060
+stage 103 Impact
+impact 103
+caption 105 SnowblindResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 108 Recovery
+stage 228 None
+end 228 finished=True
+hash tokens 596f2798 9e6f388e 454339cc 5150ad84 4b31ebcb 7d20be6e 7d20be6e bd1e9d07
+hash effects 120eb954 aeb8f1f9 c7f2f119 cf848e8a 71b1388b 97e536ba 6d306a6e 976d3c38
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f5f59402 2e82a637 9f54c928 3d301cbf bdb0caf0
+hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
+final 9879b58a
+case save
+player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
+stage 0 Anticipation
+sound 0 Snowblind Charge -7.000 1.040
+sound 51 Snowblind Flight -6.000 1.080
+stage 51 Strike
+sound 103 Snowblind Impact -6.000 1.060
+stage 103 Impact
+impact 103
+caption 105 SnowblindResultpreview_target_0 "−15" Details="寒冰 · 敏捷豁免成功·半伤"
+caption 105 SnowblindResultpreview_target_1 "−15" Details="寒冰 · 敏捷豁免成功·半伤"
+caption 105 SnowblindResultpreview_target_2 "−15" Details="寒冰 · 敏捷豁免成功·半伤"
+caption 105 SnowblindResultpreview_target_3 "−15" Details="寒冰 · 敏捷豁免成功·半伤"
+stage 108 Recovery
+stage 228 None
+end 228 finished=True
+hash tokens 596f2798 9e6f388e 454339cc cf274ca2 50997703 6f9d5ade 6f9d5ade 3e2b95a2
+hash effects 1bf89693 f66d740a e351e6cd 5ff155b6 24183377 ef8535f4 853fcfcb 628832c1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1ce1389f fdeb6eff d35d201f 6d123bb4 623c4351
+hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
+final 36631983
+case shield
+player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
+stage 0 Anticipation
+sound 0 Snowblind Charge -7.000 1.040
+sound 51 Snowblind Flight -6.000 1.080
+stage 51 Strike
+sound 103 Snowblind Impact -6.000 1.060
+stage 103 Impact
+impact 103
+caption 105 SnowblindResultpreview_target_0 "护盾 −30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_1 "护盾 −30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_2 "护盾 −30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_3 "护盾 −30" Details="寒冰 · 减速"
+stage 108 Recovery
+stage 228 None
+end 228 finished=True
+hash tokens 596f2798 9e6f388e 454339cc 9f20aa8f 0b0e5c14 82d38113 82d38113 9c166ead
+hash effects 120eb954 aeb8f1f9 c7f2f119 cf848e8a 71b1388b 97e536ba 6d306a6e 976d3c38
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 12d73ec4 63917db6 7eca2550 baa9b90b 1d25bb8f
+hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
+final d0582169
+case kill
+player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
+stage 0 Anticipation
+sound 0 Snowblind Charge -7.000 1.040
+sound 51 Snowblind Flight -6.000 1.080
+stage 51 Strike
+sound 103 Snowblind Impact -6.000 1.060
+stage 103 Impact
+impact 103
+caption 105 SnowblindResultpreview_target_0 "−18" Details="寒冰"
+caption 105 SnowblindResultpreview_target_1 "−18" Details="寒冰"
+caption 105 SnowblindResultpreview_target_2 "−18" Details="寒冰"
+caption 105 SnowblindResultpreview_target_3 "−18" Details="寒冰"
+stage 108 Recovery
+stage 228 None
+end 228 finished=True
+hash tokens 87c3638d 48fb65fb fdc59ff9 2b545084 a01eb64e 20a62cc6 89b6ba8f afd4a79d
+hash effects 1bf89693 f66d740a e351e6cd 5ff155b6 24183377 ef8535f4 853fcfcb 628832c1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8901bc63 4a46c947 806dc0f3 8c72f3bc 2ee474b4
+hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
+final ca79b6d3
+case blocked
+player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
+stage 0 Anticipation
+sound 0 Snowblind Charge -7.000 1.040
+sound 51 Snowblind Flight -6.000 1.080
+stage 51 Strike
+sound 103 Snowblind Blocked -6.000 1.060
+stage 103 Impact
+impact 103
+caption 105 SnowblindBarrierpreview_barrier "阻断"
+stage 108 Recovery
+stage 228 None
+end 228 finished=True
+hash tokens 596f2798 9e6f388e 454339cc 16aa2aa7 df822465 82d38113 82d38113 9c166ead
+hash effects 6f934cec 5b8e10a1 741f60aa 507f87c2 39042a3b 9e863668 5e5f027d 0ffe00ce
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c2ead408 d101163d a453e716 dd69c4ee aa31641c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final d0582169
+case fizzle
+player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=0.6600
+stage 0 Anticipation
+sound 0 Snowblind Charge -7.000 1.040
+sound 51 Snowblind Fizzle -6.000 1.080
+stage 51 Strike
+stage 80 None
+end 80 finished=True
+hash tokens 596f2798 9e6f388e 941b40ea
+hash effects 87367c46 52a7b38a 0e72a90a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 fcc4e920
+final d0582169
+case north_height
+player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
+stage 0 Anticipation
+sound 0 Snowblind Charge -7.000 1.040
+sound 51 Snowblind Flight -6.000 1.080
+stage 51 Strike
+sound 103 Snowblind Impact -6.000 1.060
+stage 103 Impact
+impact 103
+caption 105 SnowblindResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_1 "−30" Details="寒冰 · 减速"
+stage 108 Recovery
+stage 228 None
+end 228 finished=True
+hash tokens 5ca42b80 4433f2e6 fd154c20 90c7714e 1073c21e a5f3f30e a5f3f30e 89b4f91a
+hash effects 79f7eb75 8c1f7323 ee17c5a3 588253bc 28e3b914 07e83d79 f3069b8d 19ddd76c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d390995e f423e472 504c9f65 15521ed9 1e2973a4
+hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
+final 34969149
+case artless_caster
+player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
+stage 0 Anticipation
+sound 0 Snowblind Charge -7.000 1.040
+sound 51 Snowblind Flight -6.000 1.080
+stage 51 Strike
+sound 103 Snowblind Impact -6.000 1.060
+stage 103 Impact
+impact 103
+caption 105 SnowblindResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 105 SnowblindResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 108 Recovery
+stage 228 None
+end 228 finished=True
+hash tokens 911e9a4a 7b5e0deb 6c20bb83 2e924b97 78d7f2bf 9e19d637 bf2b51c6 9cc21aec
+hash effects 43a1b7f3 7cee4fb7 b6bb401a da131d85 e077851c 70aea8b4 895e78fb ad51c8d4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f5f59402 2e82a637 9f54c928 3d301cbf bdb0caf0
+hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
+final 57c543b7

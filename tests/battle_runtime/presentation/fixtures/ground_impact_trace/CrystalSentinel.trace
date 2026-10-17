@@ -1,0 +1,156 @@
+kind CrystalSentinel
+case damage
+player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
+stage 0 Anticipation
+sound 0 CrystalSentinel Charge -7.000 0.740
+sound 75 CrystalSentinel Flight -6.000 0.720
+stage 75 Strike
+sound 157 CrystalSentinel Impact -3.000 0.620
+stage 157 Impact
+impact 157
+caption 159 CrystalSentinelResultpreview_target_0 "−70" Details="钝击 · 标记"
+caption 159 CrystalSentinelResultpreview_target_1 "−70" Details="钝击 · 标记"
+caption 159 CrystalSentinelResultpreview_target_2 "−70" Details="钝击 · 标记"
+caption 159 CrystalSentinelResultpreview_target_3 "−70" Details="钝击 · 标记"
+stage 168 Recovery
+stage 282 None
+end 282 finished=True
+hash tokens 89590313 65a8d9ec 1dfe66c1 58b0a32b cbca98d8 0f252acd faa6881e a58455cb a58455cb 950116ec
+hash effects 741b0c79 18442715 96a4083d 05a68659 ced81946 2dd51dac 0e983431 bdb0435b dfdbd911 50e31e9e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 12ea69ba ba77b94a 95271114 414785cb 945c7f91
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
+final eecd0470
+case save
+player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
+stage 0 Anticipation
+sound 0 CrystalSentinel Charge -7.000 0.740
+sound 75 CrystalSentinel Flight -6.000 0.720
+stage 75 Strike
+sound 157 CrystalSentinel Impact -3.000 0.620
+stage 157 Impact
+impact 157
+caption 159 CrystalSentinelResultpreview_target_0 "−35" Details="钝击 · 豁免成功·半伤"
+caption 159 CrystalSentinelResultpreview_target_1 "−35" Details="钝击 · 豁免成功·半伤"
+caption 159 CrystalSentinelResultpreview_target_2 "−35" Details="钝击 · 豁免成功·半伤"
+caption 159 CrystalSentinelResultpreview_target_3 "−35" Details="钝击 · 豁免成功·半伤"
+stage 168 Recovery
+stage 282 None
+end 282 finished=True
+hash tokens 89590313 65a8d9ec 1dfe66c1 58b0a32b cbca98d8 8ee71bba f4a50dc1 68d6f6d3 68d6f6d3 56550c92
+hash effects 741b0c79 18442715 96a4083d 05a68659 ced81946 2dd51dac 0e983431 bdb0435b dfdbd911 50e31e9e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a344dbfb b04148ef 600ac48f a91fcff7 3f7a5483
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
+final 27592c55
+case shield
+player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
+stage 0 Anticipation
+sound 0 CrystalSentinel Charge -7.000 0.740
+sound 75 CrystalSentinel Flight -6.000 0.720
+stage 75 Strike
+sound 157 CrystalSentinel Impact -3.000 0.620
+stage 157 Impact
+impact 157
+caption 159 CrystalSentinelResultpreview_target_0 "−30" Details="钝击 · 护盾 −40 · 标记"
+caption 159 CrystalSentinelResultpreview_target_1 "−30" Details="钝击 · 护盾 −40 · 标记"
+caption 159 CrystalSentinelResultpreview_target_2 "−30" Details="钝击 · 护盾 −40 · 标记"
+caption 159 CrystalSentinelResultpreview_target_3 "−30" Details="钝击 · 护盾 −40 · 标记"
+stage 168 Recovery
+stage 282 None
+end 282 finished=True
+hash tokens 89590313 65a8d9ec 1dfe66c1 58b0a32b cbca98d8 df9da58b ec3d09da 71b1130d 71b1130d 074a3dde
+hash effects 741b0c79 18442715 96a4083d 05a68659 ced81946 2dd51dac 0e983431 bdb0435b dfdbd911 50e31e9e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a9a69d09 43040a90 1ea16746 59554aaa d5230b3a
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
+final 6bf52df5
+case kill
+player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
+stage 0 Anticipation
+sound 0 CrystalSentinel Charge -7.000 0.740
+sound 75 CrystalSentinel Flight -6.000 0.720
+stage 75 Strike
+sound 157 CrystalSentinel Impact -3.000 0.620
+stage 157 Impact
+impact 157
+caption 159 CrystalSentinelResultpreview_target_0 "−18" Details="钝击"
+caption 159 CrystalSentinelResultpreview_target_1 "−18" Details="钝击"
+caption 159 CrystalSentinelResultpreview_target_2 "−18" Details="钝击"
+caption 159 CrystalSentinelResultpreview_target_3 "−18" Details="钝击"
+stage 168 Recovery
+stage 282 None
+end 282 finished=True
+hash tokens 1921d99d db00caba 79f13ee8 a8f45114 4c6aa6b1 58981a58 39649e04 5774dcf0 e8ade05f dec55458
+hash effects 741b0c79 18442715 96a4083d 05a68659 ced81946 2dd51dac 0e983431 bdb0435b dfdbd911 50e31e9e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 57ca7890 d65a1e1a 8972e6bf 9410f7aa ef6730fe
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
+final 003c4f1c
+case blocked
+player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
+stage 0 Anticipation
+sound 0 CrystalSentinel Charge -7.000 0.740
+sound 75 CrystalSentinel Flight -6.000 0.720
+stage 75 Strike
+sound 157 CrystalSentinel Blocked -3.000 0.680
+stage 157 Impact
+impact 157
+caption 159 CrystalSentinelBarrierpreview_barrier "阻断"
+stage 168 Recovery
+stage 282 None
+end 282 finished=True
+hash tokens 89590313 65a8d9ec 1dfe66c1 58b0a32b cbca98d8 51449200 1b5c8a76 38ccb63c 38ccb63c 61ab9b0f
+hash effects 4a81c3c7 6f73a087 bf8f3b7c f59d938d 63eda768 6570f3af 5a268ff1 3b84ebd0 c59e902c e4798bc9
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 101805be 68c9762b 57002245 a5dfb69d 44440156
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final ac6cd1e7
+case fizzle
+player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=0.8800
+stage 0 Anticipation
+sound 0 CrystalSentinel Charge -7.000 0.740
+sound 75 CrystalSentinel Fizzle -6.000 0.720
+stage 75 Strike
+stage 106 None
+end 106 finished=True
+hash tokens 89590313 65a8d9ec 1dfe66c1 22e194c5
+hash effects 7376331f cdfb426a 6ef68f75 facdd1cd
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986 c9b5f179
+final ac6cd1e7
+case north_height
+player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
+stage 0 Anticipation
+sound 0 CrystalSentinel Charge -7.000 0.740
+sound 75 CrystalSentinel Flight -6.000 0.720
+stage 75 Strike
+sound 157 CrystalSentinel Impact -3.000 0.620
+stage 157 Impact
+impact 157
+caption 159 CrystalSentinelResultpreview_target_0 "−70" Details="钝击 · 标记"
+caption 159 CrystalSentinelResultpreview_target_1 "−70" Details="钝击 · 标记"
+stage 168 Recovery
+stage 282 None
+end 282 finished=True
+hash tokens b0089abb 546a3828 8c354a2a ef5b7e98 49300fa0 b75e06a4 a9ea2f18 a76912f9 a76912f9 72fba825
+hash effects c42d37fc 65863aef 3ac3ac9c 599d8c5f ae23ddee 013d4b5f 453dfcea ccd3cec0 a443e2c4 fd74d8ac
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 360c8504 2d7514eb 8b662e28 a0dcd7eb 00a800bb
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
+final df56096a
+case artless_caster
+player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
+stage 0 Anticipation
+sound 0 CrystalSentinel Charge -7.000 0.740
+sound 75 CrystalSentinel Flight -6.000 0.720
+stage 75 Strike
+sound 157 CrystalSentinel Impact -3.000 0.620
+stage 157 Impact
+impact 157
+caption 159 CrystalSentinelResultpreview_target_0 "−70" Details="钝击 · 标记"
+caption 159 CrystalSentinelResultpreview_target_1 "−70" Details="钝击 · 标记"
+caption 159 CrystalSentinelResultpreview_target_2 "−70" Details="钝击 · 标记"
+caption 159 CrystalSentinelResultpreview_target_3 "−70" Details="钝击 · 标记"
+stage 168 Recovery
+stage 282 None
+end 282 finished=True
+hash tokens a984623d 711f7649 131c1bcd fd9f3317 fd9f3317 82644d78 80e77b5c fb8de69c 3560e713 cc40c5ef
+hash effects 338386e3 be0de554 203aaa47 ceb9ddc9 1b24adb1 4d0e3969 b6739d69 e04dee53 f86122af a38e4591
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 12ea69ba ba77b94a 95271114 414785cb 945c7f91
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
+final 672f9021

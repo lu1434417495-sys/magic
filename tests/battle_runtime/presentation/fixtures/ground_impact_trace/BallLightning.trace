@@ -1,0 +1,156 @@
+kind BallLightning
+case damage
+player BattleBallLightningPresentationPlayer ContactTime=0.9792 DurationSeconds=1.7792
+stage 0 Anticipation
+sound 0 BallLightning Charge -7.000 0.820
+sound 56 BallLightning Flight -7.000 0.780
+stage 56 Strike
+sound 118 BallLightning Impact -6.000 0.800
+stage 118 Impact
+impact 118
+caption 120 BallLightningResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 128 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens cddcd545 b453dd07 f4631ec0 b086b579 0c531753 88b36ef6 88b36ef6 4e27ee30
+hash effects 001069e0 f3c89c66 0d2df4ed 3debc175 ce676d0c 30fc96d2 2db80989 6e84786b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 9b3d2763 80440968 eade8530 b10f43c2
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 667fad30 bfefe986 bfefe986 69bf386d
+final 47568d13
+case save
+player BattleBallLightningPresentationPlayer ContactTime=0.9792 DurationSeconds=1.7792
+stage 0 Anticipation
+sound 0 BallLightning Charge -7.000 0.820
+sound 56 BallLightning Flight -7.000 0.780
+stage 56 Strike
+sound 118 BallLightning Impact -6.000 0.800
+stage 118 Impact
+impact 118
+caption 120 BallLightningResultpreview_target_0 "−15" Details="闪电 · 豁免成功·半伤"
+caption 120 BallLightningResultpreview_target_1 "−15" Details="闪电 · 豁免成功·半伤"
+caption 120 BallLightningResultpreview_target_2 "−15" Details="闪电 · 豁免成功·半伤"
+caption 120 BallLightningResultpreview_target_3 "−15" Details="闪电 · 豁免成功·半伤"
+stage 128 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens cddcd545 b453dd07 f4631ec0 b086b579 7c4375f9 771b70cd 771b70cd 6a7bf56c
+hash effects 001069e0 f3c89c66 0d2df4ed 3debc175 ce676d0c 30fc96d2 2db80989 6e84786b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 3c470cd6 4eb54326 d2f6fa81 4ee7f640
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 667fad30 bfefe986 bfefe986 69bf386d
+final 085dd146
+case shield
+player BattleBallLightningPresentationPlayer ContactTime=0.9792 DurationSeconds=1.7792
+stage 0 Anticipation
+sound 0 BallLightning Charge -7.000 0.820
+sound 56 BallLightning Flight -7.000 0.780
+stage 56 Strike
+sound 118 BallLightning Impact -6.000 0.800
+stage 118 Impact
+impact 118
+caption 120 BallLightningResultpreview_target_0 "护盾 −30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_1 "护盾 −30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_2 "护盾 −30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_3 "护盾 −30" Details="闪电 · 感电"
+stage 128 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens cddcd545 b453dd07 f4631ec0 b086b579 86d340cc 982ef428 982ef428 d1001ac0
+hash effects 001069e0 f3c89c66 0d2df4ed 3debc175 ce676d0c 30fc96d2 2db80989 6e84786b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 b5139597 0f34abb4 123f2e9d 575fe31b
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 667fad30 bfefe986 bfefe986 69bf386d
+final e9bfc009
+case kill
+player BattleBallLightningPresentationPlayer ContactTime=0.9792 DurationSeconds=1.7792
+stage 0 Anticipation
+sound 0 BallLightning Charge -7.000 0.820
+sound 56 BallLightning Flight -7.000 0.780
+stage 56 Strike
+sound 118 BallLightning Impact -6.000 0.800
+stage 118 Impact
+impact 118
+caption 120 BallLightningResultpreview_target_0 "−18" Details="闪电"
+caption 120 BallLightningResultpreview_target_1 "−18" Details="闪电"
+caption 120 BallLightningResultpreview_target_2 "−18" Details="闪电"
+caption 120 BallLightningResultpreview_target_3 "−18" Details="闪电"
+stage 128 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens a9ac3636 ea2e40d0 6d7e66eb 6b3d8ccb b4d0f340 56a1ef99 8beb7718 4992b60b
+hash effects 001069e0 f3c89c66 0d2df4ed 3debc175 ce676d0c 30fc96d2 2db80989 6e84786b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 ebd12582 a69a97c6 735f9238 d7ae475c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 667fad30 bfefe986 bfefe986 69bf386d
+final d2ce8d84
+case blocked
+player BattleBallLightningPresentationPlayer ContactTime=0.9792 DurationSeconds=1.7792
+stage 0 Anticipation
+sound 0 BallLightning Charge -7.000 0.820
+sound 56 BallLightning Flight -7.000 0.780
+stage 56 Strike
+sound 118 BallLightning Blocked -6.000 0.800
+stage 118 Impact
+impact 118
+caption 120 BallLightningBarrierpreview_barrier "阻断"
+stage 128 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens cddcd545 b453dd07 f4631ec0 b086b579 24eb4efb 982ef428 982ef428 d1001ac0
+hash effects d425d71e 62618f3b 2de7cc68 15a3fa73 f0fc40ab 899ca8f8 7bd1775c cb0163d4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4f9a4575 4d2589df 406d0fde 34317966
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
+final e9bfc009
+case fizzle
+player BattleBallLightningPresentationPlayer ContactTime=0.9792 DurationSeconds=0.7000
+stage 0 Anticipation
+sound 0 BallLightning Charge -7.000 0.820
+sound 56 BallLightning Fizzle -7.000 0.780
+stage 56 Strike
+stage 84 None
+end 84 finished=True
+hash tokens cddcd545 b453dd07 1f597068
+hash effects cbbe916e 9d03cd21 c58f5091
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 8e874a4d
+final e9bfc009
+case north_height
+player BattleBallLightningPresentationPlayer ContactTime=0.9792 DurationSeconds=1.7792
+stage 0 Anticipation
+sound 0 BallLightning Charge -7.000 0.820
+sound 56 BallLightning Flight -7.000 0.780
+stage 56 Strike
+sound 118 BallLightning Impact -6.000 0.800
+stage 118 Impact
+impact 118
+caption 120 BallLightningResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_1 "−30" Details="闪电 · 感电"
+stage 128 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens b97c67d2 2aaffcbb b1782f13 52485e97 2d6ab5b5 86c5a08f 86c5a08f 3cfb22f5
+hash effects fcf8faca 599cd70d b5bdc54d 3d0b9ea0 ca13d609 62af4fec a7a097db 059d17a6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 3383c893 a9f9e0b9 1a91e68f b3c487b1
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 667fad30 bfefe986 bfefe986 69bf386d
+final d92cfcbd
+case artless_caster
+player BattleBallLightningPresentationPlayer ContactTime=0.9792 DurationSeconds=1.7792
+stage 0 Anticipation
+sound 0 BallLightning Charge -7.000 0.820
+sound 56 BallLightning Flight -7.000 0.780
+stage 56 Strike
+sound 118 BallLightning Impact -6.000 0.800
+stage 118 Impact
+impact 118
+caption 120 BallLightningResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 120 BallLightningResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 128 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens eafc84db 9746f19d 5e35783a 5e35783a 701be7de 00480377 f62e3c7b 757ae140
+hash effects e7fcb234 dab47d82 bb1fb3a3 b8d177b2 2ecf6f52 bc77f27a 7d9e20ac 006909ac
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 9b3d2763 80440968 eade8530 b10f43c2
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 667fad30 bfefe986 bfefe986 69bf386d
+final 868f243f

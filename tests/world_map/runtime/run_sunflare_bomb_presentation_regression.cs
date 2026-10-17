@@ -349,7 +349,8 @@ public partial class run_sunflare_bomb_presentation_regression : LifecycleTestSc
                     bool burning = target.AppliedStatusIds.Contains((StringName)"burning")
                         && target.TargetAtImpact.IsAlive
                         && target.TargetAtImpact.StatusVisuals?.Any(status => status.StatusId == "burning") == true;
-                    _test.Eq(caption?.GetNodeOrNull<Label>("Details")?.Text.Contains("燃烧") == true,
+                    _test.Eq(caption?.GetNodeOrNull<Label>("Details")?.Text
+                            .Contains(BattleStatusSemanticTable.GetDisplayLabel("burning")) == true,
                         burning, "burning caption requires a committed surviving burning state");
                 }
                 if (fact.BarrierContacts.Count > 0)

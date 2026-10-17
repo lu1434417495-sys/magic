@@ -1,0 +1,156 @@
+kind StoneSpike
+case damage
+player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
+stage 0 Anticipation
+sound 0 StoneSpike Charge -6.000 0.760
+sound 51 StoneSpike Flight -5.000 0.820
+stage 51 Strike
+sound 101 StoneSpike Impact -3.000 0.780
+stage 101 Impact
+impact 101
+caption 102 StoneSpikeResultpreview_target_0 "−30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_1 "−30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_2 "−30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_3 "−30" Details="穿刺 · 标记"
+stage 112 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens 2cc891f3 1594297a 2f653ffe d0551dd6 cd6c6bdf aef72ce0 aef72ce0 8608bba6
+hash effects 1ad994c5 b79a6093 adb80c0c f326a788 04a74daa ccf2fefc f0f43f6a 7527852c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 44a58232 9729f0f5 3aa5ec6c 8394ba40 e6aaa326
+hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
+final 275b7410
+case save
+player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
+stage 0 Anticipation
+sound 0 StoneSpike Charge -6.000 0.760
+sound 51 StoneSpike Flight -5.000 0.820
+stage 51 Strike
+sound 101 StoneSpike Impact -3.000 0.780
+stage 101 Impact
+impact 101
+caption 102 StoneSpikeResultpreview_target_0 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 102 StoneSpikeResultpreview_target_1 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 102 StoneSpikeResultpreview_target_2 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 102 StoneSpikeResultpreview_target_3 "−15" Details="穿刺 · 豁免成功·半伤"
+stage 112 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens 2cc891f3 1594297a 2f653ffe 399a7390 1d735414 917b7311 917b7311 04ea8011
+hash effects 1ad994c5 b79a6093 adb80c0c f326a788 04a74daa ccf2fefc f0f43f6a 7527852c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 da68bf34 beaf291d 76072ee5 237e76d4 bf8d2601
+hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
+final 50021496
+case shield
+player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
+stage 0 Anticipation
+sound 0 StoneSpike Charge -6.000 0.760
+sound 51 StoneSpike Flight -5.000 0.820
+stage 51 Strike
+sound 101 StoneSpike Impact -3.000 0.780
+stage 101 Impact
+impact 101
+caption 102 StoneSpikeResultpreview_target_0 "护盾 −30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_1 "护盾 −30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_2 "护盾 −30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_3 "护盾 −30" Details="穿刺 · 标记"
+stage 112 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens 2cc891f3 1594297a 2f653ffe 9a0702bb a2b20bac b7da84b2 b7da84b2 19d75d87
+hash effects 1ad994c5 b79a6093 adb80c0c f326a788 04a74daa ccf2fefc f0f43f6a 7527852c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9ce07ba2 ad276591 61533397 fd4dd25b 74b10ee3
+hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
+final f81419ff
+case kill
+player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
+stage 0 Anticipation
+sound 0 StoneSpike Charge -6.000 0.760
+sound 51 StoneSpike Flight -5.000 0.820
+stage 51 Strike
+sound 101 StoneSpike Impact -3.000 0.780
+stage 101 Impact
+impact 101
+caption 102 StoneSpikeResultpreview_target_0 "−18" Details="穿刺"
+caption 102 StoneSpikeResultpreview_target_1 "−18" Details="穿刺"
+caption 102 StoneSpikeResultpreview_target_2 "−18" Details="穿刺"
+caption 102 StoneSpikeResultpreview_target_3 "−18" Details="穿刺"
+stage 112 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens 7e2a1f0a 70b70675 daa6d84d 1b749ae7 9aadafb8 a3970325 ef087c28 a2af3bbf
+hash effects 1ad994c5 b79a6093 adb80c0c f326a788 04a74daa ccf2fefc f0f43f6a 7527852c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5df0de6b e6f17115 b91f2fcb f04fb997 75e3f6f3
+hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
+final 71b241dc
+case blocked
+player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
+stage 0 Anticipation
+sound 0 StoneSpike Charge -6.000 0.760
+sound 51 StoneSpike Flight -5.000 0.820
+stage 51 Strike
+sound 101 StoneSpike Blocked -3.000 0.720
+stage 101 Impact
+impact 101
+caption 102 StoneSpikeBarrierpreview_barrier "阻断"
+stage 112 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens 2cc891f3 1594297a 2f653ffe 8e5490bb 8240cb0f b7da84b2 b7da84b2 19d75d87
+hash effects 1d2cc868 582379df 314e4c17 25979dc9 2a38018e 88c7e597 97a2a517 c7dfaf13
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9f014116 e7b471e8 1c52be46 c8f8bb22 f157b15b
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final f81419ff
+case fizzle
+player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=0.6600
+stage 0 Anticipation
+sound 0 StoneSpike Charge -6.000 0.760
+sound 51 StoneSpike Fizzle -5.000 0.820
+stage 51 Strike
+stage 80 None
+end 80 finished=True
+hash tokens 2cc891f3 1594297a 85a4a821
+hash effects 0bf64960 9bcfae24 a707d564
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 fcc4e920
+final f81419ff
+case north_height
+player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
+stage 0 Anticipation
+sound 0 StoneSpike Charge -6.000 0.760
+sound 51 StoneSpike Flight -5.000 0.820
+stage 51 Strike
+sound 101 StoneSpike Impact -3.000 0.780
+stage 101 Impact
+impact 101
+caption 102 StoneSpikeResultpreview_target_0 "−30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_1 "−30" Details="穿刺 · 标记"
+stage 112 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens cf7daab7 69b256c1 fc19f9c3 dfae802c 7909d186 969e209e 969e209e 76177890
+hash effects 3e2df34d e20be817 c9eb28cb c9649571 8be15784 9d9e1172 09866b7a 17168eec
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bcdf541d cefcb526 70b81e3f 54b0592a 1134ce8a
+hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
+final b0ee9a7e
+case artless_caster
+player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
+stage 0 Anticipation
+sound 0 StoneSpike Charge -6.000 0.760
+sound 51 StoneSpike Flight -5.000 0.820
+stage 51 Strike
+sound 101 StoneSpike Impact -3.000 0.780
+stage 101 Impact
+impact 101
+caption 102 StoneSpikeResultpreview_target_0 "−30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_1 "−30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_2 "−30" Details="穿刺 · 标记"
+caption 102 StoneSpikeResultpreview_target_3 "−30" Details="穿刺 · 标记"
+stage 112 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens 9ae39a2f e9c0ea0f 66b78c50 e6da6593 89acd6cd 74ed0840 cb49f026 98734b53
+hash effects 11e5ea7f eaafd564 4bfcbb9b 4afedeb3 f3b00b2d 63c43d8a 7cd9f1d7 8b81a2db
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 44a58232 9729f0f5 3aa5ec6c 8394ba40 e6aaa326
+hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
+final 83755539

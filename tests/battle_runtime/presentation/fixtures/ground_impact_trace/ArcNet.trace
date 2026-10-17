@@ -1,0 +1,156 @@
+kind ArcNet
+case damage
+player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
+stage 0 Anticipation
+sound 0 ArcNet Charge -5.000 1.080
+sound 41 ArcNet Flight -5.000 1.150
+stage 41 Strike
+sound 70 ArcNet Impact -4.000 1.140
+stage 70 Impact
+impact 70
+caption 72 ArcNetResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 76 Recovery
+stage 155 None
+end 155 finished=True
+hash tokens c4fdfe5d 8d823045 e52d903f 6b4b53c4 aef72ce0 4d0776c9
+hash effects 5bfbd52c f86022dc 3bd4f4ad e3202a4f 21a64bb6 9dd5940a
+hash captions 4fd0bfc1 4fd0bfc1 5b429040 565d1be7 ed632323 87320268
+hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
+final 275b7410
+case save
+player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
+stage 0 Anticipation
+sound 0 ArcNet Charge -5.000 1.080
+sound 41 ArcNet Flight -5.000 1.150
+stage 41 Strike
+sound 70 ArcNet Impact -4.000 1.140
+stage 70 Impact
+impact 70
+caption 72 ArcNetResultpreview_target_0 "−15" Details="闪电 · 豁免成功·半伤"
+caption 72 ArcNetResultpreview_target_1 "−15" Details="闪电 · 豁免成功·半伤"
+caption 72 ArcNetResultpreview_target_2 "−15" Details="闪电 · 豁免成功·半伤"
+caption 72 ArcNetResultpreview_target_3 "−15" Details="闪电 · 豁免成功·半伤"
+stage 76 Recovery
+stage 155 None
+end 155 finished=True
+hash tokens c4fdfe5d 8d823045 4b874e28 888b02e6 917b7311 7320d625
+hash effects 5bfbd52c f86022dc 3bd4f4ad e3202a4f 21a64bb6 9dd5940a
+hash captions 4fd0bfc1 4fd0bfc1 29a1b14a 62000c23 0c26c8e8 8c45f060
+hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
+final 50021496
+case shield
+player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
+stage 0 Anticipation
+sound 0 ArcNet Charge -5.000 1.080
+sound 41 ArcNet Flight -5.000 1.150
+stage 41 Strike
+sound 70 ArcNet Impact -4.000 1.140
+stage 70 Impact
+impact 70
+caption 72 ArcNetResultpreview_target_0 "护盾 −30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_1 "护盾 −30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_2 "护盾 −30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_3 "护盾 −30" Details="闪电 · 感电"
+stage 76 Recovery
+stage 155 None
+end 155 finished=True
+hash tokens c4fdfe5d 8d823045 a6483b18 4e2c2262 b7da84b2 60d6d44d
+hash effects 5bfbd52c f86022dc 3bd4f4ad e3202a4f 21a64bb6 9dd5940a
+hash captions 4fd0bfc1 4fd0bfc1 c16cc48e 557d7357 12fcfa8c 4c73f887
+hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
+final f81419ff
+case kill
+player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
+stage 0 Anticipation
+sound 0 ArcNet Charge -5.000 1.080
+sound 41 ArcNet Flight -5.000 1.150
+stage 41 Strike
+sound 70 ArcNet Impact -4.000 1.140
+stage 70 Impact
+impact 70
+caption 72 ArcNetResultpreview_target_0 "−18" Details="闪电"
+caption 72 ArcNetResultpreview_target_1 "−18" Details="闪电"
+caption 72 ArcNetResultpreview_target_2 "−18" Details="闪电"
+caption 72 ArcNetResultpreview_target_3 "−18" Details="闪电"
+stage 76 Recovery
+stage 155 None
+end 155 finished=True
+hash tokens ac0acb67 d08dca6a 134188bc 1afd08ed ec8fb2d8 d0503449
+hash effects 5bfbd52c f86022dc 3bd4f4ad e3202a4f 21a64bb6 9dd5940a
+hash captions 4fd0bfc1 4fd0bfc1 01232857 511daaa2 6c4c0fec e3c35a20
+hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
+final 71b241dc
+case blocked
+player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
+stage 0 Anticipation
+sound 0 ArcNet Charge -5.000 1.080
+sound 41 ArcNet Flight -5.000 1.150
+stage 41 Strike
+sound 70 ArcNet Blocked -4.000 0.920
+stage 70 Impact
+impact 70
+caption 72 ArcNetBarrierpreview_barrier "阻断"
+stage 76 Recovery
+stage 155 None
+end 155 finished=True
+hash tokens c4fdfe5d 8d823045 9c6613fb 10fd09dd b7da84b2 60d6d44d
+hash effects 7bf88513 55829032 d946745e 1628e895 98ab7a4b 23822277
+hash captions 4fd0bfc1 4fd0bfc1 dd8051fb 9f2b4325 6552b110 f5ac6916
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
+final f81419ff
+case fizzle
+player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=0.5600
+stage 0 Anticipation
+sound 0 ArcNet Charge -5.000 1.080
+sound 41 ArcNet Fizzle -5.000 1.150
+stage 41 Strike
+stage 68 None
+end 68 finished=True
+hash tokens c4fdfe5d 8d823045 fadcc37c
+hash effects 2a719a9b 1a4c410c 9f143fb9
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 aa6dd7fa
+final f81419ff
+case north_height
+player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
+stage 0 Anticipation
+sound 0 ArcNet Charge -5.000 1.080
+sound 41 ArcNet Flight -5.000 1.150
+stage 41 Strike
+sound 70 ArcNet Impact -4.000 1.140
+stage 70 Impact
+impact 70
+caption 72 ArcNetResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_1 "−30" Details="闪电 · 感电"
+stage 76 Recovery
+stage 155 None
+end 155 finished=True
+hash tokens e3e80917 1878f7f3 72aabea4 9b9f8ea1 969e209e 913e0489
+hash effects 978c31ae 8a3ff6b5 20c9701d 09ef1c15 b2fd62de ece277c9
+hash captions 4fd0bfc1 4fd0bfc1 744d2281 9d2fbb38 a0885e37 c595d17a
+hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
+final b0ee9a7e
+case artless_caster
+player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
+stage 0 Anticipation
+sound 0 ArcNet Charge -5.000 1.080
+sound 41 ArcNet Flight -5.000 1.150
+stage 41 Strike
+sound 70 ArcNet Impact -4.000 1.140
+stage 70 Impact
+impact 70
+caption 72 ArcNetResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 72 ArcNetResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 76 Recovery
+stage 155 None
+end 155 finished=True
+hash tokens c7e28697 8c82dcf6 028f2e90 6b4ba1b9 a868148d d836c4fc
+hash effects 3bbba27e a7ff1c1f a47e58b0 7a961578 78d0ecca 8355df38
+hash captions 4fd0bfc1 4fd0bfc1 5b429040 565d1be7 ed632323 87320268
+hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
+final 83755539

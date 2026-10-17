@@ -1,0 +1,156 @@
+kind TerraPulse
+case damage
+player BattleTerraPulsePresentationPlayer ContactTime=0.8800 DurationSeconds=1.7200
+stage 0 Anticipation
+sound 0 TerraPulse Charge -5.000 0.940
+sound 60 TerraPulse Flight -5.000 1.040
+stage 60 Strike
+sound 106 TerraPulse Impact -4.000 1.060
+stage 106 Impact
+impact 106
+caption 108 TerraPulseResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_1 "−30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_2 "−30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_3 "−30" Details="钝击 · 标记"
+stage 113 Recovery
+stage 207 None
+end 207 finished=True
+hash tokens 648ad396 0f05a20b ee91439b 56ced2d6 89bd65ea 152f1383 ad4d3add
+hash effects 5e62d087 247b1109 e1181950 6d425cd1 9f23e8e5 3e9ab1e3 cea6755d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 431c0ff0 7a163013 b346d54c 6904c585
+hash camera bfefe986 bfefe986 bfefe986 8e6c7322 0cd6984e bfefe986 bfefe986
+final 3ce7e0e2
+case save
+player BattleTerraPulsePresentationPlayer ContactTime=0.8800 DurationSeconds=1.7200
+stage 0 Anticipation
+sound 0 TerraPulse Charge -5.000 0.940
+sound 60 TerraPulse Flight -5.000 1.040
+stage 60 Strike
+sound 106 TerraPulse Impact -4.000 1.060
+stage 106 Impact
+impact 106
+caption 108 TerraPulseResultpreview_target_0 "−15" Details="钝击 · 豁免成功·半伤"
+caption 108 TerraPulseResultpreview_target_1 "−15" Details="钝击 · 豁免成功·半伤"
+caption 108 TerraPulseResultpreview_target_2 "−15" Details="钝击 · 豁免成功·半伤"
+caption 108 TerraPulseResultpreview_target_3 "−15" Details="钝击 · 豁免成功·半伤"
+stage 113 Recovery
+stage 207 None
+end 207 finished=True
+hash tokens 648ad396 0f05a20b ee91439b 2a3a2112 3289d4d4 fc26411f 69476e6b
+hash effects 5e62d087 247b1109 e1181950 44f37b91 9f586cbe c2ae63d3 7713e69e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c4c6180d 2326c88c 4f614652 bc869cce
+hash camera bfefe986 bfefe986 bfefe986 8e6c7322 0cd6984e bfefe986 bfefe986
+final 49ace9f4
+case shield
+player BattleTerraPulsePresentationPlayer ContactTime=0.8800 DurationSeconds=1.7200
+stage 0 Anticipation
+sound 0 TerraPulse Charge -5.000 0.940
+sound 60 TerraPulse Flight -5.000 1.040
+stage 60 Strike
+sound 106 TerraPulse Impact -4.000 1.060
+stage 106 Impact
+impact 106
+caption 108 TerraPulseResultpreview_target_0 "护盾 −30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_1 "护盾 −30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_2 "护盾 −30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_3 "护盾 −30" Details="钝击 · 标记"
+stage 113 Recovery
+stage 207 None
+end 207 finished=True
+hash tokens 648ad396 0f05a20b ee91439b 11119dff f187eba3 960346cf adafc947
+hash effects 5e62d087 247b1109 e1181950 6d425cd1 9f23e8e5 3e9ab1e3 cea6755d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4a62f7c8 456a9a3e 12890116 39263b52
+hash camera bfefe986 bfefe986 bfefe986 8e6c7322 0cd6984e bfefe986 bfefe986
+final d404f7a8
+case kill
+player BattleTerraPulsePresentationPlayer ContactTime=0.8800 DurationSeconds=1.7200
+stage 0 Anticipation
+sound 0 TerraPulse Charge -5.000 0.940
+sound 60 TerraPulse Flight -5.000 1.040
+stage 60 Strike
+sound 106 TerraPulse Impact -4.000 1.060
+stage 106 Impact
+impact 106
+caption 108 TerraPulseResultpreview_target_0 "−18" Details="钝击"
+caption 108 TerraPulseResultpreview_target_1 "−18" Details="钝击"
+caption 108 TerraPulseResultpreview_target_2 "−18" Details="钝击"
+caption 108 TerraPulseResultpreview_target_3 "−18" Details="钝击"
+stage 113 Recovery
+stage 207 None
+end 207 finished=True
+hash tokens 03acc0fc 15e312e0 e4a7df9b cdbc2d3a 20bcccae e3d3ffed cbb8c308
+hash effects 5e62d087 247b1109 e1181950 44f37b91 9f586cbe c2ae63d3 7713e69e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 66b7a9bd e82a1e1e aa92f15f 339fcb1f
+hash camera bfefe986 bfefe986 bfefe986 8e6c7322 0cd6984e bfefe986 bfefe986
+final fb200825
+case blocked
+player BattleTerraPulsePresentationPlayer ContactTime=0.8800 DurationSeconds=1.7200
+stage 0 Anticipation
+sound 0 TerraPulse Charge -5.000 0.940
+sound 60 TerraPulse Flight -5.000 1.040
+stage 60 Strike
+sound 106 TerraPulse Blocked -4.000 0.920
+stage 106 Impact
+impact 106
+caption 108 TerraPulseBarrierpreview_barrier "阻断"
+stage 113 Recovery
+stage 207 None
+end 207 finished=True
+hash tokens 648ad396 0f05a20b ee91439b 0601cc18 566d8320 960346cf adafc947
+hash effects 5bfbf686 1813ef5b 4a0c4f88 26c90afa a1b3f1cc 40170ba9 97fde4e4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 16df5df5 9e936f4e a9e618b8 8f4723df
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
+final d404f7a8
+case fizzle
+player BattleTerraPulsePresentationPlayer ContactTime=0.8800 DurationSeconds=0.7400
+stage 0 Anticipation
+sound 0 TerraPulse Charge -5.000 0.940
+sound 60 TerraPulse Fizzle -5.000 1.040
+stage 60 Strike
+stage 89 None
+end 89 finished=True
+hash tokens 648ad396 0f05a20b ee91439b
+hash effects bf361f95 3465c9b5 c833be93
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986
+final d404f7a8
+case north_height
+player BattleTerraPulsePresentationPlayer ContactTime=0.8800 DurationSeconds=1.7200
+stage 0 Anticipation
+sound 0 TerraPulse Charge -5.000 0.940
+sound 60 TerraPulse Flight -5.000 1.040
+stage 60 Strike
+sound 106 TerraPulse Impact -4.000 1.060
+stage 106 Impact
+impact 106
+caption 108 TerraPulseResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_1 "−30" Details="钝击 · 标记"
+stage 113 Recovery
+stage 207 None
+end 207 finished=True
+hash tokens fa49ec02 0623e55e ae16166e 5023e214 f7f8db8e 85071ccb 9976619b
+hash effects f5cbd5f7 96e97cc2 0df9b339 a822d091 6b910a44 27fa2dd1 febafd0b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a896351e efeb6052 ba47049b 8f949571
+hash camera bfefe986 bfefe986 bfefe986 8e6c7322 0cd6984e bfefe986 bfefe986
+final fb5b019b
+case artless_caster
+player BattleTerraPulsePresentationPlayer ContactTime=0.8800 DurationSeconds=1.7200
+stage 0 Anticipation
+sound 0 TerraPulse Charge -5.000 0.940
+sound 60 TerraPulse Flight -5.000 1.040
+stage 60 Strike
+sound 106 TerraPulse Impact -4.000 1.060
+stage 106 Impact
+impact 106
+caption 108 TerraPulseResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_1 "−30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_2 "−30" Details="钝击 · 标记"
+caption 108 TerraPulseResultpreview_target_3 "−30" Details="钝击 · 标记"
+stage 113 Recovery
+stage 207 None
+end 207 finished=True
+hash tokens 60a69d42 77523b3a 9b361855 69ef20f2 46085a0d 83eaa006 35be289d
+hash effects f44a8d00 0bd5c546 05c1ebb3 16faa1ec 70e0de4d 12799157 9415f291
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 431c0ff0 7a163013 b346d54c 6904c585
+hash camera bfefe986 bfefe986 bfefe986 8e6c7322 0cd6984e bfefe986 bfefe986
+final 67d84e5d

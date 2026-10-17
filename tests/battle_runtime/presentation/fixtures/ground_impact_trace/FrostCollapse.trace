@@ -1,0 +1,156 @@
+kind FrostCollapse
+case damage
+player BattleFrostCollapsePresentationPlayer ContactTime=1.0200 DurationSeconds=2.0100
+stage 0 Anticipation
+sound 0 FrostCollapse Charge -3.000 1.000
+sound 53 FrostCollapse Flight -3.000 1.000
+stage 53 Strike
+sound 123 FrostCollapse Impact 0.000 1.000
+stage 123 Impact
+impact 123
+caption 123 FrostCollapseResultpreview_target_0 "−30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_1 "−30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_2 "−30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_3 "−30" Details="寒冰 · 冰封"
+stage 134 Recovery
+stage 242 None
+end 242 finished=True
+hash tokens d94ceb60 ffcbb144 cfc4659b a3ea40b4 559e46de b7ed2af9 89857298 26a5a560 c4c4e0b2
+hash effects 683ed75c a8b50f8c 1ee99b53 c0561241 222d1889 308d6601 0d28ea68 f68e3bbc 19013c69
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5cec0279 b256cfbc e015ba6d 5ba2d5e7 09f477a7
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 08b5f16d bfefe986 bfefe986 bfefe986 6f565b1f
+final c5acc45c
+case save
+player BattleFrostCollapsePresentationPlayer ContactTime=1.0200 DurationSeconds=2.0100
+stage 0 Anticipation
+sound 0 FrostCollapse Charge -3.000 1.000
+sound 53 FrostCollapse Flight -3.000 1.000
+stage 53 Strike
+sound 123 FrostCollapse Impact 0.000 1.000
+stage 123 Impact
+impact 123
+caption 123 FrostCollapseResultpreview_target_0 "−15" Details="寒冰 · 豁免成功"
+caption 123 FrostCollapseResultpreview_target_1 "−15" Details="寒冰 · 豁免成功"
+caption 123 FrostCollapseResultpreview_target_2 "−15" Details="寒冰 · 豁免成功"
+caption 123 FrostCollapseResultpreview_target_3 "−15" Details="寒冰 · 豁免成功"
+stage 134 Recovery
+stage 242 None
+end 242 finished=True
+hash tokens d94ceb60 ffcbb144 cfc4659b a3ea40b4 3d93f47f 75054f69 2f0db441 6d4b826f a80aeead
+hash effects 683ed75c a8b50f8c 1ee99b53 c0561241 222d1889 308d6601 0d28ea68 f68e3bbc 19013c69
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 40b161ad 155502e6 ed0f6878 f9c47e9c 451bc272
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 08b5f16d bfefe986 bfefe986 bfefe986 6f565b1f
+final 085dd146
+case shield
+player BattleFrostCollapsePresentationPlayer ContactTime=1.0200 DurationSeconds=2.0100
+stage 0 Anticipation
+sound 0 FrostCollapse Charge -3.000 1.000
+sound 53 FrostCollapse Flight -3.000 1.000
+stage 53 Strike
+sound 123 FrostCollapse Impact 0.000 1.000
+stage 123 Impact
+impact 123
+caption 123 FrostCollapseResultpreview_target_0 "护盾 −30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_1 "护盾 −30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_2 "护盾 −30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_3 "护盾 −30" Details="寒冰 · 冰封"
+stage 134 Recovery
+stage 242 None
+end 242 finished=True
+hash tokens d94ceb60 ffcbb144 cfc4659b a3ea40b4 da00e3af fd6111d8 626f0ca5 17f0cde3 ca9880e1
+hash effects 683ed75c a8b50f8c 1ee99b53 c0561241 222d1889 308d6601 0d28ea68 f68e3bbc 19013c69
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2cd77f00 6765e974 76093ef2 b7c0d6df c3350413
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 08b5f16d bfefe986 bfefe986 bfefe986 6f565b1f
+final 52b08b30
+case kill
+player BattleFrostCollapsePresentationPlayer ContactTime=1.0200 DurationSeconds=2.0100
+stage 0 Anticipation
+sound 0 FrostCollapse Charge -3.000 1.000
+sound 53 FrostCollapse Flight -3.000 1.000
+stage 53 Strike
+sound 123 FrostCollapse Impact 0.000 1.000
+stage 123 Impact
+impact 123
+caption 123 FrostCollapseResultpreview_target_0 "−18" Details="寒冰"
+caption 123 FrostCollapseResultpreview_target_1 "−18" Details="寒冰"
+caption 123 FrostCollapseResultpreview_target_2 "−18" Details="寒冰"
+caption 123 FrostCollapseResultpreview_target_3 "−18" Details="寒冰"
+stage 134 Recovery
+stage 242 None
+end 242 finished=True
+hash tokens 48982163 b9d6db0e cdf45f93 76e8376d c82b5c9d aa87f5ea 59dbcf9c 7debceda b0c6046b
+hash effects 683ed75c a8b50f8c 1ee99b53 c0561241 222d1889 308d6601 0d28ea68 f68e3bbc 19013c69
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 335c9fd2 effe611e a10dba97 9129e169 e80bd438
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 08b5f16d bfefe986 bfefe986 bfefe986 6f565b1f
+final d2ce8d84
+case blocked
+player BattleFrostCollapsePresentationPlayer ContactTime=1.0200 DurationSeconds=2.0100
+stage 0 Anticipation
+sound 0 FrostCollapse Charge -3.000 1.000
+sound 53 FrostCollapse Flight -3.000 1.000
+stage 53 Strike
+sound 123 FrostCollapse Blocked 0.000 1.000
+stage 123 Impact
+impact 123
+caption 123 FrostCollapseBarrierpreview_barrier "阻断"
+stage 134 Recovery
+stage 242 None
+end 242 finished=True
+hash tokens d94ceb60 ffcbb144 cfc4659b a3ea40b4 87007616 f497d6da bf0095b9 982ef428 3a534e1c
+hash effects 36355443 8dc77b9f ab75586e 5a372e67 d1d081de ce3de87e e9472b66 1ee4c048 7b674427
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 70bdd541 7c558cf3 7c558cf3 7c558cf3 e3954885
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 08b5f16d bfefe986 bfefe986 bfefe986 6f565b1f
+final e9bfc009
+case fizzle
+player BattleFrostCollapsePresentationPlayer ContactTime=1.0200 DurationSeconds=0.6900
+stage 0 Anticipation
+sound 0 FrostCollapse Charge -3.000 1.000
+sound 53 FrostCollapse Fizzle -3.000 1.000
+stage 53 Strike
+stage 83 None
+end 83 finished=True
+hash tokens d94ceb60 ffcbb144 e91535ef
+hash effects 36355443 3848bf33 07b2ec77
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 93920784
+final e9bfc009
+case north_height
+player BattleFrostCollapsePresentationPlayer ContactTime=1.0200 DurationSeconds=2.0100
+stage 0 Anticipation
+sound 0 FrostCollapse Charge -3.000 1.000
+sound 53 FrostCollapse Flight -3.000 1.000
+stage 53 Strike
+sound 123 FrostCollapse Impact 0.000 1.000
+stage 123 Impact
+impact 123
+caption 123 FrostCollapseResultpreview_target_0 "−30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_1 "−30" Details="寒冰 · 冰封"
+stage 134 Recovery
+stage 242 None
+end 242 finished=True
+hash tokens 08e6995f 3472a061 dd19ce81 500d4ff4 49ed9e72 77cc6663 3bd83fa0 65e7e8fa ceca89be
+hash effects f65aaddc 82d09dc3 9e1c426d c3f3a62d 61ff30bf e410cf4b d49abca7 8b0dde2e e62e0883
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 f9a8d699 e9f50b03 1afb840f eb1972b8 91ed8e97
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 08b5f16d bfefe986 bfefe986 bfefe986 6f565b1f
+final 5100f478
+case artless_caster
+player BattleFrostCollapsePresentationPlayer ContactTime=1.0200 DurationSeconds=2.0100
+stage 0 Anticipation
+sound 0 FrostCollapse Charge -3.000 1.000
+sound 53 FrostCollapse Flight -3.000 1.000
+stage 53 Strike
+sound 123 FrostCollapse Impact 0.000 1.000
+stage 123 Impact
+impact 123
+caption 123 FrostCollapseResultpreview_target_0 "−30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_1 "−30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_2 "−30" Details="寒冰 · 冰封"
+caption 123 FrostCollapseResultpreview_target_3 "−30" Details="寒冰 · 冰封"
+stage 134 Recovery
+stage 242 None
+end 242 finished=True
+hash tokens d79784ac ea2c16a4 90de84cd 9a5ea7b3 f6a82277 d566bb78 4a714005 4413a4a9 a1fc8e44
+hash effects 32f60f7a e421ff38 692866f3 97ffddf7 96c56194 a71e86c5 be6790b0 de02fb2a 293ae6d3
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5cec0279 b256cfbc e015ba6d 5ba2d5e7 09f477a7
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 08b5f16d bfefe986 bfefe986 bfefe986 6f565b1f
+final 2e0022bd

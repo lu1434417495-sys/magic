@@ -1,0 +1,156 @@
+kind GlacierEdge
+case damage
+player BattleGlacierEdgePresentationPlayer ContactTime=0.8600 DurationSeconds=1.7800
+stage 0 Anticipation
+sound 0 GlacierEdge Charge -6.000 1.020
+sound 53 GlacierEdge Flight -5.000 1.020
+stage 53 Strike
+sound 104 GlacierEdge Impact -4.000 0.960
+stage 104 Impact
+impact 104
+caption 105 GlacierEdgeResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 111 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens 2cc891f3 10c7dc8f 70655175 5f40e9c6 936e554e aef72ce0 aef72ce0 4d0776c9
+hash effects 3409c587 49838d2b c59be6a2 a801f746 f1e5392a c29f0a59 5c9e45e8 4e428e7a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 64d45b2e e37e4614 b7338ebd 3d1e7b6b 7e6af9b9
+hash camera bfefe986 bfefe986 bfefe986 6e2c4ffd 181852e1 bfefe986 bfefe986 69bf386d
+final 275b7410
+case save
+player BattleGlacierEdgePresentationPlayer ContactTime=0.8600 DurationSeconds=1.7800
+stage 0 Anticipation
+sound 0 GlacierEdge Charge -6.000 1.020
+sound 53 GlacierEdge Flight -5.000 1.020
+stage 53 Strike
+sound 104 GlacierEdge Impact -4.000 0.960
+stage 104 Impact
+impact 104
+caption 105 GlacierEdgeResultpreview_target_0 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 105 GlacierEdgeResultpreview_target_1 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 105 GlacierEdgeResultpreview_target_2 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 105 GlacierEdgeResultpreview_target_3 "−15" Details="寒冰 · 豁免成功·半伤"
+stage 111 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens 2cc891f3 10c7dc8f 70655175 487c727c eeb9ea4f 917b7311 917b7311 7320d625
+hash effects 3409c587 49838d2b c59be6a2 a801f746 f1e5392a c29f0a59 5c9e45e8 4e428e7a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 66a1c179 a2825138 2908fe63 98c57fd3 732a894e
+hash camera bfefe986 bfefe986 bfefe986 6e2c4ffd 181852e1 bfefe986 bfefe986 69bf386d
+final 50021496
+case shield
+player BattleGlacierEdgePresentationPlayer ContactTime=0.8600 DurationSeconds=1.7800
+stage 0 Anticipation
+sound 0 GlacierEdge Charge -6.000 1.020
+sound 53 GlacierEdge Flight -5.000 1.020
+stage 53 Strike
+sound 104 GlacierEdge Impact -4.000 0.960
+stage 104 Impact
+impact 104
+caption 105 GlacierEdgeResultpreview_target_0 "护盾 −30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_1 "护盾 −30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_2 "护盾 −30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_3 "护盾 −30" Details="寒冰 · 减速"
+stage 111 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens 2cc891f3 10c7dc8f 70655175 67c1d123 f369327f b7da84b2 b7da84b2 60d6d44d
+hash effects 3409c587 49838d2b c59be6a2 a801f746 f1e5392a c29f0a59 5c9e45e8 4e428e7a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5fd8ebf4 afcb90a1 99bae18f d7e65ba4 73d077ed
+hash camera bfefe986 bfefe986 bfefe986 6e2c4ffd 181852e1 bfefe986 bfefe986 69bf386d
+final f81419ff
+case kill
+player BattleGlacierEdgePresentationPlayer ContactTime=0.8600 DurationSeconds=1.7800
+stage 0 Anticipation
+sound 0 GlacierEdge Charge -6.000 1.020
+sound 53 GlacierEdge Flight -5.000 1.020
+stage 53 Strike
+sound 104 GlacierEdge Impact -4.000 0.960
+stage 104 Impact
+impact 104
+caption 105 GlacierEdgeResultpreview_target_0 "−18" Details="寒冰"
+caption 105 GlacierEdgeResultpreview_target_1 "−18" Details="寒冰"
+caption 105 GlacierEdgeResultpreview_target_2 "−18" Details="寒冰"
+caption 105 GlacierEdgeResultpreview_target_3 "−18" Details="寒冰"
+stage 111 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens 7e2a1f0a fd23d9e3 68de1c12 778095ad 6858b864 7631470c 57f47b5e d0503449
+hash effects 3409c587 49838d2b c59be6a2 a801f746 f1e5392a c29f0a59 5c9e45e8 4e428e7a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4f5e9751 8065cf8f f8d9c909 8f58efc9 2000d377
+hash camera bfefe986 bfefe986 bfefe986 6e2c4ffd 181852e1 bfefe986 bfefe986 69bf386d
+final 71b241dc
+case blocked
+player BattleGlacierEdgePresentationPlayer ContactTime=0.8600 DurationSeconds=1.7800
+stage 0 Anticipation
+sound 0 GlacierEdge Charge -6.000 1.020
+sound 53 GlacierEdge Flight -5.000 1.020
+stage 53 Strike
+sound 104 GlacierEdge Blocked -4.000 1.020
+stage 104 Impact
+impact 104
+caption 105 GlacierEdgeBarrierpreview_barrier "阻断"
+stage 111 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens 2cc891f3 10c7dc8f 70655175 8e5490bb 8240cb0f b7da84b2 b7da84b2 60d6d44d
+hash effects 598fa51a 8c739f66 7ee34be3 726b6c06 f42d3909 25262851 b0ccf924 011b854e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 0adf57bc 54233a45 ecb1ae07 ccc72645 10dc9f77
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
+final f81419ff
+case fizzle
+player BattleGlacierEdgePresentationPlayer ContactTime=0.8600 DurationSeconds=0.6800
+stage 0 Anticipation
+sound 0 GlacierEdge Charge -6.000 1.020
+sound 53 GlacierEdge Fizzle -5.000 1.020
+stage 53 Strike
+stage 82 None
+end 82 finished=True
+hash tokens 2cc891f3 10c7dc8f 3d59db70
+hash effects a552a9e0 3af8fe68 e0b959ac
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 93920784
+final f81419ff
+case north_height
+player BattleGlacierEdgePresentationPlayer ContactTime=0.8600 DurationSeconds=1.7800
+stage 0 Anticipation
+sound 0 GlacierEdge Charge -6.000 1.020
+sound 53 GlacierEdge Flight -5.000 1.020
+stage 53 Strike
+sound 104 GlacierEdge Impact -4.000 0.960
+stage 104 Impact
+impact 104
+caption 105 GlacierEdgeResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_1 "−30" Details="寒冰 · 减速"
+stage 111 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens cf7daab7 d26a465f fa272e01 8c33ae21 92568a3b 969e209e 969e209e 913e0489
+hash effects afee7ed2 9ea87e8a 45a0c74c 40ba9005 8bab03fe 64433437 1f2d38be 19de8fc5
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ddf0280b febeeca1 f8c3a916 a57c9dd3 5d63ef6b
+hash camera bfefe986 bfefe986 bfefe986 6e2c4ffd 181852e1 bfefe986 bfefe986 69bf386d
+final b0ee9a7e
+case artless_caster
+player BattleGlacierEdgePresentationPlayer ContactTime=0.8600 DurationSeconds=1.7800
+stage 0 Anticipation
+sound 0 GlacierEdge Charge -6.000 1.020
+sound 53 GlacierEdge Flight -5.000 1.020
+stage 53 Strike
+sound 104 GlacierEdge Impact -4.000 0.960
+stage 104 Impact
+impact 104
+caption 105 GlacierEdgeResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 105 GlacierEdgeResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 111 Recovery
+stage 214 None
+end 214 finished=True
+hash tokens 63f15f69 c9c1b8ed a619852d 37944fe7 a1f403eb 9e524797 cdc9fb24 4aac6133
+hash effects ddf13eae 76cdebba 099baf6b 25baca88 943ee1f5 4bfc6fac fbe35d05 10750d5c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 64d45b2e e37e4614 b7338ebd 3d1e7b6b 7e6af9b9
+hash camera bfefe986 bfefe986 bfefe986 6e2c4ffd 181852e1 bfefe986 bfefe986 69bf386d
+final 83755539

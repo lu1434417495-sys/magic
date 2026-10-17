@@ -1,0 +1,158 @@
+kind BansheeWail
+case damage
+player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
+stage 0 Anticipation
+sound 0 RadialWave Charge -2.000 1.000
+sound 48 RadialWave Flight 0.000 1.000
+stage 48 Strike
+sound 65 RadialWave Impact -3.000 1.000
+stage 65 Impact
+impact 65
+caption 66 RadialWaveResultpreview_target_0 "−30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_1 "−30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_2 "−30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_3 "−30" Details="负能量 · 恐惧"
+stage 71 Recovery
+stage 163 None
+end 163 finished=True
+hash tokens 97b8bfd2 101b7f32 5e76e259 d6069587 5c6f0e4c 0071ff4e
+hash effects 7d67afc7 0904a250 6288f1a6 2912e59d 339e387f 3c43420e
+hash captions 4fd0bfc1 4fd0bfc1 e4a34524 32cf8813 620e99d9 070c79c5
+hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
+final ff0f7ced
+case save
+player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
+stage 0 Anticipation
+sound 0 RadialWave Charge -2.000 1.000
+sound 48 RadialWave Flight 0.000 1.000
+stage 48 Strike
+sound 65 RadialWave Impact -3.000 1.000
+stage 65 Impact
+impact 65
+caption 66 RadialWaveResultpreview_target_0 "−15" Details="负能量 · 豁免成功"
+caption 66 RadialWaveResultpreview_target_1 "−15" Details="负能量 · 豁免成功"
+caption 66 RadialWaveResultpreview_target_2 "−15" Details="负能量 · 豁免成功"
+caption 66 RadialWaveResultpreview_target_3 "−15" Details="负能量 · 豁免成功"
+stage 71 Recovery
+stage 163 None
+end 163 finished=True
+hash tokens 97b8bfd2 101b7f32 f7953586 393b8425 efff3254 ec09d2cd
+hash effects 7d67afc7 0904a250 6288f1a6 2912e59d 339e387f 3c43420e
+hash captions 4fd0bfc1 4fd0bfc1 39564d0d 32bf510d aca0e2e7 39b0d95f
+hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
+final 49ace9f4
+case shield
+player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
+stage 0 Anticipation
+sound 0 RadialWave Charge -2.000 1.000
+sound 48 RadialWave Flight 0.000 1.000
+stage 48 Strike
+sound 65 RadialWave Impact -3.000 1.000
+stage 65 Impact
+impact 65
+caption 66 RadialWaveResultpreview_target_0 "护盾 −30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_1 "护盾 −30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_2 "护盾 −30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_3 "护盾 −30" Details="负能量 · 恐惧"
+stage 71 Recovery
+stage 163 None
+end 163 finished=True
+hash tokens 97b8bfd2 101b7f32 a2c0a3ce 66e46503 baaf2d81 95ba29cb
+hash effects 7d67afc7 0904a250 6288f1a6 2912e59d 339e387f 3c43420e
+hash captions 4fd0bfc1 4fd0bfc1 a6230ebf 2979005c 7a48ef0e e2a2af20
+hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
+final 529d245b
+case kill
+player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
+stage 0 Anticipation
+sound 0 RadialWave Charge -2.000 1.000
+sound 48 RadialWave Flight 0.000 1.000
+stage 48 Strike
+sound 65 RadialWave Impact -3.000 1.000
+stage 65 Impact
+impact 65
+caption 66 RadialWaveResultpreview_target_0 "−18" Details="负能量"
+caption 66 RadialWaveResultpreview_target_1 "−18" Details="负能量"
+caption 66 RadialWaveResultpreview_target_2 "−18" Details="负能量"
+caption 66 RadialWaveResultpreview_target_3 "−18" Details="负能量"
+stage 71 Recovery
+stage 163 None
+end 163 finished=True
+hash tokens 8d65b522 887da4bb 326ca1c7 94412a91 06883606 88b636b5
+hash effects 7d67afc7 0904a250 6288f1a6 2912e59d 339e387f 3c43420e
+hash captions 4fd0bfc1 4fd0bfc1 16d1efa0 ccd05762 4b0b26d2 4941e4c3
+hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
+final fb200825
+case blocked
+player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
+stage 0 Anticipation
+sound 0 RadialWave Charge -2.000 1.000
+sound 48 RadialWave Flight 0.000 1.000
+stage 48 Strike
+sound 65 RadialWave Blocked -3.000 1.000
+stage 65 Impact
+impact 65
+caption 66 RadialWaveBarrierpreview_barrier "阻断"
+stage 71 Recovery
+stage 163 None
+end 163 finished=True
+hash tokens 97b8bfd2 101b7f32 1dda1693 b46b6289 fb4f501d 4b2450de
+hash effects 48204918 076836a4 e258be92 015b0b9c cdb24f84 e2421f95
+hash captions 4fd0bfc1 4fd0bfc1 fbdd9411 5919a565 d6be6183 5da44a34
+hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
+final d404f7a8
+case fizzle
+player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=0.6500
+stage 0 Anticipation
+sound 0 RadialWave Charge -2.000 1.000
+sound 48 RadialWave Fizzle 0.000 1.000
+stage 48 Strike
+stage 65 Impact
+stage 71 Recovery
+stage 78 None
+end 78 finished=True
+hash tokens 97b8bfd2 101b7f32 e3d57bcd
+hash effects 48204918 38f798e7 1eb75c6e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 fcc4e920
+final d404f7a8
+case north_height
+player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
+stage 0 Anticipation
+sound 0 RadialWave Charge -2.000 1.000
+sound 48 RadialWave Flight 0.000 1.000
+stage 48 Strike
+sound 65 RadialWave Impact -3.000 1.000
+stage 65 Impact
+impact 65
+caption 66 RadialWaveResultpreview_target_0 "−30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_1 "−30" Details="负能量 · 恐惧"
+stage 71 Recovery
+stage 163 None
+end 163 finished=True
+hash tokens 4ca7fb86 0e22ec54 af74375c 21e1a22a 82000cd2 8ebb93b2
+hash effects 57b4632d 059d374a 79bd2a6f 742e7d50 a6e21820 b1874f69
+hash captions 4fd0bfc1 4fd0bfc1 fed80589 4ef817b5 fa05eb31 9001930b
+hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
+final 1eaa3026
+case artless_caster
+player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
+stage 0 Anticipation
+sound 0 RadialWave Charge -2.000 1.000
+sound 48 RadialWave Flight 0.000 1.000
+stage 48 Strike
+sound 65 RadialWave Impact -3.000 1.000
+stage 65 Impact
+impact 65
+caption 66 RadialWaveResultpreview_target_0 "−30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_1 "−30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_2 "−30" Details="负能量 · 恐惧"
+caption 66 RadialWaveResultpreview_target_3 "−30" Details="负能量 · 恐惧"
+stage 71 Recovery
+stage 163 None
+end 163 finished=True
+hash tokens f099163c f099163c c8ac410e 596b8c71 a25b4a4c 813072c0
+hash effects 76c7f80f f344c2e4 43a6370b 29b540c5 c14a9ff8 9b41c071
+hash captions 4fd0bfc1 4fd0bfc1 e4a34524 32cf8813 620e99d9 070c79c5
+hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
+final 8f3e366d

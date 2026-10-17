@@ -894,7 +894,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 - 双人换位读集：CU-15 的 `BattleSpecialSkillResolver` / `BattlePositionSwapPresentationCapture` 在既有豁免与原子换位提交周围冻结双方起止快照和真实结果；`BattlePositionSwapPresentation` 经共同动作队列交给 `BattlePositionSwapPresentationPlayer` / `BattlePositionSwapEffect`，同步消隐、同时落位并恢复双方终态。说明与验证入口见 [移形换位动画](ui/dimension_swap_presentation.md)。
 
-- 共享播放组件：`BattlePresentationResources` 统一火球、雷电、近战、重击、连击和路径旋斩的临时节点清理；`BattlePresentationBodyPose` / `BattlePresentationHitFeedback` 与 `BattlePresentationEventCursor<T>` 分别复用连击、旋斩的站姿恢复、受击反馈和有序阶段推进。动作事实与最终状态仍归 CU-15，具体编排仍归各播放器；读集见 `docs/design/ui/battle_presentation_components.md`。
+- 共享播放组件：`BattlePresentationResources` 统一火球、雷电、近战、重击、连击和路径旋斩的临时节点清理；`BattlePresentationBodyPose` / `BattlePresentationHitFeedback` 与 `BattlePresentationEventCursor<T>` 分别复用连击、旋斩的站姿恢复、受击反馈和有序阶段推进；`BattleGroundImpactPresentationPlayerBase` 拥有地面单次接触播放器的事实投影、飘字、受击反馈与清理（已迁入岩刺术、日耀焚弹）。动作事实与最终状态仍归 CU-15，具体编排仍归各播放器；读集见 `docs/design/ui/battle_presentation_components.md`。
 
 - 动画制作预览与模板：`scripts/dev_tools/BattleAnimationPreview.cs` / `BattleAnimationPreviewPlayback.cs` / `BattleAnimationPreviewSample.cs` 与 `scenes/dev_tools/battle_animation_preview.tscn` 复用正式棋盘和火球 / 雷电 / 单发远程播放器。`scripts/systems/content/presentation/BattleAnimationProfiles.cs` 从表现 JSON 加载不可变命名预设，CU-02 的 `ProcessContentHost` 在发布前校验素材及技能引用；CU-13 的 `animation_profile_id` 经 CU-15 的冻结事实交给 `scripts/ui/BattleAnimationTemplate.cs`，按事实种类选择投射爆发 / 链式 / 单发远程模板。播放器借用 `BattlePresentationResources` 的临时节点、音源、材质、停顿与震屏组件；预览按棋盘注入独立配置，可复制预设并替换已登记素材。工具不拥有战斗规则或存档，说明见 `docs/design/ui/battle_animation_preview.md`，制作约定见 `docs/content/ui/battle_animation_templates.md`。
 

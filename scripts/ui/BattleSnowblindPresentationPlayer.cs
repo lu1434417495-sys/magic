@@ -117,7 +117,7 @@ internal sealed class BattleSnowblindPresentationPlayer : IBattleActionPresentat
                 if (!slowed || !_units.TryGetValue(result.TargetBefore.UnitId, out UnitVisual unit)) continue;
                 _slows.Add(AddEffect(BattleSnowblindEffectKind.Slow,
                     unit.Token.Position + stage.PresentationBodyCenter(unit.Token) * new Vector2(1, .76f),
-                    unit.Token.ZIndex + 3, result.TargetBefore.UnitId.GetHashCode(), width * .70f,
+                    unit.Token.ZIndex + 3, result.TargetBefore.Anchor.X * 211 + result.TargetBefore.Anchor.Y * 337, width * .70f,
                     $"SnowblindSlow{result.TargetBefore.UnitId}"));
             }
         }

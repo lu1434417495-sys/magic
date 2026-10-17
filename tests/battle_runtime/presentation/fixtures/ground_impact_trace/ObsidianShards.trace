@@ -1,0 +1,156 @@
+kind ObsidianShards
+case damage
+player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ObsidianShards Charge -7.000 0.840
+sound 58 ObsidianShards Flight -6.000 0.780
+stage 58 Strike
+sound 109 ObsidianShards Impact -4.000 0.760
+stage 109 Impact
+impact 109
+caption 111 ObsidianShardsResultpreview_target_0 "−30" Details="穿刺 · 破甲联动"
+caption 111 ObsidianShardsResultpreview_target_1 "−30" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_2 "−30" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_3 "−30" Details="穿刺"
+stage 115 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens e21fee9d 1c5c2349 c668c2fd a2857233 db71cef7 88b36ef6 88b36ef6 5f5e3f10
+hash effects 3955aefb 5c77080a 738e1542 3af24264 8996450f 1d59673b 0a3a3f0e 3014e71b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 178fbd57 7c51594c 2f06d2d2 5a1cd9ec 52efc6b6
+hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
+final 47568d13
+case save
+player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ObsidianShards Charge -7.000 0.840
+sound 58 ObsidianShards Flight -6.000 0.780
+stage 58 Strike
+sound 109 ObsidianShards Impact -4.000 0.760
+stage 109 Impact
+impact 109
+caption 111 ObsidianShardsResultpreview_target_0 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 111 ObsidianShardsResultpreview_target_1 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 111 ObsidianShardsResultpreview_target_2 "−15" Details="穿刺 · 豁免成功·半伤"
+caption 111 ObsidianShardsResultpreview_target_3 "−15" Details="穿刺 · 豁免成功·半伤"
+stage 115 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens e21fee9d 1c5c2349 c668c2fd fd574bbe 02d0453d 771b70cd 771b70cd 365d7667
+hash effects 3955aefb 5c77080a 738e1542 3af24264 8996450f 1d59673b 0a3a3f0e 3014e71b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2715e7d5 7fcf2896 46e62a5e 6a0ca00d e6fac962
+hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
+final 085dd146
+case shield
+player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ObsidianShards Charge -7.000 0.840
+sound 58 ObsidianShards Flight -6.000 0.780
+stage 58 Strike
+sound 109 ObsidianShards Impact -4.000 0.760
+stage 109 Impact
+impact 109
+caption 111 ObsidianShardsResultpreview_target_0 "护盾 −30" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_1 "护盾 −30" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_2 "护盾 −30" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_3 "护盾 −30" Details="穿刺"
+stage 115 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens e21fee9d 1c5c2349 c668c2fd 07c1e3d2 5d1b01ab 982ef428 982ef428 749afffb
+hash effects 3955aefb 5c77080a 738e1542 3af24264 8996450f 1d59673b 0a3a3f0e 3014e71b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8c07d70d 45090aee 9141327f 100dcb95 9ccdfe14
+hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
+final e9bfc009
+case kill
+player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ObsidianShards Charge -7.000 0.840
+sound 58 ObsidianShards Flight -6.000 0.780
+stage 58 Strike
+sound 109 ObsidianShards Impact -4.000 0.760
+stage 109 Impact
+impact 109
+caption 111 ObsidianShardsResultpreview_target_0 "−18" Details="穿刺 · 破甲联动"
+caption 111 ObsidianShardsResultpreview_target_1 "−18" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_2 "−18" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_3 "−18" Details="穿刺"
+stage 115 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens 57ef576e d78125fb 84f9fcea ccf6cdab 7b4eca35 dd7aa4a3 a199848c 043205f0
+hash effects 3955aefb 5c77080a 738e1542 3af24264 8996450f 1d59673b 0a3a3f0e 3014e71b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 7a77b8a9 e038607a c4fb152d 534012b0 72597e3e
+hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
+final d2ce8d84
+case blocked
+player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ObsidianShards Charge -7.000 0.840
+sound 58 ObsidianShards Flight -6.000 0.780
+stage 58 Strike
+sound 109 ObsidianShards Blocked -4.000 0.860
+stage 109 Impact
+impact 109
+caption 111 ObsidianShardsBarrierpreview_barrier "阻断"
+stage 115 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens e21fee9d 1c5c2349 c668c2fd e545432a 80aff24a 982ef428 982ef428 749afffb
+hash effects b7a1aee5 690b3530 5daabfee 27fd979a ac9ec6d2 1dc54bcb 29d8cef5 6533862c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 326f423a c94a6c7b 7fb17ef6 57233815 38b45436
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 8e874a4d
+final e9bfc009
+case fizzle
+player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=0.7200
+stage 0 Anticipation
+sound 0 ObsidianShards Charge -7.000 0.840
+sound 58 ObsidianShards Fizzle -6.000 0.900
+stage 58 Strike
+stage 87 None
+end 87 finished=True
+hash tokens e21fee9d 1c5c2349 aefdc2ab
+hash effects fc2827f1 d738e53e a3718d5a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986
+final e9bfc009
+case north_height
+player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ObsidianShards Charge -7.000 0.840
+sound 58 ObsidianShards Flight -6.000 0.780
+stage 58 Strike
+sound 109 ObsidianShards Impact -4.000 0.760
+stage 109 Impact
+impact 109
+caption 111 ObsidianShardsResultpreview_target_0 "−30" Details="穿刺 · 破甲联动"
+caption 111 ObsidianShardsResultpreview_target_1 "−30" Details="穿刺"
+stage 115 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens dd878f14 ea93314a a371b72b 00ec24a0 cd38a239 86c5a08f 86c5a08f 86f6c720
+hash effects 17b993dc c44fbf65 4025aea7 21e0da71 40a71d88 6684f8b2 822eff6c 3cf2fd37
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 db7c33f9 51a4fcd6 22c3a664 55aa122d 312ca519
+hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
+final d92cfcbd
+case artless_caster
+player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ObsidianShards Charge -7.000 0.840
+sound 58 ObsidianShards Flight -6.000 0.780
+stage 58 Strike
+sound 109 ObsidianShards Impact -4.000 0.760
+stage 109 Impact
+impact 109
+caption 111 ObsidianShardsResultpreview_target_0 "−30" Details="穿刺 · 破甲联动"
+caption 111 ObsidianShardsResultpreview_target_1 "−30" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_2 "−30" Details="穿刺"
+caption 111 ObsidianShardsResultpreview_target_3 "−30" Details="穿刺"
+stage 115 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens 63d32b2f 7661d2dc 947e6d85 244d0137 ba018441 6492179e bc9f14af a3679d0f
+hash effects a37a6fea 9dd155ca 6fca96d2 2bfba435 8baf651b b19ce114 5a33731a 1d073fc8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 178fbd57 7c51594c 2f06d2d2 5a1cd9ec 52efc6b6
+hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
+final 868f243f

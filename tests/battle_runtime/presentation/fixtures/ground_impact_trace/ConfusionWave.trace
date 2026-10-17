@@ -1,0 +1,156 @@
+kind ConfusionWave
+case damage
+player BattleConfusionWavePresentationPlayer ContactTime=0.8970 DurationSeconds=1.8420
+stage 0 Anticipation
+sound 0 ConfusionWave Charge -7.000 0.760
+sound 56 ConfusionWave Flight -7.000 0.720
+stage 56 Strike
+sound 108 ConfusionWave Impact -6.000 0.740
+stage 108 Impact
+impact 108
+caption 108 ConfusionWaveResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_1 "−30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_2 "−30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_3 "−30" Details="心灵 · 标记"
+stage 114 Recovery
+stage 222 None
+end 222 finished=True
+hash tokens a0bea644 0bd06770 454339cc 0c031eea 9db0eddb 7d20be6e 7d20be6e f68a4011
+hash effects 559cd101 ed0a0d9d 64298dba 64979033 cb1d35f0 1bde9cb8 9a1d479c 148edc25
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d3114372 10755ff4 66356e8b 6ace8b13 87d6cb21
+hash camera bfefe986 bfefe986 bfefe986 b45bb65f 85373268 bfefe986 bfefe986 aecc4643
+final 9879b58a
+case save
+player BattleConfusionWavePresentationPlayer ContactTime=0.8970 DurationSeconds=1.8420
+stage 0 Anticipation
+sound 0 ConfusionWave Charge -7.000 0.760
+sound 56 ConfusionWave Flight -7.000 0.720
+stage 56 Strike
+sound 108 ConfusionWave Impact -6.000 0.740
+stage 108 Impact
+impact 108
+caption 108 ConfusionWaveResultpreview_target_0 "−30" Details="心灵"
+caption 108 ConfusionWaveResultpreview_target_1 "−30" Details="心灵"
+caption 108 ConfusionWaveResultpreview_target_2 "−30" Details="心灵"
+caption 108 ConfusionWaveResultpreview_target_3 "−30" Details="心灵"
+stage 114 Recovery
+stage 222 None
+end 222 finished=True
+hash tokens a0bea644 0bd06770 454339cc 0c031eea 9db0eddb 7d20be6e 7d20be6e f68a4011
+hash effects c472f9c5 11f24359 e6685e80 08d05268 16455163 4c7b523a 91091649 63601e75
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4cc2d4fe 975997f0 889a6a90 8af28ba4 e251a89f
+hash camera bfefe986 bfefe986 bfefe986 b45bb65f 85373268 bfefe986 bfefe986 aecc4643
+final 9879b58a
+case shield
+player BattleConfusionWavePresentationPlayer ContactTime=0.8970 DurationSeconds=1.8420
+stage 0 Anticipation
+sound 0 ConfusionWave Charge -7.000 0.760
+sound 56 ConfusionWave Flight -7.000 0.720
+stage 56 Strike
+sound 108 ConfusionWave Impact -6.000 0.740
+stage 108 Impact
+impact 108
+caption 108 ConfusionWaveResultpreview_target_0 "护盾 −30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_1 "护盾 −30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_2 "护盾 −30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_3 "护盾 −30" Details="心灵 · 标记"
+stage 114 Recovery
+stage 222 None
+end 222 finished=True
+hash tokens a0bea644 0bd06770 454339cc 64eb94c3 4933918c 82d38113 82d38113 3c155ff4
+hash effects 559cd101 ed0a0d9d 64298dba 64979033 cb1d35f0 1bde9cb8 9a1d479c 148edc25
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c35a3de6 03889ed2 c114a5cd 28fd9b68 28a65411
+hash camera bfefe986 bfefe986 bfefe986 b45bb65f 85373268 bfefe986 bfefe986 aecc4643
+final d0582169
+case kill
+player BattleConfusionWavePresentationPlayer ContactTime=0.8970 DurationSeconds=1.8420
+stage 0 Anticipation
+sound 0 ConfusionWave Charge -7.000 0.760
+sound 56 ConfusionWave Flight -7.000 0.720
+stage 56 Strike
+sound 108 ConfusionWave Impact -6.000 0.740
+stage 108 Impact
+impact 108
+caption 108 ConfusionWaveResultpreview_target_0 "−18" Details="心灵"
+caption 108 ConfusionWaveResultpreview_target_1 "−18" Details="心灵"
+caption 108 ConfusionWaveResultpreview_target_2 "−18" Details="心灵"
+caption 108 ConfusionWaveResultpreview_target_3 "−18" Details="心灵"
+stage 114 Recovery
+stage 222 None
+end 222 finished=True
+hash tokens 35117e6b 3f0d5772 fdc59ff9 997182a0 05960eac bae018b7 72d5183f 715f151c
+hash effects c472f9c5 11f24359 e6685e80 08d05268 16455163 4c7b523a 91091649 63601e75
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 36db49c6 3b2b22d7 1996f1e1 303feddc fe89e6de
+hash camera bfefe986 bfefe986 bfefe986 b45bb65f 85373268 bfefe986 bfefe986 aecc4643
+final ca79b6d3
+case blocked
+player BattleConfusionWavePresentationPlayer ContactTime=0.8970 DurationSeconds=1.8420
+stage 0 Anticipation
+sound 0 ConfusionWave Charge -7.000 0.760
+sound 56 ConfusionWave Flight -7.000 0.720
+stage 56 Strike
+sound 108 ConfusionWave Blocked -6.000 0.740
+stage 108 Impact
+impact 108
+caption 108 ConfusionWaveBarrierpreview_barrier "阻断"
+stage 114 Recovery
+stage 222 None
+end 222 finished=True
+hash tokens a0bea644 0bd06770 454339cc 16aa2aa7 8a0e5eef 82d38113 82d38113 3c155ff4
+hash effects e07cba21 36842a94 98e35378 bd860caf 34a59e79 d5b8172e 6d9a62e9 77ffd6b5
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6d1f0862 de40622a 3ebe5e21 3d3fc4a2 f813457e
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
+final d0582169
+case fizzle
+player BattleConfusionWavePresentationPlayer ContactTime=0.8970 DurationSeconds=0.7000
+stage 0 Anticipation
+sound 0 ConfusionWave Charge -7.000 0.760
+sound 56 ConfusionWave Fizzle -7.000 0.720
+stage 56 Strike
+stage 84 None
+end 84 finished=True
+hash tokens a0bea644 0bd06770 00f50683
+hash effects 1f12aca4 b76f7a0d 8b434e95
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 8e874a4d
+final d0582169
+case north_height
+player BattleConfusionWavePresentationPlayer ContactTime=0.8970 DurationSeconds=1.8420
+stage 0 Anticipation
+sound 0 ConfusionWave Charge -7.000 0.760
+sound 56 ConfusionWave Flight -7.000 0.720
+stage 56 Strike
+sound 108 ConfusionWave Impact -6.000 0.740
+stage 108 Impact
+impact 108
+caption 108 ConfusionWaveResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_1 "−30" Details="心灵 · 标记"
+stage 114 Recovery
+stage 222 None
+end 222 finished=True
+hash tokens 6e992cd2 efba47a3 fd154c20 04b1c6b7 94d222b3 a5f3f30e a5f3f30e 600ec40a
+hash effects f3c26d04 68e2ae38 a4967bfd 0153ef0e 5456642c ef929980 6c5d26d8 2aef438a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 70d11156 0c0d82c4 b65506e2 a35c0d62 b0b04432
+hash camera bfefe986 bfefe986 bfefe986 b45bb65f 85373268 bfefe986 bfefe986 aecc4643
+final 34969149
+case artless_caster
+player BattleConfusionWavePresentationPlayer ContactTime=0.8970 DurationSeconds=1.8420
+stage 0 Anticipation
+sound 0 ConfusionWave Charge -7.000 0.760
+sound 56 ConfusionWave Flight -7.000 0.720
+stage 56 Strike
+sound 108 ConfusionWave Impact -6.000 0.740
+stage 108 Impact
+impact 108
+caption 108 ConfusionWaveResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_1 "−30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_2 "−30" Details="心灵 · 标记"
+caption 108 ConfusionWaveResultpreview_target_3 "−30" Details="心灵 · 标记"
+stage 114 Recovery
+stage 222 None
+end 222 finished=True
+hash tokens 09e346ad 220044eb d882e182 c7cd925e 4fec71dc cb203849 3082e998 550775c6
+hash effects e2981ab5 299c0f08 5fa6f899 d28bb26a 1fc7a466 5320546b 9bad2b32 12fe3d73
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d3114372 10755ff4 66356e8b 6ace8b13 87d6cb21
+hash camera bfefe986 bfefe986 bfefe986 b45bb65f 85373268 bfefe986 bfefe986 aecc4643
+final 57c543b7

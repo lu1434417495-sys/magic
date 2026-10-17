@@ -1,0 +1,156 @@
+kind ArcaneCataclysm
+case damage
+player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
+stage 0 Anticipation
+sound 0 ArcaneCataclysm Charge -6.000 0.780
+sound 72 ArcaneCataclysm Flight -6.000 0.720
+stage 72 Strike
+sound 112 ArcaneCataclysm Impact -3.000 0.680
+stage 112 Impact
+impact 112
+caption 114 ArcaneCataclysmResultpreview_target_0 "−30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_1 "−30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_2 "−30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_3 "−30" Details="力场 · 奥术脆弱"
+stage 122 Recovery
+stage 232 None
+end 232 finished=True
+hash tokens e21fee9d f9f39514 d987485c b2a2b085 5c823850 3daccefa 88b36ef6 020436f1
+hash effects 0285a06b b182c484 fb2400f3 202d1a44 c12b4104 1bb8f012 4939df79 04fb2a24
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 53d33db9 52ff5480 91b9d91a bbf07ac4 dabf253f
+hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
+final 47568d13
+case save
+player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
+stage 0 Anticipation
+sound 0 ArcaneCataclysm Charge -6.000 0.780
+sound 72 ArcaneCataclysm Flight -6.000 0.720
+stage 72 Strike
+sound 112 ArcaneCataclysm Impact -3.000 0.680
+stage 112 Impact
+impact 112
+caption 114 ArcaneCataclysmResultpreview_target_0 "−15" Details="力场 · 豁免成功·半伤"
+caption 114 ArcaneCataclysmResultpreview_target_1 "−15" Details="力场 · 豁免成功·半伤"
+caption 114 ArcaneCataclysmResultpreview_target_2 "−15" Details="力场 · 豁免成功·半伤"
+caption 114 ArcaneCataclysmResultpreview_target_3 "−15" Details="力场 · 豁免成功·半伤"
+stage 122 Recovery
+stage 232 None
+end 232 finished=True
+hash tokens e21fee9d f9f39514 d987485c b2931e0c 8a0f51ec a7d40d8f 771b70cd 3b1da464
+hash effects 0285a06b b182c484 fb2400f3 202d1a44 c12b4104 1bb8f012 4939df79 04fb2a24
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 afe1c425 24092be8 d4681ddc 4ea9b626 a8d94008
+hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
+final 085dd146
+case shield
+player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
+stage 0 Anticipation
+sound 0 ArcaneCataclysm Charge -6.000 0.780
+sound 72 ArcaneCataclysm Flight -6.000 0.720
+stage 72 Strike
+sound 112 ArcaneCataclysm Impact -3.000 0.680
+stage 112 Impact
+impact 112
+caption 114 ArcaneCataclysmResultpreview_target_0 "护盾 −30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_1 "护盾 −30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_2 "护盾 −30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_3 "护盾 −30" Details="力场 · 奥术脆弱"
+stage 122 Recovery
+stage 232 None
+end 232 finished=True
+hash tokens e21fee9d f9f39514 d987485c f9c193cd 8f9cdd98 6ec248c4 982ef428 1bce7a10
+hash effects 0285a06b b182c484 fb2400f3 202d1a44 c12b4104 1bb8f012 4939df79 04fb2a24
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 3bcf5760 e4e04744 9a978140 c7f9dba7 306718d7
+hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
+final e9bfc009
+case kill
+player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
+stage 0 Anticipation
+sound 0 ArcaneCataclysm Charge -6.000 0.780
+sound 72 ArcaneCataclysm Flight -6.000 0.720
+stage 72 Strike
+sound 112 ArcaneCataclysm Impact -3.000 0.680
+stage 112 Impact
+impact 112
+caption 114 ArcaneCataclysmResultpreview_target_0 "−18" Details="力场"
+caption 114 ArcaneCataclysmResultpreview_target_1 "−18" Details="力场"
+caption 114 ArcaneCataclysmResultpreview_target_2 "−18" Details="力场"
+caption 114 ArcaneCataclysmResultpreview_target_3 "−18" Details="力场"
+stage 122 Recovery
+stage 232 None
+end 232 finished=True
+hash tokens 57ef576e 0547b37e ac5e231c 1c9bc3a7 e3905686 1efde86d bfb1cb41 9a549770
+hash effects 0285a06b b182c484 fb2400f3 202d1a44 c12b4104 1bb8f012 4939df79 04fb2a24
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 42db5e39 871aa084 e61c3508 81a26861 5ba2e591
+hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
+final d2ce8d84
+case blocked
+player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
+stage 0 Anticipation
+sound 0 ArcaneCataclysm Charge -6.000 0.780
+sound 72 ArcaneCataclysm Flight -6.000 0.720
+stage 72 Strike
+sound 112 ArcaneCataclysm Blocked -3.000 0.820
+stage 112 Impact
+impact 112
+caption 114 ArcaneCataclysmBarrierpreview_barrier "阻断"
+stage 122 Recovery
+stage 232 None
+end 232 finished=True
+hash tokens e21fee9d f9f39514 d987485c e6ac4ef4 a494b9d1 6ec248c4 982ef428 1bce7a10
+hash effects 5c48f8f1 857a0608 b79aa11a 71cc3c25 3871b4eb 4c518bd9 3db81fdf 2ab76e7c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ac365aa4 698294cc 11718f8b 5b515250 700333b8
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 93920784
+final e9bfc009
+case fizzle
+player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=0.8400
+stage 0 Anticipation
+sound 0 ArcaneCataclysm Charge -6.000 0.780
+sound 72 ArcaneCataclysm Fizzle -6.000 0.900
+stage 72 Strike
+stage 101 None
+end 101 finished=True
+hash tokens e21fee9d f9f39514 d987485c 4cdff7dc
+hash effects e89b5f30 1da197c9 658a9e08 d3512ea8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986 6f6e354e
+final e9bfc009
+case north_height
+player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
+stage 0 Anticipation
+sound 0 ArcaneCataclysm Charge -6.000 0.780
+sound 72 ArcaneCataclysm Flight -6.000 0.720
+stage 72 Strike
+sound 112 ArcaneCataclysm Impact -3.000 0.680
+stage 112 Impact
+impact 112
+caption 114 ArcaneCataclysmResultpreview_target_0 "−30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_1 "−30" Details="力场 · 奥术脆弱"
+stage 122 Recovery
+stage 232 None
+end 232 finished=True
+hash tokens dd878f14 ec99fde7 f04e2ba4 26d67f17 3a3493f6 eaafd986 86c5a08f 30275c70
+hash effects c2606b85 82f4121c fce4c980 3062a985 1a47e4c9 45683380 1e6290d6 e89c77f6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e14b0f52 93019276 b00ab6a8 143a7074 64c3991d
+hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
+final d92cfcbd
+case artless_caster
+player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
+stage 0 Anticipation
+sound 0 ArcaneCataclysm Charge -6.000 0.780
+sound 72 ArcaneCataclysm Flight -6.000 0.720
+stage 72 Strike
+sound 112 ArcaneCataclysm Impact -3.000 0.680
+stage 112 Impact
+impact 112
+caption 114 ArcaneCataclysmResultpreview_target_0 "−30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_1 "−30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_2 "−30" Details="力场 · 奥术脆弱"
+caption 114 ArcaneCataclysmResultpreview_target_3 "−30" Details="力场 · 奥术脆弱"
+stage 122 Recovery
+stage 232 None
+end 232 finished=True
+hash tokens b8f34c48 220e01f1 33ccbe09 7f830014 098a38d6 e20b9a22 f03fb59c e4a86ecf
+hash effects c6dcdcdd 5a81cf70 13165537 b0c32d8a cde60b72 c4bb0eb3 79018b7b c1d35940
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 53d33db9 52ff5480 91b9d91a bbf07ac4 dabf253f
+hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
+final 868f243f

@@ -1,0 +1,156 @@
+kind HailStorm
+case damage
+player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
+stage 0 Anticipation
+sound 0 HailStorm Charge -5.000 1.000
+sound 68 HailStorm Flight -5.000 1.000
+stage 68 Strike
+sound 148 HailStorm Impact -4.000 1.000
+stage 148 Impact
+impact 148
+caption 150 HailStormResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 155 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens ebda1301 f9f39514 db5d0ca3 1ea04c7a a494b9d1 a294e8b8 88b36ef6 07d96c6c
+hash effects 49b7d35d 39c75191 6d34f52d 980dab3c fa2981d1 da341424 83d08c43 ebac0ff1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 8acdf404 d98c4bf9 e38e4b9e
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
+final 47568d13
+case save
+player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
+stage 0 Anticipation
+sound 0 HailStorm Charge -5.000 1.000
+sound 68 HailStorm Flight -5.000 1.000
+stage 68 Strike
+sound 148 HailStorm Impact -4.000 1.000
+stage 148 Impact
+impact 148
+caption 150 HailStormResultpreview_target_0 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 150 HailStormResultpreview_target_1 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 150 HailStormResultpreview_target_2 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 150 HailStormResultpreview_target_3 "−15" Details="寒冰 · 豁免成功·半伤"
+stage 155 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens ebda1301 f9f39514 db5d0ca3 1ea04c7a a494b9d1 412a7f72 771b70cd 16291300
+hash effects 49b7d35d 39c75191 6d34f52d 980dab3c fa2981d1 da341424 83d08c43 ebac0ff1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 14ab8f8a 4590a14a 1f98b441
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
+final 085dd146
+case shield
+player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
+stage 0 Anticipation
+sound 0 HailStorm Charge -5.000 1.000
+sound 68 HailStorm Flight -5.000 1.000
+stage 68 Strike
+sound 148 HailStorm Impact -4.000 1.000
+stage 148 Impact
+impact 148
+caption 150 HailStormResultpreview_target_0 "护盾 −30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_1 "护盾 −30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_2 "护盾 −30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_3 "护盾 −30" Details="寒冰 · 减速"
+stage 155 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens ebda1301 f9f39514 db5d0ca3 1ea04c7a a494b9d1 57f7487b 982ef428 ab075b92
+hash effects 49b7d35d 39c75191 6d34f52d 980dab3c fa2981d1 da341424 83d08c43 ebac0ff1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 123e5173 3152b58d e9d91211
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
+final e9bfc009
+case kill
+player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
+stage 0 Anticipation
+sound 0 HailStorm Charge -5.000 1.000
+sound 68 HailStorm Flight -5.000 1.000
+stage 68 Strike
+sound 148 HailStorm Impact -4.000 1.000
+stage 148 Impact
+impact 148
+caption 150 HailStormResultpreview_target_0 "−18" Details="寒冰"
+caption 150 HailStormResultpreview_target_1 "−18" Details="寒冰"
+caption 150 HailStormResultpreview_target_2 "−18" Details="寒冰"
+caption 150 HailStormResultpreview_target_3 "−18" Details="寒冰"
+stage 155 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens 65d81327 0547b37e be2f15d8 06f8906c dae62894 92f5b98a 4549ee7a e63b36f5
+hash effects 49b7d35d 39c75191 6d34f52d 980dab3c fa2981d1 da341424 83d08c43 ebac0ff1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 fa1e0c2e 6e23cc61 7f11857f
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
+final d2ce8d84
+case blocked
+player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
+stage 0 Anticipation
+sound 0 HailStorm Charge -5.000 1.000
+sound 68 HailStorm Flight -5.000 1.000
+stage 68 Strike
+sound 148 HailStorm Blocked -4.000 1.000
+stage 148 Impact
+impact 148
+caption 150 HailStormBarrierpreview_barrier "阻断"
+stage 155 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens ebda1301 f9f39514 db5d0ca3 1ea04c7a a494b9d1 982ef428 982ef428 ab075b92
+hash effects b141d995 974c9d79 daac843f 2e9049ac ff0ba329 8678ae2f 2cd3340d 5e89f3f7
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4edc8259 d0900745 3ce62793
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final e9bfc009
+case fizzle
+player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=0.8000
+stage 0 Anticipation
+sound 0 HailStorm Charge -5.000 1.000
+sound 68 HailStorm Fizzle -5.000 1.000
+stage 68 Strike
+stage 97 None
+end 97 finished=True
+hash tokens ebda1301 f9f39514 db5d0ca3 d709aea5
+hash effects f0d467a7 0d2f6c0c 59b7c7c9 9f496914
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986 aa6dd7fa
+final e9bfc009
+case north_height
+player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
+stage 0 Anticipation
+sound 0 HailStorm Charge -5.000 1.000
+sound 68 HailStorm Flight -5.000 1.000
+stage 68 Strike
+sound 148 HailStorm Impact -4.000 1.000
+stage 148 Impact
+impact 148
+caption 150 HailStormResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_1 "−30" Details="寒冰 · 减速"
+stage 155 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens d4834084 ec99fde7 3d1a796a 64f559fe a8a00861 4798f0ae 86c5a08f 792df70a
+hash effects 620d8427 bc0503a5 cdf802eb 38520406 7acff1ea 50efa5d6 29884009 6e4cc3c6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 10f8073a 1b3aacd9 a08cfd80
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
+final d92cfcbd
+case artless_caster
+player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
+stage 0 Anticipation
+sound 0 HailStorm Charge -5.000 1.000
+sound 68 HailStorm Flight -5.000 1.000
+stage 68 Strike
+sound 148 HailStorm Impact -4.000 1.000
+stage 148 Impact
+impact 148
+caption 150 HailStormResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 150 HailStormResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 155 Recovery
+stage 229 None
+end 229 finished=True
+hash tokens 55c48c1d 0b810cfd 07d16477 789efa59 789efa59 785af436 e09756f8 559cc43e
+hash effects 24abd272 4572739e f64c2cdf 4b081e71 14c479b3 fcafc33b 384285f0 c3573c6d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 8acdf404 d98c4bf9 e38e4b9e
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
+final 868f243f

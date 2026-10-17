@@ -1,0 +1,156 @@
+kind PhoenixArc
+case damage
+player BattlePhoenixArcPresentationPlayer ContactTime=0.7980 DurationSeconds=1.7680
+stage 0 Anticipation
+sound 0 PhoenixArc Charge -5.000 1.120
+sound 46 PhoenixArc Flight -4.000 1.180
+stage 46 Strike
+sound 96 PhoenixArc Impact -3.000 1.180
+stage 96 Impact
+impact 96
+caption 96 PhoenixArcResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 102 Recovery
+stage 213 None
+end 213 finished=True
+hash tokens 78087e21 991092c2 25cf2a50 d155fca8 014c4c96 aef72ce0 aef72ce0 9781af99
+hash effects 1687588c 07b125f9 8f4f2ced 42195354 28d85053 20395afd 63219afb f6500148
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f5d227a5 b1b6e759 e29bfb90 d32f33f7 1bc21381
+hash camera bfefe986 bfefe986 bfefe986 6eac7e31 bfefe986 bfefe986 bfefe986 69bf386d
+final 275b7410
+case save
+player BattlePhoenixArcPresentationPlayer ContactTime=0.7980 DurationSeconds=1.7680
+stage 0 Anticipation
+sound 0 PhoenixArc Charge -5.000 1.120
+sound 46 PhoenixArc Flight -4.000 1.180
+stage 46 Strike
+sound 96 PhoenixArc Impact -3.000 1.180
+stage 96 Impact
+impact 96
+caption 96 PhoenixArcResultpreview_target_0 "−15" Details="火焰 · 豁免成功·半伤"
+caption 96 PhoenixArcResultpreview_target_1 "−15" Details="火焰 · 豁免成功·半伤"
+caption 96 PhoenixArcResultpreview_target_2 "−15" Details="火焰 · 豁免成功·半伤"
+caption 96 PhoenixArcResultpreview_target_3 "−15" Details="火焰 · 豁免成功·半伤"
+stage 102 Recovery
+stage 213 None
+end 213 finished=True
+hash tokens 78087e21 991092c2 25cf2a50 9bec02cf 0c8b9249 917b7311 917b7311 5b27d6dd
+hash effects 1687588c 07b125f9 8f4f2ced 42195354 28d85053 20395afd 63219afb f6500148
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f19fcb96 48e0e2cf f0d8d1c6 fda42089 91104e19
+hash camera bfefe986 bfefe986 bfefe986 6eac7e31 bfefe986 bfefe986 bfefe986 69bf386d
+final 50021496
+case shield
+player BattlePhoenixArcPresentationPlayer ContactTime=0.7980 DurationSeconds=1.7680
+stage 0 Anticipation
+sound 0 PhoenixArc Charge -5.000 1.120
+sound 46 PhoenixArc Flight -4.000 1.180
+stage 46 Strike
+sound 96 PhoenixArc Impact -3.000 1.180
+stage 96 Impact
+impact 96
+caption 96 PhoenixArcResultpreview_target_0 "护盾 −30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_1 "护盾 −30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_2 "护盾 −30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_3 "护盾 −30" Details="火焰 · 灼烧"
+stage 102 Recovery
+stage 213 None
+end 213 finished=True
+hash tokens 78087e21 991092c2 25cf2a50 f7289bbc 948d31ee b7da84b2 b7da84b2 66afe8fd
+hash effects 1687588c 07b125f9 8f4f2ced 42195354 28d85053 20395afd 63219afb f6500148
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2c0e768b e2f067ef 09dde3c6 f00a114d f9460264
+hash camera bfefe986 bfefe986 bfefe986 6eac7e31 bfefe986 bfefe986 bfefe986 69bf386d
+final f81419ff
+case kill
+player BattlePhoenixArcPresentationPlayer ContactTime=0.7980 DurationSeconds=1.7680
+stage 0 Anticipation
+sound 0 PhoenixArc Charge -5.000 1.120
+sound 46 PhoenixArc Flight -4.000 1.180
+stage 46 Strike
+sound 96 PhoenixArc Impact -3.000 1.180
+stage 96 Impact
+impact 96
+caption 96 PhoenixArcResultpreview_target_0 "−18" Details="火焰"
+caption 96 PhoenixArcResultpreview_target_1 "−18" Details="火焰"
+caption 96 PhoenixArcResultpreview_target_2 "−18" Details="火焰"
+caption 96 PhoenixArcResultpreview_target_3 "−18" Details="火焰"
+stage 102 Recovery
+stage 213 None
+end 213 finished=True
+hash tokens 82cee4bb 699a0a0e c2217e01 a10968b5 97dae5ea 285defb3 06b3693c e63b9543
+hash effects 1687588c 07b125f9 8f4f2ced 42195354 28d85053 20395afd 63219afb f6500148
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 7b5065ea 9e3282b0 a185745b f1aa3bd5 1ed0076d
+hash camera bfefe986 bfefe986 bfefe986 6eac7e31 bfefe986 bfefe986 bfefe986 69bf386d
+final 71b241dc
+case blocked
+player BattlePhoenixArcPresentationPlayer ContactTime=0.7980 DurationSeconds=1.7680
+stage 0 Anticipation
+sound 0 PhoenixArc Charge -5.000 1.120
+sound 46 PhoenixArc Flight -4.000 1.180
+stage 46 Strike
+sound 96 PhoenixArc Blocked -3.000 0.960
+stage 96 Impact
+impact 96
+caption 96 PhoenixArcBarrierpreview_barrier "阻断"
+stage 102 Recovery
+stage 213 None
+end 213 finished=True
+hash tokens 78087e21 991092c2 25cf2a50 18ef8832 f17fe2fb b7da84b2 b7da84b2 66afe8fd
+hash effects 09a37a4b 29b3ae06 b2937736 aabb2195 d3e71293 2ac0c768 1542008e 6a107936
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 dbdc7ed7 8b697941 a439b490 af2e4560 a6011f84
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
+final f81419ff
+case fizzle
+player BattlePhoenixArcPresentationPlayer ContactTime=0.7980 DurationSeconds=0.6200
+stage 0 Anticipation
+sound 0 PhoenixArc Charge -5.000 1.120
+sound 46 PhoenixArc Fizzle -4.000 1.180
+stage 46 Strike
+stage 75 None
+end 75 finished=True
+hash tokens 78087e21 991092c2 486812ae
+hash effects 705ba233 32412520 20fb94a2
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 c9b5f179
+final f81419ff
+case north_height
+player BattlePhoenixArcPresentationPlayer ContactTime=0.7980 DurationSeconds=1.7680
+stage 0 Anticipation
+sound 0 PhoenixArc Charge -5.000 1.120
+sound 46 PhoenixArc Flight -4.000 1.180
+stage 46 Strike
+sound 96 PhoenixArc Impact -3.000 1.180
+stage 96 Impact
+impact 96
+caption 96 PhoenixArcResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+stage 102 Recovery
+stage 213 None
+end 213 finished=True
+hash tokens d5409cb3 e8084f83 438b8c02 03917d45 a0818ca9 969e209e 969e209e 3c3a5d12
+hash effects 6c8bb90b 244d41ec dfe47ecd a695f3f3 f3c0b06d 66864111 a5c19192 ffc02955
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4d22fa3b eec8f99b 2a7c031d a563d440 cc541deb
+hash camera bfefe986 bfefe986 bfefe986 6eac7e31 bfefe986 bfefe986 bfefe986 69bf386d
+final b0ee9a7e
+case artless_caster
+player BattlePhoenixArcPresentationPlayer ContactTime=0.7980 DurationSeconds=1.7680
+stage 0 Anticipation
+sound 0 PhoenixArc Charge -5.000 1.120
+sound 46 PhoenixArc Flight -4.000 1.180
+stage 46 Strike
+sound 96 PhoenixArc Impact -3.000 1.180
+stage 96 Impact
+impact 96
+caption 96 PhoenixArcResultpreview_target_0 "−30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_1 "−30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_2 "−30" Details="火焰 · 灼烧"
+caption 96 PhoenixArcResultpreview_target_3 "−30" Details="火焰 · 灼烧"
+stage 102 Recovery
+stage 213 None
+end 213 finished=True
+hash tokens b60f26a5 43a9b1b9 66b78c50 565ee574 fc76523d 3fe8e045 56c5f84c 2d8ee949
+hash effects 90062262 22948d6b a4f51d29 a176c49d d1637370 4bbb56aa 15c9333a 452b7eb5
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f5d227a5 b1b6e759 e29bfb90 d32f33f7 1bc21381
+hash camera bfefe986 bfefe986 bfefe986 6eac7e31 bfefe986 bfefe986 bfefe986 69bf386d
+final 83755539

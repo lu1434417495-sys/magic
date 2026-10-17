@@ -1,0 +1,156 @@
+kind HallucinatoryField
+case damage
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8900 DurationSeconds=2.1600
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.154
+sound 54 OrganicBurst Flight -7.000 1.086
+stage 54 Strike
+sound 107 OrganicBurst Impact -6.000 1.120
+stage 107 Impact
+impact 107
+caption 108 OrganicBurstResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_1 "−30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_2 "−30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_3 "−30" Details="心灵 · 标记"
+stage 113 Recovery
+stage 260 None
+end 260 finished=True
+hash tokens cddcd545 7eced4c1 f4631ec0 f273efb9 1703a002 9cc32ce2 03774609 88b36ef6 07d96c6c
+hash effects 3b53a537 1b822f4f 77212ef4 fc7622f3 72004de5 7dc2a78b 15612561 83eb9095 21c7bed1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9d775b71 4fcd598f 728542ed 213550bf cc36be12 50f528f2
+hash camera bfefe986 bfefe986 bfefe986 05378c7b f4313f6d bfefe986 bfefe986 bfefe986 fcc4e920
+final 47568d13
+case save
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8900 DurationSeconds=2.1600
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.154
+sound 54 OrganicBurst Flight -7.000 1.086
+stage 54 Strike
+sound 107 OrganicBurst Impact -6.000 1.120
+stage 107 Impact
+impact 107
+caption 108 OrganicBurstResultpreview_target_0 "−15" Details="心灵 · 豁免成功·半伤"
+caption 108 OrganicBurstResultpreview_target_1 "−15" Details="心灵 · 豁免成功·半伤"
+caption 108 OrganicBurstResultpreview_target_2 "−15" Details="心灵 · 豁免成功·半伤"
+caption 108 OrganicBurstResultpreview_target_3 "−15" Details="心灵 · 豁免成功·半伤"
+stage 113 Recovery
+stage 260 None
+end 260 finished=True
+hash tokens cddcd545 7eced4c1 f4631ec0 19d6d762 7856f195 e3e1fc82 69c23d79 771b70cd 16291300
+hash effects 3b53a537 1b822f4f 77212ef4 fc7622f3 72004de5 7dc2a78b 15612561 83eb9095 21c7bed1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 92530227 b761240f bf738a0f 5d2fbb40 ba64e8e6 2b7478a5
+hash camera bfefe986 bfefe986 bfefe986 05378c7b f4313f6d bfefe986 bfefe986 bfefe986 fcc4e920
+final 085dd146
+case shield
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8900 DurationSeconds=2.1600
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.154
+sound 54 OrganicBurst Flight -7.000 1.086
+stage 54 Strike
+sound 107 OrganicBurst Impact -6.000 1.120
+stage 107 Impact
+impact 107
+caption 108 OrganicBurstResultpreview_target_0 "护盾 −30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_1 "护盾 −30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_2 "护盾 −30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_3 "护盾 −30" Details="心灵 · 标记"
+stage 113 Recovery
+stage 260 None
+end 260 finished=True
+hash tokens cddcd545 7eced4c1 f4631ec0 b571489f cd4e2138 9754a663 ae098ab3 982ef428 ab075b92
+hash effects 3b53a537 1b822f4f 77212ef4 fc7622f3 72004de5 7dc2a78b 15612561 83eb9095 21c7bed1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ed70c4b7 0cc96225 b38ff61c 659532c2 c9918097 bbf536bc
+hash camera bfefe986 bfefe986 bfefe986 05378c7b f4313f6d bfefe986 bfefe986 bfefe986 fcc4e920
+final e9bfc009
+case kill
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8900 DurationSeconds=2.1600
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.154
+sound 54 OrganicBurst Flight -7.000 1.086
+stage 54 Strike
+sound 107 OrganicBurst Impact -6.000 1.120
+stage 107 Impact
+impact 107
+caption 108 OrganicBurstResultpreview_target_0 "−18" Details="心灵"
+caption 108 OrganicBurstResultpreview_target_1 "−18" Details="心灵"
+caption 108 OrganicBurstResultpreview_target_2 "−18" Details="心灵"
+caption 108 OrganicBurstResultpreview_target_3 "−18" Details="心灵"
+stage 113 Recovery
+stage 260 None
+end 260 finished=True
+hash tokens a9ac3636 100d2783 6d7e66eb 80a31c5c d9ec3e1a d6a8f56c 4c010ee5 8381414a e63b36f5
+hash effects 3b53a537 1b822f4f 77212ef4 fc7622f3 72004de5 7dc2a78b 15612561 83eb9095 21c7bed1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2983bab4 e6dbfc29 b053c516 1ad455bf 87ae9baa 0a90e9bc
+hash camera bfefe986 bfefe986 bfefe986 05378c7b f4313f6d bfefe986 bfefe986 bfefe986 fcc4e920
+final d2ce8d84
+case blocked
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8900 DurationSeconds=2.1600
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.154
+sound 54 OrganicBurst Flight -7.000 1.086
+stage 54 Strike
+sound 107 OrganicBurst Blocked -6.000 1.120
+stage 107 Impact
+impact 107
+caption 108 OrganicBurstBarrierpreview_barrier "阻断"
+stage 113 Recovery
+stage 260 None
+end 260 finished=True
+hash tokens cddcd545 7eced4c1 f4631ec0 b086b579 dc085173 982ef428 982ef428 982ef428 ab075b92
+hash effects b255e70e 1420d375 ae454434 ec1447bb 9f33ce0b 4be9fbf6 40443498 1468c34d 003df7a2
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 fb39fdea 7d474fa8 473dd466 4f4f9da4 4c4e7d5e b9d968e5
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final e9bfc009
+case fizzle
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8900 DurationSeconds=0.6900
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.154
+sound 54 OrganicBurst Fizzle -7.000 1.086
+stage 54 Strike
+stage 83 None
+end 83 finished=True
+hash tokens cddcd545 7eced4c1 9db5412a
+hash effects 3352fee0 23a0aeb8 b54c6732
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 93920784
+final e9bfc009
+case north_height
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8900 DurationSeconds=2.1600
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.154
+sound 54 OrganicBurst Flight -7.000 1.086
+stage 54 Strike
+sound 107 OrganicBurst Impact -6.000 1.120
+stage 107 Impact
+impact 107
+caption 108 OrganicBurstResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_1 "−30" Details="心灵 · 标记"
+stage 113 Recovery
+stage 260 None
+end 260 finished=True
+hash tokens b97c67d2 3fbd00f8 b1782f13 53383970 9c7dbd4a 59743c08 cbb7bf8b 86c5a08f 792df70a
+hash effects 223e3356 00234bb0 c9ffc0fd 1aede441 49ef4049 cbf01998 60d8c327 f74566bf dd57e2b5
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cc2a3050 5451ad79 5a0f8598 392e0161 926345b8 67b25050
+hash camera bfefe986 bfefe986 bfefe986 05378c7b f4313f6d bfefe986 bfefe986 bfefe986 fcc4e920
+final d92cfcbd
+case artless_caster
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8900 DurationSeconds=2.1600
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.154
+sound 54 OrganicBurst Flight -7.000 1.086
+stage 54 Strike
+sound 107 OrganicBurst Impact -6.000 1.120
+stage 107 Impact
+impact 107
+caption 108 OrganicBurstResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_1 "−30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_2 "−30" Details="心灵 · 标记"
+caption 108 OrganicBurstResultpreview_target_3 "−30" Details="心灵 · 标记"
+stage 113 Recovery
+stage 260 None
+end 260 finished=True
+hash tokens d88bd134 42eaec7e 5e35783a 2825b609 389f50e5 66ff871d 5fe37c0e 6758f495 24e56d49
+hash effects 539eac96 fe2d97f4 bcd3aa85 6e9ad853 1ebef8b4 501c2295 c11c9b02 ee1e7fff a36447e3
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9d775b71 4fcd598f 728542ed 213550bf cc36be12 50f528f2
+hash camera bfefe986 bfefe986 bfefe986 05378c7b f4313f6d bfefe986 bfefe986 bfefe986 fcc4e920
+final 868f243f

@@ -1,0 +1,158 @@
+kind ThunderLance
+case damage
+player BattleThunderLancePresentationPlayer ContactTime=0.4440 DurationSeconds=1.1540
+stage 0 Anticipation
+sound 0 ThunderLance Charge -5.000 0.920
+sound 44 ThunderLance Flight -5.000 1.220
+stage 44 Strike
+sound 54 ThunderLance Impact -4.000 1.260
+stage 54 Impact
+impact 54
+caption 54 ThunderLanceResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 60 Recovery
+stage 139 None
+end 139 finished=True
+hash tokens 2cc891f3 2c40bc28 42b6f912 3be47f5c 936f1a30
+hash effects 0c665aae 1f63b878 bfda8483 fe37a75c 6e48ca16
+hash captions 4fd0bfc1 7f2b2c2e 2874a31a b76538e0 d8414bbc
+hash camera bfefe986 c6b366b6 78b96840 bfefe986 fcc4e920
+final 275b7410
+case save
+player BattleThunderLancePresentationPlayer ContactTime=0.4440 DurationSeconds=1.1540
+stage 0 Anticipation
+sound 0 ThunderLance Charge -5.000 0.920
+sound 44 ThunderLance Flight -5.000 1.220
+stage 44 Strike
+sound 54 ThunderLance Impact -4.000 1.260
+stage 54 Impact
+impact 54
+caption 54 ThunderLanceResultpreview_target_0 "−15" Details="闪电 · 豁免成功·半伤"
+caption 54 ThunderLanceResultpreview_target_1 "−15" Details="闪电 · 豁免成功·半伤"
+caption 54 ThunderLanceResultpreview_target_2 "−15" Details="闪电 · 豁免成功·半伤"
+caption 54 ThunderLanceResultpreview_target_3 "−15" Details="闪电 · 豁免成功·半伤"
+stage 60 Recovery
+stage 139 None
+end 139 finished=True
+hash tokens 2cc891f3 130a6dcb e229eec6 9fb7bf9a de800262
+hash effects 0c665aae 1f63b878 bfda8483 fe37a75c 6e48ca16
+hash captions 4fd0bfc1 7eacb610 f0a268db a2507066 355460f2
+hash camera bfefe986 c6b366b6 78b96840 bfefe986 fcc4e920
+final 50021496
+case shield
+player BattleThunderLancePresentationPlayer ContactTime=0.4440 DurationSeconds=1.1540
+stage 0 Anticipation
+sound 0 ThunderLance Charge -5.000 0.920
+sound 44 ThunderLance Flight -5.000 1.220
+stage 44 Strike
+sound 54 ThunderLance Impact -4.000 1.260
+stage 54 Impact
+impact 54
+caption 54 ThunderLanceResultpreview_target_0 "护盾 −30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_1 "护盾 −30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_2 "护盾 −30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_3 "护盾 −30" Details="闪电 · 感电"
+stage 60 Recovery
+stage 139 None
+end 139 finished=True
+hash tokens 2cc891f3 4b7c0ed1 7ae6af82 2b092df0 805598e6
+hash effects 0c665aae 1f63b878 bfda8483 fe37a75c 6e48ca16
+hash captions 4fd0bfc1 5537cac7 281a9ede 936d5e2e 361b7e6e
+hash camera bfefe986 c6b366b6 78b96840 bfefe986 fcc4e920
+final f81419ff
+case kill
+player BattleThunderLancePresentationPlayer ContactTime=0.4440 DurationSeconds=1.1540
+stage 0 Anticipation
+sound 0 ThunderLance Charge -5.000 0.920
+sound 44 ThunderLance Flight -5.000 1.220
+stage 44 Strike
+sound 54 ThunderLance Impact -4.000 1.260
+stage 54 Impact
+impact 54
+caption 54 ThunderLanceResultpreview_target_0 "−18" Details="闪电"
+caption 54 ThunderLanceResultpreview_target_1 "−18" Details="闪电"
+caption 54 ThunderLanceResultpreview_target_2 "−18" Details="闪电"
+caption 54 ThunderLanceResultpreview_target_3 "−18" Details="闪电"
+stage 60 Recovery
+stage 139 None
+end 139 finished=True
+hash tokens 7e2a1f0a 57e1881d 6672d44c 935c4762 62cb6c18
+hash effects 0c665aae 1f63b878 bfda8483 fe37a75c 6e48ca16
+hash captions 4fd0bfc1 1ec83be5 2c0693b1 f613d59b 6cd4bec0
+hash camera bfefe986 c6b366b6 78b96840 bfefe986 fcc4e920
+final 71b241dc
+case blocked
+player BattleThunderLancePresentationPlayer ContactTime=0.4440 DurationSeconds=1.1540
+stage 0 Anticipation
+sound 0 ThunderLance Charge -5.000 0.920
+sound 44 ThunderLance Flight -5.000 1.220
+stage 44 Strike
+sound 54 ThunderLance Blocked -4.000 0.740
+stage 54 Impact
+impact 54
+caption 54 ThunderLanceBarrierpreview_barrier "阻断"
+stage 60 Recovery
+stage 139 None
+end 139 finished=True
+hash tokens 2cc891f3 de6a657d 3e0f8a51 2b092df0 805598e6
+hash effects db3acd4f 35b37e34 fb7f274f 56f5f94f 1e1e216c
+hash captions 4fd0bfc1 796bb860 7b4b1766 b7f1212f 285db7f6
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
+final f81419ff
+case fizzle
+player BattleThunderLancePresentationPlayer ContactTime=0.4440 DurationSeconds=0.6000
+stage 0 Anticipation
+sound 0 ThunderLance Charge -5.000 0.920
+sound 44 ThunderLance Fizzle -5.000 1.220
+stage 44 Strike
+stage 54 Impact
+stage 60 Recovery
+stage 72 None
+end 72 finished=True
+hash tokens 2cc891f3 de6a657d bbafc531
+hash effects 03c96c45 b1d49313 05e5567d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 aecc4643
+final f81419ff
+case north_height
+player BattleThunderLancePresentationPlayer ContactTime=0.4440 DurationSeconds=1.1540
+stage 0 Anticipation
+sound 0 ThunderLance Charge -5.000 0.920
+sound 44 ThunderLance Flight -5.000 1.220
+stage 44 Strike
+sound 54 ThunderLance Impact -4.000 1.260
+stage 54 Impact
+impact 54
+caption 54 ThunderLanceResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_1 "−30" Details="闪电 · 感电"
+stage 60 Recovery
+stage 139 None
+end 139 finished=True
+hash tokens cf7daab7 1787920f b103e8bf df7ddbe4 675d498a
+hash effects b8b7600d 50a816cd 1045a714 e4bd93d4 bf02a7d5
+hash captions 4fd0bfc1 caa3c3be 9a7f917c 8e0046fc 6d3c6c9e
+hash camera bfefe986 c6b366b6 78b96840 bfefe986 fcc4e920
+final b0ee9a7e
+case artless_caster
+player BattleThunderLancePresentationPlayer ContactTime=0.4440 DurationSeconds=1.1540
+stage 0 Anticipation
+sound 0 ThunderLance Charge -5.000 0.920
+sound 44 ThunderLance Flight -5.000 1.220
+stage 44 Strike
+sound 54 ThunderLance Impact -4.000 1.260
+stage 54 Impact
+impact 54
+caption 54 ThunderLanceResultpreview_target_0 "−30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_1 "−30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_2 "−30" Details="闪电 · 感电"
+caption 54 ThunderLanceResultpreview_target_3 "−30" Details="闪电 · 感电"
+stage 60 Recovery
+stage 139 None
+end 139 finished=True
+hash tokens 1101228b 705cb989 19d79154 528b1786 667cf8d0
+hash effects 59c10574 30e74090 402cbdd8 0370e2c4 a9e1a61e
+hash captions 4fd0bfc1 7f2b2c2e 2874a31a b76538e0 d8414bbc
+hash camera bfefe986 c6b366b6 78b96840 bfefe986 fcc4e920
+final 83755539

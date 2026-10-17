@@ -1,0 +1,156 @@
+kind SleepDust
+case damage
+player BattleOrganicBurstPresentationPlayer ContactTime=1.5400 DurationSeconds=3.1200
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.287
+sound 60 OrganicBurst Flight -7.000 1.213
+stage 60 Strike
+sound 185 OrganicBurst Impact -6.000 1.250
+stage 185 Impact
+impact 185
+caption 186 OrganicBurstResultpreview_target_0 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_1 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_2 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_3 "生效" Details="睡眠"
+stage 188 Recovery
+stage 375 None
+end 375 finished=True
+hash tokens 1c5240ac 11b89490 e8feb0b0 159a4ed5 306149c4 3160b038 6fccd515 21ad40cb 1994465a 77e4b0bc 8bd665eb 92593b2f bd82d91d
+hash effects ef60fc53 48bcd873 010ea3b4 ceec5361 1eb6a89d 582bcfb5 75b0536c e8c574f2 a8928588 53a3a3d0 fbfa2321 966680dc aa3f6778
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5b2debb1 5403b4c8 4a4c3376 e3c6ca11 28277f0d fb120551 c38a208c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final e65749a2
+case save
+player BattleOrganicBurstPresentationPlayer ContactTime=1.5400 DurationSeconds=3.1200
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.287
+sound 60 OrganicBurst Flight -7.000 1.213
+stage 60 Strike
+sound 185 OrganicBurst Impact -6.000 1.250
+stage 185 Impact
+impact 185
+caption 186 OrganicBurstResultpreview_target_0 "豁免成功"
+caption 186 OrganicBurstResultpreview_target_1 "豁免成功"
+caption 186 OrganicBurstResultpreview_target_2 "豁免成功"
+caption 186 OrganicBurstResultpreview_target_3 "豁免成功"
+stage 188 Recovery
+stage 375 None
+end 375 finished=True
+hash tokens 1c5240ac 11b89490 e8feb0b0 159a4ed5 306149c4 3160b038 8a27ef6e 554a79ef 6f68e4d6 85b4a376 8bd665eb 92593b2f bd82d91d
+hash effects ef60fc53 48bcd873 010ea3b4 ceec5361 1eb6a89d 582bcfb5 75b0536c e8c574f2 a8928588 53a3a3d0 fbfa2321 966680dc aa3f6778
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 946fef2d 3a2471d8 ed6d6ed6 80200580 52ffb6f3 b32b5660 61e9fe3e
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final e65749a2
+case shield
+player BattleOrganicBurstPresentationPlayer ContactTime=1.5400 DurationSeconds=3.1200
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.287
+sound 60 OrganicBurst Flight -7.000 1.213
+stage 60 Strike
+sound 185 OrganicBurst Impact -6.000 1.250
+stage 185 Impact
+impact 185
+caption 186 OrganicBurstResultpreview_target_0 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_1 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_2 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_3 "生效" Details="睡眠"
+stage 188 Recovery
+stage 375 None
+end 375 finished=True
+hash tokens 1c5240ac 11b89490 e8feb0b0 159a4ed5 306149c4 3160b038 6fccd515 21ad40cb 1994465a 77e4b0bc 8bd665eb 92593b2f bd82d91d
+hash effects ef60fc53 48bcd873 010ea3b4 ceec5361 1eb6a89d 582bcfb5 75b0536c e8c574f2 a8928588 53a3a3d0 fbfa2321 966680dc aa3f6778
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5b2debb1 5403b4c8 4a4c3376 e3c6ca11 28277f0d fb120551 c38a208c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final e65749a2
+case kill
+player BattleOrganicBurstPresentationPlayer ContactTime=1.5400 DurationSeconds=3.1200
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.287
+sound 60 OrganicBurst Flight -7.000 1.213
+stage 60 Strike
+sound 185 OrganicBurst Impact -6.000 1.250
+stage 185 Impact
+impact 185
+caption 186 OrganicBurstResultpreview_target_0 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_1 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_2 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_3 "生效" Details="睡眠"
+stage 188 Recovery
+stage 375 None
+end 375 finished=True
+hash tokens 1c5240ac 11b89490 e8feb0b0 159a4ed5 306149c4 3160b038 6fccd515 21ad40cb 1994465a 77e4b0bc 8bd665eb 92593b2f bd82d91d
+hash effects ef60fc53 48bcd873 010ea3b4 ceec5361 1eb6a89d 582bcfb5 75b0536c e8c574f2 a8928588 53a3a3d0 fbfa2321 966680dc aa3f6778
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5b2debb1 5403b4c8 4a4c3376 e3c6ca11 28277f0d fb120551 c38a208c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final e65749a2
+case blocked
+player BattleOrganicBurstPresentationPlayer ContactTime=1.5400 DurationSeconds=3.1200
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.287
+sound 60 OrganicBurst Flight -7.000 1.213
+stage 60 Strike
+sound 185 OrganicBurst Blocked -6.000 1.250
+stage 185 Impact
+impact 185
+caption 186 OrganicBurstBarrierpreview_barrier "阻断"
+stage 188 Recovery
+stage 375 None
+end 375 finished=True
+hash tokens 1c5240ac 11b89490 e8feb0b0 159a4ed5 306149c4 3160b038 8a27ef6e 554a79ef 6f68e4d6 85b4a376 8bd665eb 92593b2f bd82d91d
+hash effects bde1aea3 216f5a67 5c761810 1a69b1f1 67a39c4a 25f867dc 0d8fed01 903b4e1c 317632b7 e594de00 f41eeb0e 0086704e 6f57e671
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 cd0f6552 a89dd7d1 692b3ba3 0d9ed029 860d7f00 f6c026bc 212570c7
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final e65749a2
+case fizzle
+player BattleOrganicBurstPresentationPlayer ContactTime=1.5400 DurationSeconds=0.7400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.287
+sound 60 OrganicBurst Fizzle -7.000 1.213
+stage 60 Strike
+stage 89 None
+end 89 finished=True
+hash tokens 1c5240ac 11b89490 e8feb0b0
+hash effects efd0c637 593997f2 02c39a1f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986
+final e65749a2
+case north_height
+player BattleOrganicBurstPresentationPlayer ContactTime=1.5400 DurationSeconds=3.1200
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.287
+sound 60 OrganicBurst Flight -7.000 1.213
+stage 60 Strike
+sound 185 OrganicBurst Impact -6.000 1.250
+stage 185 Impact
+impact 185
+caption 186 OrganicBurstResultpreview_target_0 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_1 "生效" Details="睡眠"
+stage 188 Recovery
+stage 375 None
+end 375 finished=True
+hash tokens f4eeb3fb c3af6150 9a5f31f7 1baf345e 3c194959 f3b9edc5 15f0cd7f 382844c1 9c2dac34 d7b90e08 09499ebf a151f951 86eb0ae1
+hash effects b07912e7 90ff3862 4821bb0d e9eec8de a5c58440 903a4f2f 56811474 78baa882 2bcde869 31bacd24 3f59d814 31b97049 09d9ca95
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 37047693 2936c306 db1ddc71 78ef80c5 1b0bad62 41e3c8e3 60a5b40e
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final 289b5899
+case artless_caster
+player BattleOrganicBurstPresentationPlayer ContactTime=1.5400 DurationSeconds=3.1200
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 1.287
+sound 60 OrganicBurst Flight -7.000 1.213
+stage 60 Strike
+sound 185 OrganicBurst Impact -6.000 1.250
+stage 185 Impact
+impact 185
+caption 186 OrganicBurstResultpreview_target_0 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_1 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_2 "生效" Details="睡眠"
+caption 186 OrganicBurstResultpreview_target_3 "生效" Details="睡眠"
+stage 188 Recovery
+stage 375 None
+end 375 finished=True
+hash tokens a6fc0066 af06304e 48f34c4b a1fc954f f5573d6b 8cfe6f67 f14f9026 364b2c4d 4e92fa97 86c104d4 2dc93d14 ac047c31 a6d64295
+hash effects 13ca2af9 29bf0d31 c30497d5 5d784898 3bf81b0f 0f2766e9 46a4c7c3 bdcd6641 5bd4a711 bbf9c702 6d82c0b2 6d9783a6 b22f0803
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5b2debb1 5403b4c8 4a4c3376 e3c6ca11 28277f0d fb120551 c38a208c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final 5bd040fb

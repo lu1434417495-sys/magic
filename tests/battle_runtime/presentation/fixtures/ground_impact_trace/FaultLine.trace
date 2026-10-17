@@ -1,0 +1,156 @@
+kind FaultLine
+case damage
+player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
+stage 0 Anticipation
+sound 0 FaultLine Charge -6.000 0.820
+sound 58 FaultLine Flight -6.000 0.800
+stage 58 Strike
+sound 108 FaultLine Impact -3.000 0.740
+stage 108 Impact
+impact 108
+caption 108 FaultLineResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_1 "−30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_2 "−30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_3 "−30" Details="钝击 · 标记"
+stage 118 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 2b8cb409 d3a31853 c5ee133b d7e00f71 d0513bc4 aef72ce0 aef72ce0 6ab97d79
+hash effects 5e569a18 d7c2152a 55842583 4ef8ea0a 0f239ce4 fe38c2eb e9b8c0fb 8f8f9130
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cf2b749e 8ab3abc0 d317ff53 de6c2f75 90691d58
+hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
+final 275b7410
+case save
+player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
+stage 0 Anticipation
+sound 0 FaultLine Charge -6.000 0.820
+sound 58 FaultLine Flight -6.000 0.800
+stage 58 Strike
+sound 108 FaultLine Impact -3.000 0.740
+stage 108 Impact
+impact 108
+caption 108 FaultLineResultpreview_target_0 "−15" Details="钝击 · 豁免成功·半伤"
+caption 108 FaultLineResultpreview_target_1 "−15" Details="钝击 · 豁免成功·半伤"
+caption 108 FaultLineResultpreview_target_2 "−15" Details="钝击 · 豁免成功·半伤"
+caption 108 FaultLineResultpreview_target_3 "−15" Details="钝击 · 豁免成功·半伤"
+stage 118 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 2b8cb409 d3a31853 c5ee133b 6d244617 016f960b 917b7311 917b7311 ed60d293
+hash effects 5e569a18 d7c2152a 55842583 4ef8ea0a 0f239ce4 fe38c2eb e9b8c0fb 8f8f9130
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1da07a3a 3aea6fb9 421a318e 7b6ab547 1b17db89
+hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
+final 50021496
+case shield
+player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
+stage 0 Anticipation
+sound 0 FaultLine Charge -6.000 0.820
+sound 58 FaultLine Flight -6.000 0.800
+stage 58 Strike
+sound 108 FaultLine Impact -3.000 0.740
+stage 108 Impact
+impact 108
+caption 108 FaultLineResultpreview_target_0 "护盾 −30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_1 "护盾 −30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_2 "护盾 −30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_3 "护盾 −30" Details="钝击 · 标记"
+stage 118 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 2b8cb409 d3a31853 c5ee133b fec73416 9d95e865 b7da84b2 b7da84b2 70740e20
+hash effects 5e569a18 d7c2152a 55842583 4ef8ea0a 0f239ce4 fe38c2eb e9b8c0fb 8f8f9130
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 3258372c 765c0f0a f821b9b2 00a09778 d6288f08
+hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
+final f81419ff
+case kill
+player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
+stage 0 Anticipation
+sound 0 FaultLine Charge -6.000 0.820
+sound 58 FaultLine Flight -6.000 0.800
+stage 58 Strike
+sound 108 FaultLine Impact -3.000 0.740
+stage 108 Impact
+impact 108
+caption 108 FaultLineResultpreview_target_0 "−18" Details="钝击"
+caption 108 FaultLineResultpreview_target_1 "−18" Details="钝击"
+caption 108 FaultLineResultpreview_target_2 "−18" Details="钝击"
+caption 108 FaultLineResultpreview_target_3 "−18" Details="钝击"
+stage 118 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 0f86b434 b23b9ce3 c7bb614e b4cfaac7 17834df6 1fb4bb66 c444135c cf559695
+hash effects 5e569a18 d7c2152a 55842583 4ef8ea0a 0f239ce4 fe38c2eb e9b8c0fb 8f8f9130
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cf4bf723 3c7650a3 39e79d08 421572f3 a324c59d
+hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
+final 71b241dc
+case blocked
+player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
+stage 0 Anticipation
+sound 0 FaultLine Charge -6.000 0.820
+sound 58 FaultLine Flight -6.000 0.800
+stage 58 Strike
+sound 108 FaultLine Blocked -3.000 0.820
+stage 108 Impact
+impact 108
+caption 108 FaultLineBarrierpreview_barrier "阻断"
+stage 118 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 2b8cb409 d3a31853 c5ee133b fbc33f56 3692e0f1 b7da84b2 b7da84b2 70740e20
+hash effects e1cce0ee e551bbc1 f642e386 358e596e caa2530b 59059b86 dfad227a 5c246dcf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 45513647 eebf36af e84d4e41 5f7fdda7 90fabf63
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final f81419ff
+case fizzle
+player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=0.7200
+stage 0 Anticipation
+sound 0 FaultLine Charge -6.000 0.820
+sound 58 FaultLine Fizzle -6.000 0.800
+stage 58 Strike
+stage 87 None
+end 87 finished=True
+hash tokens 2b8cb409 d3a31853 351145a8
+hash effects 62feb274 8f6d5d97 70797902
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986
+final f81419ff
+case north_height
+player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
+stage 0 Anticipation
+sound 0 FaultLine Charge -6.000 0.820
+sound 58 FaultLine Flight -6.000 0.800
+stage 58 Strike
+sound 108 FaultLine Impact -3.000 0.740
+stage 108 Impact
+impact 108
+caption 108 FaultLineResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_1 "−30" Details="钝击 · 标记"
+stage 118 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 277e1d40 8ca1edcc b912892b 0dd95788 47e67cbb 969e209e 969e209e a4636ffd
+hash effects 5ee70715 80329279 31ed17ec 0845fc40 0b04d0f1 1dbe5fe3 9aa6be93 32d92e0c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 eb6060e2 11e2fae2 fc3b875c 68fb2e4b fb67f821
+hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
+final b0ee9a7e
+case artless_caster
+player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
+stage 0 Anticipation
+sound 0 FaultLine Charge -6.000 0.820
+sound 58 FaultLine Flight -6.000 0.800
+stage 58 Strike
+sound 108 FaultLine Impact -3.000 0.740
+stage 108 Impact
+impact 108
+caption 108 FaultLineResultpreview_target_0 "−30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_1 "−30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_2 "−30" Details="钝击 · 标记"
+caption 108 FaultLineResultpreview_target_3 "−30" Details="钝击 · 标记"
+stage 118 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens ee6e9922 db8a53be 9d29c331 843c87f7 53389c25 23783152 37916c53 915305eb
+hash effects e2c762ab 0c1fe796 65e1e10d 46921d52 579121a9 f6400e7d c46e6f17 c4ea4db0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cf2b749e 8ab3abc0 d317ff53 de6c2f75 90691d58
+hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
+final 83755539

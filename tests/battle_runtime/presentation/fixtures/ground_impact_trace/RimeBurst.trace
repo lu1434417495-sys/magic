@@ -1,0 +1,156 @@
+kind RimeBurst
+case damage
+player BattleRimeBurstPresentationPlayer ContactTime=0.7600 DurationSeconds=2.0550
+stage 0 Anticipation
+sound 0 RimeBurst Charge -6.000 1.000
+sound 56 RimeBurst Flight -6.000 1.000
+stage 56 Strike
+sound 92 RimeBurst Impact -5.000 1.000
+stage 92 Impact
+impact 92
+caption 93 RimeBurstResultpreview_target_0 "−30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_1 "−30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_2 "−30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_3 "−30" Details="寒冰"
+stage 97 Recovery
+stage 247 None
+end 247 finished=True
+hash tokens cddcd545 b453dd07 f4631ec0 4bfabbac 1a1a66b4 88b36ef6 88b36ef6 88b36ef6 1b9f9bc4
+hash effects e8249c43 50ef812c 92adfe2e 751fdb1d c020223d 21af81ed 7b275d79 e27fbddc f355250d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 69787e6f 109bb8fe 29993908 f3b9227d 8bffdf01 6439e613
+hash camera bfefe986 bfefe986 bfefe986 16b53c48 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 2406341b
+case save
+player BattleRimeBurstPresentationPlayer ContactTime=0.7600 DurationSeconds=2.0550
+stage 0 Anticipation
+sound 0 RimeBurst Charge -6.000 1.000
+sound 56 RimeBurst Flight -6.000 1.000
+stage 56 Strike
+sound 92 RimeBurst Impact -5.000 1.000
+stage 92 Impact
+impact 92
+caption 93 RimeBurstResultpreview_target_0 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 93 RimeBurstResultpreview_target_1 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 93 RimeBurstResultpreview_target_2 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 93 RimeBurstResultpreview_target_3 "−15" Details="寒冰 · 豁免成功·半伤"
+stage 97 Recovery
+stage 247 None
+end 247 finished=True
+hash tokens cddcd545 b453dd07 f4631ec0 d8923524 a9f6c599 771b70cd 771b70cd 771b70cd 39ee8637
+hash effects e8249c43 50ef812c 92adfe2e 751fdb1d c020223d 21af81ed 7b275d79 e27fbddc f355250d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9db0280d c2c8c3ca 64f88d1c 35b9ff62 3274149e 4fab57ee
+hash camera bfefe986 bfefe986 bfefe986 16b53c48 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 3b305f23
+case shield
+player BattleRimeBurstPresentationPlayer ContactTime=0.7600 DurationSeconds=2.0550
+stage 0 Anticipation
+sound 0 RimeBurst Charge -6.000 1.000
+sound 56 RimeBurst Flight -6.000 1.000
+stage 56 Strike
+sound 92 RimeBurst Impact -5.000 1.000
+stage 92 Impact
+impact 92
+caption 93 RimeBurstResultpreview_target_0 "护盾 −30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_1 "护盾 −30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_2 "护盾 −30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_3 "护盾 −30" Details="寒冰"
+stage 97 Recovery
+stage 247 None
+end 247 finished=True
+hash tokens cddcd545 b453dd07 f4631ec0 087def48 21cc8a83 982ef428 982ef428 982ef428 1df39fe1
+hash effects e8249c43 50ef812c 92adfe2e 751fdb1d c020223d 21af81ed 7b275d79 e27fbddc f355250d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9169e8ee dfe80317 38dcebf9 c5425b68 a39fb319 b1dc65d3
+hash camera bfefe986 bfefe986 bfefe986 16b53c48 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
+final d82d2abc
+case kill
+player BattleRimeBurstPresentationPlayer ContactTime=0.7600 DurationSeconds=2.0550
+stage 0 Anticipation
+sound 0 RimeBurst Charge -6.000 1.000
+sound 56 RimeBurst Flight -6.000 1.000
+stage 56 Strike
+sound 92 RimeBurst Impact -5.000 1.000
+stage 92 Impact
+impact 92
+caption 93 RimeBurstResultpreview_target_0 "−18" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_1 "−18" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_2 "−18" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_3 "−18" Details="寒冰"
+stage 97 Recovery
+stage 247 None
+end 247 finished=True
+hash tokens a9ac3636 ea2e40d0 6d7e66eb 497b5758 9c977c84 b8dceb35 7436fad7 9f0baecb 7fff2a98
+hash effects e8249c43 50ef812c 92adfe2e 751fdb1d c020223d 21af81ed 7b275d79 e27fbddc f355250d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e0c786d3 23816b08 0e952b64 7e54c700 af670822 c9b6b563
+hash camera bfefe986 bfefe986 bfefe986 16b53c48 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 5fb0da2a
+case blocked
+player BattleRimeBurstPresentationPlayer ContactTime=0.7600 DurationSeconds=2.0550
+stage 0 Anticipation
+sound 0 RimeBurst Charge -6.000 1.000
+sound 56 RimeBurst Flight -6.000 1.000
+stage 56 Strike
+sound 92 RimeBurst Blocked -5.000 1.000
+stage 92 Impact
+impact 92
+caption 93 RimeBurstBarrierpreview_barrier "阻断"
+stage 97 Recovery
+stage 247 None
+end 247 finished=True
+hash tokens cddcd545 b453dd07 f4631ec0 e545432a 90503172 982ef428 982ef428 982ef428 1df39fe1
+hash effects f102473d 157ded11 43dbb5cb a0ab7cf9 455026de b420e398 34804aa1 ad10a2af e101368e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 fc65398a 12547aff ba5ef6b6 469fb290 f5f4e7c4 030f15f7
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
+final e9bfc009
+case fizzle
+player BattleRimeBurstPresentationPlayer ContactTime=0.7600 DurationSeconds=0.7000
+stage 0 Anticipation
+sound 0 RimeBurst Charge -6.000 1.000
+sound 56 RimeBurst Fizzle -6.000 1.000
+stage 56 Strike
+stage 84 None
+end 84 finished=True
+hash tokens cddcd545 b453dd07 1f597068
+hash effects 9943af30 fcb02b52 cff98e75
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 8e874a4d
+final e9bfc009
+case north_height
+player BattleRimeBurstPresentationPlayer ContactTime=0.7600 DurationSeconds=2.0550
+stage 0 Anticipation
+sound 0 RimeBurst Charge -6.000 1.000
+sound 56 RimeBurst Flight -6.000 1.000
+stage 56 Strike
+sound 92 RimeBurst Impact -5.000 1.000
+stage 92 Impact
+impact 92
+caption 93 RimeBurstResultpreview_target_0 "−30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_1 "−30" Details="寒冰"
+stage 97 Recovery
+stage 247 None
+end 247 finished=True
+hash tokens b97c67d2 2aaffcbb b1782f13 3f071367 7e567b24 86c5a08f 86c5a08f 86c5a08f bcb3b879
+hash effects 5cb60e0e 5b62d3fe 810c10c8 4ce16218 3282f36c 30d690f9 900737f8 30808919 8815a9b2
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8323b81d 6f5d4a11 2b4a9852 ed99311d 26b2671f 95f90a1b
+hash camera bfefe986 bfefe986 bfefe986 16b53c48 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 19635a9a
+case artless_caster
+player BattleRimeBurstPresentationPlayer ContactTime=0.7600 DurationSeconds=2.0550
+stage 0 Anticipation
+sound 0 RimeBurst Charge -6.000 1.000
+sound 56 RimeBurst Flight -6.000 1.000
+stage 56 Strike
+sound 92 RimeBurst Impact -5.000 1.000
+stage 92 Impact
+impact 92
+caption 93 RimeBurstResultpreview_target_0 "−30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_1 "−30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_2 "−30" Details="寒冰"
+caption 93 RimeBurstResultpreview_target_3 "−30" Details="寒冰"
+stage 97 Recovery
+stage 247 None
+end 247 finished=True
+hash tokens 353c7e17 7a7038a6 db8a9bcd 471c24fa c41658b6 27249107 ba04e53c c4bf3800 681bbb12
+hash effects 870f2d3e dca1fcc1 0b1b1445 a20a55fd 915d71b0 f45baaa3 407f9cb8 8ad083dc 9e7a7746
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 69787e6f 109bb8fe 29993908 f3b9227d 8bffdf01 6439e613
+hash camera bfefe986 bfefe986 bfefe986 16b53c48 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
+final 851ad9b8

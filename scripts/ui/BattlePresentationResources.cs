@@ -75,6 +75,7 @@ internal sealed class BattlePresentationResources : IDisposable
 
     internal void Play(BattleAnimationSound cue, float volumeDb, float pitch = 1)
     {
+        _options?.SoundRecord?.Add(new(_prefix, cue, volumeDb, pitch));
         if (_options?.Muted == true || DisplayServer.GetName() == "headless") return;
         ObjectDisposedException.ThrowIf(_disposed, this);
         // Bounding overlapping voices also bounds their borrowed stream lifetimes.

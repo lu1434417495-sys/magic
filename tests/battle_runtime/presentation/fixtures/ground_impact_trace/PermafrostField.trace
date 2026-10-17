@@ -1,0 +1,156 @@
+kind PermafrostField
+case damage
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8800 DurationSeconds=2.2400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.845
+sound 53 OrganicBurst Flight -7.000 0.795
+stage 53 Strike
+sound 106 OrganicBurst Impact -6.000 0.820
+stage 106 Impact
+impact 106
+caption 108 OrganicBurstResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 115 Recovery
+stage 269 None
+end 269 finished=True
+hash tokens f156710e 8dafccd4 52985354 a84b37eb 6a005911 3cd83f22 8e9376cc 79b42e9b 79b42e9b
+hash effects a85ead7b 2c1aa595 312d0b59 ee774d96 f1555ac2 60b82b9f 159f69bd 84843001 de3a205d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 db870f68 6ac66e6e a217d81b db0487e7 feb0acb2 2fa5e82b
+hash camera bfefe986 bfefe986 bfefe986 a7fb316c c20a38cd bfefe986 bfefe986 bfefe986 bfefe986
+final 870597d9
+case save
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8800 DurationSeconds=2.2400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.845
+sound 53 OrganicBurst Flight -7.000 0.795
+stage 53 Strike
+sound 106 OrganicBurst Impact -6.000 0.820
+stage 106 Impact
+impact 106
+caption 108 OrganicBurstResultpreview_target_0 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 108 OrganicBurstResultpreview_target_1 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 108 OrganicBurstResultpreview_target_2 "−15" Details="寒冰 · 豁免成功·半伤"
+caption 108 OrganicBurstResultpreview_target_3 "−15" Details="寒冰 · 豁免成功·半伤"
+stage 115 Recovery
+stage 269 None
+end 269 finished=True
+hash tokens f156710e 8dafccd4 52985354 78c8891f eefc10b6 7e66fae3 9889720f e8fa3081 e8fa3081
+hash effects a85ead7b 2c1aa595 312d0b59 ee774d96 f1555ac2 60b82b9f 159f69bd 84843001 de3a205d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 251aa557 7512b30c 7c88f3e7 02218fc6 72bf43ac f98dc45d
+hash camera bfefe986 bfefe986 bfefe986 a7fb316c c20a38cd bfefe986 bfefe986 bfefe986 bfefe986
+final 90a45b25
+case shield
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8800 DurationSeconds=2.2400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.845
+sound 53 OrganicBurst Flight -7.000 0.795
+stage 53 Strike
+sound 106 OrganicBurst Impact -6.000 0.820
+stage 106 Impact
+impact 106
+caption 108 OrganicBurstResultpreview_target_0 "护盾 −30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_1 "护盾 −30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_2 "护盾 −30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_3 "护盾 −30" Details="寒冰 · 减速"
+stage 115 Recovery
+stage 269 None
+end 269 finished=True
+hash tokens f156710e 8dafccd4 52985354 2dd02589 f2f52f25 1d8a8fac 07e9f616 75bc397f 75bc397f
+hash effects a85ead7b 2c1aa595 312d0b59 ee774d96 f1555ac2 60b82b9f 159f69bd 84843001 de3a205d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bbcd11ab 6cab59b5 84e32d2b 3d51c651 4fad7802 8bdc4296
+hash camera bfefe986 bfefe986 bfefe986 a7fb316c c20a38cd bfefe986 bfefe986 bfefe986 bfefe986
+final e65749a2
+case kill
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8800 DurationSeconds=2.2400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.845
+sound 53 OrganicBurst Flight -7.000 0.795
+stage 53 Strike
+sound 106 OrganicBurst Impact -6.000 0.820
+stage 106 Impact
+impact 106
+caption 108 OrganicBurstResultpreview_target_0 "−18" Details="寒冰"
+caption 108 OrganicBurstResultpreview_target_1 "−18" Details="寒冰"
+caption 108 OrganicBurstResultpreview_target_2 "−18" Details="寒冰"
+caption 108 OrganicBurstResultpreview_target_3 "−18" Details="寒冰"
+stage 115 Recovery
+stage 269 None
+end 269 finished=True
+hash tokens 6e590378 c3303442 17fc58f2 83cc0151 bfc2c701 6cc28144 3db6ae81 c2d2ecec 4157415a
+hash effects a85ead7b 2c1aa595 312d0b59 ee774d96 f1555ac2 60b82b9f 159f69bd 84843001 de3a205d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 58989816 270091ac bf0acae1 d96bd87a 609baeab 62727359
+hash camera bfefe986 bfefe986 bfefe986 a7fb316c c20a38cd bfefe986 bfefe986 bfefe986 bfefe986
+final 206f8ed9
+case blocked
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8800 DurationSeconds=2.2400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.845
+sound 53 OrganicBurst Flight -7.000 0.795
+stage 53 Strike
+sound 106 OrganicBurst Blocked -6.000 0.820
+stage 106 Impact
+impact 106
+caption 108 OrganicBurstBarrierpreview_barrier "阻断"
+stage 115 Recovery
+stage 269 None
+end 269 finished=True
+hash tokens f156710e 8dafccd4 52985354 c4014eea 72223f98 f4b49108 75bc397f 75bc397f 75bc397f
+hash effects 3e93985f 044c4a26 af486b53 73f92f33 faf66175 35a3c8e3 6ae59b97 b088070f 46073e81
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 30ba47b4 d5140c5c 85e9d934 c36e5011 4af3b964 40668479
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
+final e65749a2
+case fizzle
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8800 DurationSeconds=0.6800
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.845
+sound 53 OrganicBurst Fizzle -7.000 0.795
+stage 53 Strike
+stage 82 None
+end 82 finished=True
+hash tokens f156710e 8dafccd4 4f56f131
+hash effects 0a9d10f6 f927dc3e c5f1694c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 93920784
+final e65749a2
+case north_height
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8800 DurationSeconds=2.2400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.845
+sound 53 OrganicBurst Flight -7.000 0.795
+stage 53 Strike
+sound 106 OrganicBurst Impact -6.000 0.820
+stage 106 Impact
+impact 106
+caption 108 OrganicBurstResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_1 "−30" Details="寒冰 · 减速"
+stage 115 Recovery
+stage 269 None
+end 269 finished=True
+hash tokens e04b3336 f6657280 1ef5898f 46271918 f01cdc86 181620d9 6e3ce0d5 779b4558 779b4558
+hash effects b6a2d9cd ed4720dc 0d51055d b5d4d043 1606b463 2f8cd1d7 95dc8d21 fc326dec 6b89b367
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 99e4eb5f 919d3955 6b6f8f7e 562b66c0 0df44f69 9e6198db
+hash camera bfefe986 bfefe986 bfefe986 a7fb316c c20a38cd bfefe986 bfefe986 bfefe986 bfefe986
+final 177869ac
+case artless_caster
+player BattleOrganicBurstPresentationPlayer ContactTime=0.8800 DurationSeconds=2.2400
+stage 0 Anticipation
+sound 0 OrganicBurst Charge -7.000 0.845
+sound 53 OrganicBurst Flight -7.000 0.795
+stage 53 Strike
+sound 106 OrganicBurst Impact -6.000 0.820
+stage 106 Impact
+impact 106
+caption 108 OrganicBurstResultpreview_target_0 "−30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_1 "−30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_2 "−30" Details="寒冰 · 减速"
+caption 108 OrganicBurstResultpreview_target_3 "−30" Details="寒冰 · 减速"
+stage 115 Recovery
+stage 269 None
+end 269 finished=True
+hash tokens 3f3a0896 3336c19e 792610e3 9f709293 5d212069 2dc0efa0 79fbfe87 d7c4c8f1 9c3eb40b
+hash effects 623cbc21 c73c65ff 6d9fafcf d1ad169c 2b5c069e c4e5eff1 b6d1a7d6 45127a3c 04797835
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 db870f68 6ac66e6e a217d81b db0487e7 feb0acb2 2fa5e82b
+hash camera bfefe986 bfefe986 bfefe986 a7fb316c c20a38cd bfefe986 bfefe986 bfefe986 bfefe986
+final 9885f3c9

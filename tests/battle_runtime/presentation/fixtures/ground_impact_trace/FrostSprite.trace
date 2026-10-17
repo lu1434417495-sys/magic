@@ -1,0 +1,156 @@
+kind FrostSprite
+case damage
+player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
+stage 0 Anticipation
+sound 0 FrostSprite Charge -7.000 1.280
+sound 56 FrostSprite Flight -7.000 1.300
+stage 56 Strike
+sound 155 FrostSprite Impact -5.000 1.320
+stage 155 Impact
+impact 155
+caption 156 FrostSpriteResultpreview_target_0 "−20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_1 "−20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_2 "−20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_3 "−20" Details="寒冰 · 减速"
+stage 161 Recovery
+stage 271 None
+end 271 finished=True
+hash tokens 10f2ac15 3338f56f bf75bc1a eae77623 4801e174 35ccd83e 58916852 59ee79c2 59ee79c2 b314d319
+hash effects 27be6a12 ae96d649 95f7a42d 4a6f8e6c a0d133d0 c1d9001d baac6d0d eb4fb867 a7fca70b 32bcab13
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 e4212cea ac979d1a 567979bd 1f02550a e59a110f
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
+final c525825e
+case save
+player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
+stage 0 Anticipation
+sound 0 FrostSprite Charge -7.000 1.280
+sound 56 FrostSprite Flight -7.000 1.300
+stage 56 Strike
+sound 155 FrostSprite Impact -5.000 1.320
+stage 155 Impact
+impact 155
+caption 156 FrostSpriteResultpreview_target_0 "−10" Details="寒冰 · 豁免成功·半伤"
+caption 156 FrostSpriteResultpreview_target_1 "−10" Details="寒冰 · 豁免成功·半伤"
+caption 156 FrostSpriteResultpreview_target_2 "−10" Details="寒冰 · 豁免成功·半伤"
+caption 156 FrostSpriteResultpreview_target_3 "−10" Details="寒冰 · 豁免成功·半伤"
+stage 161 Recovery
+stage 271 None
+end 271 finished=True
+hash tokens 10f2ac15 3338f56f bf75bc1a eae77623 4801e174 5d7189b9 40e55142 75703eea 75703eea 7c6a7782
+hash effects 27be6a12 ae96d649 95f7a42d 4a6f8e6c a0d133d0 c1d9001d baac6d0d eb4fb867 a7fca70b 32bcab13
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a243fb40 7f8ed263 a3f1dc7c d9f612ba b6a13f3c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
+final 7a6a2340
+case shield
+player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
+stage 0 Anticipation
+sound 0 FrostSprite Charge -7.000 1.280
+sound 56 FrostSprite Flight -7.000 1.300
+stage 56 Strike
+sound 155 FrostSprite Impact -5.000 1.320
+stage 155 Impact
+impact 155
+caption 156 FrostSpriteResultpreview_target_0 "护盾 −20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_1 "护盾 −20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_2 "护盾 −20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_3 "护盾 −20" Details="寒冰 · 减速"
+stage 161 Recovery
+stage 271 None
+end 271 finished=True
+hash tokens 10f2ac15 3338f56f bf75bc1a eae77623 4801e174 4aace1a2 5e471319 38ccb63c 38ccb63c 864c03cc
+hash effects 27be6a12 ae96d649 95f7a42d 4a6f8e6c a0d133d0 c1d9001d baac6d0d eb4fb867 a7fca70b 32bcab13
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 825a229c 2ec48f2c 89fe7fd1 d45651e2 a10e512f
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
+final ac6cd1e7
+case kill
+player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
+stage 0 Anticipation
+sound 0 FrostSprite Charge -7.000 1.280
+sound 56 FrostSprite Flight -7.000 1.300
+stage 56 Strike
+sound 155 FrostSprite Impact -5.000 1.320
+stage 155 Impact
+impact 155
+caption 156 FrostSpriteResultpreview_target_0 "−18" Details="寒冰"
+caption 156 FrostSpriteResultpreview_target_1 "−18" Details="寒冰"
+caption 156 FrostSpriteResultpreview_target_2 "−18" Details="寒冰"
+caption 156 FrostSpriteResultpreview_target_3 "−18" Details="寒冰"
+stage 161 Recovery
+stage 271 None
+end 271 finished=True
+hash tokens d279ea83 77e51879 68dfaf98 ea77ff21 8b90b9a6 19fa9662 916b7605 d1487851 d3402c4a 68f37279
+hash effects 27be6a12 ae96d649 95f7a42d 4a6f8e6c a0d133d0 c1d9001d baac6d0d eb4fb867 a7fca70b 32bcab13
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 838a84c7 4379cbac bccbaf17 24e29373 15afeb87
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
+final 003c4f1c
+case blocked
+player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
+stage 0 Anticipation
+sound 0 FrostSprite Charge -7.000 1.280
+sound 56 FrostSprite Flight -7.000 1.300
+stage 56 Strike
+sound 155 FrostSprite Blocked -5.000 1.040
+stage 155 Impact
+impact 155
+caption 156 FrostSpriteBarrierpreview_barrier "阻断"
+stage 161 Recovery
+stage 271 None
+end 271 finished=True
+hash tokens 10f2ac15 3338f56f bf75bc1a eae77623 4801e174 0b9e2cd2 38ccb63c 38ccb63c 38ccb63c 864c03cc
+hash effects 946d3b02 1fb648fd 02afbbd1 748c8428 121f36f5 fc04b5ac d84ee0e4 a0ed5a51 22553f28 dbb3e4bd
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 65021b91 db691e4b e9a3f445 1c455eda 08f84bc3
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f565b1f
+final ac6cd1e7
+case fizzle
+player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=0.7000
+stage 0 Anticipation
+sound 0 FrostSprite Charge -7.000 1.280
+sound 56 FrostSprite Fizzle -7.000 1.300
+stage 56 Strike
+stage 84 None
+end 84 finished=True
+hash tokens 10f2ac15 3338f56f a954c5fe
+hash effects e7b07b2b c9344bcd e9c4f5c8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 8e874a4d
+final ac6cd1e7
+case north_height
+player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
+stage 0 Anticipation
+sound 0 FrostSprite Charge -7.000 1.280
+sound 56 FrostSprite Flight -7.000 1.300
+stage 56 Strike
+sound 155 FrostSprite Impact -5.000 1.320
+stage 155 Impact
+impact 155
+caption 156 FrostSpriteResultpreview_target_0 "−20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_1 "−20" Details="寒冰 · 减速"
+stage 161 Recovery
+stage 271 None
+end 271 finished=True
+hash tokens 8f9fcbef 4d4158cb dc70d04a a5b67b00 6494deb2 8e8bbfa7 d42d4903 87766489 87766489 3349c86b
+hash effects 85963b3b 6e612095 26ecec2f e53fec31 117da010 1d7c766e 87cf56df 7d3e686e 684f499c 6ba34387
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 1d7ae711 2a2baad0 ade17cd3 485e9e3a 07ce27a7
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
+final ba4acde6
+case artless_caster
+player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
+stage 0 Anticipation
+sound 0 FrostSprite Charge -7.000 1.280
+sound 56 FrostSprite Flight -7.000 1.300
+stage 56 Strike
+sound 155 FrostSprite Impact -5.000 1.320
+stage 155 Impact
+impact 155
+caption 156 FrostSpriteResultpreview_target_0 "−20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_1 "−20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_2 "−20" Details="寒冰 · 减速"
+caption 156 FrostSpriteResultpreview_target_3 "−20" Details="寒冰 · 减速"
+stage 161 Recovery
+stage 271 None
+end 271 finished=True
+hash tokens d06329b1 7438b34b 72904a44 28a5abd0 dcb08b0d 30418329 5f0fd045 417434eb cc6378c0 b89be8d8
+hash effects 7fd112cf 971f87c1 d147b4c3 cf14f889 57477f41 c248926d 7777de0f 43e78d23 1c076023 344ce3cc
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 e4212cea ac979d1a 567979bd 1f02550a e59a110f
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
+final 74ff875e

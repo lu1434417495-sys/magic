@@ -1,0 +1,156 @@
+kind ArrowRain
+case damage
+player BattleArrowRainPresentationPlayer ContactTime=1.0600 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ArrowRain Charge -8.000 1.000
+sound 58 ArrowRain Flight -7.000 1.000
+stage 58 Strike
+sound 128 ArrowRain Impact -7.000 1.000
+stage 128 Impact
+impact 128
+caption 129 ArrowRainResultpreview_target_0 "−30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_1 "−30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_2 "−30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_3 "−30" Details="穿刺"
+stage 133 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens 6936e7a9 e276557b 8f2434a7 e938977c 6e80a853 7c48bcd8 96a2880a b801f58a
+hash effects 5b83c611 629e433a 3e302999 1b895cfa c54ff738 5593d6cc e4be91d1 9db388e8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 354d6f56 39214ec9 0adf0141 db69b3ac
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c79f93ea bfefe986 bfefe986 8e874a4d
+final ebda02ed
+case save
+player BattleArrowRainPresentationPlayer ContactTime=1.0600 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ArrowRain Charge -8.000 1.000
+sound 58 ArrowRain Flight -7.000 1.000
+stage 58 Strike
+sound 128 ArrowRain Impact -7.000 1.000
+stage 128 Impact
+impact 128
+caption 129 ArrowRainResultpreview_target_0 "−15" Details="穿刺 · 豁免成功"
+caption 129 ArrowRainResultpreview_target_1 "−15" Details="穿刺 · 豁免成功"
+caption 129 ArrowRainResultpreview_target_2 "−15" Details="穿刺 · 豁免成功"
+caption 129 ArrowRainResultpreview_target_3 "−15" Details="穿刺 · 豁免成功"
+stage 133 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens 6936e7a9 e276557b 8f2434a7 e938977c bf540cd3 86c9a8e8 fa6db6ea 96d1e487
+hash effects 5b83c611 629e433a 3e302999 1b895cfa c54ff738 5593d6cc e4be91d1 9db388e8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 8b358eb7 4b4bba2c b22b3fa2 ea773169
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c79f93ea bfefe986 bfefe986 8e874a4d
+final 06903c32
+case shield
+player BattleArrowRainPresentationPlayer ContactTime=1.0600 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ArrowRain Charge -8.000 1.000
+sound 58 ArrowRain Flight -7.000 1.000
+stage 58 Strike
+sound 128 ArrowRain Impact -7.000 1.000
+stage 128 Impact
+impact 128
+caption 129 ArrowRainResultpreview_target_0 "护盾 −30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_1 "护盾 −30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_2 "护盾 −30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_3 "护盾 −30" Details="穿刺"
+stage 133 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens 6936e7a9 e276557b 8f2434a7 e938977c 574edcfb b0714c91 e938977c d5ef7b73
+hash effects 5b83c611 629e433a 3e302999 1b895cfa c54ff738 5593d6cc e4be91d1 9db388e8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a77200fa e8c24418 b60806fd b7c86824
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c79f93ea bfefe986 bfefe986 8e874a4d
+final db9aaabb
+case kill
+player BattleArrowRainPresentationPlayer ContactTime=1.0600 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ArrowRain Charge -8.000 1.000
+sound 58 ArrowRain Flight -7.000 1.000
+stage 58 Strike
+sound 128 ArrowRain Impact -7.000 1.000
+stage 128 Impact
+impact 128
+caption 129 ArrowRainResultpreview_target_0 "−18" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_1 "−18" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_2 "−18" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_3 "−18" Details="穿刺"
+stage 133 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens 93d69a2c d22236fe 36632cb7 76408aee 6b305f91 378a5ee4 25782dbb ed0111ec
+hash effects 5b83c611 629e433a 3e302999 1b895cfa c54ff738 5593d6cc e4be91d1 9db388e8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a223a2b3 eea0f8ba ffcd5c15 43bee934
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c79f93ea bfefe986 bfefe986 8e874a4d
+final e2a38b33
+case blocked
+player BattleArrowRainPresentationPlayer ContactTime=1.0600 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ArrowRain Charge -8.000 1.000
+sound 58 ArrowRain Flight -7.000 1.000
+stage 58 Strike
+sound 128 ArrowRain Blocked -7.000 1.000
+stage 128 Impact
+impact 128
+caption 129 ArrowRainBarrierpreview_barrier "阻断"
+stage 133 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens 6936e7a9 e276557b 8f2434a7 e938977c e938977c e938977c e938977c d5ef7b73
+hash effects b2fbd3c0 289f55dd 62054302 c6919083 7f9b31cd b0aea66d 194dd231 39c654cb
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 af365735 642f3626 232beaa3 bcdb1f0c
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 8e874a4d
+final db9aaabb
+case fizzle
+player BattleArrowRainPresentationPlayer ContactTime=1.0600 DurationSeconds=0.7200
+stage 0 Anticipation
+sound 0 ArrowRain Charge -8.000 1.000
+sound 58 ArrowRain Fizzle -7.000 1.000
+stage 58 Strike
+stage 87 None
+end 87 finished=True
+hash tokens 6936e7a9 e276557b 8f2434a7
+hash effects 00143c69 eb01a10a 8ff7ee2b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986
+final db9aaabb
+case north_height
+player BattleArrowRainPresentationPlayer ContactTime=1.0600 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ArrowRain Charge -8.000 1.000
+sound 58 ArrowRain Flight -7.000 1.000
+stage 58 Strike
+sound 128 ArrowRain Impact -7.000 1.000
+stage 128 Impact
+impact 128
+caption 129 ArrowRainResultpreview_target_0 "−30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_1 "−30" Details="穿刺"
+stage 133 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens ae6f75f9 a9f840b3 28ad3cbc 7502577f 1bf1c7af cdbacd80 ba18013a d0cee4f6
+hash effects 2979dc40 89d595d0 b030db8c 2083f61e 28a758c8 c42ae8c6 2fcd9665 9667d6dd
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 3cb88eb3 e44ad33a d3d45a73 8f7dabc1
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c79f93ea bfefe986 bfefe986 8e874a4d
+final 1734504d
+case artless_caster
+player BattleArrowRainPresentationPlayer ContactTime=1.0600 DurationSeconds=1.9550
+stage 0 Anticipation
+sound 0 ArrowRain Charge -8.000 1.000
+sound 58 ArrowRain Flight -7.000 1.000
+stage 58 Strike
+sound 128 ArrowRain Impact -7.000 1.000
+stage 128 Impact
+impact 128
+caption 129 ArrowRainResultpreview_target_0 "−30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_1 "−30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_2 "−30" Details="穿刺"
+caption 129 ArrowRainResultpreview_target_3 "−30" Details="穿刺"
+stage 133 Recovery
+stage 235 None
+end 235 finished=True
+hash tokens 8a5e1b6b f1c0c76e dd2730c7 5096b5d0 fc085f8c 13bed10d 57fffba1 efa11550
+hash effects 4869e0a7 3c578a6e aeedf5b1 f5f8fd5a 0280332e 8edf7917 38adcf54 7cb44275
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 354d6f56 39214ec9 0adf0141 db69b3ac
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 c79f93ea bfefe986 bfefe986 8e874a4d
+final d9db8d9c

@@ -1,0 +1,156 @@
+kind GlitterDust
+case damage
+player BattleGlitterDustPresentationPlayer ContactTime=0.8400 DurationSeconds=1.6900
+stage 0 Anticipation
+sound 0 GlitterDust Charge -7.000 0.820
+sound 48 GlitterDust Flight -7.000 0.780
+stage 48 Strike
+sound 101 GlitterDust Impact -6.000 0.800
+stage 101 Impact
+impact 101
+caption 102 GlitterDustResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_1 "−30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_2 "−30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_3 "−30" Details="心灵 · 标记"
+stage 107 Recovery
+stage 203 None
+end 203 finished=True
+hash tokens cddcd545 c59f8108 6222cf67 51e83ee8 e542c5fe 88b36ef6 020436f1
+hash effects b86c5af2 74e49a49 e996eafd 13d2409a 46432db8 4a9e2b6f 18061fe2
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d09c4089 a19b9d16 ccaa6a42 442140c3
+hash camera bfefe986 bfefe986 bfefe986 c0bee299 bfefe986 bfefe986 93920784
+final 47568d13
+case save
+player BattleGlitterDustPresentationPlayer ContactTime=0.8400 DurationSeconds=1.6900
+stage 0 Anticipation
+sound 0 GlitterDust Charge -7.000 0.820
+sound 48 GlitterDust Flight -7.000 0.780
+stage 48 Strike
+sound 101 GlitterDust Impact -6.000 0.800
+stage 101 Impact
+impact 101
+caption 102 GlitterDustResultpreview_target_0 "−15" Details="心灵 · 豁免成功·半伤"
+caption 102 GlitterDustResultpreview_target_1 "−15" Details="心灵 · 豁免成功·半伤"
+caption 102 GlitterDustResultpreview_target_2 "−15" Details="心灵 · 豁免成功·半伤"
+caption 102 GlitterDustResultpreview_target_3 "−15" Details="心灵 · 豁免成功·半伤"
+stage 107 Recovery
+stage 203 None
+end 203 finished=True
+hash tokens cddcd545 c59f8108 6222cf67 39951c97 bf93d65c 771b70cd 3b1da464
+hash effects d8368063 73f0f4c7 e462b1a7 7c5bf9ab 4613cd97 914239d4 da60e4ec
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a1759167 c1ce1e84 8cfbb407 30fa0b81
+hash camera bfefe986 bfefe986 bfefe986 c0bee299 bfefe986 bfefe986 93920784
+final 085dd146
+case shield
+player BattleGlitterDustPresentationPlayer ContactTime=0.8400 DurationSeconds=1.6900
+stage 0 Anticipation
+sound 0 GlitterDust Charge -7.000 0.820
+sound 48 GlitterDust Flight -7.000 0.780
+stage 48 Strike
+sound 101 GlitterDust Impact -6.000 0.800
+stage 101 Impact
+impact 101
+caption 102 GlitterDustResultpreview_target_0 "护盾 −30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_1 "护盾 −30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_2 "护盾 −30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_3 "护盾 −30" Details="心灵 · 标记"
+stage 107 Recovery
+stage 203 None
+end 203 finished=True
+hash tokens cddcd545 c59f8108 6222cf67 7a6cacd8 89de473a 982ef428 1bce7a10
+hash effects b86c5af2 74e49a49 e996eafd 13d2409a 46432db8 4a9e2b6f 18061fe2
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f14c3340 a4da1c7b 1aecc152 c4d07f57
+hash camera bfefe986 bfefe986 bfefe986 c0bee299 bfefe986 bfefe986 93920784
+final e9bfc009
+case kill
+player BattleGlitterDustPresentationPlayer ContactTime=0.8400 DurationSeconds=1.6900
+stage 0 Anticipation
+sound 0 GlitterDust Charge -7.000 0.820
+sound 48 GlitterDust Flight -7.000 0.780
+stage 48 Strike
+sound 101 GlitterDust Impact -6.000 0.800
+stage 101 Impact
+impact 101
+caption 102 GlitterDustResultpreview_target_0 "−18" Details="心灵"
+caption 102 GlitterDustResultpreview_target_1 "−18" Details="心灵"
+caption 102 GlitterDustResultpreview_target_2 "−18" Details="心灵"
+caption 102 GlitterDustResultpreview_target_3 "−18" Details="心灵"
+stage 107 Recovery
+stage 203 None
+end 203 finished=True
+hash tokens a9ac3636 dfe0f298 b34f1955 48d442a2 fc3de913 9ff2b1a6 f8b20835
+hash effects d8368063 73f0f4c7 e462b1a7 7c5bf9ab 4613cd97 914239d4 da60e4ec
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 43bf066f b593d57a ece81c82 6c57d0ec
+hash camera bfefe986 bfefe986 bfefe986 c0bee299 bfefe986 bfefe986 93920784
+final d2ce8d84
+case blocked
+player BattleGlitterDustPresentationPlayer ContactTime=0.8400 DurationSeconds=1.6900
+stage 0 Anticipation
+sound 0 GlitterDust Charge -7.000 0.820
+sound 48 GlitterDust Flight -7.000 0.780
+stage 48 Strike
+sound 101 GlitterDust Blocked -6.000 0.800
+stage 101 Impact
+impact 101
+caption 102 GlitterDustBarrierpreview_barrier "阻断"
+stage 107 Recovery
+stage 203 None
+end 203 finished=True
+hash tokens cddcd545 c59f8108 6222cf67 e545432a 90503172 982ef428 1bce7a10
+hash effects e7182023 88a88937 621f51e9 03018599 ecf25c5e 55fd2835 052e9785
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c820d52c 9cc766b1 39f3ddf0 47c894b4
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 93920784
+final e9bfc009
+case fizzle
+player BattleGlitterDustPresentationPlayer ContactTime=0.8400 DurationSeconds=0.6400
+stage 0 Anticipation
+sound 0 GlitterDust Charge -7.000 0.820
+sound 48 GlitterDust Fizzle -7.000 0.780
+stage 48 Strike
+stage 77 None
+end 77 finished=True
+hash tokens cddcd545 c59f8108 5e42eb0a
+hash effects 4af6f5b4 8bb230da 750473c4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 c9b5f179
+final e9bfc009
+case north_height
+player BattleGlitterDustPresentationPlayer ContactTime=0.8400 DurationSeconds=1.6900
+stage 0 Anticipation
+sound 0 GlitterDust Charge -7.000 0.820
+sound 48 GlitterDust Flight -7.000 0.780
+stage 48 Strike
+sound 101 GlitterDust Impact -6.000 0.800
+stage 101 Impact
+impact 101
+caption 102 GlitterDustResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_1 "−30" Details="心灵 · 标记"
+stage 107 Recovery
+stage 203 None
+end 203 finished=True
+hash tokens b97c67d2 4ab9373a 33340f1f 37667e9d 05d338d9 86c5a08f 30275c70
+hash effects 8c825f40 98d5d75b b9b0e9cd 025aa4c1 eb6d6eac 39c54dec 87cc9e8c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a167273f d73219b4 2d35d8ab 4b60d878
+hash camera bfefe986 bfefe986 bfefe986 c0bee299 bfefe986 bfefe986 93920784
+final d92cfcbd
+case artless_caster
+player BattleGlitterDustPresentationPlayer ContactTime=0.8400 DurationSeconds=1.6900
+stage 0 Anticipation
+sound 0 GlitterDust Charge -7.000 0.820
+sound 48 GlitterDust Flight -7.000 0.780
+stage 48 Strike
+sound 101 GlitterDust Impact -6.000 0.800
+stage 101 Impact
+impact 101
+caption 102 GlitterDustResultpreview_target_0 "−30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_1 "−30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_2 "−30" Details="心灵 · 标记"
+caption 102 GlitterDustResultpreview_target_3 "−30" Details="心灵 · 标记"
+stage 107 Recovery
+stage 203 None
+end 203 finished=True
+hash tokens 2aef5925 203c4cb8 5e35783a 5669d456 0ea1c55a a8f0ee57 6ef357c8
+hash effects 0a4f2009 491454d4 c340bc93 2445d9a6 70ea4615 f17e234c fc4a153f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d09c4089 a19b9d16 ccaa6a42 442140c3
+hash camera bfefe986 bfefe986 bfefe986 c0bee299 bfefe986 bfefe986 93920784
+final 868f243f

@@ -1,0 +1,157 @@
+kind Fireball
+case damage
+player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=1.2797
+stage 0 Anticipation
+sound 0 Fireball Charge -14.000 1.000
+sound 32 Fireball Flight -13.000 1.000
+stage 32 Strike
+stage 59 Arrival
+sound 64 Fireball Burst -11.000 1.000
+stage 64 Impact
+impact 64
+caption 66 FireballDamage_preview_target_0 "−30" Details="火焰 · 灼烧"
+caption 66 FireballDamage_preview_target_1 "−30" Details="火焰 · 灼烧"
+caption 66 FireballDamage_preview_target_2 "−30" Details="火焰 · 灼烧"
+stage 89 Recovery
+stage 154 None
+end 154 finished=True
+hash tokens d2831f73 de8de063 b5b57e7a 146fa2d1 c6b2f38a 2b8bbe66
+hash effects 5b1e3028 6caf4295 cca68a59 a449e99e 0663a0e3 6d9dc6ac
+hash captions 4fd0bfc1 4fd0bfc1 8f9fbc98 33cecf1a 9e46c9c5 dd6f2e9e
+hash camera bfefe986 bfefe986 e52fb41d bfefe986 bfefe986 69bf386d
+final 10bb360b
+case save
+player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=1.2797
+stage 0 Anticipation
+sound 0 Fireball Charge -14.000 1.000
+sound 32 Fireball Flight -13.000 1.000
+stage 32 Strike
+stage 59 Arrival
+sound 64 Fireball Burst -11.000 1.000
+stage 64 Impact
+impact 64
+caption 66 FireballDamage_preview_target_0 "−15" Details="火焰 · 减伤"
+caption 66 FireballDamage_preview_target_1 "−15" Details="火焰 · 减伤"
+caption 66 FireballDamage_preview_target_2 "−15" Details="火焰 · 减伤"
+stage 89 Recovery
+stage 154 None
+end 154 finished=True
+hash tokens d2831f73 de8de063 35ba106d 592ba6b4 91539dd1 fc6c1fb6
+hash effects 5b1e3028 6caf4295 440819fd e3a45063 02f2460c 6d9dc6ac
+hash captions 4fd0bfc1 4fd0bfc1 eb04fe9a 719d191c 015a7b7a 43f6a063
+hash camera bfefe986 bfefe986 e52fb41d bfefe986 bfefe986 69bf386d
+final 8a680f80
+case shield
+player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=1.2797
+stage 0 Anticipation
+sound 0 Fireball Charge -14.000 1.000
+sound 32 Fireball Flight -13.000 1.000
+stage 32 Strike
+stage 59 Arrival
+sound 64 Fireball Burst -11.000 1.000
+stage 64 Impact
+impact 64
+caption 66 FireballDamage_preview_target_0 "护盾 −30" Details="火焰"
+caption 66 FireballDamage_preview_target_1 "护盾 −30" Details="火焰"
+caption 66 FireballDamage_preview_target_2 "护盾 −30" Details="火焰"
+stage 89 Recovery
+stage 154 None
+end 154 finished=True
+hash tokens d2831f73 de8de063 48cecf34 5f358a4d cf1106b9 2fc15697
+hash effects 5b1e3028 6caf4295 088d29ff 351c7879 02f2460c 6d9dc6ac
+hash captions 4fd0bfc1 4fd0bfc1 29468a03 a8398494 e4522267 a3902b2a
+hash camera bfefe986 bfefe986 e52fb41d bfefe986 bfefe986 69bf386d
+final a723105e
+case kill
+player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=1.2797
+stage 0 Anticipation
+sound 0 Fireball Charge -14.000 1.000
+sound 32 Fireball Flight -13.000 1.000
+stage 32 Strike
+stage 59 Arrival
+sound 64 Fireball Burst -11.000 1.000
+stage 64 Impact
+impact 64
+caption 66 FireballDamage_preview_target_0 "−18" Details="火焰"
+caption 66 FireballDamage_preview_target_1 "−18" Details="火焰"
+caption 66 FireballDamage_preview_target_2 "−18" Details="火焰"
+stage 89 Recovery
+stage 154 None
+end 154 finished=True
+hash tokens aeff0b6a 4c07cd08 c62f58d3 6bcc7570 95152f9f de39a911
+hash effects 5b1e3028 6caf4295 440819fd e3a45063 02f2460c 6d9dc6ac
+hash captions 4fd0bfc1 4fd0bfc1 ecabaf2d 241abec5 058265de c5c33238
+hash camera bfefe986 bfefe986 e52fb41d bfefe986 bfefe986 69bf386d
+final af9d82ce
+case blocked
+player BattleFireballPresentationPlayer ContactTime=0.5139 DurationSeconds=1.2139
+stage 0 Anticipation
+sound 0 Fireball Charge -14.000 1.000
+sound 32 Fireball Flight -13.000 1.000
+stage 32 Strike
+stage 57 Arrival
+sound 62 Fireball Fizzle -11.000 1.000
+stage 62 Impact
+impact 62
+stage 81 Recovery
+stage 146 None
+end 146 finished=True
+hash tokens d2831f73 de8de063 cf1106b9 cf1106b9 11efb34e
+hash effects 5b1e3028 65f0dc35 7358e172 49d645c1 850132c7
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 8e874a4d
+final a723105e
+case fizzle
+player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=0.4200
+stage 0 Anticipation
+sound 0 Fireball Charge -14.000 1.000
+sound 32 Fireball Fizzle -14.000 1.000
+stage 51 None
+end 51 finished=True
+hash tokens 85848804 6d4eba24
+hash effects 5b543bb4 96e371e3
+hash captions 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 93920784
+final a723105e
+case north_height
+player BattleFireballPresentationPlayer ContactTime=0.5000 DurationSeconds=1.2500
+stage 0 Anticipation
+sound 0 Fireball Charge -14.000 1.000
+sound 32 Fireball Flight -13.000 1.000
+stage 32 Strike
+stage 56 Arrival
+sound 60 Fireball Burst -11.000 1.000
+stage 60 Impact
+impact 60
+caption 60 FireballDamage_preview_target_0 "−30" Details="火焰 · 灼烧"
+caption 60 FireballDamage_preview_target_1 "−30" Details="火焰 · 灼烧"
+caption 60 FireballDamage_preview_target_2 "−30" Details="火焰 · 灼烧"
+stage 86 Recovery
+stage 151 None
+end 151 finished=True
+hash tokens e0e07593 4b53c439 21305cca c0647738 7ab47df8 d0cdf93a
+hash effects f39aea9d e41f6db8 ef68467b 0fbcc7fe e8a65709 9111c947
+hash captions 4fd0bfc1 4fd0bfc1 0bec62c8 4a0c701c 99d5f008 4fd0bfc1
+hash camera bfefe986 bfefe986 229004bf bfefe986 bfefe986 6f565b1f
+final 183fd588
+case artless_caster
+player BattleFireballPresentationPlayer ContactTime=0.5292 DurationSeconds=1.2792
+stage 0 Anticipation
+sound 0 Fireball Charge -14.000 1.000
+sound 32 Fireball Flight -13.000 1.000
+stage 32 Strike
+stage 59 Arrival
+sound 64 Fireball Burst -11.000 1.000
+stage 64 Impact
+impact 64
+caption 66 FireballDamage_preview_target_0 "−30" Details="火焰 · 灼烧"
+caption 66 FireballDamage_preview_target_1 "−30" Details="火焰 · 灼烧"
+caption 66 FireballDamage_preview_target_2 "−30" Details="火焰 · 灼烧"
+stage 89 Recovery
+stage 154 None
+end 154 finished=True
+hash tokens e712cbc3 c805a483 012344ca d899cb21 0b68348b d88afd1c
+hash effects 2a279199 b0042b79 d5e44009 b422e40a b74df794 9d1da289
+hash captions 4fd0bfc1 4fd0bfc1 88d94219 4dc7d699 57bfa8de 98ec27c6
+hash camera bfefe986 bfefe986 14837b47 bfefe986 bfefe986 69bf386d
+final c65774f7

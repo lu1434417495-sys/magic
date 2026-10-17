@@ -1,0 +1,156 @@
+kind SoulChain
+case damage
+player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
+stage 0 Anticipation
+sound 0 SoulChain Charge -8.000 0.760
+sound 60 SoulChain Flight -8.000 0.720
+stage 60 Strike
+sound 107 SoulChain Impact -7.000 0.760
+stage 107 Impact
+impact 107
+caption 108 SoulChainResultpreview_target_0 "−30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_1 "−30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_2 "−30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_3 "−30" Details="负能量 · 标记"
+stage 116 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 009001ca fb8c07eb c5ee133b 4d463c72 91e3e077 aef72ce0 aef72ce0 6ab97d79
+hash effects 4cb7e183 1343eeca 09799a8a 128f5253 705f9f26 e2990a76 f2e01075 4ab85669
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1f6a0a74 12ff5ad1 83547139 d09b00fa 88e2ce85
+hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
+final 275b7410
+case save
+player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
+stage 0 Anticipation
+sound 0 SoulChain Charge -8.000 0.760
+sound 60 SoulChain Flight -8.000 0.720
+stage 60 Strike
+sound 107 SoulChain Impact -7.000 0.760
+stage 107 Impact
+impact 107
+caption 108 SoulChainResultpreview_target_0 "−15" Details="负能量 · 豁免成功·半伤"
+caption 108 SoulChainResultpreview_target_1 "−15" Details="负能量 · 豁免成功·半伤"
+caption 108 SoulChainResultpreview_target_2 "−15" Details="负能量 · 豁免成功·半伤"
+caption 108 SoulChainResultpreview_target_3 "−15" Details="负能量 · 豁免成功·半伤"
+stage 116 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 009001ca fb8c07eb c5ee133b f4b892a9 a010c604 917b7311 917b7311 ed60d293
+hash effects 4cb7e183 1343eeca 09799a8a 128f5253 705f9f26 e2990a76 f2e01075 4ab85669
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f6473e74 526586c2 90d332d8 a80b9ab9 dca4621b
+hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
+final 50021496
+case shield
+player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
+stage 0 Anticipation
+sound 0 SoulChain Charge -8.000 0.760
+sound 60 SoulChain Flight -8.000 0.720
+stage 60 Strike
+sound 107 SoulChain Impact -7.000 0.760
+stage 107 Impact
+impact 107
+caption 108 SoulChainResultpreview_target_0 "护盾 −30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_1 "护盾 −30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_2 "护盾 −30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_3 "护盾 −30" Details="负能量 · 标记"
+stage 116 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 009001ca fb8c07eb c5ee133b 2e0d0ccc 2b0311f4 b7da84b2 b7da84b2 70740e20
+hash effects 4cb7e183 1343eeca 09799a8a 128f5253 705f9f26 e2990a76 f2e01075 4ab85669
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f9e25f6b c5bcd558 af7525fc 1a2512b0 188c3c38
+hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
+final f81419ff
+case kill
+player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
+stage 0 Anticipation
+sound 0 SoulChain Charge -8.000 0.760
+sound 60 SoulChain Flight -8.000 0.720
+stage 60 Strike
+sound 107 SoulChain Impact -7.000 0.760
+stage 107 Impact
+impact 107
+caption 108 SoulChainResultpreview_target_0 "−18" Details="负能量"
+caption 108 SoulChainResultpreview_target_1 "−18" Details="负能量"
+caption 108 SoulChainResultpreview_target_2 "−18" Details="负能量"
+caption 108 SoulChainResultpreview_target_3 "−18" Details="负能量"
+stage 116 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens ea13113e 6bb43c1a c7bb614e cacb15f0 e9347a37 1080233e ee136c15 cf559695
+hash effects 4cb7e183 1343eeca 09799a8a 128f5253 705f9f26 e2990a76 f2e01075 4ab85669
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4babf3aa f09bfcee 1e1ca850 45ee4fbb e90d8b15
+hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
+final 71b241dc
+case blocked
+player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
+stage 0 Anticipation
+sound 0 SoulChain Charge -8.000 0.760
+sound 60 SoulChain Flight -8.000 0.720
+stage 60 Strike
+sound 107 SoulChain Blocked -7.000 0.700
+stage 107 Impact
+impact 107
+caption 108 SoulChainBarrierpreview_barrier "阻断"
+stage 116 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 009001ca fb8c07eb c5ee133b fbc33f56 3692e0f1 b7da84b2 b7da84b2 70740e20
+hash effects 87e5816a b75164fb 6bc0fde5 2d8d4d13 78a7c8bd 56d0c0a3 e8bb40ac b688b386
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9cc9898e f4774322 054361f8 10495021 9e2d2101
+hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
+final f81419ff
+case fizzle
+player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=0.7400
+stage 0 Anticipation
+sound 0 SoulChain Charge -8.000 0.760
+sound 60 SoulChain Fizzle -8.000 0.720
+stage 60 Strike
+stage 89 None
+end 89 finished=True
+hash tokens 009001ca fb8c07eb c5ee133b
+hash effects e9cafebb bfbb2873 8300ae0a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
+hash camera bfefe986 bfefe986 bfefe986
+final f81419ff
+case north_height
+player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
+stage 0 Anticipation
+sound 0 SoulChain Charge -8.000 0.760
+sound 60 SoulChain Flight -8.000 0.720
+stage 60 Strike
+sound 107 SoulChain Impact -7.000 0.760
+stage 107 Impact
+impact 107
+caption 108 SoulChainResultpreview_target_0 "−30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_1 "−30" Details="负能量 · 标记"
+stage 116 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 365efec2 f1297eac b912892b f6abf1b0 25d9a383 969e209e 969e209e a4636ffd
+hash effects baf71cac c9f4fa21 e0ffe357 fb49bf7b 4440f433 91380502 9df29067 ff7fcb5b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5d0d9f0d c0cb4f9c 1cc47dba 17c4836d 96799811
+hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
+final b0ee9a7e
+case artless_caster
+player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
+stage 0 Anticipation
+sound 0 SoulChain Charge -8.000 0.760
+sound 60 SoulChain Flight -8.000 0.720
+stage 60 Strike
+sound 107 SoulChain Impact -7.000 0.760
+stage 107 Impact
+impact 107
+caption 108 SoulChainResultpreview_target_0 "−30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_1 "−30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_2 "−30" Details="负能量 · 标记"
+caption 108 SoulChainResultpreview_target_3 "−30" Details="负能量 · 标记"
+stage 116 Recovery
+stage 226 None
+end 226 finished=True
+hash tokens 57ce3ee8 d92e15c0 526d6d91 226bf76f 67024fc8 787096e8 4f5aec41 bf1ef7c6
+hash effects 0d110ace a03a7b86 416d2c7f 1d10790b 6c8911ee eff474de f861c61f 42659b59
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1f6a0a74 12ff5ad1 83547139 d09b00fa 88e2ce85
+hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
+final 83755539
