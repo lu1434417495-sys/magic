@@ -399,58 +399,13 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             return RuntimeCommandError("据点动作 ID 不能为空。");
         }
-        if (IsBattleActive())
-        {
-            return RuntimeCommandError("当前处于战斗中，不能执行据点动作。");
-        }
-        string settlementId = request.SettlementId.ToString();
-        string actionId = request.ActionId.ToString();
-        if (string.IsNullOrEmpty(settlementId))
-        {
-            return RuntimeCommandError("当前没有可执行动作的据点。");
-        }
-        SettlementActionValidationResult validation = ValidateSettlementActionRequestTyped(
-            request
-        );
-        if (!validation.Ok)
-        {
-            return RuntimeCommandError(
-                string.IsNullOrEmpty(validation.Message)
-                    ? "当前据点未开放该服务。"
-                    : validation.Message
-            );
-        }
-        using GodotProjectionLease<GDictionary> serviceEntryLease =
-            RuntimePlainPayload.ProjectDictionaryLease(
-                validation.ServiceEntryPlain,
-                "SettlementActionValidationResult.ServiceEntry",
-                LifetimeDomain.Request,
-                "SettlementActionValidationResult.ServiceEntry"
-            );
-        GDictionary serviceEntry = serviceEntryLease.Value;
-        if (serviceEntry.Count == 0)
-        {
-            return RuntimeCommandError("当前据点未开放该服务。");
-        }
-        GDictionary mergedPayload = BuildSettlementActionPayloadFromRequest(
-            serviceEntry,
-            request,
-            recipeId
-        );
-        if (mergedPayload.Count == 0)
-        {
-            return RuntimeCommandError(
-                _build_unknown_settlement_action_message(settlementId, actionId)
-            );
-        }
-        return BuildRuntimeCommandResult(
-            _dispatch_settlement_action(settlementId, actionId, mergedPayload)
+        return ExecuteValidatedSettlementAction(
+            request.SettlementId.ToString(),
+            request.ActionId.ToString(),
+            BuildSettlementActionRequestValidationPayload(request),
+            serviceEntry => BuildSettlementActionPayloadFromRequest(serviceEntry, request, recipeId)
         );
     }
-
-    internal RuntimeCommandResult ExecuteSettlementAction(
-        SettlementActionRequest request
-    ) => CommandExecuteSettlementActionRuntimeTyped(request);
 
     private RuntimeCommandResult CommandExecuteSettlementModalActionRuntimeTyped(
         string action_id,
@@ -465,19 +420,41 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             return RuntimeCommandError("据点动作 ID 不能为空。");
         }
+        return ExecuteValidatedSettlementAction(
+            ResolveCommandSettlementId(),
+            action_id,
+            payloadData,
+            serviceEntry =>
+                BuildSettlementModalActionPayloadFromServiceEntry(
+                    action_id,
+                    serviceEntry,
+                    payloadData
+                )
+        );
+    }
+
+    // Shared tail of every settlement action entry. Modal, visibility and service checks
+    // all run here, so the per-panel submit handlers reached through
+    // _dispatch_settlement_action may rely on a matching open modal context.
+    private RuntimeCommandResult ExecuteValidatedSettlementAction(
+        string settlementId,
+        string actionId,
+        GDictionary validationPayload,
+        Func<GDictionary, GDictionary> buildActionPayload
+    )
+    {
         if (IsBattleActive())
         {
             return RuntimeCommandError("当前处于战斗中，不能执行据点动作。");
         }
-        string settlementId = ResolveCommandSettlementId();
         if (string.IsNullOrEmpty(settlementId))
         {
             return RuntimeCommandError("当前没有可执行动作的据点。");
         }
         SettlementActionValidationResult validation = ValidateSettlementActionRequestTyped(
             settlementId,
-            action_id,
-            payloadData
+            actionId,
+            validationPayload
         );
         if (!validation.Ok)
         {
@@ -499,84 +476,16 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             return RuntimeCommandError("当前据点未开放该服务。");
         }
-        GDictionary mergedPayload = BuildSettlementModalActionPayloadFromServiceEntry(
-            action_id,
-            serviceEntry,
-            payloadData
-        );
+        GDictionary mergedPayload = buildActionPayload(serviceEntry);
         if (mergedPayload.Count == 0)
         {
             return RuntimeCommandError(
-                _build_unknown_settlement_action_message(settlementId, action_id)
+                _build_unknown_settlement_action_message(settlementId, actionId)
             );
         }
         return BuildRuntimeCommandResult(
-            _dispatch_settlement_action(settlementId, action_id, mergedPayload)
+            _dispatch_settlement_action(settlementId, actionId, mergedPayload)
         );
-    }
-
-    internal void OnSettlementActionRequested(
-        string settlement_id,
-        string action_id,
-        GDictionary payload
-    )
-    {
-        GDictionary payloadData = payload ?? new GDictionary();
-        SettlementActionRequest request = BuildSettlementActionRequestFromBoundaryPayload(
-            settlement_id,
-            action_id,
-            payloadData,
-            SettlementSubmissionSource.Settlement
-        );
-        OnSettlementActionRequested(request);
-    }
-
-    internal void OnSettlementActionRequested(SettlementActionRequest request)
-    {
-        SettlementActionValidationResult validation = ValidateSettlementActionRequestTyped(
-            request
-        );
-        if (!validation.Ok)
-        {
-            string message = string.IsNullOrEmpty(validation.Message)
-                ? "当前据点未开放该服务。"
-                : validation.Message;
-            SetSettlementFeedbackText(message);
-            UpdateStatus(message);
-            return;
-        }
-        string settlementId = request.SettlementId.ToString();
-        string actionId = request.ActionId.ToString();
-        using GodotProjectionLease<GDictionary> serviceEntryLease =
-            RuntimePlainPayload.ProjectDictionaryLease(
-                validation.ServiceEntryPlain,
-                "SettlementActionValidationResult.ServiceEntry",
-                LifetimeDomain.Request,
-                "SettlementActionValidationResult.ServiceEntry"
-            );
-        GDictionary serviceEntry = serviceEntryLease.Value;
-        if (serviceEntry.Count == 0)
-        {
-            string serviceErrorMessage = "当前据点未开放该服务。";
-            SetSettlementFeedbackText(serviceErrorMessage);
-            UpdateStatus(serviceErrorMessage);
-            return;
-        }
-        GDictionary mergedPayload = BuildSettlementActionPayloadFromRequest(
-            serviceEntry,
-            request
-        );
-        if (mergedPayload.Count == 0)
-        {
-            string unknownMessage = _build_unknown_settlement_action_message(
-                settlementId,
-                actionId
-            );
-            SetSettlementFeedbackText(unknownMessage);
-            UpdateStatus(unknownMessage);
-            return;
-        }
-        _dispatch_settlement_action(settlementId, actionId, mergedPayload);
     }
 
     private GDictionary _dispatch_settlement_action(
@@ -585,10 +494,6 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         GDictionary payload
     )
     {
-        if (!_has_runtime())
-        {
-            return CommandError("运行时尚未初始化。");
-        }
         string interactionScriptId = ReadString(payload, "interaction_script_id");
         if (interactionScriptId == "party_warehouse")
         {
@@ -814,11 +719,6 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
 
     private GDictionary BuildSettlementActionPayloadFromRequest(
         GDictionary service_data,
-        SettlementActionRequest request
-    ) => BuildSettlementActionPayloadFromRequest(service_data, request, default);
-
-    private GDictionary BuildSettlementActionPayloadFromRequest(
-        GDictionary service_data,
         SettlementActionRequest request,
         StringName recipeId
     ) =>
@@ -904,18 +804,6 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             requiresEnabledService,
             unknownMessage,
             disabledMessage
-        );
-    }
-
-    private SettlementActionValidationResult ValidateSettlementActionRequestTyped(
-        SettlementActionRequest request
-    )
-    {
-        GDictionary requestPayload = BuildSettlementActionRequestValidationPayload(request);
-        return ValidateSettlementActionRequestTyped(
-            request.SettlementId.ToString(),
-            request.ActionId.ToString(),
-            requestPayload
         );
     }
 
@@ -1851,7 +1739,9 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
                 new GDictionary
                 {
                     ["event_type"] = "progress",
-                    ["objective_type"] = "settlement_action",
+                    ["objective_type"] = QuestObjectiveContentRules.ToToken(
+                        QuestObjectiveKind.SettlementAction
+                    ),
                     ["target_id"] = action_id,
                     ["progress_delta"] = 1,
                     ["world_step"] = worldStep,

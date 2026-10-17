@@ -13,6 +13,7 @@
       "listing_channels": [
         "contract_board"
       ],
+      "listing_world_ids": ["test", "small", "medium", "giant"],
       "listing_settlement_ids": [],
       "tags": [],
       "accept_requirements": [],

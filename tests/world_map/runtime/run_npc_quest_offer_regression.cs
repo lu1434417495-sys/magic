@@ -23,9 +23,11 @@ public partial class run_npc_quest_offer_regression : LifecycleTestSceneTree
             await TestNpcQuestOfferOpensForMatchingInteraction();
             await TestNpcQuestOfferSkipsNonNpcProvider();
             await TestNpcQuestOfferRequiresNpcOfferChannel();
+            await TestNpcQuestOfferFiltersWorldScopeAndRejectsBypass();
             await TestNpcQuestOfferRespectsAcceptRequirements();
             await TestNpcQuestOfferAcceptsQuest();
             await TestNpcQuestOfferSubmitsItemsAndClaimsReward();
+            await TestNpcQuestOfferQuestStateRejectionsUseQuestHandlerText();
             await TestNpcQuestOfferConfirmationFlow();
             await TestNpcQuestOfferRejectsLockedQuest();
             await TestNpcQuestOfferRejectsSubmissionWithoutModal();
@@ -275,6 +277,122 @@ public partial class run_npc_quest_offer_regression : LifecycleTestSceneTree
             _test.True(
                 runtime.GetActiveModalKind() != RuntimeModalKind.NpcQuestOffer,
                 "未挂载 npc_offer 频道的 NPC 不应打开 NpcQuestOffer。"
+            );
+        }
+        finally
+        {
+            await DisposeFixture(fixture);
+        }
+    }
+
+    private async Task TestNpcQuestOfferFiltersWorldScopeAndRejectsBypass()
+    {
+        Dictionary<StringName, QuestDefinition> questDefs = BuildNpcQuestDefs()
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        QuestDefinition wrongWorldQuest = BuildQuestDefinition(
+            "npc_blacksmith_hrothgar_ashen_only",
+            "灰烬委托",
+            "该任务只允许在灰烬交界列出。",
+            "npc_blacksmith_hrothgar",
+            new QuestObjectiveDefinition[]
+            {
+                BuildObjective("ashen_only_goal", "defeat_enemy", "wolf_pack", 1),
+            },
+            new QuestRewardDefinition[] { BuildGoldReward(10) },
+            "npc",
+            new StringName[] { "npc_offer" },
+            System.Array.Empty<QuestAcceptRequirementDefinition>(),
+            listingWorldIds: [new StringName("ashen_intersection")]
+        );
+        questDefs[wrongWorldQuest.QuestId] = wrongWorldQuest;
+        QuestDefinition encounterQuest = BuildQuestDefinition(
+            "npc_blacksmith_hrothgar_encounter",
+            "指定遭遇",
+            "完成铁匠指定的遭遇。",
+            "npc_blacksmith_hrothgar",
+            new QuestObjectiveDefinition[]
+            {
+                new(
+                    "complete_named_encounter",
+                    "encounter_success",
+                    "test_named_encounter",
+                    1,
+                    "test_named_encounter",
+                    "灰烬守卫",
+                    0
+                ),
+            },
+            new QuestRewardDefinition[] { BuildGoldReward(10) },
+            "npc",
+            new StringName[] { "npc_offer" },
+            System.Array.Empty<QuestAcceptRequirementDefinition>()
+        );
+        questDefs[encounterQuest.QuestId] = encounterQuest;
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "npc_world_scope",
+            BuildPartyState(12, 100),
+            new[]
+            {
+                BuildSettlementRecord(
+                    "spring_village_01",
+                    "春泉村",
+                    Vector2I.Zero,
+                    new GArray
+                    {
+                        BuildNpcServiceEntry(
+                            "npc_blacksmith_hrothgar",
+                            "npc_blacksmith_hrothgar",
+                            "铁匠铺",
+                            "霍斯加尔"
+                        ),
+                    }
+                ),
+            },
+            questDefs
+        );
+        try
+        {
+            GameRuntimeSettlementCommandHandler handler = fixture.Handler;
+            GameRuntimeFacade runtime = fixture.Runtime;
+            RuntimeCommandResult openResult =
+                handler.CommandExecuteSettlementActionRuntimeTyped(
+                    "npc_blacksmith_hrothgar",
+                    new GDictionary
+                    {
+                        ["interaction_script_id"] = "npc_blacksmith_hrothgar",
+                        ["facility_name"] = "铁匠铺",
+                        ["npc_name"] = "霍斯加尔",
+                    }
+                );
+            _test.True(openResult.Ok, $"测试世界应能打开正常 NPC offer。message={openResult.Message}");
+            _test.False(
+                runtime
+                    .GetActiveNpcQuestOfferData()
+                    .Entries.Any(entry => entry.QuestId == wrongWorldQuest.QuestId.ToString()),
+                "ashen_intersection 限定任务不得在 test generation 的 NPC 列表出现。"
+            );
+            NpcQuestOfferEntryData encounterEntry = runtime
+                .GetActiveNpcQuestOfferData()
+                .Entries.FirstOrDefault(entry => entry.QuestId == encounterQuest.QuestId.ToString());
+            _test.True(encounterEntry != null, "encounter_success 任务应通过 NPC listing 合法性检查。");
+            _test.True(
+                encounterEntry?.SummaryText.Contains("灰烬守卫") ?? false,
+                "NPC offer 应使用 encounter display name 描述 encounter_success 目标。"
+            );
+
+            RuntimeCommandResult bypassResult =
+                handler.CommandExecuteSettlementActionRuntimeTyped(
+                    "npc_blacksmith_hrothgar",
+                    new GDictionary
+                    {
+                        ["submission_source"] = "npc_quest_offer",
+                        ["quest_id"] = wrongWorldQuest.QuestId,
+                    }
+                );
+            _test.False(bypassResult.Ok, "伪造客户端提交不得绕过 NPC world scope。 ");
+            _test.False(
+                runtime.GetPartyState().HasActiveQuest(wrongWorldQuest.QuestId),
+                "地域不匹配任务被拒绝后不得写入 active quests。"
             );
         }
         finally
@@ -561,6 +679,146 @@ public partial class run_npc_quest_offer_regression : LifecycleTestSceneTree
             await DisposeFixture(fixture);
         }
     }
+
+    // The offer only routes quest actions; active offers without an item to submit,
+    // failed and completed offers show the quest command handler's rejection text.
+    private async Task TestNpcQuestOfferQuestStateRejectionsUseQuestHandlerText()
+    {
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefs = BuildNpcQuestDefs();
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "npc_quest_state_rejections",
+            BuildPartyState(12, 100),
+            new[]
+            {
+                BuildSettlementRecord(
+                    "spring_village_01",
+                    "春泉村",
+                    Vector2I.Zero,
+                    new GArray
+                    {
+                        BuildNpcServiceEntry(
+                            "npc_blacksmith_hrothgar",
+                            "npc_blacksmith_hrothgar",
+                            "铁匠铺",
+                            "霍斯加尔"
+                        ),
+                    }
+                ),
+            },
+            questDefs
+        );
+        try
+        {
+            GameRuntimeSettlementCommandHandler handler = fixture.Handler;
+            GameRuntimeFacade runtime = fixture.Runtime;
+
+            RuntimeCommandResult openResult =
+                handler.CommandExecuteSettlementActionRuntimeTyped(
+                    "npc_blacksmith_hrothgar",
+                    new GDictionary
+                    {
+                        ["interaction_script_id"] = "npc_blacksmith_hrothgar",
+                        ["facility_name"] = "铁匠铺",
+                        ["npc_name"] = "霍斯加尔",
+                    }
+                );
+            _test.True(openResult.Ok, $"测试前置：铁匠委托应能打开。message={openResult.Message}");
+            RuntimeCommandResult acceptResult = SubmitNpcOffer(
+                handler,
+                "npc_blacksmith_hrothgar",
+                "npc_blacksmith_hrothgar_iron_delivery"
+            );
+            _test.True(acceptResult.Ok, $"测试前置：铁料运送应能接取。message={acceptResult.Message}");
+
+            AssertNpcOfferQuestStateRejected(
+                handler,
+                runtime,
+                "任务《铁料运送》已在进行中，不能重复接取。",
+                "进行中且无物品可提交的委托"
+            );
+            _test.True(
+                runtime.GetPartyState().HasActiveQuest("npc_blacksmith_hrothgar_iron_delivery"),
+                "被拒绝后委托应保持 active。"
+            );
+
+            _test.True(
+                runtime.GetPartyState().MarkQuestFailed(
+                    "npc_blacksmith_hrothgar_iron_delivery",
+                    runtime.GetWorldStep(),
+                    "deadline_expired",
+                    null
+                ),
+                "测试前置：进行中的委托应能标记失败。"
+            );
+            runtime._character_management.SetPartyState(runtime.GetPartyState());
+            AssertNpcOfferQuestStateRejected(
+                handler,
+                runtime,
+                "任务《铁料运送》已经失败，当前不可重新接取。",
+                "已失败的委托"
+            );
+            _test.True(
+                runtime.GetPartyState().HasFailedQuest("npc_blacksmith_hrothgar_iron_delivery"),
+                "被拒绝后委托应保持 failed。"
+            );
+
+            _test.True(
+                runtime.GetPartyState().AddCompletedQuestId("npc_blacksmith_hrothgar_iron_delivery"),
+                "测试前置：委托应能记为已完成。"
+            );
+            runtime._character_management.SetPartyState(runtime.GetPartyState());
+            AssertNpcOfferQuestStateRejected(
+                handler,
+                runtime,
+                "任务《铁料运送》已完成，当前不可再次接取。",
+                "已完成的委托"
+            );
+            _test.False(
+                runtime.GetPartyState().HasActiveQuest("npc_blacksmith_hrothgar_iron_delivery"),
+                "已完成委托被拒绝后不应重新进入 active。"
+            );
+        }
+        finally
+        {
+            await DisposeFixture(fixture);
+        }
+    }
+
+    private void AssertNpcOfferQuestStateRejected(
+        GameRuntimeSettlementCommandHandler handler,
+        GameRuntimeFacade runtime,
+        string expectedMessage,
+        string label
+    )
+    {
+        RuntimeCommandResult result = SubmitNpcOffer(
+            handler,
+            "npc_blacksmith_hrothgar",
+            "npc_blacksmith_hrothgar_iron_delivery"
+        );
+        _test.False(result.Ok, $"{label}不应再次接取。");
+        _test.Eq(result.Message, expectedMessage, $"{label}应返回任务命令的状态文案。");
+        _test.Eq(runtime.GetStatusText(), expectedMessage, $"{label}的拒绝原因应写入状态栏。");
+        _test.Eq(
+            runtime.GetActiveNpcQuestOfferData().FeedbackText,
+            expectedMessage,
+            $"{label}的拒绝原因应刷新到委托面板反馈。"
+        );
+    }
+
+    private static RuntimeCommandResult SubmitNpcOffer(
+        GameRuntimeSettlementCommandHandler handler,
+        string actionId,
+        string questId
+    ) =>
+        handler.CommandExecuteSettlementActionRuntimeTyped(
+            actionId,
+            new GDictionary
+            {
+                ["submission_source"] = "npc_quest_offer",
+                ["quest_id"] = questId,
+            }
+        );
 
     private async Task TestNpcQuestOfferConfirmationFlow()
     {
@@ -1096,7 +1354,8 @@ public partial class run_npc_quest_offer_regression : LifecycleTestSceneTree
             quests.TryAdd(entry.Key, entry.Value);
         RuntimeFixture fixture = await BuildRuntimeFixture("chief_first_quest", BuildPartyState(12, 180),
             new[] { BuildSettlementRecord("spring_village_01", "春泉村", Vector2I.Zero,
-                new GArray { BuildNpcServiceEntry("npc_village_chief", "npc_village_chief", "篝烟灶", "村长") }) }, quests);
+                new GArray { BuildNpcServiceEntry("npc_village_chief", "npc_village_chief", "篝烟灶", "村长") },
+                "template_village") }, quests);
         try
         {
             RuntimeCommandResult opened = fixture.Handler.CommandExecuteSettlementActionRuntimeTyped(
@@ -1743,23 +2002,33 @@ public partial class run_npc_quest_offer_regression : LifecycleTestSceneTree
         string settlementId,
         string displayName,
         Vector2I origin,
-        GArray services
+        GArray services,
+        string templateId = ""
     )
     {
-        return MinimalSettlementRecord(settlementId, displayName, origin, services);
+        return MinimalSettlementRecord(
+            settlementId,
+            displayName,
+            origin,
+            services,
+            templateId
+        );
     }
 
     private static GDictionary MinimalSettlementRecord(
         string settlementId,
         string displayName,
         Vector2I origin,
-        GArray services
+        GArray services,
+        string templateId = ""
     )
     {
         return new GDictionary
         {
             ["entity_id"] = $"settlement_{settlementId}",
-            ["template_id"] = $"template_{settlementId}",
+            ["template_id"] = string.IsNullOrWhiteSpace(templateId)
+                ? $"template_{settlementId}"
+                : templateId,
             ["settlement_id"] = settlementId,
             ["display_name"] = displayName,
             ["tier"] = 1,
@@ -1968,7 +2237,9 @@ public partial class run_npc_quest_offer_regression : LifecycleTestSceneTree
         string acceptDialogueText = "",
         string acceptFeedbackSuccess = "",
         string acceptFeedbackFailure = "",
-        string acceptConfirmationText = ""
+        string acceptConfirmationText = "",
+        IReadOnlyList<StringName> listingWorldIds = null,
+        IReadOnlyList<StringName> listingSettlementIds = null
     )
     {
         return new QuestDefinition(
@@ -1986,7 +2257,9 @@ public partial class run_npc_quest_offer_regression : LifecycleTestSceneTree
             acceptDialogueText,
             acceptFeedbackSuccess,
             acceptFeedbackFailure,
-            acceptConfirmationText
+            acceptConfirmationText,
+            listingSettlementIds: listingSettlementIds,
+            listingWorldIds: listingWorldIds
         );
     }
 

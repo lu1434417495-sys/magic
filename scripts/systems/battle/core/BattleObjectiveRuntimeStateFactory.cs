@@ -76,7 +76,8 @@ internal static class BattleObjectiveRuntimeStateFactory
         runtimeState = new BattleBossObjectiveRuntimeState(
             definition.TargetActorId,
             target.unit_id,
-            requiredPartyUnitIds
+            requiredPartyUnitIds,
+            definition.RequireAllHostilesDefeated
         );
         return true;
     }

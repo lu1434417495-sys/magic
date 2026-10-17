@@ -56,7 +56,10 @@ internal sealed class BattleEliminationObjectiveDefinition : BattleObjectiveDefi
 
 internal sealed class BattleBossObjectiveDefinition : BattleObjectiveDefinition
 {
-    internal BattleBossObjectiveDefinition(StringName targetActorId)
+    internal BattleBossObjectiveDefinition(
+        StringName targetActorId,
+        bool requireAllHostilesDefeated = false
+    )
         : base(BattleObjectiveMode.Boss)
     {
         if (targetActorId == "")
@@ -65,9 +68,11 @@ internal sealed class BattleBossObjectiveDefinition : BattleObjectiveDefinition
                 nameof(targetActorId)
             );
         TargetActorId = targetActorId;
+        RequireAllHostilesDefeated = requireAllHostilesDefeated;
     }
 
     internal StringName TargetActorId { get; }
+    internal bool RequireAllHostilesDefeated { get; }
 }
 
 internal sealed class BattleEscapeObjectiveDefinition : BattleObjectiveDefinition

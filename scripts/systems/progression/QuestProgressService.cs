@@ -17,9 +17,6 @@ public sealed class QuestProgressService
     private static readonly StringName EventAccept = "accept";
     private static readonly StringName EventProgress = "progress";
     private static readonly StringName EventComplete = "complete";
-    private static readonly StringName ObjectiveDefeatEnemy = "defeat_enemy";
-    private static readonly StringName ObjectiveDefeatEnemyInSingleBattle =
-        "defeat_enemy_in_single_battle";
     private static readonly IReadOnlyList<QuestObjectiveDefData> EmptyObjectiveDefs =
         new List<QuestObjectiveDefData>();
 
@@ -172,7 +169,7 @@ public sealed class QuestProgressService
             return false;
 
         QuestObjectiveDefData objectiveDef = FindObjectiveDef(questId, objectiveId);
-        if (objectiveDef.RequiresSingleBattleCompletion)
+        if (objectiveDef.RequiresSingleBattleCompletion || objectiveDef.RequiresEncounterAnchor)
             return false;
 
         int resolvedTarget =
@@ -355,6 +352,13 @@ public sealed class QuestProgressService
                 return progressedQuestIds;
 
             QuestObjectiveDefData objectiveDef = FindObjectiveDef(questId, objectiveId);
+            if (
+                objectiveDef.RequiresEncounterAnchor
+                && !MatchesEncounterAnchor(eventData, objectiveDef, questId)
+            )
+            {
+                return progressedQuestIds;
+            }
             int targetValue = ResolveEventTargetValue(eventData, objectiveDef);
             if (targetValue <= 0)
                 return progressedQuestIds;
@@ -451,7 +455,7 @@ public sealed class QuestProgressService
         if (
             eventData.QuestId != ""
             || eventData.ObjectiveId != ""
-            || eventData.ObjectiveType != objectiveDef.ProgressEventObjectiveType
+            || eventData.ObjectiveKind != objectiveDef.ProgressEventKind
             || objectiveDef.TargetId == ""
             || eventData.TargetId != objectiveDef.TargetId
             || eventData.EncounterId == ""
@@ -489,9 +493,9 @@ public sealed class QuestProgressService
     )
     {
         var matches = new List<QuestActiveObjectiveMatch>();
-        StringName objectiveType = eventData.ObjectiveType;
+        QuestObjectiveKind objectiveKind = eventData.ObjectiveKind;
         StringName targetId = eventData.TargetId;
-        if (objectiveType == "")
+        if (objectiveKind == QuestObjectiveKind.Unknown)
             return matches;
 
         foreach (QuestState questState in GetActiveQuestsTyped())
@@ -506,7 +510,7 @@ public sealed class QuestProgressService
                 if (!objectiveDef.Exists)
                     continue;
 
-                if (objectiveDef.ProgressEventObjectiveType != objectiveType)
+                if (objectiveDef.ProgressEventKind != objectiveKind)
                     continue;
 
                 StringName objectiveTargetId = objectiveDef.TargetId;
@@ -515,10 +519,38 @@ public sealed class QuestProgressService
                 if (objectiveTargetId != "" && targetId == "")
                     continue;
 
+                if (
+                    objectiveDef.RequiresEncounterAnchor
+                    && !MatchesEncounterAnchor(
+                        eventData,
+                        objectiveDef,
+                        questState.quest_id
+                    )
+                )
+                {
+                    continue;
+                }
+
                 matches.Add(new QuestActiveObjectiveMatch(questState, objectiveDef));
             }
         }
         return matches;
+    }
+
+    private static bool MatchesEncounterAnchor(
+        QuestProgressEventData eventData,
+        QuestObjectiveDefData objectiveDef,
+        StringName questId
+    )
+    {
+        return eventData != null
+            && objectiveDef != null
+            && objectiveDef.RequiresEncounterAnchor
+            && objectiveDef.EncounterProfileId != ""
+            && objectiveDef.TargetId == objectiveDef.EncounterProfileId
+            && eventData.ObjectiveKind == objectiveDef.ProgressEventKind
+            && eventData.TargetId == objectiveDef.EncounterProfileId
+            && eventData.EncounterId == QuestEncounterIdentity.BuildStableAnchorId(questId);
     }
 
     private GStringNameArray MaybeCompleteQuestsAfterProgress(
@@ -619,6 +651,7 @@ public sealed class QuestProgressService
         public readonly StringName EventType;
         public readonly StringName QuestId;
         public readonly StringName ObjectiveId;
+        public readonly QuestObjectiveKind ObjectiveKind;
         public readonly StringName ObjectiveType;
         public readonly StringName TargetId;
         public readonly int WorldStep;
@@ -636,6 +669,7 @@ public sealed class QuestProgressService
             StringName eventType,
             StringName questId,
             StringName objectiveId,
+            QuestObjectiveKind objectiveKind,
             StringName objectiveType,
             StringName targetId,
             int worldStep,
@@ -653,6 +687,7 @@ public sealed class QuestProgressService
             EventType = eventType;
             QuestId = questId;
             ObjectiveId = objectiveId;
+            ObjectiveKind = objectiveKind;
             ObjectiveType = objectiveType;
             TargetId = targetId;
             WorldStep = worldStep;
@@ -693,6 +728,7 @@ public sealed class QuestProgressService
                 EventProgress,
                 questId,
                 objectiveId,
+                QuestObjectiveKind.Unknown,
                 "",
                 "",
                 worldStep,
@@ -708,7 +744,7 @@ public sealed class QuestProgressService
         }
 
         public static QuestProgressEventData CreateProgressByObjectiveTarget(
-            StringName objectiveType,
+            QuestObjectiveKind objectiveKind,
             StringName targetId,
             int progressDelta,
             int worldStep,
@@ -717,7 +753,13 @@ public sealed class QuestProgressService
             StringName encounterKind = default
         )
         {
-            if (objectiveType == "" || targetId == "" || progressDelta <= 0 || worldStep < 0)
+            if (
+                objectiveKind == QuestObjectiveKind.Unknown
+                || targetId == null
+                || targetId == ""
+                || progressDelta <= 0
+                || worldStep < 0
+            )
                 return Invalid();
 
             return new QuestProgressEventData(
@@ -725,7 +767,8 @@ public sealed class QuestProgressService
                 EventProgress,
                 "",
                 "",
-                objectiveType,
+                objectiveKind,
+                QuestObjectiveContentRules.ToToken(objectiveKind),
                 targetId,
                 worldStep,
                 false,
@@ -733,9 +776,9 @@ public sealed class QuestProgressService
                 progressDelta,
                 false,
                 0,
-                new QuestProgressEventContextData { EnemyTemplateId = enemyTemplateId },
-                encounterId,
-                encounterKind
+                new QuestProgressEventContextData { EnemyTemplateId = enemyTemplateId ?? "" },
+                encounterId ?? "",
+                encounterKind ?? ""
             );
         }
 
@@ -774,6 +817,9 @@ public sealed class QuestProgressService
                 data,
                 "objective_type"
             );
+            QuestObjectiveKind objectiveKind = QuestObjectiveContentRules.FromToken(
+                objectiveType.ToString()
+            );
             StringName targetId = QuestProgressDataReader.ReadStringName(data, "target_id");
             bool allowReaccept = QuestProgressDataReader.TryReadBool(
                 data,
@@ -810,7 +856,7 @@ public sealed class QuestProgressService
                     if (questId == "" || objectiveId == "")
                         return Invalid();
                 }
-                else if (objectiveType == "" || targetId == "")
+                else if (objectiveKind == QuestObjectiveKind.Unknown || targetId == "")
                 {
                     return Invalid();
                 }
@@ -834,6 +880,7 @@ public sealed class QuestProgressService
                 eventType,
                 questId,
                 objectiveId,
+                objectiveKind,
                 objectiveType,
                 targetId,
                 worldStep,
@@ -867,6 +914,7 @@ public sealed class QuestProgressService
                 "",
                 "",
                 "",
+                QuestObjectiveKind.Unknown,
                 "",
                 "",
                 0,
@@ -913,65 +961,43 @@ public sealed class QuestProgressService
         public static readonly QuestObjectiveDefData Empty = new(
             false,
             "",
-            "",
+            QuestObjectiveKind.Unknown,
             "",
             0,
-            false
+            ""
         );
 
         public readonly bool Exists;
         public readonly StringName ObjectiveId;
-        public readonly StringName ObjectiveType;
+        public readonly QuestObjectiveKind ObjectiveKind;
         public readonly StringName TargetId;
         public readonly int TargetValue;
         public readonly bool RequiresSingleBattleCompletion;
-        public readonly StringName ProgressEventObjectiveType;
+        public readonly bool RequiresEncounterAnchor;
+        public readonly StringName EncounterProfileId;
+        public readonly QuestObjectiveKind ProgressEventKind;
 
         private QuestObjectiveDefData(
             bool exists,
             StringName objectiveId,
-            StringName objectiveType,
+            QuestObjectiveKind objectiveKind,
             StringName targetId,
             int targetValue,
-            bool requiresSingleBattleCompletion
+            StringName encounterProfileId
         )
         {
             Exists = exists;
             ObjectiveId = objectiveId;
-            ObjectiveType = objectiveType;
+            ObjectiveKind = objectiveKind;
             TargetId = targetId;
             TargetValue = Mathf.Max(targetValue, 0);
-            RequiresSingleBattleCompletion = requiresSingleBattleCompletion;
-            ProgressEventObjectiveType = requiresSingleBattleCompletion
-                ? ObjectiveDefeatEnemy
-                : objectiveType;
-        }
-
-        public static QuestObjectiveDefData FromVariant(Variant value)
-        {
-            if (value.VariantType != Variant.Type.Dictionary)
-                return Empty;
-            return FromDictionary(value.AsGodotDictionary());
-        }
-
-        public static QuestObjectiveDefData FromDictionary(GDictionary data)
-        {
-            if (data == null || data.Count == 0)
-                return Empty;
-            StringName objectiveType = QuestProgressDataReader.ReadStringName(
-                data,
-                "objective_type"
+            RequiresSingleBattleCompletion =
+                QuestObjectiveContentRules.RequiresSingleBattleCompletion(objectiveKind);
+            RequiresEncounterAnchor = QuestObjectiveContentRules.RequiresEncounterAnchor(
+                objectiveKind
             );
-            return new QuestObjectiveDefData(
-                true,
-                QuestProgressDataReader.ReadStringName(data, "objective_id"),
-                objectiveType,
-                QuestProgressDataReader.ReadStringName(data, "target_id"),
-                QuestProgressDataReader.TryReadInt(data, "target_value", out int targetValue)
-                    ? targetValue
-                    : 0,
-                objectiveType == ObjectiveDefeatEnemyInSingleBattle
-            );
+            EncounterProfileId = encounterProfileId;
+            ProgressEventKind = QuestObjectiveContentRules.ToProgressEventKind(objectiveKind);
         }
 
         public static QuestObjectiveDefData FromDefinition(QuestObjectiveDefinition entry)
@@ -981,10 +1007,10 @@ public sealed class QuestProgressService
             return new QuestObjectiveDefData(
                 true,
                 entry.ObjectiveId,
-                entry.ObjectiveType,
+                entry.ObjectiveKind,
                 entry.TargetId,
                 entry.TargetValue,
-                entry.ObjectiveKind == QuestObjectiveKind.DefeatEnemyInSingleBattle
+                entry.EncounterProfileId
             );
         }
     }

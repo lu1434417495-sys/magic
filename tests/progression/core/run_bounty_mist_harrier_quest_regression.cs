@@ -212,7 +212,7 @@ public partial class run_bounty_mist_harrier_quest_regression : LifecycleTestSce
         StringName encounterId
     ) =>
         QuestProgressService.QuestProgressEventData.CreateProgressByObjectiveTarget(
-            QuestContentKinds.ToStringName(QuestObjectiveKind.DefeatEnemy),
+            QuestObjectiveKind.DefeatEnemy,
             enemyTemplateId,
             count,
             worldStep,

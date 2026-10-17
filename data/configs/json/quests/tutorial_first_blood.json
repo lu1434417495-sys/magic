@@ -13,7 +13,8 @@
       "listing_channels": [
         "npc_offer"
       ],
-      "listing_settlement_ids": [],
+      "listing_world_ids": ["test", "small", "medium", "giant"],
+      "listing_settlement_ids": ["template_village"],
       "tags": [
         "tutorial",
         "main_story"

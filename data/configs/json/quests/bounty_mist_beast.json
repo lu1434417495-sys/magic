@@ -13,6 +13,7 @@
       "listing_channels": [
         "bounty_registry"
       ],
+      "listing_world_ids": ["ashen_intersection"],
       "listing_settlement_ids": [
         "charred_cathedral",
         "silverlight_metropolis"

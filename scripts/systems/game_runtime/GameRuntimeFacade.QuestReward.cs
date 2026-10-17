@@ -15,12 +15,51 @@ public sealed partial class GameRuntimeFacade
         BattleOutcomeKind outcome
     )
     {
-        return BuildBattleDefeatQuestProgressEventsTyped(
+        return BuildBattleQuestProgressEventsTyped(
             _battle_state,
             _get_encounter_anchor_by_id(_active_battle_encounter_id),
             outcome,
             GetWorldStep()
         );
+    }
+
+    internal static List<QuestProgressService.QuestProgressEventData> BuildBattleQuestProgressEventsTyped(
+        BattleState battle_state,
+        EncounterAnchorData encounter_anchor,
+        BattleOutcomeKind outcome,
+        int world_step
+    )
+    {
+        List<QuestProgressService.QuestProgressEventData> result =
+            BuildBattleDefeatQuestProgressEventsTyped(
+                battle_state,
+                encounter_anchor,
+                outcome,
+                world_step
+            );
+        if (
+            outcome != BattleOutcomeKind.PlayerSuccess
+            || encounter_anchor == null
+            || encounter_anchor.entity_id == ""
+            || encounter_anchor.encounter_profile_id == ""
+            || world_step < 0
+        )
+        {
+            return result;
+        }
+
+        QuestProgressService.QuestProgressEventData encounterSuccess =
+            QuestProgressService.QuestProgressEventData.CreateProgressByObjectiveTarget(
+                QuestObjectiveKind.EncounterSuccess,
+                encounter_anchor.encounter_profile_id,
+                1,
+                world_step,
+                encounterId: encounter_anchor.entity_id,
+                encounterKind: encounter_anchor.encounter_kind
+            );
+        if (encounterSuccess != null && encounterSuccess.IsValid)
+            result.Insert(0, encounterSuccess);
+        return result;
     }
 
     internal static List<QuestProgressService.QuestProgressEventData> BuildBattleDefeatQuestProgressEventsTyped(
@@ -68,7 +107,7 @@ public sealed partial class GameRuntimeFacade
         {
             QuestProgressService.QuestProgressEventData eventData =
                 QuestProgressService.QuestProgressEventData.CreateProgressByObjectiveTarget(
-                    "defeat_enemy",
+                    QuestObjectiveKind.DefeatEnemy,
                     defeatedTemplateId,
                     defeatedCountsByTemplate[defeatedTemplateId],
                     world_step,

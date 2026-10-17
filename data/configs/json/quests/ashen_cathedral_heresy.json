@@ -13,6 +13,7 @@
       "listing_channels": [
         "contract_board"
       ],
+      "listing_world_ids": ["ashen_intersection"],
       "listing_settlement_ids": [],
       "tags": [
         "ashen_intersection",

@@ -45,6 +45,8 @@ internal sealed class QuestAcceptRequirementEvaluator
                     EvaluateQuestActive(requirement, context),
                 QuestAcceptRequirementKind.QuestNotCompleted =>
                     EvaluateQuestNotCompleted(requirement, context),
+                QuestAcceptRequirementKind.ActivePartyMembersMin =>
+                    EvaluateActivePartyMembersMin(requirement, context),
                 _ => QuestAcceptAvailabilityResult.Reject(
                     "unknown_requirement",
                     $"未知需求类型：{requirement.RequirementType}"
@@ -119,6 +121,50 @@ internal sealed class QuestAcceptRequirementEvaluator
             "quest_already_completed",
             $"不能重复完成该任务线：{GetQuestDisplayName(questId, context)}"
         );
+    }
+
+    private static QuestAcceptAvailabilityResult EvaluateActivePartyMembersMin(
+        QuestAcceptRequirementDefinition requirement,
+        QuestAcceptContext context
+    )
+    {
+        PartyState partyState = context?.PartyState;
+        if (partyState == null)
+            return QuestAcceptAvailabilityResult.Reject(
+                "missing_party_state",
+                "PartyState 不存在，无法评估任务接取条件。"
+            );
+        if (requirement.Count <= 0)
+            return QuestAcceptAvailabilityResult.Reject(
+                "invalid_active_party_members_min",
+                "active_party_members_min 需要正数 count。"
+            );
+
+        int activeAliveCount = 0;
+        foreach (StringName memberId in partyState.active_member_ids)
+        {
+            if (IsReserveMember(partyState, memberId))
+                continue;
+            PartyMemberState memberState = partyState.GetMemberState(memberId);
+            if (memberState != null && !memberState.IsDead())
+                activeAliveCount++;
+        }
+        if (activeAliveCount >= requirement.Count)
+            return QuestAcceptAvailabilityResult.Accept();
+        return QuestAcceptAvailabilityResult.Reject(
+            "active_party_members_below_minimum",
+            $"至少需要 {requirement.Count} 名可战斗的出战成员（当前 {activeAliveCount} 名）。"
+        );
+    }
+
+    private static bool IsReserveMember(PartyState partyState, StringName memberId)
+    {
+        foreach (StringName reserveMemberId in partyState.reserve_member_ids)
+        {
+            if (reserveMemberId == memberId)
+                return true;
+        }
+        return false;
     }
 
     private static string GetQuestDisplayName(StringName questId, QuestAcceptContext context)

@@ -207,9 +207,12 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - Loader: `QuestContentRegistry` (called from `ProgressionContentRegistry.Build`)
 - Authoring schema/import owner: `QuestJsonContentDomain`; runtime value owner: `QuestDefinition`
 - Validator: `QuestContentValidator`
+- Objective kind traits owner: `QuestObjectiveContentRules`（Godot-free，离线 CLI 共用）；JSON 导入、定义投影、内容校验与 `QuestProgressService` 匹配都读取它的 target/遭遇绑定/anchor/单场性质，各层保留自己的诊断。
 - Accept requirement evaluator: `QuestAcceptRequirementEvaluator`
+- Scope owner: `QuestListingScopeRules`; generation/template scope is checked by provider handlers and the quest command port. Quest-owned battle completion uses `QuestEncounterIdentity` plus `encounter_success` events.
 - 接取遭遇绑定：击败目标可在 objective 中成对声明 `encounter_profile_id` / `encounter_display_name`；正式内容快照交叉校验 battle encounter 引用，运行时由 quest command port 创建稳定 encounter anchor。
 - Recommended reads before changes:
+  - `scripts/player/progression/QuestObjectiveContentRules.cs`
   - `scripts/player/progression/QuestJsonContent.cs`
   - `scripts/player/progression/QuestContentRegistry.cs`
   - `scripts/player/progression/ProgressionContentRegistry.cs`

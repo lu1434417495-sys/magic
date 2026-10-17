@@ -27,6 +27,9 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
             await TestSettlementServiceRollbackOnPersistFailure();
             await TestCrossDayRestCommitsOnceAndRollsBackAsOneTransaction();
             await TestRewardConfirmationRollsBackAndRetriesAfterPersistFailure();
+            await TestQuestClaimRollsBackAllRewardsAndRetriesOnce();
+            await TestQuestSubmissionRollsBackItemsAndProgress();
+            await TestQuestAccessRejectsWrongWorldAndRemoteClaim();
             await TestWorldOnlyServiceRollsBackQuestSideEffectsOnPersistFailure();
             await TestWarehouseSettlementServiceRollbackOnPersistFailure();
             await TestShopBuyCommitPreservesStateAcrossReopenAndLoad();
@@ -616,6 +619,148 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
                     .progression.unit_base_attributes.GetAttributeValue("mp_max") > mpMaxBefore,
                 "成功跨日后每日修炼成长应生效。"
             );
+        }
+        finally
+        {
+            fixture.GameSession.fail_payload_write = false;
+            await DisposeFixture(fixture);
+        }
+    }
+
+    private async Task TestQuestAccessRejectsWrongWorldAndRemoteClaim()
+    {
+        QuestDefinition ScopedQuest(string id, string world) => new(
+            id, id, "地域限制测试", "npc_village_chief", Array.Empty<StringName>(),
+            Array.Empty<QuestAcceptRequirementDefinition>(),
+            new[] { BuildObjective("wolves", "defeat_enemy", "wolf_pack", 1) },
+            new[] { BuildGoldReward(50) }, false, "npc", new StringName[] { "npc_offer" },
+            "", "", "", "", listingSettlementIds: new StringName[] { "template_spring_village_01" },
+            listingWorldIds: new StringName[] { world });
+        QuestDefinition local = ScopedQuest("local_claim", "test");
+        QuestDefinition foreign = ScopedQuest("foreign_claim", "ashen_intersection");
+        var services = new GArray { new GDictionary {
+            ["action_id"] = "service:chief", ["npc_name"] = "村长",
+            ["interaction_script_id"] = "npc_village_chief" } };
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "quest_scope_access", BuildPartyState(12, 200),
+            new[] { BuildSettlementRecord("spring_village_01", "春泉村", Vector2I.Zero, services) },
+            new Dictionary<StringName, QuestDefinition> { [local.QuestId] = local, [foreign.QuestId] = foreign });
+        try
+        {
+            _test.False(fixture.Runtime.CommandAcceptQuestTyped(foreign.QuestId, false).Ok, "直接调用网关也不能接取异界任务。");
+            foreach (QuestDefinition quest in new[] { local, foreign })
+            {
+                var state = new QuestState { quest_id = quest.QuestId };
+                state.MarkAccepted(0);
+                state.MarkCompleted(1);
+                fixture.Runtime.GetPartyState().SetClaimableQuestState(state);
+            }
+            _test.False(fixture.Runtime.CommandClaimQuestTyped(foreign.QuestId).Ok, "异界已完成任务也不能在主世界领奖。");
+            _test.Eq(fixture.Runtime.GetPartyState().GetGold(), 200, "跨界领奖失败不发金币。");
+            fixture.Runtime.SetPlayerCoord(new Vector2I(3, 3));
+            _test.False(fixture.Runtime.CommandClaimQuestTyped(local.QuestId).Ok, "保留旧聚落ID也不能远程领奖。");
+            _test.True(fixture.Runtime.GetPartyState().HasClaimableQuest(local.QuestId), "远程拒绝保留可领奖状态。");
+            fixture.Runtime.SetPlayerCoord(Vector2I.Zero);
+            _test.True(fixture.Runtime.CommandClaimQuestTyped(local.QuestId).Ok, "回到正确发布地点后应可领奖。");
+            _test.Eq(fixture.Runtime.GetPartyState().GetGold(), 250, "正确地域只领取一次金币。");
+        }
+        finally
+        {
+            await DisposeFixture(fixture);
+        }
+    }
+
+    private async Task TestQuestSubmissionRollsBackItemsAndProgress()
+    {
+        var quest = BuildQuestDefinition(
+            "submit_atomicity", "物资交付", "测试提交保存事务", "npc_village_chief",
+            new[] { BuildObjective("herbs", "submit_item", "healing_herb", 2) },
+            new[] { BuildGoldReward(30) }, requiresProvider: true);
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "quest_submit_atomicity", BuildPartyState(12, 200),
+            new[] { BuildSettlementRecord("spring_village_01", "春泉村", Vector2I.Zero, BuildQuestSettlementServices()) },
+            new Dictionary<StringName, QuestDefinition> { [quest.QuestId] = quest });
+        try
+        {
+            fixture.WarehouseService.AddItemTyped("healing_herb", 2);
+            _test.True(fixture.Runtime.CommandAcceptQuestTyped(quest.QuestId, false).Ok, "提交前应接取任务。");
+            int before = fixture.WarehouseService.CountItem("healing_herb");
+            _test.True(before >= 2, "测试仓库应有足够草药。");
+            fixture.GameSession.fail_payload_write = true;
+            RuntimeCommandResult failed = fixture.Runtime.CommandSubmitQuestItemTyped(quest.QuestId, "herbs");
+            _test.Eq(failed.Code, RuntimeCommandCode.PersistenceFailure, "交付写盘失败应返回持久化错误。");
+            _test.Eq(fixture.WarehouseService.CountItem("healing_herb"), before, "失败恢复扣除的物资。");
+            _test.True(fixture.Runtime.GetPartyState().HasActiveQuest(quest.QuestId), "失败恢复任务进行中状态。");
+            _test.False(fixture.Runtime.GetPartyState().HasClaimableQuest(quest.QuestId), "失败不得提前开放领奖。");
+
+            fixture.GameSession.fail_payload_write = false;
+            _test.True(fixture.Runtime.CommandSubmitQuestItemTyped(quest.QuestId, "herbs").Ok, "交付应可重试。");
+            _test.Eq(fixture.WarehouseService.CountItem("healing_herb"), before - 2, "重试只扣除一次物资。");
+            _test.True(fixture.Runtime.GetPartyState().HasClaimableQuest(quest.QuestId), "提交成功后应可领奖。");
+            _test.False(fixture.Runtime.CommandSubmitQuestItemTyped(quest.QuestId, "herbs").Ok, "已交付任务不可重复提交。");
+            _test.Eq(fixture.WarehouseService.CountItem("healing_herb"), before - 2, "重复提交不得再扣物资。");
+        }
+        finally
+        {
+            fixture.GameSession.fail_payload_write = false;
+            await DisposeFixture(fixture);
+        }
+    }
+
+    private async Task TestQuestClaimRollsBackAllRewardsAndRetriesOnce()
+    {
+        var quest = BuildQuestDefinition(
+            "claim_atomicity", "原子领奖", "测试任务奖励提交", "npc_village_chief",
+            new[] { BuildObjective("visit", "settlement_action", "service_rest_basic", 1) },
+            new QuestRewardDefinition[]
+            {
+                BuildGoldReward(50),
+                new("item", 0, "healing_herb", 2, "", System.Array.Empty<QuestPendingRewardEntryDefinition>()),
+                new("pending_character_reward", 0, "", 0, "hero",
+                    new[] { new QuestPendingRewardEntryDefinition("skill_unlock", "warrior_guard", 1) }),
+            }, requiresProvider: true
+        );
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "quest_claim_atomicity", BuildPartyState(12, 200),
+            new[] { BuildSettlementRecord("spring_village_01", "春泉村", Vector2I.Zero, BuildQuestSettlementServices()) },
+            new Dictionary<StringName, QuestDefinition> { [quest.QuestId] = quest }
+        );
+        try
+        {
+            var state = new QuestState { quest_id = quest.QuestId };
+            state.MarkAccepted(0);
+            state.MarkCompleted(1);
+            fixture.Runtime.GetPartyState().SetClaimableQuestState(state);
+            _test.Eq(fixture.Runtime.FlushCanonicalRuntimeState("test.quest_claim.baseline"),
+                (int)Error.Ok, "领奖基线应保存。");
+            int goldBefore = fixture.Runtime.GetPartyState().GetGold();
+            int herbsBefore = fixture.WarehouseService.CountItem("healing_herb");
+            int pendingBefore = fixture.Runtime.GetPendingRewardCount();
+            fixture.GameSession.fail_payload_write = true;
+
+            RuntimeCommandResult failed = fixture.Runtime.CommandClaimQuestTyped(quest.QuestId);
+            _test.Eq(failed.Code, RuntimeCommandCode.PersistenceFailure, "领奖写盘失败必须返回持久化错误。");
+            _test.Eq(fixture.Runtime.GetPartyState().GetGold(), goldBefore, "领奖失败回滚金币。");
+            _test.Eq(fixture.WarehouseService.CountItem("healing_herb"), herbsBefore, "领奖失败回滚物品。");
+            _test.Eq(fixture.Runtime.GetPendingRewardCount(), pendingBefore, "领奖失败回滚技能奖励队列。");
+            _test.True(fixture.Runtime.GetPartyState().HasClaimableQuest(quest.QuestId), "失败后仍可领奖。");
+            _test.False(fixture.Runtime.GetPartyState().HasCompletedQuest(quest.QuestId), "失败后不能开放已领奖前置。");
+            _test.Eq(PayloadPartyGold(ReadActiveSavePayload(fixture.GameSession)), goldBefore, "失败不改变磁盘金币。");
+
+            fixture.GameSession.fail_payload_write = false;
+            RuntimeCommandResult retry = fixture.Runtime.CommandClaimQuestTyped(quest.QuestId);
+            _test.True(retry.Ok, $"恢复后应能重试领奖：{retry.Message}");
+            _test.Eq(fixture.Runtime.GetPartyState().GetGold(), goldBefore + 50, "重试只授予一次金币。");
+            _test.Eq(fixture.WarehouseService.CountItem("healing_herb"), herbsBefore + 2, "重试只授予一次物品。");
+            _test.Eq(fixture.Runtime.GetPendingRewardCount(), pendingBefore + 1, "重试只排入一次技能奖励。");
+            _test.False(fixture.Runtime.CommandClaimQuestTyped(quest.QuestId).Ok, "重复领奖应被拒绝。");
+            _test.Eq(fixture.Runtime.GetPartyState().GetGold(), goldBefore + 50, "重复领奖不得增金。");
+
+            _test.Eq(fixture.GameSession.LoadSave(fixture.GameSession.GetActiveSaveId()), (int)Error.Ok, "领奖存档应可回读。");
+            PartyState loaded = fixture.GameSession.GetPartyState();
+            _test.True(loaded.HasCompletedQuest(quest.QuestId), "读档保留已领奖状态。");
+            _test.Eq(loaded.GetGold(), goldBefore + 50, "读档保留金币。");
+            _test.Eq(loaded.pending_character_rewards.Count, pendingBefore + 1, "读档保留未确认技能奖励。");
         }
         finally
         {
@@ -1391,6 +1536,12 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
         return -1;
     }
 
+    private static GArray BuildQuestSettlementServices() => new()
+    {
+        new GDictionary { ["action_id"] = "service:chief", ["npc_name"] = "村长",
+            ["interaction_script_id"] = "npc_village_chief" },
+    };
+
     private static GArray BuildBasicSettlementServices(bool includeStagecoach)
     {
         var services = new GArray
@@ -1751,7 +1902,8 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
         string providerInteractionId,
         IReadOnlyList<QuestObjectiveDefinition> objectives,
         IReadOnlyList<QuestRewardDefinition> rewards,
-        bool isRepeatable = false
+        bool isRepeatable = false,
+        bool requiresProvider = false
     )
     {
         return new QuestDefinition(
@@ -1764,8 +1916,8 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
             objectives,
             rewards,
             isRepeatable,
-            "",
-            System.Array.Empty<StringName>(),
+            requiresProvider ? "npc" : "",
+            requiresProvider ? new StringName[] { "npc_offer" } : System.Array.Empty<StringName>(),
             "",
             "",
             "",

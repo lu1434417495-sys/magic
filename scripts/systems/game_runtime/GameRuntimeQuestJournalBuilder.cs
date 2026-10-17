@@ -79,6 +79,8 @@ internal static class GameRuntimeQuestJournalBuilder
         {
             QuestObjectiveKind.DefeatEnemy => $"击败{enemy}",
             QuestObjectiveKind.DefeatEnemyInSingleBattle => $"在同一场战斗中击败{enemy}",
+            QuestObjectiveKind.EncounterSuccess => catalog.GetBattleEncounterDefinitions().TryGetValue(objective.TargetId, out var encounter)
+                ? encounter.DisplayName : "完成任务战斗",
             QuestObjectiveKind.SubmitItem => $"提交{ItemName(objective.TargetId, catalog)}",
             QuestObjectiveKind.SettlementAction => "完成据点事务",
             _ => throw new InvalidOperationException($"Unsupported journal objective: {objective.ObjectiveType}"),

@@ -467,6 +467,9 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
 
         public bool IsAvailable() => true;
 
+        public RuntimeCommandResult ValidateQuestAccess(StringName questId, bool accepting) =>
+            RuntimeCommandResult.Success();
+
         public QuestCommandDefData GetQuestCommandDefData(StringName questId) =>
             _definition;
 
@@ -483,7 +486,7 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
             return AcceptSucceeds;
         }
 
-        public RuntimeTransactionRollbackState CaptureQuestAcceptRollbackState(
+        public RuntimeTransactionRollbackState CaptureQuestRollbackState(
             RuntimeTransaction transaction
         )
         {
@@ -517,8 +520,9 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
             RemovedAnchorId = encounterAnchorId;
         }
 
-        public RuntimeCommitResult CommitQuestAcceptTransaction(
-            RuntimeTransaction transaction
+        public RuntimeCommitResult CommitQuestTransaction(
+            RuntimeTransaction transaction,
+            StringName reason
         )
         {
             Operations.Add("commit");
@@ -527,7 +531,7 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
                 : new RuntimeCommitResult { CommitError = (int)Error.Failed };
         }
 
-        public void RollbackQuestAcceptTransaction(
+        public void RollbackQuestTransaction(
             RuntimeTransaction transaction,
             RuntimeTransactionRollbackState rollbackState
         )

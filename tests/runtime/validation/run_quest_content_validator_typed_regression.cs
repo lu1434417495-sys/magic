@@ -47,6 +47,33 @@ public partial class run_quest_content_validator_typed_regression : LifecycleTes
             $"正式 quest typed boundary 不应报错: {FormatErrors(typedErrors)}"
         );
 
+        bool hasBorderPatrol = _snapshot.Quests.TryGetValue(
+            "main_border_patrol",
+            out QuestDefinition borderPatrol
+        );
+        _test.True(hasBorderPatrol, "正式 quest snapshot 应发布《边境巡逻》。");
+        if (hasBorderPatrol)
+        {
+            QuestAcceptRequirementDefinition partySizeRequirement = null;
+            foreach (QuestAcceptRequirementDefinition requirement in borderPatrol.AcceptRequirements)
+            {
+                if (requirement.RequirementKind == QuestAcceptRequirementKind.ActivePartyMembersMin)
+                {
+                    partySizeRequirement = requirement;
+                    break;
+                }
+            }
+            _test.True(
+                partySizeRequirement != null,
+                "《边境巡逻》应投影 active_party_members_min 接取条件。"
+            );
+            _test.Eq(
+                partySizeRequirement?.Count ?? 0,
+                2,
+                "《边境巡逻》应要求至少两名可战斗出战成员。"
+            );
+        }
+
         bool hasFarmerPlea = _snapshot.Quests.TryGetValue(
             "folk_farmers_plea",
             out QuestDefinition farmerPlea
@@ -458,6 +485,44 @@ public partial class run_quest_content_validator_typed_regression : LifecycleTes
         QuestContentValidator.AppendAcceptRequirementErrors(validErrors, validTargetQuest, questDefs);
         _test.Eq(validErrors.Count, 0, "有效的 accept_requirements 引用不应报错。");
 
+        QuestDefinition validPartySizeQuest = BuildQuestDefinition(
+            "valid_party_size_requirement",
+            acceptRequirements:
+            [new QuestAcceptRequirementDefinition("active_party_members_min", "", 2)]
+        );
+        List<string> validPartySizeErrors = new();
+        QuestContentValidator.AppendAcceptRequirementErrors(
+            validPartySizeErrors,
+            validPartySizeQuest,
+            questDefs
+        );
+        _test.Eq(
+            validPartySizeErrors.Count,
+            0,
+            $"正数 count 的 active_party_members_min 不应要求 quest_id: {FormatErrors(validPartySizeErrors)}"
+        );
+
+        QuestDefinition invalidPartySizeQuest = BuildQuestDefinition(
+            "invalid_party_size_requirement",
+            acceptRequirements:
+            [new QuestAcceptRequirementDefinition("active_party_members_min", "", 0)]
+        );
+        List<string> invalidPartySizeErrors = new();
+        QuestContentValidator.AppendAcceptRequirementErrors(
+            invalidPartySizeErrors,
+            invalidPartySizeQuest,
+            questDefs
+        );
+        _test.Eq(
+            invalidPartySizeErrors.Count,
+            1,
+            "非正数 count 的 active_party_members_min 应产生一条错误。"
+        );
+        _test.True(
+            invalidPartySizeErrors[0].Contains("count"),
+            $"错误消息应指出 count 约束。 actual={invalidPartySizeErrors[0]}"
+        );
+
         QuestDefinition unknownTypeQuest = BuildQuestDefinition(
             "unknown_req_type",
             acceptRequirements:
@@ -628,7 +693,7 @@ public partial class run_quest_content_validator_typed_regression : LifecycleTes
             $"已绑定据点的悬赏任务不应报错: {FormatErrors(boundErrors)}"
         );
 
-        // Non-bounty quests must not configure the field (no consumer yet).
+        // NPC and contract listings now consume the same optional settlement whitelist.
         QuestDefinition boundContract = BuildQuestDefinition(
             "bound_contract_quest",
             listingSettlementIds: [new StringName("template_city")]
@@ -637,12 +702,8 @@ public partial class run_quest_content_validator_typed_regression : LifecycleTes
         QuestContentValidator.AppendListingSettlementErrors(contractErrors, boundContract);
         _test.Eq(
             contractErrors.Count,
-            1,
-            $"非悬赏任务配置 listing_settlement_ids 应产生一条错误: {FormatErrors(contractErrors)}"
-        );
-        _test.True(
-            contractErrors[0].Contains("仅悬赏板"),
-            $"错误消息应提示字段仅悬赏板消费。 actual={contractErrors[0]}"
+            0,
+            $"契约任务应允许配置 listing_settlement_ids: {FormatErrors(contractErrors)}"
         );
     }
 

@@ -194,6 +194,78 @@
       }
     },
     {
+      "encounter_id": "folk_missing_child_rescue",
+      "display_name": "营救失踪的孩子",
+      "roster_profile_id": "mist_hollow",
+      "objective": {
+        "kind": "rescue",
+        "payload": { "target_actor_id": "missing_child" }
+      },
+      "scenario_actors": [
+        {
+          "actor_id": "missing_child",
+          "template_id": "militia",
+          "display_name": "失踪的孩子",
+          "spawn_zone_id": "west_search_site",
+          "spawn_edge": "left",
+          "spawn_depth": 1
+        }
+      ],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "main_border_patrol_defense",
+      "display_name": "守住边境巡逻线",
+      "roster_profile_id": "wolf_den",
+      "objective": {
+        "kind": "defense",
+        "payload": {
+          "target_actor_id": "border_scout",
+          "duration_tu": 200
+        }
+      },
+      "scenario_actors": [
+        {
+          "actor_id": "border_scout",
+          "template_id": "militia",
+          "display_name": "边境斥候",
+          "spawn_zone_id": "west_patrol_line",
+          "spawn_edge": "left",
+          "spawn_depth": 3
+        }
+      ],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "main_crack_seal_boss",
+      "display_name": "击败区域首领裂隙织雾者",
+      "roster_profile_id": "main_crack_seal_boss",
+      "objective": {
+        "kind": "boss",
+        "payload": {
+          "target_actor_id": "crack_seal_weaver",
+          "require_all_hostiles_defeated": true
+        }
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
       "encounter_id": "mist_hollow",
       "display_name": "雾沼伏猎群",
       "roster_profile_id": "mist_hollow",

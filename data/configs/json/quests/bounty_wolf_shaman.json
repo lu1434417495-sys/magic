@@ -13,6 +13,7 @@
       "listing_channels": [
         "bounty_registry"
       ],
+      "listing_world_ids": ["test", "small", "medium", "giant"],
       "listing_settlement_ids": [
         "template_town",
         "template_city",

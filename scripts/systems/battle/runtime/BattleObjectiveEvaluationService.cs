@@ -165,17 +165,27 @@ internal sealed class BattleObjectiveEvaluationService
             state,
             bossObjective.RequiredPartyUnitIds
         );
-        if (targetAlive && livingRequiredPartyUnits > 0)
+        int livingHostileUnits = CountLivingUnits(
+            state,
+            state.GetEnemyUnitIdsTyped()
+        );
+        bool objectiveSatisfied =
+            !targetAlive
+            && (
+                !bossObjective.RequireAllHostilesDefeated
+                || livingHostileUnits <= 0
+            );
+        if (!objectiveSatisfied && livingRequiredPartyUnits > 0)
             return BattleObjectiveEvaluationResult.InProgress();
 
         BattleOutcomeKind outcome;
         BattleEndReasonKind reason;
-        if (!targetAlive && livingRequiredPartyUnits <= 0)
+        if (objectiveSatisfied && livingRequiredPartyUnits <= 0)
         {
             outcome = BattleOutcomeKind.Draw;
             reason = BattleEndReasonKind.BossMutualDestruction;
         }
-        else if (!targetAlive)
+        else if (objectiveSatisfied)
         {
             outcome = BattleOutcomeKind.PlayerSuccess;
             reason = BattleEndReasonKind.BossTargetDefeated;

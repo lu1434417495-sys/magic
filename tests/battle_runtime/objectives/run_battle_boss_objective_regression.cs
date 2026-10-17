@@ -13,6 +13,7 @@ public partial class run_battle_boss_objective_regression
         {
             TestMinionDefeatDoesNotCompleteBattle();
             TestBossDefeatSucceedsWhileMinionSurvives();
+            TestBossDefeatWaitsForAllHostilesWhenRequired();
             TestRequiredPartyDefeatFailsWhileSummonSurvives();
             TestAtomicBossAndPartyDefeatDraws();
             TestMissingAndDuplicateBossBindingsAreRejected();
@@ -101,6 +102,92 @@ public partial class run_battle_boss_objective_regression
             "击败首领"
         );
         _test.True(batch.battle_ended, "击败首领后应发布 battle_ended。");
+    }
+
+    private void TestBossDefeatWaitsForAllHostilesWhenRequired()
+    {
+        using BattleTestFixture fixture = CreateBossBattle(
+            "boss_target_and_hostiles",
+            includeSummon: false,
+            requireAllHostilesDefeated: true
+        );
+        using BattleEventBatch bossBatch = new();
+
+        fixture.Runtime.BeginObjectiveMutation();
+        BattleOutcomeFlushResult bossFlushResult;
+        try
+        {
+            DefeatUnit(fixture.Runtime, fixture.Enemies[0], bossBatch);
+        }
+        finally
+        {
+            bossFlushResult = fixture.Runtime.EndObjectiveMutation(bossBatch);
+        }
+
+        _test.Eq(
+            bossFlushResult,
+            BattleOutcomeFlushResult.NoChange,
+            "要求清场的首领目标在首领先倒下而随从仍存活时应继续战斗。"
+        );
+        _test.True(
+            fixture.Enemies[1].IsAlive(),
+            "首领先倒下的回归夹具应保留一名存活随从。"
+        );
+        _test.True(
+            fixture.State.FinalDecision == null,
+            "要求清场时不得在首领先倒下后提前锁存胜利。"
+        );
+        _test.False(
+            bossBatch.battle_ended,
+            "要求清场时首领先倒下不得发布 battle_ended。"
+        );
+
+        BattleObjectiveProgressSnapshot progress =
+            BattleObjectiveProgressSnapshot.Capture(fixture.State);
+        _test.True(
+            progress.RequireAllHostilesDefeated,
+            "目标进度应保留要求击败全部敌军的 typed 契约。"
+        );
+        _test.Eq(progress.AliveEnemyUnitCount, 1, "首领倒下后 HUD 进度应显示一名存活敌军。");
+        var hud = new BattleHudObjectiveProgressSnapshot(progress);
+        _test.Eq(
+            hud.Title,
+            "击败首领并清剿敌军",
+            "要求清场的首领目标应显示完整胜利条件。"
+        );
+        _test.True(
+            hud.ProgressText.Contains("已击败", StringComparison.Ordinal)
+                && hud.ProgressText.Contains("敌军存活 1/2", StringComparison.Ordinal),
+            "首领先倒下后 HUD 应同时显示首领状态与剩余敌军。"
+        );
+
+        using BattleEventBatch minionBatch = new();
+        fixture.Runtime.BeginObjectiveMutation();
+        BattleOutcomeFlushResult minionFlushResult;
+        try
+        {
+            DefeatUnit(fixture.Runtime, fixture.Enemies[1], minionBatch);
+        }
+        finally
+        {
+            minionFlushResult = fixture.Runtime.EndObjectiveMutation(minionBatch);
+        }
+
+        _test.Eq(
+            minionFlushResult,
+            BattleOutcomeFlushResult.Completed,
+            "首领与全部随从均倒下后应完成要求清场的首领目标。"
+        );
+        AssertDecision(
+            fixture.State.FinalDecision,
+            BattleOutcomeKind.PlayerSuccess,
+            BattleEndReasonKind.BossTargetDefeated,
+            "首领与全部敌军均被击败"
+        );
+        _test.True(
+            minionBatch.battle_ended,
+            "完成要求清场的首领目标后应发布 battle_ended。"
+        );
     }
 
     private void TestRequiredPartyDefeatFailsWhileSummonSurvives()
@@ -291,7 +378,8 @@ public partial class run_battle_boss_objective_regression
 
     private BattleTestFixture CreateBossBattle(
         StringName battleId,
-        bool includeSummon
+        bool includeSummon,
+        bool requireAllHostilesDefeated = false
     )
     {
         BattleUnitState ally = BuildPersistentAlly(
@@ -331,7 +419,10 @@ public partial class run_battle_boss_objective_regression
         );
         _test.True(
             fixture.Runtime.InitializeBattleObjective(
-                new BattleBossObjectiveDefinition(BossActorId)
+                new BattleBossObjectiveDefinition(
+                    BossActorId,
+                    requireAllHostilesDefeated
+                )
             ),
             $"{battleId} 应成功初始化首领目标。"
         );

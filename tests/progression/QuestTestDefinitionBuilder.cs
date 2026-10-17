@@ -19,6 +19,7 @@ internal sealed class QuestTestDefinitionBuilder
     internal int danger_tier_override = 0;
     internal StringName provider_kind = "service_contract_board";
     internal GArray listing_channels = new() { "contract_board" };
+    internal GArray listing_world_ids = new();
     internal GArray listing_settlement_ids = new();
     internal string accept_dialogue_text = "";
     internal string accept_feedback_success = "";
@@ -36,7 +37,8 @@ internal sealed class QuestTestDefinitionBuilder
             GDictionary value = raw.AsGodotDictionary();
             requirements.Add(new QuestAcceptRequirementImportModel(
                 Text(value, "requirement_type"),
-                Text(value, "quest_id")
+                Text(value, "quest_id"),
+                NullableInt(value, "count")
             ));
         }
         var objectives = new List<QuestObjectiveImportModel>();
@@ -92,7 +94,7 @@ internal sealed class QuestTestDefinitionBuilder
             quest_id.ToString(), display_name, description, provider_interaction_id.ToString(),
             Names(tags), requirements, objectives, rewards, is_repeatable,
             failure_policy.ToString(), provider_kind.ToString(), Names(listing_channels),
-            Names(listing_settlement_ids), accept_dialogue_text, accept_feedback_success,
+            Names(listing_world_ids), Names(listing_settlement_ids), accept_dialogue_text, accept_feedback_success,
             accept_feedback_failure, accept_confirmation_text, danger_tier_override
         );
     }

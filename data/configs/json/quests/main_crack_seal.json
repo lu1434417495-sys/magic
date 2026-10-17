@@ -7,12 +7,13 @@
     {
       "quest_id": "main_crack_seal",
       "display_name": "裂隙封印",
-      "description": "裂隙正在扩大。从雾里走出来的东西不再是普通的野兽——它们披着灰烬，眼里没有瞳孔。阻止它们。",
+      "description": "裂隙正在扩大。从雾里走出来的东西披着灰烬，眼里没有瞳孔。前往裂隙，击败区域首领裂隙织雾者及其两只雾魇兽随从。彻底清除敌人后，这处裂隙威胁将从地图上永久清除。",
       "provider_kind": "service_contract_board",
       "provider_interaction_id": "service_contract_board",
       "listing_channels": [
         "contract_board"
       ],
+      "listing_world_ids": ["test", "small", "medium", "giant"],
       "listing_settlement_ids": [],
       "tags": [
         "main_story",
@@ -49,6 +50,19 @@
             "target_id": "mist_weaver",
             "target_value": 1
           }
+        },
+        {
+          "objective_id": "seal_regional_rift",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "main_crack_seal_boss",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "main_crack_seal_boss",
+              "display_name": "裂隙织雾者的巢穴",
+              "growth_stage": 0
+            }
+          }
         }
       ],
       "rewards": [
@@ -68,7 +82,7 @@
         {
           "kind": "pending_character_reward",
           "payload": {
-            "member_id": "hero",
+            "member_id": "player_sword_01",
             "entries": [
               {
                 "kind": "attribute_progress",

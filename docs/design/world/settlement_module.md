@@ -104,6 +104,14 @@ WorldMapSystem / SettlementWindow / ShopWindow
 
 ## 服务执行事务
 
+### 2026-10-14 任务与招募接入
+
+任务发布列表与命令提交都通过 `QuestListingScopeRules` 校验实际活动世界的 generation ID 和聚落模板；`GameRuntimeFacade.QuestCommandPort` 另检查玩家实际位于发布地点、该地点存在对应发布者。NPC 委托、委托板与悬赏登记共用这套地域规则，不能用保留的窗口或直接命令在异地领奖。`active_party_members_min` 接取条件只统计活着、已上阵且非替补的成员。
+
+任务领奖及物资提交由 `GameRuntimeQuestCommandHandler` 使用 `RuntimeTransaction` 提交。金币、物品、待确认角色奖励、任务状态和已领奖前置在保存失败时一起恢复；重试不会重复发奖。角色技能仍由既有奖励确认流程习得，不在点击领奖时跳过确认。
+
+`RecruitmentJsonDomain` 从 `data/configs/json/recruitment/` 导入候选人，`RecruitmentContentRegistry` 校验身份、技能、装备和可用世界，定义发布到 `ContentSnapshot.RecruitmentCandidates`。`GameRuntimeRecruitmentCommandHandler` 与 `RecruitmentService` 负责实际抵达校验、扣费、创建成员、上阵或替补分配及事务保存。入口来自行会大厅或城市酒馆的 `service_recruit_companion`，展示复用 `ShopWindow` 的 `Recruitment` 面板，提交使用 `SettlementRecruitmentActionRequest`。被救援的 scenario actor 不转为队伍成员。
+
 服务命令应遵循：
 
 1. 校验 runtime、active settlement、action entry、party/world/session 可用。
@@ -291,9 +299,6 @@ contract board 只展示 typed `QuestDefinition` 中 provider/settlement 条件�
 - `internal RuntimeCommandResult CommandStagecoachTravelTyped(`
 - `internal RuntimeCommandResult CommandExecuteSettlementActionRuntimeTyped(`
 - `internal RuntimeCommandResult CommandExecuteForgeActionRuntimeTyped(`
-- `internal RuntimeCommandResult ExecuteSettlementAction(`
-- `internal void OnSettlementActionRequested(`
-- `internal void OnSettlementActionRequested(SettlementActionRequest request)`
 - `internal void OnSettlementWindowClosed()`
 - `internal void OnShopWindowClosed()`
 - `internal void OnContractBoardWindowClosed()`

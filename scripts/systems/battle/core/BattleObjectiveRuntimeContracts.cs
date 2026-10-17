@@ -87,7 +87,8 @@ internal sealed class BattleBossObjectiveRuntimeState : BattleObjectiveRuntimeSt
     internal BattleBossObjectiveRuntimeState(
         StringName targetActorId,
         StringName targetUnitId,
-        IEnumerable<StringName> requiredPartyUnitIds
+        IEnumerable<StringName> requiredPartyUnitIds,
+        bool requireAllHostilesDefeated = false
     )
         : base(BattleObjectiveMode.Boss)
     {
@@ -112,17 +113,20 @@ internal sealed class BattleBossObjectiveRuntimeState : BattleObjectiveRuntimeSt
         TargetActorId = targetActorId;
         TargetUnitId = targetUnitId;
         RequiredPartyUnitIds = normalizedPartyIds;
+        RequireAllHostilesDefeated = requireAllHostilesDefeated;
     }
 
     internal StringName TargetActorId { get; }
     internal StringName TargetUnitId { get; }
     internal IReadOnlyList<StringName> RequiredPartyUnitIds { get; }
+    internal bool RequireAllHostilesDefeated { get; }
 
     internal override BattleObjectiveRuntimeState DuplicateState() =>
         new BattleBossObjectiveRuntimeState(
             TargetActorId,
             TargetUnitId,
-            RequiredPartyUnitIds
+            RequiredPartyUnitIds,
+            RequireAllHostilesDefeated
         );
 
     private static IReadOnlyList<StringName> NormalizeUnitIds(

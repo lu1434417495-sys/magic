@@ -1192,6 +1192,12 @@ internal static class BattleAiMutationStableProjection
                         StableStringNameList(bossObjective.RequiredPartyUnitIds)
                     )
                 );
+                result.Set(
+                    "require_all_hostiles_defeated",
+                    StableValue.FromBool(
+                        bossObjective.RequireAllHostilesDefeated
+                    )
+                );
                 return StableValue.FromMap(result);
             case BattleEscapeObjectiveRuntimeState escapeObjective:
                 result.Set(

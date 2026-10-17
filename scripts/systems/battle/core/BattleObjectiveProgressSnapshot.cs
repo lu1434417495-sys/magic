@@ -115,7 +115,8 @@ internal sealed class BattleObjectiveProgressSnapshot
         IEnumerable<BattleObjectiveControlZoneProgressSnapshot> controlZones = null,
         int playerControlScore = 0,
         int hostileControlScore = 0,
-        int controlScoreTarget = 0
+        int controlScoreTarget = 0,
+        bool requireAllHostilesDefeated = false
     )
     {
         Mode = mode;
@@ -147,6 +148,7 @@ internal sealed class BattleObjectiveProgressSnapshot
         PlayerControlScore = Math.Max(playerControlScore, 0);
         HostileControlScore = Math.Max(hostileControlScore, 0);
         ControlScoreTarget = Math.Max(controlScoreTarget, 0);
+        RequireAllHostilesDefeated = requireAllHostilesDefeated;
     }
 
     internal bool IsValid => Mode != BattleObjectiveMode.Unknown;
@@ -197,6 +199,7 @@ internal sealed class BattleObjectiveProgressSnapshot
     internal int PlayerControlScore { get; }
     internal int HostileControlScore { get; }
     internal int ControlScoreTarget { get; }
+    internal bool RequireAllHostilesDefeated { get; }
 
     internal string ExitEdgeWireValue =>
         ExitEdge switch
@@ -338,7 +341,8 @@ internal sealed class BattleObjectiveProgressSnapshot
             Array.Empty<StringName>(),
             Array.Empty<Vector2I>(),
             enemyUnitCount,
-            aliveEnemyUnitCount
+            aliveEnemyUnitCount,
+            requireAllHostilesDefeated: objective.RequireAllHostilesDefeated
         );
     }
 

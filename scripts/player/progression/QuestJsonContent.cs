@@ -132,6 +132,9 @@ internal sealed class QuestJsonDto
     [JsonPropertyName("listing_channels"), JsonRequired]
     public IReadOnlyList<string> ListingChannels { get; init; } = Array.Empty<string>();
 
+    [JsonPropertyName("listing_world_ids"), JsonRequired]
+    public IReadOnlyList<string> ListingWorldIds { get; init; } = Array.Empty<string>();
+
     [JsonPropertyName("listing_settlement_ids"), JsonRequired]
     public IReadOnlyList<string> ListingSettlementIds { get; init; } = Array.Empty<string>();
 
@@ -203,6 +206,10 @@ internal sealed class QuestAcceptRequirementClosedKindSpec : IContentJsonSchemaC
                     "quest_not_completed",
                     typeof(QuestRequirementPayloadJsonDto)
                 ),
+                new ContentJsonSchemaClosedKindBranch(
+                    "active_party_members_min",
+                    typeof(QuestActivePartyMembersMinPayloadJsonDto)
+                ),
             }
         );
 }
@@ -212,6 +219,13 @@ internal sealed class QuestRequirementPayloadJsonDto
 {
     [JsonPropertyName("quest_id"), JsonRequired]
     public string QuestId { get; init; } = "";
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class QuestActivePartyMembersMinPayloadJsonDto
+{
+    [JsonPropertyName("count"), JsonRequired]
+    public int Count { get; init; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -232,28 +246,28 @@ internal sealed class QuestObjectiveClosedKindSpec : IContentJsonSchemaClosedKin
 {
     public string DiscriminatorPropertyName => "kind";
     public string PayloadPropertyName => "payload";
-    public IReadOnlyList<ContentJsonSchemaClosedKindBranch> Branches { get; } =
-        Array.AsReadOnly(
-            new[]
-            {
+    public IReadOnlyList<ContentJsonSchemaClosedKindBranch> Branches { get; } = BuildBranches();
+
+    // Only kinds that support an encounter binding accept the "encounter" payload member.
+    internal static Type PayloadDtoType(QuestObjectiveKind kind) =>
+        QuestObjectiveContentRules.SupportsEncounterBinding(kind)
+            ? typeof(QuestEnemyObjectivePayloadJsonDto)
+            : typeof(QuestTargetObjectivePayloadJsonDto);
+
+    private static IReadOnlyList<ContentJsonSchemaClosedKindBranch> BuildBranches()
+    {
+        var branches = new List<ContentJsonSchemaClosedKindBranch>();
+        foreach (QuestObjectiveKind kind in QuestObjectiveContentRules.SupportedKinds)
+        {
+            branches.Add(
                 new ContentJsonSchemaClosedKindBranch(
-                    "submit_item",
-                    typeof(QuestTargetObjectivePayloadJsonDto)
-                ),
-                new ContentJsonSchemaClosedKindBranch(
-                    "defeat_enemy",
-                    typeof(QuestEnemyObjectivePayloadJsonDto)
-                ),
-                new ContentJsonSchemaClosedKindBranch(
-                    "defeat_enemy_in_single_battle",
-                    typeof(QuestEnemyObjectivePayloadJsonDto)
-                ),
-                new ContentJsonSchemaClosedKindBranch(
-                    "settlement_action",
-                    typeof(QuestTargetObjectivePayloadJsonDto)
-                ),
-            }
-        );
+                    QuestObjectiveContentRules.ToToken(kind),
+                    PayloadDtoType(kind)
+                )
+            );
+        }
+        return branches.AsReadOnly();
+    }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -419,6 +433,7 @@ internal sealed record QuestImportModel(
     string FailurePolicy,
     string ProviderKind,
     IReadOnlyList<string> ListingChannels,
+    IReadOnlyList<string> ListingWorldIds,
     IReadOnlyList<string> ListingSettlementIds,
     string AcceptDialogueText,
     string AcceptFeedbackSuccess,
@@ -427,7 +442,14 @@ internal sealed record QuestImportModel(
     int DangerTierOverride
 );
 
-internal sealed record QuestAcceptRequirementImportModel(string RequirementType, string QuestId);
+internal sealed record QuestAcceptRequirementImportModel(
+    string RequirementType,
+    string QuestId,
+    int? Count = null
+)
+{
+    internal bool HasStrictCount => Count.HasValue;
+}
 
 internal sealed record QuestObjectiveImportModel(
     string ObjectiveId,
@@ -517,6 +539,7 @@ internal static class QuestJsonImportParser
                 dto.FailurePolicy,
                 dto.ProviderKind,
                 dto.ListingChannels,
+                dto.ListingWorldIds,
                 dto.ListingSettlementIds,
                 dto.AcceptDialogueText,
                 dto.AcceptFeedbackSuccess,
@@ -541,10 +564,42 @@ internal static class QuestJsonImportParser
             if (!TryGetPayload(context, entry.Payload, pointer, diagnostics, out string json))
                 continue;
             if (
-                entry.Kind is not "quest_completed" and not "quest_active" and not "quest_not_completed"
+                entry.Kind
+                    is not "quest_completed"
+                        and not "quest_active"
+                        and not "quest_not_completed"
+                        and not "active_party_members_min"
             )
             {
                 AddUnknown(context, diagnostics, pointer + "/kind");
+                continue;
+            }
+            if (entry.Kind == "active_party_members_min")
+            {
+                if (
+                    TryParse(
+                        Nested(context, pointer + "/payload"),
+                        json,
+                        QuestJsonSerializerContext
+                            .Default
+                            .QuestActivePartyMembersMinPayloadJsonDto,
+                        out QuestActivePartyMembersMinPayloadJsonDto? partyPayload,
+                        out IReadOnlyList<ContentJsonDiagnostic> partyPayloadDiagnostics
+                    )
+                )
+                {
+                    result.Add(
+                        new QuestAcceptRequirementImportModel(
+                            entry.Kind,
+                            "",
+                            partyPayload!.Count
+                        )
+                    );
+                }
+                else
+                {
+                    diagnostics.AddRange(partyPayloadDiagnostics);
+                }
                 continue;
             }
             if (
@@ -581,7 +636,13 @@ internal static class QuestJsonImportParser
             if (!TryGetPayload(context, entry.Payload, pointer, diagnostics, out string json))
                 continue;
             JsonContentEntryContext payloadContext = Nested(context, pointer + "/payload");
-            if (entry.Kind is "submit_item" or "settlement_action")
+            QuestObjectiveKind kind = QuestObjectiveContentRules.FromToken(entry.Kind);
+            if (kind == QuestObjectiveKind.Unknown)
+            {
+                AddUnknown(context, diagnostics, pointer + "/kind");
+                continue;
+            }
+            if (!QuestObjectiveContentRules.SupportsEncounterBinding(kind))
             {
                 if (
                     TryParse(
@@ -611,38 +672,33 @@ internal static class QuestJsonImportParser
                 }
                 continue;
             }
-            if (entry.Kind is "defeat_enemy" or "defeat_enemy_in_single_battle")
-            {
-                if (
-                    TryParse(
-                        payloadContext,
-                        json,
-                        QuestJsonSerializerContext.Default.QuestEnemyObjectivePayloadJsonDto,
-                        out QuestEnemyObjectivePayloadJsonDto? payload,
-                        out IReadOnlyList<ContentJsonDiagnostic> payloadDiagnostics
-                    )
+            if (
+                TryParse(
+                    payloadContext,
+                    json,
+                    QuestJsonSerializerContext.Default.QuestEnemyObjectivePayloadJsonDto,
+                    out QuestEnemyObjectivePayloadJsonDto? bindingPayload,
+                    out IReadOnlyList<ContentJsonDiagnostic> bindingPayloadDiagnostics
                 )
-                {
-                    QuestEncounterBindingJsonDto? encounter = payload!.Encounter;
-                    result.Add(
-                        new QuestObjectiveImportModel(
-                            entry.ObjectiveId,
-                            entry.Kind,
-                            payload.TargetId,
-                            payload.TargetValue,
-                            encounter?.ProfileId ?? "",
-                            encounter?.DisplayName ?? "",
-                            encounter?.GrowthStage
-                        )
-                    );
-                }
-                else
-                {
-                    diagnostics.AddRange(payloadDiagnostics);
-                }
-                continue;
+            )
+            {
+                QuestEncounterBindingJsonDto? encounter = bindingPayload!.Encounter;
+                result.Add(
+                    new QuestObjectiveImportModel(
+                        entry.ObjectiveId,
+                        entry.Kind,
+                        bindingPayload.TargetId,
+                        bindingPayload.TargetValue,
+                        encounter?.ProfileId ?? "",
+                        encounter?.DisplayName ?? "",
+                        encounter?.GrowthStage
+                    )
+                );
             }
-            AddUnknown(context, diagnostics, pointer + "/kind");
+            else
+            {
+                diagnostics.AddRange(bindingPayloadDiagnostics);
+            }
         }
         return new ReadOnlyCollection<QuestObjectiveImportModel>(result);
     }
@@ -847,8 +903,64 @@ internal static class QuestImportValidator
             Add(diagnostics, context, QuestJsonRules.IdRequired, "quest_id is required.", "/quest_id");
         else if (!string.Equals(import.QuestId, context.EntryId, StringComparison.Ordinal))
             Add(diagnostics, context, QuestJsonRules.IdMismatch, "quest_id must match the envelope entry ID.", "/quest_id");
+        for (int index = 0; index < import.AcceptRequirements.Count; index++)
+        {
+            QuestAcceptRequirementImportModel requirement = import.AcceptRequirements[index];
+            if (requirement?.RequirementType != "active_party_members_min")
+                continue;
+            if (!requirement.HasStrictCount || requirement.Count.GetValueOrDefault() <= 0)
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.ValueOutOfRange,
+                    "active_party_members_min count must be positive.",
+                    $"/accept_requirements/{index}/payload/count"
+                );
+        }
         if (import.Objectives.Count == 0)
             Add(diagnostics, context, QuestJsonRules.CollectionRequired, "objectives must not be empty.", "/objectives");
+        for (int index = 0; index < import.Objectives.Count; index++)
+        {
+            QuestObjectiveImportModel objective = import.Objectives[index];
+            if (
+                objective == null
+                || !QuestObjectiveContentRules.RequiresEncounterAnchor(
+                    QuestObjectiveContentRules.FromToken(objective.ObjectiveType)
+                )
+            )
+                continue;
+            string payloadPointer = $"/objectives/{index}/payload";
+            if (string.IsNullOrWhiteSpace(objective.EncounterProfileId))
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.InvalidPayload,
+                    $"{objective.ObjectiveType} requires an encounter binding.",
+                    payloadPointer + "/encounter"
+                );
+            else if (
+                !string.Equals(
+                    objective.TargetId,
+                    objective.EncounterProfileId,
+                    StringComparison.Ordinal
+                )
+            )
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.InvalidPayload,
+                    $"{objective.ObjectiveType} target_id must match encounter.profile_id.",
+                    payloadPointer + "/target_id"
+                );
+            if (objective.TargetValue != QuestObjectiveContentRules.EncounterAnchorTargetValue)
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.InvalidPayload,
+                    $"{objective.ObjectiveType} target_value must be {QuestObjectiveContentRules.EncounterAnchorTargetValue}.",
+                    payloadPointer + "/target_value"
+                );
+        }
         if (import.ListingChannels.Count == 0)
             Add(diagnostics, context, QuestJsonRules.CollectionRequired, "listing_channels must not be empty.", "/listing_channels");
         if (import.DangerTierOverride is < 0 or > 5)
@@ -879,6 +991,7 @@ internal static class QuestImportValidator
 )]
 [JsonSerializable(typeof(QuestJsonDto))]
 [JsonSerializable(typeof(QuestRequirementPayloadJsonDto))]
+[JsonSerializable(typeof(QuestActivePartyMembersMinPayloadJsonDto))]
 [JsonSerializable(typeof(QuestTargetObjectivePayloadJsonDto))]
 [JsonSerializable(typeof(QuestEnemyObjectivePayloadJsonDto))]
 [JsonSerializable(typeof(QuestGoldRewardPayloadJsonDto))]

@@ -1,0 +1,33 @@
+{
+  "domain": "encounter_rosters",
+  "entries": [
+    {
+      "display_name": "裂隙封印守卫",
+      "growth_step_interval": 3,
+      "initial_stage": 0,
+      "profile_id": "main_crack_seal_boss",
+      "stages": [
+        {
+          "stage": 0,
+          "unit_entries": [
+            {
+              "actor_id": "",
+              "count": 2,
+              "display_name": "",
+              "template_id": "mist_beast"
+            },
+            {
+              "actor_id": "crack_seal_weaver",
+              "count": 1,
+              "display_name": "裂隙织雾者",
+              "template_id": "mist_weaver"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "family": "main_crack_seal_boss",
+  "schema": 1,
+  "templates": {}
+}

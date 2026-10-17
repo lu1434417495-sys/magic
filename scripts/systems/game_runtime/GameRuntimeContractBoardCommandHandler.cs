@@ -109,8 +109,13 @@ internal sealed class GameRuntimeContractBoardCommandHandler
             _owner.GetSettlementRecordLease(settlement_id);
         GDictionary settlement = settlementLease.Value;
         string providerInteractionId = (provider_interaction_id ?? "").Trim();
+        StringName settlementTemplateId = new(
+            GameRuntimeSettlementCommandHandler.ReadString(settlement, "template_id").Trim()
+        );
         List<SettlementServiceWindowEntryData> entries = _build_contract_board_entries(
-            providerInteractionId
+            providerInteractionId,
+            _owner.GetWorldGenerationId(),
+            settlementTemplateId
         );
         string feedbackText = feedback_text ?? "";
         string summaryText = feedbackText.Trim();
@@ -201,7 +206,11 @@ internal sealed class GameRuntimeContractBoardCommandHandler
             Meta =
                 $"{GameRuntimeSettlementCommandHandler.ReadString(payload, "facility_name", "悬赏板")} · {GameRuntimeSettlementCommandHandler.ReadString(payload, "npc_name", "登记员")} · {GameRuntimeSettlementCommandHandler.ReadString(payload, "service_type", "悬赏")}",
             FeedbackText = GameRuntimeSettlementCommandHandler.ReadString(payload, "feedback_text"),
-            Entries = _build_bounty_board_entries(providerInteractionId, settlementTemplateId),
+            Entries = _build_bounty_board_entries(
+                providerInteractionId,
+                _owner.GetWorldGenerationId(),
+                settlementTemplateId
+            ),
         };
         if (windowData.Entries.Count > 0)
             windowData.SelectedQuestId = windowData.Entries[0].QuestId;
@@ -210,6 +219,7 @@ internal sealed class GameRuntimeContractBoardCommandHandler
 
     private List<BountyBoardEntryData> _build_bounty_board_entries(
         string provider_interaction_id,
+        StringName world_generation_id,
         string settlement_template_id
     )
     {
@@ -230,6 +240,7 @@ internal sealed class GameRuntimeContractBoardCommandHandler
                 !_is_bounty_board_quest(
                     questDefinition,
                     normalizedInteractionId,
+                    world_generation_id,
                     normalizedTemplateId
                 )
             )
@@ -305,6 +316,7 @@ internal sealed class GameRuntimeContractBoardCommandHandler
     private bool _is_bounty_board_quest(
         QuestDefinition quest_definition,
         string provider_interaction_id,
+        StringName world_generation_id,
         string settlement_template_id
     )
     {
@@ -323,24 +335,11 @@ internal sealed class GameRuntimeContractBoardCommandHandler
                 .Contains(QuestListingChannel.BountyRegistry)
         )
             return false;
-        return _is_quest_listed_for_settlement(quest_definition, settlement_template_id);
-    }
-
-    // 悬赏必须按据点绑定（listing_settlement_ids = SettlementDefinition.TemplateId / JSON settlement_id 白名单）。
-    // 未绑定或据点不匹配的悬赏在本板不可见；validator 已保证正式内容非空绑定。
-    private static bool _is_quest_listed_for_settlement(
-        QuestDefinition quest_definition,
-        string settlement_template_id
-    )
-    {
-        if (string.IsNullOrEmpty(settlement_template_id))
-            return false;
-        foreach (StringName listedSettlementId in quest_definition.ListingSettlementIds)
-        {
-            if (listedSettlementId.ToString() == settlement_template_id)
-                return true;
-        }
-        return false;
+        return QuestListingScopeRules.IsListed(
+            quest_definition,
+            world_generation_id,
+            new StringName(settlement_template_id)
+        );
     }
 
     private static string _build_bounty_board_action_label(string state_id)
@@ -364,6 +363,7 @@ internal sealed class GameRuntimeContractBoardCommandHandler
         string selectedQuestId = context.SelectedQuestId;
         context.Entries = _build_bounty_board_entries(
             context.ProviderInteractionId,
+            _owner.GetWorldGenerationId(),
             context.SettlementTemplateId
         );
         context.FeedbackText = feedbackText ?? "";
@@ -379,33 +379,27 @@ internal sealed class GameRuntimeContractBoardCommandHandler
         SetActiveBountyBoardContext(context);
     }
 
+    private GDictionary _reject_bounty_board_submission(string message)
+    {
+        _owner.SetSettlementFeedbackText(message);
+        _refresh_active_bounty_board_context(message);
+        _owner.UpdateStatus(message);
+        return _owner.CommandError(message);
+    }
+
+    // Reached only through the settlement action pipeline, which has already matched the
+    // open bounty board modal (non-null context) to settlement_id and action_id.
     internal GDictionary _submit_bounty_board_quest_action(
         string settlement_id,
         string action_id,
         GDictionary payload
     )
     {
-        if (!_owner._has_runtime())
-        {
-            return _owner.CommandError("运行时尚未初始化。");
-        }
         BountyBoardWindowData bountyContext = GetActiveBountyBoardContextTyped();
-        if (bountyContext == null || bountyContext.ActionId.Trim() != action_id)
-        {
-            string actionMismatchMessage = "当前悬赏板与请求的服务入口不一致。";
-            _owner.SetSettlementFeedbackText(actionMismatchMessage);
-            _refresh_active_bounty_board_context(actionMismatchMessage);
-            _owner.UpdateStatus(actionMismatchMessage);
-            return _owner.CommandError(actionMismatchMessage);
-        }
         StringName questId = GameRuntimeSettlementCommandHandler.ReadStringName(payload, "quest_id");
         if (questId == "")
         {
-            string missingIdMessage = "当前悬赏条目缺少 quest_id，无法接取。";
-            _owner.SetSettlementFeedbackText(missingIdMessage);
-            _refresh_active_bounty_board_context(missingIdMessage);
-            _owner.UpdateStatus(missingIdMessage);
-            return _owner.CommandError(missingIdMessage);
+            return _reject_bounty_board_submission("当前悬赏条目缺少 quest_id，无法接取。");
         }
         string providerInteractionId = GameRuntimeSettlementCommandHandler.ReadString(payload, "provider_interaction_id").Trim();
         if (string.IsNullOrEmpty(providerInteractionId))
@@ -417,24 +411,17 @@ internal sealed class GameRuntimeContractBoardCommandHandler
             || !_is_bounty_board_quest(
                 questDefinition,
                 providerInteractionId,
+                _owner.GetWorldGenerationId(),
                 bountyContext.SettlementTemplateId
             )
         )
         {
-            string missingQuestMessage = $"当前悬赏板未找到悬赏 {questId}。";
-            _owner.SetSettlementFeedbackText(missingQuestMessage);
-            _refresh_active_bounty_board_context(missingQuestMessage);
-            _owner.UpdateStatus(missingQuestMessage);
-            return _owner.CommandError(missingQuestMessage);
+            return _reject_bounty_board_submission($"当前悬赏板未找到悬赏 {questId}。");
         }
         ContractBoardQuestData questData = _build_contract_board_quest_data(questDefinition);
         if (questData == null)
         {
-            string invalidQuestMessage = $"悬赏 {questId} 配置无效，无法处理。";
-            _owner.SetSettlementFeedbackText(invalidQuestMessage);
-            _refresh_active_bounty_board_context(invalidQuestMessage);
-            _owner.UpdateStatus(invalidQuestMessage);
-            return _owner.CommandError(invalidQuestMessage);
+            return _reject_bounty_board_submission($"悬赏 {questId} 配置无效，无法处理。");
         }
 
         string stateId = _resolve_contract_board_quest_state_id(
@@ -448,42 +435,24 @@ internal sealed class GameRuntimeContractBoardCommandHandler
         {
             commandResult = _owner.CommandClaimQuestTyped(questId);
         }
-        else if (stateId == "active")
-        {
-            commandResult = RuntimeCommandResult.Failure(
-                $"悬赏《{questData.DisplayName}》仍在进行中。",
-                RuntimeCommandCode.InvalidState
-            );
-        }
-        else if (stateId == "completed")
-        {
-            commandResult = RuntimeCommandResult.Failure(
-                $"悬赏《{questData.DisplayName}》已完成，不能再次接取。",
-                RuntimeCommandCode.InvalidState
-            );
-        }
-        else if (stateId == "failed")
-        {
-            commandResult = RuntimeCommandResult.Failure(
-                $"悬赏《{questData.DisplayName}》已经失败，不能再次接取。",
-                RuntimeCommandCode.InvalidState
-            );
-        }
         else
         {
-            QuestAcceptAvailabilityResult availability = _owner._quest_accept_evaluator.Evaluate(
-                questDefinition,
-                _owner._build_quest_accept_context()
-            );
-            if (!availability.CanAccept)
+            // Active, completed and failed bounties route to accept as well; the quest
+            // command handler owns their rejection text.
+            if (stateId is "available" or "repeatable" or "restartable_failed")
             {
-                string feedback = !string.IsNullOrEmpty(questData.AcceptFeedbackFailure)
-                    ? questData.AcceptFeedbackFailure
-                    : $"不满足接取条件：{availability.DisabledReason}";
-                _owner.SetSettlementFeedbackText(feedback);
-                _refresh_active_bounty_board_context(feedback);
-                _owner.UpdateStatus(feedback);
-                return _owner.CommandError(feedback);
+                QuestAcceptAvailabilityResult availability = _owner._quest_accept_evaluator.Evaluate(
+                    questDefinition,
+                    _owner._build_quest_accept_context()
+                );
+                if (!availability.CanAccept)
+                {
+                    return _reject_bounty_board_submission(
+                        !string.IsNullOrEmpty(questData.AcceptFeedbackFailure)
+                            ? questData.AcceptFeedbackFailure
+                            : $"不满足接取条件：{availability.DisabledReason}"
+                    );
+                }
             }
             commandResult = _owner.CommandAcceptQuestTyped(questId, questData.IsRepeatable);
             isAcceptAction = true;
@@ -546,7 +515,9 @@ internal sealed class GameRuntimeContractBoardCommandHandler
     }
 
     private List<SettlementServiceWindowEntryData> _build_contract_board_entries(
-        string interaction_script_id
+        string interaction_script_id,
+        StringName world_generation_id,
+        StringName settlement_template_id
     )
     {
         var entries = new List<SettlementServiceWindowEntryData>();
@@ -559,7 +530,9 @@ internal sealed class GameRuntimeContractBoardCommandHandler
             QuestDefinition questDefinition = questDefs[questId];
             SettlementServiceWindowEntryData questEntry = _build_contract_board_entry(
                 questDefinition,
-                normalizedInteractionId
+                normalizedInteractionId,
+                world_generation_id,
+                settlement_template_id
             );
             if (questEntry != null)
             {
@@ -603,7 +576,9 @@ internal sealed class GameRuntimeContractBoardCommandHandler
 
     private SettlementServiceWindowEntryData _build_contract_board_entry(
         QuestDefinition quest_definition,
-        string interaction_script_id
+        string interaction_script_id,
+        StringName world_generation_id,
+        StringName settlement_template_id
     )
     {
         ContractBoardQuestData questData = _build_contract_board_quest_data(quest_definition);
@@ -639,6 +614,16 @@ internal sealed class GameRuntimeContractBoardCommandHandler
             : listingChannels.Contains(QuestListingChannel.BountyRegistry);
 
         if (!matchesProviderKind || !matchesChannel)
+        {
+            return null;
+        }
+        if (
+            !QuestListingScopeRules.IsListed(
+                quest_definition,
+                world_generation_id,
+                settlement_template_id
+            )
+        )
         {
             return null;
         }
@@ -892,6 +877,12 @@ internal sealed class GameRuntimeContractBoardCommandHandler
         {
             return $"提交物资 {_owner.GetItemDisplayName(objective_data.TargetId)}";
         }
+        if (objective_data.ObjectiveKind == QuestObjectiveKind.EncounterSuccess)
+        {
+            return string.IsNullOrWhiteSpace(objective_data.EncounterDisplayName)
+                ? "完成指定遭遇"
+                : $"完成遭遇 {objective_data.EncounterDisplayName}";
+        }
         return "";
     }
 
@@ -993,6 +984,14 @@ internal sealed class GameRuntimeContractBoardCommandHandler
         _owner.SetActiveContractBoardContext(nextContext);
     }
 
+    private GDictionary _reject_contract_board_submission(string message)
+    {
+        _owner.SetSettlementFeedbackText(message);
+        _refresh_active_contract_board_context(message);
+        _owner.UpdateStatus(message);
+        return _owner.CommandError(message);
+    }
+
     private void _set_contract_board_confirmation_context(StringName quest_id, string confirmation_text)
     {
         SettlementServiceWindowData context = GetActiveContractBoardContextTyped();
@@ -1026,78 +1025,81 @@ internal sealed class GameRuntimeContractBoardCommandHandler
         return GameRuntimeSettlementCommandHandler.ReadSubmissionSource(payload) == SettlementSubmissionSource.ContractBoard;
     }
 
+    // Reached only through the settlement action pipeline, which has already matched the
+    // open contract board modal to settlement_id and action_id.
     internal GDictionary _submit_contract_board_quest_action(
         string settlement_id,
         string action_id,
         GDictionary payload
     )
     {
-        if (!_owner._has_runtime())
-        {
-            return _owner.CommandError("运行时尚未初始化。");
-        }
-        SettlementServiceWindowData contractBoardContext = GetActiveContractBoardContextTyped();
-        if (contractBoardContext.ActionId.ToString().Trim() != action_id)
-        {
-            string actionMismatchMessage = "当前任务板与请求的服务入口不一致。";
-            _owner.SetSettlementFeedbackText(actionMismatchMessage);
-            _refresh_active_contract_board_context(actionMismatchMessage);
-            _owner.UpdateStatus(actionMismatchMessage);
-            return _owner.CommandError(actionMismatchMessage);
-        }
         StringName questId = GameRuntimeSettlementCommandHandler.ReadStringName(payload, "quest_id");
         if (questId == "")
         {
-            string missingIdMessage = "当前契约条目缺少 quest_id，无法接取。";
-            _owner.SetSettlementFeedbackText(missingIdMessage);
-            _refresh_active_contract_board_context(missingIdMessage);
-            _owner.UpdateStatus(missingIdMessage);
-            return _owner.CommandError(missingIdMessage);
+            return _reject_contract_board_submission("当前契约条目缺少 quest_id，无法接取。");
         }
         ContractBoardQuestData questData = _resolve_contract_board_submission_quest_data(questId);
         if (questData == null)
         {
-            string missingQuestMessage = $"当前任务板未找到契约 {questId}。";
-            _owner.SetSettlementFeedbackText(missingQuestMessage);
-            _refresh_active_contract_board_context(missingQuestMessage);
-            _owner.UpdateStatus(missingQuestMessage);
-            return _owner.CommandError(missingQuestMessage);
+            return _reject_contract_board_submission($"当前任务板未找到契约 {questId}。");
         }
         string providerInteractionId = GameRuntimeSettlementCommandHandler.ReadString(payload, "provider_interaction_id").Trim();
         if (string.IsNullOrEmpty(providerInteractionId))
         {
-            string missingProviderMessage =
-                "当前契约条目缺少 provider_interaction_id，无法匹配任务板。";
-            _owner.SetSettlementFeedbackText(missingProviderMessage);
-            _refresh_active_contract_board_context(missingProviderMessage);
-            _owner.UpdateStatus(missingProviderMessage);
-            return _owner.CommandError(missingProviderMessage);
+            return _reject_contract_board_submission(
+                "当前契约条目缺少 provider_interaction_id，无法匹配任务板。"
+            );
         }
         string questProviderInteractionId = questData.ProviderInteractionId.Trim();
         if (questProviderInteractionId != providerInteractionId)
         {
-            string providerMismatchMessage =
-                $"契约 {questData.DisplayName} 不属于当前任务板。";
-            _owner.SetSettlementFeedbackText(providerMismatchMessage);
-            _refresh_active_contract_board_context(providerMismatchMessage);
-            _owner.UpdateStatus(providerMismatchMessage);
-            return _owner.CommandError(providerMismatchMessage);
+            return _reject_contract_board_submission(
+                $"契约 {questData.DisplayName} 不属于当前任务板。"
+            );
+        }
+        using (
+            GodotProjectionLease<GDictionary> settlementLease =
+                _owner.GetSettlementRecordLease(settlement_id)
+        )
+        {
+            StringName settlementTemplateId = new(
+                GameRuntimeSettlementCommandHandler
+                    .ReadString(settlementLease.Value, "template_id")
+                    .Trim()
+            );
+            if (
+                !QuestListingScopeRules.IsListed(
+                    questData.QuestDefinition,
+                    _owner.GetWorldGenerationId(),
+                    settlementTemplateId
+                )
+            )
+            {
+                return _reject_contract_board_submission("该契约不在当前地域提供。");
+            }
         }
 
-        QuestAcceptAvailabilityResult availability = _owner._quest_accept_evaluator.Evaluate(
-            questData.QuestDefinition,
-            _owner._build_quest_accept_context()
+        string stateId = _resolve_contract_board_quest_state_id(
+            questData.QuestId,
+            questData.IsRepeatable,
+            questData.QuestDefinition.CanRestartAfterFailure
         );
-
-        if (!availability.CanAccept)
+        bool requiresAcceptValidation =
+            stateId is "available" or "repeatable" or "restartable_failed";
+        if (requiresAcceptValidation)
         {
-            string feedback = !string.IsNullOrEmpty(questData.AcceptFeedbackFailure)
-                ? questData.AcceptFeedbackFailure
-                : $"不满足接取条件：{availability.DisabledReason}";
-            _refresh_active_contract_board_context(feedback);
-            _owner.SetSettlementFeedbackText(feedback);
-            _owner.UpdateStatus(feedback);
-            return _owner.CommandError(feedback);
+            QuestAcceptAvailabilityResult availability = _owner._quest_accept_evaluator.Evaluate(
+                questData.QuestDefinition,
+                _owner._build_quest_accept_context()
+            );
+            if (!availability.CanAccept)
+            {
+                return _reject_contract_board_submission(
+                    !string.IsNullOrEmpty(questData.AcceptFeedbackFailure)
+                        ? questData.AcceptFeedbackFailure
+                        : $"不满足接取条件：{availability.DisabledReason}"
+                );
+            }
         }
 
         bool isConfirmationSubmission = GameRuntimeSettlementCommandHandler.ReadBool(payload, "confirm_accept", false);
@@ -1106,7 +1108,10 @@ internal sealed class GameRuntimeContractBoardCommandHandler
         bool hasPendingConfirmation =
             pendingConfirmation != null && pendingConfirmation.QuestId == questId;
 
-        if (!string.IsNullOrEmpty(questData.AcceptConfirmationText))
+        if (
+            requiresAcceptValidation
+            && !string.IsNullOrEmpty(questData.AcceptConfirmationText)
+        )
         {
             if (!isConfirmationSubmission && !hasPendingConfirmation)
             {
@@ -1116,11 +1121,7 @@ internal sealed class GameRuntimeContractBoardCommandHandler
 
             if (isConfirmationSubmission && !hasPendingConfirmation)
             {
-                string bypassMessage = "该契约需要先在面板中确认。";
-                _refresh_active_contract_board_context(bypassMessage);
-                _owner.SetSettlementFeedbackText(bypassMessage);
-                _owner.UpdateStatus(bypassMessage);
-                return _owner.CommandError(bypassMessage);
+                return _reject_contract_board_submission("该契约需要先在面板中确认。");
             }
 
             if (!isConfirmationSubmission && hasPendingConfirmation)
@@ -1136,11 +1137,6 @@ internal sealed class GameRuntimeContractBoardCommandHandler
         if (hasPendingConfirmation)
             _clear_contract_board_confirmation_context();
 
-        string stateId = _resolve_contract_board_quest_state_id(
-            questData.QuestId,
-            questData.IsRepeatable,
-            questData.QuestDefinition.CanRestartAfterFailure
-        );
         RuntimeCommandResult commandResult;
         bool isAcceptAction = false;
         if (stateId == "claimable")
@@ -1168,13 +1164,6 @@ internal sealed class GameRuntimeContractBoardCommandHandler
                 commandResult = _owner.CommandAcceptQuestTyped(questId, questData.IsRepeatable);
                 isAcceptAction = true;
             }
-        }
-        else if (stateId == "failed")
-        {
-            commandResult = RuntimeCommandResult.Failure(
-                $"契约《{questData.DisplayName}》已经失败，不能再次接取。",
-                RuntimeCommandCode.InvalidState
-            );
         }
         else
         {
@@ -1285,6 +1274,7 @@ internal sealed class GameRuntimeContractBoardCommandHandler
                 is not (
                     QuestObjectiveKind.DefeatEnemy
                     or QuestObjectiveKind.DefeatEnemyInSingleBattle
+                    or QuestObjectiveKind.EncounterSuccess
                 )
             )
             {
@@ -1292,7 +1282,8 @@ internal sealed class GameRuntimeContractBoardCommandHandler
             }
             else if (
                 objectiveData.ObjectiveKind
-                    == QuestObjectiveKind.DefeatEnemyInSingleBattle
+                    is QuestObjectiveKind.DefeatEnemyInSingleBattle
+                        or QuestObjectiveKind.EncounterSuccess
                 && objectiveData.TargetId == ""
             )
             {

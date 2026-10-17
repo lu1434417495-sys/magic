@@ -60,6 +60,8 @@
     { "glob": "scripts/player/warehouse/ItemPriceRules.cs", "layer": "content_definition" },
     { "glob": "scripts/player/warehouse/WorldUniqueEquipmentContentRules.cs", "layer": "content_definition" },
     { "glob": "scripts/player/progression/*ContentRules.cs", "layer": "content_definition" },
+    { "glob": "scripts/player/progression/QuestListingScopeRules.cs", "layer": "content_definition" },
+    { "glob": "scripts/player/progression/QuestEncounterIdentity.cs", "layer": "content_definition" },
     { "glob": "scripts/player/progression/CombatResourceIds.cs", "layer": "content_definition" },
     { "glob": "scripts/player/progression/CombatSkillResourceCosts.cs", "layer": "content_definition" },
     { "glob": "scripts/enemies/definitions/**/*.cs", "layer": "content_definition" },

@@ -8,6 +8,9 @@
     "QuestAcceptRequirementJsonDto": {
       "oneOf": [
         {
+          "$ref": "#/$defs/QuestAcceptRequirementJsonDto__active_party_members_min"
+        },
+        {
           "$ref": "#/$defs/QuestAcceptRequirementJsonDto__quest_active"
         },
         {
@@ -20,11 +23,29 @@
       "discriminator": {
         "propertyName": "kind",
         "mapping": {
+          "active_party_members_min": "#/$defs/QuestAcceptRequirementJsonDto__active_party_members_min",
           "quest_active": "#/$defs/QuestAcceptRequirementJsonDto__quest_active",
           "quest_completed": "#/$defs/QuestAcceptRequirementJsonDto__quest_completed",
           "quest_not_completed": "#/$defs/QuestAcceptRequirementJsonDto__quest_not_completed"
         }
       }
+    },
+    "QuestAcceptRequirementJsonDto__active_party_members_min": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "active_party_members_min"
+        },
+        "payload": {
+          "$ref": "#/$defs/QuestActivePartyMembersMinPayloadJsonDto"
+        }
+      },
+      "required": [
+        "kind",
+        "payload"
+      ]
     },
     "QuestAcceptRequirementJsonDto__quest_active": {
       "type": "object",
@@ -75,6 +96,18 @@
       "required": [
         "kind",
         "payload"
+      ]
+    },
+    "QuestActivePartyMembersMinPayloadJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count"
       ]
     },
     "QuestEncounterBindingJsonDto": {
@@ -237,6 +270,12 @@
             "type": "string"
           }
         },
+        "listing_world_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "objectives": {
           "type": "array",
           "items": {
@@ -278,6 +317,7 @@
         "is_repeatable",
         "listing_channels",
         "listing_settlement_ids",
+        "listing_world_ids",
         "objectives",
         "provider_interaction_id",
         "provider_kind",
@@ -340,6 +380,12 @@
           }
         },
         "listing_settlement_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "listing_world_ids": {
           "type": "array",
           "items": {
             "type": "string"
@@ -428,6 +474,12 @@
             "type": "string"
           }
         },
+        "listing_world_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "objectives": {
           "type": "array",
           "items": {
@@ -475,6 +527,9 @@
           "$ref": "#/$defs/QuestObjectiveJsonDto__defeat_enemy_in_single_battle"
         },
         {
+          "$ref": "#/$defs/QuestObjectiveJsonDto__encounter_success"
+        },
+        {
           "$ref": "#/$defs/QuestObjectiveJsonDto__settlement_action"
         },
         {
@@ -486,6 +541,7 @@
         "mapping": {
           "defeat_enemy": "#/$defs/QuestObjectiveJsonDto__defeat_enemy",
           "defeat_enemy_in_single_battle": "#/$defs/QuestObjectiveJsonDto__defeat_enemy_in_single_battle",
+          "encounter_success": "#/$defs/QuestObjectiveJsonDto__encounter_success",
           "settlement_action": "#/$defs/QuestObjectiveJsonDto__settlement_action",
           "submit_item": "#/$defs/QuestObjectiveJsonDto__submit_item"
         }
@@ -519,6 +575,27 @@
         "kind": {
           "type": "string",
           "const": "defeat_enemy_in_single_battle"
+        },
+        "objective_id": {
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/QuestEnemyObjectivePayloadJsonDto"
+        }
+      },
+      "required": [
+        "kind",
+        "objective_id",
+        "payload"
+      ]
+    },
+    "QuestObjectiveJsonDto__encounter_success": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "encounter_success"
         },
         "objective_id": {
           "type": "string"

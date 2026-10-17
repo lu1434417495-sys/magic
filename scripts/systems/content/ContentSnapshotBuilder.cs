@@ -143,6 +143,8 @@ internal sealed class ContentSnapshotBuilder
         );
         AppendErrors(validationErrors, QuestContentValidator.ValidateRacialGrowthRewards(
             progression.GetQuestDefsTyped(), progression.GetRacialGrowthProfileDefsTyped()));
+        AppendErrors(validationErrors, QuestContentValidator.ValidateListingScopes(
+            progression.GetQuestDefsTyped(), worldGenerations));
         AppendWorldValidationErrors(
             validationErrors,
             worldGenerations,

@@ -16,6 +16,7 @@ public partial class run_enemy_content_registry_typed_regression : LifecycleTest
         TestClosedActionSpec();
         TestClosedActionImportRejections();
         TestSharedWolfEncounterBehavior();
+        TestCrackSealBossRosterContent();
         TestChallengeRatingImport();
         RequestTestExit(_test.Finish("Enemy JSON content registry regression"));
     }
@@ -219,7 +220,7 @@ public partial class run_enemy_content_registry_typed_regression : LifecycleTest
         ContentSnapshot snapshot = GameSessionTestFactory.GetProcessSnapshot();
         _test.Eq(snapshot.EnemyBrains.Count, 9, "production 应从固定 JSON 目录发现 9 个 AI brain。");
         _test.Eq(snapshot.EnemyTemplates.Count, 40, "production 应从固定 JSON 目录发现 40 个 enemy template。");
-        _test.Eq(snapshot.EncounterRosters.Count, 5, "production 应从固定 JSON 目录发现 5 个 roster。");
+        _test.Eq(snapshot.EncounterRosters.Count, 6, "production 应从固定 JSON 目录发现 6 个 roster。");
         _test.True(snapshot.EnemyTemplates.ContainsKey("red_dragon"), "JSON template 应包含红龙。");
         _test.True(snapshot.EnemyBrains.ContainsKey("dragon_tyrant"), "JSON brain 应包含 dragon_tyrant。");
         _test.True(snapshot.EnemyTemplates["red_dragon"].SkillIds.Contains(new StringName("dragon_frightful_presence")), "转换必须保留工作树中的红龙威压技能。");
@@ -264,7 +265,8 @@ public partial class run_enemy_content_registry_typed_regression : LifecycleTest
         var reader = new GodotContentJsonSourceReader();
         _test.Eq(EnemyContentJsonAuthoringDomains.CreateBrainDescriptor(EnemyContentJsonDomains.BrainDirectory, reader).Import().Entries.Count, 9, "brain JSON importer 应产出 9 个 plain import model。");
         _test.Eq(EnemyContentJsonAuthoringDomains.CreateTemplateDescriptor(EnemyContentJsonDomains.TemplateDirectory, reader).Import().Entries.Count, 40, "template JSON importer 应产出 40 个 DTO。");
-        _test.Eq(EnemyContentJsonAuthoringDomains.CreateRosterDescriptor(EnemyContentJsonDomains.RosterDirectory, reader).Import().Entries.Count, 5, "roster JSON importer 应产出 5 个 DTO。");
+        _test.Eq(EnemyContentJsonAuthoringDomains.CreateRosterDescriptor(EnemyContentJsonDomains.RosterDirectory, reader).Import().Entries.Count, 6, "roster JSON importer 应产出 6 个 DTO。");
+        _test.True(snapshot.EncounterRosters.ContainsKey("main_crack_seal_boss"), "裂隙封印首领 roster 应由 production JSON 发布。");
     }
 
     private void TestClosedActionSpec()
@@ -416,6 +418,33 @@ public partial class run_enemy_content_registry_typed_regression : LifecycleTest
         if (roster == null) return;
         _test.Eq(roster.GetStageUnitEntries(0).Count, 1, "stage 0 应保留单一狼群条目。");
         _test.True(snapshot.BattleEncounters.ContainsKey("wolf_wilds"), "依赖 roster 的 battle encounter 应继续发布。");
+    }
+
+    private void TestCrackSealBossRosterContent()
+    {
+        ContentSnapshot snapshot = GameSessionTestFactory.GetProcessSnapshot();
+        _test.True(
+            snapshot.EncounterRosters.TryGetValue(
+                "main_crack_seal_boss",
+                out WildEncounterRosterDefinition roster
+            ),
+            "裂隙封印首领应发布独立 roster。"
+        );
+        if (roster == null)
+            return;
+
+        IReadOnlyList<WildEncounterRosterUnitEntryDefinition> entries =
+            roster.GetStageUnitEntries(0);
+        _test.Eq(entries.Count, 2, "裂隙封印首领 roster 应包含迷雾兽与唯一织咒者两类条目。");
+        WildEncounterRosterUnitEntryDefinition mistBeasts = entries.FirstOrDefault(
+            entry => entry.TemplateId == new StringName("mist_beast")
+        );
+        WildEncounterRosterUnitEntryDefinition boss = entries.FirstOrDefault(
+            entry => entry.ActorId == new StringName("crack_seal_weaver")
+        );
+        _test.Eq(mistBeasts?.Count ?? 0, 2, "裂隙封印战应保留两只迷雾兽击杀目标。");
+        _test.Eq(boss?.TemplateId ?? new StringName(""), new StringName("mist_weaver"), "首领 actor 应绑定迷雾织咒者模板。");
+        _test.Eq(boss?.Count ?? 0, 1, "首领 actor 在正式 roster 中必须唯一。");
     }
 
     private static bool Throws<TException>(Action action) where TException : Exception

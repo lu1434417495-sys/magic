@@ -12,10 +12,34 @@ public partial class run_battle_quest_progress_event_builder_regression : Lifecy
 
     private void Run()
     {
+        TestPlayerVictoryEmitsEncounterSuccessBeforeDefeatEvents();
         TestDefeatedEnemyTemplatesAreAggregated();
         TestNonPlayerVictoryDoesNotProgressQuests();
 
         RequestTestExit(_test.Finish("Battle quest progress event builder regression"));
+    }
+
+    private void TestPlayerVictoryEmitsEncounterSuccessBeforeDefeatEvents()
+    {
+        EncounterAnchorData encounterAnchor = BuildEncounterAnchor();
+        List<QuestProgressService.QuestProgressEventData> events =
+            GameRuntimeFacade.BuildBattleQuestProgressEventsTyped(
+                BuildBattleState(),
+                encounterAnchor,
+                BattleOutcomeKind.PlayerSuccess,
+                12
+            );
+
+        _test.Eq(events.Count, 3, "玩家胜利应生成一条遭遇成功事件并保留敌人击败聚合事件。");
+        if (events.Count != 3)
+            return;
+
+        QuestProgressService.QuestProgressEventData successEvent = events[0];
+        _test.Eq(successEvent.ObjectiveType, new StringName("encounter_success"), "非杀敌胜利事件应使用正式 encounter_success 类型。");
+        _test.Eq(successEvent.TargetId, encounterAnchor.encounter_profile_id, "遭遇成功事件应以 encounter profile 匹配任务目标。");
+        _test.Eq(successEvent.ProgressDelta, 1, "单场遭遇成功应只贡献一次进度。");
+        _test.Eq(successEvent.EncounterId, encounterAnchor.entity_id, "遭遇成功事件必须保留唯一世界 anchor id。");
+        _test.Eq(successEvent.EncounterKind, encounterAnchor.encounter_kind, "遭遇成功事件应保留遭遇种类上下文。");
     }
 
     private void TestDefeatedEnemyTemplatesAreAggregated()
@@ -49,7 +73,7 @@ public partial class run_battle_quest_progress_event_builder_regression : Lifecy
     private void TestNonPlayerVictoryDoesNotProgressQuests()
     {
         List<QuestProgressService.QuestProgressEventData> events =
-            GameRuntimeFacade.BuildBattleDefeatQuestProgressEventsTyped(
+            GameRuntimeFacade.BuildBattleQuestProgressEventsTyped(
                 BuildBattleState(),
                 BuildEncounterAnchor(),
                 BattleOutcomeKind.PlayerFailure,

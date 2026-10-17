@@ -2250,20 +2250,6 @@ public sealed partial class GameRuntimeFacade
     private void _remove_active_battle_encounter_anchor() =>
         _world_map_data_context.RemoveEncounterAnchorById(_active_battle_encounter_id);
 
-    internal void OnSettlementActionRequested(
-        string settlement_id,
-        string action_id,
-        GDictionary payload
-    ) =>
-        _settlement_command_handler.OnSettlementActionRequested(
-            settlement_id,
-            action_id,
-            payload
-        );
-
-    internal void OnSettlementActionRequested(SettlementActionRequest request) =>
-        _settlement_command_handler.OnSettlementActionRequested(request);
-
     internal void OnSettlementWindowClosed() =>
         _settlement_command_handler.OnSettlementWindowClosed();
 

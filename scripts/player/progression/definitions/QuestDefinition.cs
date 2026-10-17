@@ -9,17 +9,24 @@ internal enum QuestAcceptRequirementKind
     QuestCompleted,
     QuestActive,
     QuestNotCompleted,
+    ActivePartyMembersMin,
 }
 public sealed class QuestAcceptRequirementDefinition
 {
-    public QuestAcceptRequirementDefinition(StringName requirementType, StringName questId)
+    public QuestAcceptRequirementDefinition(
+        StringName requirementType,
+        StringName questId,
+        int count = 0
+    )
     {
         RequirementType = requirementType;
         QuestId = questId;
+        Count = count;
     }
 
     public StringName RequirementType { get; }
     public StringName QuestId { get; }
+    public int Count { get; }
     internal QuestAcceptRequirementKind RequirementKind =>
         QuestDefinition.ToAcceptRequirementKind(RequirementType);
 }
@@ -46,6 +53,7 @@ public sealed class QuestObjectiveDefinition
             "QuestObjectiveDefinition.EncounterDisplayName"
         );
         EncounterGrowthStage = encounterGrowthStage;
+        ObjectiveKind = QuestObjectiveContentRules.FromToken(objectiveType?.ToString());
     }
 
     public StringName ObjectiveId { get; }
@@ -55,7 +63,7 @@ public sealed class QuestObjectiveDefinition
     public StringName EncounterProfileId { get; }
     public string EncounterDisplayName { get; }
     public int EncounterGrowthStage { get; }
-    internal QuestObjectiveKind ObjectiveKind => QuestContentKinds.ToObjectiveKind(ObjectiveType);
+    internal QuestObjectiveKind ObjectiveKind { get; }
 }
 
 public sealed class QuestPendingRewardEntryDefinition
@@ -129,7 +137,8 @@ public sealed class QuestDefinition
         string acceptConfirmationText,
         int dangerTierOverride = 0,
         IReadOnlyList<StringName> listingSettlementIds = null,
-        bool canRestartAfterFailure = false
+        bool canRestartAfterFailure = false,
+        IReadOnlyList<StringName> listingWorldIds = null
     )
     {
         QuestId = questId;
@@ -181,6 +190,10 @@ public sealed class QuestDefinition
             );
         }
         DangerTierOverride = dangerTierOverride;
+        ListingWorldIds = IdentityDefinitionProjection.FreezeList(
+            listingWorldIds ?? System.Array.Empty<StringName>(),
+            "QuestDefinition.ListingWorldIds"
+        );
         ListingSettlementIds = IdentityDefinitionProjection.FreezeList(
             listingSettlementIds ?? System.Array.Empty<StringName>(),
             "QuestDefinition.ListingSettlementIds"
@@ -204,6 +217,7 @@ public sealed class QuestDefinition
     public string AcceptFeedbackFailure { get; }
     public string AcceptConfirmationText { get; }
     public int DangerTierOverride { get; }
+    public IReadOnlyList<StringName> ListingWorldIds { get; }
     public IReadOnlyList<StringName> ListingSettlementIds { get; }
     public bool CanRestartAfterFailure { get; }
 
@@ -269,6 +283,14 @@ public sealed class QuestDefinition
                 $"{rootPath}.listing_settlement_ids[{index}]"
             );
 
+        IReadOnlyList<StringName> listingWorldIds =
+            CopyImportNames(source.ListingWorldIds, $"{rootPath}.listing_world_ids");
+        for (int index = 0; index < listingWorldIds.Count; index++)
+            RequireNonEmpty(
+                listingWorldIds[index],
+                $"{rootPath}.listing_world_ids[{index}]"
+            );
+
         EnsureCollection(source.AcceptRequirements, $"{rootPath}.accept_requirements");
         EnsureCollection(source.Objectives, $"{rootPath}.objective_defs");
         EnsureCollection(source.Rewards, $"{rootPath}.reward_entries");
@@ -311,7 +333,8 @@ public sealed class QuestDefinition
             source.AcceptConfirmationText,
             source.DangerTierOverride,
             listingSettlementIds,
-            failurePolicy == QuestFailurePolicyKind.Restartable
+            failurePolicy == QuestFailurePolicyKind.Restartable,
+            listingWorldIds
         );
     }
 
@@ -323,6 +346,8 @@ public sealed class QuestDefinition
             return QuestAcceptRequirementKind.QuestActive;
         if (value == "quest_not_completed")
             return QuestAcceptRequirementKind.QuestNotCompleted;
+        if (value == "active_party_members_min")
+            return QuestAcceptRequirementKind.ActivePartyMembersMin;
         return QuestAcceptRequirementKind.Unknown;
     }
 
@@ -350,9 +375,25 @@ public sealed class QuestDefinition
                     $"Content value at '{entryPath}.requirement_type' has unsupported quest requirement type '{entry.RequirementType}'."
                 );
             }
-            RequireNonEmpty(requiredQuestId, $"{entryPath}.quest_id");
+            if (ToAcceptRequirementKind(requirementType) == QuestAcceptRequirementKind.ActivePartyMembersMin)
+            {
+                if (!entry.HasStrictCount || entry.Count.GetValueOrDefault() <= 0)
+                {
+                    throw new InvalidDataException(
+                        $"Content value at '{entryPath}.count' must be a positive Int."
+                    );
+                }
+            }
+            else
+            {
+                RequireNonEmpty(requiredQuestId, $"{entryPath}.quest_id");
+            }
             result.Add(
-                new QuestAcceptRequirementDefinition(requirementType, requiredQuestId)
+                new QuestAcceptRequirementDefinition(
+                    requirementType,
+                    requiredQuestId,
+                    entry.Count.GetValueOrDefault()
+                )
             );
         }
         return new ReadOnlyCollection<QuestAcceptRequirementDefinition>(result);
@@ -380,7 +421,9 @@ public sealed class QuestDefinition
             StringName encounterProfileId = new(entry.EncounterProfileId);
             RequireNonEmpty(objectiveId, $"{entryPath}.objective_id");
             RequireNonEmpty(objectiveType, $"{entryPath}.objective_type");
-            QuestObjectiveKind objectiveKind = QuestContentKinds.ToObjectiveKind(objectiveType);
+            QuestObjectiveKind objectiveKind = QuestObjectiveContentRules.FromToken(
+                entry.ObjectiveType
+            );
             if (objectiveKind == QuestObjectiveKind.Unknown)
             {
                 throw new InvalidDataException(
@@ -399,14 +442,8 @@ public sealed class QuestDefinition
                     $"Content value at '{entryPath}.target_value' must be positive."
                 );
             }
-            if (
-                objectiveKind == QuestObjectiveKind.SubmitItem
-                || objectiveKind == QuestObjectiveKind.DefeatEnemyInSingleBattle
-                || objectiveKind == QuestObjectiveKind.SettlementAction
-            )
-            {
+            if (QuestObjectiveContentRules.RequiresTargetId(objectiveKind))
                 RequireNonEmpty(targetId, $"{entryPath}.target_id");
-            }
             bool hasEncounterProfile = encounterProfileId != "";
             bool hasEncounterDisplayName = !string.IsNullOrWhiteSpace(
                 entry.EncounterDisplayName
@@ -443,13 +480,11 @@ public sealed class QuestDefinition
             }
             if (
                 hasEncounterProfile
-                && objectiveKind
-                    is not QuestObjectiveKind.DefeatEnemy
-                        and not QuestObjectiveKind.DefeatEnemyInSingleBattle
+                && !QuestObjectiveContentRules.SupportsEncounterBinding(objectiveKind)
             )
             {
                 throw new InvalidDataException(
-                    $"Content value at '{entryPath}.encounter_profile_id' is only supported for enemy defeat objectives."
+                    $"Content value at '{entryPath}.encounter_profile_id' is only supported for encounter-bound combat objectives."
                 );
             }
             if (hasEncounterProfile && hasEncounterBinding)
@@ -457,6 +492,30 @@ public sealed class QuestDefinition
                 throw new InvalidDataException(
                     $"Content collection at '{path}' may contain at most one encounter binding."
                 );
+            }
+            if (QuestObjectiveContentRules.RequiresEncounterAnchor(objectiveKind))
+            {
+                if (!hasEncounterProfile)
+                {
+                    throw new InvalidDataException(
+                        $"Content value at '{entryPath}.encounter_profile_id' is required for {entry.ObjectiveType}."
+                    );
+                }
+                if (targetId != encounterProfileId)
+                {
+                    throw new InvalidDataException(
+                        $"Content value at '{entryPath}.target_id' must match encounter_profile_id for {entry.ObjectiveType}."
+                    );
+                }
+                if (
+                    entry.TargetValue.GetValueOrDefault()
+                    != QuestObjectiveContentRules.EncounterAnchorTargetValue
+                )
+                {
+                    throw new InvalidDataException(
+                        $"Content value at '{entryPath}.target_value' must be {QuestObjectiveContentRules.EncounterAnchorTargetValue} for {entry.ObjectiveType}."
+                    );
+                }
             }
             hasEncounterBinding |= hasEncounterProfile;
             result.Add(

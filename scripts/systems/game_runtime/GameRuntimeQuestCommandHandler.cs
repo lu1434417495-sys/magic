@@ -51,6 +51,9 @@ public sealed class GameRuntimeQuestCommandHandler
         string questLabel = questDef.DisplayName;
         if (string.IsNullOrEmpty(questLabel))
             return InvalidQuestDisplayNameTypedError();
+        RuntimeCommandResult access = _port.ValidateQuestAccess(questId, accepting: true);
+        if (!access.Ok)
+            return access;
         QuestCommandStateData questState = GetQuestCommandStateData(questId);
         if (questState.IsActive)
             return CommandErrorTyped(
@@ -78,7 +81,7 @@ public sealed class GameRuntimeQuestCommandHandler
         if (questDef.HasAcceptEncounterBinding)
             transaction.MarkWorldChanged();
         RuntimeTransactionRollbackState rollbackState =
-            _port.CaptureQuestAcceptRollbackState(transaction);
+            _port.CaptureQuestRollbackState(transaction);
         QuestAcceptEncounterSpawnResult encounterSpawn = default;
         if (questDef.HasAcceptEncounterBinding)
         {
@@ -90,7 +93,7 @@ public sealed class GameRuntimeQuestCommandHandler
             );
             if (!encounterSpawn.Ok)
             {
-                _port.RollbackQuestAcceptTransaction(transaction, rollbackState);
+                _port.RollbackQuestTransaction(transaction, rollbackState);
                 string encounterMessage = string.IsNullOrWhiteSpace(encounterSpawn.Message)
                     ? string.Format("当前无法为任务《{0}》生成遭遇。", questLabel)
                     : encounterSpawn.Message;
@@ -102,10 +105,10 @@ public sealed class GameRuntimeQuestCommandHandler
         {
             if (encounterSpawn.Added)
                 _port.RemoveQuestAcceptEncounter(encounterSpawn.EncounterAnchorId);
-            _port.RollbackQuestAcceptTransaction(transaction, rollbackState);
+            _port.RollbackQuestTransaction(transaction, rollbackState);
             return CommandErrorTyped(string.Format("当前无法接取任务《{0}》。", questLabel));
         }
-        RuntimeCommitResult commitResult = _port.CommitQuestAcceptTransaction(transaction);
+        RuntimeCommitResult commitResult = _port.CommitQuestTransaction(transaction, "quest_accept");
         var message =
             isRestartingFailedQuest
                 ? string.Format("已重新接取失败任务《{0}》。", questLabel)
@@ -114,7 +117,7 @@ public sealed class GameRuntimeQuestCommandHandler
                 : string.Format("已接取任务《{0}》。", questLabel);
         if (commitResult?.Ok != true)
         {
-            _port.RollbackQuestAcceptTransaction(transaction, rollbackState);
+            _port.RollbackQuestTransaction(transaction, rollbackState);
             message = string.Format("{0} 但任务状态持久化失败，已回滚。", message);
             UpdateStatus(message);
             return RuntimeCommandResult.Failure(
@@ -245,12 +248,24 @@ public sealed class GameRuntimeQuestCommandHandler
         string questLabel = questDef.DisplayName;
         if (string.IsNullOrEmpty(questLabel))
             return InvalidQuestDisplayNameTypedError();
-        QuestSubmitItemResultData submitData = SubmitItemObjectiveAndSyncParty(
-            questId,
-            objectiveId
-        );
+        RuntimeCommandResult access = _port.ValidateQuestAccess(questId, accepting: false);
+        if (!access.Ok)
+            return access;
+        var transaction = new RuntimeTransaction().MarkPartyChanged();
+        RuntimeTransactionRollbackState rollbackState = _port.CaptureQuestRollbackState(transaction);
+        QuestSubmitItemResultData submitData;
+        try
+        {
+            submitData = SubmitItemObjectiveAndSyncParty(questId, objectiveId);
+        }
+        catch
+        {
+            _port.RollbackQuestTransaction(transaction, rollbackState);
+            throw;
+        }
         if (!submitData.Ok)
         {
+            _port.RollbackQuestTransaction(transaction, rollbackState);
             var missingItemId = submitData.ItemId;
             var missingItemLabel = GetItemDisplayName(missingItemId);
             var requiredQuantity = Mathf.Max(submitData.RequiredQuantity, 0);
@@ -315,10 +330,20 @@ public sealed class GameRuntimeQuestCommandHandler
                 itemLabel,
                 submittedQuantity
             );
-        var persistError = PersistPartyState();
-        if (persistError != Error.Ok)
+        RuntimeCommitResult commitResult;
+        try
         {
-            message = string.Format("{0} 但队伍状态持久化失败。", message);
+            commitResult = _port.CommitQuestTransaction(transaction, "quest_submit_item");
+        }
+        catch
+        {
+            _port.RollbackQuestTransaction(transaction, rollbackState);
+            throw;
+        }
+        if (commitResult?.Ok != true)
+        {
+            _port.RollbackQuestTransaction(transaction, rollbackState);
+            message = string.Format("任务《{0}》交付保存失败，物资与进度已回滚。", questLabel);
             UpdateStatus(message);
             return RuntimeCommandResult.Failure(
                 message,
@@ -346,9 +371,24 @@ public sealed class GameRuntimeQuestCommandHandler
         string questLabel = questDef.DisplayName;
         if (string.IsNullOrEmpty(questLabel))
             return InvalidQuestDisplayNameTypedError();
-        QuestClaimResultData claimData = ClaimQuestRewardAndSyncParty(questId);
+        RuntimeCommandResult access = _port.ValidateQuestAccess(questId, accepting: false);
+        if (!access.Ok)
+            return access;
+        var transaction = new RuntimeTransaction().MarkPartyChanged();
+        RuntimeTransactionRollbackState rollbackState = _port.CaptureQuestRollbackState(transaction);
+        QuestClaimResultData claimData;
+        try
+        {
+            claimData = ClaimQuestRewardAndSyncParty(questId);
+        }
+        catch
+        {
+            _port.RollbackQuestTransaction(transaction, rollbackState);
+            throw;
+        }
         if (!claimData.Ok)
         {
+            _port.RollbackQuestTransaction(transaction, rollbackState);
             var errorCode = claimData.ErrorCode;
             switch (errorCode)
             {
@@ -427,15 +467,24 @@ public sealed class GameRuntimeQuestCommandHandler
                     return CommandErrorTyped(string.Format("当前无法领取任务《{0}》奖励。", questLabel));
             }
         }
-        var persistError = PersistPartyState();
-        var goldDelta = claimData.GoldDelta;
+        RuntimeCommitResult commitResult;
+        try
+        {
+            commitResult = _port.CommitQuestTransaction(transaction, "quest_claim");
+        }
+        catch
+        {
+            _port.RollbackQuestTransaction(transaction, rollbackState);
+            throw;
+        }
         var rewardSummary = claimData.BuildRewardSummaryText();
         var message = string.Format("已领取任务《{0}》奖励。", questLabel);
         if (!string.IsNullOrEmpty(rewardSummary))
             message = string.Format("已领取任务《{0}》奖励，获得 {1}。", questLabel, rewardSummary);
-        if (persistError != Error.Ok)
+        if (commitResult?.Ok != true)
         {
-            message = string.Format("{0} 但队伍状态持久化失败。", message);
+            _port.RollbackQuestTransaction(transaction, rollbackState);
+            message = string.Format("任务《{0}》奖励保存失败，操作已回滚，可重新领取。", questLabel);
             UpdateStatus(message);
             return RuntimeCommandResult.Failure(
                 message,

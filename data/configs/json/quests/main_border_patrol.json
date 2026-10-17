@@ -7,12 +7,13 @@
     {
       "quest_id": "main_border_patrol",
       "display_name": "边境巡逻",
-      "description": "边境巡逻队报告称，狼骑兵的活动频率异常升高。它们似乎在躲避什么东西——或者，被什么东西驱赶。",
+      "description": "边境巡逻队报告称，狼骑兵的活动频率异常升高。前往巡逻线，保护边境斥候坚持200时序单位，让他完成警戒信号。接取前需组成至少两人的上阵队伍，可在佣兵工会或城市酒馆招募队友，由一人阻截狼骑兵，另一人保护斥候。",
       "provider_kind": "service_contract_board",
       "provider_interaction_id": "service_contract_board",
       "listing_channels": [
         "contract_board"
       ],
+      "listing_world_ids": ["test", "small", "medium", "giant"],
       "listing_settlement_ids": [],
       "tags": [
         "main_story",
@@ -23,6 +24,12 @@
           "kind": "quest_completed",
           "payload": {
             "quest_id": "tutorial_wolf_alpha"
+          }
+        },
+        {
+          "kind": "active_party_members_min",
+          "payload": {
+            "count": 2
           }
         }
       ],
@@ -35,11 +42,16 @@
       "accept_confirmation_text": "",
       "objectives": [
         {
-          "objective_id": "defeat_raiders",
-          "kind": "defeat_enemy",
+          "objective_id": "defend_border_scout",
+          "kind": "encounter_success",
           "payload": {
-            "target_id": "wolf_raider",
-            "target_value": 5
+            "target_id": "main_border_patrol_defense",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "main_border_patrol_defense",
+              "display_name": "边境巡逻防线",
+              "growth_stage": 0
+            }
           }
         }
       ],

@@ -918,7 +918,7 @@ public sealed partial class CharacterManagementModule
                 string.IsNullOrEmpty(submission_preview.ErrorCode)
                     ? "objective_not_found"
                     : submission_preview.ErrorCode,
-                submission_preview.ObjectiveId.ToString(),
+                submission_preview.ObjectiveId?.ToString() ?? "",
                 submission_preview.ItemId,
                 submission_preview.TargetValue,
                 submission_preview.RequiredQuantity

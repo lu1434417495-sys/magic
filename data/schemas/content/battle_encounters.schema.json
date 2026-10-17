@@ -9,6 +9,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "require_all_hostiles_defeated": {
+          "type": "boolean"
+        },
         "target_actor_id": {
           "type": "string"
         }
@@ -21,6 +24,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "require_all_hostiles_defeated": {
+          "type": "boolean"
+        },
         "target_actor_id": {
           "type": "string"
         }

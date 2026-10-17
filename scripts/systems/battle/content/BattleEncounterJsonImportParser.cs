@@ -108,7 +108,10 @@ internal static class BattleEncounterJsonImportParser
                 json,
                 BattleEncounterJsonSerializerContext.Default.BattleBossObjectivePayloadJsonDto,
                 diagnostics,
-                static value => new BattleBossObjectiveImportModel(value.TargetActorId)
+                static value => new BattleBossObjectiveImportModel(
+                    value.TargetActorId,
+                    value.RequireAllHostilesDefeated
+                )
             ),
             "rescue" => ParseObjective(
                 payloadContext,

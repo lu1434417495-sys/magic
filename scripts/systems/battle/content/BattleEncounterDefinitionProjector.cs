@@ -36,7 +36,10 @@ internal static class BattleEncounterDefinitionProjector
         import switch
         {
             BattleEliminationObjectiveImportModel => BattleEliminationObjectiveDefinition.Instance,
-            BattleBossObjectiveImportModel value => new BattleBossObjectiveDefinition(new StringName(value.TargetActorId)),
+            BattleBossObjectiveImportModel value => new BattleBossObjectiveDefinition(
+                new StringName(value.TargetActorId),
+                value.RequireAllHostilesDefeated
+            ),
             BattleRescueObjectiveImportModel value => new BattleRescueObjectiveDefinition(new StringName(value.TargetActorId)),
             BattleEscapeObjectiveImportModel value => new BattleEscapeObjectiveDefinition(new StringName(value.ExitZoneId), ProjectEdge(value.ExitEdge), value.ExitDepth),
             BattleEscortObjectiveImportModel value => new BattleEscortObjectiveDefinition(new StringName(value.TargetActorId), new StringName(value.ExitZoneId), ProjectEdge(value.ExitEdge), value.ExitDepth),

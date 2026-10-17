@@ -10,13 +10,15 @@ internal interface IGameRuntimeQuestCommandPort
 
     QuestCommandStateData GetQuestCommandStateData(StringName questId);
 
+    RuntimeCommandResult ValidateQuestAccess(StringName questId, bool accepting);
+
     int GetWorldStep();
 
     string GetItemDisplayName(StringName itemId);
 
     bool AcceptQuestAndSyncParty(StringName questId, bool allowReaccept);
 
-    RuntimeTransactionRollbackState CaptureQuestAcceptRollbackState(
+    RuntimeTransactionRollbackState CaptureQuestRollbackState(
         RuntimeTransaction transaction
     );
 
@@ -29,9 +31,9 @@ internal interface IGameRuntimeQuestCommandPort
 
     void RemoveQuestAcceptEncounter(StringName encounterAnchorId);
 
-    RuntimeCommitResult CommitQuestAcceptTransaction(RuntimeTransaction transaction);
+    RuntimeCommitResult CommitQuestTransaction(RuntimeTransaction transaction, StringName reason);
 
-    void RollbackQuestAcceptTransaction(
+    void RollbackQuestTransaction(
         RuntimeTransaction transaction,
         RuntimeTransactionRollbackState rollbackState
     );

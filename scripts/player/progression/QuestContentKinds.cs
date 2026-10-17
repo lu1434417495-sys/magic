@@ -1,14 +1,5 @@
 using Godot;
 
-internal enum QuestObjectiveKind
-{
-    Unknown = 0,
-    SubmitItem,
-    DefeatEnemy,
-    DefeatEnemyInSingleBattle,
-    SettlementAction,
-}
-
 internal enum QuestRewardKind
 {
     Unknown = 0,
@@ -19,26 +10,11 @@ internal enum QuestRewardKind
 
 internal static class QuestContentKinds
 {
-    internal static StringName ToStringName(QuestObjectiveKind kind) => kind switch
-    {
-        QuestObjectiveKind.SubmitItem => "submit_item",
-        QuestObjectiveKind.DefeatEnemy => "defeat_enemy",
-        QuestObjectiveKind.DefeatEnemyInSingleBattle => "defeat_enemy_in_single_battle",
-        QuestObjectiveKind.SettlementAction => "settlement_action",
-        _ => "",
-    };
+    internal static StringName ToStringName(QuestObjectiveKind kind) =>
+        QuestObjectiveContentRules.ToToken(kind);
 
-    internal static QuestObjectiveKind ToObjectiveKind(StringName value)
-    {
-        if (value == new StringName("submit_item")) return QuestObjectiveKind.SubmitItem;
-        if (value == new StringName("defeat_enemy")) return QuestObjectiveKind.DefeatEnemy;
-        if (value == new StringName("defeat_enemy_in_single_battle")) return QuestObjectiveKind.DefeatEnemyInSingleBattle;
-        if (value == new StringName("settlement_action")) return QuestObjectiveKind.SettlementAction;
-        return QuestObjectiveKind.Unknown;
-    }
-
-    internal static bool IsEnemyDefeatObjectiveKind(QuestObjectiveKind kind) =>
-        kind is QuestObjectiveKind.DefeatEnemy or QuestObjectiveKind.DefeatEnemyInSingleBattle;
+    internal static QuestObjectiveKind ToObjectiveKind(StringName value) =>
+        QuestObjectiveContentRules.FromToken(value?.ToString());
 
     internal static StringName ToStringName(QuestRewardKind kind) => kind switch
     {

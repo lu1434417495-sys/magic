@@ -157,7 +157,7 @@ public partial class run_quest_progress_service_regression : LifecycleTestSceneT
                     5,
                     3,
                     "wrong_event_type_battle",
-                    QuestContentKinds.ToStringName(QuestObjectiveKind.DefeatEnemyInSingleBattle)
+                    QuestObjectiveKind.DefeatEnemyInSingleBattle
                 ),
             }
         );
@@ -640,17 +640,17 @@ public partial class run_quest_progress_service_regression : LifecycleTestSceneT
             progressDelta,
             worldStep,
             encounterId,
-            QuestContentKinds.ToStringName(QuestObjectiveKind.DefeatEnemy)
+            QuestObjectiveKind.DefeatEnemy
         );
 
     private static QuestProgressService.QuestProgressEventData BuildWolfDefeatProgressEvent(
         int progressDelta,
         int worldStep,
         StringName encounterId,
-        StringName objectiveType
+        QuestObjectiveKind objectiveKind
     ) =>
         QuestProgressService.QuestProgressEventData.CreateProgressByObjectiveTarget(
-            objectiveType,
+            objectiveKind,
             "wolf_pack",
             progressDelta,
             worldStep,

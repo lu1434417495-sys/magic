@@ -24,6 +24,62 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeQuestCommandPort
 
     int IGameRuntimeQuestCommandPort.GetWorldStep() => GetWorldStep();
 
+    RuntimeCommandResult IGameRuntimeQuestCommandPort.ValidateQuestAccess(StringName questId, bool accepting)
+    {
+        QuestDefinition definition = GetQuestDef(questId);
+        if (definition == null)
+            return RuntimeCommandResult.Failure("任务不存在。", RuntimeCommandCode.NotFound);
+        if (IsBattleActive())
+            return RuntimeCommandResult.Failure("战斗中不能接取或交付任务。", RuntimeCommandCode.InvalidState);
+        // A provider-less programmatic definition is a domain fixture. Published
+        // production definitions are validated to always name their provider.
+        if (definition.ProviderKind != "")
+        {
+            WorldMapSettlementRecordData currentSettlement = null;
+            foreach (WorldMapSettlementRecordData candidate in GetActiveWorldRuntimeData()?.Settlements
+                ?? Array.Empty<WorldMapSettlementRecordData>())
+            {
+                if (candidate.SettlementId == _active_settlement_id)
+                {
+                    currentSettlement = candidate;
+                    break;
+                }
+            }
+            Vector2I location = _settlement_entry_active ? _settlement_entry_target_coord : _player_coord;
+            if (currentSettlement == null
+                || !new Rect2I(currentSettlement.Origin, currentSettlement.FootprintSize).HasPoint(location))
+                return RuntimeCommandResult.Failure("请到任务发布地点接取或交付。", RuntimeCommandCode.InvalidState);
+            using GodotProjectionLease<Godot.Collections.Dictionary> settlementLease = GetSettlementRecordLease(_active_settlement_id);
+            Godot.Collections.Dictionary settlement = settlementLease.Value;
+            StringName templateId = QuestCommandDataReader.ReadStringName(settlement, "template_id");
+            if (!QuestListingScopeRules.IsListed(definition, GetGenerationDefinition()?.GenerationId ?? "", templateId))
+                return RuntimeCommandResult.Failure("这项任务不属于当前地域。", RuntimeCommandCode.InvalidState);
+            bool hasProvider = false;
+            using Godot.Collections.Array services = QuestCommandDataReader.ReadArray(settlement, "available_services");
+            foreach (Godot.Collections.Dictionary service in QuestCommandDataReader.ReadDictionaryItems(services))
+            {
+                using (service)
+                {
+                    if (QuestCommandDataReader.ReadStringName(service, "interaction_script_id") == definition.ProviderInteractionId)
+                        hasProvider = true;
+                }
+            }
+            if (!hasProvider)
+                return RuntimeCommandResult.Failure("当前地点没有这项任务的发布者。", RuntimeCommandCode.InvalidState);
+        }
+        if (accepting)
+        {
+            QuestAcceptAvailabilityResult availability = new QuestAcceptRequirementEvaluator().Evaluate(
+                definition, new QuestAcceptContext { PartyState = _party_state, QuestDefs = GetQuestDefinitionsForAccess() });
+            if (!availability.CanAccept)
+                return RuntimeCommandResult.Failure(availability.DisabledReason, RuntimeCommandCode.InvalidState);
+        }
+        return RuntimeCommandResult.Success();
+    }
+
+    private System.Collections.Generic.IReadOnlyDictionary<StringName, QuestDefinition> GetQuestDefinitionsForAccess() =>
+        GetContentCatalogTyped()?.GetQuestDefsTyped();
+
     string IGameRuntimeQuestCommandPort.GetItemDisplayName(StringName itemId) =>
         GetItemDisplayName(itemId);
 
@@ -46,7 +102,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeQuestCommandPort
     }
 
     RuntimeTransactionRollbackState
-        IGameRuntimeQuestCommandPort.CaptureQuestAcceptRollbackState(
+        IGameRuntimeQuestCommandPort.CaptureQuestRollbackState(
             RuntimeTransaction transaction
         ) => RuntimeTransactionRollbackState.Capture(this, transaction);
 
@@ -157,11 +213,12 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeQuestCommandPort
             _world_map_data_context.RemoveEncounterAnchorById(encounterAnchorId);
     }
 
-    RuntimeCommitResult IGameRuntimeQuestCommandPort.CommitQuestAcceptTransaction(
-        RuntimeTransaction transaction
-    ) => CommitRuntimeTransaction(transaction, "quest_accept");
+    RuntimeCommitResult IGameRuntimeQuestCommandPort.CommitQuestTransaction(
+        RuntimeTransaction transaction,
+        StringName reason
+    ) => CommitRuntimeTransaction(transaction, reason);
 
-    void IGameRuntimeQuestCommandPort.RollbackQuestAcceptTransaction(
+    void IGameRuntimeQuestCommandPort.RollbackQuestTransaction(
         RuntimeTransaction transaction,
         RuntimeTransactionRollbackState rollbackState
     ) => transaction?.Rollback(this, rollbackState);
@@ -247,7 +304,7 @@ internal static class QuestAcceptEncounterPlacement
     private const int MaxPlacementRadius = 8;
 
     internal static StringName BuildStableAnchorId(StringName questId) =>
-        questId == "" ? new StringName("") : new StringName($"quest_{questId}_encounter");
+        QuestEncounterIdentity.BuildStableAnchorId(questId);
 
     internal static bool TryFindAvailableCoord(
         WorldMapGridSystem gridSystem,

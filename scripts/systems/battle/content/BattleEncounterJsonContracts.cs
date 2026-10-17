@@ -163,6 +163,9 @@ internal sealed class BattleBossObjectivePayloadJsonDto
 {
     [JsonPropertyName("target_actor_id"), JsonRequired]
     public string TargetActorId { get; init; } = "";
+
+    [JsonPropertyName("require_all_hostiles_defeated")]
+    public bool RequireAllHostilesDefeated { get; init; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -331,7 +334,10 @@ internal sealed record BattleEncounterImportModel(
 internal abstract record BattleObjectiveImportModel(BattleObjectiveKind Kind);
 internal sealed record BattleEliminationObjectiveImportModel()
     : BattleObjectiveImportModel(BattleObjectiveKind.Elimination);
-internal sealed record BattleBossObjectiveImportModel(string TargetActorId)
+internal sealed record BattleBossObjectiveImportModel(
+    string TargetActorId,
+    bool RequireAllHostilesDefeated
+)
     : BattleObjectiveImportModel(BattleObjectiveKind.Boss);
 internal sealed record BattleRescueObjectiveImportModel(string TargetActorId)
     : BattleObjectiveImportModel(BattleObjectiveKind.Rescue);

@@ -18,6 +18,7 @@ public partial class run_quest_accept_requirement_evaluator_regression : Lifecyc
 		TestQuestActiveRequirement();
 		TestQuestNotCompletedRequirement();
 		TestMultipleRequirements();
+		TestActivePartyMembersMinimum();
 		TestMissingQuestId();
 		TestUnknownRequirementType();
 		TestDisplayNameResolution();
@@ -182,6 +183,78 @@ public partial class run_quest_accept_requirement_evaluator_regression : Lifecyc
 		);
 	}
 
+	private void TestActivePartyMembersMinimum()
+	{
+		PartyState partyState = new()
+		{
+			active_member_ids = new StringNameList { "hero", "ally" },
+			reserve_member_ids = new StringNameList { "reserve" },
+		};
+		PartyMemberState hero = new()
+		{
+			member_id = "hero",
+			current_hp = 10,
+		};
+		PartyMemberState ally = new()
+		{
+			member_id = "ally",
+			current_hp = 0,
+		};
+		PartyMemberState reserve = new()
+		{
+			member_id = "reserve",
+			current_hp = 10,
+		};
+		partyState.SetMemberState(hero);
+		partyState.SetMemberState(ally);
+		partyState.SetMemberState(reserve);
+
+		QuestDefinition targetQuest = BuildQuest(
+			"party_size_target",
+			"双人任务",
+			new GDictionary
+			{
+				["requirement_type"] = "active_party_members_min",
+				["count"] = 2,
+			}
+		);
+		QuestAcceptRequirementEvaluator evaluator = new();
+		QuestAcceptContext context = BuildContext(
+			partyState,
+			new Dictionary<StringName, QuestDefinition>
+			{
+				[targetQuest.QuestId] = targetQuest,
+			}
+		);
+
+		QuestAcceptAvailabilityResult deadAllyResult = evaluator.Evaluate(
+			targetQuest,
+			context
+		);
+		_test.False(deadAllyResult.CanAccept, "死亡的 active 成员不得计入最低出战人数。");
+		_test.Eq(
+			deadAllyResult.LockReasonId,
+			(StringName)"active_party_members_below_minimum",
+			"出战人数不足应返回稳定锁定原因。"
+		);
+		_test.True(
+			deadAllyResult.DisabledReason.Contains("2"),
+			"拒绝原因应显示所需出战人数。"
+		);
+
+		ally.current_hp = 10;
+		_test.True(
+			evaluator.Evaluate(targetQuest, context).CanAccept,
+			"两名存活且非 reserve 的 active 成员应满足最低人数。"
+		);
+
+		partyState.reserve_member_ids.Add("ally");
+		_test.False(
+			evaluator.Evaluate(targetQuest, context).CanAccept,
+			"同时标记为 reserve 的成员不得计入实际可战斗 active 人数。"
+		);
+	}
+
 	private void TestMissingQuestId()
 	{
 		PartyState partyState = new();
@@ -321,7 +394,8 @@ public partial class run_quest_accept_requirement_evaluator_regression : Lifecyc
 			projectedRequirements.Add(
 				new QuestAcceptRequirementDefinition(
 					ReadStringName(requirement, "requirement_type"),
-					ReadStringName(requirement, "quest_id")
+					ReadStringName(requirement, "quest_id"),
+					ReadInt(requirement, "count")
 				)
 			);
 		}
@@ -372,5 +446,13 @@ public partial class run_quest_accept_requirement_evaluator_regression : Lifecyc
 			Variant.Type.StringName => value.AsStringName(),
 			_ => new StringName(""),
 		};
+	}
+
+	private static int ReadInt(GDictionary source, string key)
+	{
+		if (source == null || !source.ContainsKey(key))
+			return 0;
+		Variant value = source[key];
+		return value.VariantType == Variant.Type.Int ? value.AsInt32() : 0;
 	}
 }

@@ -379,8 +379,8 @@ public static class QuestContentValidator
     }
 
     // listing_settlement_ids 引用 SettlementDefinition.TemplateId（JSON settlement_id，运行时据点 template_id）。
-    // 悬赏板按当前据点过滤，未绑定的悬赏在任何板上都不可见，因此必须显式绑定；
-    // 其它渠道当前没有消费方，禁止配置以免字段沦为无语义元数据。
+    // NPC、契约板与悬赏板统一消费该白名单；空数组表示不限制据点。
+    // 悬赏内容仍要求显式绑定据点，避免同一悬赏意外出现在所有悬赏板。
     internal static void AppendListingSettlementErrors(
         List<string> errors,
         QuestDefinition questDef
@@ -402,12 +402,6 @@ public static class QuestContentValidator
                     $"Quest {questDef.QuestId}: 悬赏板任务必须通过 listing_settlement_ids 绑定至少一个据点（值为 SettlementDefinition.TemplateId / JSON settlement_id）。"
                 );
         }
-        else if (questDef.ListingSettlementIds.Count > 0)
-        {
-            errors.Add(
-                $"Quest {questDef.QuestId}: listing_settlement_ids 目前仅悬赏板（bounty_registry 渠道）消费，其它任务不允许配置。"
-            );
-        }
     }
 
     public static void AppendAcceptRequirementErrors(
@@ -426,11 +420,21 @@ public static class QuestContentValidator
                 requirementType != "quest_completed"
                 && requirementType != "quest_active"
                 && requirementType != "quest_not_completed"
+                && requirementType != "active_party_members_min"
             )
             {
                 errors.Add(
                     $"Quest {questDef.QuestId}: accept_requirements 包含不支持的 requirement_type '{requirementType}'。"
                 );
+                continue;
+            }
+
+            if (requirement.RequirementKind == QuestAcceptRequirementKind.ActivePartyMembersMin)
+            {
+                if (requirement.Count <= 0)
+                    errors.Add(
+                        $"Quest {questDef.QuestId}: active_party_members_min count 必须为正数。"
+                    );
                 continue;
             }
 
@@ -472,7 +476,7 @@ public static class QuestContentValidator
                         $"Quest {questDef.QuestId} submit_item objective {objectiveId} references missing item {targetId}."
                     );
             }
-            else if (QuestContentKinds.IsEnemyDefeatObjectiveKind(objective.ObjectiveKind))
+            else if (QuestObjectiveContentRules.TargetsEnemyTemplate(objective.ObjectiveKind))
             {
                 if (
                     targetId != ""
@@ -593,6 +597,16 @@ public static class QuestContentValidator
             if (channel == "")
                 errors.Add(prefix + $"Quest {questDef.QuestId} 的 listing_channels 包含空值。");
         }
+        foreach (StringName worldId in questDef.ListingWorldIds)
+        {
+            if (worldId == "")
+                errors.Add(prefix + $"Quest {questDef.QuestId} 的 listing_world_ids 包含空值。");
+        }
+        foreach (StringName settlementId in questDef.ListingSettlementIds)
+        {
+            if (settlementId == "")
+                errors.Add(prefix + $"Quest {questDef.QuestId} 的 listing_settlement_ids 包含空值。");
+        }
 
         if (questDef.Objectives.Count == 0)
             errors.Add(prefix + $"Quest {questDef.QuestId} 至少需要一个 objective_def。");
@@ -627,10 +641,7 @@ public static class QuestContentValidator
                 );
             }
             if (
-                objective.ObjectiveKind
-                    is QuestObjectiveKind.SubmitItem
-                        or QuestObjectiveKind.DefeatEnemyInSingleBattle
-                        or QuestObjectiveKind.SettlementAction
+                QuestObjectiveContentRules.RequiresTargetId(objective.ObjectiveKind)
                 && objective.TargetId == ""
             )
             {
@@ -655,6 +666,35 @@ public static class QuestContentValidator
                     prefix
                     + $"Quest {questDef.QuestId} 的 objective {objective.ObjectiveId} 只有绑定接取遭遇时才能配置 encounter_growth_stage。"
                 );
+            }
+            if (
+                objective.EncounterProfileId != ""
+                && objective.ObjectiveKind != QuestObjectiveKind.Unknown
+                && !QuestObjectiveContentRules.SupportsEncounterBinding(objective.ObjectiveKind)
+            )
+            {
+                errors.Add(
+                    prefix
+                    + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} 不支持绑定接取遭遇。"
+                );
+            }
+            if (QuestObjectiveContentRules.RequiresEncounterAnchor(objective.ObjectiveKind))
+            {
+                if (objective.EncounterProfileId == "")
+                    errors.Add(
+                        prefix
+                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} 必须绑定 encounter。"
+                    );
+                else if (objective.TargetId != objective.EncounterProfileId)
+                    errors.Add(
+                        prefix
+                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} target_id 必须等于 encounter profile_id。"
+                    );
+                if (objective.TargetValue != QuestObjectiveContentRules.EncounterAnchorTargetValue)
+                    errors.Add(
+                        prefix
+                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} target_value 必须为 {QuestObjectiveContentRules.EncounterAnchorTargetValue}。"
+                    );
             }
         }
 

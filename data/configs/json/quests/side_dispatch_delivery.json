@@ -13,6 +13,7 @@
       "listing_channels": [
         "contract_board"
       ],
+      "listing_world_ids": ["test", "small", "medium", "giant"],
       "listing_settlement_ids": [],
       "tags": [
         "contract",
@@ -46,7 +47,7 @@
         {
           "kind": "pending_character_reward",
           "payload": {
-            "member_id": "hero",
+            "member_id": "player_sword_01",
             "entries": [
               {
                 "kind": "attribute_progress",

@@ -13,6 +13,7 @@
       "listing_channels": [
         "bounty_registry"
       ],
+      "listing_world_ids": ["ashen_intersection"],
       "listing_settlement_ids": [
         "charred_cathedral",
         "silverlight_metropolis"
@@ -72,7 +73,7 @@
         {
           "kind": "pending_character_reward",
           "payload": {
-            "member_id": "hero",
+            "member_id": "player_sword_01",
             "entries": [
               {
                 "kind": "attribute_progress",

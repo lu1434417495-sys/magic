@@ -109,11 +109,7 @@ internal static class QuestDangerRatingResolver
         {
             if (
                 objective == null
-                || objective.ObjectiveKind
-                    is not (
-                        QuestObjectiveKind.DefeatEnemy
-                        or QuestObjectiveKind.DefeatEnemyInSingleBattle
-                    )
+                || !QuestObjectiveContentRules.TargetsEnemyTemplate(objective.ObjectiveKind)
             )
             {
                 derivable = false;

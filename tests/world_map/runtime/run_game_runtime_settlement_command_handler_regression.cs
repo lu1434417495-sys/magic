@@ -24,10 +24,13 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
             await TestSettlementHandlerRoutesResearchService();
             await TestSettlementHandlerRoutesActionsAndModalState();
             await TestContractBoardEvaluatorAndFeedback();
+            await TestContractBoardAcceptRequirementsOnlyGateAcceptance();
             await TestSettlementHandlerRejectsStringNameSubmissionFields();
             TestSettlementShopServiceRejectsMissingDefinitionCatalog();
             TestSettlementShopServiceRejectsBadEntrySchema();
             await TestSettlementHandlerRejectsInvalidOrSpoofedActions();
+            await TestSettlementActionEntriesShareValidationGates();
+            await TestBoardQuestStateRejectionsUseQuestHandlerText();
             await TestWorldGenerationExposesResearchService();
         }
         catch (System.Exception exception)
@@ -594,10 +597,9 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
             questState.MarkAccepted(runtime.GetWorldStep());
             runtime.GetPartyState().SetActiveQuestState(questState);
             runtime._character_management.SetPartyState(runtime.GetPartyState());
-            handler.OnSettlementActionRequested("spring_village_01", "service:training", new GDictionary
-            {
-                ["member_id"] = "hero",
-            });
+            handler.CommandExecuteSettlementActionRuntimeTyped(
+                BuildSettlementRequest("spring_village_01", "service:training", "hero")
+            );
             QuestState trainingQuest = runtime.GetPartyState().GetQuestState("contract_training");
             _test.Eq(DictArray(questTrainingPayload, "quest_progress_events").Count, 3, "据点服务结果应包含显式 quest_progress_events 与默认据点动作事件。");
             _test.True(trainingQuest != null, "据点动作应通过正式默认 settlement_action 事件写入 PartyState。");
@@ -892,6 +894,96 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
         }
     }
 
+    private async Task TestContractBoardAcceptRequirementsOnlyGateAcceptance()
+    {
+        const string QuestId = "contract_two_member_supply";
+        const string AcceptFailure = "至少需要两名可战斗成员才能接取该契约。";
+        var questDefs = new Dictionary<StringName, QuestDefinition>();
+        AddQuestDefinition(
+            questDefs,
+            BuildQuestDefinition(
+                QuestId,
+                "双人补给契约",
+                "接取时需要两名可战斗成员，接取后的提交与领奖不再重复检查人数。",
+                "service_contract_board",
+                new QuestObjectiveDefinition[]
+                {
+                    BuildObjective("deliver_ore", "submit_item", "iron_ore", 1),
+                },
+                new QuestRewardDefinition[] { BuildGoldReward(37) },
+                acceptFeedbackFailure: AcceptFailure,
+                acceptConfirmationText: "确认接取双人补给契约吗？",
+                acceptRequirements: new QuestAcceptRequirementDefinition[]
+                {
+                    new("active_party_members_min", "", 2),
+                }
+            )
+        );
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "contract_accept_gate",
+            BuildPartyState(20, 100),
+            new[]
+            {
+                BuildSettlementRecord("spring_village_01", "春泉村", Vector2I.Zero, BuildBasicSettlementServices(false)),
+            },
+            questDefs
+        );
+        try
+        {
+            GameRuntimeSettlementCommandHandler handler = fixture.Handler;
+            GameRuntimeFacade runtime = fixture.Runtime;
+            var submission = new GDictionary
+            {
+                ["submission_source"] = "contract_board",
+                ["quest_id"] = QuestId,
+                ["provider_interaction_id"] = "service_contract_board",
+            };
+
+            RuntimeCommandResult openResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:contract_board",
+                new GDictionary()
+            );
+            _test.True(openResult.Ok, "测试前置：任务板应能打开。");
+
+            RuntimeCommandResult unavailableAcceptResult =
+                handler.CommandExecuteSettlementActionRuntimeTyped(
+                    "service:contract_board",
+                    submission
+                );
+            _test.False(unavailableAcceptResult.Ok, "仅一名可战斗成员时，不应接取需要两人的 available 契约。");
+            _test.Eq(unavailableAcceptResult.Message, AcceptFailure, "available 契约应保留既有接取条件拒绝文案。");
+            _test.False(runtime.GetPartyState().HasActiveQuest(QuestId), "接取条件拒绝后不应写入 active_quests。");
+
+            var activeQuest = new QuestState { quest_id = QuestId };
+            activeQuest.MarkAccepted(runtime.GetWorldStep());
+            _test.True(runtime.GetPartyState().SetActiveQuestState(activeQuest), "测试前置：应能构造已经接取的契约状态。");
+            runtime._character_management.SetPartyState(runtime.GetPartyState());
+            fixture.WarehouseService.AddItemTyped("iron_ore", 1);
+
+            RuntimeCommandResult submitResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:contract_board",
+                submission
+            );
+            _test.True(submitResult.Ok, $"active 契约提交物资不应重新检查动态接取条件。message={submitResult.Message}");
+            _test.False(runtime.GetPartyState().HasActiveQuest(QuestId), "提交完成后契约应离开 active_quests。");
+            _test.True(runtime.GetPartyState().HasClaimableQuest(QuestId), "提交完成后契约应进入 claimable_quests。");
+
+            int goldBeforeClaim = runtime.GetPartyState().GetGold();
+            RuntimeCommandResult claimResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:contract_board",
+                submission
+            );
+            _test.True(claimResult.Ok, $"仅一名可战斗成员时，claimable 契约仍应能领奖。message={claimResult.Message}");
+            _test.Eq(runtime.GetPartyState().GetGold(), goldBeforeClaim + 37, "领奖应把完整金币奖励写入 PartyState。");
+            _test.False(runtime.GetPartyState().HasClaimableQuest(QuestId), "领奖后契约不应继续停留在 claimable_quests。");
+            _test.True(runtime.GetPartyState().HasCompletedQuest(QuestId), "领奖后契约应进入 completed_quest_ids。");
+        }
+        finally
+        {
+            await DisposeFixture(fixture);
+        }
+    }
+
     private void TestSettlementShopServiceRejectsBadEntrySchema()
     {
         var shopService = new SettlementShopService(
@@ -1161,17 +1253,13 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
             );
             _test.Eq(runtime.GetActiveModalKind(), RuntimeModalKind.Settlement, "禁用服务失败后不应切换 modal。");
 
-            handler.OnSettlementActionRequested("spring_village_01", "service:basic_supply", new GDictionary
-            {
-                ["interaction_script_id"] = "service_research",
-                ["facility_name"] = "伪造图书馆",
-                ["npc_name"] = "伪造导师",
-                ["service_type"] = "研究",
-            });
-            SettlementServiceWindowData signalShopWindowData = handler.GetShopWindowDataTyped();
-            _test.Eq(runtime.GetActiveModalKind(), RuntimeModalKind.Shop, "UI 信号入口收到伪造 interaction_script_id 时仍应按真实商店入口打开 shop modal。");
-            _test.Eq(signalShopWindowData.InteractionScriptId.ToString(), "service_basic_supply", "UI 信号入口应使用真实服务 interaction_script_id。");
-            _test.Eq(runtime.GetStatusText(), "已打开 补给铺 的商店。", "UI 信号入口应使用真实服务 facility_name。");
+            handler.CommandExecuteSettlementActionRuntimeTyped(
+                BuildSettlementRequest("spring_village_01", "service:basic_supply")
+            );
+            SettlementServiceWindowData typedShopWindowData = handler.GetShopWindowDataTyped();
+            _test.Eq(runtime.GetActiveModalKind(), RuntimeModalKind.Shop, "类型化据点请求应按真实商店入口打开 shop modal。");
+            _test.Eq(typedShopWindowData.InteractionScriptId.ToString(), "service_basic_supply", "类型化据点请求应使用真实服务 interaction_script_id。");
+            _test.Eq(runtime.GetStatusText(), "已打开 补给铺 的商店。", "类型化据点请求应使用真实服务 facility_name。");
             runtime.SetRuntimeActiveModalKind(RuntimeModalKind.Settlement);
             runtime.SetSettlementFeedbackText("不应进入商店窗口的据点旧反馈");
 
@@ -1215,6 +1303,314 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
             await DisposeFixture(fixture);
         }
     }
+
+    private async Task TestSettlementActionEntriesShareValidationGates()
+    {
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "entry_gates",
+            BuildPartyState(20, 200),
+            new[]
+            {
+                BuildSettlementRecord("spring_village_01", "春泉村", Vector2I.Zero, BuildBasicSettlementServices(false)),
+                BuildSettlementRecord("graystone_town_01", "灰石镇", new Vector2I(2, 1), new GArray()),
+            },
+            BuildQuestDefs()
+        );
+        try
+        {
+            GameRuntimeSettlementCommandHandler handler = fixture.Handler;
+            GameRuntimeFacade runtime = fixture.Runtime;
+            const string BattleMessage = "当前处于战斗中，不能执行据点动作。";
+            const string EmptyActionMessage = "据点动作 ID 不能为空。";
+
+            // Typed requests and panel submissions run through one validation pipeline.
+            runtime.SetRuntimeBattleState(new BattleState { battle_id = "settlement_entry_gate_battle" });
+            RuntimeCommandResult battleTypedResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                BuildSettlementRequest("spring_village_01", "service:training")
+            );
+            RuntimeCommandResult battleModalResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:bounty_registry",
+                BuildBountySubmission()
+            );
+            runtime.SetRuntimeBattleState(null);
+            _test.False(battleTypedResult.Ok, "战斗中类型化据点请求应被拒绝。");
+            _test.Eq(battleTypedResult.Message, BattleMessage, "战斗中类型化据点请求应返回战斗拦截原因。");
+            _test.False(battleModalResult.Ok, "战斗中面板提交应被拒绝。");
+            _test.Eq(battleModalResult.Message, BattleMessage, "面板提交应与类型化请求共用战斗拦截。");
+            _test.False(
+                runtime.GetPartyState().HasActiveQuest("contract_regional_bounty"),
+                "战斗中被拒绝的悬赏提交不应写入任务。"
+            );
+
+            RuntimeCommandResult emptyTypedResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                BuildSettlementRequest("spring_village_01", "")
+            );
+            RuntimeCommandResult emptyModalResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "",
+                BuildBountySubmission()
+            );
+            _test.Eq(emptyTypedResult.Message, EmptyActionMessage, "空 action_id 的类型化请求应被拒绝。");
+            _test.Eq(emptyModalResult.Message, EmptyActionMessage, "空 action_id 的面板提交应被拒绝。");
+
+            RuntimeCommandResult unknownTypedResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                BuildSettlementRequest("spring_village_01", "service:missing")
+            );
+            _test.False(unknownTypedResult.Ok, "未开放的据点服务不应执行。");
+            _test.Eq(
+                unknownTypedResult.Message,
+                "春泉村 未开放该服务：service:missing。",
+                "未开放服务应返回据点与 action_id。"
+            );
+
+            runtime.SetActiveSettlementId("");
+            runtime.SetSelectedCoord(new Vector2I(7, 7));
+            RuntimeCommandResult noSettlementResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:bounty_registry",
+                BuildBountySubmission()
+            );
+            runtime.SetSelectedCoord(Vector2I.Zero);
+            runtime.SetActiveSettlementId("spring_village_01");
+            _test.Eq(
+                noSettlementResult.Message,
+                "当前没有可执行动作的据点。",
+                "无法解析据点时面板提交应被拒绝。"
+            );
+
+            RuntimeCommandResult openBountyResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:bounty_registry",
+                new GDictionary()
+            );
+            _test.True(openBountyResult.Ok, $"测试前置：悬赏署应打开悬赏板。message={openBountyResult.Message}");
+            _test.Eq(runtime.GetActiveModalKind(), RuntimeModalKind.BountyBoard, "测试前置：应处于 bounty_board modal。");
+
+            AssertBountySubmissionRejected(
+                handler,
+                runtime,
+                "service:contract_board",
+                "当前悬赏板与请求的服务入口不一致。",
+                "悬赏提交改投其它 action_id"
+            );
+
+            runtime.SetActiveSettlementId("graystone_town_01");
+            AssertBountySubmissionRejected(
+                handler,
+                runtime,
+                "service:bounty_registry",
+                "当前悬赏板与请求的据点不一致。",
+                "悬赏提交改投其它据点"
+            );
+            runtime.SetActiveSettlementId("spring_village_01");
+
+            runtime.SetRuntimeActiveModalKind(RuntimeModalKind.Settlement);
+            AssertBountySubmissionRejected(
+                handler,
+                runtime,
+                "service:bounty_registry",
+                "当前没有打开对应的悬赏板。",
+                "悬赏板未打开时提交"
+            );
+            runtime.SetRuntimeActiveModalKind(RuntimeModalKind.BountyBoard);
+
+            RuntimeCommandResult acceptBountyResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:bounty_registry",
+                BuildBountySubmission()
+            );
+            _test.True(acceptBountyResult.Ok, $"匹配的悬赏提交应仍可接取。message={acceptBountyResult.Message}");
+            _test.True(
+                runtime.GetPartyState().HasActiveQuest("contract_regional_bounty"),
+                "匹配的悬赏提交应写入 active_quests。"
+            );
+        }
+        finally
+        {
+            await DisposeFixture(fixture);
+        }
+    }
+
+    // Boards only route quest actions; quest-state rejection text comes from the quest
+    // command handler and is mirrored into the board and settlement feedback.
+    private async Task TestBoardQuestStateRejectionsUseQuestHandlerText()
+    {
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "quest_state_rejections",
+            BuildPartyState(20, 200),
+            new[] { BuildSettlementRecord("spring_village_01", "春泉村", Vector2I.Zero, BuildBasicSettlementServices(false)) },
+            BuildQuestDefs()
+        );
+        try
+        {
+            GameRuntimeSettlementCommandHandler handler = fixture.Handler;
+            GameRuntimeFacade runtime = fixture.Runtime;
+            var contractSubmission = new GDictionary
+            {
+                ["submission_source"] = "contract_board",
+                ["quest_id"] = "contract_first_hunt",
+                ["provider_interaction_id"] = "service_contract_board",
+            };
+
+            RuntimeCommandResult openContractResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:contract_board",
+                new GDictionary()
+            );
+            _test.True(openContractResult.Ok, $"测试前置：任务板应能打开。message={openContractResult.Message}");
+            RuntimeCommandResult acceptContractResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:contract_board",
+                contractSubmission
+            );
+            _test.True(acceptContractResult.Ok, $"测试前置：契约应能接取。message={acceptContractResult.Message}");
+            _test.True(
+                runtime.GetPartyState().MarkQuestFailed("contract_first_hunt", runtime.GetWorldStep(), "deadline_expired", null),
+                "测试前置：进行中的契约应能标记失败。"
+            );
+            runtime._character_management.SetPartyState(runtime.GetPartyState());
+            RuntimeCommandResult failedContractResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:contract_board",
+                contractSubmission
+            );
+            const string FailedContractMessage = "任务《首轮狩猎》已经失败，当前不可重新接取。";
+            _test.False(failedContractResult.Ok, "已失败契约不应再次接取。");
+            _test.Eq(failedContractResult.Message, FailedContractMessage, "已失败契约应返回任务命令的失败文案。");
+            _test.Eq(runtime.GetStatusText(), FailedContractMessage, "已失败契约的拒绝原因应写入状态栏。");
+            _test.Eq(runtime.GetSettlementFeedbackText(), FailedContractMessage, "已失败契约的拒绝原因应写入据点反馈。");
+            using (GodotProjectionLease<GDictionary> failedContractLease = ProjectWindowSnapshot(handler.GetContractBoardWindowDataTyped()))
+            {
+                _test.Eq(DictString(failedContractLease.Value, "summary_text", ""), FailedContractMessage, "任务板 summary_text 应刷新为拒绝原因。");
+            }
+            _test.True(runtime.GetPartyState().HasFailedQuest("contract_first_hunt"), "被拒绝后契约应保持 failed。");
+            handler.OnContractBoardWindowClosed();
+
+            RuntimeCommandResult openBountyResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:bounty_registry",
+                new GDictionary()
+            );
+            _test.True(openBountyResult.Ok, $"测试前置：悬赏署应打开悬赏板。message={openBountyResult.Message}");
+            RuntimeCommandResult acceptBountyResult = handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:bounty_registry",
+                BuildBountySubmission()
+            );
+            _test.True(acceptBountyResult.Ok, $"测试前置：悬赏应能接取。message={acceptBountyResult.Message}");
+
+            AssertBountyQuestStateRejected(
+                handler,
+                runtime,
+                "任务《地区悬赏》已在进行中，不能重复接取。",
+                "进行中的悬赏"
+            );
+            _test.True(runtime.GetPartyState().HasActiveQuest("contract_regional_bounty"), "被拒绝后悬赏应保持 active。");
+
+            _test.True(
+                runtime.GetPartyState().MarkQuestFailed("contract_regional_bounty", runtime.GetWorldStep(), "deadline_expired", null),
+                "测试前置：进行中的悬赏应能标记失败。"
+            );
+            runtime._character_management.SetPartyState(runtime.GetPartyState());
+            AssertBountyQuestStateRejected(
+                handler,
+                runtime,
+                "任务《地区悬赏》已经失败，当前不可重新接取。",
+                "已失败的悬赏"
+            );
+            _test.True(runtime.GetPartyState().HasFailedQuest("contract_regional_bounty"), "被拒绝后悬赏应保持 failed。");
+
+            _test.True(
+                runtime.GetPartyState().AddCompletedQuestId("contract_regional_bounty"),
+                "测试前置：悬赏应能记为已完成。"
+            );
+            runtime._character_management.SetPartyState(runtime.GetPartyState());
+            AssertBountyQuestStateRejected(
+                handler,
+                runtime,
+                "任务《地区悬赏》已完成，当前不可再次接取。",
+                "已完成的非 repeatable 悬赏"
+            );
+            _test.False(runtime.GetPartyState().HasActiveQuest("contract_regional_bounty"), "已完成悬赏被拒绝后不应重新进入 active。");
+        }
+        finally
+        {
+            await DisposeFixture(fixture);
+        }
+    }
+
+    private void AssertBountyQuestStateRejected(
+        GameRuntimeSettlementCommandHandler handler,
+        GameRuntimeFacade runtime,
+        string expectedMessage,
+        string label
+    )
+    {
+        RuntimeCommandResult result = handler.CommandExecuteSettlementActionRuntimeTyped(
+            "service:bounty_registry",
+            BuildBountySubmission()
+        );
+        _test.False(result.Ok, $"{label}不应再次接取。");
+        _test.Eq(result.Message, expectedMessage, $"{label}应返回任务命令的状态文案。");
+        _test.Eq(runtime.GetStatusText(), expectedMessage, $"{label}的拒绝原因应写入状态栏。");
+        _test.Eq(runtime.GetSettlementFeedbackText(), expectedMessage, $"{label}的拒绝原因应写入据点反馈。");
+        _test.Eq(
+            handler.GetActiveBountyBoardContextTyped()?.FeedbackText ?? "",
+            expectedMessage,
+            $"{label}的拒绝原因应刷新到悬赏板反馈。"
+        );
+        _test.Eq(runtime.GetActiveModalKind(), RuntimeModalKind.BountyBoard, $"{label}被拒绝后应停留在悬赏板。");
+    }
+
+    // The pipeline rejects a mismatched bounty submission before the board runs, so the
+    // rejection leaves modal, panel feedback, settlement feedback and quests untouched.
+    private void AssertBountySubmissionRejected(
+        GameRuntimeSettlementCommandHandler handler,
+        GameRuntimeFacade runtime,
+        string actionId,
+        string expectedMessage,
+        string label
+    )
+    {
+        RuntimeModalKind modalBefore = runtime.GetActiveModalKind();
+        string panelFeedbackBefore = handler.GetActiveBountyBoardContextTyped()?.FeedbackText ?? "";
+        string settlementFeedbackBefore = runtime.GetSettlementFeedbackText();
+        RuntimeCommandResult result = handler.CommandExecuteSettlementActionRuntimeTyped(
+            actionId,
+            BuildBountySubmission()
+        );
+        _test.False(result.Ok, $"{label}应被拒绝。");
+        _test.Eq(result.Message, expectedMessage, $"{label}应返回统一校验原因。");
+        _test.Eq(runtime.GetStatusText(), expectedMessage, $"{label}应把原因写入状态栏。");
+        _test.Eq(runtime.GetActiveModalKind(), modalBefore, $"{label}不应切换 modal。");
+        _test.Eq(
+            handler.GetActiveBountyBoardContextTyped()?.FeedbackText ?? "",
+            panelFeedbackBefore,
+            $"{label}不应改写悬赏板反馈。"
+        );
+        _test.Eq(
+            runtime.GetSettlementFeedbackText(),
+            settlementFeedbackBefore,
+            $"{label}不应改写据点反馈。"
+        );
+        _test.False(
+            runtime.GetPartyState().HasActiveQuest("contract_regional_bounty"),
+            $"{label}不应写入任务。"
+        );
+    }
+
+    private static GDictionary BuildBountySubmission() =>
+        new()
+        {
+            ["submission_source"] = "bounty_board",
+            ["quest_id"] = "contract_regional_bounty",
+            ["provider_interaction_id"] = "service_bounty_registry",
+        };
+
+    private static SettlementActionRequest BuildSettlementRequest(
+        string settlementId,
+        string actionId,
+        string memberId = ""
+    ) =>
+        new(
+            new StringName(settlementId),
+            new StringName(actionId),
+            new StringName(actionId),
+            new StringName(memberId),
+            0,
+            SettlementSubmissionSource.Settlement
+        );
 
     private async Task TestWorldGenerationExposesResearchService()
     {
