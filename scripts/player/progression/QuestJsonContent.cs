@@ -388,6 +388,10 @@ internal sealed class QuestPendingRewardClosedKindSpec : IContentJsonSchemaClose
                     "attribute_progress",
                     typeof(QuestPendingRewardValuePayloadJsonDto)
                 ),
+                new ContentJsonSchemaClosedKindBranch(
+                    "racial_growth",
+                    typeof(QuestPendingRewardValuePayloadJsonDto)
+                ),
             }
         );
 }
@@ -734,6 +738,7 @@ internal static class QuestJsonImportParser
                         and not "skill_mastery"
                         and not "attribute_delta"
                         and not "attribute_progress"
+                        and not "racial_growth"
             )
             {
                 AddUnknown(context, diagnostics, pointer + "/kind");

@@ -478,11 +478,17 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/systems/progression/PartyContingencySetupService.cs`
   - `scripts/systems/progression/ContingencySetupMutationResult.cs`
   - `scripts/systems/progression/CharacterBattleWritebackService.cs`
+  - `scripts/systems/progression/CharacterManagementModule.RacialGrowth.cs`
+  - `scripts/systems/progression/RacialGrowthService.cs`
+  - `scripts/systems/progression/AbilityCheckService.cs`
+  - `scripts/systems/progression/EquipmentExplorationModifierResolver.cs`
   - `scripts/systems/progression/*ApplyService.cs`
   - `scripts/systems/progression/QuestProgressService.cs`
   - `scripts/systems/progression/QuestFailureRequest.cs`
   - `scripts/systems/progression/FaithService.cs`
   - `scripts/systems/progression/PracticeGrowthService.cs`
+  - `scripts/systems/game_runtime/GameRuntimeFacade.cs`
+  - `scripts/systems/world/WorldTimeSystem.cs`
   - `scripts/systems/attributes/AttributeSourceContext.cs`
   - `scripts/systems/attributes/AttributePermanentChangeSource.cs`
 - 细节文档：
@@ -494,7 +500,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `docs/design/progression/equipment_sets.md`
 - 负责：角色管理门面、奖励归并、成就/任务推进、身份与成长桥接。
 - 出身读集：CU-13 的 `OriginDefinition` / `OriginContentRegistry` 经 `ProgressionIdentityCatalogData.OriginDefs` 接入 CU-01 建卡、CU-11 `PartyMemberState`、本单元属性与 trait 聚合。出身 trait 使用 `Identity` 来源；熟练度收益倍率在角色奖励授予入口消费有效 trait，随后调用 CU-14 成长规则。字段与当前人类内容见 `docs/design/progression/human_origins.md`。
-- 种族成熟读集：CU-13 的 `RacialGrowthContentRegistry` 发布成长 profile 至身份目录；`RacialGrowthRules` 统一解析 race 默认与 subrace 覆盖，并把 CU-11 已保存成长度投影为 CU-14 独立属性来源。创建与角色窗口共享该规则，世界时间和奖励尚未写入成长度。见 `docs/design/progression/elf_initial_identity.md`。
+- 种族成长读集与入口：CU-13 的 `RacialGrowthContentRegistry` 发布成长 profile 至身份目录；`RacialGrowthRules` 统一解析 race 默认与 subrace 覆盖，并把 CU-11 已保存成长度投影为 CU-14 独立属性来源。`RacialGrowthService` 由 `GameRuntimeFacade` 的世界步进调用，沿既有年度游标为有 profile 的成员每 5400 步增加 1 点 G 并推进实际／生理年龄；`CharacterManagementModule` 负责角色侧投影与 capped 写回。任务 `racial_growth` 奖励经既有 claim／pending／保存链按 profile target 入账，不新增任务 JSON；没有新增寿终或长期休养入口。见 `docs/design/progression/elf_initial_identity.md` 与即将补充的 `half_giant_initial_identity.md`。
 - 边界：`QuestProgressService` 是 accept/progress/complete/claim/fail 的业务编排 owner；失败输入使用 typed `QuestFailureRequest`，失败重启只消费内容 definition 投影出的 `CanRestartAfterFailure`，不复用成功后的 `is_repeatable`。`PartyContingencySetupService` 是世界侧 contingency setup save/charge/clear/status mutation owner；setup 模板来自 `data/configs/json/contingency_templates/*.json`，由 `ContingencyTemplateContentRegistry` 导入 immutable Definition，充能材料与预留 MP 公式的单一出处是 `ContingencyContentRules`。充能事务中的合法失败（材料不足、写入失败、后置条件不成立）回滚后返回 typed 失败结果；事务体内抛出的异常只可能是代码缺陷，回滚后记录 `progression.contingency.charge_transaction_failed` 并原样上抛，不得压成失败错误码。`CharacterBattleWritebackService` 拥有战斗结束后 consumed setup 与战后 HP/MP/death/装备回收/roster 移除的写回。`CharacterManagementModule` 经 `ProgressionServiceFactory` 构建 transient `ProgressionService` 图，是门面而非规则宿主。`CharacterTraitService.BuildEffectiveTraits(...)` 在显式 battle-local equipment override 上重新评估套装阈值，并以 `GearSetThreshold` source 和稳定 threshold key 合入有效 trait；`CharacterManagementModule` 同步把激活阈值属性并入角色属性快照，不缓存另一份套装状态。
 - 单场任务目标边界：`defeat_enemy_in_single_battle` 只消费带非空 encounter id 的单场 `defeat_enemy` 聚合事件；本场 delta 未达到正式 target 时不写部分进度，达到时一次写满。普通 `defeat_enemy` 继续跨事件累计。
 - 适合：奖励入账、任务推进、成就记录、跨系统成长接线。
@@ -607,6 +613,9 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/systems/progression/CharacterHealthGrowthRules.cs`
   - `scripts/systems/progression/CharacterCreationIdentityOptionService.cs`
   - `scripts/systems/progression/CharacterProgressionCapabilities.cs`
+  - `scripts/systems/progression/RacialGrowthService.cs`
+  - `scripts/systems/game_runtime/GameRuntimeFacade.cs`
+  - `scripts/systems/world/WorldTimeSystem.cs`
   - `scripts/player/progression/AttributeContentRules.cs`
   - `scripts/player/progression/ActionCadenceContentRules.cs`
   - `scripts/systems/attributes/AttributeService.cs`
@@ -621,8 +630,10 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `docs/design/battle/counterattack_system.md`
   - `docs/design/battle/action_cadence.md`
 - 负责：成长公式、职业规则、技能规则、建卡规则、属性计算。
-- 年龄与成长度：`CharacterCreationService`、`IdentityPayloadValidator` 的年龄一致性校验和 `RacialGrowthRules.ApplyAttributeSources` 的年龄投影独立于可选G profile；无G身份也走同一年龄合同，不以空收益成长条绕过。自然年度增龄与寿终仍未接通。
-- 身份 trait 属性链：`ContentSnapshot.Traits` 冻结后注入 `ProgressionIdentityCatalogData.TraitDefs`；`CharacterCreationService` 通过 `CharacterTraitService` 的共享身份收集／堆叠规则构建出生属性上下文。装备条件 trait 使用 `CharacterManagementModule` 同一次上下文中的有效装备视图，人物详情与战斗装备刷新复用该条件，不在 UI 或种族 ID 分支另算。详见 `docs/design/progression/dwarf_initial_identity.md`。
+- 通用能力检定：`AbilityCheckService` 只结算 d20、明确属性调整、typed equipment exploration bonus 与 DC；`EquipmentExplorationModifierResolver` 从 CharacterManagement 的有效特性投影和真实装备来源筛选 binding，不把检定 bonus 写入六维基础属性。正式玩家入口在人物管理窗口“探索”页，结果无任务、奖励或资源副作用。
+- 年龄与成长度：`CharacterCreationService`、`IdentityPayloadValidator` 的年龄一致性校验和 `RacialGrowthRules.ApplyAttributeSources` 的年龄投影独立于可选 G profile；无 G 身份也走同一年龄合同，不以空收益成长条绕过。自然步进由 CU-12 的 `RacialGrowthService` 经 `GameRuntimeFacade` 接入，奖励 G 复用角色奖励事务；寿终与长期休养仍未新增。
+- 身份 trait 属性链：`ContentSnapshot.Traits` 冻结后注入 `ProgressionIdentityCatalogData.TraitDefs`；`CharacterCreationService` 通过 `CharacterTraitService` 的共享身份与character特性收集／堆叠规则构建出生属性上下文。装备条件 trait 使用 `CharacterManagementModule` 同一次上下文中的有效装备视图，人物详情与战斗装备刷新复用该条件，不在 UI 或种族 ID 分支另算。详见 `docs/design/progression/dwarf_initial_identity.md`。
+- 人类开局奇遇：strict JSON → `StartingBoonContentRegistry` → `ContentSnapshot.StartingBoons`；登录壳持有建卡草稿与封存提交，`GameSession` 在最终确认时抽取并事务授予，`PartyMemberState` 保存历史凭据，斗气配套复用 CU-12 的世界日结算。详见 `docs/design/progression/human_starting_boons.md`。
 - 生命成长：严格种族定义 `RaceDefinition.HitDieSides` 与职业生命骰共同参与晋升；`CharacterHealthGrowthRules` 从角色身份属性上下文解析晋升前的自身体质，不读取装备或临时增益。建卡按种族骰满值初始化，晋升只累计一次持久 HP；正式 fixture 与晋升预览消费同一骰档。公式与存档边界见 `docs/design/progression/character_module.md`。
 - 边界：promotion 完整提交由 immutable `PromotionCommitRequest` 承载；`PromotionEligibilityRules` 区分基础成长资格与实际满级，`ProgressionService.PreparePromotion` 在 UnitProgress 副本完成结算，CharacterManagement 一次发布。职业晋升历史是唯一消费事实，临时 prompt 由 runtime 持有并在打开时重新查询；人物管理与 G 入口共用该链，暂缓恢复世界／战斗流程。永久属性写入授权由 `AttributePermanentChangeSource` 承载（protected custom stat 仅 CharacterCreation 或显式授权 StoryScript 可写）。建卡候选、建卡提交与 identity payload 校验只接收 process snapshot 的不可变 `ProgressionIdentityCatalogData`，不得接收或回查加载期 `ProgressionContentRegistry`；registry → definition 投影只发生在 CU-13 的 snapshot 构建边界。技能书只通过 `ICharacterSkillLearningGateway` 查询 practice replacement 并提交学习，黑兆只通过 `ICharacterMemberStateQuery` 查询成员，Fate guidance 只通过 `IFateCharacterGateway` 读取队伍/成员并提交成就；这些 domain service 不持有或向下转型 `CharacterManagementModule` composition root。默认建档角色不预置职业进度或职业核心技能；随机书技能候选排除起始等级一槽 MP 消耗超过 40 的内容，`RandomStartingSkillResourceSupportService` 在选中耗蓝技能时原子授予 0 级 `basic_meditation`、解锁 MP，并把初始 `mp_max/current_mp` 设为该技能实际消耗至 40 的闭区间内随机值。`ProgressionService` 的 selection、tag deficit、dedupe、preview 与晋升候选副本 全部使用 `List` / `HashSet` / typed CLR Dictionary；顺序由 List 保留，HashSet 只做 membership，持久字段显式写入 `StringNameList`，业务算法和晋升候选副本不创建 Godot Array/Dictionary。`ProgressionService` 的手动学习入口拒绝 `internal` 以及职业/身份授予来源；内部 SkillDef 只能由明确持有其定义的运行时服务直接结算。`AttributeService` / inventory / trait / character-management 运行时只消费 plain `AttributeModifierDefinition`、CLR-backed `DerivedAttributeRule` 与 `AttributeContentRules` 固定属性契约；authored `AttributeModifier : Resource` 只在内容投影输入端存在，不由运行时动态创建。generic trait 属性入口是 `trait_attribute_modifiers`（保留 modifier 自身 source_type/source_id，不并入 equipment/passive 默认来源）；基础六维派生的 `*_modifier` 可被 modifier overlay 叠加但不回写基础属性或成长事实；AC component 的集合与 membership 由 `AttributeContentRules` 拥有，`AttributeService` 只负责汇总计算；BAB 直接消费 `ProfessionBaseAttackProgression`。
 - Weapon-training 晋升边界：`SkillProfessionPromotionRules` 是带 `weapon_training` 标签的技能能否触发职业升级的唯一判定。该类技能仍可学习、设为 core、增长 mastery/skill level，但 `PromotionEligibilityRules.IsReadyTrigger` 统一消费此规则，候选发现与 `ProgressionService.PreparePromotion` 都不能把它作为成长触发技能；`CharacterManagementModule` 只过滤本次 weapon-training mastery delta 产生的 pending choice/modal，不删除 canonical owner 中由其他技能产生的既有 choice。

@@ -10,6 +10,7 @@ internal enum PendingCharacterRewardEntryKind
     SkillMastery,
     AttributeDelta,
     AttributeProgress,
+    RacialGrowth,
 }
 
 internal static class PendingCharacterRewardContentRules
@@ -23,6 +24,7 @@ internal static class PendingCharacterRewardContentRules
     private static readonly StringName EntryAttributeDelta = "attribute_delta";
 
     private static readonly StringName EntryAttributeProgress = "attribute_progress";
+    private static readonly StringName EntryRacialGrowth = "racial_growth";
 
     private static readonly StringName PermanentHpMaxAttribute = "hp_max";
 
@@ -62,6 +64,7 @@ internal static class PendingCharacterRewardContentRules
         {
             EntryAttributeDelta.ToString(),
             EntryAttributeProgress.ToString(),
+            EntryRacialGrowth.ToString(),
             EntryKnowledgeUnlock.ToString(),
             EntrySkillMastery.ToString(),
             EntrySkillUnlock.ToString(),
@@ -84,6 +87,8 @@ internal static class PendingCharacterRewardContentRules
             return PendingCharacterRewardEntryKind.AttributeDelta;
         if (value == EntryAttributeProgress)
             return PendingCharacterRewardEntryKind.AttributeProgress;
+        if (value == EntryRacialGrowth)
+            return PendingCharacterRewardEntryKind.RacialGrowth;
         return PendingCharacterRewardEntryKind.Unknown;
     }
 
@@ -96,6 +101,7 @@ internal static class PendingCharacterRewardContentRules
             PendingCharacterRewardEntryKind.SkillMastery => EntrySkillMastery,
             PendingCharacterRewardEntryKind.AttributeDelta => EntryAttributeDelta,
             PendingCharacterRewardEntryKind.AttributeProgress => EntryAttributeProgress,
+            PendingCharacterRewardEntryKind.RacialGrowth => EntryRacialGrowth,
             _ => "",
         };
     }

@@ -472,6 +472,8 @@ public sealed partial class CharacterManagementModule
     {
         if (raw_reward_option == null)
             return null;
+        if (!HasValidRacialGrowthRewards(raw_reward_option.member_id, raw_reward_option.entries))
+            return null;
         if (
             !allow_unsupported_entries
             && _has_unsupported_pending_character_entry_object(raw_reward_option.entries)
@@ -682,6 +684,8 @@ public sealed partial class CharacterManagementModule
     {
         var member_id = reward_data.MemberId;
         var entry_options = reward_data.CloneEntries();
+        if (!HasValidRacialGrowthRewards(member_id, entry_options))
+            return QuestPendingCharacterRewardPreviewData.Failed("invalid_racial_growth_reward");
         if (
             member_id == ""
             || entry_options.Count == 0

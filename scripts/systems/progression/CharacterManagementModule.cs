@@ -22,6 +22,7 @@ public sealed partial class CharacterManagementModule
         ["skill_mastery"] = 2,
         ["attribute_progress"] = 3,
         ["attribute_delta"] = 4,
+        ["racial_growth"] = 5,
     };
 
     internal sealed class LearnSkillOptionsData
@@ -1810,6 +1811,24 @@ public sealed partial class CharacterManagementModule
 
     public CharacterProgressionDelta ApplyPendingCharacterReward(PendingCharacterReward reward)
     {
+        // Maturity rewards must come from the canonical queue. Replaying a consumed
+        // confirmation or changing the caller's copy cannot award growth twice.
+        if (HasRacialGrowthReward(reward))
+        {
+            var queued = _party_state.GetPendingCharacterReward(reward.reward_id);
+            if (queued == null || queued.member_id != reward.member_id)
+                return _new_delta(reward.member_id);
+            if (!HasValidRacialGrowthRewards(queued.member_id, queued.entries))
+            {
+                // An identity change can invalidate a previously queued reward.
+                // Consume that stale offer through the same save/rollback transaction.
+                _remove_pending_character_reward_if_present(queued.reward_id);
+                GameLog.Warning("角色身份已不满足种族成长奖励，已跳过该批奖励。",
+                    "progression.racial_growth_reward_invalid", "progression");
+                return _new_delta(queued.member_id);
+            }
+            reward = queued;
+        }
         var normalized_reward = _normalize_pending_character_reward_option(
             reward,
             true
@@ -1895,6 +1914,14 @@ public sealed partial class CharacterManagementModule
                 if (mastery_delta.MasteryChangesTyped.Count > 0)
                     applied_any = true;
                 _merge_delta(delta, mastery_delta);
+            }
+            else if (entry.EntryKind == PendingCharacterRewardEntryKind.RacialGrowth)
+            {
+                int granted = RacialGrowthService.Grant(member_state, _progression_identity_catalog,
+                    entry.target_id, entry.amount);
+                applied_any |= granted > 0;
+                delta.RacialGrowthPointsGranted += granted;
+                _clamp_member_vitals_to_current_attribute_snapshot(member_state);
             }
             else if (entry.EntryKind == PendingCharacterRewardEntryKind.AttributeDelta)
             {
@@ -2457,6 +2484,7 @@ public sealed partial class CharacterManagementModule
         target.AppendMasteryChanges(source.MasteryChangesTyped);
         target.AppendKnowledgeChanges(source.KnowledgeChangesTyped);
         target.AppendAttributeChanges(source.AttributeChangesTyped);
+        target.RacialGrowthPointsGranted += source.RacialGrowthPointsGranted;
         if (source.PendingProfessionChoicesTyped.Count > 0)
             target.SetPendingProfessionChoices(source.PendingProfessionChoicesTyped);
         target.needs_promotion_modal = target.needs_promotion_modal || source.needs_promotion_modal;
@@ -2546,6 +2574,8 @@ public sealed partial class CharacterManagementModule
             return fallback_label;
         PendingCharacterRewardEntryKind entryKind =
             PendingCharacterRewardContentRules.ToEntryKind(entry_type);
+        if (entryKind == PendingCharacterRewardEntryKind.RacialGrowth)
+            return "种族成长度";
         if (
             entryKind
             is PendingCharacterRewardEntryKind.SkillUnlock

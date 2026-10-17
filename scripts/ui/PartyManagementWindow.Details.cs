@@ -91,14 +91,9 @@ public partial class PartyManagementWindow
             && member.racial_growth_points >= 0
             && member.racial_growth_points <= growthProfile.Cap)
         {
-            RacialGrowthStageDefinition growthStage = RacialGrowthRules.ResolveStage(
-                growthProfile,
-                member.racial_growth_points
-            );
-            lines.Add($"种族成长度：G {member.racial_growth_points}/{growthProfile.Cap}");
-            lines.Add(
-                $"成熟阶段：{(!string.IsNullOrWhiteSpace(growthStage?.DisplayName) ? growthStage.DisplayName : growthStage?.StageId.ToString())}"
-            );
+            RacialGrowthPresentation.AppendLines(lines, RacialGrowthPresentation.Build(
+                _identity_catalog, member.race_id, member.subrace_id,
+                member.racial_growth_points));
         }
         _identity_catalog.RaceDefs.TryGetValue(member.race_id, out var race);
         _identity_catalog.SubraceDefs.TryGetValue(member.subrace_id, out var subrace);

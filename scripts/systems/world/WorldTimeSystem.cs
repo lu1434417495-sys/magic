@@ -2,8 +2,9 @@ using System;
 
 public sealed class WorldTimeSystem
 {
-    private const int StepsPerDay = 15;
+    internal const int StepsPerDay = 15;
     private const int DaysPerMonth = 30;
+    internal const int StepsPerYear = StepsPerDay * DaysPerMonth * 12;
 
     public static int StepToDay(int world_step)
     {

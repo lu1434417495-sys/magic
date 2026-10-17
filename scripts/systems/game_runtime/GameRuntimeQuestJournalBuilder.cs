@@ -105,6 +105,7 @@ internal static class GameRuntimeQuestJournalBuilder
             PendingCharacterRewardEntryKind.KnowledgeUnlock => "解锁知识",
             PendingCharacterRewardEntryKind.AttributeDelta => $"{attribute} +{entry.Amount}",
             PendingCharacterRewardEntryKind.AttributeProgress => $"{attribute}成长 +{entry.Amount}",
+            PendingCharacterRewardEntryKind.RacialGrowth => $"种族成长度 +{entry.Amount}",
             _ => throw new InvalidOperationException($"Unsupported journal reward: {entry.EntryType}"),
         };
     }

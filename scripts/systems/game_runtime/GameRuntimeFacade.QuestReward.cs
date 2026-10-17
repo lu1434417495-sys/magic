@@ -180,6 +180,12 @@ public sealed partial class GameRuntimeFacade
                 errorCode = "zero_amount";
                 return false;
             }
+            if (entryKind == PendingCharacterRewardEntryKind.RacialGrowth
+                && (entry.amount < 0 || partyState.GetMemberState(reward.member_id).racial_growth_profile_id != entry.target_id))
+            {
+                errorCode = "invalid_racial_growth_reward";
+                return false;
+            }
             if (
                 PendingCharacterRewardContentRules.RequiresSkillTarget(entry.entry_type)
                 && skillDefinitions != null

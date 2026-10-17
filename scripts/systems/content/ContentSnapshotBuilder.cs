@@ -130,6 +130,8 @@ internal sealed class ContentSnapshotBuilder
                 enemyDefinitions.EncounterRosters
             )
         );
+        AppendErrors(validationErrors, QuestContentValidator.ValidateRacialGrowthRewards(
+            progression.GetQuestDefsTyped(), progression.GetRacialGrowthProfileDefsTyped()));
         AppendWorldValidationErrors(
             validationErrors,
             worldGenerations,

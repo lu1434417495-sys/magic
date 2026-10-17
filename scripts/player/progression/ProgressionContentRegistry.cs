@@ -852,6 +852,17 @@ public class ProgressionContentRegistry : IValidatableRegistry, System.IDisposab
                 $"RacialGrowthProfile {profileId} references missing race {profileDef.RaceId}."
             );
         }
+        else
+        {
+            int previousCount = _raceDefIndex[profileDef.RaceId].HitDieCount;
+            foreach (var stage in profileDef.Stages)
+            {
+                int count = stage.RacialHitDieCount ?? _raceDefIndex[profileDef.RaceId].HitDieCount;
+                if (count < previousCount)
+                    errors.Add($"RacialGrowthProfile {profileId} stage {stage.StageId} resolved racial_hit_die_count must not decrease.");
+                previousCount = count;
+            }
+        }
     }
 
     private void _append_racial_growth_reference_errors(

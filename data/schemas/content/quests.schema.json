@@ -606,6 +606,9 @@
           "$ref": "#/$defs/QuestPendingRewardJsonDto__knowledge_unlock"
         },
         {
+          "$ref": "#/$defs/QuestPendingRewardJsonDto__racial_growth"
+        },
+        {
           "$ref": "#/$defs/QuestPendingRewardJsonDto__skill_mastery"
         },
         {
@@ -618,6 +621,7 @@
           "attribute_delta": "#/$defs/QuestPendingRewardJsonDto__attribute_delta",
           "attribute_progress": "#/$defs/QuestPendingRewardJsonDto__attribute_progress",
           "knowledge_unlock": "#/$defs/QuestPendingRewardJsonDto__knowledge_unlock",
+          "racial_growth": "#/$defs/QuestPendingRewardJsonDto__racial_growth",
           "skill_mastery": "#/$defs/QuestPendingRewardJsonDto__skill_mastery",
           "skill_unlock": "#/$defs/QuestPendingRewardJsonDto__skill_unlock"
         }
@@ -664,6 +668,23 @@
         "kind": {
           "type": "string",
           "const": "knowledge_unlock"
+        },
+        "payload": {
+          "$ref": "#/$defs/QuestPendingRewardValuePayloadJsonDto"
+        }
+      },
+      "required": [
+        "kind",
+        "payload"
+      ]
+    },
+    "QuestPendingRewardJsonDto__racial_growth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "racial_growth"
         },
         "payload": {
           "$ref": "#/$defs/QuestPendingRewardValuePayloadJsonDto"

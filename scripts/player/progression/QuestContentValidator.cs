@@ -3,6 +3,118 @@ using Godot;
 
 public static class QuestContentValidator
 {
+    internal static IReadOnlyList<string> ValidateListingScopes(
+        IReadOnlyDictionary<StringName, QuestDefinition> quests,
+        IReadOnlyDictionary<StringName, WorldGenerationDefinition> worldGenerations
+    )
+    {
+        var errors = new List<string>();
+        if (quests == null || worldGenerations == null)
+        {
+            errors.Add("Quest listing scope validation requires quest and world generation definitions.");
+            return errors;
+        }
+
+        var globalSettlementIds = new HashSet<StringName>();
+        foreach (WorldGenerationDefinition worldDefinition in worldGenerations.Values)
+        {
+            if (worldDefinition == null)
+                continue;
+            foreach (SettlementDefinition settlement in worldDefinition.EffectiveSettlementLibrary)
+            {
+                if (settlement != null && !string.IsNullOrWhiteSpace(settlement.TemplateId))
+                    globalSettlementIds.Add(new StringName(settlement.TemplateId));
+            }
+        }
+
+        foreach (StringName questId in SortKeys(quests))
+        {
+            QuestDefinition quest = GetContentObject(quests, questId);
+            if (quest == null)
+                continue;
+
+            var allowedWorlds = new List<WorldGenerationDefinition>();
+            if (quest.ListingWorldIds.Count == 0)
+            {
+                foreach (WorldGenerationDefinition worldDefinition in worldGenerations.Values)
+                {
+                    if (worldDefinition != null)
+                        allowedWorlds.Add(worldDefinition);
+                }
+            }
+            else
+            {
+                foreach (StringName worldId in quest.ListingWorldIds)
+                {
+                    if (
+                        !worldGenerations.TryGetValue(
+                            worldId,
+                            out WorldGenerationDefinition worldDefinition
+                        )
+                        || worldDefinition == null
+                    )
+                    {
+                        errors.Add(
+                            $"Quest {quest.QuestId}: listing_world_ids references missing world generation {worldId}."
+                        );
+                        continue;
+                    }
+                    allowedWorlds.Add(worldDefinition);
+                }
+            }
+
+            foreach (StringName settlementId in quest.ListingSettlementIds)
+            {
+                if (!globalSettlementIds.Contains(settlementId))
+                {
+                    errors.Add(
+                        $"Quest {quest.QuestId}: listing_settlement_ids references missing settlement template {settlementId}."
+                    );
+                    continue;
+                }
+
+                bool availableInAllowedWorld = false;
+                foreach (WorldGenerationDefinition worldDefinition in allowedWorlds)
+                {
+                    foreach (SettlementDefinition settlement in worldDefinition.EffectiveSettlementLibrary)
+                    {
+                        if (
+                            settlement != null
+                            && new StringName(settlement.TemplateId) == settlementId
+                        )
+                        {
+                            availableInAllowedWorld = true;
+                            break;
+                        }
+                    }
+                    if (availableInAllowedWorld)
+                        break;
+                }
+                if (!availableInAllowedWorld)
+                {
+                    errors.Add(
+                        $"Quest {quest.QuestId}: settlement template {settlementId} is not available in any allowed listing_world_ids generation."
+                    );
+                }
+            }
+        }
+        return errors;
+    }
+
+    internal static IReadOnlyList<string> ValidateRacialGrowthRewards(
+        IReadOnlyDictionary<StringName, QuestDefinition> quests,
+        IReadOnlyDictionary<StringName, RacialGrowthProfileDefinition> profiles)
+    {
+        var errors = new List<string>();
+        foreach (var quest in quests.Values)
+        foreach (var reward in quest.Rewards)
+        foreach (var entry in reward.PendingRewardEntries)
+            if (entry.EntryKind == PendingCharacterRewardEntryKind.RacialGrowth
+                && !profiles.ContainsKey(entry.TargetId))
+                errors.Add($"Quest {quest.QuestId} references missing racial growth profile {entry.TargetId}.");
+        return errors;
+    }
+
     internal static List<string> ValidateTyped(
         IReadOnlyDictionary<StringName, QuestDefinition> questDefs,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefs,
@@ -594,6 +706,8 @@ public static class QuestContentValidator
                             prefix
                             + $"Quest {questDef.QuestId} 的 pending_character_reward entry amount 不能为 0。"
                         );
+                    if (entry.EntryKind == PendingCharacterRewardEntryKind.RacialGrowth && entry.Amount < 0)
+                        errors.Add(prefix + $"Quest {questDef.QuestId} 的种族成长奖励必须为正数。");
                 }
             }
         }

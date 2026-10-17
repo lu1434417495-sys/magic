@@ -143,6 +143,9 @@ internal static class PendingCharacterRewardPayload
 
         if (amountVar.VariantType != Variant.Type.Int || amountVar.AsInt32() == 0)
             return null;
+        if (PendingCharacterRewardContentRules.ToEntryKind(entryType) == PendingCharacterRewardEntryKind.RacialGrowth
+            && amountVar.AsInt32() < 0)
+            return null;
 
         return new PendingCharacterRewardEntry
         {

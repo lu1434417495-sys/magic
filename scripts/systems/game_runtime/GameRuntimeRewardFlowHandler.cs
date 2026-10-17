@@ -319,6 +319,7 @@ public sealed class GameRuntimeRewardFlowHandler
                 delta.MasteryChangesTyped.Count == 0
                 && delta.KnowledgeChangesTyped.Count == 0
                 && delta.AttributeChangesTyped.Count == 0
+                && delta.RacialGrowthPointsGranted == 0
             )
         )
         {

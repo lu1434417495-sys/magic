@@ -107,6 +107,7 @@ public partial class MasteryRewardWindow : ModalWindowShell
             "knowledge_unlock" => $"- 解锁知识：{targetLabel}",
             "skill_unlock" => $"- 解锁技能：{targetLabel}",
             "skill_mastery" => $"- {targetLabel} 技能熟练度增长 {amount}",
+            "racial_growth" => $"- 种族成长度 +{amount}",
             "attribute_delta" =>
                 $"- {targetLabel} {(amount > 0 ? $"+{amount}" : amount.ToString())}",
             _ => $"- {targetLabel} × {amount}",

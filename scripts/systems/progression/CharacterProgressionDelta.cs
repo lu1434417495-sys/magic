@@ -48,6 +48,7 @@ public class CharacterProgressionDelta
 
     public bool needs_promotion_modal { get; set; }
     public PromotionFailureKind PromotionFailure { get; set; }
+    public int RacialGrowthPointsGranted { get; internal set; }
 
     public GStringNameArray unlocked_achievement_ids
     {
@@ -184,6 +185,7 @@ public class CharacterProgressionDelta
             character_level_after = character_level_after,
             needs_promotion_modal = needs_promotion_modal,
             PromotionFailure = PromotionFailure,
+            RacialGrowthPointsGranted = RacialGrowthPointsGranted,
         };
         copy.SetLeveledSkillIds(_leveledSkillIds);
         copy.SetGrantedSkillIds(_grantedSkillIds);
@@ -211,6 +213,7 @@ public class CharacterProgressionDelta
             ["mastery_changes"] = BuildMasteryChangesArray(),
             ["knowledge_changes"] = BuildKnowledgeChangesArray(),
             ["attribute_changes"] = BuildAttributeChangesArray(),
+            ["racial_growth_points_granted"] = RacialGrowthPointsGranted,
         };
 
     public static CharacterProgressionDelta FromDictionary(GDictionary data)
@@ -241,6 +244,8 @@ public class CharacterProgressionDelta
             return null;
         if (!TryGetArray(data, "attribute_changes", out GArray attributeChanges))
             return null;
+        if (!TryGetInt(data, "racial_growth_points_granted", out int growthGranted) || growthGranted < 0)
+            return null;
 
         var result = new CharacterProgressionDelta
         {
@@ -248,6 +253,7 @@ public class CharacterProgressionDelta
             character_level_before = levelBefore,
             character_level_after = levelAfter,
             needs_promotion_modal = needsPromotionModal,
+            RacialGrowthPointsGranted = growthGranted,
         };
         result.SetLeveledSkillIds(leveledSkillIds);
         result.SetGrantedSkillIds(grantedSkillIds);

@@ -100,6 +100,7 @@ public sealed class RacialGrowthContentRegistry : IdentityContentRegistryBase
 
             var seenStageIds = new HashSet<StringName>();
             int previousMinimum = -1;
+            int? previousExplicitHitDieCount = null;
             for (int index = 0; index < profile.Stages.Count; index++)
             {
                 RacialGrowthStageDefinition stage = profile.Stages[index];
@@ -129,6 +130,25 @@ public sealed class RacialGrowthContentRegistry : IdentityContentRegistryBase
                         $"{stageLabel}.minimum_points must be greater than {previousMinimum}."
                     );
                 previousMinimum = stage.MinimumPoints;
+                if (stage.RacialHitDieCount is int hitDieCount)
+                {
+                    if (hitDieCount <= 0)
+                    {
+                        _validation_errors.Add(
+                            $"{stageLabel}.racial_hit_die_count must be > 0."
+                        );
+                    }
+                    if (
+                        previousExplicitHitDieCount.HasValue
+                        && hitDieCount < previousExplicitHitDieCount.Value
+                    )
+                    {
+                        _validation_errors.Add(
+                            $"{stageLabel}.racial_hit_die_count must not be less than the previous explicit count {previousExplicitHitDieCount.Value}."
+                        );
+                    }
+                    previousExplicitHitDieCount = hitDieCount;
+                }
                 _append_attribute_modifier_array_errors(
                     _validation_errors,
                     stageLabel,

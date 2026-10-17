@@ -1878,6 +1878,9 @@ public sealed partial class GameRuntimeFacade
             // the O(all markers) coord-lookup rebuild.
             _world_map_data_context.SyncActiveWorldPayloadFromTypedState(rebuildLookups: false);
         int daysElapsed = advanceResult.days_elapsed;
+        if (advanceResult.changed && _character_management != null
+            && _character_management.AdvanceRacialGrowthToWorldStep(advanceResult.new_step))
+            _party_state = _character_management.GetPartyState();
         if (daysElapsed > 0 && _character_management != null)
         {
             var practiceGrowthResult = _character_management.ApplyDailyPracticeGrowthTyped(
