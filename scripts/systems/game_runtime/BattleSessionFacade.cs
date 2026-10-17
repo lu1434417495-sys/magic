@@ -909,7 +909,13 @@ public sealed class BattleSessionFacade : IDisposable
         context["battle_terrain_profile"] = ResolveBattleTerrainProfile(encounterAnchor).ToString();
         context["validate_spawn_reachability"] = false;
         if (Port != null)
+        {
             context["world_step"] = Port.GetWorldStep();
+            var tags = new GStringNameArray();
+            if (WorldTimeSystem.IsNightStep(Port.GetWorldStep())) tags.Add("night");
+            foreach (StringName tag in Port.GetBattleEnvironmentTags((Vector2I)context["world_coord"])) tags.Add(tag);
+            context["global_environment_tags"] = tags;
+        }
         return context;
     }
 

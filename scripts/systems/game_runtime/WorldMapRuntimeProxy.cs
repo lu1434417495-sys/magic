@@ -26,6 +26,20 @@ internal sealed class WorldMapRuntimeProxy
         return _runtime?.GetStatusText() ?? "";
     }
 
+    internal string GetCurrentWorldWeatherSummaryText() =>
+        _runtime?.GetCurrentWorldWeatherSummaryText() ?? "当前天气：未知";
+
+    internal ExplorationToolSnapshot GetExplorationToolSnapshot(StringName memberId) =>
+        _runtime?.GetExplorationToolSnapshot(memberId) ?? ExplorationToolSnapshot.Empty;
+
+    internal AbilityCheckResult RunManualAbilityCheck(
+        StringName memberId,
+        AbilityCheckKind checkKind,
+        int difficultyClass
+    ) =>
+        _runtime?.RunManualAbilityCheck(memberId, checkKind, difficultyClass)
+        ?? AbilityCheckResult.Invalid;
+
     internal WorldRuntimeViewModel GetWorldRuntimeViewModel(int nearbyLimit = 8)
     {
         return _runtime?.GetWorldRuntimeViewModel(nearbyLimit)

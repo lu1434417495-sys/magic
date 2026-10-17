@@ -156,6 +156,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             contentCatalog.GetEquipmentAbilityBindingDefinitionsTyped()
         );
         party_management_window.SetWorldStepProvider(() => _runtime?.GetWorldStep() ?? -1);
+        party_management_window.SetExplorationToolProviders(
+            memberId => _runtime_proxy.GetExplorationToolSnapshot(memberId),
+            (memberId, checkKind, difficultyClass) =>
+                _runtime_proxy.RunManualAbilityCheck(memberId, checkKind, difficultyClass)
+        );
 
         ConnectSignals();
         world_map_view.Configure(
@@ -355,7 +360,10 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             return;
         if (status_label != null)
         {
-            status_label.Text = worldViewModel.StatusText;
+            string weatherSummary = _runtime_proxy.GetCurrentWorldWeatherSummaryText();
+            status_label.Text = string.IsNullOrEmpty(worldViewModel.StatusText)
+                ? weatherSummary
+                : $"{worldViewModel.StatusText}  |  {weatherSummary}";
             status_label.GetParent().GetParent<Control>().Visible = !_runtime_proxy.IsBattleActive();
         }
         string modalId = worldViewModel.ActiveModalId;

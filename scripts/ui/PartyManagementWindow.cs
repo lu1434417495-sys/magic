@@ -122,6 +122,7 @@ public partial class PartyManagementWindow : ModalWindowShell
         traits_label = GetNode<RichTextLabel>("%TraitsLabel");
         achievements_label = GetNode<RichTextLabel>("%AchievementsLabel");
         _details_tabs = GetNode<TabContainer>("%DetailsTabs");
+        SetupExplorationTab();
         status_label = GetNode<Label>("%StatusLabel");
         close_button = GetNode<Button>("%CloseButton");
 
@@ -506,6 +507,7 @@ public partial class PartyManagementWindow : ModalWindowShell
         race_label.Text = _build_race_text(memberState, effectiveTraits);
         traits_label.Text = _format_detail_entries(_build_trait_entries(memberState, effectiveTraits), "\n\n");
         achievements_label.Text = _build_achievements_text(progression);
+        RefreshExplorationTab(memberState);
         if (_displayed_member_id != _selected_member_id)
         {
             _displayed_member_id = _selected_member_id;
@@ -1020,6 +1022,7 @@ public partial class PartyManagementWindow : ModalWindowShell
             traits_label.Text = "";
         if (achievements_label != null)
             achievements_label.Text = "";
+        RefreshExplorationTab(null);
     }
 
     private static int _get_snapshot_value(AttributeSnapshot snapshot, StringName attributeId)

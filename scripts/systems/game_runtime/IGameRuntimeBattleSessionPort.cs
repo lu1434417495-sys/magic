@@ -66,6 +66,7 @@ internal interface IGameRuntimeBattleSessionPort
 
     Vector2I GetPlayerCoord();
     int GetWorldStep();
+    IReadOnlyList<StringName> GetBattleEnvironmentTags(Vector2I worldCoord) => System.Array.Empty<StringName>();
     string GetStatusText();
     RuntimeModalKind GetActiveModalKind();
     bool IsModalWindowOpen();

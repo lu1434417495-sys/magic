@@ -117,6 +117,13 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleSessionPort
     Vector2I IGameRuntimeBattleSessionPort.GetPlayerCoord() => _player_coord;
 
     int IGameRuntimeBattleSessionPort.GetWorldStep() => GetWorldStep();
+    IReadOnlyList<StringName> IGameRuntimeBattleSessionPort.GetBattleEnvironmentTags(Vector2I worldCoord)
+    {
+        bool isSubmap = _world_map_data_context?.IsSubmapActive() == true;
+        return BuildWorldBattleEnvironmentTags(_world_map_data_context?.ActiveRuntimeData?.MapSeed ?? 1L,
+            worldCoord, isSubmap ? UnknownSubmapTerrainTag : OverworldTerrainTag, GetWorldStep(),
+            isSubmap ? WorldWeatherLocationKind.Unknown : WorldWeatherLocationKind.Outdoors);
+    }
 
     string IGameRuntimeBattleSessionPort.GetStatusText() => _current_status_message;
 
