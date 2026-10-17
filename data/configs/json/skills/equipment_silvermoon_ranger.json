@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "silvermoon_ranger_set",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_silvermoon_moon_flash",
+      "icon_id": "mage_continual_light",
+      "display_name": "月光致盲",
+      "description": "1 AP，每日一次。对6格内敌人造成2D8光耀伤害；体质DC14豁免成功减半，失败则致盲60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "silvermoon_ranger_set",
+        "radiant"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_silvermoon_moon_flash",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "radiant",
+            "dice_count": 2,
+            "dice_sides": 8,
+            "save_dc": 14,
+            "save_ability": "constitution",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "save_failure_status_id": "blind",
+            "duration_tu": 60,
+            "attack_roll_penalty": 4,
+            "lock_dodge_bonus": true,
+            "effect_target_team_filter": "enemy"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_silvermoon_moonlight",
+      "icon_id": "mage_continual_light",
+      "display_name": "唤月之光",
+      "description": "1 AP，每日一次。在6格内可见落点创造固定的月光区域，照亮半径3格，持续300 TU。月光不会穿过遮光实体。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "silvermoon_ranger_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_silvermoon_moonlight",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "target_selection_mode": "single_coord",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "area_pattern": "single",
+        "area_value": 0,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "terrain_effect",
+            "payload": {},
+            "terrain_effect_id": "silvermoon_artificial_moonlight",
+            "effect_tags": [
+              "moonlight"
+            ],
+            "power": 3,
+            "duration_tu": 300,
+            "tick_interval_tu": 300,
+            "tick_effect_type": "none",
+            "lifetime_policy": "timed"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

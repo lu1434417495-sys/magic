@@ -1,0 +1,466 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "silvermoon_ranger_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_silvermoon_ranger_head",
+      "display_name": "银月游侠头冠",
+      "description": "护甲 AC +2。",
+      "icon_asset_id": "item.silvermoon_ranger.head",
+      "is_stackable": false,
+      "base_price": 17000,
+      "buy_price": 17000,
+      "sell_price": 8500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "silvermoon_ranger_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.head"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_silvermoon_ranger_head"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 4
+    },
+    {
+      "item_id": "armor_silvermoon_ranger_body",
+      "display_name": "银月游侠链甲",
+      "description": "护甲 AC +5；闪避 AC +1。处于森林时额外 AC +2，与月光隐匿的 AC 加值取较高者。",
+      "icon_asset_id": "item.silvermoon_ranger.body",
+      "is_stackable": false,
+      "base_price": 30000,
+      "buy_price": 30000,
+      "sell_price": 15000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "silvermoon_ranger_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.body"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_silvermoon_ranger_body"
+        },
+        {
+          "attribute_id": "dodge_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_silvermoon_ranger_body"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 4
+    },
+    {
+      "item_id": "armor_silvermoon_ranger_hands",
+      "display_name": "银月游侠手套",
+      "description": "护甲 AC +1；攻击检定 +1。",
+      "icon_asset_id": "item.silvermoon_ranger.hands",
+      "is_stackable": false,
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "silvermoon_ranger_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.hands"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_silvermoon_ranger_hands"
+        },
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_silvermoon_ranger_hands"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "armor_silvermoon_ranger_feet",
+      "display_name": "银月游侠软靴",
+      "description": "护甲 AC +1；移动点上限 +2 格。",
+      "icon_asset_id": "item.silvermoon_ranger.feet",
+      "is_stackable": false,
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "silvermoon_ranger_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.feet"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_silvermoon_ranger_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_silvermoon_ranger_feet"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_silvermoon_ranger_cloak",
+      "display_name": "银月游侠斗篷",
+      "description": "闪避 AC +1。处于月光下时额外 AC +3，与森林隐匿的 AC 加值取较高者。每日一次月光致盲：1 AP、6 格，造成 2D8 光耀伤害；体质 DC 14 豁免成功伤害减半，失败致盲 60 TU。",
+      "icon_asset_id": "item.silvermoon_ranger.cloak",
+      "is_stackable": false,
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "silvermoon_ranger_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.cloak"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "dodge_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_silvermoon_ranger_cloak"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_silvermoon_ranger_necklace",
+      "display_name": "银月游侠项链",
+      "description": "最大生命 +5。",
+      "icon_asset_id": "item.silvermoon_ranger.necklace",
+      "is_stackable": false,
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "silvermoon_ranger_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.necklace"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_silvermoon_ranger_necklace"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_silvermoon_ranger_ring_1",
+      "display_name": "银月游侠戒指·月痕",
+      "description": "攻击检定 +1；最大法力 +10。",
+      "icon_asset_id": "item.silvermoon_ranger.ring_1",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "silvermoon_ranger_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.ring_1"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_silvermoon_ranger_ring_1"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_silvermoon_ranger_ring_1"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_silvermoon_ranger_ring_2",
+      "display_name": "银月游侠戒指·星痕",
+      "description": "最大法力 +10。",
+      "icon_asset_id": "item.silvermoon_ranger.ring_2",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "silvermoon_ranger_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.ring_2"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_silvermoon_ranger_ring_2"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_silvermoon_ranger_trinket",
+      "display_name": "银月游侠月影吊坠",
+      "description": "法术攻击检定 +1；动态法术豁免 DC +1。月光致盲与月之标记的光耀伤害 +1。每日一次人工月光：1 AP，在 6 格内指定位置创造半径 3 格、持续 300 TU 的固定月光。",
+      "icon_asset_id": "item.silvermoon_ranger.trinket",
+      "is_stackable": false,
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "silvermoon_ranger_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.trinket"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_silvermoon_ranger_badge",
+      "display_name": "银月游侠徽章",
+      "description": "银月游侠徽章。",
+      "icon_asset_id": "item.silvermoon_ranger.badge",
+      "is_stackable": false,
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "silvermoon_ranger_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.silvermoon_ranger.badge"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    }
+  ]
+}

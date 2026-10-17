@@ -1,0 +1,711 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "silvermoon_ranger_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.silvermoon_ranger",
+      "schema_version": 1,
+      "load_order": 100,
+      "dependencies": [],
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.head",
+          "trait_id": "equipment.silvermoon_ranger.head",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.body",
+          "trait_id": "equipment.silvermoon_ranger.body",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": [],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "silvermoon_body_camouflage",
+              "replacement_group_id": "silvermoon_camouflage_ac",
+              "condition_kind": "all_occupied_cells_terrain",
+              "condition_value": "forest",
+              "armor_class_bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.hands",
+          "trait_id": "equipment.silvermoon_ranger.hands",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.feet",
+          "trait_id": "equipment.silvermoon_ranger.feet",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.cloak",
+          "trait_id": "equipment.silvermoon_ranger.cloak",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.silvermoon_ranger.moon_flash",
+              "granted_kind": "skill",
+              "skill_id": "equipment_silvermoon_moon_flash",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": [],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "silvermoon_cloak_camouflage",
+              "replacement_group_id": "silvermoon_camouflage_ac",
+              "condition_kind": "any_occupied_cell_moonlit",
+              "condition_value": "",
+              "armor_class_bonus": 3
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.necklace",
+          "trait_id": "equipment.silvermoon_ranger.necklace",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.ring_1",
+          "trait_id": "equipment.silvermoon_ranger.ring_1",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.ring_2",
+          "trait_id": "equipment.silvermoon_ranger.ring_2",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.trinket",
+          "trait_id": "equipment.silvermoon_ranger.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.silvermoon_moonlight_resonance",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "silvermoon_resonance_skill",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "equipment_silvermoon_moon_flash"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.silvermoon_moonlight_resonance",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [],
+                      "flat_bonus": 1,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": false,
+                    "subtract": false,
+                    "replacement_group_id": "silvermoon_moonlight_resonance",
+                    "replacement_priority": 1,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "allow_equipment_triggered_skill": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.silvermoon_ranger.moonlight",
+              "granted_kind": "skill",
+              "skill_id": "equipment_silvermoon_moonlight",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": [
+            {
+              "modifier_id": "silvermoon_moon_resonance",
+              "mark_damage_flat_bonus": 1
+            }
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "silvermoon_spell_focus",
+              "attack_bonus": 1,
+              "dynamic_save_dc_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.silvermoon_ranger.badge",
+          "trait_id": "equipment.silvermoon_ranger.badge",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": []
+        },
+        {
+          "binding_id": "binding.gear_set.silvermoon_ranger.2.moon_hunter",
+          "trait_id": "gear_set.silvermoon_ranger.2.moon_hunter",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": [
+            {
+              "modifier_id": "silvermoon_set2",
+              "attack_roll_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.silvermoon_ranger.3.long_night",
+          "trait_id": "gear_set.silvermoon_ranger.3.long_night",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": [
+            {
+              "modifier_id": "silvermoon_set3",
+              "attack_range_bonus": 3
+            }
+          ],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "silvermoon_night_sight",
+              "replacement_group_id": "",
+              "condition_kind": "battle_environment_tag",
+              "condition_value": "night",
+              "armor_class_bonus": 0,
+              "ignore_dim_light_ranged_penalty": true
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.silvermoon_ranger.6.silver_aim",
+          "trait_id": "gear_set.silvermoon_ranger.6.silver_aim",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": [
+            {
+              "modifier_id": "silvermoon_set6",
+              "attack_roll_bonus": 2,
+              "natural_d20_crit_threshold_reduction": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.silvermoon_ranger.9.moon_mark",
+          "trait_id": "gear_set.silvermoon_ranger.9.moon_mark",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": [
+            {
+              "modifier_id": "silvermoon_set9",
+              "mark_duration_tu": 60,
+              "mark_cooldown_tu": 120,
+              "mark_bonus_dice": {
+                "terms": [
+                  {
+                    "dice_count": 1,
+                    "dice_sides": 6,
+                    "count_bonus_fact": null,
+                    "count_bonus_multiplier": 0,
+                    "max_dice_count": 0
+                  }
+                ],
+                "flat_bonus": 0,
+                "preview_policy": ""
+              },
+              "mark_damage_tag": "radiant"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.silvermoon_ranger.10.full_moon_hunt",
+          "trait_id": "gear_set.silvermoon_ranger.10.full_moon_hunt",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "silvermoon_ranger_set"
+          ],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "ranged_modifiers": [
+            {
+              "modifier_id": "silvermoon_set10",
+              "main_direct_damage_multiplier_percent": 150,
+              "first_hit_bonus_dice": {
+                "terms": [
+                  {
+                    "dice_count": 2,
+                    "dice_sides": 8,
+                    "count_bonus_fact": null,
+                    "count_bonus_multiplier": 0,
+                    "max_dice_count": 0
+                  }
+                ],
+                "flat_bonus": 0,
+                "preview_policy": ""
+              },
+              "bonus_damage_tag": "radiant",
+              "volley_usage_key": "silvermoon_volley",
+              "volley_uses_per_battle": 3,
+              "focus_dice": {
+                "terms": [
+                  {
+                    "dice_count": 6,
+                    "dice_sides": 8,
+                    "count_bonus_fact": null,
+                    "count_bonus_multiplier": 0,
+                    "max_dice_count": 0
+                  }
+                ],
+                "flat_bonus": 0,
+                "preview_policy": ""
+              },
+              "enhanced_focus_dice": {
+                "terms": [
+                  {
+                    "dice_count": 8,
+                    "dice_sides": 8,
+                    "count_bonus_fact": null,
+                    "count_bonus_multiplier": 0,
+                    "max_dice_count": 0
+                  }
+                ],
+                "flat_bonus": 0,
+                "preview_policy": ""
+              },
+              "scatter_dice": {
+                "terms": [
+                  {
+                    "dice_count": 3,
+                    "dice_sides": 8,
+                    "count_bonus_fact": null,
+                    "count_bonus_multiplier": 0,
+                    "max_dice_count": 0
+                  }
+                ],
+                "flat_bonus": 0,
+                "preview_policy": ""
+              },
+              "enhanced_scatter_dice": {
+                "terms": [
+                  {
+                    "dice_count": 4,
+                    "dice_sides": 8,
+                    "count_bonus_fact": null,
+                    "count_bonus_multiplier": 0,
+                    "max_dice_count": 0
+                  }
+                ],
+                "flat_bonus": 0,
+                "preview_policy": ""
+              },
+              "scatter_radius": 2,
+              "scatter_additional_target_limit": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
