@@ -6,6 +6,8 @@
 
 ## 套装六：风暴行者（Storm Walker）饰品
 
+> 本节旧字段与描述保留为来源记录。Set 6 已采用 v2，正式属性、次数、时间和运行时边界以 [风暴行者当前实现](../../design/progression/storm_walker_set.md) 为准；旧 resistance_lightning 数值、移动翻倍与等量返雷不再作为当前规则。
+
 ---
 
 ### 6.5 风暴行者斗篷

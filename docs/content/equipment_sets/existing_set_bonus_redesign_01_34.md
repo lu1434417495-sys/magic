@@ -46,9 +46,9 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 | 1 | 晨光圣骑士 | 132000 | AC11、攻2、MP20、移1格、radiant 10 | 保守；团队救援重于常驻输出 |
 | 2 | 暗影刺客 | 116000 | AC6、dodge2、Dex1、移2格、极高 stealth | 标准；强度放在条件窗口 |
 | 3 | 霜冻守望者 | 121000 | AC10、攻2、HP10、移1格、cold 30 | 保守；附伤使用替换组 |
-| 4 | 烈焰法师 | 105000 | AC5、MP45、移2格、法术命中2、fire 25 | 标准；高魔爆发由次数约束 |
+| 4 | 烈焰法师 | 105000 | AC5、MP45、Int1、移1格、法术命中2、fire half | 标准；高魔爆发由次数约束 |
 | 5 | 大地守护者 | 125000 | AC12、攻1、HP15、Con/Str 各1 | 保守；避免再堆常驻 AC |
-| 6 | 风暴行者 | 123500 | AC9、攻2、移3格、lightning 30 | 保守；蓄电需要真实受伤 |
+| 6 | 风暴行者 | 123500 | AC9、攻2、移4格、lightning half | 采用 v2；当前内容与验收见专项文档 |
 | 7 | 亡灵收割者 | 112500 | AC8、HP10、MP25、necrotic 30 | 标准 |
 | 8 | 龙鳞铠甲 | 142000 | AC12、攻3、HP20、fear save3 | 严格保守；沿用高阶 Dragon Scale 合同 |
 | 9 | 铁壁要塞 | 126000 | AC13、HP40、Con1 | 严格保守；领域减伤有频率门槛 |
@@ -172,17 +172,17 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 4 烈焰法师（`flame_mage_set`）
 
-- **拓扑：终极高魔 `3/6/9/10`。** 火法连锁逐步蓄热，凤凰复生只存在于 10 件；低总价与 AC5 允许较强爆发，但 MP45 和大量单件主动要求严格次数。
+- **正式名称：灰烬之环·不灭薪火；拓扑：终极高魔 `3/6/9/10`。** 火法连锁逐步蓄热；法袍单件提供每日一次确定性复生，10 件在同一个 fatal intercept 和同一日用额度内升级复生。低总价与 AC5 允许较强爆发，但 MP45 和单件主动仍受明确次数约束。
 
 | 阈值 | 准确 set-bonus layer |
 |---:|---|
-| 3 | `fire=half`；仅对带正式 fire damage tag 的 spell，`spell_hit +1`。 |
-| 6 | **余烬接力**：直接 fire spell 造成实际 HP 伤害后，下一次在 120 TU 内施放的直接 fire spell，其每个 qualifying primary direct fire segment 额外 +1D4 fire；状态不叠层，新触发只刷新至 120 TU。 |
-| 9 | **焰流回收**：一次直接 fire spell 对至少 2 个敌人造成实际 HP 伤害后恢复 8 MP；180 TU 冷却、每场最多 2 次；preview 不恢复。 |
-| 10 | **凤凰复生**：自动触发 0 AP，`per_world_day 1`；normal lethal damage 结算时、execute 与禁止复活规则之后仍允许复起才触发。恢复 `clamp(round(hp_max*20%),10,30)` HP，移动到 3 格内最近合法安全格，并对原位置 3 格内敌人造成 3D6 fire（Agility save half）。 |
+| 3 | `fire=half`；全部合格主动法术命中与动态 DC +1，火系再 +1。单件转化戒指只为主火焰伤害的动态 DC 再 +1，因此满套总计普通法术命中 +3 / 动态 DC +1，火法命中 +4 / 主火伤动态 DC +3。 |
+| 6 | **薪火相传**：合格法术伤害 +10%，火系改为 +25%。直接火法造成敌方实际 HP 伤害并完成后获得 120 TU 余烬；下一次直接火法对每个目标首个合格主火焰段额外 +2D6，提交时只消费提交前已有余烬，完成后可续接。 |
+| 9 | **焰流归源**：合格主动法术 MP 消耗 -10%，火系改为 -20%。一次直接火法使至少 2 个不同敌人实际损失 HP 并完成后，返还实付 MP 的 25%，向下取整且最多 12 MP；120 TU 冷却，每战最多 3 次。 |
+| 10 | **不灭薪火**：合格法术伤害升级为 +20%，火系升级为 +50%，替换 6 件倍率；本人的合格火系法术伤害忽略 `half` 火抗但不穿透 `immune`。法袍复生升级为恢复 20% 最大 HP、最低 10 HP，尝试 3 格安全传送，并从受击原点对半径 3 内敌人造成 3D6 fire（Agility DC16 save half）。 |
 
-- **单件交互**：胸甲随机凤凰与 10 件共用 `phoenix_rebirth` 日用量和 lethal priority；满套确定性版本替换单件概率版本，绝不连续复活。单件“下一次火法附伤”和 6 件进入 `flame_followup_die`，只取最高骰；其他火焰主动保留各自 item usage。
-- **Typed owner / gap**：spell/damage tag query、跨施法状态、multi-target count、MP mutation、lethal ordering、安全落点、写回与 AI preview。
+- **单件交互**：法袍的确定性复生与 10 件升级是一个逻辑拦截，不存在第二份随机凤凰。兜帽 1D4、护腕/燃烧戒指固定 +6、余烬 2D6 与命令选用的日用戒指 1D6 是独立来源；余烬和日用戒指每次施法对每个不同目标只应用一次。灰烬之瓶与原点爆发是装备内部技能，不取得套装法术加成，也不产生余烬或回蓝。
+- **明确延后**：灰烬瓶的奥秘/调查、研究火焰知识优势，徽章的交涉/威吓/惩戒，以及斗篷漂浮均无正式 consumer，当前物品文本明确不宣称这些效果已生效。正式实现与验证边界见 [灰烬之环当前实现](../../design/progression/flame_mage_set.md)。
 
 ### Set 5 大地守护者（`earth_warden_set`）
 
@@ -200,17 +200,16 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 6 风暴行者（`storm_walker_set`）
 
-- **拓扑：蜕变 `3/5/7/10`。** 从耐雷到蓄电再到风暴化身；高移动、攻2、lightning30 的底盘要求 charge 必须来自真实受伤而不是自我零伤刷取。
+采用 [v2 详细设计](../../proposals/inventory/storm_walker_set_detailed_design.md)，正式内容与当前验收状态见 [风暴行者当前实现](../../design/progression/storm_walker_set.md)。十件，总买价 123500；基础 AC9、攻击2、移动容量4、MP25，雷抗按 half 离散层级处理。
 
-| 阈值 | 准确 set-bonus layer |
+| 阈值 | 套装奖励 |
 |---:|---|
-| 3 | `lightning=half`；`battle_start_progress +3`。 |
-| 5 | qualifying melee primary direct segment 额外 +1D4 lightning，`storm_melee_die` 最高档。 |
-| 7 | 受到实际 lightning HP 伤害后获得 1 `storm_charge`，每个 incoming event 最多 1 层、最多 3 层。一次 melee attack command 首次造成实际伤害后可消耗 1 层，使该 command 的每个 qualifying melee primary segment 额外 +1D6 lightning。 |
-| 10 | **风暴化身**：主动 2 AP，`per_world_day 1`，300 TU；启动获得 3 charge、`move_capacity +2 格`；基础 `storm_melee_die` 替换为 +1D6。2 格内每个敌人每 120 TU 最多受到一次 1D6 lightning aura 伤害；storm 环境中 wearer 攻击/save +2。 |
+| 3 | 雷抗 half；开战进度 +5。 |
+| 5 | 主直接近战基础雷骰 1D6，替换护手 1D4。 |
+| 7 | 三层共享电池；开战一层，普通移动净位移至少三格/80 TU 成功冷却，敌方真实雷击 HP 伤害后存活也可充能；命令选择放电，首次合格段消费一层，本命令每个合格段追加 1D6。 |
+| 10 | 化身 1 AP、每战一次、240 TU；成熟并补满电池，移动 +2，半径两格敌方光环 1D6/每目标120 TU；雷暴攻击与六类豁免 +2。 |
 
-- **单件交互**：所有蓄电来源写入同一 `storm_charge`，不得并行建多个三层池；护手/单件近战雷骰和 5/10 件取最高。单件风暴主动若名为 Storm Avatar，则与 10 件共享日用量；其他独立闪电技能保留 item usage，但其装备生成伤害不能反向充能或触发附伤。
-- **Typed owner / gap**：weather producer、actual-damage fact、charge state、per-command segment association、moving aura、origin recursion guard。
+单件调整：天气移动同组取最高，顺风为下一次激活 +2，戒指为每日三段独立 1D8，项链按父包共鸣一次。链甲保留敌方主直接雷伤护盾后吸收与下次激活成熟。共享 runtime 不判断具体装备 ID。
 
 ### Set 7 亡灵收割者（`death_reaper_set`）
 
@@ -420,18 +419,18 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 21 银月游侠（`silvermoon_ranger_set`）
 
-- **拓扑：节奏/诡术 `2/3/6/9/10`。** 感知、射距、月标与齐射按远程节奏展开；AC9/攻2/dodge2 的高底盘要求齐射限制目标数和每战次数。
+- **正式战斗版本：银月游侠·满月狩猎，`2/3/6/9/10`（2026-10-15）。** 按已采用的第二版十件设计实现；世界感知、月相、星象、远距传讯等能力单独后续落地。完整当前说明见 [银月战斗套装](../../design/progression/silvermoon_ranger_combat_set.md)。
 
 | 阈值 | 准确 set-bonus layer |
 |---:|---|
-| 2 | ranged weapon attack +1；`check(perception,+2)`。 |
-| 3 | ranged weapon 的 normal/max range 各 +3 格；night 环境下攻击忽略 dim-light concealment penalty，但不获得 true sight。 |
+| 2 | ranged weapon attack +1。 |
+| 3 | 有效远程武器射程 +3 格；不扩大固定技能射程或范围。 |
 | 6 | ranged weapon attack 替换为 +2；ranged weapon `crit_threshold_delta -1`，不影响 spell 或非武器投射物。 |
-| 9 | **月之标记**：on-hit 自动触发 0 AP，每 120 TU 1 次；ranged weapon hit 后标记目标 60 TU；wearer 对该目标下一次 qualifying ranged primary direct segment 额外 +1D6 radiant，命中后消费 mark。wearer 同时最多 1 个 mark。 |
-| 10 | **银月齐射**：on-hit 选择、0 AP，每场战斗 2 次；一次 ranged weapon attack 命中后，在原攻击全部主段结算完毕后，选择主目标 1 格内至多 2 个其他敌人，各造成 1D8 radiant。night 环境替换为 2D8；这是 set-generated damage，不触发任何 on-primary-segment 附伤。 |
+| 9 | **月之标记**：原命令与反应结束后标记一名仍存活的实际命中敌人 60 TU，冷却 120 TU；后续独立命令首次合格命中额外 +1D6 radiant 并消费。 |
+| 10 | **满月狩猎**：原生远程直接伤害 +50%；每命令每名敌人首次命中追加独立 2D8 radiant。每战三次月神齐射，集火追加 6D8，或散射对原目标及其 2 格内至多两名预选敌人各追加 3D8；夜间或射手受月光照射时升为 8D8/4D8，无额外费用。 |
 
-- **单件交互**：单件远程攻击、射程、crit threshold 与 2/3/6 件分别进入对应 replacement group；不会相加突破 +2/-1。单件隐形箭/无声足迹保留原 usage。任何同名齐射与 10 件共享 `silvermoon_volley:per_battle:2`；一次原始命中只创建一个齐射 batch。
-- **Typed owner / gap**：weapon_range_type、night/light、range profile、target mark、adjacency target selection、post-damage command、origin exclusion、AI multi-target estimate。
+- **单件交互**：手套与月痕戒指的通用攻击 +1 各自保留；2/6 件的远程专属攻击加值取 +1/+2 较高档。吊坠只为月光致盲与月标增加固定 1 点光耀，不增加月辉和齐射。森林 AC +2 与月光 AC +3 取较高者。
+- **状态归属**：远程命令、月标和战斗额度由 typed ranged runtime 持有；人工月光由固定地格 timed terrain field 持有。每日技能额度随实际装备实例保存。当前没有昏暗命中惩罚 producer，不把免除该惩罚计为已实现收益。
 
 ### Set 22 沙漠蝎刺（`desert_scorpion_set`）
 
@@ -538,19 +537,18 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 29 血骑士（`blood_knight_set`）
 
-- **拓扑：稳步循环 `2/4/6/8/10`。** 体魄、吸血率、濒死逐段爆发和确定性血契逐档成长。所有比例、段治疗上限和低血骰都用 replacement group；这是对成员文档与中央表冲突的唯一新候选。
+> **已落地（2026-10-15），且偏离本文的十件冻结。** 经用户确认，血骑士定位为高级、非顶级套装：成员缩减为 6 件（四件护甲加斗篷、项链），门槛改为 `2/4/6`；獠牙戒、契约戒、血瓶、徽章移出套装且未创建。当前实现以 [血骑士套装当前实现](../../design/progression/blood_knight_set.md) 为准，下表只是落地方案摘要。
 
-| 阈值 | 准确 set-bonus layer |
+- **拓扑：稳步循环 `2/4/6`。** 吸血建立循环，低血强化，满套给一次短时“血契爆发”；不提供致死复起（复起是凤凰的身份）。
+
+| 阈值 | 落地效果 |
 |---:|---|
-| 2 | `hp_max +15`；`saving_throw_constitution +2`。 |
-| 4 | qualifying primary direct damage segment 造成实际 HP 损失后治疗其 10%，向下取整，每段最多 8 HP；不足 1 不治疗。 |
-| 6 | `blood_lifesteal_bp` 替换为 15%，每段治疗上限替换为 12 HP。 |
-| 8 | 吸血替换为 20%，每段上限 16 HP；该段结算前 wearer HP <50% 时，每个 qualifying melee primary direct segment 额外 +1D4 negative_energy。 |
-| 10 | 吸血替换为 25%，每段上限 20 HP；wearer HP <25% 时吸血替换为 30%，低血附伤替换为 +2D4。自动触发 0 AP，每场战斗 1 次、lethal priority 100：normal lethal 后若仍允许复起，恢复 `clamp(round(hp_max*10%),10,20)` HP，并在下一次自身行动开始获得 +1 AP；execute 不被拦截。 |
+| 2 | `hp_max +10`；近战武器命中有血目标后按武器 HP 伤害 20% 吸血，每击最多 6。 |
+| 4 | 体质豁免 +2；HP ≤50% 近战武器攻击 +1、附加 1D4 negative_energy，≤25% 改为 +2、2D4（两档只取一档）。 |
+| 6 | 血之狂怒：1 AP、每场战斗 1 次、仅 HP ≤50% 可用；120 TU 内吸血 30%/每击 10，血怒固定最高档。原定每世界日 1 次，因非唯一装备不能承载世界周期次数而改为每场 1 次。 |
 
-- **单件交互**：所有 percentage lifesteal 对同一段只取 `blood_lifesteal_bp` 最高值，不把戒指、护甲、套装分别治疗；固定治疗、主动治疗与击杀治疗仍可独立，但冻结单件若禁止 normal healing，该禁令继续生效，lifesteal 仅在原文允许时作为非 normal-heal 来源。单件 25% 随机复起与 10 件共享 `blood_revival:per_battle:1`，确定性 capstone 替代概率版；换装不刷新。
-- **Origin 约束**：吸血与低血附伤只认已知主直接段；排除 overkill、extra segment、DOT/upkeep、terrain、reflection、自伤、装备/set-generated 和 trigger skill。低血判断在每段结算前独立快照，真实多段不得按 cast 去重。
-- **Typed owner / gap**：actual HP damage、heal basis points/cap、pre-segment HP、lethal ordering、next-turn AP、per-battle persistent source、preview/AI mutation safety。
+- **单件**：六件特效已按审查方案 typed 化（品血猎物标记、储血与回流/倾泻、血吸、循血、血液反噬与血雾、心脉共振放血），细节与实现偏差见当前实现文档。原稿“饥渴”“感知流血生物”“血液上加速”等无正式 owner 的效果未实现。
+- **旧方案（10 件、2/4/6/8/10）**：吸血 10%→25% 逐档纯数值递增、10 件确定性复起与下次行动 +1 AP；因门槛职责重复、低档吸血过弱、法术范围吸血失控而被上述方案取代。
 
 ### Set 30 幻影骑士（`phantom_rider_set`；成员文档名“幽灵骑士”）
 
@@ -659,7 +657,7 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 | 26 | `armor_bounty_hunter_head`<br>`armor_bounty_hunter_body`<br>`armor_bounty_hunter_hands`<br>`armor_bounty_hunter_feet`<br>`acc_bounty_hunter_cloak`<br>`acc_bounty_hunter_necklace`<br>`acc_bounty_hunter_ring_1`<br>`acc_bounty_hunter_ring_2`<br>`acc_bounty_hunter_trinket`<br>`acc_bounty_hunter_badge` |
 | 27 | `armor_plague_doctor_head`<br>`armor_plague_doctor_body`<br>`armor_plague_doctor_hands`<br>`armor_plague_doctor_feet`<br>`acc_plague_doctor_cloak`<br>`acc_plague_doctor_necklace`<br>`acc_plague_doctor_ring_1`<br>`acc_plague_doctor_ring_2`<br>`acc_plague_doctor_trinket`<br>`acc_plague_doctor_badge` |
 | 28 | `armor_moonshadow_dancer_head`<br>`armor_moonshadow_dancer_body`<br>`armor_moonshadow_dancer_hands`<br>`armor_moonshadow_dancer_feet`<br>`acc_moonshadow_dancer_cloak`<br>`acc_moonshadow_dancer_necklace`<br>`acc_moonshadow_dancer_ring_1`<br>`acc_moonshadow_dancer_ring_2`<br>`acc_moonshadow_dancer_trinket`<br>`acc_moonshadow_dancer_badge` |
-| 29 | `armor_blood_knight_head`<br>`armor_blood_knight_body`<br>`armor_blood_knight_hands`<br>`armor_blood_knight_feet`<br>`acc_blood_knight_cloak`<br>`acc_blood_knight_necklace`<br>`acc_blood_knight_ring_1`<br>`acc_blood_knight_ring_2`<br>`acc_blood_knight_trinket`<br>`acc_blood_knight_badge` |
+| 29 | `armor_blood_knight_head`<br>`armor_blood_knight_body`<br>`armor_blood_knight_hands`<br>`armor_blood_knight_feet`<br>`acc_blood_knight_cloak`<br>`acc_blood_knight_necklace`<br>（已落地为 6 件；`acc_blood_knight_ring_1`、`acc_blood_knight_ring_2`、`acc_blood_knight_trinket`、`acc_blood_knight_badge` 已移出套装） |
 | 30 | `armor_phantom_rider_head`<br>`armor_phantom_rider_body`<br>`armor_phantom_rider_hands`<br>`armor_phantom_rider_feet`<br>`acc_phantom_rider_cloak`<br>`acc_phantom_rider_necklace`<br>`acc_phantom_rider_ring_1`<br>`acc_phantom_rider_ring_2`<br>`acc_phantom_rider_trinket`<br>`acc_phantom_rider_badge` |
 | 31 | `armor_wind_whisperer_head`<br>`armor_wind_whisperer_body`<br>`armor_wind_whisperer_hands`<br>`armor_wind_whisperer_feet`<br>`acc_wind_whisperer_cloak`<br>`acc_wind_whisperer_necklace`<br>`acc_wind_whisperer_ring_1`<br>`acc_wind_whisperer_ring_2`<br>`acc_wind_whisperer_trinket`<br>`acc_wind_whisperer_badge` |
 | 32 | `armor_wave_walker_head`<br>`armor_wave_walker_body`<br>`armor_wave_walker_hands`<br>`armor_wave_walker_feet`<br>`acc_wave_walker_cloak`<br>`acc_wave_walker_necklace`<br>`acc_wave_walker_ring_1`<br>`acc_wave_walker_ring_2`<br>`acc_wave_walker_trinket`<br>`acc_wave_walker_badge` |
@@ -696,7 +694,7 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ## Claim status
 
-- `GS01-34-MEMBERS`：文档候选已固定显式 10-member 清单；Set 11 因跨套 ID/tag 冲突为 blocked，其他清单仍需未来 registry/resource 校验落地。
-- `GS01-34-TOPOLOGY`：planned content redesign；本文给出每套主题驱动 4/5 档拓扑与 10 件 capstone，尚无 Resource。
-- `GS01-34-RUNTIME`：not landed；当前逐 item attribute 聚合不能执行 membership、threshold、usage、replacement、领域、形态或逐段合同。
+- `GS01-34-MEMBERS`：mixed；Set 4 已按显式 10-member 清单注册，Set 29 已按批准的 6-member 例外注册；Set 11 因跨套 ID/tag 冲突为 blocked，其余清单仍需未来 registry/resource 校验落地。
+- `GS01-34-TOPOLOGY`：mixed；Set 4 已有正式 `3/6/9/10` JSON，Set 29 已有正式 `2/4/6` JSON，其他条目仍是主题驱动的 planned content redesign。
+- `GS01-34-RUNTIME`：mixed；Set 4 与 Set 29 已接入各自的正式 typed owner，其余条目不能从这些实现推断为已落地。
 - `GS01-34-BALANCE`：document-calibrated；已按冻结十件总价/静态底盘保守、标准或补强分档，但尚未通过正式同级战斗模拟。
