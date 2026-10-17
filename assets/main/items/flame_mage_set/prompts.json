@@ -1,0 +1,99 @@
+{
+  "set_id": "flame_mage_set",
+  "generator": "built-in image_gen",
+  "use_case": "stylized-concept",
+  "transparent_background": true,
+  "common_prompt": "Use case: stylized-concept. Asset type: one production fantasy RPG inventory equipment icon, from a coherent legendary set called Ashen Ring, Undying Flame. Make a single isolated equipment object, no person, on a genuinely transparent background. Square image. Style: premium hand-painted 2D dark fantasy game icon, thick crisp charcoal contours, angular faceted painterly shading, deliberate large readable shapes, restrained wear, NOT photorealism, NOT pixel art, NOT 3D render. Shared materials: ash-charcoal cloth or blackened steel, muted antique gold edges, ember orange and deep vermilion focal glow. High-contrast rim lighting, clearly readable silhouette and one principal fire motif at 48 to 72 pixels. Object centered occupying about 82% of square, fully visible with 8% safety margin, keep all effects close to object. No background, no floor, no cast shadow panel, no card frame, no words, letters, numbers, logos, watermark, no huge flames obscuring the equipment. Transparent negative space including holes.",
+  "entries": [
+    {
+      "item_id": "armor_flame_mage_head",
+      "name": "烈焰法师兜帽",
+      "file": "armor_flame_mage_head.png",
+      "subject_prompt": "Subject: a single empty mage hood with a short cowl collar, front three-quarter view. Low angular pointed hood, dark hollow face opening WITHOUT any head or face, ash-charcoal heavy cloth, antique gold rim shaped like a broken crown, a small bright orange ember gem at the forehead, two short red ember seams along the collar. Strong triangular hood silhouette; this is only headgear, no robe or torso.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "8B67F9F6C97124938B7F83BCA7A7F767603162FB533911E1F4D03AF08C97ABCC"
+    },
+    {
+      "item_id": "armor_flame_mage_body",
+      "name": "烈焰法袍",
+      "file": "armor_flame_mage_body.png",
+      "subject_prompt": "Subject: a single complete long sleeved wizard robe, unworn, front three-quarter view. NO hood or cloak. Wide angular shoulders and long split lower skirt, charcoal-black fabric with deep dark crimson lining, antique gold geometric trim, a circular glowing ember clasp at the chest and a tapering phoenix-flame embroidered motif near the hem. Open empty neckline, sleeves clearly separated from body, compact bell-shaped silhouette. Complete garment from neckline to hem.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "2C2CBB4C7048D1AA965EC67358289CD4D696F18C44FCF2D264EC49DA21FE2320"
+    },
+    {
+      "item_id": "armor_flame_mage_hands",
+      "name": "烈焰法师护腕",
+      "file": "armor_flame_mage_hands.png",
+      "subject_prompt": "Subject: a matched pair of short mage bracers, two empty open-ended forearm cuffs, staggered diagonally with the larger one in front. Blackened steel plates over charcoal leather, thick antique gold rims, a single bold orange branching ember fissure down each cuff, three short flame-shaped raised plates. These are bracers, no gloves, no hands, no arms. Crisp cylindrical cuff openings visible.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "0D39F5A664D8713EF799A65569E0BE3EDC7C1D79302570051E157E0A3486D5B9"
+    },
+    {
+      "item_id": "armor_flame_mage_feet",
+      "name": "烈焰法师便鞋",
+      "file": "armor_flame_mage_feet.png",
+      "subject_prompt": "Subject: a matched pair of low ankle mage shoes, one larger in the foreground and the second behind, both toe profiles visible pointing toward lower left. Soft charcoal leather with antique gold angular straps, deep crimson lining, compact orange ember inset at each ankle, a short restrained ember trail hugging the heel. Practical low shoes, NOT tall boots, no legs, no feet outside shoes.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "29931630EB073E84BC1F51B80D23329FC24A9AF637FAEC3A5C8FD183FC3258B0"
+    },
+    {
+      "item_id": "acc_flame_mage_cloak_4",
+      "name": "烈焰法师斗篷",
+      "file": "acc_flame_mage_cloak_4.png",
+      "subject_prompt": "Subject: a single flowing shoulder cloak seen from three-quarter rear, no hood, no sleeves, no body. Broad crescent shoulder yoke in blackened metal and antique gold, charcoal cloth spreading into three broad phoenix-tail-shaped tapered folds, red lining visible along one curled edge, small warm orange ember stitching near the tail. Strong fan-shaped asymmetrical cape silhouette distinct from a full robe; top clasp visible at the side.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "EDB8A987D6E782D870FD99082A83F7C978891D930E7B5F0039CF14D323A8533B"
+    },
+    {
+      "item_id": "acc_flame_mage_necklace_4",
+      "name": "烈焰法师项链",
+      "file": "acc_flame_mage_necklace_4.png",
+      "subject_prompt": "Subject: one complete necklace, a thick dark antique-gold chain making an open oval loop with a large pendant at the bottom. Pendant is a vertical teardrop-shaped glowing orange-red ember crystal cradled by three blackened gold talons, one small geometric flame emblem inset. Show all of the chain and the pendant, transparent empty area inside the chain loop. Pendant dominant, chunky chain links, extremely readable.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "290672F86A1ADEF8700C989DE9CF1871CACA400B6CB2FDECF1A2573805448F7A"
+    },
+    {
+      "item_id": "acc_flame_mage_ring_1_4",
+      "name": "烈焰法师戒指·燃烧",
+      "file": "acc_flame_mage_ring_1_4.png",
+      "subject_prompt": "Subject: one powerful burning ring in close three-quarter view, broad circular blackened steel band edged in antique gold. A pointed brilliant red-orange faceted ember gem held in three upward claw prongs, a compact sharp flame rising from the gem, aggressive angular crown setting. Large clearly visible empty hole through the ring. Dominant upward flame and triangular red stone; distinguish from a round smooth conversion ring. No other jewelry.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "24A15450B9BC5BEE0699B1AE74F88ED55FC8B1E9D3547726097ABFA47C5E6BFE"
+    },
+    {
+      "item_id": "acc_flame_mage_ring_2_4",
+      "name": "烈焰法师戒指·转化",
+      "file": "acc_flame_mage_ring_2_4.png",
+      "subject_prompt": "Subject: one conversion ring in close three-quarter view, broad round antique gold band with charcoal enamel inlay. Its large ROUND face contains two thick curling bands forming a clockwise circular return-flow motif around a pale amber glowing round ember, one orange arc and one dark bronze arc. Calm contained circular magic, no upward flame, no pointed claws. Clearly visible empty hole through ring, rounded silhouette, distinguish from aggressive burning ring. No other jewelry.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "0D3C889B85C19EDA9523EB5053DC58514888D9F203A515F8F0FC21B8FD0C102A"
+    },
+    {
+      "item_id": "acc_flame_mage_trinket_4",
+      "name": "烈焰法师灰烬之瓶",
+      "file": "acc_flame_mage_trinket_4.png",
+      "subject_prompt": "Subject: one small squat round-bellied ash flask, three-quarter view, thick smoky charcoal glass with a broad short neck, blackened bronze stopper and antique gold shoulder bands. Inside visible bright orange embers suspended above dark ash, brightest at center. A single broken-circle seal on the flask front, compact strap loop on the stopper, no chain. Clear bottle silhouette, contained internal fire rather than external flames, no writing.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "04B83983BF1BF2028B4E1ACDFDCFDC43DE23D500323136326D3F59F92BF305BD"
+    },
+    {
+      "item_id": "acc_flame_mage_badge_4",
+      "name": "烈焰法师徽章",
+      "file": "acc_flame_mage_badge_4.png",
+      "subject_prompt": "Subject: one solid circular legendary mage badge, front three-quarter view. Antique gold medallion with a broken outer ring and blackened charcoal enamel center; bold raised emblem of a single upward orange-red flame embraced by two angular gold wings. Two very short dark crimson ribbon tabs beneath, no chain. Strong compact circular crest silhouette, large readable emblem, NOT a shield, no writing.",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "44DEF6D5C59047558602921607FFFE7820D3221352CD0495A41E03EF9913E910"
+    }
+  ]
+}

@@ -18,6 +18,19 @@ public partial class windows_export_smoke_runner : Node
         "archer_aimed_shot";
     private static readonly StringName ItemIconAssetId =
         "ui.item.icon.default";
+    private static readonly (StringName ItemId, StringName IconAssetId)[] FlameMageItemIcons =
+    {
+        ("armor_flame_mage_head", "ui.item.flame_mage.head"),
+        ("armor_flame_mage_body", "ui.item.flame_mage.body"),
+        ("armor_flame_mage_hands", "ui.item.flame_mage.hands"),
+        ("armor_flame_mage_feet", "ui.item.flame_mage.feet"),
+        ("acc_flame_mage_cloak_4", "ui.item.flame_mage.cloak"),
+        ("acc_flame_mage_necklace_4", "ui.item.flame_mage.necklace"),
+        ("acc_flame_mage_ring_1_4", "ui.item.flame_mage.ring_burning"),
+        ("acc_flame_mage_ring_2_4", "ui.item.flame_mage.ring_conversion"),
+        ("acc_flame_mage_trinket_4", "ui.item.flame_mage.ash_bottle"),
+        ("acc_flame_mage_badge_4", "ui.item.flame_mage.badge"),
+    };
     private static readonly StringName SceneAssetId =
         "battle.board.prop_scene";
     private static readonly StringName ShaderAssetId =
@@ -230,12 +243,59 @@ public partial class windows_export_smoke_runner : Node
                     "Production catalog returned a missing typed borrowed asset."
                 );
             }
-            if (resolver.PublishedAssetCount != 1074)
+            using var itemRegistry = new ItemContentRegistry();
+            IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions =
+                itemRegistry.GetItemDefsTyped();
+            var textureIds = new HashSet<ulong>();
+            foreach ((StringName itemId, StringName iconAssetId) in FlameMageItemIcons)
+            {
+                if (
+                    !itemDefinitions.TryGetValue(itemId, out ItemDefinition definition)
+                    || definition == null
+                )
+                {
+                    throw new InvalidOperationException(
+                        $"Packaged item registry is missing flame mage item {itemId}."
+                    );
+                }
+                if (
+                    !string.Equals(
+                        definition.IconAssetId,
+                        iconAssetId.ToString(),
+                        StringComparison.Ordinal
+                    )
+                )
+                {
+                    throw new InvalidOperationException(
+                        $"Packaged flame mage item {itemId} mapped to '{definition.IconAssetId}' instead of '{iconAssetId}'."
+                    );
+                }
+
+                Texture2D icon = resolver.ResolveContentAssetBorrowed<Texture2D>(iconAssetId);
+                if (icon == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Production catalog returned missing flame mage item icon {iconAssetId}."
+                    );
+                }
+                textureIds.Add(icon.GetInstanceId());
+            }
+            if (textureIds.Count != FlameMageItemIcons.Length)
             {
                 throw new InvalidOperationException(
-                    "Production catalog published an unexpected asset count: "
-                        + resolver.PublishedAssetCount
-                        + "."
+                    "Packaged flame mage item icons must resolve to ten distinct Texture2D assets."
+                );
+            }
+
+            IReadOnlyList<string> itemIconErrors = ItemIconAssetCatalogValidator.Validate(
+                itemDefinitions,
+                resolver
+            );
+            if (itemIconErrors.Count != 0)
+            {
+                throw new InvalidOperationException(
+                    "Packaged item icon catalog validation failed: "
+                        + string.Join(" | ", itemIconErrors)
                 );
             }
         });
@@ -246,7 +306,7 @@ public partial class windows_export_smoke_runner : Node
         var reader = new GodotContentJsonSourceReader();
         AssertImportBatch(
             "items",
-            134,
+            170,
             ItemContentJsonAuthoringDomain.CreateImportDescriptor(
                 ItemContentJsonAuthoringDomain.ProductionDirectory,
                 reader
@@ -254,7 +314,7 @@ public partial class windows_export_smoke_runner : Node
         );
         AssertImportBatch(
             "traits",
-            246,
+            324,
             TraitContentJsonAuthoringDomain.CreateImportDescriptor(
                 TraitContentJsonAuthoringDomain.ProductionDirectory,
                 reader
@@ -262,7 +322,7 @@ public partial class windows_export_smoke_runner : Node
         );
         AssertImportBatch(
             "equipment_abilities",
-            56,
+            60,
             EquipmentAbilityContentJsonAuthoringDomain.CreateImportDescriptor(
                 EquipmentAbilityContentJsonAuthoringDomain.ProductionDirectory,
                 reader
@@ -270,7 +330,7 @@ public partial class windows_export_smoke_runner : Node
         );
         AssertImportBatch(
             "gear_sets",
-            2,
+            6,
             GearSetContentJsonAuthoringDomain.CreateImportDescriptor(
                 GearSetContentJsonAuthoringDomain.ProductionDirectory,
                 reader

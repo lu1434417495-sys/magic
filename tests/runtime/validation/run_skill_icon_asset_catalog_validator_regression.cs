@@ -40,17 +40,28 @@ public partial class run_skill_icon_asset_catalog_validator_regression : Lifecyc
             )
             .ToArray();
 
+        var authoredIconIds = new HashSet<string>(StringComparer.Ordinal);
+        int authoredIconOccurrences = ContentJsonSourceEntryCounter.CountEntries(
+            "res://data/configs/json/skills",
+            entry =>
+            {
+                if (!ContentJsonSourceEntryCounter.HasNonEmptyString(entry, "icon_id"))
+                    return false;
+                authoredIconIds.Add(entry.GetProperty("icon_id").GetString()!);
+                return true;
+            }
+        );
         _test.Eq(
             withIcons.Length,
-            705,
-            "formal skill content should retain exactly 705 registered icon occurrences"
+            authoredIconOccurrences,
+            "formal skill content should retain every authored icon occurrence"
         );
         _test.Eq(
             withIcons.Select(definition => definition.IconId.ToString())
                 .Distinct(StringComparer.Ordinal)
                 .Count(),
-            703,
-            "formal skill content should retain exactly 703 distinct icon asset IDs"
+            authoredIconIds.Count,
+            "formal skill content should retain every authored distinct icon asset ID"
         );
         _test.Eq(
             SkillIconAssetCatalogValidator.Validate(

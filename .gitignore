@@ -9,6 +9,8 @@
 !assets/main/battle/units/player/*_attack/*.png.import
 # Fireball flipbook needs transparent edges and mipmaps at battle camera scales.
 !assets/main/battle/effects/fireball/fire_atlas.png.import
+# Dedicated flame-mage item icons keep mipmaps for small inventory previews.
+!assets/main/items/flame_mage_set/*.png.import
 *.translation
 
 # OS/editor noise

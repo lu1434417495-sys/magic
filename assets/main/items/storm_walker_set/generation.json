@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "collection": "storm_walker_set",
+  "generator": "built-in image_gen",
+  "created": "2026-10-17",
+  "format": "PNG with original generated alpha",
+  "source_dimensions": [1254, 1254],
+  "processing": "Selected outputs copied byte-for-byte; original alpha preserved; Godot handles UI scaling.",
+  "art_direction": "深色钢铁、黄铜边饰、靛蓝织物与青蓝雷光；独立轮廓，透明背景；雷霆与疾风戒指分别使用闪电和旋风造型。",
+  "entries": [
+    {
+      "key": "head",
+      "item_id": "armor_storm_walker_head",
+      "asset_id": "item.storm_walker.head",
+      "file": "head.png",
+      "generated_source_file": "exec-6c9d91e1-4702-4812-9bd7-9b08017d9691.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One open storm-warrior circlet crown, three-quarter front view. Low broad dark steel band with brass rims, bold angular stepped lightning-bolt-shaped central crest surrounding one faceted electric-cyan diamond, two swept-back angular side vanes. Unmistakable hollow crown silhouette, not a helmet or royal tall crown; no crescent moons."
+    },
+    {
+      "key": "body",
+      "item_id": "armor_storm_walker_body",
+      "asset_id": "item.storm_walker.body",
+      "file": "body.png",
+      "generated_source_file": "exec-d2504efc-ed85-4bc8-8148-2b24a145b407.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One empty short-sleeved storm-warrior chainmail hauberk, front three-quarter view, broad heavy steel chainmail torso with dark indigo padded underlayer, restrained brass collar and waist rims, angular shoulder caps, bold central cyan lightning-shaped chest clasp. Clearly readable mail texture in broad groups. No head, arms, limbs, mannequin, skirt, cloak, or weapon."
+    },
+    {
+      "key": "hands",
+      "item_id": "armor_storm_walker_hands",
+      "asset_id": "item.storm_walker.hands",
+      "file": "hands.png",
+      "generated_source_file": "exec-808d520a-bd59-4a57-a00b-0c616ca00225.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One coherent pair of empty armored gauntlets, one forward and the other offset behind. Dark steel articulated fingers and plated cuffs over indigo leather, brass zigzag knuckle guards and one bright cyan lightning inset on each back of hand. Show complete fingers and cuffs with chunky readable shapes, no actual human hands or arms."
+    },
+    {
+      "key": "feet",
+      "item_id": "armor_storm_walker_feet",
+      "asset_id": "item.storm_walker.feet",
+      "file": "feet.png",
+      "generated_source_file": "exec-bcae7681-1db3-4c50-866f-9ba1cf0c67da.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One coherent pair of dark steel greaves integrated with sturdy armored boots, one foreground in three-quarter view and the second behind. Tall angular shin plates, brass lightning-shaped ridge down each shin, restrained cyan ankle insets, indigo leather straps, distinct boot toes and shins, not soft ranger boots. No legs or person."
+    },
+    {
+      "key": "cloak",
+      "item_id": "acc_storm_walker_cloak_6",
+      "asset_id": "item.storm_walker.cloak",
+      "file": "cloak.png",
+      "generated_source_file": "exec-f64d5b05-845a-41eb-90dd-a0f3a9fc862d.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One empty hooded storm cloak, thick indigo-blue outer fabric and pale cool-gray lining, broad wind-swept triangular silhouette with generous folds, angular brass lightning clasp beneath the empty hood, two bold brass zigzag edge trims. Read as cloth rather than armor. No person or body within, no floating particles."
+    },
+    {
+      "key": "necklace",
+      "item_id": "acc_storm_walker_necklace_6",
+      "asset_id": "item.storm_walker.necklace",
+      "file": "necklace.png",
+      "generated_source_file": "exec-7262b46e-4aef-42e8-a303-c14109f0398e.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One substantial storm necklace: clearly continuous long oval loop of chunky dark steel links in the upper half, ending in a large faceted cyan prism pendant enclosed in an angular brass lightning-cage. Necklace chain and pendant both bold enough to read at 96px. Three-quarter frontal view. No crescent or star shapes, no detached gems."
+    },
+    {
+      "key": "ring_1",
+      "item_id": "acc_storm_walker_ring_1_6",
+      "asset_id": "item.storm_walker.ring_1",
+      "file": "ring_1.png",
+      "generated_source_file": "exec-dd8cb6e7-09c5-4abc-ac69-430cc61f90c9.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One THUNDER signet ring in three-quarter close-up: thick dark steel circular band with brass sides, broad raised angular shield-shaped setting bearing one unmistakable large bright cyan zigzag LIGHTNING BOLT. Show circular hole and bold electric bolt setting. Heavy and angular, distinct from a wind spiral ring. No chain or other ring."
+    },
+    {
+      "key": "ring_2",
+      "item_id": "acc_storm_walker_ring_2_6",
+      "asset_id": "item.storm_walker.ring_2",
+      "file": "ring_2.png",
+      "generated_source_file": "exec-4250fc0a-f048-41a8-8400-8eba7fe28333.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One GALE ring in three-quarter close-up: slim but clearly visible dark steel circular band with brass rim, raised broad sweeping three-vane SPIRAL turbine-like setting curling around a pale cyan center. Distinct airy swirling silhouette with open negative spaces; absolutely no lightning-bolt motif on this ring. Show circular ring hole, one ring only, no chain."
+    },
+    {
+      "key": "trinket",
+      "item_id": "acc_storm_walker_trinket_6",
+      "asset_id": "item.storm_walker.trinket",
+      "file": "trinket.png",
+      "generated_source_file": "exec-1ee2a863-0fa3-4b53-84be-dc36be51615c.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One squat stoppered storm bottle, rounded broad transparent smoky blue glass body held in angular dark steel and brass ribs, short neck and heavy sealed metal stopper. Inside glass a clearly visible tiny coiling storm cloud with one large bright cyan forked lightning stroke; keep effect enclosed inside bottle. Bold bottle silhouette, brass side carrying loop attached near neck. No liquid potion label, no text, no loose sparks."
+    },
+    {
+      "key": "badge",
+      "item_id": "acc_storm_walker_badge_6",
+      "asset_id": "item.storm_walker.badge",
+      "file": "badge.png",
+      "generated_source_file": "exec-e3249778-3ae8-4dc3-a3c6-0f4722add2dc.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE square fantasy RPG inventory equipment icon, final production asset for Storm Walker legendary ten-piece set. Hand-painted semi-realistic dark fantasy illustration matching a polished RPG equipment inventory. Shared visual language: dark gunmetal steel, worn brass edge accents, storm-indigo leather or cloth, controlled vivid electric-cyan inset crystals and lightning-shaped metalwork. Chunky crisp highlights from upper left, strong value separation, bold distinct silhouette readable at actual 96x96 and 64x64 pixels; avoid visual noise and tiny filigree. Isolated item or coherent pair centered, entirely visible, occupies 82-88 percent of a square canvas, safe transparent margin. Genuine transparent alpha background. No background scene, ground, shadow plane, UI frame, border, text, watermark, person, mannequin, hands holding object, extra props. No enormous aura or scattered particles. Subject: One compact broad heraldic storm badge, a thick dark gunmetal shield-shaped brooch with sturdy brass rim and a raised large cyan lightning bolt crossing three broad silver wind bars. Slight three-quarter front view to show thickness. Clearly flat emblem or pin with no chain, no circular ring hole, no jewel necklace loop. Bold clean shapes readable at small scale."
+    }
+  ]
+}

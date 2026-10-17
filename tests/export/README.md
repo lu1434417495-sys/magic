@@ -15,6 +15,15 @@ registry and verifies preset/root/mounted/shared stable-ID closure, verifies
 three expected nonzero failure cases, and deletes the exported binaries when
 the run ends.
 
+The success case also resolves the ten flame mage items from the packaged item
+registry, checks each item's exact icon ID, requires ten distinct textures, and
+validates every configured item icon. The launcher rejects export output that
+scans architecture-tool `bin`/`obj` files; `tools/architecture/.gdignore` keeps
+those build-only files outside the Godot resource scan.
+The preset also excludes `assets/**/*.json`: asset generation prompts and atlas
+provenance stay in source control but are not production gameplay JSON or
+runtime asset definitions.
+
 The official release template does not expose editor-only `--script` or scene
 override flags. The runner therefore writes an untracked `override.cfg` beside
 the temporary executable. That file selects the smoke scene and test-only

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "collection": "silvermoon_ranger",
+  "generator": "built-in image_gen",
+  "created": "2026-10-15",
+  "format": "PNG with original generated alpha",
+  "source_dimensions": [1254, 1254],
+  "art_direction": "银白金属、深蓝皮革、冰蓝月光石；独立轮廓，透明背景，实际仓库96px显示",
+  "entries": [
+    {
+      "key": "head",
+      "asset_id": "item.silvermoon_ranger.head",
+      "file": "head.png",
+      "generated_source_file": "exec-7c621c6f-42c8-4acc-b90d-b1078d65d99b.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: A low open silver ranger circlet/diadem, NOT a tall royal crown or helmet. Broad upward crescent at center with a blue moonstone, two tapered leaf-like silver sides wrapping backward, dark navy padded inner band. Three-quarter front view; unmistakable crown/circlet silhouette."
+    },
+    {
+      "key": "body",
+      "asset_id": "item.silvermoon_ranger.body",
+      "file": "body.png",
+      "generated_source_file": "exec-ded1f73d-aa2d-4e5f-a447-b3698f33096f.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: One fitted ranger chainmail torso armor with short sleeves, dark midnight-blue leather shoulder guards and waist straps, silver chainmail body rendered in broad readable texture, a large crescent clasp at upper chest. No head, limbs, mannequin, cloak or weapon. Three-quarter front view; unmistakable short-sleeved torso silhouette."
+    },
+    {
+      "key": "hands",
+      "asset_id": "item.silvermoon_ranger.hands",
+      "file": "hands.png",
+      "generated_source_file": "exec-aff63e1b-3f9b-4610-8373-aab92826ebf8.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: One coherent pair of ranger gloves, full-finger midnight-navy leather with short silver-plated bracers at the wrists, a large silver crescent on each back of hand. One glove angled forward, other offset behind so glove fingers and cuff silhouettes read clearly. Empty gloves only, no human hands, no oversized gauntlet armor."
+    },
+    {
+      "key": "feet",
+      "asset_id": "item.silvermoon_ranger.feet",
+      "file": "feet.png",
+      "generated_source_file": "exec-5b4cd9a9-8e41-4f5c-bcae-5baf905929e2.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: One coherent pair of supple ranger boots, mid-calf midnight-navy leather, turned soft cuffs, broad silver crescent buckles and light silver toe trim, modest practical low heels. Three-quarter side view, one boot forward one slightly behind, clear toes and two shafts. Empty boots, no legs."
+    },
+    {
+      "key": "cloak",
+      "asset_id": "item.silvermoon_ranger.cloak",
+      "file": "cloak.png",
+      "generated_source_file": "exec-8ca33731-9645-4937-a00e-9b2c8ac8a9ab.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: One empty ranger hooded cloak, midnight-navy outer cloth with luminous pale-silver lining, a strong triangular draped silhouette, large silver crescent clasp below the hood opening, just two elegant silver edge bands. Hood is empty and dark; no person or body inside. Cloth folds broad and readable, slight sideways sweep, fully visible."
+    },
+    {
+      "key": "necklace",
+      "asset_id": "item.silvermoon_ranger.necklace",
+      "file": "necklace.png",
+      "generated_source_file": "exec-27c3aa24-a892-4162-a5ca-6eb6c8d1134f.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: One silver necklace with a substantial visibly continuous oval loop of chunky silver links occupying upper half, and a broad horizontal crescent moon pendant holding one round icy-blue moonstone at the bottom. Clearly read as NECKLACE with long chain, distinct from a standalone crystal charm. Crescent pendant large enough to read at inventory scale."
+    },
+    {
+      "key": "ring_1",
+      "asset_id": "item.silvermoon_ranger.ring_1",
+      "file": "ring_1.png",
+      "generated_source_file": "exec-d2917d51-38c5-480f-bb9c-8f08f35a01c3.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: A single silver Moontrace ranger signet ring seen in three-quarter close view. Thick visible circular band lined midnight-blue, elevated open crescent-moon bezel cupping a round icy-blue moonstone. Crescent tips unmistakable and broad. Angled so both the round ring hole and moon setting are visible. No chain. Clearly one ring."
+    },
+    {
+      "key": "ring_2",
+      "asset_id": "item.silvermoon_ranger.ring_2",
+      "file": "ring_2.png",
+      "generated_source_file": "exec-f2d101b4-8c8c-4cf2-a1be-e0fd43201e7f.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: A single silver Startrace ranger ring seen in three-quarter close view. Thick visible circular band with a dark navy enamel stripe, bold SIX-POINT star-shaped silver bezel holding one deep sapphire-blue faceted hexagonal stone. Geometric pointed star silhouette must clearly distinguish this from a crescent-moon ring. Angled so ring hole and star setting visible. No chain. Clearly one ring."
+    },
+    {
+      "key": "trinket",
+      "asset_id": "item.silvermoon_ranger.trinket",
+      "file": "trinket.png",
+      "generated_source_file": "exec-b6158387-e36b-4b95-a788-c70ffb05b3f1.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: A single Moonshadow magical charm: large elongated faceted icy-blue TEARDROP crystal suspended inside an open crescent-shaped silver cage with dark navy inset; small attachment loop at top only, NO chain. Strong vertical teardrop silhouette, big luminous crystal center, compact silver crescent arms around the crystal. This standalone crystal amulet must look distinct from a linked necklace and rings."
+    },
+    {
+      "key": "badge",
+      "asset_id": "item.silvermoon_ranger.badge",
+      "file": "badge.png",
+      "generated_source_file": "exec-40ca9edb-79a1-4ae5-ac09-1f9e38c032ca.png",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy RPG inventory equipment icon, production game asset. Silvermoon Ranger legendary equipment collection. Hand-painted semi-realistic dark fantasy inventory illustration, bold clean silhouette, silver-white metal, midnight-navy leather, restrained icy-blue moonstone accents, crisp chunky highlights from upper left, high local contrast, readable at 64x64 pixels, no tiny filigree dependence. Isolated single equipment item or coherent pair, centered, fully visible, occupy 80-88 percent of square canvas with safe empty margin. Genuine transparent background and clean alpha edges. No scene, floor, frame, border, UI, letters, numbers, watermark, person, hands holding the object, or unrelated props. Avoid excessive glow, particles, photoreal product photography. Subject: One ranger heraldic badge/brooch, NOT a combat shield: compact flat shield-shaped midnight-blue enamel pin edged in thick silver, a bright round FULL MOON medallion in the upper center, TWO small crossed silver arrows embossed below it. Strong heraldic shield silhouette with a pointed base and silver rim. Moon and crossed arrows are broad simple raised shapes. No letters, no chain, no weapon prop outside the badge."
+    }
+  ]
+}
