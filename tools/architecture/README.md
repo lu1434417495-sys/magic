@@ -3,6 +3,10 @@
 `Magic.ArchitectureAnalyzers` is the semantic dependency-gate spike described by
 `docs/archive/implementation-plans/landed/2026-07-26-code-structure-refactoring.md`.
 
+This directory is build-time tooling. Its `.gdignore` keeps the sources and
+transient `bin`/`obj` files out of Godot's resource scan and Windows export.
+MSBuild still reads the project reference and `AdditionalFiles` directly.
+
 Current scope:
 
 - loads exactly one `layer_rules.json` and `layer_baseline.json` from Roslyn
