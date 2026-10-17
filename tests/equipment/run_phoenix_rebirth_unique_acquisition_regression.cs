@@ -553,7 +553,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
             _test.Eq(pool?.RemainingInstanceCount ?? -1, 10, "resolver 阶段不得提前消费 world pool。");
 
             GameRuntimeBattleLootCommitService.BattleLootCommitResult commit =
-                runtime.CommitBattleLootToSharedWarehouseTyped(resolution);
+                BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, resolution, out _);
             _test.True(commit.Ok, $"随机装备掉落提交应成功：{commit.ErrorCode}");
             _test.Eq(commit.CommittedItemCount, 1, "命中凤凰池的随机装备掉落应提交一个实例。");
             _test.Eq(
@@ -655,7 +655,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                     );
                 }
                 GameRuntimeBattleLootCommitService.BattleLootCommitResult explicitCommit =
-                    runtime.CommitBattleLootToSharedWarehouseTyped(explicitResolution);
+                    BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, explicitResolution, out _);
                 _test.True(explicitCommit.Ok, "reserve 无对应实例时应以无掉落方式 fail closed。");
                 _test.Eq(
                     explicitCommit.CommittedItemCount,

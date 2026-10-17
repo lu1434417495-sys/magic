@@ -90,9 +90,7 @@ public partial class run_battle_loot_drop_luck_regression : LifecycleTestSceneTr
                 0,
                 "战斗层只应冻结 random_equipment request 与击杀者 luck，不应提前生成实例。"
             );
-            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = facade.CommitBattleLootToSharedWarehouseTyped(
-                resolutionResult
-            );
+            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = BattleLootSettlementTestSteps.StageAndConfirmDefault(facade, resolutionResult, out _);
 
             _test.Eq(
                 dropService.Calls.Count,
@@ -213,9 +211,7 @@ public partial class run_battle_loot_drop_luck_regression : LifecycleTestSceneTr
             BattleResolutionResult resolutionResult =
                 BattleObjectiveTestFactory.CreateEliminationResolution("player");
             resolutionResult.SetLootEntries(battleRuntime._active_loot_entries);
-            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = facade.CommitBattleLootToSharedWarehouseTyped(
-                resolutionResult
-            );
+            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = BattleLootSettlementTestSteps.StageAndConfirmDefault(facade, resolutionResult, out _);
 
             _test.True(commitResult.Ok, "没有玩家击杀归属时，战利品仍应能成功提交。");
             _test.Eq(dropService.Calls.Count, 1, "中立掉落路径应调用一次 equipment_drop_service。");
@@ -292,46 +288,41 @@ public partial class run_battle_loot_drop_luck_regression : LifecycleTestSceneTr
             BattleResolutionResult resolutionResult =
                 BattleObjectiveTestFactory.CreateEliminationResolution("player");
             resolutionResult.SetLootEntries(battleRuntime._active_loot_entries);
-            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = facade.CommitBattleLootToSharedWarehouseTyped(
-                resolutionResult
-            );
+            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult =
+                facade.StageBattleLootForSettlementTyped(resolutionResult);
 
-            _test.True(commitResult.Ok, "随机装备掉落遇到满包时仍应以丢失方式完成结算。");
+            _test.True(commitResult.Ok, "随机装备掉落遇到满包时仍应完成战后暂存。");
             _test.Eq(
                 commitResult.CommittedItemCount,
-                0,
-                "随机装备掉落满包时不应写入新装备实例。"
+                1,
+                "满包不影响战后暂存：随机装备应先生成实例，交给结算窗口决定去留。"
             );
             _test.Eq(
                 commitResult.OverflowEntryCount,
-                1,
-                "随机装备掉落满包时应记录 overflow entry。"
+                0,
+                "战后暂存不受容量限制，不应产生 overflow entry。"
             );
             _test.Eq(
-                resolutionResult.overflow_entries.Count,
-                1,
-                "随机装备掉落满包时应写入 BattleResolutionResult overflow_entries。"
+                facade.StagePendingBattleLoot("满包掉落测试", BattleOutcomeKind.PlayerSuccess, null),
+                "",
+                "暂存的随机装备应整理为待领取批次。"
             );
-            if (
-                resolutionResult.overflow_entries.Count > 0
-            )
+            PendingBattleLootState pending = facade.GetPartyState().PendingBattleLoot;
+            _test.Eq(pending?.Entries.Count ?? -1, 1, "待领取批次应包含满包时掉落的随机装备。");
+            if ((pending?.Entries.Count ?? 0) > 0)
             {
-                BattleLootEntry overflowEntry = resolutionResult.overflow_entries[0];
                 _test.Eq(
-                    overflowEntry?.ItemId.ToString() ?? "",
+                    pending.Entries[0].ItemId.ToString(),
                     "bronze_sword",
-                    "随机装备 overflow entry 应保留掉落装备 item_id。"
-                );
-                _test.Eq(
-                    overflowEntry?.Quantity ?? 0,
-                    1,
-                    "随机装备 overflow entry 应记录丢失件数。"
+                    "待领取条目应保留掉落装备 item_id。"
                 );
             }
+            RuntimeCommandResult settlement = facade.CommandConfirmBattleLootDefaultTyped();
+            _test.True(settlement.Ok, $"满包时默认结算应放弃放不下的装备。 {settlement.Message}");
             _test.Eq(
-                partyState.warehouse_state.equipment_instances.Count,
+                facade.GetPartyState().warehouse_state.equipment_instances.Count,
                 1,
-                "随机装备满包丢失时只应保留原有占位装备。"
+                "随机装备满包放弃时只应保留原有占位装备。"
             );
         }
         finally

@@ -106,6 +106,16 @@ item、weapon profile/dice、trait-roll group 与 equipment requirement 的 auth
 
 战斗战利品提交不复用普通仓库命令的 stage transaction。`GameRuntimeBattleLootCommitService` 经 `IGameRuntimeBattleLootCommitPort` 操作同一个 warehouse owner：每条掉落建立 opaque checkpoint，用于丢弃无定义或 payload 不合法的单条奖励；整批另有 checkpoint，在装备随机服务不可用这类致命错误时恢复此前全部掉落与 fate flags。service 不持有 `PartyState`、仓库/session/drop service 或 item catalog；战斗终局随后统一执行 party/world staging 与 canonical flush，任一步失败仍由外围 battle finalization transaction 完整回滚。
 
+### 战后战利品结算
+
+战斗掉落不再在战斗结算时直接入库，而是先交给玩家确认：
+
+1. **暂存。** `GameRuntimeBattleLootCommitService` 的掉落规则保持不变，包括合并、致命与非致命判定、灾厄碎片章节上限、唯一池取用与回滚检查点。facade 的 `IGameRuntimeBattleLootCommitPort` 把写入目标改为 `PartyWarehouseService.SetupUnboundedStaging(...)` 建立的暂存仓库。这个暂存仓库不受容量限制，并复用同一套分配器、词条服务和唯一装备失败关闭规则，因此随机装备在此时就生成稳定 ID、品质、耐久与词条，世界唯一原实例也在此时从唯一池取出。
+2. **阵亡回收。** `BattleRuntimeModule.EndBattle` 对非存活的持久队员调用 `IBattleRuntimeCharacterGateway.CommitBattleDeathTyped(...)`。`CharacterBattleWritebackService` 按 `EquipmentRules` 槽位顺序取下全部装备，经 typed `BattleDeathCommitResult` 与 `BattleEndResult.DeathCommitResults` 交回 facade，不再入库。`CharacterManagementModule` 显式实现的无返回值 `CommitBattleDeath` 会直接抛出异常，防止这些装备被静默丢弃。
+3. **生成待领取批次。** facade 的 `StagePendingBattleLoot(...)` 把暂存的堆叠、装备实例和阵亡遗物整理为 `PartyState.PendingBattleLoot`（`PendingBattleLootState`），随战后队伍状态一起持久化（SaveVersion 30）。每场胜利都会生成批次，即使没有物品；非胜利只在有阵亡遗物时生成。存在批次时，`BeginBattleStart` 拒绝开始新的战斗。待领取的装备实例计入存档实例 ID 唯一性校验与 session 分配器去重。
+4. **结算窗口。** `RuntimeModalKind.BattleLoot`（`battle_loot`）的优先级高于晋升与角色奖励，读档后同样会先弹出。该窗口不可直接关闭；窗口打开期间，换装也被阻止。`BattleLootSettlementWindow` 只持有本次勾选状态：玩家勾选要拿取的待领取条目，以及要丢弃的仓库物品（装备按实例丢弃，堆叠按物品丢弃全部数量，与仓库窗口语义一致）。容量预览来自 `BattleLootSettlementService.Preview(...)`，它在不受容量限制的副本上模拟“先丢弃、再按待领取顺序入库”，得到确认后的精确占用。默认选择按待领取顺序贪心装满剩余空位。
+5. **确认。** `CommandConfirmBattleLootTyped(...)` 先要求预览不超容，再在 party 与 world 的 `RuntimeTransaction` 中执行 `BattleLootSettlementService.Apply(...)`：装备保留原实例 ID，堆叠自动合并。未拿取的世界唯一原实例经 `TryReturnUniqueWorldEquipmentLoot` 退回隐藏储备池，其余放弃。之后清空批次并提交；提交失败时整体回滚，批次保留，可以重新确认。headless 可用 `loot confirm [take=...] [discard=...]`，快照中对应 `battle_loot` 段。
+
 ## 回归入口
 
 ```bash
@@ -114,6 +124,8 @@ godot --headless -s res://tests/world_map/runtime/run_world_map_runtime_proxy_re
 godot --headless -s res://tests/world_map/runtime/run_game_runtime_party_command_handler_regression.cs
 godot --headless -s res://tests/world_map/ui/run_party_management_window_regression.cs
 godot --headless -s res://tests/equipment/run_party_equipment_regression.cs
+godot --headless -s res://tests/runtime/facade/run_battle_death_salvage_capacity_regression.cs
+godot --headless -s res://tests/runtime/facade/run_battle_loot_settlement_regression.cs
 ```
 
 ## 安全约束

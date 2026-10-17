@@ -6,6 +6,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
 {
     private const int UniqueEquipmentRandomDropChancePercent = 5;
     private Func<int, int, int> _uniqueEquipmentDropRollRangeForTesting;
+    // 战后掉落先铸造进无容量上限的暂存仓库，再整理为待领取批次交给结算窗口；不直接写共享仓库。
+    private PartyWarehouseService _battle_loot_staging_service;
 
     internal void SetUniqueEquipmentDropRollRangeForTesting(
         Func<int, int, int> rollRange
@@ -35,26 +37,39 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
 
     bool IGameRuntimeBattleLootCommitPort.TryPrepareBattleLootCommit()
     {
-        if (
-            _party_state == null
-            || _party_warehouse_service == null
-            || _game_session == null
-        )
+        if (_party_state == null || _game_session == null)
             return false;
 
-        SetupPartyWarehouseService(
-            _party_warehouse_service,
-            _party_state,
-            _game_session.GetItemDefsTyped()
-        );
+        SetupBattleLootStaging(null);
         return true;
+    }
+
+    private void SetupBattleLootStaging(WarehouseState stagingState)
+    {
+        _battle_loot_staging_service ??= new PartyWarehouseService();
+        _battle_loot_staging_service.SetupUnboundedStaging(
+            _game_session?.GetItemDefsTyped(),
+            GetEquipmentInstanceIdAllocator(),
+            GetEquipmentTraitRollService(),
+            stagingState
+        );
+    }
+
+    // 取走本场暂存的掉落并清空暂存；没有暂存时返回空仓库状态。
+    internal WarehouseState TakeStagedBattleLoot()
+    {
+        WarehouseState staged =
+            _battle_loot_staging_service?.DuplicateStagingState() ?? new WarehouseState();
+        _battle_loot_staging_service?.Dispose();
+        _battle_loot_staging_service = null;
+        return staged;
     }
 
     IBattleLootCommitCheckpoint
         IGameRuntimeBattleLootCommitPort.CaptureBattleLootCommitCheckpoint()
     {
         return new BattleLootCommitCheckpoint(
-            _party_state?.warehouse_state,
+            _battle_loot_staging_service?.DuplicateStagingState(),
             _party_state?.CaptureFateRunFlagsTyped(),
             _world_map_data_context?.RootRuntimeData?.UniqueEquipmentPool
         );
@@ -70,20 +85,12 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
         )
             return;
 
-        _party_state.warehouse_state = typedCheckpoint.WarehouseState?.DuplicateState();
         _party_state.ApplyFateRunFlagsTyped(typedCheckpoint.FateRunFlags);
         _world_map_data_context?.RootRuntimeData?.RestoreUniqueEquipmentPool(
             typedCheckpoint.HadUniqueEquipmentPool,
             typedCheckpoint.UniqueEquipmentPool
         );
-        if (_party_warehouse_service != null && _game_session != null)
-        {
-            SetupPartyWarehouseService(
-                _party_warehouse_service,
-                _party_state,
-                _game_session.GetItemDefsTyped()
-            );
-        }
+        SetupBattleLootStaging(typedCheckpoint.WarehouseState);
     }
 
     BattleLootItemDefinitionKind
@@ -107,9 +114,9 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
         int quantity
     )
     {
-        if (_party_warehouse_service == null)
+        if (_battle_loot_staging_service == null)
             return BattleLootWarehouseAddResult.Unavailable(quantity);
-        var result = _party_warehouse_service.AddItemTyped(itemId, quantity);
+        var result = _battle_loot_staging_service.AddItemTyped(itemId, quantity);
         return new BattleLootWarehouseAddResult(
             result.ItemFound,
             result.IsEquipment,
@@ -123,9 +130,9 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
             EquipmentInstanceState equipmentInstance
         )
     {
-        if (_party_warehouse_service == null)
+        if (_battle_loot_staging_service == null)
             return BattleLootWarehouseAddResult.Unavailable(1);
-        var result = _party_warehouse_service.AddEquipmentInstanceTyped(equipmentInstance);
+        var result = _battle_loot_staging_service.AddEquipmentInstanceTyped(equipmentInstance);
         return new BattleLootWarehouseAddResult(
             result.ItemFound,
             result.IsEquipment,

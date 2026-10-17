@@ -54,9 +54,7 @@ public partial class run_fate_calamity_drop_regression : LifecycleTestSceneTree
                 ),
             });
 
-            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = facade.CommitBattleLootToSharedWarehouseTyped(
-                resolutionResult
-            );
+            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = BattleLootSettlementTestSteps.StageAndConfirmDefault(facade, resolutionResult, out _);
             _test.True(commitResult.Ok, "普通战 calamity 结算应能正常提交。");
             _test.Eq(
                 commitResult.CommittedItemCount,
@@ -128,9 +126,7 @@ public partial class run_fate_calamity_drop_regression : LifecycleTestSceneTree
                 ),
             });
 
-            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = facade.CommitBattleLootToSharedWarehouseTyped(
-                resolutionResult
-            );
+            GameRuntimeBattleLootCommitService.BattleLootCommitResult commitResult = BattleLootSettlementTestSteps.StageAndConfirmDefault(facade, resolutionResult, out _);
             _test.True(commitResult.Ok, "elite/boss 旁路掉落应能正常提交。");
             _test.Eq(
                 commitResult.CommittedItemCount,

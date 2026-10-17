@@ -29,6 +29,10 @@ public partial class PartyState
             ("reserve_member_ids", BuildStringList(reserve_member_ids)),
             ("member_states", BuildMemberStatesPlain(member_states)),
             ("pending_character_rewards", rewards),
+            (
+                "pending_battle_loot",
+                PendingBattleLoot?.BuildSaveSnapshotPlain() ?? EmptyMap()
+            ),
             ("active_quests", BuildSortedQuestListPlain(GetActiveQuestsTyped())),
             ("claimable_quests", BuildSortedQuestListPlain(GetClaimableQuestsTyped())),
             ("failed_quests", BuildSortedQuestListPlain(GetFailedQuestsTyped())),

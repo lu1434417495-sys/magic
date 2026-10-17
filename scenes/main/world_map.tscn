@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 ; Scene purpose: World map root scene that hosts exploration, battle overlays, and related windows.
 ; Review focus: verify external resources, root-node ownership, and major subtrees stay aligned.
 
@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/npc_quest_offer_dialog.tscn" id="16_npcoffer"]
 [ext_resource type="PackedScene" path="res://scenes/ui/quest_journal_window.tscn" id="18_journal"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bounty_board_window.tscn" id="17_bounty"]
+[ext_resource type="PackedScene" path="res://scenes/ui/battle_loot_settlement_window.tscn" id="19_battle_loot"]
 
 ; Local sub-resources defined inline for this scene only.
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
@@ -262,6 +263,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="MasteryRewardWindow" parent="." instance=ExtResource("9_h8l3n")]
+unique_name_in_owner = true
+
+[node name="BattleLootSettlementWindow" parent="." instance=ExtResource("19_battle_loot")]
 unique_name_in_owner = true
 
 [node name="SubmapEntryWindow" parent="." instance=ExtResource("13_submap")]

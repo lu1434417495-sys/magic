@@ -71,6 +71,7 @@ public sealed class PartyWarehouseService : IDisposable
     private Func<StringName> _equipment_instance_id_allocator;
     private EquipmentTraitRollService _equipment_trait_roll_service;
     private int _local_equipment_instance_serial = 1;
+    private bool _unboundedCapacity;
     private bool _disposed;
 
     internal void SetLocalEquipmentInstanceSerialForTests(int value) =>
@@ -94,6 +95,7 @@ public sealed class PartyWarehouseService : IDisposable
         _party_backpack_view = null;
         _equipment_instance_id_allocator = equipmentInstanceIdAllocator;
         _equipment_trait_roll_service = equipmentTraitRollService;
+        _unboundedCapacity = false;
     }
 
     public void Setup(PartyState partyState) =>
@@ -118,7 +120,30 @@ public sealed class PartyWarehouseService : IDisposable
         _party_backpack_view = partyBackpackView ?? new WarehouseState();
         _equipment_instance_id_allocator = equipmentInstanceIdAllocator;
         _equipment_trait_roll_service = equipmentTraitRollService;
+        _unboundedCapacity = false;
     }
+
+    // 战后战利品暂存：不受队伍容量限制，复用同一套铸造路径（分配器、词条与唯一装备失败关闭），
+    // 结果交给战利品结算窗口，由玩家确认后再按正式容量入库。
+    internal void SetupUnboundedStaging(
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        Func<StringName> equipmentInstanceIdAllocator,
+        EquipmentTraitRollService equipmentTraitRollService,
+        WarehouseState stagingState = null)
+    {
+        _party_state = new PartyState();
+        _itemDefinitions =
+            itemDefinitions != null
+                ? new Dictionary<StringName, ItemDefinition>(itemDefinitions)
+                : new Dictionary<StringName, ItemDefinition>();
+        _party_backpack_view = stagingState?.DuplicateState() ?? new WarehouseState();
+        _equipment_instance_id_allocator = equipmentInstanceIdAllocator;
+        _equipment_trait_roll_service = equipmentTraitRollService;
+        _unboundedCapacity = true;
+    }
+
+    internal WarehouseState DuplicateStagingState() =>
+        _unboundedCapacity ? _get_warehouse_state().DuplicateState() : null;
 
     public void Dispose()
     {
@@ -135,6 +160,8 @@ public sealed class PartyWarehouseService : IDisposable
 
     public int GetTotalCapacity()
     {
+        if (_unboundedCapacity)
+            return int.MaxValue;
         if (_party_state == null)
             return 0;
 

@@ -19,6 +19,7 @@ public enum RuntimeModalKind
     BattleLoading,
     ResourceHarvestConfirm,
     QuestJournal,
+    BattleLoot,
 }
 
 internal static class RuntimeModalKinds
@@ -44,6 +45,7 @@ internal static class RuntimeModalKinds
             RuntimeModalKind.BattleLoading => "battle_loading",
             RuntimeModalKind.ResourceHarvestConfirm => "resource_harvest_confirm",
             RuntimeModalKind.QuestJournal => "quest_journal",
+            RuntimeModalKind.BattleLoot => "battle_loot",
             _ => "",
         };
 

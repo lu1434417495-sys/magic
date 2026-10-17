@@ -145,7 +145,7 @@ public sealed class GameTextCommandRunner : IDisposable
         {
             "help" => Result(
                 true,
-                "Commands: preset/save/game/world/submap/party/quest/settlement/shop/stagecoach/warehouse/battle/reward/promotion/close/snapshot/expect"
+                "Commands: preset/save/game/world/submap/party/quest/settlement/shop/stagecoach/warehouse/battle/loot/reward/promotion/close/snapshot/expect"
             ),
             "preset" => ExecutePresetCommand(tokens),
             "save" => ExecuteSaveCommand(tokens),
@@ -159,6 +159,7 @@ public sealed class GameTextCommandRunner : IDisposable
             "stagecoach" => ExecuteStagecoachCommand(tokens),
             "warehouse" => ExecuteWarehouseCommand(tokens),
             "battle" => ExecuteBattleCommand(tokens),
+            "loot" => ExecuteLootCommand(tokens),
             "reward" => ExecuteRewardCommand(tokens),
             "promotion" => ExecutePromotionCommand(tokens),
             "close" => ExecuteCloseCommand(tokens),
@@ -878,6 +879,54 @@ public sealed class GameTextCommandRunner : IDisposable
             default:
                 return Result(false, $"未知 battle 子命令 {tokens[1]}。");
         }
+    }
+
+    // loot confirm                                  —— 按默认选择（按顺序选满）确认战利品结算
+    // loot confirm take=<id,...> [discard=<item[:instance],...>] —— 显式选择；take= 可为空表示全部放弃
+    private CommandOutcome ExecuteLootCommand(List<string> tokens)
+    {
+        const string usage = "用法: loot confirm [take=<entry_id,...>] [discard=<item_id[:instance_id],...>]";
+        CommandOutcome ensureResult = EnsureWorldContext();
+        if (!ensureResult.Ok)
+            return ensureResult;
+        GameRuntimeFacade runtime = _session.GetRuntimeFacadeTyped();
+        if (runtime == null)
+            return MissingWorldError();
+        if (tokens.Count < 2 || tokens[1] != "confirm")
+            return Result(false, usage);
+        if (tokens.Count == 2)
+        {
+            RuntimeCommandResult defaultOutcome = runtime.CommandConfirmBattleLootDefaultTyped();
+            return Result(defaultOutcome.Ok, defaultOutcome.Message, defaultOutcome.Code);
+        }
+        List<StringName> take = null;
+        var discards = new List<BattleLootDiscardRef>();
+        for (int index = 2; index < tokens.Count; index++)
+        {
+            string token = tokens[index];
+            if (token.StartsWith("take=", StringComparison.Ordinal))
+            {
+                take = new List<StringName>();
+                foreach (string id in token.Substring(5).Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    take.Add(id);
+            }
+            else if (token.StartsWith("discard=", StringComparison.Ordinal))
+            {
+                foreach (string reference in token.Substring(8).Split(',', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string[] parts = reference.Split(':', 2);
+                    discards.Add(new BattleLootDiscardRef(parts[0], parts.Length > 1 ? parts[1] : ""));
+                }
+            }
+            else
+            {
+                return Result(false, usage);
+            }
+        }
+        if (take == null)
+            return Result(false, usage);
+        RuntimeCommandResult outcome = runtime.CommandConfirmBattleLootTyped(take, discards);
+        return Result(outcome.Ok, outcome.Message, outcome.Code);
     }
 
     private CommandOutcome ExecuteRewardCommand(List<string> tokens)

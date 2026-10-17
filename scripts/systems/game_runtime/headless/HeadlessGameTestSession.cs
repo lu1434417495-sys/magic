@@ -732,6 +732,7 @@ public sealed class HeadlessGameTestSession : IDisposable, IApplicationShutdownP
             ["character_info"] = new Dictionary<string, object>(StringComparer.Ordinal),
             ["warehouse"] = new Dictionary<string, object>(StringComparer.Ordinal),
             ["battle"] = new Dictionary<string, object>(StringComparer.Ordinal),
+            ["battle_loot"] = new Dictionary<string, object>(StringComparer.Ordinal),
             ["reward"] = new Dictionary<string, object>(StringComparer.Ordinal),
             ["promotion"] = new Dictionary<string, object>(StringComparer.Ordinal),
         };

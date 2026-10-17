@@ -62,6 +62,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     public PartyWarehouseWindow party_warehouse_window;
     public PromotionChoiceWindow promotion_choice_window;
     public MasteryRewardWindow character_reward_window;
+    public BattleLootSettlementWindow battle_loot_settlement_window;
     public SubmapEntryWindow submap_entry_window;
     public Control submap_hint_panel;
     public Label submap_hint_label;
@@ -1289,6 +1290,53 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             _runtime_proxy.ConfirmActiveReward();
     }
 
+    // 只做预览查询，不触发重绘：窗口重绘会再次发出 selection_changed。
+    private void _on_battle_loot_selection_changed(
+        Godot.Collections.Array<StringName> take_entry_ids,
+        Godot.Collections.Array<StringName> discard_item_ids,
+        Godot.Collections.Array<StringName> discard_instance_ids
+    )
+    {
+        if (_runtime == null || battle_loot_settlement_window == null)
+            return;
+        battle_loot_settlement_window.ApplyPreview(
+            _runtime_proxy.PreviewBattleLootSettlement(
+                new List<StringName>(take_entry_ids),
+                BuildBattleLootDiscardRefs(discard_item_ids, discard_instance_ids)
+            )
+        );
+    }
+
+    private void _on_battle_loot_confirm_requested(
+        Godot.Collections.Array<StringName> take_entry_ids,
+        Godot.Collections.Array<StringName> discard_item_ids,
+        Godot.Collections.Array<StringName> discard_instance_ids
+    )
+    {
+        if (_runtime == null)
+            return;
+        _runtime_proxy.CommandConfirmBattleLoot(
+            new List<StringName>(take_entry_ids),
+            BuildBattleLootDiscardRefs(discard_item_ids, discard_instance_ids)
+        );
+    }
+
+    private static List<BattleLootDiscardRef> BuildBattleLootDiscardRefs(
+        Godot.Collections.Array<StringName> itemIds,
+        Godot.Collections.Array<StringName> instanceIds
+    )
+    {
+        var discards = new List<BattleLootDiscardRef>();
+        for (int index = 0; index < itemIds.Count; index++)
+            discards.Add(
+                new BattleLootDiscardRef(
+                    itemIds[index],
+                    index < instanceIds.Count ? instanceIds[index] : new StringName("")
+                )
+            );
+        return discards;
+    }
+
     public void _on_submap_entry_confirmed()
     {
         if (_runtime == null)
@@ -1460,6 +1508,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         party_warehouse_window = GetNode<PartyWarehouseWindow>("PartyWarehouseWindow");
         promotion_choice_window = GetNode<PromotionChoiceWindow>("PromotionChoiceWindow");
         character_reward_window = GetNode<MasteryRewardWindow>("MasteryRewardWindow");
+        battle_loot_settlement_window = GetNode<BattleLootSettlementWindow>("BattleLootSettlementWindow");
         submap_entry_window = GetNode<SubmapEntryWindow>("SubmapEntryWindow");
         submap_hint_panel = GetNode<Control>("%SubmapHintPanel");
         submap_hint_label = GetNode<Label>("%SubmapHintLabel");
@@ -1515,6 +1564,8 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         promotion_choice_window.choice_submitted += _on_promotion_choice_submitted;
         promotion_choice_window.cancelled += _on_promotion_choice_cancelled;
         character_reward_window.confirmed += _on_character_reward_confirmed;
+        battle_loot_settlement_window.selection_changed += _on_battle_loot_selection_changed;
+        battle_loot_settlement_window.confirm_requested += _on_battle_loot_confirm_requested;
         submap_entry_window.confirmed += _on_submap_entry_confirmed;
         submap_entry_window.cancelled += _on_submap_entry_cancelled;
         party_button.Pressed += _on_party_button_pressed;
@@ -1613,6 +1664,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         }
         if (character_reward_window != null)
             character_reward_window.confirmed -= _on_character_reward_confirmed;
+        if (battle_loot_settlement_window != null)
+        {
+            battle_loot_settlement_window.selection_changed -= _on_battle_loot_selection_changed;
+            battle_loot_settlement_window.confirm_requested -= _on_battle_loot_confirm_requested;
+        }
         if (submap_entry_window != null)
         {
             submap_entry_window.confirmed -= _on_submap_entry_confirmed;
@@ -1665,6 +1721,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         party_warehouse_window = null;
         promotion_choice_window = null;
         character_reward_window = null;
+        battle_loot_settlement_window = null;
         submap_entry_window = null;
         submap_hint_panel = null;
         submap_hint_label = null;
@@ -1745,6 +1802,12 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             );
         else
             promotion_choice_window.HideWindow();
+        if (modalId == "battle_loot")
+            battle_loot_settlement_window.ShowSettlement(
+                _runtime_proxy.GetBattleLootSettlementWindowDataTyped()
+            );
+        else
+            battle_loot_settlement_window.HideWindow();
         if (modalId == "reward")
             character_reward_window.ShowReward(
                 _runtime_proxy.GetActiveReward(),

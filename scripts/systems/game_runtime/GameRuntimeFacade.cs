@@ -505,6 +505,7 @@ public sealed partial class GameRuntimeFacade
         _quest_command_handler?.Dispose();
         _character_management?.Dispose();
         _party_warehouse_service?.Dispose();
+        TakeStagedBattleLoot();
         _party_item_use_service?.Dispose();
         _party_equipment_service?.Dispose();
         _encounter_roster_builder?.Dispose();

@@ -35,24 +35,20 @@ public sealed class ContingencyConsumedCommitResult
 internal sealed class CharacterBattleWritebackService
 {
     private PartyState _partyState;
-    private PartyWarehouseService _warehouseService;
     private Func<StringName, AttributeSnapshot> _attributeSnapshotProvider;
 
     internal void Setup(
         PartyState partyState,
-        PartyWarehouseService warehouseService,
         Func<StringName, AttributeSnapshot> attributeSnapshotProvider
     )
     {
         _partyState = partyState;
-        _warehouseService = warehouseService;
         _attributeSnapshotProvider = attributeSnapshotProvider;
     }
 
     internal void Clear()
     {
         _partyState = null;
-        _warehouseService = null;
         _attributeSnapshotProvider = null;
     }
 
@@ -171,17 +167,16 @@ internal sealed class CharacterBattleWritebackService
         );
     }
 
-    internal void CommitDeath(StringName memberId)
+    internal BattleDeathCommitResult CommitDeath(StringName memberId)
     {
         PartyMemberState memberState = _partyState?.GetMemberState(memberId);
         if (memberState == null)
-            return;
-        SalvageMemberEquipment(memberState);
+            return BattleDeathCommitResult.Empty;
+        List<EquipmentInstanceState> salvaged = SalvageMemberEquipment(memberState);
         memberState.MarkDead();
         _partyState?.RemoveMemberFromRosters(memberId);
+        return BattleDeathCommitResult.Create(memberId, salvaged);
     }
-
-    internal void CommitKo(StringName memberId) => CommitDeath(memberId);
 
     internal int FlushAfterBattle() => (int)Error.Ok;
 
@@ -213,18 +208,19 @@ internal sealed class CharacterBattleWritebackService
         );
     }
 
-    private void SalvageMemberEquipment(PartyMemberState memberState)
+    // 按槽位顺序取下阵亡成员的全部装备并原样返回；不入库，由战后战利品结算窗口让玩家选择，
+    // 共享仓库容量在玩家确认时才校验（超容仓库会让下一场战斗的本地视图回写校验失败）。
+    private static List<EquipmentInstanceState> SalvageMemberEquipment(PartyMemberState memberState)
     {
+        var salvaged = new List<EquipmentInstanceState>();
         EquipmentState equipmentState = memberState?.equipment_state;
-        if (equipmentState == null || _warehouseService == null)
-            return;
+        if (equipmentState == null)
+            return salvaged;
         foreach (StringName entrySlotId in equipmentState.GetEntrySlotIdsTyped())
         {
-            if (
-                equipmentState.PopEquippedInstance(entrySlotId)
-                is EquipmentInstanceState equippedInstance
-            )
-                _warehouseService.DepositEquipmentInstance(equippedInstance);
+            if (equipmentState.PopEquippedInstance(entrySlotId) is EquipmentInstanceState equippedInstance)
+                salvaged.Add(equippedInstance);
         }
+        return salvaged;
     }
 }

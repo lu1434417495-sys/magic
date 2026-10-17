@@ -68,6 +68,39 @@ public sealed class BattleResourceCommitResult
         };
 }
 
+public sealed class BattleDeathCommitResult
+{
+    private readonly List<EquipmentInstanceState> _salvagedInstances = new();
+
+    public StringName MemberId { get; private init; } = "";
+
+    // 已从阵亡成员身上取下、尚未入库的装备实例；由战后战利品结算窗口决定去留。
+    public IReadOnlyList<EquipmentInstanceState> SalvagedInstances => _salvagedInstances;
+
+    public static BattleDeathCommitResult Empty => new();
+
+    public static BattleDeathCommitResult Create(
+        StringName memberId,
+        IEnumerable<EquipmentInstanceState> salvagedInstances
+    )
+    {
+        var result = new BattleDeathCommitResult
+        {
+            MemberId = ProgressionDataUtils.to_string_name(memberId),
+        };
+        foreach (
+            EquipmentInstanceState instance in salvagedInstances
+                ?? System.Array.Empty<EquipmentInstanceState>()
+        )
+        {
+            EquipmentInstanceState duplicate = instance?.DuplicateState();
+            if (duplicate != null)
+                result._salvagedInstances.Add(duplicate);
+        }
+        return result;
+    }
+}
+
 public interface IBattleRatingCharacterGateway
 {
     IReadOnlyList<StringName> RecordAchievementEvent(
@@ -141,6 +174,12 @@ public interface IBattleRuntimeCharacterGateway : IBattleRatingCharacterGateway
     );
 
     void CommitBattleDeath(StringName member_id);
+
+    BattleDeathCommitResult CommitBattleDeathTyped(StringName member_id)
+    {
+        CommitBattleDeath(member_id);
+        return BattleDeathCommitResult.Empty;
+    }
 
     int FlushAfterBattle();
 

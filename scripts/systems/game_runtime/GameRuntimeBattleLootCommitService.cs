@@ -122,11 +122,11 @@ internal sealed class GameRuntimeBattleLootCommitService : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    internal BattleLootCommitResult CommitBattleLootToSharedWarehouseTyped(
+    internal BattleLootCommitResult CommitBattleLootTyped(
         BattleResolutionResult battleResolutionResult
     )
     {
-        return CommitBattleLootToSharedWarehouseInternal(battleResolutionResult);
+        return CommitBattleLootInternal(battleResolutionResult);
     }
 
     internal void ClearRegularBattleCalamityShardFlags()
@@ -169,7 +169,7 @@ internal sealed class GameRuntimeBattleLootCommitService : IDisposable
         return FormatBattleDropEntriesInternal(dropEntryOptions);
     }
 
-    private BattleLootCommitResult CommitBattleLootToSharedWarehouseInternal(
+    private BattleLootCommitResult CommitBattleLootInternal(
         BattleResolutionResult battleResolutionResult
     )
     {
@@ -752,10 +752,10 @@ internal sealed class GameRuntimeBattleLootCommitService : IDisposable
         {
             if (!string.IsNullOrEmpty(lootCommitResult.BlockedItemId))
                 return string.Format(
-                    "战斗掉落写入共享仓库失败：{0}。",
+                    "战斗掉落整理失败：{0}。",
                     GetItemDisplayName(new StringName(lootCommitResult.BlockedItemId))
                 );
-            return "战斗掉落写入共享仓库失败。";
+            return "战斗掉落整理失败。";
         }
         var overflowText = FormatBattleDropEntriesInternal(lootCommitResult.OverflowEntries);
         if (string.IsNullOrEmpty(overflowText))

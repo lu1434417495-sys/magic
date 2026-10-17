@@ -81,6 +81,8 @@ public interface IGameRuntimeSnapshotSource
     IReadOnlyDictionary<string, int> GetBattleTerrainCountsSnapshotTyped();
     PendingCharacterReward GetSnapshotReward();
     IReadOnlyDictionary<string, object> GetLastBattleLootSnapshotPlain();
+    internal BattleLootSettlementWindowData GetBattleLootSettlementWindowDataTyped() =>
+        BattleLootSettlementWindowData.Empty;
     IReadOnlyDictionary<string, object> GetCurrentPromotionPromptSnapshotPlain();
     GameSession GetGameSession();
 }

@@ -45,6 +45,15 @@ public sealed partial class GameRuntimeFacade
             HandleBattleStartFailure();
             return "failed";
         }
+        // 同一时间只允许一批待领取战利品；上一场的结算确认前不得开始新的战斗。
+        // 不走 HandleBattleStartFailure：它会关闭当前窗口（即战利品结算窗口）并记为生成失败。
+        if (HasPendingBattleLoot())
+        {
+            _active_battle_encounter_id = "";
+            _active_battle_encounter_name = "";
+            UpdateStatusInternal("请先完成上一场战斗的战利品结算。");
+            return "failed";
+        }
         if (ResolveBattleObjectiveDefinition(encounter_anchor) == null)
         {
             UpdateStatusInternal("战斗加载失败：遭遇缺少正式胜利目标。");
@@ -320,7 +329,7 @@ public sealed partial class GameRuntimeFacade
 
         if (!mainCharacterDead)
         {
-            lootCommitResult = CommitBattleLootToSharedWarehouseTyped(battle_resolution_result);
+            lootCommitResult = StageBattleLootForSettlementTyped(battle_resolution_result);
             if (!lootCommitResult.Ok)
             {
                 UpdateStatusInternal(
@@ -397,6 +406,36 @@ public sealed partial class GameRuntimeFacade
                     )
                 );
             _party_state = _character_management.GetPartyState();
+            string pendingLootError = StagePendingBattleLoot(
+                battleName,
+                battle_resolution_result.outcome,
+                endBattleResult.DeathCommitResults
+            );
+            if (pendingLootError != "")
+            {
+                UpdateStatusInternal(
+                    BuildBattleResolutionStatusMessageTyped(
+                        battleName,
+                        winnerFactionId,
+                        lootCommitResult,
+                        false
+                    )
+                );
+                _log_runtime_event(
+                    GameLogLevel.Warning,
+                    "battle",
+                    "battle.resolve_failed.pending_loot",
+                    _current_status_message,
+                    Json.Stringify(new GDictionary
+                    {
+                        ["battle"] = battleSummary,
+                        ["winner_faction_id"] = winnerFactionId,
+                        ["error_code"] = pendingLootError,
+                    })
+                );
+                RollbackBattleFinalization(rollbackTransaction, rollbackState, battleRollbackState, battle_resolution_result);
+                return false;
+            }
             partyPersistError = _game_session.SetPartyState(_party_state);
             if (partyPersistError != (int)Error.Ok)
             {
@@ -597,6 +636,7 @@ public sealed partial class GameRuntimeFacade
     {
         battleRollbackState?.Restore(_battle_runtime, battleResolutionResult);
         rollbackTransaction?.Rollback(this, rollbackState);
+        TakeStagedBattleLoot();
         SyncPartyStateServices();
     }
 
@@ -682,14 +722,13 @@ public sealed partial class GameRuntimeFacade
         );
     }
 
-    internal GameRuntimeBattleLootCommitService.BattleLootCommitResult CommitBattleLootToSharedWarehouseTyped(
+    // 只把掉落铸造进本场暂存；整理为待领取批次后由战后战利品结算窗口确认入库。
+    internal GameRuntimeBattleLootCommitService.BattleLootCommitResult StageBattleLootForSettlementTyped(
         BattleResolutionResult battleResolutionResult
     )
     {
         BindRuntimeSidecarOwners();
-        return _battle_loot_commit_service.CommitBattleLootToSharedWarehouseTyped(
-            battleResolutionResult
-        );
+        return _battle_loot_commit_service.CommitBattleLootTyped(battleResolutionResult);
     }
 
     private void _clear_regular_battle_calamity_shard_flags()

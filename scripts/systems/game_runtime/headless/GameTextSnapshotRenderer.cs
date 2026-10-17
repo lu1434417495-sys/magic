@@ -71,6 +71,7 @@ public static class GameTextSnapshotRenderer
         );
         AppendSection(sections, "BATTLE", BuildBattleLines(GetDictionary(snapshot, "battle")));
         AppendSection(sections, "LOOT", BuildLootLines(GetDictionary(snapshot, "loot")));
+        AppendSection(sections, "BATTLE_LOOT", BuildBattleLootLines(GetDictionary(snapshot, "battle_loot")));
         AppendSection(sections, "REWARD", BuildRewardLines(GetDictionary(snapshot, "reward")));
         AppendSection(
             sections,
@@ -988,6 +989,40 @@ public static class GameTextSnapshotRenderer
             $"overflow_entry_count={GetInt(loot, "overflow_entry_count")}",
             $"overflow_summary={GetString(loot, "overflow_summary_text")}",
         };
+    }
+
+    private static List<string> BuildBattleLootLines(GDictionary battleLoot)
+    {
+        if (IsEmpty(battleLoot))
+            return new List<string>();
+        var lines = new List<string>
+        {
+            $"visible={FormatBool(ReadExactBool(battleLoot, "visible"))}",
+            $"battle_label={GetString(battleLoot, "battle_label")}",
+            $"capacity={GetInt(battleLoot, "capacity")}",
+            $"used_slots={GetInt(battleLoot, "used_slots")}",
+            $"warehouse_entry_count={GetInt(battleLoot, "warehouse_entry_count")}",
+        };
+        if (TryGetArray(battleLoot, "entries", out var entries))
+        {
+            foreach (object entryValue in entries)
+            {
+                if (entryValue is not GDictionary entry)
+                    continue;
+                lines.Add(
+                    $"entry={GetString(entry, "entry_id")} item={GetString(entry, "item_id")} "
+                        + $"quantity={GetInt(entry, "quantity")} origin={GetString(entry, "origin_label")}"
+                );
+            }
+        }
+        if (TryGetArray(battleLoot, "default_take_entry_ids", out var defaults))
+        {
+            var ids = new List<string>();
+            foreach (object id in defaults)
+                ids.Add(id?.ToString() ?? "");
+            lines.Add($"default_take={string.Join(",", ids)}");
+        }
+        return lines;
     }
 
     private static List<string> BuildRewardLines(GDictionary rewardSnapshot)

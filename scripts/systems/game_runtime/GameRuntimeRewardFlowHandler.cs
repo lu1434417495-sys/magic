@@ -145,6 +145,8 @@ public sealed class GameRuntimeRewardFlowHandler
                 return CommandOkTyped();
             case RuntimeModalKind.Reward:
                 return CommandErrorTyped("当前角色奖励必须确认后才能继续。");
+            case RuntimeModalKind.BattleLoot:
+                return CommandErrorTyped("当前战利品必须确认结算后才能继续。");
             default:
                 return CommandErrorTyped("当前没有可关闭的窗口。");
         }
@@ -349,6 +351,16 @@ public sealed class GameRuntimeRewardFlowHandler
         var activeModalKind = GetActiveModalKind();
         if (!HasRuntime() || IsBattleActive())
             return false;
+        // 战后战利品结算优先于晋升与角色奖励；读档后同样先弹出。
+        if (_port.HasPendingBattleLoot() && activeModalKind != RuntimeModalKind.GameOver)
+        {
+            if (activeModalKind != RuntimeModalKind.BattleLoot)
+            {
+                SetActiveModalKind(RuntimeModalKind.BattleLoot);
+                return true;
+            }
+            return false;
+        }
         if (!_port.GetPendingWorldPromotionPrompt().IsEmpty)
         {
             if (activeModalKind != RuntimeModalKind.Promotion)

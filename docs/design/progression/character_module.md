@@ -307,8 +307,8 @@ PendingCharacterReward 必须通过 `PartyState.BuildSaveSnapshotPlain()` 的 ca
 - `public bool UnlockAchievement(StringName member_id, StringName achievement_id) =>`
 - `public CharacterProgressionDelta ApplyPendingCharacterReward(PendingCharacterReward reward)`
 - `public GDictionary GetMemberAchievementSummary(StringName member_id)`
-- `public void CommitBattleDeath(StringName member_id)`
-- `public void CommitBattleKo(StringName member_id) => CommitBattleDeath(member_id);`
+- `void IBattleRuntimeCharacterGateway.CommitBattleDeath(StringName member_id)`（显式实现，直接抛出：阵亡必须走 typed 入口）
+- `public BattleDeathCommitResult CommitBattleDeathTyped(StringName member_id)`（标记阵亡并返回取下的全部装备，交给战后战利品结算）
 - `public int FlushAfterBattle() => (int)Error.Ok;`
 - `public ItemDefinition GetItemDef(StringName itemId) =>`
 - `private sealed class PendingCharacterRewardEntryData`

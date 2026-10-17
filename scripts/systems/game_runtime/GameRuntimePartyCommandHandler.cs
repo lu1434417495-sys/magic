@@ -173,6 +173,7 @@ public sealed class GameRuntimePartyCommandHandler
         var activeModalKind = snapshot.ActiveModalKind;
         if (
             activeModalKind == RuntimeModalKind.Reward
+            || activeModalKind == RuntimeModalKind.BattleLoot
             || activeModalKind == RuntimeModalKind.Promotion
             || activeModalKind == RuntimeModalKind.Settlement
             || activeModalKind == RuntimeModalKind.CharacterInfo
@@ -229,6 +230,7 @@ public sealed class GameRuntimePartyCommandHandler
         var activeModalKind = snapshot.ActiveModalKind;
         if (
             activeModalKind == RuntimeModalKind.Reward
+            || activeModalKind == RuntimeModalKind.BattleLoot
             || activeModalKind == RuntimeModalKind.Promotion
             || activeModalKind == RuntimeModalKind.Settlement
             || activeModalKind == RuntimeModalKind.CharacterInfo

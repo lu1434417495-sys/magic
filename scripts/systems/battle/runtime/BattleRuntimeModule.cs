@@ -86,8 +86,18 @@ internal sealed class BattleEndResult
     internal int FlushError { get; init; } = (int)Error.Ok;
     internal ContingencyConsumedCommitResult ContingencyConsumedResult { get; init; }
     internal BattleResourceCommitResult ResourceCommitResult { get; init; }
+    internal IReadOnlyList<BattleDeathCommitResult> DeathCommitResults { get; init; } =
+        Array.Empty<BattleDeathCommitResult>();
 
     internal static BattleEndResult Success() => new();
+
+    internal static BattleEndResult Success(
+        IReadOnlyList<BattleDeathCommitResult> deathCommitResults
+    ) =>
+        new()
+        {
+            DeathCommitResults = deathCommitResults ?? Array.Empty<BattleDeathCommitResult>(),
+        };
 
     internal static BattleEndResult ContingencyConsumedFailure(
         ContingencyConsumedCommitResult result
@@ -1738,6 +1748,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
     {
         if (_state == null)
             return BattleEndResult.Success();
+        var deathCommitResults = new List<BattleDeathCommitResult>();
         if (_characterGateway != null && options.CommitProgression)
         {
             // Phase 1: validate every commit read-only before mutating any member,
@@ -1781,7 +1792,10 @@ public sealed partial class BattleRuntimeModule : IDisposable
                         return BattleEndResult.ResourceCommitFailure(resourceResult);
                 }
                 else
-                    _characterGateway.CommitBattleDeath(unitState.source_member_id);
+                    deathCommitResults.Add(
+                        _characterGateway.CommitBattleDeathTyped(unitState.source_member_id)
+                        ?? BattleDeathCommitResult.Empty
+                    );
             }
             int flushError = _characterGateway.FlushAfterBattle();
             if (flushError != (int)Error.Ok)
@@ -1793,7 +1807,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
             && _state.PhaseKind == BattlePhaseKind.BattleEnded
         )
             _battle_resolution_result = _build_battle_resolution_result();
-        return BattleEndResult.Success();
+        return BattleEndResult.Success(deathCommitResults);
     }
 
     private bool IsPersistentPartyBattleUnit(BattleUnitState unitState)

@@ -2183,11 +2183,14 @@ public sealed partial class CharacterManagementModule
             consumed_setup_ids
         );
 
-    public void CommitBattleDeath(StringName member_id) =>
-        _battle_writeback_service.CommitDeath(member_id);
+    // 阵亡回收取下的装备只经 typed 结果交给战后结算窗口；无返回值入口会让这些装备凭空消失，故拒绝。
+    void IBattleRuntimeCharacterGateway.CommitBattleDeath(StringName member_id) =>
+        throw new InvalidOperationException(
+            "Battle death must be committed through CommitBattleDeathTyped so salvaged equipment reaches the pending loot settlement."
+        );
 
-    public void CommitBattleKo(StringName member_id) =>
-        _battle_writeback_service.CommitKo(member_id);
+    public BattleDeathCommitResult CommitBattleDeathTyped(StringName member_id) =>
+        _battle_writeback_service.CommitDeath(member_id);
 
     public int FlushAfterBattle() => _battle_writeback_service.FlushAfterBattle();
 
@@ -2247,7 +2250,6 @@ public sealed partial class CharacterManagementModule
     {
         _battle_writeback_service.Setup(
             _party_state,
-            _party_warehouse_service,
             GetMemberAttributeSnapshot
         );
     }

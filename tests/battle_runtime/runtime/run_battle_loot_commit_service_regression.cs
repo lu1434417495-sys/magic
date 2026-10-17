@@ -63,7 +63,7 @@ public partial class run_battle_loot_commit_service_regression : LifecycleTestSc
             BattleResolutionResult battleResolutionResult = BuildPlayerResolutionWithLootEntry(
                 BuildFormalEquipmentInstanceLootEntry("iron_sword", "eq_000001")
             );
-            var typedResult = fixture.Service.CommitBattleLootToSharedWarehouseTyped(
+            var typedResult = fixture.Service.CommitBattleLootTyped(
                 battleResolutionResult
             );
             _test.True(typedResult.Ok, "装备实例掉落应提交成功。");
@@ -74,18 +74,25 @@ public partial class run_battle_loot_commit_service_regression : LifecycleTestSc
                 );
             }
             _test.Eq(typedResult.CommittedItemCount, 1, "提交成功应保留 committed_item_count。");
-            _test.Eq(typedResult.OverflowEntries.Count, 0, "容量充足时不应产生 overflow。");
+            _test.Eq(typedResult.OverflowEntries.Count, 0, "暂存不受容量限制，不应产生 overflow。");
             _test.Eq(
                 fixture.PartyState.warehouse_state.equipment_instances.Count,
-                1,
-                "装备实例应写入共享仓库。"
+                0,
+                "掉落只进入战后暂存，玩家确认前不得写入共享仓库。"
             );
-            if (fixture.PartyState.warehouse_state.equipment_instances.Count > 0)
+            WarehouseState staged = fixture.Runtime.TakeStagedBattleLoot();
+            _test.Eq(staged.equipment_instances.Count, 1, "装备实例应写入战后暂存。");
+            if (staged.equipment_instances.Count > 0)
             {
                 _test.Eq(
-                    fixture.PartyState.warehouse_state.equipment_instances[0].item_id,
+                    staged.equipment_instances[0].item_id,
                     new StringName("iron_sword"),
-                    "写入仓库的装备实例应保留 item_id。"
+                    "暂存的装备实例应保留 item_id。"
+                );
+                _test.Eq(
+                    staged.equipment_instances[0].instance_id,
+                    new StringName("eq_000001"),
+                    "暂存的装备实例应保留原 instance_id。"
                 );
             }
         }
@@ -400,9 +407,35 @@ public partial class run_battle_loot_commit_service_regression : LifecycleTestSc
                 HasLootEntry(lootEntries, "beast_hide", 6),
                 $"headless snapshot 应暴露本次战斗原始 loot entry（4 荒狼各 1 张 + 狼王 2 张兽皮）。 entries={lootEntries}"
             );
-            _test.True(
-                HasLootEntry(overflowEntries, "beast_hide", 6),
-                $"headless snapshot 应暴露本次战斗 overflow entry（4 荒狼各 1 张 + 狼王 2 张兽皮）。 entries={overflowEntries}"
+            _test.Eq(
+                overflowEntries.Count,
+                0,
+                $"掉落改为进入待领取批次，战斗结算阶段不应再因仓库已满产生 overflow。 entries={overflowEntries}"
+            );
+            PendingBattleLootState pending = fixture.Facade.GetPartyState().PendingBattleLoot;
+            int pendingHide = 0;
+            foreach (PendingBattleLootEntryState entry in pending?.Entries ?? System.Array.Empty<PendingBattleLootEntryState>())
+            {
+                if (entry.ItemId == "beast_hide")
+                    pendingHide += entry.Quantity;
+            }
+            _test.Eq(pendingHide, 6, "仓库已满时 6 张兽皮应全部进入待领取批次，由玩家决定去留。");
+            _test.Eq(
+                fixture.Facade.GetActiveModalId(),
+                "battle_loot",
+                "胜利结算后应弹出战利品结算窗口。"
+            );
+            RuntimeCommandResult settlement = fixture.Facade.CommandConfirmBattleLootDefaultTyped();
+            _test.True(settlement.Ok, $"仓库已满时默认结算应成功放弃放不下的物品。 {settlement.Message}");
+            warehouseService.Setup(
+                fixture.Facade.GetPartyState(),
+                fixture.GameSession.GetItemDefsTyped()
+            );
+            _test.Eq(warehouseService.CountItem("beast_hide"), 0, "放不下的兽皮在默认结算后不应进入共享仓库。");
+            _test.Eq(warehouseService.CountItem("healing_herb"), 1, "默认结算不应动用原有仓库物品。");
+            _test.False(
+                fixture.Facade.GetPartyState().HasPendingBattleLoot,
+                "默认结算后待领取批次应清空。"
             );
 
             IReadOnlyDictionary<string, object> resolvedLog = FindRecentLogEntry(

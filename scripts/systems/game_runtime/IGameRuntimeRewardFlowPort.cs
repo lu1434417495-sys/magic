@@ -6,6 +6,7 @@ internal interface IGameRuntimeRewardFlowPort
     RuntimeModalKind GetActiveModalKind();
     void SetActiveModalKind(RuntimeModalKind modalKind);
     bool IsBattleActive();
+    bool HasPendingBattleLoot();
     void UpdateStatus(string message);
     void CloseDismissibleModal(RuntimeModalKind modalKind);
     void ClearActiveCharacterInfoContext();

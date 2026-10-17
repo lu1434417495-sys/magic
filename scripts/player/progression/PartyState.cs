@@ -18,6 +18,7 @@ public partial class PartyState
         "reserve_member_ids",
         "member_states",
         "pending_character_rewards",
+        "pending_battle_loot",
         "active_quests",
         "claimable_quests",
         "failed_quests",
@@ -37,6 +38,8 @@ public partial class PartyState
         reserve_member_ids = new();
     public PartyMemberStateCollection member_states = new();
     public List<PendingCharacterReward> pending_character_rewards = new();
+    // 战后结算窗口尚未确认的物品批次；null 表示没有待领取。
+    internal PendingBattleLootState PendingBattleLoot { get; private set; }
     private QuestJournalState quest_journal = new();
     public WarehouseState warehouse_state = new WarehouseState();
 
@@ -212,6 +215,7 @@ public partial class PartyState
             reserve_member_ids = reserve_member_ids?.Duplicate() ?? new StringNameList(),
             member_states = member_states?.DuplicateState() ?? new PartyMemberStateCollection(),
             pending_character_rewards = DuplicatePendingCharacterRewards(pending_character_rewards),
+            PendingBattleLoot = PendingBattleLoot?.Duplicate(),
             quest_journal = quest_journal?.DuplicateState() ?? new QuestJournalState(),
             warehouse_state = warehouse_state?.DuplicateState() ?? new WarehouseState(),
         };
@@ -245,6 +249,13 @@ public partial class PartyState
     }
 
     public void RemoveMemberState(StringName id) => member_states.Remove(id);
+
+    internal bool HasPendingBattleLoot => PendingBattleLoot != null;
+
+    internal void SetPendingBattleLoot(PendingBattleLootState state) =>
+        PendingBattleLoot = state?.Duplicate();
+
+    internal void ClearPendingBattleLoot() => PendingBattleLoot = null;
 
     public void EnqueuePendingCharacterReward(PendingCharacterReward r)
     {
@@ -501,6 +512,14 @@ public partial class PartyState
             return "member_states: expected Dictionary, got " + data["member_states"].VariantType;
         if (data["pending_character_rewards"].VariantType != Variant.Type.Array)
             return "pending_character_rewards: expected Array, got " + data["pending_character_rewards"].VariantType;
+        if (
+            !PendingBattleLootState.TryFromPayload(
+                data["pending_battle_loot"],
+                out PendingBattleLootState parsedPendingBattleLoot,
+                out string pendingBattleLootFailure
+            )
+        )
+            return pendingBattleLootFailure;
         if (data["active_quests"].VariantType != Variant.Type.Array)
             return "active_quests: expected Array, got " + data["active_quests"].VariantType;
         if (data["claimable_quests"].VariantType != Variant.Type.Array)
@@ -597,6 +616,7 @@ public partial class PartyState
             reserve_member_ids = parsedReserveMemberIds,
             member_states = parsedMemberStates,
             warehouse_state = warehouseState,
+            PendingBattleLoot = parsedPendingBattleLoot,
         };
 
         if (!_has_unique_equipment_instance_ids(partyState))
@@ -863,6 +883,12 @@ public partial class PartyState
                 if (!seenInstanceIds.Add(instanceId))
                     return false;
             }
+        }
+        foreach (PendingBattleLootEntryState entry in partyState.PendingBattleLoot?.Entries
+            ?? Array.Empty<PendingBattleLootEntryState>())
+        {
+            if (entry.IsEquipmentInstance && !seenInstanceIds.Add(entry.EquipmentInstanceId))
+                return false;
         }
         return true;
     }

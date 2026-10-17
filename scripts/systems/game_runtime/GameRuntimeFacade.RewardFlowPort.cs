@@ -125,6 +125,9 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeRewardFlowPort
 
     PendingCharacterReward IGameRuntimeRewardFlowPort.GetActiveReward() => _active_reward;
 
+    bool IGameRuntimeRewardFlowPort.HasPendingBattleLoot() =>
+        _party_state?.HasPendingBattleLoot ?? false;
+
     PendingCharacterReward IGameRuntimeRewardFlowPort.GetNextPendingReward() =>
         _party_state?.GetNextPendingCharacterReward();
 

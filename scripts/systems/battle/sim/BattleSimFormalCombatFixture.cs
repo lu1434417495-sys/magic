@@ -442,7 +442,7 @@ public sealed class BattleSimFormalCombatFixture
     )
     {
         var writebackService = new CharacterBattleWritebackService();
-        writebackService.Setup(party_state, null, null);
+        writebackService.Setup(party_state, null);
         return writebackService.ValidateContingencyConsumedSetups(member_id, consumed_setup_ids);
     }
 
@@ -452,7 +452,7 @@ public sealed class BattleSimFormalCombatFixture
     )
     {
         var writebackService = new CharacterBattleWritebackService();
-        writebackService.Setup(party_state, null, null);
+        writebackService.Setup(party_state, null);
         return writebackService.CommitContingencyConsumedSetups(member_id, consumed_setup_ids);
     }
 

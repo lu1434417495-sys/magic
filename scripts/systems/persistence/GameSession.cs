@@ -1214,6 +1214,12 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
                 usedIds.Add(instanceId.ToString());
             }
         }
+        foreach (PendingBattleLootEntryState entry in _party_state.PendingBattleLoot?.Entries
+            ?? Array.Empty<PendingBattleLootEntryState>())
+        {
+            if (entry.IsEquipmentInstance)
+                usedIds.Add(entry.EquipmentInstanceId.ToString());
+        }
         return usedIds;
     }
 

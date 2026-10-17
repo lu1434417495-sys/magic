@@ -77,6 +77,7 @@ public sealed class GameRuntimeSnapshotBuilder
             ["warehouse"] = BuildWarehouseSnapshot(),
             ["battle"] = BuildBattleSnapshot(),
             ["loot"] = BuildLootSnapshot(),
+            ["battle_loot"] = BuildBattleLootSettlementSnapshot(),
             ["reward"] = BuildRewardSnapshot(),
             ["promotion"] = BuildPromotionSnapshot(),
         };
@@ -1153,6 +1154,45 @@ public sealed class GameRuntimeSnapshotBuilder
             ["reward"] = reward != null
                 ? BuildPendingCharacterRewardSnapshot(reward)
                 : new PlainDictionary(StringComparer.Ordinal),
+        };
+    }
+
+    private PlainDictionary BuildBattleLootSettlementSnapshot()
+    {
+        BattleLootSettlementWindowData data =
+            _runtime?.GetBattleLootSettlementWindowDataTyped() ?? BattleLootSettlementWindowData.Empty;
+        if (!data.Available)
+            return new PlainDictionary(StringComparer.Ordinal);
+        var entries = new List<object>();
+        foreach (BattleLootSettlementEntrySnapshot entry in data.PendingEntries)
+        {
+            entries.Add(
+                new PlainDictionary(StringComparer.Ordinal)
+                {
+                    ["entry_id"] = entry.EntryId.ToString(),
+                    ["item_id"] = entry.ItemId.ToString(),
+                    ["display_name"] = entry.DisplayName,
+                    ["quantity"] = entry.Quantity,
+                    ["is_equipment"] = entry.IsEquipment,
+                    ["instance_id"] = entry.InstanceId.ToString(),
+                    ["origin_label"] = entry.OriginLabel,
+                    ["is_death_salvage"] = entry.IsDeathSalvage,
+                    ["is_world_unique"] = entry.IsWorldUnique,
+                }
+            );
+        }
+        var defaultTake = new List<object>();
+        foreach (StringName entryId in data.DefaultTakeEntryIds)
+            defaultTake.Add(entryId.ToString());
+        return new PlainDictionary(StringComparer.Ordinal)
+        {
+            ["visible"] = _runtime.GetActiveModalKind() == RuntimeModalKind.BattleLoot,
+            ["battle_label"] = data.BattleLabel,
+            ["entries"] = entries,
+            ["default_take_entry_ids"] = defaultTake,
+            ["warehouse_entry_count"] = data.WarehouseEntries.Count,
+            ["capacity"] = data.Capacity,
+            ["used_slots"] = data.UsedSlots,
         };
     }
 

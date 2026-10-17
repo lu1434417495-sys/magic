@@ -341,6 +341,20 @@ internal sealed class WorldMapRuntimeProxy
         return _runtime?.GetActiveReward();
     }
 
+    internal BattleLootSettlementWindowData GetBattleLootSettlementWindowDataTyped()
+    {
+        return _runtime?.GetBattleLootSettlementWindowDataTyped() ?? BattleLootSettlementWindowData.Empty;
+    }
+
+    internal BattleLootSettlementPreviewSnapshot PreviewBattleLootSettlement(
+        System.Collections.Generic.IReadOnlyCollection<StringName> takeEntryIds,
+        System.Collections.Generic.IReadOnlyList<BattleLootDiscardRef> discards
+    )
+    {
+        return _runtime?.PreviewBattleLootSettlementTyped(takeEntryIds, discards)
+            ?? new BattleLootSettlementPreviewSnapshot();
+    }
+
     public int GetPendingRewardCount()
     {
         return _runtime?.GetPendingRewardCount() ?? 0;
@@ -632,6 +646,14 @@ internal sealed class WorldMapRuntimeProxy
     internal RuntimeCommandResult CommandConfirmPendingReward()
     {
         return RunRuntimeCommand(() => _runtime.CommandConfirmPendingRewardTyped());
+    }
+
+    internal RuntimeCommandResult CommandConfirmBattleLoot(
+        System.Collections.Generic.IReadOnlyCollection<StringName> takeEntryIds,
+        System.Collections.Generic.IReadOnlyList<BattleLootDiscardRef> discards
+    )
+    {
+        return RunRuntimeCommand(() => _runtime.CommandConfirmBattleLootTyped(takeEntryIds, discards));
     }
 
     internal RuntimeCommandResult CommandChoosePromotion(StringName professionId)
