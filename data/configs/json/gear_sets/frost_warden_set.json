@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "frost_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "frost_warden_set",
+      "display_name": "霜冻守望者",
+      "description": "永冻堡的十件传奇守线装备。套装门槛为 3/5/7/10 件。",
+      "member_item_ids": [
+        "armor_frost_warden_head",
+        "armor_frost_warden_body",
+        "armor_frost_warden_hands",
+        "armor_frost_warden_feet",
+        "acc_frost_warden_cloak_3",
+        "acc_frost_warden_necklace_3",
+        "acc_frost_warden_ring_1_3",
+        "acc_frost_warden_ring_2_3",
+        "acc_frost_warden_trinket_3",
+        "acc_frost_warden_badge_3"
+      ],
+      "usage_anchor_item_id": "armor_frost_warden_body",
+      "thresholds": [
+        {
+          "threshold_id": "cold_guard",
+          "required_piece_count": 3,
+          "display_name": "寒霜守护",
+          "description": "寒冷伤害减半，体质豁免 +2，忽略冰雪地形移动加耗。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.frost_warden.3.cold_guard"
+          ]
+        },
+        {
+          "threshold_id": "frost_strike",
+          "required_piece_count": 5,
+          "display_name": "霜刃",
+          "description": "近战主直接伤害附加 1D6 寒冷，替代单件附伤。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.frost_warden.5.frost_strike"
+          ]
+        },
+        {
+          "threshold_id": "frozen_blood",
+          "required_piece_count": 7,
+          "display_name": "永冻之血",
+          "description": "免疫寒冷伤害；有益时必定将主直接火焰伤害的一半转为寒冷。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.frost_warden.7.frozen_blood"
+          ]
+        },
+        {
+          "threshold_id": "frost_dragon",
+          "required_piece_count": 10,
+          "display_name": "霜龙守望",
+          "description": "常驻两格永冻领域；每战一次以 1 AP 获得 240 TU 霜龙披覆，AC +2、近战附伤升为 2D6，并可另花 1 AP 吐息一次。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.frost_warden.10.frost_dragon"
+          ]
+        }
+      ]
+    }
+  ]
+}

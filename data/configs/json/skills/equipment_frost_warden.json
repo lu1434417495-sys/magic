@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "frost_warden_set",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "gear_set_frost_warden_dragon_form",
+      "icon_id": "mage_absolute_zero",
+      "display_name": "霜龙披覆",
+      "description": "1 AP，每战一次。240 TU 内 AC +2，近战附加寒冷伤害升为 2D6，并可释放一次霜龙吐息。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "frost_warden_set"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_frost_warden_dragon_form",
+        "attack_resolution_mode": "direct_effect",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_frost_warden_dragon_breath",
+      "icon_id": "mage_absolute_zero",
+      "display_name": "霜龙吐息",
+      "description": "1 AP，披覆期间一次。4 格锥形内敌人承受 6D8 寒冷伤害，敏捷豁免 DC 18：成功减半，失败减速 120 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "frost_warden_set"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_frost_warden_dragon_breath",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 4,
+        "area_pattern": "cone",
+        "area_value": 4,
+        "area_origin_mode": "caster",
+        "area_direction_mode": "target_vector",
+        "ap_cost": 1,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "freeze",
+            "dice_count": 6,
+            "dice_sides": 8,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 18,
+            "save_ability": "agility",
+            "save_tag": "dragon_breath",
+            "save_partial_on_success": true,
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "slowed",
+                "status_effect": {
+                  "effect_type": "status",
+                  "payload": {},
+                  "status_id": "slow",
+                  "power": 1,
+                  "duration_tu": 120,
+                  "move_cost_delta": 1,
+                  "stack_limit": 1
+                }
+              }
+            ]
+          }
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_frost_warden_shelter",
+      "icon_id": "mage_absolute_zero",
+      "display_name": "冰封庇护",
+      "description": "冰封保护 60 TU；不能行动，结束时恢复 2D8 HP。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "frost_warden_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_frost_warden_shelter",
+        "attack_resolution_mode": "direct_effect",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "status_id": "frost_warden_shelter",
+            "duration_tu": 60,
+            "power": 1,
+            "stack_limit": 1,
+            "skip_turn": true,
+            "lock_counterattack": true,
+            "mitigation_tier": "immune",
+            "undispellable": true,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": false,
+            "payload": {
+              "completion_heal": {
+                "dice_count": 2,
+                "dice_sides": 8,
+                "flat_bonus": 0
+              }
+            }
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}
