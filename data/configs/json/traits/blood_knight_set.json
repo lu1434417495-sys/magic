@@ -1,0 +1,346 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "blood_knight_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.blood_knight.head.negative_energy_resistance",
+      "display_name": "血骑士头盔负能抗性",
+      "description": "血骑士头盔使装备者受到的 negative_energy 伤害减半。",
+      "categories": [],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "negative_energy",
+          "mitigation_tier": "half"
+        }
+      ],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.blood_knight.head.prey_taste",
+      "display_name": "品血",
+      "description": "近战武器命中有血目标并造成实际伤害后，将其标记为「猎物」120 TU；同一时间只有一个猎物，命中新目标会替换旧标记。对猎物的近战武器攻击检定 \u002B1，与其他来源相加。有血目标指不带 undead、construct、elemental、ooze 标签的单位。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.blood_knight.body.blood_reserve",
+      "display_name": "储血",
+      "description": "近战武器命中有血目标并造成实际伤害后获得 1 层「血能」，最多 3 层，每次获得刷新为 600 TU。主动「血能回流」：1 AP，每场战斗 2 次，消耗全部血能，每层恢复 1D8 HP。有血目标指不带 undead、construct、elemental、ooze 标签的单位。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.blood_knight.body.blood_lance",
+      "display_name": "血能倾泻",
+      "description": "主动「血能倾泻」：1 AP，每场战斗 2 次，对相邻的有血敌人消耗全部血能，每层造成 1D6 negative_energy。与「血能回流」共用血能层数。有血目标指不带 undead、construct、elemental、ooze 标签的单位。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.blood_knight.hands.blood_siphon",
+      "display_name": "血吸",
+      "description": "主动「血吸」：1 AP，每场战斗 2 次，对相邻一名敌人造成 2D6 negative_energy，无需命中检定，并恢复等同实际造成伤害的 HP。目标为无血生物时不恢复，且自身受到 1D6 psychic 反噬。有血目标指不带 undead、construct、elemental、ooze 标签的单位。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.blood_knight.feet.blood_trail",
+      "display_name": "循血",
+      "description": "近战武器命中后，若目标 HP 不高于 50% 或带有「放血」，获得「循血」80 TU：移动点上限 \u002B1，不叠加，再次触发刷新时长。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.blood_knight.cloak.negative_energy_resistance",
+      "display_name": "血骑士斗篷负能抗性",
+      "description": "血骑士斗篷使装备者受到的 negative_energy 伤害减半；与头盔的同类抗性不叠加。",
+      "categories": [],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "negative_energy",
+          "mitigation_tier": "half"
+        }
+      ],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.blood_knight.cloak.blood_backlash",
+      "display_name": "血液反噬",
+      "description": "被近战武器攻击命中后，攻击者受到 1D6 negative_energy。主动「血雾」：2 AP，每世界日 1 次，以自身为中心半径 2 格，范围内敌方获得 120 TU「血雾遮蔽」（攻击检定 -2），区域成为 120 TU 困难地形。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.blood_knight.necklace.heart_resonance",
+      "display_name": "心脉共振",
+      "description": "主动「心脉共振」：1 AP，每场战斗 1 次，4 格内一名有血敌人进行体质豁免（DC 14），失败获得「放血」120 TU：每 40 TU 受到 1D6 negative_energy。有血目标指不带 undead、construct、elemental、ooze 标签的单位。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.blood_knight.2.blood_drinking",
+      "display_name": "血饮",
+      "description": "血骑士套装2件效果：近战武器命中有血目标并造成实际伤害后，按本次武器伤害的 20% 恢复 HP（向下取整，每击最多 6）；处于「血之狂怒」时改为 30%（每击最多 10）。有血目标指不带 undead、construct、elemental、ooze 标签的单位。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.blood_knight.4.blood_fury",
+      "display_name": "血怒",
+      "description": "血骑士套装4件效果：体质豁免 \u002B2。自身 HP 不高于 50% 时，近战武器攻击检定 \u002B1，近战武器主伤害段附加 1D4 negative_energy；不高于 25% 或处于「血之狂怒」时改为攻击 \u002B2、附加 2D4。两档只取其一。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [
+        {
+          "save_ability": "constitution",
+          "bonus": 2
+        }
+      ],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.blood_knight.6.blood_frenzy",
+      "display_name": "血之狂怒",
+      "description": "血骑士套装6件效果：主动「血之狂怒」，1 AP，每场战斗 1 次，仅能在自身 HP 不高于 50% 时使用；之后 120 TU 内吸血提升为 30%（每击最多 10），血怒固定按最高档结算。套装不足 6 件时立即结束。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    }
+  ]
+}

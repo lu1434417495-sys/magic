@@ -1,0 +1,3384 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "equipment_ability.gear_set.blood_knight",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.blood_knight",
+      "schema_version": 1,
+      "load_order": 255,
+      "dependencies": [],
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.blood_knight.2.blood_drinking",
+          "trait_id": "gear_set.blood_knight.2.blood_drinking",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.blood_drinking.after_hit",
+              "trigger": "on_hit",
+              "timing": "after_hit",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.source_weapon_melee",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_range_type",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "melee"
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.blood_knight.hp_damage_positive",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "hp_damage",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "gt",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": [
+                  {
+                    "mode": "any",
+                    "negate": true,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.target_is_undead",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "undead"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_construct",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "construct"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_elemental",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "elemental"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_ooze",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "ooze"
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  }
+                ]
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.blood_drinking.lifesteal",
+                  "kind": "heal_from_fact",
+                  "payload": {
+                    "target_selector": "source",
+                    "amount_fact": {
+                      "query_kind": "fact",
+                      "fact_id": "hp_damage",
+                      "subject": "",
+                      "binding_id": "",
+                      "state_key": "",
+                      "status_id": "",
+                      "require_source_unit_match": false,
+                      "attribute_id": "",
+                      "aggregation": "",
+                      "value_kind": "int",
+                      "bool_literal": false,
+                      "int_literal": 0,
+                      "float_literal": 0,
+                      "string_name_literal": ""
+                    },
+                    "multiplier_percent": 20,
+                    "max_amount": 6
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": true,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.source_blood_frenzy",
+                        "kind": "has_status",
+                        "payload": {
+                          "subject": "source",
+                          "status_id": "blood_knight_blood_frenzy"
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.blood_knight.blood_drinking.frenzy_lifesteal",
+                  "kind": "heal_from_fact",
+                  "payload": {
+                    "target_selector": "source",
+                    "amount_fact": {
+                      "query_kind": "fact",
+                      "fact_id": "hp_damage",
+                      "subject": "",
+                      "binding_id": "",
+                      "state_key": "",
+                      "status_id": "",
+                      "require_source_unit_match": false,
+                      "attribute_id": "",
+                      "aggregation": "",
+                      "value_kind": "int",
+                      "bool_literal": false,
+                      "int_literal": 0,
+                      "float_literal": 0,
+                      "string_name_literal": ""
+                    },
+                    "multiplier_percent": 30,
+                    "max_amount": 10
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.source_blood_frenzy",
+                        "kind": "has_status",
+                        "payload": {
+                          "subject": "source",
+                          "status_id": "blood_knight_blood_frenzy"
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.gear_set.blood_knight.4.blood_fury",
+          "trait_id": "gear_set.blood_knight.4.blood_fury",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.blood_fury.attack_bonus.before_hit",
+              "trigger": "on_hit",
+              "timing": "before_hit",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.source_weapon_melee",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_range_type",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "melee"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.blood_fury.attack_bonus_wounded",
+                  "kind": "attack_roll_bonus",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "bonus": 1,
+                    "attribute_modifier_id": "",
+                    "stack_mode": "max",
+                    "label": "血怒",
+                    "require_weapon_damage": true
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.source_hp_lte_50",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "hp_percent_bp",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "lte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 5000,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.source_hp_gt_25",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "hp_percent_bp",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "gt",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 2500,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      }
+                    ],
+                    "groups": [
+                      {
+                        "mode": "all",
+                        "negate": true,
+                        "conditions": [
+                          {
+                            "condition_id": "condition.blood_knight.source_blood_frenzy",
+                            "kind": "has_status",
+                            "payload": {
+                              "subject": "source",
+                              "status_id": "blood_knight_blood_frenzy"
+                            }
+                          }
+                        ],
+                        "groups": []
+                      }
+                    ]
+                  },
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.blood_knight.blood_fury.attack_bonus_critical",
+                  "kind": "attack_roll_bonus",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "bonus": 2,
+                    "attribute_modifier_id": "",
+                    "stack_mode": "max",
+                    "label": "血怒",
+                    "require_weapon_damage": true
+                  },
+                  "condition_group": {
+                    "mode": "any",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.source_hp_lte_25",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "hp_percent_bp",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "lte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 2500,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.source_blood_frenzy",
+                        "kind": "has_status",
+                        "payload": {
+                          "subject": "source",
+                          "status_id": "blood_knight_blood_frenzy"
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.blood_knight.blood_fury.bonus_dice.before_damage",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.source_weapon_melee",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_range_type",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "melee"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.blood_fury.bonus_dice_wounded",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 4,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "negative_energy",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": true,
+                    "subtract": false,
+                    "replacement_group_id": "blood_knight_fury_die",
+                    "replacement_priority": 100,
+                    "damage_tags": [
+                      "negative_energy"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.source_hp_lte_50",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "hp_percent_bp",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "lte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 5000,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.source_hp_gt_25",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "hp_percent_bp",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "gt",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 2500,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      }
+                    ],
+                    "groups": [
+                      {
+                        "mode": "all",
+                        "negate": true,
+                        "conditions": [
+                          {
+                            "condition_id": "condition.blood_knight.source_blood_frenzy",
+                            "kind": "has_status",
+                            "payload": {
+                              "subject": "source",
+                              "status_id": "blood_knight_blood_frenzy"
+                            }
+                          }
+                        ],
+                        "groups": []
+                      }
+                    ]
+                  },
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.blood_knight.blood_fury.bonus_dice_critical",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 4,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "negative_energy",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": true,
+                    "subtract": false,
+                    "replacement_group_id": "blood_knight_fury_die",
+                    "replacement_priority": 200,
+                    "damage_tags": [
+                      "negative_energy"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": {
+                    "mode": "any",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.source_hp_lte_25",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "hp_percent_bp",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "lte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 2500,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.source_blood_frenzy",
+                        "kind": "has_status",
+                        "payload": {
+                          "subject": "source",
+                          "status_id": "blood_knight_blood_frenzy"
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.gear_set.blood_knight.6.blood_frenzy",
+          "trait_id": "gear_set.blood_knight.6.blood_frenzy",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.blood_frenzy.after_skill",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.blood_frenzy.apply_status",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "blood_knight_blood_frenzy",
+                    "duration_turns": 0,
+                    "duration_tu": 120,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "血之狂怒",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 0,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "undispellable": true,
+                    "dispellable_magic": false,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": false,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "",
+                    "save_tag": "",
+                    "apply_on_save_failure": false,
+                    "remove_on_source_deactivated": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.blood_knight.blood_frenzy",
+              "granted_kind": "skill",
+              "skill_id": "gear_set_blood_knight_blood_frenzy",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.source_hp_lte_50",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "hp_percent_bp",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "lte",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 5000,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              }
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.blood_knight.head.prey_taste",
+          "trait_id": "equipment.blood_knight.head.prey_taste",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "blood_knight_set"
+          ],
+          "supported_equipment_type_ids": [
+            "armor"
+          ],
+          "activation_status_id": "",
+          "state_schemas": [
+            {
+              "state_key": "blood_knight_prey",
+              "owner_scope": "target_mark",
+              "value_kind": "int",
+              "initial_int_value": 0,
+              "max_int_value": 1,
+              "reset_timing": "battle",
+              "persist_outside_battle": false,
+              "visible_to_ui": false,
+              "sync_source_state_key": "",
+              "sync_aggregation": "",
+              "sync_int_literal": 0
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.head.prey_taste.mark.after_hit",
+              "trigger": "on_hit",
+              "timing": "after_hit",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.source_weapon_melee",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_range_type",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "melee"
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.blood_knight.hp_damage_positive",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "hp_damage",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "gt",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": [
+                  {
+                    "mode": "any",
+                    "negate": true,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.target_is_undead",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "undead"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_construct",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "construct"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_elemental",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "elemental"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_ooze",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "ooze"
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  }
+                ]
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.head.prey_taste.mark",
+                  "kind": "mark_target",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "state_key": "blood_knight_prey",
+                    "stack_delta": 1,
+                    "remove_on_source_missing": true,
+                    "remove_on_target_defeated": true,
+                    "unique_per_source": true,
+                    "mirror_status_id": "blood_knight_prey",
+                    "mirror_status_duration_tu": 120,
+                    "mirror_status_stack_behavior": "refresh",
+                    "mirror_status_stack_limit": 1,
+                    "mirror_status_display_label": "猎物",
+                    "clear_status_ids_on_replace": [
+                      "blood_knight_prey"
+                    ]
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.blood_knight.head.prey_taste.attack_bonus.before_hit",
+              "trigger": "on_hit",
+              "timing": "before_hit",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.source_weapon_melee",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_range_type",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "melee"
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.blood_knight.head.prey_mark_matches",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "equipment_target_mark_matches",
+                        "subject": "target",
+                        "binding_id": "binding.blood_knight.head.prey_taste",
+                        "state_key": "blood_knight_prey",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 1,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.head.prey_taste.attack_bonus",
+                  "kind": "attack_roll_bonus",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "bonus": 1,
+                    "attribute_modifier_id": "",
+                    "stack_mode": "add",
+                    "label": "品血",
+                    "require_weapon_damage": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.blood_knight.body.blood_reserve",
+          "trait_id": "equipment.blood_knight.body.blood_reserve",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "blood_knight_set"
+          ],
+          "supported_equipment_type_ids": [
+            "armor"
+          ],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.body.blood_reserve.gain.after_hit",
+              "trigger": "on_hit",
+              "timing": "after_hit",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.source_weapon_melee",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_range_type",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "melee"
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.blood_knight.hp_damage_positive",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "hp_damage",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "gt",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": [
+                  {
+                    "mode": "any",
+                    "negate": true,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.target_is_undead",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "undead"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_construct",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "construct"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_elemental",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "elemental"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_is_ooze",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "ooze"
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  }
+                ]
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.body.blood_reserve.gain",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "blood_knight_blood_reserve",
+                    "duration_turns": 0,
+                    "duration_tu": 600,
+                    "stack_delta": 1,
+                    "stack_behavior": "add",
+                    "stack_limit": 3,
+                    "display_label": "血能",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 0,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "undispellable": true,
+                    "dispellable_magic": false,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": false,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "",
+                    "save_tag": "",
+                    "apply_on_save_failure": false,
+                    "remove_on_source_deactivated": false
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.blood_knight.body.blood_reserve.mend.after_skill",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.body.blood_reserve.mend_second",
+                  "kind": "heal",
+                  "payload": {
+                    "target_selector": "source",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 8,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    }
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.blood_reserve_gte_2",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "status_stacks",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "blood_knight_blood_reserve",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "gte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 2,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.blood_knight.body.blood_reserve.mend_third",
+                  "kind": "heal",
+                  "payload": {
+                    "target_selector": "source",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 8,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    }
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.blood_reserve_gte_3",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "status_stacks",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "blood_knight_blood_reserve",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "gte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 3,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.blood_knight.body.blood_reserve.mend_consume",
+                  "kind": "consume_status_stacks",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "blood_knight_blood_reserve",
+                    "count": 3,
+                    "require_source_unit_match": false,
+                    "selection_mode": ""
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.blood_knight.body.blood_reserve_mend",
+              "granted_kind": "skill",
+              "skill_id": "equipment_blood_knight_blood_reserve_mend",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "display_category": "equipment",
+              "display_priority": 120,
+              "availability_conditions": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.blood_reserve_gte_1",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "status_stacks",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "blood_knight_blood_reserve",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "gte",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 1,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              }
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.blood_knight.body.blood_lance",
+          "trait_id": "equipment.blood_knight.body.blood_lance",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "blood_knight_set"
+          ],
+          "supported_equipment_type_ids": [
+            "armor"
+          ],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.body.blood_lance.after_skill",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.body.blood_lance.second",
+                  "kind": "deal_damage",
+                  "payload": {
+                    "target_selector": "target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "negative_energy",
+                    "damage_tags": [
+                      "negative_energy"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.blood_reserve_gte_2",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "status_stacks",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "blood_knight_blood_reserve",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "gte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 2,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.blood_knight.body.blood_lance.third",
+                  "kind": "deal_damage",
+                  "payload": {
+                    "target_selector": "target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "negative_energy",
+                    "damage_tags": [
+                      "negative_energy"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.blood_reserve_gte_3",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "status_stacks",
+                            "subject": "source",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "blood_knight_blood_reserve",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "gte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 3,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.blood_knight.body.blood_lance.consume",
+                  "kind": "consume_status_stacks",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "blood_knight_blood_reserve",
+                    "count": 3,
+                    "require_source_unit_match": false,
+                    "selection_mode": ""
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.blood_knight.body.blood_reserve_lance",
+              "granted_kind": "skill",
+              "skill_id": "equipment_blood_knight_blood_reserve_lance",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "display_category": "equipment",
+              "display_priority": 121,
+              "availability_conditions": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.blood_reserve_gte_1",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "status_stacks",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "blood_knight_blood_reserve",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "gte",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 1,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              }
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.blood_knight.hands.blood_siphon",
+          "trait_id": "equipment.blood_knight.hands.blood_siphon",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "blood_knight_set"
+          ],
+          "supported_equipment_type_ids": [
+            "armor"
+          ],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.hands.blood_siphon.after_skill",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.hands.blood_siphon.drink",
+                  "kind": "heal_from_fact",
+                  "payload": {
+                    "target_selector": "source",
+                    "amount_fact": {
+                      "query_kind": "fact",
+                      "fact_id": "skill_hp_damage_dealt",
+                      "subject": "",
+                      "binding_id": "",
+                      "state_key": "",
+                      "status_id": "",
+                      "require_source_unit_match": false,
+                      "attribute_id": "",
+                      "aggregation": "",
+                      "value_kind": "int",
+                      "bool_literal": false,
+                      "int_literal": 0,
+                      "float_literal": 0,
+                      "string_name_literal": ""
+                    },
+                    "multiplier_percent": 100,
+                    "max_amount": 0
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [],
+                    "groups": [
+                      {
+                        "mode": "any",
+                        "negate": true,
+                        "conditions": [
+                          {
+                            "condition_id": "condition.blood_knight.target_is_undead",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "undead"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_construct",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "construct"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_elemental",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "elemental"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_ooze",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "ooze"
+                              }
+                            }
+                          }
+                        ],
+                        "groups": []
+                      }
+                    ]
+                  },
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.blood_knight.hands.blood_siphon.backlash",
+                  "kind": "deal_damage",
+                  "payload": {
+                    "target_selector": "source",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "psychic",
+                    "damage_tags": [
+                      "psychic"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [],
+                    "groups": [
+                      {
+                        "mode": "any",
+                        "negate": false,
+                        "conditions": [
+                          {
+                            "condition_id": "condition.blood_knight.target_is_undead",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "undead"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_construct",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "construct"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_elemental",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "elemental"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_ooze",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "ooze"
+                              }
+                            }
+                          }
+                        ],
+                        "groups": []
+                      }
+                    ]
+                  },
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.blood_knight.hands.blood_siphon",
+              "granted_kind": "skill",
+              "skill_id": "equipment_blood_knight_blood_siphon",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "display_category": "equipment",
+              "display_priority": 130,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.blood_knight.feet.blood_trail",
+          "trait_id": "equipment.blood_knight.feet.blood_trail",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "blood_knight_set"
+          ],
+          "supported_equipment_type_ids": [
+            "armor"
+          ],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.feet.blood_trail.after_hit",
+              "trigger": "on_hit",
+              "timing": "after_hit",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.source_weapon_melee",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_range_type",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "melee"
+                      }
+                    }
+                  }
+                ],
+                "groups": [
+                  {
+                    "mode": "any",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.blood_knight.target_hp_lte_50",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "hp_percent_bp",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "lte",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "int",
+                            "bool_literal": false,
+                            "int_literal": 5000,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.blood_knight.target_bloodletting",
+                        "kind": "has_status",
+                        "payload": {
+                          "subject": "target",
+                          "status_id": "blood_knight_bloodletting"
+                        }
+                      }
+                    ],
+                    "groups": []
+                  }
+                ]
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.feet.blood_trail.apply_status",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "blood_knight_blood_trail",
+                    "duration_turns": 0,
+                    "duration_tu": 80,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "循血",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 1,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "undispellable": true,
+                    "dispellable_magic": false,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": false,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "",
+                    "save_tag": "",
+                    "apply_on_save_failure": false,
+                    "remove_on_source_deactivated": false
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.blood_knight.cloak.blood_backlash",
+          "trait_id": "equipment.blood_knight.cloak.blood_backlash",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "blood_knight_set"
+          ],
+          "supported_equipment_type_ids": [
+            "accessory"
+          ],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.cloak.blood_backlash.after_hit_received",
+              "trigger": "on_hit_received",
+              "timing": "after_hit_received",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.blood_knight.attacker_weapon_melee",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_range_type",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "melee"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.cloak.blood_backlash.damage",
+                  "kind": "deal_damage",
+                  "payload": {
+                    "target_selector": "target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "negative_energy",
+                    "damage_tags": [
+                      "negative_energy"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.blood_knight.cloak.blood_mist",
+              "granted_kind": "skill",
+              "skill_id": "equipment_blood_knight_blood_mist",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 140,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.blood_knight.necklace.heart_resonance",
+          "trait_id": "equipment.blood_knight.necklace.heart_resonance",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [
+            "blood_knight_set"
+          ],
+          "supported_equipment_type_ids": [
+            "accessory"
+          ],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.blood_knight.necklace.heart_resonance.after_skill",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.blood_knight.necklace.heart_resonance.bloodletting",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "target",
+                    "status_id": "blood_knight_bloodletting",
+                    "duration_turns": 0,
+                    "duration_tu": 120,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "放血",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 0,
+                    "forced_move_immune": false,
+                    "damage_tag": "negative_energy",
+                    "damage_tags": [
+                      "negative_energy"
+                    ],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": true,
+                    "undispellable": false,
+                    "dispellable_magic": false,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": false,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 40,
+                    "timeline_damage_dice_count": 1,
+                    "timeline_damage_dice_sides": 6,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 14,
+                    "save_ability": "constitution",
+                    "save_tag": "magic",
+                    "apply_on_save_failure": true,
+                    "remove_on_source_deactivated": false
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [],
+                    "groups": [
+                      {
+                        "mode": "any",
+                        "negate": true,
+                        "conditions": [
+                          {
+                            "condition_id": "condition.blood_knight.target_is_undead",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "undead"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_construct",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "construct"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_elemental",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "elemental"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.blood_knight.target_is_ooze",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name_set",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": ""
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "fact_id": "",
+                                "subject": "",
+                                "binding_id": "",
+                                "state_key": "",
+                                "status_id": "",
+                                "require_source_unit_match": false,
+                                "attribute_id": "",
+                                "aggregation": "",
+                                "value_kind": "string_name",
+                                "bool_literal": false,
+                                "int_literal": 0,
+                                "float_literal": 0,
+                                "string_name_literal": "ooze"
+                              }
+                            }
+                          }
+                        ],
+                        "groups": []
+                      }
+                    ]
+                  },
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.blood_knight.necklace.heart_resonance",
+              "granted_kind": "skill",
+              "skill_id": "equipment_blood_knight_heart_resonance",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 150,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        }
+      ]
+    }
+  ]
+}
