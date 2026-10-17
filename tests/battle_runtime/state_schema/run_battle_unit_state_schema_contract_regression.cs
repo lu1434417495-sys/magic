@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDictionary = Godot.Collections.Dictionary;
@@ -13,7 +14,11 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
     public override void _Initialize()
     {
         TestValidRoundtripPreservesCurrentPayload();
+        TestCanonicalDetachedSharedProjectionContract();
+        TestProjectionGraphsAreDeeplyIsolated();
+        TestDetachedExtensionsAffectPreviewBranchSignature();
         TestCombatResourceStrictLoadAndClonePreserveRaw();
+        TestRootReaderPreservesEstablishedCoercions();
         TestDetachedOwnerSnapshotsPreserveFlatValues();
         TestClonePreservesEphemeralRuntimeState();
         TestClonePreservesAiBlackboardOneShotMarkers();
@@ -351,6 +356,265 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             Project(restored),
             payload,
             "BattleUnitState 应保持 to_dict/from_dict round-trip。"
+        );
+    }
+
+    private void TestCanonicalDetachedSharedProjectionContract()
+    {
+        BattleUnitState unit = BuildUnit();
+        GDictionary canonical = Project(unit);
+        Dictionary<string, object> detached =
+            BattleUnitStatePlainSnapshot.Build(unit);
+
+        _test.Eq(canonical.Count, 74, "canonical unit payload 应继续包含 74 个 Shared 字段。");
+        _test.Eq(detached.Count, 76, "detached unit snapshot 应包含 74 个 Shared 与两个扩展字段。");
+
+        var detachedKeys = new List<string>(detached.Keys);
+        _test.Eq(
+            detachedKeys[0],
+            "equipment_charge_state",
+            "detached snapshot 首项应为 equipment charge 扩展。"
+        );
+        _test.Eq(
+            detachedKeys[1],
+            "equipment_temporal_state",
+            "detached snapshot 第二项应为 equipment temporal 扩展。"
+        );
+        _test.False(
+            canonical.ContainsKey("equipment_charge_state"),
+            "canonical payload 不应包含 detached charge 扩展。"
+        );
+        _test.False(
+            canonical.ContainsKey("equipment_temporal_state"),
+            "canonical payload 不应包含 detached temporal 扩展。"
+        );
+
+        var sharedDetached = new Dictionary<string, object>(StringComparer.Ordinal);
+        for (int index = 2; index < detachedKeys.Count; index++)
+        {
+            string key = detachedKeys[index];
+            sharedDetached.Add(key, detached[key]);
+        }
+        var canonicalKeys = new List<string>();
+        foreach (Variant key in canonical.Keys)
+            canonicalKeys.Add(key.AsString());
+        _test.Eq(
+            string.Join(",", sharedDetached.Keys),
+            string.Join(",", canonicalKeys),
+            "canonical 与 detached 的 Shared 字段顺序应完全一致。"
+        );
+
+        using (
+            GodotProjectionLease<GDictionary> sharedDetachedLease =
+                RuntimePlainPayload.ProjectDictionaryLease(
+                    sharedDetached,
+                    "battle-unit-detached-shared-contract",
+                    LifetimeDomain.Request,
+                    "battle-unit-detached-shared-contract"
+                )
+        )
+        {
+            _test.Eq(
+                StableVariantShapeText(sharedDetachedLease.Value),
+                StableVariantShapeText(canonical),
+                "canonical 与 detached Shared 字段应递归保持值、顺序及 nested key/value Variant 类型。"
+            );
+        }
+
+        BattleUnitState nullName = BuildMinimalUnit();
+        nullName.display_name = null;
+        GDictionary nullNameCanonical = Project(nullName);
+        Dictionary<string, object> nullNameDetached =
+            BattleUnitStatePlainSnapshot.Build(nullName);
+        _test.Eq(
+            nullNameCanonical["display_name"].VariantType,
+            Variant.Type.Nil,
+            "display_name=null 的 canonical payload 应保留 Nil。"
+        );
+        _test.Eq(
+            nullNameDetached["display_name"] as string,
+            "",
+            "display_name=null 的 detached snapshot 应保留空串策略。"
+        );
+
+        foreach (
+            string extensionKey in new[]
+            {
+                "equipment_charge_state",
+                "equipment_temporal_state",
+            }
+        )
+        {
+            GDictionary payload = Payload();
+            payload[extensionKey] = "detached-only";
+            AssertRejected(
+                payload,
+                $"strict canonical reader 应拒绝 detached-only 字段 {extensionKey}。"
+            );
+        }
+    }
+
+    private void TestProjectionGraphsAreDeeplyIsolated()
+    {
+        BattleUnitState unit = BuildUnit();
+        Dictionary<string, object> detached =
+            BattleUnitStatePlainSnapshot.Build(unit);
+        var detachedCooldowns =
+            (Dictionary<StringName, int>)detached["cooldowns"];
+        var detachedStatuses =
+            (Dictionary<string, object>)detached["status_effects"];
+        var detachedBurning =
+            (Dictionary<string, object>)detachedStatuses["burning"];
+        var detachedParams =
+            (Dictionary<string, object>)detachedBurning["params"];
+        var detachedOccupied = (List<object>)detached["occupied_coords"];
+        detachedCooldowns["slash"] = 999;
+        detachedParams["element"] = "mutated";
+        detachedOccupied.Clear();
+
+        Dictionary<string, object> detachedAgain =
+            BattleUnitStatePlainSnapshot.Build(unit);
+        _test.Eq(
+            ((Dictionary<StringName, int>)detachedAgain["cooldowns"])["slash"],
+            12,
+            "修改 detached cooldown map 不得污染 owner 或后续 snapshot。"
+        );
+        var statusesAgain =
+            (Dictionary<string, object>)detachedAgain["status_effects"];
+        var burningAgain =
+            (Dictionary<string, object>)statusesAgain["burning"];
+        var paramsAgain =
+            (Dictionary<string, object>)burningAgain["params"];
+        _test.Eq(
+            paramsAgain["element"]?.ToString() ?? "",
+            "fire",
+            "修改 detached 深层 status params 不得污染 owner。"
+        );
+        _test.Eq(
+            ((List<object>)detachedAgain["occupied_coords"]).Count,
+            4,
+            "修改 detached nested list 不得污染 geometry owner。"
+        );
+
+        GDictionary canonical = Project(unit);
+        using (GDictionary canonicalCooldowns =
+            canonical["cooldowns"].AsGodotDictionary())
+        {
+            canonicalCooldowns["slash"] = 777;
+        }
+        using (GDictionary canonicalStatuses =
+            canonical["status_effects"].AsGodotDictionary())
+        using (GDictionary canonicalBurning =
+            canonicalStatuses["burning"].AsGodotDictionary())
+        using (GDictionary canonicalParams =
+            canonicalBurning["params"].AsGodotDictionary())
+        {
+            canonicalParams["element"] = "canonical-mutated";
+        }
+
+        GDictionary canonicalAgain = Project(unit);
+        using (GDictionary cooldownsAgain =
+            canonicalAgain["cooldowns"].AsGodotDictionary())
+        {
+            _test.Eq(
+                cooldownsAgain["slash"].AsInt32(),
+                12,
+                "修改 canonical nested map 不得污染 owner 或后续 projection。"
+            );
+        }
+        using (GDictionary statusesCanonicalAgain =
+            canonicalAgain["status_effects"].AsGodotDictionary())
+        using (GDictionary burningCanonicalAgain =
+            statusesCanonicalAgain["burning"].AsGodotDictionary())
+        using (GDictionary paramsCanonicalAgain =
+            burningCanonicalAgain["params"].AsGodotDictionary())
+        {
+            _test.Eq(
+                paramsCanonicalAgain["element"].AsString(),
+                "fire",
+                "修改 canonical 深层 status params 不得污染 owner。"
+            );
+        }
+
+        Dictionary<string, object> frozen =
+            BattleUnitStatePlainSnapshot.Build(unit);
+        unit.SetCooldownTyped("slash", 2);
+        unit.SetAnchorCoord(new Vector2I(8, 9));
+        _test.Eq(
+            ((Dictionary<StringName, int>)frozen["cooldowns"])["slash"],
+            12,
+            "snapshot 后修改 owner 不得反向污染既有 nested map。"
+        );
+        _test.Eq(
+            (Vector2I)((List<object>)frozen["occupied_coords"])[0],
+            new Vector2I(3, 4),
+            "snapshot 后修改 owner geometry 不得反向污染既有 nested list。"
+        );
+    }
+
+    private void TestDetachedExtensionsAffectPreviewBranchSignature()
+    {
+        BattleUnitState baselineUnit = BuildMinimalUnit();
+        string baseline = PreviewBranchSignature(baselineUnit);
+
+        BattleUnitState chargeChanged = baselineUnit.clone();
+        chargeChanged.EquipmentChargeState.Add(
+            "signature_pool",
+            2,
+            "signature_source",
+            delayed: false
+        );
+        string chargeSignature = PreviewBranchSignature(chargeChanged);
+        _test.True(
+            chargeSignature != baseline,
+            "仅修改 equipment charge detached 扩展也应改变 preview branch signature。"
+        );
+
+        BattleUnitState temporalChanged = baselineUnit.clone();
+        temporalChanged.EquipmentTemporalState.CapacityBonus = 3;
+        string temporalSignature = PreviewBranchSignature(temporalChanged);
+        _test.True(
+            temporalSignature != baseline,
+            "仅修改 equipment temporal detached 扩展也应改变 preview branch signature。"
+        );
+        _test.True(
+            temporalSignature != chargeSignature,
+            "charge 与 temporal 的独立状态变化不应折叠成同一 signature。"
+        );
+    }
+
+    private void TestRootReaderPreservesEstablishedCoercions()
+    {
+        GDictionary spritePayload = Payload();
+        spritePayload["battle_sprite_asset_id"] = 47;
+        BattleUnitState spriteRestored =
+            BattleUnitState.FromDictionary(spritePayload);
+        _test.True(
+            spriteRestored != null,
+            "battle_sprite_asset_id 的既有 root reader 应继续接受数值 Variant。"
+        );
+        _test.Eq(
+            spriteRestored?.battle_sprite_asset_id ?? new StringName(""),
+            new StringName("47"),
+            "battle_sprite_asset_id 数值应继续由 ToStringName 文本化。"
+        );
+
+        long rawHp = (long)int.MaxValue + 1L;
+        GDictionary wideIntegerPayload = Payload();
+        wideIntegerPayload["current_hp"] = rawHp;
+        BattleUnitState wideIntegerRestored =
+            BattleUnitState.FromDictionary(wideIntegerPayload);
+        _test.True(
+            wideIntegerRestored != null,
+            "root integer reader 应继续接受超出 Int32 范围的 Variant.Int。"
+        );
+        _test.Eq(
+            wideIntegerRestored
+                ?.CaptureCombatResourcesForMutationSnapshotExact()
+                .Values.Hp
+                ?? 0,
+            unchecked((int)rawHp),
+            "root current_hp 应继续采用既有 AsInt32 转换，不能套用 nested counterattack 的范围拒绝。"
         );
     }
 
@@ -1864,6 +2128,21 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             control_mode = "manual",
         };
 
+    private static string PreviewBranchSignature(BattleUnitState unit)
+    {
+        var state = new BattleState { battle_id = "schema_signature" };
+        state.SetUnit(unit);
+        return BattleDamagePreviewBranchSignature.Build(
+            new BattleFatalInterceptPreviewBranch
+            {
+                ProbabilityBasisPoints = 10000,
+                BattleState = state,
+                SourceUnit = unit,
+                TargetUnit = unit,
+            }
+        );
+    }
+
     private void AssertRejected(GDictionary payload, string message)
     {
         _test.True(BattleUnitState.FromDictionary(payload) == null, message);
@@ -1968,6 +2247,79 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             parts.Add($"{StableVariantText(key)}:{StableVariantText(dictionary[key])}");
         parts.Sort(StringComparer.Ordinal);
         return "{" + string.Join(",", parts) + "}";
+    }
+
+    private static string StableVariantShapeText(GDictionary dictionary)
+    {
+        var builder = new StringBuilder();
+        builder.Append(Variant.Type.Dictionary).Append(":{");
+        foreach (Variant key in dictionary.Keys)
+        {
+            AppendVariantShape(builder, key);
+            builder.Append("=>");
+            AppendVariantShape(builder, dictionary[key]);
+            builder.Append(';');
+        }
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static void AppendVariantShape(StringBuilder builder, Variant value)
+    {
+        builder.Append(value.VariantType).Append(':');
+        switch (value.VariantType)
+        {
+            case Variant.Type.Nil:
+                builder.Append("null");
+                return;
+            case Variant.Type.Bool:
+                builder.Append(value.AsBool() ? '1' : '0');
+                return;
+            case Variant.Type.Int:
+                builder.Append(value.AsInt64());
+                return;
+            case Variant.Type.Float:
+                builder.Append(value.AsDouble().ToString("R"));
+                return;
+            case Variant.Type.String:
+                builder.Append(value.AsString());
+                return;
+            case Variant.Type.StringName:
+                builder.Append(value.AsStringName());
+                return;
+            case Variant.Type.Vector2I:
+                builder.Append(StableVector2IText(value.AsVector2I()));
+                return;
+            case Variant.Type.Dictionary:
+            {
+                using GDictionary nested = value.AsGodotDictionary();
+                builder.Append('{');
+                foreach (Variant key in nested.Keys)
+                {
+                    AppendVariantShape(builder, key);
+                    builder.Append("=>");
+                    AppendVariantShape(builder, nested[key]);
+                    builder.Append(';');
+                }
+                builder.Append('}');
+                return;
+            }
+            case Variant.Type.Array:
+            {
+                using GArray nested = value.AsGodotArray();
+                builder.Append('[');
+                foreach (Variant entry in nested)
+                {
+                    AppendVariantShape(builder, entry);
+                    builder.Append(';');
+                }
+                builder.Append(']');
+                return;
+            }
+            default:
+                builder.Append(value);
+                return;
+        }
     }
 
     private static string StableArrayText(GArray array)

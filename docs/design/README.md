@@ -48,6 +48,7 @@
 ## 战斗
 
 - [`battle/runtime_module.md`](battle/runtime_module.md)：战斗模块拓扑、生命周期和世界写回。
+- [`battle/unit_state_codec.md`](battle/unit_state_codec.md)：单位根字段单一声明、canonical/detached 投影、strict 解码与 AI exact 边界。
 - [`battle/objective_runtime.md`](battle/objective_runtime.md)：正式 BattleEncounter、P0 歼灭目标、原子终局和 typed outcome。
 - [`battle/skill_runtime.md`](battle/skill_runtime.md)：技能内容、可用性、preview、execution 与 AI 共用边界。
 - [`battle/equipment_ability_runtime.md`](battle/equipment_ability_runtime.md)：装备能力内容 ABI、战斗投影和 typed action 执行链。

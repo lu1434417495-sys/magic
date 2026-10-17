@@ -721,6 +721,8 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 ### CU-16 战斗状态模型、边规则、伤害、AI 规则层
 
+- 单位字段 codec：`BattleUnitState.Codec.cs` / `.Codec.Values.cs` 的嵌套私有 `UnitCodec` 统一拥有根字段声明、canonical/detached 编码与 strict 单字段读取；主类和 `BattleUnitStatePlainSnapshot` 保留委托/lease 入口。typed owner 与 AI mutation-exact 继续独立，原有 raw load 和规范化边界不变。字段合同及回归读集见 [`battle/unit_state_codec.md`](battle/unit_state_codec.md)。
+
 - 推拉抵抗：`BattleTraitPassiveProjectionService` 将有效 trait 的最高减距投影到既有派生状态层，`BattleForcedMoveResistanceRules` 统一查询；`BattleSpecialSkillResolver`、`BattleWindPushRules`、`BattleAirbornePullRules`、技能预览与 AI 共用请求距离裁剪，避免正式执行和落点枚举分叉。读取这条链时补 `CharacterTraitService` 与 `docs/design/progression/dwarf_initial_identity.md`；不由种族 ID 或动画反算距离。
 
 - 锁向状态：`BattleStatusApplicationRules` 统一无豁免免疫、存活与重复提交门禁；`BattleFacingRules` 统一防御朝向许可，AI 的 `BattleAiScoreService.FacingLock` 经 runtime 投影目标校验估算侧背机会，不计硬控分。内容、生命周期、预览与表现读集见 [`battle/facing_lock.md`](battle/facing_lock.md)。

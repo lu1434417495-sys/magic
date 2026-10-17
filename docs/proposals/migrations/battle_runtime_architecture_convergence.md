@@ -325,13 +325,17 @@ GroundEffect 又回到 application 层，会照着现成模板再端口化一次
 
 ### 6.5 BattleUnitState codec
 
-保留 `BattleUnitState` 作为 gameplay façade 和 owner gateway，新增顶层 codec owner：
+本切片于 2026-10-17 按 [状态投影收敛方案](battle_unit_state_projection_convergence.md) 接入代码；当前实现见 [unit_state_codec.md](../../design/battle/unit_state_codec.md)。本文件其他章节的 70-key 是最初盘点口径，当前为 74 个 Shared 字段及两个 DetachedOnly 扩展。
 
-- `BattleUnitStateCodec`：持有 70-key 顺序、strict encode/decode、字段聚合；
+保留 `BattleUnitState` 作为 gameplay façade 和 owner gateway，codec 使用该类的嵌套私有 `UnitCodec`：
+
+- `BattleUnitState.Codec.cs` / `.Codec.Values.cs`：单一有序字段声明驱动 canonical/detached writer、strict 字段读取与根白名单；不单独维护顶层 key 数组；
 - owner 已有的 typed capture/restore API：继续负责各自 normal/canonical/raw 不变量；
 - mutation-exact：仍使用独立 snapshot contract，不能借 canonical codec 归一化；
 - `BattleUnitState.FromDictionary(...)` 和现有 projection 入口暂时保留为当前调用 façade，内部委托
   codec；这不是 legacy alias，而是保持现有正式 API。
+
+嵌套结构直接访问 private owner，避免为物理拆分公开状态或增加第二份平铺 DTO。strict load 继续接受既有武器 raw cross-state，canonical/clone 才执行原规范化；不新增武器组合拒绝。
 
 不要创建 19 个只有几行转发的 codec 文件。首轮按语义组拆成少量 helper：identity/equipment、
 geometry/turn clocks、resources/defenses、skills/traits/status。只有某一组形成独立 strict 不变量时才
@@ -498,7 +502,7 @@ partial 与 4 个 borrower service 的几乎每个公开入口。
 | 5 | preview 边界合并 | 1 | Command/Skill preview 共用 composition façade |
 | 6 | GroundEffect 重新分层（`e6e655b7` 形状回滚） | 1、3 | 删除 285/460 行 mega port/bridge，leaf 保持隔离 |
 | 7 | Timeline/Charge 依赖显式化 | 1、6 | 用 dependency record/小 capability 代替 hub 镜像 |
-| 8 | BattleUnitState codec 提取 | 与 5–7 独立 | 70-key 不变，codec 离开 state façade |
+| 8 | BattleUnitState codec 提取 | 与 5–7 独立 | 当前 74 个 Shared + 2 个 DetachedOnly 契约不变，字段布局收口到私有 UnitCodec |
 | 9 | EquipmentAbility 责任拆分 | 1、6/7 的边界经验 | 事件入口、action dispatch、resolver 编排分离 |
 | 10 | AI evaluator 家族化 | 1、AiDecision factory | 评分聚合器不再以 12 个 partial 承载全部 evaluator |
 
@@ -611,7 +615,8 @@ Slice 6 需要把 `tools/architecture/layer_rules.json` 第 145–149 行的 Gro
 
 新增：
 
-- `scripts/systems/battle/core/BattleUnitStateCodec.cs`
+- `scripts/systems/battle/core/BattleUnitState.Codec.cs`
+- `scripts/systems/battle/core/BattleUnitState.Codec.Values.cs`
 - 必要时增加少量按语义组组织的 codec helper，不按字段或 owner 一对一建文件。
 
 修改：
@@ -710,10 +715,10 @@ Slice 0 与 Slice 3 落地后，CU-15 还需更新：
 - 记录消费者依赖来自构造注入与 `IBattleOutcomeCommitSink`，
   并声明"任何生产类都不再持有 `BattleRuntimeModule` 字段"这一新的所有权事实。
 
-Slice 8 落地后，CU-16 必须更新：
+Slice 8 的 CU-16 更新已随字段投影收敛实现接入（2026-10-17）：
 
-- 将 strict 70-key codec owner 指向 `BattleUnitStateCodec`；
-- 继续声明 70-key schema 和各 typed owner 的 normal/canonical/mutation-exact 不变量不变。
+- 将当前 strict codec owner 指向 `BattleUnitState.Codec.cs` 内的私有 `UnitCodec`，详情见 `docs/design/battle/unit_state_codec.md`；
+- 74 个 Shared 字段、两个 DetachedOnly 扩展及各 typed owner 的 normal/canonical/mutation-exact 不变量保持原合同。
 
 只有相应代码与回归真正落地后，才同步更新 `docs/design/battle/runtime_module.md` 和 CU-15/CU-16；
 不得提前把本计划写成 current implementation truth。
@@ -751,6 +756,6 @@ Slice 8 落地后，CU-16 必须更新：
 
 **状态与后续拆分**
 
-- `BattleUnitState` 保持 gameplay façade，但 70-key strict codec 已由独立 owner 承担；
+- `BattleUnitState` 保持 gameplay façade，当前 74 个 Shared 字段的 strict codec 与两个 DetachedOnly 扩展由私有 `UnitCodec` 的单一声明承担；
 - EquipmentAbility 和 AI 的后续拆分按职责形成独立类，而不是继续增加 partial/bridge；
 - analyzer 零 baseline、定向回归、当前 full suite 和文档同步全部完成。

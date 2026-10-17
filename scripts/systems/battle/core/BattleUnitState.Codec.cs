@@ -1,0 +1,600 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using GDictionary = Godot.Collections.Dictionary;
+
+public partial class BattleUnitState
+{
+    // This codec owns wire layout only. Gameplay owners and mutation-exact capture
+    // keep their independent state and normalization contracts.
+    private static partial class UnitCodec
+    {
+        private enum Scope { Shared, DetachedOnly }
+        internal enum Projection { Canonical, Detached }
+        private delegate bool ValueReader<T>(Variant raw, out T value);
+
+        private abstract class Field
+        {
+            internal string Key { get; }
+            internal int Order { get; }
+            internal Scope Scope { get; }
+
+            protected Field(string key, Scope scope)
+            {
+                Key = key;
+                Scope = scope;
+                Order = Registration.Count;
+                Registration.Add(this);
+            }
+
+            internal abstract object Encode(EncodeContext context, Projection projection);
+            internal abstract bool TryDecode(Variant raw, out object value);
+        }
+
+        private sealed class Field<T> : Field
+        {
+            private readonly Func<EncodeContext, Projection, object> _encode;
+            private readonly ValueReader<T> _read;
+
+            internal Field(string key, Scope scope,
+                Func<EncodeContext, Projection, object> encode, ValueReader<T> read)
+                : base(key, scope)
+            {
+                _encode = encode;
+                _read = read;
+            }
+
+            internal override object Encode(EncodeContext context, Projection projection) =>
+                _encode(context, projection);
+
+            internal override bool TryDecode(Variant raw, out object value)
+            {
+                if (_read != null && _read(raw, out T parsed))
+                {
+                    value = parsed;
+                    return true;
+                }
+                value = null;
+                return false;
+            }
+        }
+
+        // Registration is open only during static initialization, then discarded.
+        private static List<Field> Registration = new();
+
+        private static Field<TValue> Shared<TSource, TValue>(string key,
+            Func<EncodeContext, TSource> accessor,
+            Func<TSource, Projection, object> encode, ValueReader<TValue> read) =>
+            new(key, Scope.Shared, (context, mode) => encode(accessor(context), mode), read);
+
+        private static Field<T> Detached<T>(string key, Func<EncodeContext, T> accessor,
+            Func<T, Projection, object> encode) =>
+            new(key, Scope.DetachedOnly, (context, mode) => encode(accessor(context), mode), null);
+
+        // Declaration order is wire order; there is no second root-key list.
+        private static readonly Field<BattleEquipmentChargeState> EquipmentChargeState =
+            Detached<BattleEquipmentChargeState>("equipment_charge_state",
+                c => c.Unit.EquipmentChargeState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleEquipmentTemporalState> EquipmentTemporalState =
+            Detached<BattleEquipmentTemporalState>("equipment_temporal_state",
+                c => c.Unit.EquipmentTemporalState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<StringName> UnitId =
+            Shared<StringName, StringName>("unit_id",
+                c => c.Unit.unit_id, EncodeName, ReadRequiredName);
+        private static readonly Field<StringName> SourceMemberId =
+            Shared<StringName, StringName>("source_member_id",
+                c => c.Unit.source_member_id, EncodeName, ReadName);
+        private static readonly Field<StringName> EnemyTemplateId =
+            Shared<StringName, StringName>("enemy_template_id",
+                c => c.Unit.enemy_template_id, EncodeName, ReadName);
+        private static readonly Field<StringName> EncounterActorId =
+            Shared<StringName, StringName>("encounter_actor_id",
+                c => c.Unit.encounter_actor_id, EncodeName, ReadName);
+        private static readonly Field<string> DisplayName =
+            Shared<string, string>("display_name",
+                c => c.Unit.display_name, EncodeDisplayName, ReadDisplayName);
+        private static readonly Field<StringName> BattleSpriteAssetId =
+            Shared<StringName, StringName>("battle_sprite_asset_id",
+                c => c.Unit.battle_sprite_asset_id, EncodeName, ReadConvertedName);
+        private static readonly Field<StringName> FactionId =
+            Shared<StringName, StringName>("faction_id",
+                c => c.Unit.faction_id, EncodeName, ReadRequiredName);
+        private static readonly Field<StringName> ControlMode =
+            Shared<StringName, StringName>("control_mode",
+                c => c.Unit.control_mode, EncodeName, ReadRequiredName);
+        private static readonly Field<StringName> AiBrainId =
+            Shared<StringName, StringName>("ai_brain_id",
+                c => c.Unit.ai_brain_id, EncodeName, ReadName);
+        private static readonly Field<StringName> AiStateId =
+            Shared<StringName, StringName>("ai_state_id",
+                c => c.Unit.ai_state_id, EncodeName, ReadName);
+        private static readonly Field<BattleCognitionKind> CognitionKind =
+            Shared<BattleCognitionKind, BattleCognitionKind>("cognition_kind",
+                c => c.Unit._baseCognitionKind, EncodeCognition, ReadCognition);
+        private static readonly Field<Vector2I> Coord =
+            Shared<Vector2I, Vector2I>("coord",
+                c => c.geometry.AnchorCoord, Scalar, ReadVector);
+        private static readonly Field<BattleFacing> Facing =
+            Shared<BattleFacing, BattleFacing>("facing",
+                c => c.Unit._facing, (v, _) => (int)v, ReadFacing);
+        private static readonly Field<int> BodySize =
+            Shared<int, int>("body_size",
+                c => c.geometry.BodySize, Scalar, ReadPositiveInt);
+        private static readonly Field<StringName> BodySizeCategory =
+            Shared<StringName, StringName>("body_size_category",
+                c => c.geometry.BodySizeCategory, EncodeName, ReadBodySizeCategory);
+        private static readonly Field<Vector2I> FootprintSize =
+            Shared<Vector2I, Vector2I>("footprint_size",
+                c => c.geometry.FootprintSize, Scalar, ReadVector);
+        private static readonly Field<Vector2IList> OccupiedCoords =
+            Shared<IEnumerable<Vector2I>, Vector2IList>("occupied_coords",
+                c => c.geometry.OccupiedCoords, (v, _) => ProjectVector2IListPlain(v), ReadOccupiedCoords);
+        private static readonly Field<bool> IsAlive =
+            Shared<bool, bool>("is_alive",
+                c => c.combatResources.IsAlive, Scalar, ReadBoolValue);
+        private static readonly Field<AttributeSnapshot> AttributeSnapshot =
+            Shared<AttributeSnapshot, AttributeSnapshot>("attribute_snapshot",
+                c => c.Unit.attribute_snapshot, (v, _) => AttributeSnapshotToPlain(v), ReadAttributes);
+        private static readonly Field<EquipmentState> EquipmentView =
+            Shared<EquipmentState, EquipmentState>("equipment_view",
+                c => c.Unit.GetEquipmentView(), (v, _) => EquipmentViewToPlain(v), ReadEquipment);
+        private static readonly Field<int> CurrentHp =
+            Shared<int, int>("current_hp",
+                c => c.combatResources.Hp, Scalar, ReadInt);
+        private static readonly Field<int> CurrentMp =
+            Shared<int, int>("current_mp",
+                c => c.combatResources.Mp, Scalar, ReadInt);
+        private static readonly Field<int> CurrentStamina =
+            Shared<int, int>("current_stamina",
+                c => c.combatResources.Stamina, Scalar, ReadInt);
+        private static readonly Field<int> CurrentAura =
+            Shared<int, int>("current_aura",
+                c => c.combatResources.Aura, Scalar, ReadInt);
+        private static readonly Field<int> AuraMax =
+            Shared<int, int>("aura_max",
+                c => c.Unit.GetAuraMax(), Scalar, ReadInt);
+        private static readonly Field<int> CurrentAp =
+            Shared<int, int>("current_ap",
+                c => c.combatResources.Ap, Scalar, ReadInt);
+        private static readonly Field<int> CurrentMovePoints =
+            Shared<int, int>("current_move_points",
+                c => c.combatResources.MovePoints, Scalar, ReadNonnegativeInt);
+        private static readonly Field<StringNameList> UnlockedCombatResourceIds =
+            Shared<BattleCombatResourceUnlockReadView, StringNameList>("unlocked_combat_resource_ids",
+                c => c.combatResourceUnlockState.ResourceIds, (v, _) => CombatResourceUnlockViewToPlain(v), ReadResourceIds);
+        private static readonly Field<int> StaminaRecoveryProgress =
+            Shared<int, int>("stamina_recovery_progress",
+                c => c.combatResources.StaminaRecoveryProgress, Scalar, ReadInt);
+        private static readonly Field<bool> IsResting =
+            Shared<bool, bool>("is_resting",
+                c => c.Unit.IsRestingTyped(), Scalar, ReadBoolValue);
+        private static readonly Field<bool> HasTakenActionThisTurn =
+            Shared<bool, bool>("has_taken_action_this_turn",
+                c => c.turnState.HasTakenActionThisTurn, Scalar, ReadBoolValue);
+        private static readonly Field<bool> CanUseLockedMovePointsThisTurn =
+            Shared<bool, bool>("can_use_locked_move_points_this_turn",
+                c => c.turnState.CanUseLockedMovePointsThisTurn, Scalar, ReadBoolValue);
+        private static readonly Field<int> CurrentShieldHp =
+            Shared<int, int>("current_shield_hp",
+                c => c.shieldState.CurrentHp, Scalar, ReadInt);
+        private static readonly Field<int> ShieldMaxHp =
+            Shared<int, int>("shield_max_hp",
+                c => c.shieldState.MaxHp, Scalar, ReadInt);
+        private static readonly Field<int> ShieldDuration =
+            Shared<int, int>("shield_duration",
+                c => c.shieldState.Duration, Scalar, ReadInt);
+        private static readonly Field<StringName> ShieldFamily =
+            Shared<StringName, StringName>("shield_family",
+                c => c.shieldState.Family, EncodeName, ReadName);
+        private static readonly Field<StringName> ShieldSourceUnitId =
+            Shared<StringName, StringName>("shield_source_unit_id",
+                c => c.shieldState.SourceUnitId, EncodeName, ReadName);
+        private static readonly Field<StringName> ShieldSourceSkillId =
+            Shared<StringName, StringName>("shield_source_skill_id",
+                c => c.shieldState.SourceSkillId, EncodeName, ReadName);
+        private static readonly Field<int> ActionProgress =
+            Shared<int, int>("action_progress",
+                c => c.actionClockState.ActionProgress, Scalar, ReadInt);
+        private static readonly Field<int> ActionThreshold =
+            Shared<int, int>("action_threshold",
+                c => c.actionClockState.ActionThreshold, Scalar, ReadInt);
+        private static readonly Field<StringNameList> KnownActiveSkillIds =
+            Shared<BattleKnownActiveSkillReadView, StringNameList>("known_active_skill_ids",
+                c => c.knownSkillState.ActiveSkills, (v, _) => KnownActiveSkillViewToPlain(v), ReadUniqueNames);
+        private static readonly Field<BattleStringNameIntMap> KnownSkillLevelMap =
+            Shared<BattleKnownSkillLevelReadView, BattleStringNameIntMap>("known_skill_level_map",
+                c => c.knownSkillState.SkillLevels, (v, _) => KnownSkillLevelViewToPlain(v), ReadSkillMap);
+        private static readonly Field<BattleStringNameIntMap> KnownSkillLockHitBonusMap =
+            Shared<BattleKnownSkillLevelReadView, BattleStringNameIntMap>("known_skill_lock_hit_bonus_map",
+                c => c.knownSkillState.LockHitBonuses, (v, _) => KnownSkillLevelViewToPlain(v), ReadLockHitMap);
+        private static readonly Field<StringNameList> MovementTags =
+            Shared<IEnumerable<StringName>, StringNameList>("movement_tags",
+                c => c.Unit.GetMovementTagsReadViewTyped().Tags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+        private static readonly Field<StringNameList> VisionTags =
+            Shared<IEnumerable<StringName>, StringNameList>("vision_tags",
+                c => c.Unit.GetVisionProficiencyReadViewTyped().VisionTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+        private static readonly Field<StringNameList> ProficiencyTags =
+            Shared<IEnumerable<StringName>, StringNameList>("proficiency_tags",
+                c => c.Unit.GetVisionProficiencyReadViewTyped().ProficiencyTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+        private static readonly Field<StringNameList> SaveAdvantageTags =
+            Shared<IEnumerable<StringName>, StringNameList>("save_advantage_tags",
+                c => c.saveModifiers.AdvantageTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+        private static readonly Field<StringNameList> SaveDisadvantageTags =
+            Shared<IEnumerable<StringName>, StringNameList>("save_disadvantage_tags",
+                c => c.saveModifiers.DisadvantageTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+        private static readonly Field<StringNameList> SaveImmunityTags =
+            Shared<IEnumerable<StringName>, StringNameList>("save_immunity_tags",
+                c => c.saveModifiers.ImmunityTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+        private static readonly Field<BattleStringNameMap> DamageResistances =
+            Shared<BattleDamageResistanceReadView, BattleStringNameMap>("damage_resistances",
+                c => c.damageResistances.Resistances, (v, _) => DamageResistanceViewToPlain(v), ReadResistances);
+        private static readonly Field<BattleStringNameIntMap> SaveBonusByAbility =
+            Shared<BattleSaveAbilityBonusReadView, BattleStringNameIntMap>("save_bonus_by_ability",
+                c => c.saveModifiers.BonusByAbility, (v, _) => SaveAbilityBonusViewToPlain(v), ReadSaveBonus);
+        private static readonly Field<BattleStringNameIntMap> SaveBonusByTag =
+            Shared<BattleSaveAbilityBonusReadView, BattleStringNameIntMap>("save_bonus_by_tag",
+                c => c.saveModifiers.BonusByTag, (v, _) => SaveAbilityBonusViewToPlain(v), ReadSaveBonus);
+        private static readonly Field<List<BattleEffectiveTraitInstanceState>> EffectiveTraitInstances =
+            Shared<IEnumerable<BattleEffectiveTraitInstanceReadView>, List<BattleEffectiveTraitInstanceState>>("effective_trait_instances",
+                c => c.effectiveTraits.Instances, (v, _) => EffectiveTraitInstancesToPlain(v), ReadEffectiveTraits);
+        private static readonly Field<StringNameList> EffectiveTraitIds =
+            Shared<IEnumerable<StringName>, StringNameList>("effective_trait_ids",
+                c => c.Unit.GetCanonicalEffectiveTraitIdsReadViewTyped(), (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+        private static readonly Field<List<BattleEquipmentAbilitySourceState>> EquipmentAbilitySources =
+            Shared<IEnumerable<BattleEquipmentAbilitySourceReadView>, List<BattleEquipmentAbilitySourceState>>("equipment_ability_sources",
+                c => c.equipmentAbilityProjection.Sources, (v, _) => EquipmentAbilitySourcesToPlain(v), ReadEquipmentSources);
+        private static readonly Field<StringNameList> CreatureTypeTags =
+            Shared<IEnumerable<StringName>, StringNameList>("creature_type_tags",
+                c => c.Unit.GetCreatureTypeTagsReadViewTyped().Tags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+        private static readonly Field<StringName> VersatilityPick =
+            Shared<StringName, StringName>("versatility_pick",
+                c => c.Unit.versatility_pick, EncodeName, ReadName);
+        private static readonly Field<StringName> WeaponProfileKind =
+            Shared<StringName, StringName>("weapon_profile_kind",
+                c => c.weaponProjection.ProfileKind, EncodeName, ReadWeaponProfileKind);
+        private static readonly Field<StringName> WeaponItemId =
+            Shared<StringName, StringName>("weapon_item_id",
+                c => c.weaponProjection.ItemId, EncodeName, ReadName);
+        private static readonly Field<StringName> WeaponProfileTypeId =
+            Shared<StringName, StringName>("weapon_profile_type_id",
+                c => c.weaponProjection.ProfileTypeId, EncodeName, ReadName);
+        private static readonly Field<StringName> WeaponRangeType =
+            Shared<StringName, StringName>("weapon_range_type",
+                c => c.weaponProjection.RangeType, EncodeName, ReadName);
+        private static readonly Field<StringName> WeaponFamily =
+            Shared<StringName, StringName>("weapon_family",
+                c => c.weaponProjection.Family, EncodeName, ReadName);
+        private static readonly Field<StringName> WeaponCurrentGrip =
+            Shared<StringName, StringName>("weapon_current_grip",
+                c => c.weaponProjection.CurrentGrip, EncodeName, ReadWeaponGrip);
+        private static readonly Field<int> WeaponAttackRange =
+            Shared<int, int>("weapon_attack_range",
+                c => c.weaponProjection.AttackRange, Scalar, ReadInt);
+        private static readonly Field<WeaponDice> WeaponOneHandedDice =
+            Shared<BattleWeaponDiceValues, WeaponDice>("weapon_one_handed_dice",
+                c => c.weaponProjection.OneHandedDice, (v, _) => WeaponDiceToPlain(v), ReadWeaponDice);
+        private static readonly Field<WeaponDice> WeaponTwoHandedDice =
+            Shared<BattleWeaponDiceValues, WeaponDice>("weapon_two_handed_dice",
+                c => c.weaponProjection.TwoHandedDice, (v, _) => WeaponDiceToPlain(v), ReadWeaponDice);
+        private static readonly Field<bool> WeaponIsVersatile =
+            Shared<bool, bool>("weapon_is_versatile",
+                c => c.weaponProjection.IsVersatile, Scalar, ReadBoolValue);
+        private static readonly Field<bool> WeaponUsesTwoHands =
+            Shared<bool, bool>("weapon_uses_two_hands",
+                c => c.weaponProjection.UsesTwoHands, Scalar, ReadBoolValue);
+        private static readonly Field<StringName> WeaponPhysicalDamageTag =
+            Shared<StringName, StringName>("weapon_physical_damage_tag",
+                c => c.weaponProjection.PhysicalDamageTag, EncodeName, ReadName);
+        private static readonly Field<BattleStringNameIntMap> Cooldowns =
+            Shared<BattleStringNameIntMap, BattleStringNameIntMap>("cooldowns",
+                c => c.cooldownState.Cooldowns, (v, _) => StringNameIntMapToStringNameKeyPlain(v), ReadCooldowns);
+        private static readonly Field<int> LastTurnTu =
+            Shared<int, int>("last_turn_tu",
+                c => c.cooldownState.LastTurnTu, Scalar, ReadInt);
+        private static readonly Field<BattleStatusEffectCollection> StatusEffects =
+            Shared<BattleStatusEffectCollection, BattleStatusEffectCollection>("status_effects",
+                c => c.Unit._statusEffects, (v, _) => v.BuildSnapshotPlain(), ReadStatuses);
+        private static readonly Field<BattleUnitReactionSnapshot> ReactionState =
+            Shared<BattleUnitState, BattleUnitReactionSnapshot>("reaction_state",
+                c => c.Unit, (v, _) => v.BuildReactionStatePlain(), ReadReaction);
+        private static readonly Field<BattleUnitCounterattackCapabilitySnapshot> CounterattackCapabilityState =
+            Shared<BattleUnitState, BattleUnitCounterattackCapabilitySnapshot>("counterattack_capability_state",
+                c => c.Unit, (v, _) => v.BuildCounterattackCapabilityStatePlain(), ReadCounterattack);
+
+        private static readonly Field[] Fields = FreezeFields();
+        private static readonly HashSet<string> SharedKeys = BuildSharedKeys();
+
+        private static Field[] FreezeFields()
+        {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Field field in Registration)
+                if (string.IsNullOrEmpty(field.Key) || !keys.Add(field.Key))
+                    throw new InvalidOperationException("Duplicate or empty battle unit codec key.");
+            Field[] result = Registration.ToArray();
+            Registration = null;
+            return result;
+        }
+
+        private static HashSet<string> BuildSharedKeys()
+        {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Field field in Fields)
+                if (field.Scope == Scope.Shared)
+                    keys.Add(field.Key);
+            return keys;
+        }
+
+        // One-call owner captures, never a mirrored unit or retained mutable graph.
+        private sealed class EncodeContext
+        {
+            internal readonly BattleUnitState Unit;
+            internal readonly BattleUnitTurnSnapshot turnState;
+            internal readonly BattleUnitShieldSnapshot shieldState;
+            internal readonly BattleUnitCooldownSnapshot cooldownState;
+            internal readonly BattleUnitActionClockSnapshot actionClockState;
+            internal readonly BattleUnitKnownSkillReadView knownSkillState;
+            internal readonly BattleUnitCombatResourceUnlockReadView combatResourceUnlockState;
+            internal readonly BattleUnitCombatResourceValues combatResources;
+            internal readonly BattleUnitGeometryReadView geometry;
+            internal readonly BattleUnitSaveModifierReadView saveModifiers;
+            internal readonly BattleUnitDamageResistanceReadView damageResistances;
+            internal readonly BattleUnitEffectiveTraitReadView effectiveTraits;
+            internal readonly BattleUnitEquipmentAbilityProjectionReadView equipmentAbilityProjection;
+            internal readonly BattleWeaponProjectionValues weaponProjection;
+
+            internal EncodeContext(BattleUnitState unit)
+            {
+                Unit = unit;
+                unit.EnsureBodySizeProjectionInvariant();
+                unit.SyncDefaultCombatResourceUnlocks();
+                turnState = unit.GetTurnStateTyped();
+                shieldState = unit.CaptureShieldStateCanonical();
+                cooldownState = unit.GetCooldownStateTyped();
+                actionClockState = unit.GetActionClockStateTyped();
+                knownSkillState = unit.GetKnownSkillsReadViewTyped();
+                combatResourceUnlockState = unit.GetCombatResourceUnlocksReadViewTyped();
+                combatResources = unit.GetCombatResourcesReadViewTyped().Values;
+                geometry = unit.GetGeometryReadViewTyped();
+                saveModifiers = unit.GetSaveModifiersReadViewTyped();
+                damageResistances = unit.GetDamageResistancesReadViewTyped();
+                effectiveTraits = unit.GetEffectiveTraitsReadViewTyped();
+                equipmentAbilityProjection = unit.GetEquipmentAbilityProjectionReadViewTyped();
+                unit.NormalizeWeaponProjection();
+                weaponProjection = unit.GetWeaponProjectionReadViewTyped().Values;
+            }
+        }
+
+        internal static Dictionary<string, object> Write(BattleUnitState unit, Projection projection)
+        {
+            var context = new EncodeContext(unit);
+            var result = new Dictionary<string, object>(StringComparer.Ordinal);
+            foreach (Field field in Fields)
+                if (projection == Projection.Detached || field.Scope == Scope.Shared)
+                    result.Add(field.Key, field.Encode(context, projection));
+            return result;
+        }
+
+        // This temporary typed lookup exists only for one strict parse. A failed
+        // field never publishes a unit, and no gameplay setters run while parsing.
+        private sealed class DecodedValues
+        {
+            private readonly object[] _values = new object[Fields.Length];
+            internal T Get<T>(Field<T> field) => (T)_values[field.Order];
+
+            internal static bool TryRead(GDictionary payload, out DecodedValues result)
+            {
+                result = null;
+                if (payload == null || payload.Count != SharedKeys.Count)
+                    return false;
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (Variant key in payload.Keys)
+                {
+                    if (!IsStringNamePayloadType(key.VariantType.ToString()))
+                        return false;
+                    string name = key.AsString();
+                    if (!SharedKeys.Contains(name) || !seen.Add(name))
+                        return false;
+                }
+                var parsed = new DecodedValues();
+                foreach (Field field in Fields)
+                    if (field.Scope == Scope.Shared
+                        && !field.TryDecode(payload[field.Key], out parsed._values[field.Order]))
+                        return false;
+                result = parsed;
+                return true;
+            }
+        }
+
+        internal static BattleUnitState Read(GDictionary payload)
+        {
+            if (!DecodedValues.TryRead(payload, out DecodedValues values))
+                return null;
+
+            // These are the actual cross-field contracts. In particular, raw
+            // weapon combinations remain accepted until canonical preparation.
+            int bodySize = values.Get(BodySize);
+            Vector2I expectedFootprint = GetFootprintSizeForBodySize(bodySize);
+            if (BattleUnitGeometryState.GetBodySizeForCategory(values.Get(BodySizeCategory)) != bodySize
+                || values.Get(FootprintSize) != expectedFootprint
+                || !BattleUnitGeometryState.OccupiedCoordsMatch(
+                    values.Get(Coord), expectedFootprint, values.Get(OccupiedCoords)))
+                return null;
+            if (!StringNameSetEquals(values.Get(EffectiveTraitIds),
+                BattleUnitEffectiveTraitState.DeriveTraitIds(values.Get(EffectiveTraitInstances))))
+                return null;
+
+            BattleUnitState unitState = new()
+            {
+                unit_id = values.Get(UnitId),
+                source_member_id = values.Get(SourceMemberId),
+                enemy_template_id = values.Get(EnemyTemplateId),
+                encounter_actor_id = values.Get(EncounterActorId),
+                display_name = values.Get(DisplayName),
+                battle_sprite_asset_id = values.Get(BattleSpriteAssetId),
+                _facing = values.Get(Facing),
+                faction_id = values.Get(FactionId),
+                control_mode = values.Get(ControlMode),
+                ai_brain_id = values.Get(AiBrainId),
+                ai_state_id = values.Get(AiStateId),
+                _baseCognitionKind = values.Get(CognitionKind),
+                ai_blackboard = new BattleAiBlackboard(),
+                GeometryState = BattleUnitGeometryState.FromRaw(
+                    BattleUnitGeometrySnapshot.Present(
+                        values.Get(Coord),
+                        values.Get(BodySize),
+                        values.Get(BodySizeCategory),
+                        values.Get(FootprintSize),
+                        values.Get(OccupiedCoords)
+                    )
+                ),
+                attribute_snapshot = values.Get(AttributeSnapshot),
+                equipment_view = values.Get(EquipmentView),
+                equipment_view_initialized = true,
+                CombatResourceState =
+                    BattleUnitCombatResourceState.FromRaw(
+                        BattleUnitCombatResourceSnapshot.Present(
+                            new BattleUnitCombatResourceValues(
+                                values.Get(CurrentHp),
+                                values.Get(CurrentMp),
+                                values.Get(CurrentStamina),
+                                values.Get(CurrentAura),
+                                values.Get(CurrentAp),
+                                values.Get(CurrentMovePoints),
+                                values.Get(StaminaRecoveryProgress),
+                                values.Get(IsAlive)
+                            )
+                        )
+                    ),
+                CombatResourceUnlockState =
+                    BattleUnitCombatResourceUnlockState.FromRaw(
+                        BattleUnitCombatResourceUnlockSnapshot.Present(
+                            values.Get(UnlockedCombatResourceIds)
+                        )
+                    ),
+                RestState = BattleUnitRestState.FromRaw(
+                    BattleUnitRestSnapshot.Present(
+                        values.Get(IsResting)
+                    )
+                ),
+                TurnState = BattleUnitTurnState.FromRaw(
+                    BattleUnitTurnSnapshot.Present(
+                        values.Get(HasTakenActionThisTurn),
+                        false,
+                        values.Get(CanUseLockedMovePointsThisTurn),
+                        false
+                    )
+                ),
+                ShieldState = BattleUnitShieldState.FromRaw(
+                    new BattleUnitShieldSnapshot(
+                        values.Get(CurrentShieldHp),
+                        values.Get(ShieldMaxHp),
+                        values.Get(ShieldDuration),
+                        values.Get(ShieldFamily),
+                        values.Get(ShieldSourceUnitId),
+                        values.Get(ShieldSourceSkillId)
+                    )
+                ),
+                ActionClockState = BattleUnitActionClockState.FromRaw(
+                    BattleUnitActionClockSnapshot.Present(
+                        values.Get(ActionProgress),
+                        values.Get(ActionThreshold),
+                        0
+                    )
+                ),
+                _knownSkillState = BattleUnitKnownSkillState.FromRaw(
+                    BattleUnitKnownSkillSnapshot.Present(
+                        values.Get(KnownActiveSkillIds),
+                        values.Get(KnownSkillLevelMap),
+                        values.Get(KnownSkillLockHitBonusMap)
+                    )
+                ),
+                MovementTagState = BattleUnitMovementTagState.FromRaw(
+                    BattleUnitMovementTagSnapshot.Present(
+                        values.Get(MovementTags)
+                    )
+                ),
+                VisionProficiencyState =
+                    BattleUnitVisionProficiencyState.FromRaw(
+                        BattleUnitVisionProficiencySnapshot.Present(
+                            values.Get(VisionTags),
+                            values.Get(ProficiencyTags)
+                        )
+                    ),
+                SaveModifierState =
+                    BattleUnitSaveModifierState.FromRaw(
+                        BattleUnitSaveModifierSnapshot.Present(
+                            values.Get(SaveAdvantageTags),
+                            values.Get(SaveDisadvantageTags),
+                            values.Get(SaveImmunityTags),
+                            values.Get(SaveBonusByAbility),
+                            values.Get(SaveBonusByTag)
+                        )
+                    ),
+                DamageResistanceState =
+                    BattleUnitDamageResistanceState.FromRaw(
+                        BattleUnitDamageResistanceSnapshot.Present(
+                            values.Get(DamageResistances)
+                        )
+                    ),
+                EffectiveTraitState = BattleUnitEffectiveTraitState.FromRaw(
+                    BattleUnitEffectiveTraitSnapshot.Present(
+                        values.Get(EffectiveTraitInstances),
+                        values.Get(EffectiveTraitIds)
+                    )
+                ),
+                EquipmentAbilityProjectionState =
+                    BattleUnitEquipmentAbilityProjectionState
+                        .FromSourcesNormalized(
+                            values.Get(EquipmentAbilitySources)
+                        ),
+                CreatureTypeState = BattleUnitCreatureTypeState.FromRaw(
+                    BattleUnitCreatureTypeSnapshot.Present(
+                        values.Get(CreatureTypeTags)
+                    )
+                ),
+                versatility_pick = values.Get(VersatilityPick),
+                WeaponProjectionState = BattleUnitWeaponProjectionState.FromRaw(
+                    BattleUnitWeaponProjectionSnapshot.Present(
+                        new BattleWeaponProjectionValues(
+                            values.Get(WeaponProfileKind),
+                            values.Get(WeaponItemId),
+                            new StringName(""),
+                            values.Get(WeaponProfileTypeId),
+                            values.Get(WeaponRangeType),
+                            values.Get(WeaponFamily),
+                            values.Get(WeaponCurrentGrip),
+                            values.Get(WeaponAttackRange),
+                            BattleWeaponDiceValues.FromRaw(
+                                values.Get(WeaponOneHandedDice)
+                            ),
+                            BattleWeaponDiceValues.FromRaw(
+                                values.Get(WeaponTwoHandedDice)
+                            ),
+                            values.Get(WeaponIsVersatile),
+                            values.Get(WeaponUsesTwoHands),
+                            false,
+                            values.Get(WeaponPhysicalDamageTag)
+                        )
+                    )
+                ),
+                CooldownState = BattleUnitCooldownState.FromRaw(
+                    new BattleUnitCooldownSnapshot(
+                        values.Get(Cooldowns),
+                        values.Get(LastTurnTu)
+                    )
+                ),
+                StatusEffectCollection = values.Get(StatusEffects),
+            };
+            unitState.RestoreReactionRawTyped(
+                values.Get(ReactionState)
+            );
+            unitState.RestoreCounterattackCapabilitiesRawTyped(
+                values.Get(CounterattackCapabilityState)
+            );
+            unitState.attribute_snapshot.SetValue("aura_max", values.Get(AuraMax));
+            unitState.NormalizeShieldState();
+            unitState.EnsureBodySizeProjectionInvariant();
+            return unitState;
+        }
+    }
+}

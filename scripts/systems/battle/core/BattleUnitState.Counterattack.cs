@@ -251,40 +251,6 @@ public partial class BattleUnitState
         };
     }
 
-    private static bool TryReadCounterattackComponentSnapshots(
-        GDictionary payload,
-        out BattleUnitReactionSnapshot reactionSnapshot,
-        out BattleUnitCounterattackCapabilitySnapshot
-            capabilitySnapshot
-    )
-    {
-        reactionSnapshot =
-            BattleUnitReactionSnapshot.MissingOwner;
-        capabilitySnapshot =
-            BattleUnitCounterattackCapabilitySnapshot
-                .MissingOwner;
-        if (
-            payload == null
-            || payload["reaction_state"].VariantType
-                != Variant.Type.Dictionary
-            || payload["counterattack_capability_state"]
-                    .VariantType
-                != Variant.Type.Dictionary
-        )
-        {
-            return false;
-        }
-        return TryReadReactionSnapshotStrict(
-                payload["reaction_state"].AsGodotDictionary(),
-                out reactionSnapshot
-            )
-            && TryReadCounterattackCapabilitySnapshotStrict(
-                payload["counterattack_capability_state"]
-                    .AsGodotDictionary(),
-                out capabilitySnapshot
-            );
-    }
-
     private static bool TryReadReactionSnapshotStrict(
         GDictionary payload,
         out BattleUnitReactionSnapshot snapshot
