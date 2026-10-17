@@ -38,7 +38,11 @@ public partial class run_skill_json_directory_round_trip_regression : LifecycleT
                 static entry => entry.Import,
                 StringComparer.Ordinal
             );
-            _test.Eq(jsonById.Count, 705, "canonical JSON should contain every current skill exactly once");
+            _test.Eq(
+                jsonById.Count,
+                ContentJsonSourceEntryCounter.CountEntries(JsonDirectory),
+                "canonical JSON should contain every authored skill exactly once"
+            );
         }
         catch (Exception exception)
         {

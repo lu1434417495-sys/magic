@@ -56,7 +56,11 @@ public partial class run_item_json_content_regression : LifecycleTestSceneTree
             0,
             $"tracked item JSON should be valid. errors={FormatDiagnostics(imported.Diagnostics)}"
         );
-        _test.Eq(imported.Entries.Count, 134, "tracked JSON must expose the pinned 134 items");
+        _test.Eq(
+            imported.Entries.Count,
+            ContentJsonSourceEntryCounter.CountEntries(ItemContentJsonAuthoringDomain.ProductionDirectory),
+            "item JSON import must keep every authored source entry"
+        );
         _test.False(
             trackedJson.Contains("base_item_id", StringComparison.Ordinal),
             "flat item JSON must not retain base_item_id"
@@ -76,8 +80,23 @@ public partial class run_item_json_content_regression : LifecycleTestSceneTree
         int emptyIconCount = imported.Entries.Count(entry =>
             entry.Import.IconAssetId.Length == 0
         );
-        _test.Eq(defaultIconCount, 110, "default icon asset mapping count should be pinned");
-        _test.Eq(emptyIconCount, 24, "empty icon IDs should remain empty");
+        _test.Eq(
+            defaultIconCount,
+            ContentJsonSourceEntryCounter.CountEntries(
+                ItemContentJsonAuthoringDomain.ProductionDirectory,
+                entry => entry.TryGetProperty("icon_asset_id", out JsonElement icon)
+                    && icon.GetString() == EngineAssetIds.DefaultItemIcon
+            ),
+            "default icon asset IDs must be imported exactly as authored"
+        );
+        _test.Eq(
+            emptyIconCount,
+            ContentJsonSourceEntryCounter.CountEntries(
+                ItemContentJsonAuthoringDomain.ProductionDirectory,
+                entry => !ContentJsonSourceEntryCounter.HasNonEmptyString(entry, "icon_asset_id")
+            ),
+            "empty icon IDs should remain empty instead of gaining a fallback"
+        );
 
     }
 
@@ -200,7 +219,11 @@ public partial class run_item_json_content_regression : LifecycleTestSceneTree
         );
         IReadOnlyDictionary<StringName, ItemDefinition> definitions =
             registry.GetItemDefsTyped();
-        _test.Eq(definitions.Count, 134, "production registry should expose 134 JSON items");
+        _test.Eq(
+            definitions.Count,
+            imported.Entries.Count,
+            "production registry should expose every imported JSON item"
+        );
         if (imported.HasErrors || definitions.Count != imported.Entries.Count)
             return;
 

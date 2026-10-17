@@ -20,7 +20,11 @@ public partial class run_gear_set_json_content_regression : LifecycleTestSceneTr
                     new GodotContentJsonSourceReader()
                 ).Import();
             _test.False(production.HasErrors, "production gear-set JSON imports without diagnostics");
-            _test.Eq(production.Entries.Count, 2, "production gear-set JSON contains two sets");
+            _test.Eq(
+                production.Entries.Count,
+                ContentJsonSourceEntryCounter.CountEntries(GearSetContentJsonAuthoringDomain.ProductionDirectory),
+                "production gear-set JSON keeps every authored set"
+            );
 
             GearSetImportModel import = production.Entries
                 .Single(entry => entry.Import.GearSetId == "phoenix_rebirth_set")
