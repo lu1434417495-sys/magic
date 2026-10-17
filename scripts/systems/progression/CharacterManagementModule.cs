@@ -143,6 +143,8 @@ public sealed partial class CharacterManagementModule
     private bool _has_quest_def_catalog;
     private IReadOnlyDictionary<StringName, SkillDefinition> _skill_definition_index =
         new Dictionary<StringName, SkillDefinition>();
+    private IReadOnlyDictionary<StringName, StartingBoonDefinition> _starting_boon_definition_index =
+        new Dictionary<StringName, StartingBoonDefinition>();
     private Dictionary<StringName, ProfessionDefinition> _profession_def_index = new();
     private Dictionary<StringName, AchievementDefinition> _achievement_def_index = new();
     private Dictionary<StringName, ItemDefinition> _item_def_index = new();
@@ -175,6 +177,7 @@ public sealed partial class CharacterManagementModule
     private readonly QuestProgressService _quest_progress_service = new();
     private readonly ProgressionServiceFactory _progression_service_factory = new();
     private readonly CharacterBattleWritebackService _battle_writeback_service = new();
+    private readonly StartingBoonResourceSupportService _starting_boon_resource_support_service = new();
     private CharacterTraitService _character_trait_service;
     private Func<StringName> _equipment_instance_id_allocator;
     private bool _disposed;
@@ -199,6 +202,7 @@ public sealed partial class CharacterManagementModule
         _progression_identity_catalog = new ProgressionIdentityCatalogData();
         _has_quest_def_catalog = false;
         _skill_definition_index = new Dictionary<StringName, SkillDefinition>();
+        _starting_boon_definition_index = new Dictionary<StringName, StartingBoonDefinition>();
         _profession_def_index.Clear();
         _achievement_def_index.Clear();
         _item_def_index.Clear();
@@ -310,6 +314,7 @@ public sealed partial class CharacterManagementModule
         _party_state = party_state ?? new PartyState();
         _progression_identity_catalog = progression_identity_catalog ?? new ProgressionIdentityCatalogData();
         _skill_definition_index = CloneContentDefIndex(skill_definitions);
+        _starting_boon_definition_index = new Dictionary<StringName, StartingBoonDefinition>();
         _profession_def_index = CloneContentDefIndex(profession_defs);
         _achievement_def_index = CloneContentDefIndex(achievement_defs);
         _item_def_index = CloneContentDefIndex(item_defs);
@@ -371,6 +376,13 @@ public sealed partial class CharacterManagementModule
         );
         _setup_battle_writeback_service();
         _setup_identity_apply_services();
+    }
+
+    internal void ConfigureStartingBoonDefinitions(
+        IReadOnlyDictionary<StringName, StartingBoonDefinition> startingBoonDefinitions
+    )
+    {
+        _starting_boon_definition_index = CloneContentDefIndex(startingBoonDefinitions);
     }
 
     public PartyState GetPartyState() => _party_state;
@@ -1371,6 +1383,17 @@ public sealed partial class CharacterManagementModule
                 continue;
             var before_snapshot = _capture_practice_resource_snapshot(member_state);
             practice_service.ApplyDailyGrowthToMember(member_state, days_elapsed);
+            AttributeSnapshot attributeSnapshot = GetMemberAttributeSnapshot(member_id);
+            int effectiveAuraMax = Mathf.Max(
+                attributeSnapshot?.GetValue(AttributeService.AURA_MAX) ?? 0,
+                0
+            );
+            _starting_boon_resource_support_service.ApplyDailyRecovery(
+                member_state,
+                _starting_boon_definition_index,
+                days_elapsed,
+                effectiveAuraMax
+            );
             _clamp_member_vitals_to_current_attribute_snapshot(member_state);
             var after_snapshot = _capture_practice_resource_snapshot(member_state);
             if (!DictionariesEqual(before_snapshot, after_snapshot))

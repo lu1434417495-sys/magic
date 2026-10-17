@@ -262,7 +262,7 @@ public sealed class CharacterCreationService
             }
             RacialGrowthRules.ApplyAttributeSources(context, member, catalog);
             context.trait_attribute_modifiers = CharacterTraitService.ResolveIdentityAttributeModifiers(
-                context, catalog.TraitDefs.Values
+                context, catalog.TraitDefs.Values, member.trait_instances
             );
         }
         return context;

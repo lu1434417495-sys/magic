@@ -149,6 +149,9 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         contingency_setup_window.SetDisplayDefinitions(contentCatalog.GetSkillDefinitionsTyped(), contentCatalog.GetItemDefsTyped());
         party_management_window.SetProfessionDefs(contentCatalog.GetProfessionDefsTyped());
         party_management_window.SetIdentityCatalog(contentCatalog.GetProgressionIdentityCatalogTyped());
+        party_management_window.SetStartingBoonDefinitions(
+            contentCatalog.GetStartingBoonDefinitionsTyped()
+        );
         party_management_window.SetEquipmentAbilityBindings(
             contentCatalog.GetEquipmentAbilityBindingDefinitionsTyped()
         );

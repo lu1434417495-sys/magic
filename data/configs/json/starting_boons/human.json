@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "domain": "starting_boons",
+  "family": "human",
+  "templates": {},
+  "entries": [
+    {
+      "boon_id": "human_relic_discovery",
+      "tier_id": "legendary",
+      "race_id": "human",
+      "display_name": "遗迹拾珍",
+      "description": "你从废弃遗迹中找到仍有余温的宝物。获得凤凰重生涅槃之心项链。",
+      "effect_summary": "每日一次，消耗1 AP使自身或1格内一个存活友方恢复3D8生命，并移除至多一个可驱散的有害魔法。",
+      "reward_kind": "equipment",
+      "reward_id": "acc_phoenix_rebirth_necklace"
+    },
+    {
+      "boon_id": "human_ash_ring_legacy",
+      "tier_id": "legendary",
+      "race_id": "human",
+      "display_name": "灰烬赠礼",
+      "description": "一位旅人将历代相传的宝物托付给你。获得凤凰重生灰烬之戒。",
+      "effect_summary": "火焰伤害减半，体质豁免+1。每日一次，消耗1 AP使自身或1格内一个存活友方恢复2D10生命，或对1格内一个敌人造成3D10火焰伤害；两种效果共享次数。",
+      "reward_kind": "equipment",
+      "reward_id": "acc_phoenix_rebirth_ring_2"
+    },
+    {
+      "boon_id": "human_phoenix_mantle",
+      "tier_id": "legendary",
+      "race_id": "human",
+      "display_name": "火羽庇护",
+      "description": "你在火灾后的废墟中救下一名陌生人，对方以珍藏答谢。获得凤凰重生烈焰披风。",
+      "effect_summary": "火焰伤害减半，体质豁免+2。每场战斗首次被外部伤害从半血以上打至半血或以下时，对自身1格内所有敌人造成2D6火焰伤害；每场战斗一次，普通致死伤害有25%概率恢复1D12生命。",
+      "reward_kind": "equipment",
+      "reward_id": "acc_phoenix_rebirth_cloak"
+    },
+    {
+      "boon_id": "human_unnamed_transmission",
+      "tier_id": "extraordinary",
+      "race_id": "human",
+      "display_name": "无名传承",
+      "description": "避雨时偶遇隐居苦修者，对方传授了一门锤炼肉身的功法。获得0级金刚不坏（常驻减伤1）。",
+      "effect_summary": "0级被动：受到所有来源伤害时减少1点伤害。",
+      "reward_kind": "skill",
+      "reward_id": "vajra_body",
+      "bypass_initial_learning_requirements": true
+    },
+    {
+      "boon_id": "human_star_blade_legacy",
+      "tier_id": "extraordinary",
+      "race_id": "human",
+      "display_name": "星刃遗授",
+      "description": "你将一位受伤剑士护送回乡，对方传下了流派终式。获得0级星刃终裁，初始斗气上限65，每个世界日恢复65；配有铁制匕首，装备近战武器后可施展绝技。",
+      "effect_summary": "0级，消耗65斗气，冷却160 TU，需装备近战武器。命中造成武器伤害+2D8+8；目标有至少3个负面状态时，该伤害按320%结算。目标还会分别进行DC 12意志与体质豁免，失败时受到40 TU虚弱或减速。",
+      "reward_kind": "skill",
+      "reward_id": "warrior_star_blade_final_judge",
+      "initial_aura": 65,
+      "daily_aura_recovery": 65,
+      "support_weapon_id": "iron_dagger"
+    },
+    {
+      "boon_id": "human_hundred_shadow_legacy",
+      "tier_id": "extraordinary",
+      "race_id": "human",
+      "display_name": "百影传承",
+      "description": "你在旅途中跟随隐退武者学习，从连续对练中领会了一套连击绝技。获得0级百影终舞，初始斗气上限75，每个世界日恢复75；配有铁制匕首，装备近战武器后可施展绝技。",
+      "effect_summary": "0级，消耗75斗气，冷却160 TU，需装备近战武器。在3格内随机连续攻击，每击造成武器伤害+1D8；同一目标最多命中2次，未命中或没有可攻击目标时结束。",
+      "reward_kind": "skill",
+      "reward_id": "warrior_hundred_shadow_final_dance",
+      "initial_aura": 75,
+      "daily_aura_recovery": 75,
+      "support_weapon_id": "iron_dagger"
+    },
+    {
+      "boon_id": "human_veterans_lesson",
+      "tier_id": "fortunate",
+      "race_id": "human",
+      "display_name": "老兵一课",
+      "description": "旅途中的老兵教会你辨认真正的进攻时机。获得老兵一课（通用攻击检定+1）。",
+      "reward_kind": "trait",
+      "reward_id": "human_veterans_lesson_trait"
+    },
+    {
+      "boon_id": "human_wilderness_guide",
+      "tier_id": "fortunate",
+      "race_id": "human",
+      "display_name": "荒野引路",
+      "description": "一名行者带你走出荒野，并教会你在崎岖地形中保持步伐。获得荒野引路（战斗移动点容量+1）。",
+      "reward_kind": "trait",
+      "reward_id": "human_wilderness_guide_trait"
+    },
+    {
+      "boon_id": "human_elusive_footwork",
+      "tier_id": "fortunate",
+      "race_id": "human",
+      "display_name": "身法顿悟",
+      "description": "躲过滚落巨石后，你逐渐学会了提前调整重心。获得身法顿悟（闪避+1）。",
+      "reward_kind": "trait",
+      "reward_id": "human_elusive_footwork_trait"
+    },
+    {
+      "boon_id": "human_brush_with_death",
+      "tier_id": "turning_point",
+      "race_id": "human",
+      "display_name": "大难不死",
+      "description": "你从山道塌方中生还，漫长康复使你更能承受伤痛。获得大难不死（生命上限+6）。",
+      "reward_kind": "trait",
+      "reward_id": "human_brush_with_death_trait"
+    },
+    {
+      "boon_id": "human_desperate_footwork",
+      "tier_id": "turning_point",
+      "race_id": "human",
+      "display_name": "险境悟步",
+      "description": "一次突袭让你领悟了退开半步的时机。获得0级后撤步。",
+      "effect_summary": "0级，消耗10体力，冷却80 TU。自身闪避+3，持续40 TU，并后撤2格。",
+      "reward_kind": "skill",
+      "reward_id": "warrior_backstep_v2"
+    },
+    {
+      "boon_id": "human_field_self_aid",
+      "tier_id": "turning_point",
+      "race_id": "human",
+      "display_name": "战地自救",
+      "description": "跟随救护队的经历教会你稳住伤势的方法。获得0级战斗恢复。",
+      "effect_summary": "0级，消耗18体力，冷却160 TU。自身恢复3D（4+体质调整值+意志调整值）生命，骰面最低为4。",
+      "reward_kind": "skill",
+      "reward_id": "warrior_battle_recovery_v2"
+    },
+    {
+      "boon_id": "human_artisans_thanks",
+      "tier_id": "ordinary",
+      "race_id": "human",
+      "display_name": "匠人谢礼",
+      "description": "你帮助一名皮匠脱离困境，对方以亲手制作的装备答谢。获得皮革护帽。",
+      "effect_summary": "头部轻甲：护甲AC+1，闪避+1。",
+      "reward_kind": "equipment",
+      "reward_id": "leather_cap"
+    },
+    {
+      "boon_id": "human_scouts_token",
+      "tier_id": "ordinary",
+      "race_id": "human",
+      "display_name": "斥候馈赠",
+      "description": "一名受你照料的斥候临行前留下了随身物件。获得斥候护符。",
+      "effect_summary": "饰品：闪避+2。",
+      "reward_kind": "equipment",
+      "reward_id": "scout_charm"
+    },
+    {
+      "boon_id": "human_roadside_payment",
+      "tier_id": "ordinary",
+      "race_id": "human",
+      "display_name": "旅途酬金",
+      "description": "你替一支商队找回了遗失的货物。获得80金币。",
+      "reward_kind": "gold",
+      "reward_id": "",
+      "amount": 80
+    }
+  ]
+}

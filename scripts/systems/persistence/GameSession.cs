@@ -518,7 +518,26 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
         string preset_name,
         GDictionary character_creation_payload
     )
+        => CreateNewSaveCore(world_generation_id, preset_id, preset_name,
+            character_creation_payload, new SealedNewGameSubmission(), null);
+
+    private int CreateNewSaveCore(
+        StringName world_generation_id,
+        StringName preset_id,
+        string preset_name,
+        GDictionary character_creation_payload,
+        SealedNewGameSubmission submission,
+        CharacterCreationDraft draft
+    )
     {
+        if (submission.IsPersisted)
+            return _active_save_id == submission.SaveId ? (int)Error.Ok : (int)Error.AlreadyExists;
+        if (submission.Baseline != null)
+        {
+            world_generation_id = submission.WorldId;
+            preset_id = submission.PresetId;
+            preset_name = submission.PresetName;
+        }
         int contentValidationError = RequireContentValidationForRuntime("create_new_save");
         if (contentValidationError != (int)Error.Ok)
             return contentValidationError;
@@ -541,88 +560,117 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
         GDictionary previousRuntimeState = previousRuntimeStateLease.Value;
         WorldGenerationDefinition previousGenerationDefinition = _generation_definition;
 
-        int prepareError = PrepareNewWorld(world_generation_id, generationDefinition);
-        if (prepareError != (int)Error.Ok)
+        bool keepPreparedState = false;
+        try
         {
-            RestoreRuntimeState(previousRuntimeState, previousGenerationDefinition);
-            return prepareError;
-        }
+            if (submission.Baseline == null)
+            {
+                int prepareError = PrepareNewWorld(world_generation_id, generationDefinition);
+                if (prepareError != (int)Error.Ok)
+                {
+                    return prepareError;
+                }
 
-        int characterCreationError = ApplyCharacterCreationPayloadToMainCharacter(
-            character_creation_payload
-        );
-        if (characterCreationError != (int)Error.Ok)
-        {
-            RestoreRuntimeState(previousRuntimeState, previousGenerationDefinition);
-            return characterCreationError;
-        }
+                int characterCreationError = ApplyCharacterCreationPayloadToMainCharacter(
+                    character_creation_payload
+                );
+                if (characterCreationError != (int)Error.Ok)
+                {
+                    return characterCreationError;
+                }
 
-        int startingLoadoutError = FinalizeNewPartyCharacterCreation();
-        if (startingLoadoutError != (int)Error.Ok)
-        {
-            RestoreRuntimeState(previousRuntimeState, previousGenerationDefinition);
-            return startingLoadoutError;
-        }
+                int uniqueEquipmentError = InitializeNewWorldUniqueEquipmentPool();
+                if (uniqueEquipmentError != (int)Error.Ok)
+                {
+                    return uniqueEquipmentError;
+                }
 
-        int uniqueEquipmentError = InitializeNewWorldUniqueEquipmentPool();
-        if (uniqueEquipmentError != (int)Error.Ok)
-        {
-            RestoreRuntimeState(previousRuntimeState, previousGenerationDefinition);
-            return uniqueEquipmentError;
-        }
+                // Freeze the validated world/identity before the first draw. Rebuilding a
+                // failed grant always begins here, with identical world and instance IDs.
+                submission.WorldId = world_generation_id;
+                submission.PresetId = preset_id;
+                submission.PresetName = preset_name;
+                submission.Baseline = CaptureRuntimeStateSnapshotPlain();
+                draft?.Seal();
+                SealStartingBoon(submission);
+            }
+            else
+            {
+                using var baselineLease = RuntimePlainPayload.ProjectDictionaryLease(
+                    submission.Prepared ?? submission.Baseline, "new_game_retry",
+                    LifetimeDomain.Request, "GameSession.NewGameRetry");
+                RestoreRuntimeState(baselineLease.Value, generationDefinition);
+            }
 
-        int timestamp = (int)Time.GetUnixTimeFromSystem();
-        string saveId = GenerateUniqueSaveId(timestamp);
-        if (string.IsNullOrEmpty(saveId))
-        {
-            RestoreRuntimeState(previousRuntimeState, previousGenerationDefinition);
-            throw new InvalidOperationException(
-                "GameSession failed to allocate a unique save id."
-            );
-        }
+            if (submission.Prepared == null)
+            {
+                int startingLoadoutError = GrantStartingBoon(submission);
+                if (startingLoadoutError == (int)Error.Ok)
+                    startingLoadoutError = FinalizeNewPartyCharacterCreation(submission);
+                if (startingLoadoutError != (int)Error.Ok)
+                {
+                    return startingLoadoutError;
+                }
 
-        _active_save_id = saveId;
-        _active_save_path = BuildSaveFilePath(saveId);
-        string resolvedPresetName = ResolvePresetName(
-            preset_id,
-            world_generation_id,
-            preset_name
-        );
-        ReplaceActiveSaveMetaPlain(BuildSaveMetaPlain(
-            saveId,
-            saveId,
-            world_generation_id,
-            preset_id,
-            resolvedPresetName,
-            generationDefinition.GetWorldSizeCells(),
-            timestamp,
-            timestamp
-        ));
-        RotateLogSession();
+                int timestamp = (int)Time.GetUnixTimeFromSystem();
+                string saveId = GenerateUniqueSaveId(timestamp);
+                if (string.IsNullOrEmpty(saveId))
+                {
+                    throw new InvalidOperationException(
+                        "GameSession failed to allocate a unique save id."
+                    );
+                }
 
-        int persistError = PersistGameState();
-        if (persistError == (int)Error.Ok)
-        {
-            LogSessionInfo(
-                "session.save.create.ok",
-                "已创建新存档。",
-                StringifyPlainContext(
-                    new Dictionary<string, object>(StringComparer.Ordinal)
-                    {
-                        ["save_id"] = _active_save_id,
-                        ["world_generation_id"] = world_generation_id.ToString(),
-                        ["preset_id"] = preset_id.ToString(),
-                        ["preset_name"] = preset_name,
-                    },
-                    "GameSession.session.save.create.ok"
-                )
-            );
+                _active_save_id = saveId;
+                _active_save_path = BuildSaveFilePath(saveId);
+                string resolvedPresetName = ResolvePresetName(
+                    preset_id,
+                    world_generation_id,
+                    preset_name
+                );
+                ReplaceActiveSaveMetaPlain(BuildSaveMetaPlain(
+                    saveId,
+                    saveId,
+                    world_generation_id,
+                    preset_id,
+                    resolvedPresetName,
+                    generationDefinition.GetWorldSizeCells(),
+                    timestamp,
+                    timestamp
+                ));
+                RotateLogSession();
+                submission.SaveId = saveId;
+                submission.Prepared = CaptureRuntimeStateSnapshotPlain();
+            }
+
+            int persistError = _newGamePersistFailureForTests ? (int)Error.CantCreate : PersistGameState();
+            if (persistError == (int)Error.Ok)
+            {
+                keepPreparedState = true;
+                submission.IsPersisted = true;
+                draft?.MarkConsumed();
+                LogSessionInfo(
+                    "session.save.create.ok",
+                    "已创建新存档。",
+                    StringifyPlainContext(
+                        new Dictionary<string, object>(StringComparer.Ordinal)
+                        {
+                            ["save_id"] = _active_save_id,
+                            ["world_generation_id"] = world_generation_id.ToString(),
+                            ["preset_id"] = preset_id.ToString(),
+                            ["preset_name"] = preset_name,
+                        },
+                        "GameSession.session.save.create.ok"
+                    )
+                );
+            }
+            return persistError;
         }
-        else
+        finally
         {
-            RestoreRuntimeState(previousRuntimeState, previousGenerationDefinition);
+            if (!keepPreparedState)
+                RestoreRuntimeState(previousRuntimeState, previousGenerationDefinition);
         }
-        return persistError;
     }
 
     internal List<Dictionary<string, object>> ListSaveSlotsPlain() =>
@@ -1561,6 +1609,11 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
         );
         if (identityError != (int)Error.Ok)
             return identityError;
+        if (!ValidateStartingBoonReceipts(decodedPartyState))
+        {
+            _pending_load_error_reason = "starting_boon_content_validation";
+            return (int)Error.InvalidData;
+        }
         IReadOnlyList<string> contingencyContentErrors =
             ContingencyContentValidator.ValidateAllSetupsForSaveLoad(
                 decodedPartyState,

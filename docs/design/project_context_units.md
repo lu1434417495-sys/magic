@@ -113,6 +113,8 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/ui/CharacterCreationWindow.cs`
   - `scripts/ui/CharacterCreationWindow.Layout.cs`
   - `scripts/ui/CharacterCreationWindow.Appearance.cs`
+  - `scripts/systems/progression/CharacterCreationDraft.cs`
+  - `scripts/systems/progression/SealedNewGameSubmission.cs`
   - `scenes/ui/styles/character_creation_theme.tres`
   - `assets/ui/character_creation/*`
   - `scripts/ui/UiDisplayLabels.cs`
@@ -610,6 +612,8 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/systems/progression/SkillMergeService.cs`
   - `scripts/systems/progression/AttributeGrowthService.cs`
   - `scripts/systems/progression/CharacterCreationService.cs`
+  - `scripts/systems/persistence/GameSession.StartingBoons.cs`
+  - `scripts/systems/progression/StartingBoonResourceSupportService.cs`
   - `scripts/systems/progression/CharacterHealthGrowthRules.cs`
   - `scripts/systems/progression/CharacterCreationIdentityOptionService.cs`
   - `scripts/systems/progression/CharacterProgressionCapabilities.cs`

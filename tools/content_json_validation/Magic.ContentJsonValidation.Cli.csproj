@@ -84,6 +84,7 @@
     <Compile Include="../../scripts/player/progression/ProfessionIdentityJsonContracts.cs" Link="Shared/ProfessionIdentityJsonContracts.cs" />
     <Compile Include="../../scripts/player/progression/ProfessionIdentityJsonImport.cs" Link="Shared/ProfessionIdentityJsonImport.cs" />
     <Compile Include="../../scripts/player/progression/QuestJsonContent.cs" Link="Shared/QuestJsonContent.cs" />
+    <Compile Include="../../scripts/systems/content/starting_boons/StartingBoonJsonContent.cs" Link="Shared/StartingBoonJsonContent.cs" />
     <Compile Include="../../scripts/player/progression/ContingencyJsonContent.cs" Link="Shared/ContingencyJsonContent.cs" />
     <Compile Include="../../scripts/systems/content/battle_sim/BattleSimJsonContent.cs" Link="Shared/BattleSimJsonContent.cs" />
     <Compile Include="../../scripts/systems/content/world/WorldJsonContracts.cs" Link="Shared/WorldJsonContracts.cs" />

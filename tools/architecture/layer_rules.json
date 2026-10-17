@@ -95,6 +95,7 @@
     { "glob": "scripts/player/progression/PartyState.*.cs", "layer": "domain_state" },
     { "glob": "scripts/player/progression/PendingCharacterReward.cs", "layer": "domain_state" },
     { "glob": "scripts/player/progression/PendingCharacterRewardEntry.cs", "layer": "domain_state" },
+    { "glob": "scripts/player/progression/StartingBoonReceipt.cs", "layer": "domain_state" },
     { "glob": "scripts/player/progression/UnitBaseAttributes.cs", "layer": "domain_state" },
     { "glob": "scripts/player/progression/DerivedAttributeRule.cs", "layer": "domain_state" },
     { "glob": "scripts/player/progression/QuestProgressContext.cs", "layer": "domain_state" },

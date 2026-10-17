@@ -24,6 +24,9 @@ public partial class LoginScreen : Control
     public SaveListWindow save_list_window;
     public DisplaySettingsWindow display_settings_window;
     public CharacterCreationWindow character_creation_window;
+    private readonly SealedNewGameSubmission _newGameSubmission = new();
+    private AcceptDialog _startingBoonReceiptDialog;
+    private bool _receiptConfirmationHandled;
 
     public bool _is_transitioning;
     public DisplaySettingsService _display_settings_service;
@@ -33,6 +36,7 @@ public partial class LoginScreen : Control
     );
     public StringName _pending_start_type = "";
     public StringName _pending_preset_id = "";
+    private readonly CharacterCreationDraft _characterCreationDraft = new();
 
     public override void _Ready()
     {
@@ -49,6 +53,18 @@ public partial class LoginScreen : Control
         save_list_window = GetNode<SaveListWindow>("SaveListWindow");
         display_settings_window = GetNode<DisplaySettingsWindow>("DisplaySettingsWindow");
         character_creation_window = GetNode<CharacterCreationWindow>("CharacterCreationWindow");
+        _startingBoonReceiptDialog = new AcceptDialog
+        {
+            Title = "开局奇遇",
+            OkButtonText = "确认并进入世界",
+        };
+        AddChild(_startingBoonReceiptDialog);
+        Label receiptLabel = _startingBoonReceiptDialog.GetLabel();
+        receiptLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        receiptLabel.CustomMinimumSize = new Vector2(600, 0);
+        _startingBoonReceiptDialog.Confirmed += _on_starting_boon_receipt_confirmed;
+        _startingBoonReceiptDialog.Canceled += _on_starting_boon_receipt_confirmed;
+        _startingBoonReceiptDialog.CloseRequested += _on_starting_boon_receipt_confirmed;
 
         start_button.Pressed += _on_start_button_pressed;
         test_button.Pressed += _on_test_button_pressed;
@@ -209,6 +225,12 @@ public partial class LoginScreen : Control
 
     public void _open_character_creation_for(StringName start_type, StringName preset_id)
     {
+        if (_characterCreationDraft.IsSealed)
+        {
+            status_label.Text = "建卡结果已封存，正在使用同一结果重试存档创建。";
+            _start_preset_from_draft(_newGameSubmission.PresetId);
+            return;
+        }
         if (!_can_open_character_creation())
         {
             _pending_start_type = "";
@@ -217,6 +239,7 @@ public partial class LoginScreen : Control
         }
         _pending_start_type = start_type;
         _pending_preset_id = preset_id;
+        character_creation_window.BindDraft(_characterCreationDraft);
         _configure_character_creation_window();
         character_creation_window.ShowWindow();
         status_label.Text = "请输入主角姓名并掷出六项属性。";
@@ -248,20 +271,111 @@ public partial class LoginScreen : Control
     {
         StringName startType = _pending_start_type;
         StringName presetId = _pending_preset_id;
-        _pending_start_type = "";
-        _pending_preset_id = "";
 
         if (startType == PENDING_START_TYPE_PRESET)
-            _start_preset(presetId, payload);
+            _start_preset_from_draft(presetId);
         else
+        {
+            _pending_start_type = "";
+            _pending_preset_id = "";
             _show_idle_status();
+        }
     }
 
     public void _on_character_creation_cancelled()
     {
-        _pending_start_type = "";
-        _pending_preset_id = "";
         _show_idle_status();
+    }
+
+    private void _start_preset_from_draft(StringName presetId)
+    {
+        if (_is_transitioning)
+            return;
+        if (!_validate_start_scene_path())
+            return;
+        GameSession gameSession = _get_game_session();
+        if (gameSession == null)
+        {
+            _show_error("未找到 GameSession。");
+            return;
+        }
+        if (!gameSession.TryGetWorldPreset(presetId, out WorldPresetDefinition presetData))
+        {
+            _show_error("未找到对应的世界预设。");
+            return;
+        }
+        if (presetData.GenerationId == "")
+        {
+            _show_error("世界预设缺少生成配置 ID。");
+            return;
+        }
+
+        _set_transition_state(true);
+        string presetName = string.IsNullOrEmpty(presetData.DisplayName)
+            ? "世界"
+            : presetData.DisplayName;
+        status_label.Text = $"正在创建 {presetName} 存档...";
+        Error createError = (Error)gameSession.CreateNewSaveFromDraft(
+            presetData.GenerationId,
+            presetId,
+            presetName,
+            _characterCreationDraft,
+            _newGameSubmission
+        );
+        if (createError != Error.Ok)
+        {
+            _set_transition_state(false);
+            _show_error("世界创建失败，请检查持久化目录或配置后重试。建卡结果已保留。");
+            GameLog.Error(
+                $"Failed to create save for preset {presetId}. Error code: {createError}.",
+                "ui.save.create_failed",
+                "ui"
+            );
+            return;
+        }
+
+        if (_newGameSubmission.IsPersisted && _newGameSubmission.Receipt != null)
+        {
+            _receiptConfirmationHandled = false;
+            status_label.Text = "开局奇遇已写入新存档。确认后进入世界。";
+            ShowStartingBoonReceipt(_startingBoonReceiptDialog, _newGameSubmission);
+            return;
+        }
+
+        _characterCreationDraft.MarkConsumed();
+        _change_to_start_scene();
+    }
+
+    private void _on_starting_boon_receipt_confirmed()
+    {
+        if (_receiptConfirmationHandled)
+            return;
+        _receiptConfirmationHandled = true;
+        if (!_newGameSubmission.IsPersisted)
+        {
+            _show_error("新存档尚未完成持久化，暂时无法进入世界。");
+            return;
+        }
+        _characterCreationDraft.MarkConsumed();
+        _change_to_start_scene();
+    }
+
+    internal static void ShowStartingBoonReceipt(
+        AcceptDialog dialog,
+        SealedNewGameSubmission submission
+    )
+    {
+        if (dialog == null || submission?.Receipt == null || !submission.IsPersisted)
+            throw new InvalidOperationException("Only a persisted starting boon can be shown as a receipt.");
+        dialog.Title = "开局奇遇";
+        dialog.OkButtonText = "确认并进入世界";
+        dialog.DialogText = string.IsNullOrWhiteSpace(submission.RewardDescription)
+            ? $"获得奇遇：{submission.RewardDisplayName}"
+            : $"获得奇遇：{submission.RewardDisplayName}\n\n{submission.RewardDescription}";
+        Label label = dialog.GetLabel();
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.CustomMinimumSize = new Vector2(600, 0);
+        dialog.PopupCentered();
     }
 
     public void _on_save_load_requested(string save_id)
@@ -428,7 +542,8 @@ public partial class LoginScreen : Control
         return world_preset_picker_window.Visible
             || save_list_window.Visible
             || display_settings_window.Visible
-            || character_creation_window.Visible;
+            || character_creation_window.Visible
+            || _startingBoonReceiptDialog?.Visible == true;
     }
 
     public void _show_idle_status()
@@ -447,7 +562,11 @@ public partial class LoginScreen : Control
         GameSession gameSession = _get_game_session();
         if (gameSession == null)
             return;
-        character_creation_window.SetContentCatalog(gameSession.GetContentCatalogTyped());
+        GameContentCatalog catalog = gameSession.GetContentCatalogTyped();
+        character_creation_window.SetContentCatalog(catalog);
+        character_creation_window.SetStartingBoonDefinitionsTyped(
+            catalog?.GetStartingBoonDefinitionsTyped()
+        );
     }
 
     public GameSession _get_game_session()

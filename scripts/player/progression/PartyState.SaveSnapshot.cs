@@ -80,6 +80,10 @@ public partial class PartyState
             ("current_hp", member.current_hp),
             ("current_mp", member.current_mp),
             ("current_aura", member.current_aura),
+            (
+                "starting_boon",
+                member.StartingBoon?.BuildSaveSnapshotPlain() ?? EmptyMap()
+            ),
             ("is_dead", member.is_dead),
             ("race_id", member.race_id.ToString()),
             ("subrace_id", member.subrace_id.ToString()),

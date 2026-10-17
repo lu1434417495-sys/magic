@@ -109,7 +109,8 @@ internal sealed class CharacterTraitService
 
     internal static IReadOnlyList<AttributeModifierDefinition> ResolveIdentityAttributeModifiers(
         AttributeSourceContext context,
-        IEnumerable<TraitDefinition> definitions
+        IEnumerable<TraitDefinition> definitions,
+        IEnumerable<TraitInstanceState> characterTraits = null
     )
     {
         var service = new CharacterTraitService(definitions, null);
@@ -117,6 +118,9 @@ internal sealed class CharacterTraitService
             return System.Array.Empty<AttributeModifierDefinition>();
         var raw = new List<EffectiveTraitInstance>();
         service.CollectIdentity(context, raw);
+        if (characterTraits != null)
+            foreach (TraitInstanceState instance in characterTraits)
+                service.AppendInstanceTrait(raw, instance, TraitSourceKind.Character);
         return service.ResolveTraitAttributeModifiers(new EffectiveTraitSet(ApplyStackPolicies(raw)));
     }
 

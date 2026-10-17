@@ -40,7 +40,25 @@ public partial class run_party_character_details_regression : LifecycleTestScene
                 age_profile_id = "elf_age_profile", age_years = 150, biological_age_years = 150,
                 natural_age_stage_id = "adult", effective_age_stage_id = "adult", current_hp = 30,
             };
+            RacialGrowthProfileDefinition heroGrowthProfile =
+                RacialGrowthRules.ResolveGrowthProfile(
+                    content.IdentityCatalog,
+                    hero.race_id,
+                    hero.subrace_id
+                ) ?? throw new InvalidOperationException("High-elf fixture requires a racial growth profile.");
+            _test.True(
+                hero.SetRacialGrowth(heroGrowthProfile.ProfileId, heroGrowthProfile.InitialPoints, 0),
+                "高等精灵测试成员应持有与正式身份一致的种族成长状态。"
+            );
             var other = new PartyMemberState { member_id = "other", display_name = "另一名成员" };
+            StartingBoonDefinition historyBoon =
+                content.StartingBoons["human_relic_discovery"];
+            hero.StartingBoon = new StartingBoonReceipt(
+                "fixture_history_draw",
+                historyBoon.TierId,
+                historyBoon.Id,
+                2
+            );
             StringName sourceSkill = "warrior_guard";
             hero.trait_instances.Add(TraitInstanceState.Create("training_1", "fixture_training",
                 TraitSourceKind.Character, sourceSkill));
@@ -76,6 +94,7 @@ public partial class run_party_character_details_regression : LifecycleTestScene
             window.SetProfessionDefs(content.Professions);
             window.SetTraitDefs(traits);
             window.SetIdentityCatalog(content.IdentityCatalog);
+            window.SetStartingBoonDefinitions(content.StartingBoons);
             window.ShowParty(PartyManagementViewBuilder.Capture(party, manager));
             await Frames();
             var tabs = window.GetNode<TabContainer>("%DetailsTabs");
@@ -85,6 +104,14 @@ public partial class run_party_character_details_regression : LifecycleTestScene
             _test.True(window.race_label.Text.Contains(content.IdentityCatalog.RaceDefs["elf"].Description), "种族页展示正式种族说明。");
             _test.True(window.race_label.Text.Contains("豁免优势：魅惑"), "种族页展示已配置的豁免能力。");
             _test.True(window.race_label.Text.Contains("150"), "种族页展示成员年龄。");
+            _test.True(
+                window.race_label.Text.Contains(
+                    $"奇遇经历（当时获得）：{historyBoon.DisplayName}",
+                    StringComparison.Ordinal
+                )
+                && window.race_label.Text.Contains(historyBoon.Description, StringComparison.Ordinal),
+                "身份页应按回执展示当时获得的奇遇名称与来源故事。"
+            );
             _test.True(window.traits_label.Text.Contains("种族 · 精灵"), "生效特性有种族来源。");
             _test.True(window.traits_label.Text.Contains($"技能 · {content.Skills[sourceSkill].DisplayName}"), "生效特性有技能来源。");
             _test.True(window.traits_label.Text.Contains($"装备词条 · {item.DisplayName}"), "随机词条保留装备来源。");
@@ -105,6 +132,10 @@ public partial class run_party_character_details_regression : LifecycleTestScene
             _test.Eq(tabs.CurrentTab, 6, "换人保留当前分类。");
             _test.Eq(scroll.ScrollVertical, 0, "换人重置正文位置。");
             _test.False(window.traits_label.Text.Contains("fixture_roll"), "换人清理旧的随机词条。");
+            _test.False(
+                window.race_label.Text.Contains("奇遇经历（当时获得）", StringComparison.Ordinal),
+                "没有奇遇回执的成员不应显示奇遇经历。"
+            );
             window.SelectMember("hero");
             hero.trait_instances.Clear();
             hero.equipment_state = new EquipmentState();
@@ -113,6 +144,10 @@ public partial class run_party_character_details_regression : LifecycleTestScene
             _test.False(window.traits_label.Text.Contains("fixture_roll"), "卸装后特性刷新。");
             _test.False(window.traits_label.Text.Contains("fixture_training"), "移除角色特性后刷新。");
             _test.False(window.equipment_label.Text.Contains("耐久：7 /"), "卸装后装备详情刷新。");
+            _test.True(
+                window.race_label.Text.Contains(historyBoon.DisplayName, StringComparison.Ordinal),
+                "奇遇经历来自回执，奖励装备不再持有时仍应保留历史记录。"
+            );
             await CheckAchievements(window, party, content, tabs, manager);
             foreach (Vector2I logicalSize in new[] { new Vector2I(1280, 720), new Vector2I(1920, 1080) })
             {

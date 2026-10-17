@@ -228,7 +228,9 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
         var manager = new CharacterManagementModule();
         try
         {
-            manager.setup(party, snapshot.Skills, snapshot.Professions, snapshot.Achievements, snapshot.Items);
+            manager.setup(party, snapshot.Skills, snapshot.Professions, snapshot.Achievements,
+                snapshot.Items, snapshot.Quests, snapshot.Traits, null,
+                snapshot.IdentityCatalog, snapshot.GearSets);
             return manager.GetMemberAttributeSnapshot(memberId);
         }
         finally

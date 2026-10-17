@@ -58,7 +58,7 @@ public partial class GameSession
                 memberState,
                 payload,
                 GetProgressionIdentityCatalogTyped(),
-                new CharacterCreationOptions(bakeRerollLuck: true),
+                new CharacterCreationOptions(bakeRerollLuck: payload.ContainsKey("reroll_count")),
                 ReadPlainInt(_worldData, WorldRuntimeSaveSchema.WorldStep, 0)
             )
         )
@@ -391,7 +391,7 @@ public partial class GameSession
         return memberState;
     }
 
-    private int FinalizeNewPartyCharacterCreation()
+    private int FinalizeNewPartyCharacterCreation(SealedNewGameSubmission submission)
     {
         if (_party_state == null)
             return (int)Error.InvalidData;
@@ -415,14 +415,16 @@ public partial class GameSession
             if (!TryGrantRandomStartingBookSkill(
                 memberState.progression,
                 creationAttributes,
-                out SkillDefinition randomStartingSkillDefinition
+                out SkillDefinition randomStartingSkillDefinition,
+                submission,
+                memberState.member_id
             ))
             {
                 return RejectStartingLoadout(memberState, "no_eligible_starting_skill");
             }
 
             var randomStartingSkillSupport = new RandomStartingSkillResourceSupportService(
-                GetRandomStartSkillDefinitions()
+                GetRandomStartSkillDefinitions(), submission.ManaRoller(memberState.member_id)
             );
             randomStartingSkillSupport.ApplyManaSupport(
                 memberState,
@@ -437,6 +439,13 @@ public partial class GameSession
                 GetGameplayConfigurationTyped().NewGameParty.StartingBodyArmorItemId,
                 EquipmentSlotKind.Body
             );
+            if (memberState.StartingBoon != null
+                && !GrantStartingBoonSupportWeapon(memberState, submission.Boon))
+                return RejectStartingLoadout(memberState, "starting_boon_support_weapon");
+            // Flat boon HP stays in the trait source, never baked into base health.
+            attributeService.InvalidateSnapshot();
+            memberState.SetCurrentHp(attributeService.GetTotalValue("hp_max"));
+            memberState.SetCurrentAura(attributeService.GetTotalValue("aura_max"));
         }
         return (int)Error.Ok;
     }
@@ -461,7 +470,9 @@ public partial class GameSession
     private bool TryGrantRandomStartingBookSkill(
         UnitProgress progression,
         AttributeSnapshot creationAttributes,
-        out SkillDefinition selectedSkillDefinition
+        out SkillDefinition selectedSkillDefinition,
+        SealedNewGameSubmission submission,
+        StringName memberId
     )
     {
         selectedSkillDefinition = null;
@@ -496,7 +507,14 @@ public partial class GameSession
         if (eligibleSkillIds.Count == 0)
             return false;
 
-        StringName selectedSkillId = SelectRandomStartingSkillId(eligibleSkillIds);
+        if (!submission.StartingSkills.TryGetValue(memberId, out StringName selectedSkillId))
+        {
+            selectedSkillId = SelectRandomStartingSkillId(eligibleSkillIds);
+            if (selectedSkillId != "")
+                submission.StartingSkills.Add(memberId, selectedSkillId);
+        }
+        if (!eligibleSkillIds.Contains(selectedSkillId))
+            return false;
         if (selectedSkillId == "")
             return false;
         selectedSkillDefinition = skillDefinitions.TryGetValue(
@@ -574,12 +592,13 @@ public partial class GameSession
         );
         StringName slotId = EquipmentRules.ToStringName(slotKind);
         IReadOnlyList<StringName> occupiedSlots = itemDefinition.GetFinalOccupiedSlotIdsTyped(slotId);
-        memberState.equipment_state.SetEquippedEntry(
+        if (!memberState.equipment_state.SetEquippedEntry(
             slotId,
             itemId,
             occupiedSlots,
             equipmentInstance
-        );
+        ))
+            throw new InvalidOperationException($"Could not equip starting item {itemId} in {slotId}.");
     }
 
     private StringName ResolveStartingWeaponItemIdForSkill(SkillDefinition skillDefinition)

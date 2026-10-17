@@ -1,5 +1,6 @@
 internal static class SaveSchemaVersions
 {
+    // 29: 人物状态新增严格 starting_boon 开局奇遇回执；旧存档有意拒绝，不提供迁移。
     // 28: 半兽人由旧标准身份替换为八个兽裔分支；旧身份不回填、不迁移。
     // 27: 龙裔必须携带已成熟的种族成长身份；旧无成长身份不回填、不迁移。
     // 26: 提夫林必须携带已成熟的种族成长身份；旧无成长身份不回填、不迁移。
@@ -9,6 +10,6 @@ internal static class SaveSchemaVersions
     // 22: 人物状态新增 origin_id；旧存档有意拒绝，不提供兼容读取或迁移。
     // 21: 晋升历史明确记录唯一成长技能；移除活跃触发、重复锁定和待选缓存。
     //     旧存档有意拒绝，不提供兼容读取或迁移。
-    internal const int SaveVersion = 28;
+    internal const int SaveVersion = 29;
     internal const int SaveIndexVersion = 5;
 }

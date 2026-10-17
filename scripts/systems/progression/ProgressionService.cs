@@ -112,7 +112,32 @@ public sealed partial class ProgressionService
         return true;
     }
 
-    public bool CanLearnSkill(StringName skillId)
+    public bool CanLearnSkill(StringName skillId) => CanLearnSkill(skillId, false);
+
+    // Initiation waives only the authored initial attribute/achievement gates.
+    // Core selection, promotion, mastery and all other prerequisites remain ordinary.
+    internal bool LearnStartingBoonSkill(StringName skillId, bool bypassInitialRequirements)
+    {
+        if (!CanLearnSkill(skillId, bypassInitialRequirements))
+            return false;
+        SkillDefinition definition = GetSkillDefinition(skillId);
+        if (definition.UnlockModeKind == SkillUnlockMode.CompositeUpgrade)
+            return false;
+        var progress = _unit_progress.GetSkillProgress(skillId)
+            ?? new UnitSkillProgress { skill_id = skillId };
+        progress.is_learned = true;
+        progress.skill_level = 0;
+        progress.is_core = false;
+        progress.current_mastery = 0;
+        progress.total_mastery_earned = 0;
+        progress.granted_source_type = UnitSkillProgress.ToStringName(UnitSkillGrantSourceType.Player);
+        progress.granted_source_id = "character_creation";
+        _unit_progress.SetSkillProgress(progress);
+        RefreshRuntimeState();
+        return true;
+    }
+
+    private bool CanLearnSkill(StringName skillId, bool bypassInitialRequirements)
     {
         SkillDefinition skillDefinition = GetSkillDefinition(skillId);
         if (_unit_progress == null || skillDefinition == null)
@@ -133,9 +158,9 @@ public sealed partial class ProgressionService
             return false;
         if (!CanSatisfySkillLevelRequirements(skillDefinition.SkillLevelRequirements))
             return false;
-        if (!CanSatisfyAttributeRequirements(skillDefinition.AttributeRequirements))
+        if (!bypassInitialRequirements && !CanSatisfyAttributeRequirements(skillDefinition.AttributeRequirements))
             return false;
-        if (!CanSatisfyAchievementRequirements(skillDefinition.AchievementRequirements))
+        if (!bypassInitialRequirements && !CanSatisfyAchievementRequirements(skillDefinition.AchievementRequirements))
             return false;
         if (skillDefinition.UnlockModeKind == SkillUnlockMode.CompositeUpgrade)
             return CanLearnCompositeUpgrade(skillDefinition);

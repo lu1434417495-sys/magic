@@ -41,6 +41,7 @@ internal static class ContentJsonSchemaCatalog
             BattleSpecialProfileJsonDomains.ManifestSchemaRegistration,
             BattleSpecialProfileJsonDomains.ProfileSchemaRegistration,
             QuestJsonContentDomain.SchemaRegistration,
+            StartingBoonJsonDomain.SchemaRegistration,
             ContingencyJsonContentDomain.SchemaRegistration,
             GameplayConfigurationJsonDomain.SchemaRegistration,
         };

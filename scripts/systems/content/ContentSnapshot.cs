@@ -42,7 +42,8 @@ internal sealed class ContentSnapshot
         IReadOnlyDictionary<StringName, BattleSimProfileDefinition> battleSimProfiles = null,
         GameplayConfigurationDefinition gameplayConfiguration = null,
         IReadOnlyDictionary<StringName, OriginDefinition> origins = null,
-        IReadOnlyDictionary<StringName, RacialGrowthProfileDefinition> racialGrowthProfiles = null
+        IReadOnlyDictionary<StringName, RacialGrowthProfileDefinition> racialGrowthProfiles = null,
+        IReadOnlyDictionary<StringName, StartingBoonDefinition> startingBoons = null
     )
     {
         if (epoch <= 0)
@@ -54,6 +55,7 @@ internal sealed class ContentSnapshot
         Professions = Freeze(professions);
         Achievements = Freeze(achievements);
         Quests = Freeze(quests);
+        StartingBoons = Freeze(startingBoons);
         Races = Freeze(races);
         Subraces = Freeze(subraces);
         Origins = Freeze(origins);
@@ -102,6 +104,7 @@ internal sealed class ContentSnapshot
     internal IReadOnlyDictionary<StringName, ProfessionDefinition> Professions { get; }
     internal IReadOnlyDictionary<StringName, AchievementDefinition> Achievements { get; }
     internal IReadOnlyDictionary<StringName, QuestDefinition> Quests { get; }
+    internal IReadOnlyDictionary<StringName, StartingBoonDefinition> StartingBoons { get; }
     internal IReadOnlyDictionary<StringName, RaceDefinition> Races { get; }
     internal IReadOnlyDictionary<StringName, SubraceDefinition> Subraces { get; }
     internal IReadOnlyDictionary<StringName, OriginDefinition> Origins { get; }

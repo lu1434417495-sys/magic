@@ -15,6 +15,7 @@ public partial class PartyMemberState
         "current_hp",
         "current_mp",
         "current_aura",
+        "starting_boon",
         "is_dead",
         "race_id",
         "subrace_id",
@@ -61,6 +62,7 @@ public partial class PartyMemberState
     public int current_hp { get; internal set; } = 1;
     public int current_mp { get; internal set; }
     public int current_aura { get; internal set; }
+    internal StartingBoonReceipt StartingBoon { get; set; }
     public bool is_dead => current_hp <= 0;
     public StringName race_id { get; internal set; } = "human";
     public StringName subrace_id { get; internal set; } = "common_human";
@@ -162,6 +164,7 @@ public partial class PartyMemberState
             current_hp = current_hp,
             current_mp = current_mp,
             current_aura = current_aura,
+            StartingBoon = StartingBoon,
             race_id = race_id,
             subrace_id = subrace_id,
             origin_id = origin_id,
@@ -431,6 +434,10 @@ public partial class PartyMemberState
             { "current_hp", current_hp },
             { "current_mp", current_mp },
             { "current_aura", current_aura },
+            {
+                "starting_boon",
+                StartingBoon?.ToDictionary() ?? new Godot.Collections.Dictionary()
+            },
             { "is_dead", is_dead },
             { "race_id", (string)race_id },
             { "subrace_id", (string)subrace_id },
@@ -547,6 +554,14 @@ public partial class PartyMemberState
             return "current_aura: expected an int";
         if (currentAura < 0)
             return $"current_aura: {currentAura} is out of range";
+        if (
+            !StartingBoonReceipt.TryFromPayload(
+                data["starting_boon"],
+                out StartingBoonReceipt startingBoon,
+                out string startingBoonFailure
+            )
+        )
+            return startingBoonFailure;
         if (!TryReadBoolField(data, "is_dead", out bool isDeadValue))
             return "is_dead: expected a bool";
         if (isDeadValue != (currentHp <= 0))
@@ -691,6 +706,7 @@ public partial class PartyMemberState
             current_hp = currentHp,
             current_mp = currentMp,
             current_aura = currentAura,
+            StartingBoon = startingBoon,
             race_id = raceId,
             subrace_id = subraceId,
             origin_id = originId,

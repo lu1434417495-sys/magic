@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
+using System;
+using System.Linq;
 using GArray = Godot.Collections.Array;
 using GDictionary = Godot.Collections.Dictionary;
 
@@ -120,6 +122,115 @@ public partial class CharacterCreationWindow : Control
     private List<StringName> _ageStageIds = new();
     private HBoxContainer _originVariantRow;
     private HBoxContainer _versatilityVariantRow;
+    private CharacterCreationDraft _draft;
+    private bool _autoRerollPausedAtTierBoundary;
+    private int _rerollOperationEpoch;
+    private IReadOnlyDictionary<StringName, StartingBoonDefinition> _startingBoonDefinitions;
+    private Label _startingBoonPreviewLabel;
+    private VBoxContainer _startingBoonCardsContainer;
+    private Label _startingBoonCardsTitle;
+    private Label _startingBoonCardsSummary;
+    private StringName _renderedBoonRaceId = "";
+    private StringName _renderedBoonTierId = "";
+
+    public void BindDraft(CharacterCreationDraft draft)
+    {
+        _draft = draft ?? throw new System.ArgumentNullException(nameof(draft));
+        _restore_draft_state();
+        if (luck_tier_label != null)
+            _refresh_luck_tier_indicator();
+        if (reroll_button != null)
+            _update_button_states();
+    }
+
+    internal void SetStartingBoonDefinitionsTyped(
+        IReadOnlyDictionary<StringName, StartingBoonDefinition> definitions
+    )
+    {
+        _startingBoonDefinitions = definitions;
+        _renderedBoonRaceId = "";
+        _renderedBoonTierId = "";
+        _refresh_starting_boon_preview();
+    }
+
+    private void _restore_draft_state()
+    {
+        if (_draft == null || name_input == null)
+            return;
+        _player_name = _draft.Name;
+        _reroll_count = _draft.RerollCount;
+        _rolled_attributes.Clear();
+        if (_draft.HasRolled)
+        {
+            foreach (StringName attributeId in AttributeOrder)
+            {
+                if (_draft.RawAttributes.TryGetValue(attributeId.ToString(), out int value))
+                    _rolled_attributes[attributeId] = value;
+            }
+        }
+        _selected_race_id = new StringName(_draft.RaceId);
+        _selected_subrace_id = new StringName(_draft.SubraceId);
+        _selected_origin_id = new StringName(_draft.OriginId);
+        _selected_age_years = _draft.AgeYears;
+        _selected_age_stage_id = new StringName(_draft.AgeStageId);
+        _selected_versatility_pick = new StringName(_draft.VersatilityPick);
+        name_input.Text = _draft.Name;
+        _autoRerollPausedAtTierBoundary = false;
+    }
+
+    private void _sync_draft(CharacterCreationDraft.CreationPhase? phase = null)
+    {
+        if (_draft == null || _draft.IsSealed)
+            return;
+        var raw = new Dictionary<string, int>();
+        foreach (KeyValuePair<StringName, int> item in _rolled_attributes)
+            raw[item.Key.ToString()] = item.Value;
+        _draft.Update(
+            name_phase != null && name_phase.Visible ? name_input.Text : _player_name,
+            _reroll_count,
+            _rolled_attributes.Count == AttributeOrder.Length,
+            raw,
+            _selected_race_id.ToString(),
+            _selected_subrace_id.ToString(),
+            _selected_origin_id.ToString(),
+            _selected_age_years,
+            _selected_age_stage_id.ToString(),
+            _selected_versatility_pick.ToString(),
+            phase ?? _visible_creation_phase()
+        );
+    }
+
+    private CharacterCreationDraft.CreationPhase _visible_creation_phase()
+    {
+        if (attribute_phase?.Visible == true)
+            return CharacterCreationDraft.CreationPhase.Attributes;
+        if (race_phase?.Visible == true)
+            return CharacterCreationDraft.CreationPhase.Race;
+        if (age_phase?.Visible == true)
+            return CharacterCreationDraft.CreationPhase.Age;
+        if (identity_options_phase?.Visible == true)
+            return CharacterCreationDraft.CreationPhase.IdentityOptions;
+        return CharacterCreationDraft.CreationPhase.Name;
+    }
+
+    private void _show_draft_phase()
+    {
+        if (_draft == null || _draft.Phase == CharacterCreationDraft.CreationPhase.Name)
+        {
+            name_phase.Visible = true;
+            attribute_phase.Visible = false;
+            _hide_identity_phases();
+            name_input.GrabFocus();
+            return;
+        }
+        switch (_draft.Phase)
+        {
+            case CharacterCreationDraft.CreationPhase.Attributes: _enter_attribute_phase(); break;
+            case CharacterCreationDraft.CreationPhase.Race: _enter_race_phase(); break;
+            case CharacterCreationDraft.CreationPhase.Age: _enter_age_phase(); break;
+            case CharacterCreationDraft.CreationPhase.IdentityOptions: _enter_identity_options_phase(); break;
+        }
+    }
 
     public override void _Ready()
     {
@@ -127,6 +238,20 @@ public partial class CharacterCreationWindow : Control
         _build_row_styles();
         _cache_attribute_rows();
         _build_identity_phase_nodes();
+        _startingBoonPreviewLabel = new Label
+        {
+            Name = "StartingBoonPreviewLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _startingBoonPreviewLabel.AddThemeColorOverride(
+            "font_color",
+            new Color(0.82f, 0.76f, 0.63f)
+        );
+        _startingBoonPreviewLabel.AddThemeFontSizeOverride("font_size", 13);
+        attribute_phase.AddChild(_startingBoonPreviewLabel);
+        attribute_phase.MoveChild(_startingBoonPreviewLabel, 2);
         _configure_responsive_phases();
         _configure_creation_appearance();
         _apply_button_palettes();
@@ -148,6 +273,8 @@ public partial class CharacterCreationWindow : Control
         if (catalog == null)
             return;
         _contentCatalog = catalog;
+        _renderedBoonRaceId = "";
+        _renderedBoonTierId = "";
         _rebuild_creation_identity_options();
     }
 
@@ -168,15 +295,13 @@ public partial class CharacterCreationWindow : Control
 
     public void ShowWindow()
     {
+        _rerollOperationEpoch += 1;
         Visible = true;
         _rerolling = false;
         _stop_requested = false;
-        _reroll_count = 0;
-        _rolled_attributes.Clear();
         _rowPreviousMet.Clear();
-        _player_name = "";
         _rebuild_creation_identity_options();
-        name_input.Text = "";
+        _restore_draft_state();
         foreach (StringName attributeId in AttributeOrder)
         {
             if (_attributeThresholdSpinboxes.TryGetValue(attributeId, out SpinBox spinbox))
@@ -190,24 +315,21 @@ public partial class CharacterCreationWindow : Control
                 panel.Modulate = Colors.White;
             _apply_row_state(attributeId, false);
         }
-        name_phase.Visible = true;
-        attribute_phase.Visible = false;
-        _hide_identity_phases();
+        _show_draft_phase();
         _refresh_reroll_count_label();
         _refresh_luck_tier_indicator();
         _set_rerolling_visuals(false);
         _update_button_states();
-        name_input.GrabFocus();
     }
 
     public void HideWindow()
     {
         Visible = false;
+        if (_rerolling)
+            _stop_requested = true;
+        _sync_draft();
+        _rerollOperationEpoch += 1;
         _rerolling = false;
-        _stop_requested = false;
-        _reroll_count = 0;
-        _rolled_attributes.Clear();
-        _player_name = "";
         _hide_identity_phases();
         _set_rerolling_visuals(false);
         _kill_all_value_tweens();
@@ -362,9 +484,11 @@ public partial class CharacterCreationWindow : Control
 
     public void _on_name_confirmed()
     {
-        if (_rerolling || !name_phase.Visible)
+        if (_draft?.IsSealed == true || _rerolling || !name_phase.Visible)
             return;
         _player_name = _resolve_name_input();
+        name_input.Text = _player_name;
+        _sync_draft(CharacterCreationDraft.CreationPhase.Attributes);
         _enter_attribute_phase();
     }
 
@@ -380,9 +504,18 @@ public partial class CharacterCreationWindow : Control
         attribute_phase.Visible = true;
         _hide_identity_phases();
         name_preview_label.Text = $"角色名：{_player_name}";
-        _reroll_count = 0;
         _rowPreviousMet.Clear();
-        _roll_once_silent();
+        if (_rolled_attributes.Count != AttributeOrder.Length)
+        {
+            _reroll_count = 0;
+            _rolled_attributes.Clear();
+            _roll_once_silent();
+        }
+        else
+        {
+            _refresh_attribute_value_labels();
+        }
+        _sync_draft(CharacterCreationDraft.CreationPhase.Attributes);
         _refresh_reroll_count_label();
         _refresh_luck_tier_indicator();
         _animate_all_value_tumbles();
@@ -538,7 +671,237 @@ public partial class CharacterCreationWindow : Control
         int tier = CharacterCreationService.MapRerollCountToHiddenLuckAtBirth(_reroll_count);
         luck_tier_label.Text = $"出生运势 {tier:+0;-0;0}  {_luck_tier_glyphs(tier)}";
         luck_tier_label.AddThemeColorOverride("font_color", _luck_tier_color(tier));
+        _refresh_starting_boon_preview();
     }
+
+    private void _refresh_starting_boon_preview()
+    {
+        if (_startingBoonPreviewLabel == null)
+            return;
+        if (_selected_race_id != (StringName)"human")
+        {
+            _startingBoonPreviewLabel.Visible = false;
+            _refresh_starting_boon_cards(Array.Empty<StartingBoonDefinition>(), "");
+            return;
+        }
+        int luck = CharacterCreationService.MapRerollCountToHiddenLuckAtBirth(_reroll_count);
+        IReadOnlyList<StartingBoonDefinition> candidates = StartingBoonRules.GetCandidates(
+            _startingBoonDefinitions,
+            _selected_race_id,
+            luck
+        );
+        int? nextBoundary = _next_luck_tier_boundary(_reroll_count);
+        string boundaryText = nextBoundary.HasValue
+            ? $"下一次降档边界 R={nextBoundary.Value}。"
+            : "已处最低幸运档。";
+        _startingBoonPreviewLabel.Text =
+            $"仅限人类 · 当前：{_luck_tier_name(luck)}（R={_reroll_count}）· 每项 1/3 · {boundaryText}"
+            + _auto_reroll_pause_notice();
+        _startingBoonPreviewLabel.Visible = true;
+        _refresh_starting_boon_cards(
+            candidates,
+            StartingBoonRules.ResolveTierId(luck)
+        );
+    }
+
+    private static string _luck_tier_name(int luck) => luck switch
+    {
+        2 => "传奇",
+        1 => "奇缘",
+        0 => "佳遇",
+        -1 => "转机",
+        _ => "平凡",
+    };
+
+    private static int? _next_luck_tier_boundary(int rerollCount)
+    {
+        int currentLuck = CharacterCreationService.MapRerollCountToHiddenLuckAtBirth(rerollCount);
+        for (int next = Math.Max(0, rerollCount) + 1; next <= 10_000_000; next++)
+        {
+            if (CharacterCreationService.MapRerollCountToHiddenLuckAtBirth(next) != currentLuck)
+                return next;
+        }
+        return null;
+    }
+
+    private void _refresh_starting_boon_cards(
+        IReadOnlyList<StartingBoonDefinition> candidates,
+        StringName tierId
+    )
+    {
+        if (_startingBoonCardsContainer == null)
+            return;
+        bool human = _selected_race_id == (StringName)"human";
+        bool showCards = human && candidates.Count > 0;
+        _startingBoonCardsTitle.Visible = human;
+        _startingBoonCardsSummary.Visible = human;
+        _startingBoonCardsSummary.Text = human
+            ? "踏入世界时随机获得下列一项奇遇；卡片仅作说明，不可选择。"
+            : "";
+        _startingBoonCardsContainer.Visible = showCards;
+        if (_renderedBoonRaceId == _selected_race_id && _renderedBoonTierId == tierId)
+            return;
+        _renderedBoonRaceId = _selected_race_id;
+        _renderedBoonTierId = tierId;
+        foreach (Node child in _startingBoonCardsContainer.GetChildren())
+        {
+            _startingBoonCardsContainer.RemoveChild(child);
+            child.QueueFree();
+        }
+        if (!showCards)
+            return;
+        foreach (StartingBoonDefinition boon in candidates)
+            _startingBoonCardsContainer.AddChild(_create_starting_boon_card(boon));
+    }
+
+    private Control _create_starting_boon_card(StartingBoonDefinition boon)
+    {
+        var card = new PanelContainer
+        {
+            Name = $"Boon_{boon.Id}",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        card.AddThemeStyleboxOverride(
+            "panel",
+            new StyleBoxFlat
+            {
+                BgColor = new Color(0.045f, 0.06f, 0.085f, 0.96f),
+                BorderColor = new Color(0.52f, 0.39f, 0.2f, 0.9f),
+                BorderWidthLeft = 2,
+                BorderWidthTop = 1,
+                BorderWidthRight = 1,
+                BorderWidthBottom = 1,
+                ContentMarginLeft = 12,
+                ContentMarginTop = 9,
+                ContentMarginRight = 12,
+                ContentMarginBottom = 9,
+            }
+        );
+        var body = new VBoxContainer
+        {
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        }.WithSeparation(5);
+        card.AddChild(body);
+        Label title = _make_phase_label($"{boon.DisplayName} · 1/3", 16);
+        title.AddThemeColorOverride("font_color", new Color(0.98f, 0.84f, 0.48f));
+        title.MouseFilter = MouseFilterEnum.Ignore;
+        body.AddChild(title);
+        Label story = _make_phase_label(boon.Description, 13);
+        story.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        story.MouseFilter = MouseFilterEnum.Ignore;
+        body.AddChild(story);
+        string detailsText = _starting_boon_reward_details(boon);
+        if (!string.IsNullOrWhiteSpace(detailsText))
+        {
+            Label details = _make_phase_label(detailsText, 12);
+            details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            details.AddThemeColorOverride("font_color", new Color(0.76f, 0.83f, 0.9f));
+            details.MouseFilter = MouseFilterEnum.Ignore;
+            body.AddChild(details);
+        }
+        return card;
+    }
+
+    private string _starting_boon_reward_details(StartingBoonDefinition boon)
+    {
+        if (_contentCatalog == null)
+            return "";
+        if (boon.RewardKind == StartingBoonRewardKind.Skill)
+        {
+            IReadOnlyDictionary<StringName, SkillDefinition> skills = _contentCatalog.GetSkillDefinitionsTyped();
+            if (!skills.TryGetValue(boon.RewardId, out SkillDefinition skill))
+                return "技能内容当前不可用。";
+            int skillLevel = boon.SkillLevel;
+            var lines = new List<string> { $"技能：{skill.DisplayName}（等级 {skillLevel}）" };
+            if (!string.IsNullOrWhiteSpace(boon.EffectSummary))
+                lines.Add($"效果：{boon.EffectSummary}");
+            if (skill.CombatProfile == null)
+            {
+                lines.Add("常驻被动；不消耗 AP、斗气或体力。");
+            }
+            else
+            {
+                CombatSkillResourceCosts costs = skill.CombatProfile.GetEffectiveResourceCostValues(skillLevel);
+                lines.Add(
+                    $"等级 {skillLevel} 消耗：AP {costs.ApCost} · 斗气 {costs.AuraCost} · 体力 {costs.StaminaCost} · MP {costs.MpCost} · 冷却 {costs.CooldownTu} TU。"
+                );
+            }
+            if (boon.InitialAura > 0 || boon.DailyAuraRecovery > 0)
+                lines.Add($"斗气支持：初始容量 {boon.InitialAura}，每个世界日恢复 {boon.DailyAuraRecovery}。");
+            if (boon.SupportWeaponId != "")
+            {
+                IReadOnlyDictionary<StringName, ItemDefinition> items = _contentCatalog.GetItemDefsTyped();
+                if (items.TryGetValue(boon.SupportWeaponId, out ItemDefinition weapon))
+                {
+                    string disposition = weapon.Sellable
+                        ? $"可转交或出售（卖价 {weapon.GetSellPrice()} 金币）。"
+                        : "可转交；不可出售。";
+                    lines.Add($"武器配套：{weapon.DisplayName}；若未装备，可在背包中更换。施展绝技需要近战武器。{disposition}");
+                }
+            }
+            return string.Join("\n", lines);
+        }
+        if (boon.RewardKind == StartingBoonRewardKind.Equipment)
+        {
+            IReadOnlyDictionary<StringName, ItemDefinition> items = _contentCatalog.GetItemDefsTyped();
+            if (!items.TryGetValue(boon.RewardId, out ItemDefinition item))
+                return "装备内容当前不可用。";
+            var lines = new List<string>
+            {
+                $"装备槽：{_equipment_slot_names(item.GetEquipmentSlotIdsTyped())}。",
+                item.Sellable ? $"可出售（卖价 {item.GetSellPrice()} 金币）或转交队友；失去后不补发。" : "可转交队友；失去后不补发。",
+            };
+            if (!string.IsNullOrWhiteSpace(boon.EffectSummary))
+                lines.Insert(1, $"效果：{boon.EffectSummary}");
+            GearSetDefinition set = _find_gear_set_for_item(item.ItemId);
+            if (set != null)
+            {
+                int threshold = int.MaxValue;
+                foreach (GearSetThresholdDefinition value in set.Thresholds)
+                    threshold = Math.Min(threshold, value.RequiredPieceCount);
+                int pieces = set.MemberItemIds.Count;
+                lines.Add(
+                    threshold == int.MaxValue
+                        ? $"套装：{set.DisplayName}（1/{pieces} 件，未激活）。"
+                        : $"套装：{set.DisplayName}（1/{pieces} 件；需 {threshold} 件，当前未激活）。"
+                );
+            }
+            return string.Join("\n", lines);
+        }
+        if (boon.RewardKind == StartingBoonRewardKind.Gold)
+            return $"队伍钱包增加 {boon.Amount} 金币。";
+        return "角色永久获得此项特性；不占装备槽。";
+    }
+
+    private GearSetDefinition _find_gear_set_for_item(StringName itemId)
+    {
+        foreach (GearSetDefinition set in _contentCatalog.GetGearSetDefinitionsTyped().Values)
+            if (set.MemberItemIds.Contains(itemId))
+                return set;
+        return null;
+    }
+
+    private static string _equipment_slot_names(IReadOnlyList<StringName> slots)
+    {
+        var labels = new List<string>(slots.Count);
+        foreach (StringName slot in slots)
+            labels.Add(slot.ToString() switch
+            {
+                "head" => "头部",
+                "necklace" => "项链",
+                "ring_1" => "第一戒指",
+                "ring_2" => "第二戒指",
+                "cloak" => "披风",
+                _ => slot.ToString(),
+            });
+        return labels.Count == 0 ? "无" : string.Join("、", labels);
+    }
+
+    private string _auto_reroll_pause_notice() => _autoRerollPausedAtTierBoundary
+        ? "\n自动重掷已暂停：下一次会降低出生运势；再次点击可继续。"
+        : "";
 
     private static string _luck_tier_glyphs(int tier)
     {
@@ -572,16 +935,18 @@ public partial class CharacterCreationWindow : Control
 
     private void _update_button_states()
     {
-        reroll_button.Disabled = _rerolling;
-        stop_button.Disabled = !_rerolling;
-        confirm_button.Disabled = _rerolling;
-        attribute_cancel_button.Disabled = _rerolling;
-        name_confirm_button.Disabled = _rerolling;
-        name_cancel_button.Disabled = _rerolling;
+        bool editable = _draft?.IsSealed != true;
+        reroll_button.Disabled = !editable || _rerolling;
+        stop_button.Disabled = !editable || !_rerolling;
+        confirm_button.Disabled = !editable || _rerolling;
+        attribute_cancel_button.Disabled = !editable || _rerolling;
+        name_confirm_button.Disabled = !editable || _rerolling;
+        name_cancel_button.Disabled = !editable || _rerolling;
+        name_input.Editable = editable;
         foreach (StringName attributeId in AttributeOrder)
         {
             if (_attributeThresholdSpinboxes.TryGetValue(attributeId, out SpinBox spinbox))
-                spinbox.Editable = !_rerolling;
+                spinbox.Editable = editable && !_rerolling;
         }
 
         bool identityValid = _build_selected_identity_payload().Count > 0;
@@ -591,6 +956,22 @@ public partial class CharacterCreationWindow : Control
             age_next_button.Disabled = !identityValid;
         if (final_confirm_button != null)
             final_confirm_button.Disabled = !identityValid;
+        if (!editable)
+        {
+            foreach (Node node in FindChildren("*", nameof(Button), true, false))
+                if (node is Button button)
+                    button.Disabled = true;
+            foreach (OptionButton option in new[]
+            {
+                subrace_variant_button,
+                origin_variant_button,
+                versatility_variant_button,
+            })
+            {
+                if (option != null)
+                    option.Disabled = true;
+            }
+        }
     }
 
     private bool _has_any_threshold()
@@ -623,7 +1004,7 @@ public partial class CharacterCreationWindow : Control
 
     public void _on_threshold_value_changed(double value, SpinBox spinbox)
     {
-        if (spinbox == null)
+        if (_draft?.IsSealed == true || spinbox == null)
             return;
         int clampedValue = Mathf.Clamp(Mathf.RoundToInt(value), DiceMinTotal, DiceMaxTotal);
         if ((int)spinbox.Value == clampedValue)
@@ -633,8 +1014,19 @@ public partial class CharacterCreationWindow : Control
 
     public async void _on_reroll_pressed()
     {
-        if (_rerolling)
+        if (_draft?.IsSealed == true || _rerolling)
             return;
+        if (_autoRerollPausedAtTierBoundary)
+        {
+            _autoRerollPausedAtTierBoundary = false;
+            _reroll_count += 1;
+            _roll_once_silent();
+            _refresh_reroll_count_label();
+            _refresh_luck_tier_indicator();
+            _animate_all_value_tumbles();
+            _sync_draft(CharacterCreationDraft.CreationPhase.Attributes);
+            return;
+        }
         if (_has_any_threshold())
         {
             await _run_continuous_reroll();
@@ -645,24 +1037,33 @@ public partial class CharacterCreationWindow : Control
         _refresh_reroll_count_label();
         _refresh_luck_tier_indicator();
         _animate_all_value_tumbles();
+        _sync_draft(CharacterCreationDraft.CreationPhase.Attributes);
     }
 
     public void _on_stop_pressed()
     {
+        if (_draft?.IsSealed == true)
+            return;
         if (_rerolling)
             _stop_requested = true;
     }
 
     private async Task _run_continuous_reroll()
     {
+        int operationEpoch = ++_rerollOperationEpoch;
         _rerolling = true;
         _stop_requested = false;
         _lastLabelRefreshMsec = 0;
         _kill_all_value_tweens();
         _set_rerolling_visuals(true);
         _update_button_states();
-        while (true)
+        while (operationEpoch == _rerollOperationEpoch && Visible && !_stop_requested)
         {
+            if (_luck_tier_for_reroll(_reroll_count + 1) != _luck_tier_for_reroll(_reroll_count))
+            {
+                _autoRerollPausedAtTierBoundary = true;
+                break;
+            }
             _reroll_count += 1;
             _roll_once_silent();
             if (_meets_thresholds() || _stop_requested)
@@ -677,14 +1078,20 @@ public partial class CharacterCreationWindow : Control
             }
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+        if (operationEpoch != _rerollOperationEpoch)
+            return;
         _rerolling = false;
         _stop_requested = false;
         _set_rerolling_visuals(false);
         _refresh_attribute_value_labels();
         _refresh_reroll_count_label();
         _refresh_luck_tier_indicator();
+        _sync_draft(CharacterCreationDraft.CreationPhase.Attributes);
         _update_button_states();
     }
+
+    private static int _luck_tier_for_reroll(int rerollCount) =>
+        CharacterCreationService.MapRerollCountToHiddenLuckAtBirth(rerollCount);
 
     private void _set_rerolling_visuals(bool active)
     {
@@ -776,6 +1183,17 @@ public partial class CharacterCreationWindow : Control
         final_attribute_preview_label = _make_phase_label("", 14);
         identity_options_phase.AddChild(identity_options_label);
         identity_options_phase.AddChild(final_attribute_preview_label);
+        _startingBoonCardsTitle = _make_phase_label("命运转折", 19);
+        identity_options_phase.AddChild(_startingBoonCardsTitle);
+        _startingBoonCardsSummary = _make_phase_label("", 13);
+        identity_options_phase.AddChild(_startingBoonCardsSummary);
+        _startingBoonCardsContainer = new VBoxContainer
+        {
+            Name = "StartingBoonCards",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        }.WithSeparation(8);
+        identity_options_phase.AddChild(_startingBoonCardsContainer);
         HBoxContainer optionsButtons = _make_button_row();
         options_cancel_button = _make_phase_button("放弃创建");
         final_confirm_button = _make_phase_button("确认");
@@ -898,6 +1316,7 @@ public partial class CharacterCreationWindow : Control
         _refresh_age_stage_options();
         _refresh_versatility_options();
         _refresh_identity_previews();
+        _refresh_starting_boon_preview();
         _update_button_states();
     }
 
@@ -1176,7 +1595,7 @@ public partial class CharacterCreationWindow : Control
 
     public void _select_race_card(StringName raceId)
     {
-        if (raceId == (StringName)"" || raceId == _selected_race_id)
+        if (_draft?.IsSealed == true || raceId == (StringName)"" || raceId == _selected_race_id)
             return;
         _selected_race_id = raceId;
         _selected_subrace_id = _choose_subrace_id("");
@@ -1185,6 +1604,7 @@ public partial class CharacterCreationWindow : Control
         _refresh_age_stage_selection();
         _refresh_versatility_selection();
         _refresh_identity_variant_controls();
+        _sync_draft();
         int selectedIndex = _raceCardIds.IndexOf(_selected_race_id);
         if (selectedIndex >= 0)
             _raceCards[selectedIndex].GetNode<Button>("Select").GrabFocus();
@@ -1192,6 +1612,8 @@ public partial class CharacterCreationWindow : Control
 
     public void _on_subrace_variant_selected(int index)
     {
+        if (_draft?.IsSealed == true)
+            return;
         StringName subraceId = UiOptionButtonUtils.GetIdAt(subrace_variant_button, index);
         if (subraceId == (StringName)"")
             return;
@@ -1200,41 +1622,49 @@ public partial class CharacterCreationWindow : Control
         _refresh_age_stage_selection();
         _refresh_versatility_selection();
         _refresh_identity_variant_controls();
+        _sync_draft();
     }
 
     public void _on_origin_variant_selected(int index)
     {
+        if (_draft?.IsSealed == true)
+            return;
         StringName originId = UiOptionButtonUtils.GetIdAt(origin_variant_button, index);
         if (originId == (StringName)"" || !_originIds.Contains(originId))
             return;
         _selected_origin_id = originId;
         _refresh_versatility_selection();
         _refresh_identity_variant_controls();
+        _sync_draft();
     }
 
     public void _select_age_stage_card(StringName stageId)
     {
-        if (stageId == (StringName)"")
+        if (_draft?.IsSealed == true || stageId == (StringName)"")
             return;
         _selected_age_stage_id = stageId;
         _selected_age_years = _resolve_default_age_for_stage(_get_selected_age_profile(), stageId);
         _apply_identity_card_selection(_ageStageCards, _ageStageCardIds, stageId);
         _refresh_identity_previews();
         _update_button_states();
+        _sync_draft();
     }
 
     public void _on_versatility_variant_selected(int index)
     {
+        if (_draft?.IsSealed == true)
+            return;
         _selected_versatility_pick = UiOptionButtonUtils.GetIdAt(
             versatility_variant_button,
             index
         );
         _refresh_identity_previews();
+        _sync_draft();
     }
 
     public void _on_attribute_next_pressed()
     {
-        if (_rerolling || _rolled_attributes.Count == 0)
+        if (_draft?.IsSealed == true || _rerolling || _rolled_attributes.Count == 0)
             return;
         _enter_race_phase();
     }
@@ -1248,6 +1678,7 @@ public partial class CharacterCreationWindow : Control
         _hide_identity_phases();
         race_phase.Visible = true;
         _refresh_identity_variant_controls();
+        _sync_draft(CharacterCreationDraft.CreationPhase.Race);
         race_next_button.GrabFocus();
     }
 
@@ -1258,6 +1689,7 @@ public partial class CharacterCreationWindow : Control
         _hide_identity_phases();
         age_phase.Visible = true;
         _refresh_identity_variant_controls();
+        _sync_draft(CharacterCreationDraft.CreationPhase.Age);
         age_next_button.GrabFocus();
     }
 
@@ -1268,6 +1700,7 @@ public partial class CharacterCreationWindow : Control
         _hide_identity_phases();
         identity_options_phase.Visible = true;
         _refresh_identity_variant_controls();
+        _sync_draft(CharacterCreationDraft.CreationPhase.IdentityOptions);
         final_confirm_button.GrabFocus();
     }
 
@@ -1383,6 +1816,11 @@ public partial class CharacterCreationWindow : Control
         List<string> traitLines = _collect_trait_summary_lines(false);
         if (traitLines.Count > 0)
             lines.Add($"特性：{string.Join("；", traitLines)}");
+        RacialGrowthProfileDefinition growthProfile = _get_selected_growth_profile();
+        if (growthProfile != null)
+            RacialGrowthPresentation.AppendLines(lines, RacialGrowthPresentation.Build(
+                GetIdentityCatalog(), _selected_race_id, _selected_subrace_id,
+                growthProfile.InitialPoints));
         return string.Join("\n", lines);
     }
 
@@ -1403,15 +1841,9 @@ public partial class CharacterCreationWindow : Control
         };
         RacialGrowthProfileDefinition growthProfile = _get_selected_growth_profile();
         if (growthProfile != null)
-        {
-            int points = growthProfile.InitialPoints;
-            RacialGrowthStageDefinition growthStage = RacialGrowthRules.ResolveStage(
-                growthProfile,
-                points
-            );
-            lines.Add($"种族成长度：G {points}/{growthProfile.Cap}");
-            lines.Add($"成熟阶段：{_growth_stage_label(growthStage)}");
-        }
+            RacialGrowthPresentation.AppendLines(lines, RacialGrowthPresentation.Build(
+                GetIdentityCatalog(), _selected_race_id, _selected_subrace_id,
+                growthProfile.InitialPoints));
         List<string> ageTraits = _collect_age_trait_summary_lines();
         if (ageTraits.Count > 0)
             lines.Add($"阶段特性：{string.Join("；", ageTraits)}");
@@ -1445,10 +1877,9 @@ public partial class CharacterCreationWindow : Control
         RacialGrowthProfileDefinition growthProfile = _get_selected_growth_profile();
         if (growthProfile != null)
         {
-            int points = growthProfile.InitialPoints;
-            lines.Add(
-                $"种族成长：G {points}/{growthProfile.Cap} · {_growth_stage_label(RacialGrowthRules.ResolveStage(growthProfile, points))}"
-            );
+            RacialGrowthPresentation.AppendLines(lines, RacialGrowthPresentation.Build(
+                GetIdentityCatalog(), _selected_race_id, _selected_subrace_id,
+                growthProfile.InitialPoints));
         }
         List<string> traitLines = _collect_trait_summary_lines(true);
         if (traitLines.Count > 0)
@@ -1799,7 +2230,7 @@ public partial class CharacterCreationWindow : Control
 
     public void _on_confirm_pressed()
     {
-        if (_rerolling || _rolled_attributes.Count == 0)
+        if (_draft?.IsSealed == true || _rerolling || _rolled_attributes.Count == 0)
             return;
         GDictionary identityPayload = _build_selected_identity_payload();
         if (identityPayload.Count == 0)

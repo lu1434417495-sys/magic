@@ -6,6 +6,9 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public partial class PartyManagementWindow
 {
+    private IReadOnlyDictionary<StringName, StartingBoonDefinition> _startingBoonDefinitions =
+        new Dictionary<StringName, StartingBoonDefinition>();
+
     private string _build_achievements_text(UnitProgress progression)
     {
         if (progression == null || _achievement_defs.Count == 0)
@@ -58,6 +61,16 @@ public partial class PartyManagementWindow
             RefreshView();
     }
 
+    internal void SetStartingBoonDefinitions(
+        IReadOnlyDictionary<StringName, StartingBoonDefinition> definitions
+    )
+    {
+        _startingBoonDefinitions =
+            definitions ?? new Dictionary<StringName, StartingBoonDefinition>();
+        if (Visible)
+            RefreshView();
+    }
+
     private IReadOnlyList<GameRuntimeCharacterInfoEntry> _build_trait_entries(
         PartyMemberState member, IEnumerable<BattleEffectiveTraitInstanceReadView> instances) =>
         CharacterTraitDisplayText.BuildEntries(instances, member.equipment_state, _identity_catalog,
@@ -105,6 +118,11 @@ public partial class PartyManagementWindow
             lines.Add($"出身：{origin.DisplayName}");
             AppendIdentityDescription(lines, "出身说明", origin.Description);
         }
+        StartingBoonHistoryPresentation.AppendLines(
+            lines,
+            member.StartingBoon,
+            _startingBoonDefinitions
+        );
         if (_identity_catalog.BloodlineDefs.TryGetValue(member.bloodline_id, out var bloodline))
             AppendIdentityDescription(lines, bloodline.DisplayName, bloodline.Description);
         if (_identity_catalog.BloodlineStageDefs.TryGetValue(member.bloodline_stage_id, out var bloodlineStage))

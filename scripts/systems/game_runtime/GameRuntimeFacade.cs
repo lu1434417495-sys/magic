@@ -323,6 +323,8 @@ public sealed partial class GameRuntimeFacade
             _content_catalog.GetProgressionIdentityCatalogTyped(),
             _content_catalog.GetGearSetDefinitionsTyped()
         );
+        _character_management.ConfigureStartingBoonDefinitions(
+            _content_catalog.GetStartingBoonDefinitionsTyped());
         SetupPartyWarehouseService(
             _party_warehouse_service,
             _party_state,
