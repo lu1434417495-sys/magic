@@ -14,6 +14,7 @@ public partial class ShopWindow : ModalWindowShell
     internal event Action<SettlementContractBoardActionRequest> ContractActionRequested;
     internal event Action<ForgeActionRequest> ForgeActionRequested;
     internal event Action<SettlementStagecoachActionRequest> StagecoachActionRequested;
+    internal event Action<SettlementRecruitmentActionRequest> RecruitmentActionRequested;
 
     [Signal]
     public delegate void closedEventHandler();
@@ -463,6 +464,16 @@ public partial class ShopWindow : ModalWindowShell
             return;
 
         SettlementServiceWindowEntryData entry = _get_selected_entry();
+        if (entry.Selection is SettlementRecruitmentSelectionData && !_isShowingConfirmation)
+        {
+            _isShowingConfirmation = true;
+            confirm_button.Text = "确认";
+            cancel_button.Text = "返回";
+            details_label.Text =
+                $"确认支付 {entry.CostLabel}，让 {entry.DisplayName} 加入队伍？\n"
+                + "当前上阵未满四人时会直接上阵，否则进入替补。";
+            return;
+        }
         bool confirmAccept = _windowData.Confirmation != null;
         SettlementActionRequest action = _build_action_request();
         switch (entry.Selection)
@@ -510,6 +521,15 @@ public partial class ShopWindow : ModalWindowShell
                     new SettlementStagecoachActionRequest(
                         action,
                         stagecoach.TargetSettlementId
+                    )
+                );
+                return;
+            case SettlementRecruitmentSelectionData recruitment:
+                HideWindow();
+                RecruitmentActionRequested?.Invoke(
+                    new SettlementRecruitmentActionRequest(
+                        action,
+                        recruitment.CandidateId
                     )
                 );
                 return;

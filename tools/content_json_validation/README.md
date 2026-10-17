@@ -23,8 +23,8 @@ Exit codes are stable: `0` means valid, `1` means content diagnostics were produ
 the CLI/domain/input boundary failed. Every outcome uses protocol
 `magic.content_json.validation/v1`; no environment-dependent stack trace is written to stdout.
 
-The catalog contains 31 production domains (plus the test-only schema fixture): skills, inventory
-and progression, enemy/encounter, barrier and battle-special profiles, quest/contingency,
+The catalog contains the registered production domains (plus the test-only schema fixture): skills, inventory
+and progression, enemy/encounter, barrier and battle-special profiles, quest/recruitment/contingency,
 BattleSim, and world content. Each registration links the same
 strict DTO parser, plain import mapper, nullability policy, and domain-local validator used by the
 runtime authoring boundary. The CLI does not reflectively discover DTOs, perform cross-domain

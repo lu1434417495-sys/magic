@@ -17,6 +17,8 @@ internal interface IGameRuntimeSettlementStatePort
     void SetSettlementFeedbackText(string feedbackText);
     WorldMapSettlementData GetSelectedSettlementData();
     PartyState GetPartyState();
+    StringName GetWorldGenerationId();
+    StringName AllocateEquipmentInstanceId();
     GodotProjectionLease<GDictionary> GetSettlementRecordLease(string settlementId);
     GodotProjectionLease<GArray> GetAllSettlementRecordsLease();
     IReadOnlyDictionary<string, object> GetSettlementRecordSnapshotPlain(string settlementId);
@@ -64,6 +66,10 @@ internal interface IGameRuntimeSettlementStatePort
 internal interface IGameRuntimeSettlementContentPort
 {
     GameplayConfigurationDefinition GetGameplayConfiguration();
+    IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition> GetRecruitmentCandidates();
+    ProgressionIdentityCatalogData GetProgressionIdentityCatalog();
+    IReadOnlyDictionary<StringName, SkillDefinition> GetSkillDefinitions();
+    IReadOnlyDictionary<StringName, ProfessionDefinition> GetProfessionDefinitions();
     IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefinitions();
     IReadOnlyDictionary<StringName, TraitDefinition> GetTraitDefinitions();
     IReadOnlyDictionary<StringName, RecipeDefinition> GetRecipeDefinitions();
@@ -127,6 +133,7 @@ internal interface IGameRuntimeSettlementModalPort
 internal interface IGameRuntimeSettlementWorldPort
 {
     string GetPlayerFactionId();
+    Vector2I GetPlayerCoord();
     bool IsWorldCoordVisible(Vector2I coord, string factionId);
     IReadOnlyList<Vector2I> RevealWorldFogDiamond(
         Vector2I center,

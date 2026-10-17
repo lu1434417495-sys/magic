@@ -31,6 +31,49 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeSettlementCommandPor
 
     PartyState IGameRuntimeSettlementStatePort.GetPartyState() => _party_state;
 
+    StringName IGameRuntimeSettlementStatePort.GetWorldGenerationId() =>
+        GetGenerationDefinition()?.GenerationId ?? new StringName("");
+
+    StringName IGameRuntimeSettlementStatePort.AllocateEquipmentInstanceId() =>
+        AllocateSettlementEquipmentInstanceId();
+
+    private StringName AllocateSettlementEquipmentInstanceId()
+    {
+        WorldRuntimeData rootWorldData = _world_map_data_context?.RootRuntimeData;
+        if (_game_session == null || rootWorldData == null)
+            return new StringName("");
+
+        StringName instanceId = _game_session.AllocateEquipmentInstanceId();
+        if (instanceId == null || string.IsNullOrEmpty(instanceId.ToString()))
+            return new StringName("");
+
+        IReadOnlyDictionary<string, object> sessionWorldData =
+            _game_session.GetWorldDataSnapshotPlain();
+        if (
+            !sessionWorldData.TryGetValue(
+                WorldRuntimeSaveSchema.NextEquipmentInstanceSerial,
+                out object rawNextSerial
+            )
+            || !TryReadPositiveInt(rawNextSerial, out int nextSerial)
+            || !rootWorldData.AdvanceNextEquipmentInstanceSerial(nextSerial)
+        )
+        {
+            return new StringName("");
+        }
+        return instanceId;
+    }
+
+    private static bool TryReadPositiveInt(object value, out int result)
+    {
+        result = value switch
+        {
+            int intValue => intValue,
+            long longValue when longValue <= int.MaxValue => (int)longValue,
+            _ => 0,
+        };
+        return result >= 1;
+    }
+
     GodotProjectionLease<GDictionary>
         IGameRuntimeSettlementStatePort.GetSettlementRecordLease(string settlementId) =>
         GetSettlementRecordLease(settlementId);
@@ -62,7 +105,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeSettlementCommandPor
         _world_map_data_context.RootRuntimeData?.UniqueEquipmentPool;
 
     bool IGameRuntimeSettlementStatePort.IsUniqueWorldEquipmentItem(StringName itemId) =>
-        IsPhoenixRebirthMember(itemId);
+        IsRegisteredUniqueEquipmentMember(itemId);
 
     bool IGameRuntimeSettlementStatePort.SetActiveSettlementState(
         string settlementId,
@@ -134,6 +177,26 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeSettlementCommandPor
         IGameRuntimeSettlementContentPort.GetItemDefinitions() =>
         _game_session?.GetItemDefsTyped()
         ?? new Dictionary<StringName, ItemDefinition>();
+
+    IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition>
+        IGameRuntimeSettlementContentPort.GetRecruitmentCandidates() =>
+        GetContentCatalogTyped()?.GetRecruitmentCandidates()
+        ?? new Dictionary<StringName, RecruitmentCandidateDefinition>();
+
+    ProgressionIdentityCatalogData
+        IGameRuntimeSettlementContentPort.GetProgressionIdentityCatalog() =>
+        _game_session?.GetProgressionIdentityCatalogTyped()
+        ?? new ProgressionIdentityCatalogData();
+
+    IReadOnlyDictionary<StringName, SkillDefinition>
+        IGameRuntimeSettlementContentPort.GetSkillDefinitions() =>
+        _game_session?.GetSkillDefinitionsTyped()
+        ?? new Dictionary<StringName, SkillDefinition>();
+
+    IReadOnlyDictionary<StringName, ProfessionDefinition>
+        IGameRuntimeSettlementContentPort.GetProfessionDefinitions() =>
+        _game_session?.GetProfessionDefsTyped()
+        ?? new Dictionary<StringName, ProfessionDefinition>();
 
     IReadOnlyDictionary<StringName, TraitDefinition>
         IGameRuntimeSettlementContentPort.GetTraitDefinitions() =>
@@ -272,6 +335,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeSettlementCommandPor
         GetActiveBountyBoardData();
 
     string IGameRuntimeSettlementWorldPort.GetPlayerFactionId() => _player_faction_id;
+
+    Vector2I IGameRuntimeSettlementWorldPort.GetPlayerCoord() => _player_coord;
 
     bool IGameRuntimeSettlementWorldPort.IsWorldCoordVisible(
         Vector2I coord,

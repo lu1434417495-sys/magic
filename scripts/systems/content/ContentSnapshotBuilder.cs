@@ -27,6 +27,7 @@ internal sealed class ContentSnapshotBuilder
         using var specialProfiles = new BattleSpecialProfileRegistry();
         using var enemies = new EnemyContentRegistry(loadDefaultContent: false);
         using var battleEncounters = new BattleEncounterContentRegistry();
+        using var recruitment = new RecruitmentContentRegistry();
         using var startingBoons = new StartingBoonContentRegistry();
         var faith = new FaithContentRegistry();
 
@@ -34,6 +35,7 @@ internal sealed class ContentSnapshotBuilder
         gearSets.Rebuild();
         recipes.Setup(items.GetItemDefsTyped());
         faith.Rebuild();
+        recruitment.Rebuild();
         startingBoons.Rebuild();
         specialProfiles.Rebuild(progression.GetSkillDefinitionsTyped());
 
@@ -108,6 +110,10 @@ internal sealed class ContentSnapshotBuilder
         AppendErrors(validationErrors, battleEncounterValidationErrors);
         AppendErrors(validationErrors, battleSimProfiles.GetValidationErrors());
         AppendErrors(validationErrors, worlds.GetValidationErrors());
+        AppendErrors(validationErrors, recruitment.ValidateTyped(
+            worldGenerations, skillDefinitions, itemDefinitions,
+            progression.GetRaceDefsTyped(), progression.GetSubraceDefsTyped(),
+            progression.GetOriginDefsTyped(), progression.GetAgeProfileDefsTyped()));
         AppendErrors(validationErrors, startingBoons.ValidateTyped(
             skillDefinitions, itemDefinitions, traitDefinitions,
             progression.GetRaceDefsTyped()));
@@ -197,6 +203,7 @@ internal sealed class ContentSnapshotBuilder
             gameplayConfigurationDefinition,
             progression.GetOriginDefsTyped(),
             progression.GetRacialGrowthProfileDefsTyped(),
+            recruitment.GetDefinitionsTyped(),
             startingBoons.GetDefinitionsTyped()
         );
     }

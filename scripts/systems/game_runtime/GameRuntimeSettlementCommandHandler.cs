@@ -62,6 +62,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
     private readonly GameRuntimeContractBoardCommandHandler _contractBoardHandler = new();
     private readonly GameRuntimeNpcQuestOfferCommandHandler _npcQuestOfferHandler = new();
     private readonly GameRuntimeServiceWindowCommandHandler _serviceWindowHandler = new();
+    private readonly GameRuntimeRecruitmentCommandHandler _recruitmentHandler = new();
     private readonly GameRuntimeSettlementWindowDataBuilder _windowDataBuilder = new();
 
     public GameRuntimeSettlementCommandHandler()
@@ -69,6 +70,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         _contractBoardHandler.Setup(this, _npcQuestOfferHandler, _windowDataBuilder);
         _npcQuestOfferHandler.Setup(this, _contractBoardHandler);
         _serviceWindowHandler.Setup(this, _windowDataBuilder, _contractBoardHandler);
+        _recruitmentHandler.Setup(this);
         _windowDataBuilder.Setup(this, _serviceWindowHandler);
     }
 
@@ -331,6 +333,10 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             ? CommandShopSellTyped(request.ItemId, request.Quantity, request.InstanceId)
             : CommandShopBuyTyped(request.ItemId, request.Quantity);
     }
+
+    internal RuntimeCommandResult CommandRecruitCandidateRuntimeTyped(
+        SettlementRecruitmentActionRequest request
+    ) => _recruitmentHandler.CommandRecruitCandidateTyped(request);
 
     internal RuntimeCommandResult CommandStagecoachTravelTyped(
         string settlement_id
@@ -653,6 +659,12 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             return RuntimeCommandResultProjection.Project(
                 _serviceWindowHandler.OpenShopModalTyped(settlement_id, payload)
+            );
+        }
+        if (interactionScriptId == RecruitmentService.InteractionScriptId)
+        {
+            return RuntimeCommandResultProjection.Project(
+                _recruitmentHandler.OpenRecruitmentModalTyped(settlement_id, payload)
             );
         }
         if (_serviceWindowHandler._is_forge_interaction(interactionScriptId) && !_serviceWindowHandler._is_forge_modal_submission(payload))
@@ -2190,6 +2202,12 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         return GetPartyState()?.GetGold() ?? 0;
     }
 
+    internal StringName GetWorldGenerationId() =>
+        Port?.GetWorldGenerationId() ?? new StringName("");
+
+    internal StringName AllocateEquipmentInstanceId() =>
+        Port?.AllocateEquipmentInstanceId() ?? new StringName("");
+
     internal GodotProjectionLease<GDictionary> GetSettlementRecordLease(string settlement_id) =>
         _has_runtime()
             ? Port.GetSettlementRecordLease(settlement_id)
@@ -2241,6 +2259,25 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         return Port?.GetItemDefinitions()
             ?? new Dictionary<StringName, ItemDefinition>();
     }
+
+    internal IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition>
+        GetRecruitmentCandidatesTyped() =>
+        Port?.GetRecruitmentCandidates()
+        ?? new Dictionary<StringName, RecruitmentCandidateDefinition>();
+
+    internal ProgressionIdentityCatalogData GetProgressionIdentityCatalogTyped() =>
+        Port?.GetProgressionIdentityCatalog() ?? new ProgressionIdentityCatalogData();
+
+    internal IReadOnlyDictionary<StringName, SkillDefinition> GetSkillDefinitionsTyped() =>
+        Port?.GetSkillDefinitions() ?? new Dictionary<StringName, SkillDefinition>();
+
+    internal IReadOnlyDictionary<StringName, ProfessionDefinition>
+        GetProfessionDefinitionsTyped() =>
+        Port?.GetProfessionDefinitions()
+        ?? new Dictionary<StringName, ProfessionDefinition>();
+
+    internal SettlementServiceMetadata BuildRecruitmentServiceMetadataTyped() =>
+        _recruitmentHandler.BuildServiceMetadataTyped();
 
     internal IReadOnlyDictionary<StringName, TraitDefinition> _GetTraitDefsTyped()
     {
@@ -2451,6 +2488,17 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
     {
         return Port?.GetPlayerFactionId() ?? "player";
     }
+
+    internal Vector2I GetPlayerCoord() => Port?.GetPlayerCoord() ?? new Vector2I(-1, -1);
+
+    internal SettlementEntryRuntimeSnapshot GetSettlementEntrySnapshot() =>
+        Port?.CaptureSettlementEntrySnapshot()
+        ?? new SettlementEntryRuntimeSnapshot(
+            new Vector2I(-1, -1),
+            false,
+            new Vector2I(-1, -1),
+            new Vector2I(-1, -1)
+        );
 
     internal void AdvanceWorldTimeBySteps(int delta_steps)
     {

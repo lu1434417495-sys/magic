@@ -510,6 +510,13 @@ internal sealed class WorldMapRuntimeProxy
         return RunRuntimeCommand(() => _runtime.CommandExecuteShopActionTyped(request));
     }
 
+    internal RuntimeCommandResult CommandRecruitCandidate(
+        SettlementRecruitmentActionRequest request
+    )
+    {
+        return RunRuntimeCommand(() => _runtime.CommandRecruitCandidateTyped(request));
+    }
+
     internal RuntimeCommandResult CommandShopBuy(StringName itemId, int quantity = 1)
     {
         return RunRuntimeCommand(() => _runtime.CommandShopBuyTyped(itemId, quantity));

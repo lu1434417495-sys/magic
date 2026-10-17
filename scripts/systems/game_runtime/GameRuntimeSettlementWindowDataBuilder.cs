@@ -276,6 +276,10 @@ internal sealed class GameRuntimeSettlementWindowDataBuilder
         {
             return SettlementPanelKind.Shop;
         }
+        if (interactionScriptId == RecruitmentService.InteractionScriptId)
+        {
+            return SettlementPanelKind.Recruitment;
+        }
         if (GameRuntimeSettlementCommandHandler.STAGECOACH_INTERACTION_IDS.Contains(interactionScriptId))
         {
             return SettlementPanelKind.Stagecoach;
@@ -372,6 +376,10 @@ internal sealed class GameRuntimeSettlementWindowDataBuilder
         if (_serviceWindowHandler._is_research_interaction(interactionScriptId))
         {
             return _owner._research_service.BuildServiceMetadataTyped(typedPartyState);
+        }
+        if (interactionScriptId == RecruitmentService.InteractionScriptId)
+        {
+            return _owner.BuildRecruitmentServiceMetadataTyped();
         }
         if (GameRuntimeSettlementCommandHandler.UNIMPLEMENTED_INTERACTION_IDS.Contains(interactionScriptId))
         {

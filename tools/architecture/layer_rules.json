@@ -70,6 +70,7 @@
     { "glob": "scripts/systems/content/skills/SkillCatalog.cs", "layer": "application" },
     { "glob": "scripts/systems/content/skills/**/*.cs", "layer": "content_definition" },
     { "glob": "scripts/systems/world/*Definition.cs", "layer": "content_definition" },
+    { "glob": "scripts/systems/settlement/RecruitmentCandidateDefinition.cs", "layer": "content_definition" },
     { "glob": "scripts/systems/battle/core/special_profiles/BattleSpecialProfileRuntimeView.cs", "layer": "content_definition" },
     { "glob": "scripts/systems/battle/objectives/*Definition.cs", "layer": "content_definition" },
       { "glob": "scripts/systems/battle/sim/BattleSimScenarioDefinition.cs", "layer": "tooling" },
@@ -120,6 +121,7 @@
     { "glob": "scripts/enemies/EnemyContentRegistry.cs", "layer": "content_authoring" },
     { "glob": "scripts/systems/content/GameContentCatalog.cs", "layer": "application" },
     { "glob": "scripts/systems/content/**/*.cs", "layer": "content_authoring" },
+    { "glob": "scripts/systems/settlement/RecruitmentContentRegistry.cs", "layer": "content_authoring" },
 
     { "glob": "scripts/systems/game_runtime/**/*.cs", "layer": "application" },
     { "glob": "scripts/systems/battle/runtime/BattleMovementQueryService.cs", "layer": "domain_runtime" },

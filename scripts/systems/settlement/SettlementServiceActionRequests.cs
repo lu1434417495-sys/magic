@@ -36,3 +36,14 @@ internal readonly record struct SettlementStagecoachActionRequest(
 {
     public bool IsValid => !SettlementActionRequest.IsEmpty(TargetSettlementId);
 }
+
+internal readonly record struct SettlementRecruitmentActionRequest(
+    SettlementActionRequest Action,
+    StringName CandidateId
+)
+{
+    public bool IsValid =>
+        !SettlementActionRequest.IsEmpty(Action.SettlementId)
+        && !SettlementActionRequest.IsEmpty(Action.ActionId)
+        && !SettlementActionRequest.IsEmpty(CandidateId);
+}

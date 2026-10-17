@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "domain": "recruitment",
+  "family": "main",
+  "templates": {},
+  "entries": [
+    {
+      "candidate_id": "first_companion",
+      "member_id": "companion_guard_01",
+      "display_name": "艾琳",
+      "summary_text": "可靠的前排剑士，擅长用重击牵制近身敌人。",
+      "details_text": "出身自由民护卫队，愿意以一笔合理佣金加入长期冒险。",
+      "cost_gold": 80,
+      "available_world_generation_ids": [
+        "test",
+        "ashen_intersection",
+        "small",
+        "medium",
+        "giant",
+        "ashen_wastes"
+      ],
+      "faction_id": "player",
+      "portrait_id": "portrait_sword",
+      "control_mode": "manual",
+      "race_id": "human",
+      "subrace_id": "common_human",
+      "origin_id": "human_freeman",
+      "versatility_pick": "strength",
+      "age_years": 25,
+      "age_profile_id": "human_age_profile",
+      "natural_age_stage_id": "adult",
+      "effective_age_stage_id": "adult",
+      "body_size_category": "medium",
+      "current_mp": 0,
+      "storage_space": 10,
+      "base_attributes": {
+        "strength": 11,
+        "agility": 8,
+        "constitution": 10,
+        "perception": 9,
+        "intelligence": 7,
+        "willpower": 9
+      },
+      "skill_ids": [
+        "warrior_heavy_strike"
+      ],
+      "equipment": [
+        {
+          "slot_id": "main_hand",
+          "item_id": "steel_longsword"
+        },
+        {
+          "slot_id": "body",
+          "item_id": "leather_jerkin"
+        }
+      ]
+    }
+  ]
+}

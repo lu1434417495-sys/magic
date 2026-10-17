@@ -203,6 +203,18 @@
           "/data/configs/json/world_shared/**/*.json"
         ],
         "url": "./data/schemas/content/world_shared.schema.json"
+      },
+      {
+        "fileMatch": [
+          "/data/configs/json/recruitment/**/*.json"
+        ],
+        "url": "./data/schemas/content/recruitment.schema.json"
+      },
+      {
+        "fileMatch": [
+          "/data/configs/json/starting_boons/**/*.json"
+        ],
+        "url": "./data/schemas/content/starting_boons.schema.json"
       }
     ]
   }

@@ -1083,6 +1083,15 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             RenderFromRuntime();
     }
 
+    internal void _on_recruitment_service_modal_action_requested(
+        SettlementRecruitmentActionRequest request
+    )
+    {
+        if (_runtime == null || !request.IsValid)
+            return;
+        _runtime_proxy.CommandRecruitCandidate(request);
+    }
+
     private void _on_forge_service_modal_action_requested(ForgeActionRequest request)
     {
         if (_runtime != null)
@@ -1462,6 +1471,8 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             _on_contract_board_service_modal_action_requested;
         contract_board_service_modal.closed += _on_contract_board_service_modal_closed;
         shop_service_modal.ShopActionRequested += _on_shop_service_modal_action_requested;
+        shop_service_modal.RecruitmentActionRequested +=
+            _on_recruitment_service_modal_action_requested;
         shop_service_modal.closed += _on_shop_service_modal_closed;
         forge_service_modal.ForgeActionRequested +=
             _on_forge_service_modal_action_requested;
@@ -1534,6 +1545,8 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         if (shop_service_modal != null)
         {
             shop_service_modal.ShopActionRequested -= _on_shop_service_modal_action_requested;
+            shop_service_modal.RecruitmentActionRequested -=
+                _on_recruitment_service_modal_action_requested;
             shop_service_modal.closed -= _on_shop_service_modal_closed;
         }
         if (forge_service_modal != null)

@@ -26,6 +26,7 @@ public sealed class GameContentCatalog
     private IReadOnlyDictionary<StringName, AchievementDefinition> _achievementDefs;
     private IReadOnlyDictionary<StringName, QuestDefinition> _questDefs;
     private IReadOnlyDictionary<StringName, StartingBoonDefinition> _startingBoonDefinitions;
+    private IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition> _recruitmentCandidates;
     private int _equipmentAbilityContentRevision;
     private IReadOnlyDictionary<StringName, EquipmentAbilityContentPackDefinition> _equipmentAbilityPacks;
     private IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> _equipmentAbilityBindings;
@@ -79,6 +80,7 @@ public sealed class GameContentCatalog
         _achievementDefs = snapshot.Achievements;
         _questDefs = snapshot.Quests;
         _startingBoonDefinitions = snapshot.StartingBoons;
+        _recruitmentCandidates = snapshot.RecruitmentCandidates;
         _equipmentAbilityContentRevision = checked((int)snapshot.Epoch);
         _equipmentAbilityPacks = snapshot.EquipmentAbilityPacks;
         _equipmentAbilityBindings = snapshot.EquipmentAbilityBindings;
@@ -108,6 +110,7 @@ public sealed class GameContentCatalog
         _achievementDefs = EmptyTyped<AchievementDefinition>();
         _questDefs = EmptyTyped<QuestDefinition>();
         _startingBoonDefinitions = EmptyTyped<StartingBoonDefinition>();
+        _recruitmentCandidates = EmptyTyped<RecruitmentCandidateDefinition>();
         _equipmentAbilityContentRevision = 0;
         _equipmentAbilityPacks = EmptyTyped<EquipmentAbilityContentPackDefinition>();
         _equipmentAbilityBindings = EmptyTyped<EquipmentAbilityBindingDefinition>();
@@ -173,6 +176,8 @@ public sealed class GameContentCatalog
     internal IReadOnlyDictionary<StringName, StartingBoonDefinition> GetStartingBoonDefinitionsTyped() =>
         _startingBoonDefinitions;
 
+    internal IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition> GetRecruitmentCandidates() =>
+        _recruitmentCandidates;
 
     public int GetEquipmentAbilityContentRevision() => _equipmentAbilityContentRevision;
 

@@ -9,6 +9,7 @@ internal enum SettlementSubmissionSource
     BountyBoard,
     Forge,
     Stagecoach,
+    Recruitment,
     NpcQuestOffer,
 }
 
@@ -39,6 +40,9 @@ internal static class SettlementSubmissionSources
             case "stagecoach":
                 source = SettlementSubmissionSource.Stagecoach;
                 return true;
+            case "recruitment":
+                source = SettlementSubmissionSource.Recruitment;
+                return true;
             case "npc_quest_offer":
                 source = SettlementSubmissionSource.NpcQuestOffer;
                 return true;
@@ -55,6 +59,7 @@ internal static class SettlementSubmissionSources
             SettlementPanelKind.BountyBoard => SettlementSubmissionSource.BountyBoard,
             SettlementPanelKind.Forge => SettlementSubmissionSource.Forge,
             SettlementPanelKind.Stagecoach => SettlementSubmissionSource.Stagecoach,
+            SettlementPanelKind.Recruitment => SettlementSubmissionSource.Recruitment,
             _ => SettlementSubmissionSource.None,
         };
 
@@ -67,6 +72,7 @@ internal static class SettlementSubmissionSources
             SettlementSubmissionSource.BountyBoard => "bounty_board",
             SettlementSubmissionSource.Forge => "forge",
             SettlementSubmissionSource.Stagecoach => "stagecoach",
+            SettlementSubmissionSource.Recruitment => "recruitment",
             SettlementSubmissionSource.NpcQuestOffer => "npc_quest_offer",
             _ => "",
         };

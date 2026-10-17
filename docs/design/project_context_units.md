@@ -367,6 +367,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 人物详情边界：`GameRuntimeCharacterInfoBuilder` 通过窄查询接口读取内容定义，把战斗单位当前属性快照和有效 trait 实例投影为只读展示段落；`CharacterInfoWindow` 只负责布局、滚动与关闭。属性名称由 `CharacterAttributeDisplayText` 持有，队伍属性页共用，不在窗口重新计算属性或聚合 trait。
 - 边界：窗口输入是 runtime 构建的 detached immutable DTO，经普通 C# `ShowXxx(dto)` 直达 UI——据点总览读 `SettlementOverviewWindowData`，商店/任务板/锻造/驿站四面板共用 `SettlementServiceWindowData`，人物信息读 `GameRuntimeCharacterInfoContext`；窗口不持有 `PartyState`，也不再解析 `GDictionary` payload。提交侧 `ShopWindow` 以 `SettlementShopActionRequest` / `SettlementContractBoardActionRequest` / `ForgeActionRequest` / `SettlementStagecoachActionRequest` 四个 typed C# event 上报，只携带稳定 id；价格、库存、quest state、recipe 与 destination 由 runtime 在提交时重查。`SettlementWindow.action_requested` 仍是只传 primitive 的真实 signal 边界。
 - 适合：据点 UI、服务反馈、人物信息展示。
+- 招募入口：`RecruitmentJsonDomain` / `RecruitmentContentRegistry` → `ContentSnapshot.RecruitmentCandidates` → `GameRuntimeRecruitmentCommandHandler` / `RecruitmentService`；候选人窗口复用 `ShopWindow`，成员创建与保存归 runtime，不归 UI。
 - 邻接单元：CU-06、CU-12、CU-14。
 
 ### CU-09 队伍管理、成就摘要、转职、角色奖励窗口层

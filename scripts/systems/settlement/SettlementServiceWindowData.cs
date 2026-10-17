@@ -33,6 +33,9 @@ internal sealed record SettlementForgeSelectionData(StringName RecipeId)
 internal sealed record SettlementStagecoachSelectionData(StringName TargetSettlementId)
     : SettlementServiceSelectionData;
 
+internal sealed record SettlementRecruitmentSelectionData(StringName CandidateId)
+    : SettlementServiceSelectionData;
+
 // Contract-board-only quest facts. They are not part of the submission contract; they exist
 // because the headless text snapshot renders provider kind / listing channels / accept
 // dialogue per entry, and that surface must stay stable.
@@ -92,6 +95,9 @@ internal sealed record SettlementServiceWindowEntryData(
             case SettlementStagecoachSelectionData stagecoach:
                 snapshot["target_settlement_id"] = Text(stagecoach.TargetSettlementId);
                 snapshot["settlement_id"] = Text(stagecoach.TargetSettlementId);
+                break;
+            case SettlementRecruitmentSelectionData recruitment:
+                snapshot["candidate_id"] = Text(recruitment.CandidateId);
                 break;
         }
         if (ContractFacts != null)

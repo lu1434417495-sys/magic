@@ -10,6 +10,7 @@ internal sealed class SyntheticContentSnapshotSeed
     internal IReadOnlyDictionary<StringName, ProfessionDefinition> Professions { get; set; }
     internal IReadOnlyDictionary<StringName, AchievementDefinition> Achievements { get; set; }
     internal IReadOnlyDictionary<StringName, QuestDefinition> Quests { get; set; }
+    internal IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition> RecruitmentCandidates { get; set; }
     internal IReadOnlyDictionary<StringName, RaceDefinition> Races { get; set; }
     internal IReadOnlyDictionary<StringName, SubraceDefinition> Subraces { get; set; }
     internal IReadOnlyDictionary<StringName, OriginDefinition> Origins { get; set; }
@@ -78,7 +79,8 @@ internal static class SyntheticContentSnapshotFactory
             OrEmpty(seed.BattleEncounters),
             OrEmpty(seed.BattleSimProfiles),
             seed.GameplayConfiguration,
-            OrEmpty(seed.Origins)
+            OrEmpty(seed.Origins),
+            recruitmentCandidates: OrEmpty(seed.RecruitmentCandidates)
         );
     }
 
@@ -93,6 +95,7 @@ internal static class SyntheticContentSnapshotFactory
             Professions = source.Professions,
             Achievements = source.Achievements,
             Quests = source.Quests,
+            RecruitmentCandidates = source.RecruitmentCandidates,
             Races = source.Races,
             Subraces = source.Subraces,
             Origins = source.Origins,

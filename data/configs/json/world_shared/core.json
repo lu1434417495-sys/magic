@@ -123,7 +123,8 @@
             }
           ],
           "guaranteed_facility_ids": [
-            "guild_hall"
+            "guild_hall",
+            "tavern"
           ],
           "optional_facility_pool": [
             {
@@ -496,6 +497,26 @@
           "interaction_type": "rest"
         },
         {
+          "facility_id": "tavern",
+          "display_name": "城市酒馆",
+          "category": "service",
+          "min_settlement_tier": 2,
+          "allowed_slot_tags": [
+            "core",
+            "service"
+          ],
+          "bound_service_npcs": [
+            {
+              "npc_id": "npc_tavern_recruiter",
+              "display_name": "佣兵联络人",
+              "service_type": "招募",
+              "interaction_script_id": "service_recruit_companion",
+              "local_slot_id": "tavern_recruitment_slot"
+            }
+          ],
+          "interaction_type": "recruitment"
+        },
+        {
           "facility_id": "workshop",
           "display_name": "工坊",
           "category": "support",
@@ -545,6 +566,13 @@
               "service_type": "委托",
               "interaction_script_id": "service_join_guild",
               "local_slot_id": "guild_slot"
+            },
+            {
+              "npc_id": "npc_mercenary_recruiter",
+              "display_name": "佣兵招募官",
+              "service_type": "招募",
+              "interaction_script_id": "service_recruit_companion",
+              "local_slot_id": "guild_recruitment_slot"
             },
             {
               "npc_id": "npc_bounty_clerk",

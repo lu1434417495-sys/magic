@@ -412,6 +412,24 @@ public sealed partial class GameRuntimeFacade
                 _settlement_command_handler.CommandExecuteShopActionRuntimeTyped(request)
         );
 
+    internal RuntimeCommandResult CommandRecruitCandidateTyped(
+        SettlementRecruitmentActionRequest request
+    ) =>
+        ExecuteLoggedCommandTyped(
+            "recruitment.hire",
+            "settlement",
+            new GDictionary
+            {
+                ["settlement_id"] = SettlementActionRequest.ToText(request.Action.SettlementId),
+                ["action_id"] = SettlementActionRequest.ToText(request.Action.ActionId),
+                ["candidate_id"] = SettlementActionRequest.ToText(request.CandidateId),
+                ["submission_source"] = SettlementSubmissionSources.ToPayloadValue(
+                    SettlementSubmissionSource.Recruitment
+                ),
+            },
+            () => _settlement_command_handler.CommandRecruitCandidateRuntimeTyped(request)
+        );
+
     internal RuntimeCommandResult CommandExecuteSettlementActionTyped(
         string action_id,
         GDictionary payload

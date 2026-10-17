@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:magic:content-schema:recruitment:v1",
+  "title": "Magic recruitment JSON authoring schema",
+  "description": "Stable recruit candidates with identity, skills, equipment, availability and cost.",
+  "$ref": "#/$defs/RecruitmentJsonDocumentDto",
+  "$defs": {
+    "RecruitmentCandidateJsonDto": {
+      "description": "Strict authored recruitment candidate with a playable starting loadout.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "age_profile_id": {
+          "type": "string"
+        },
+        "age_years": {
+          "type": "integer"
+        },
+        "available_world_generation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "base_attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "body_size_category": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "control_mode": {
+          "type": "string"
+        },
+        "cost_gold": {
+          "type": "integer"
+        },
+        "current_mp": {
+          "type": "integer"
+        },
+        "details_text": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "effective_age_stage_id": {
+          "type": "string"
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecruitmentEquipmentJsonDto"
+          }
+        },
+        "faction_id": {
+          "type": "string"
+        },
+        "member_id": {
+          "type": "string"
+        },
+        "natural_age_stage_id": {
+          "type": "string"
+        },
+        "origin_id": {
+          "type": "string"
+        },
+        "portrait_id": {
+          "type": "string"
+        },
+        "race_id": {
+          "type": "string"
+        },
+        "skill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "storage_space": {
+          "type": "integer"
+        },
+        "subrace_id": {
+          "type": "string"
+        },
+        "summary_text": {
+          "type": "string"
+        },
+        "versatility_pick": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "age_profile_id",
+        "age_years",
+        "available_world_generation_ids",
+        "base_attributes",
+        "body_size_category",
+        "candidate_id",
+        "control_mode",
+        "cost_gold",
+        "current_mp",
+        "details_text",
+        "display_name",
+        "effective_age_stage_id",
+        "equipment",
+        "faction_id",
+        "member_id",
+        "natural_age_stage_id",
+        "origin_id",
+        "portrait_id",
+        "race_id",
+        "skill_ids",
+        "storage_space",
+        "subrace_id",
+        "summary_text",
+        "versatility_pick"
+      ]
+    },
+    "RecruitmentCandidateJsonDto__authoring_candidate_id_template_with_ContentJsonTemplateReferenceSchemaDto": {
+      "description": "Strict authored recruitment candidate with a playable starting loadout.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RecruitmentCandidateJsonDto"
+        },
+        {
+          "$ref": "#/$defs/RecruitmentCandidateJsonDto__templated_candidate_id_template_with_ContentJsonTemplateReferenceSchemaDto"
+        }
+      ]
+    },
+    "RecruitmentCandidateJsonDto__partial_with_ContentJsonTemplateReferenceSchemaDto": {
+      "description": "Strict authored recruitment candidate with a playable starting loadout.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "age_profile_id": {
+          "type": "string"
+        },
+        "age_years": {
+          "type": "integer"
+        },
+        "available_world_generation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "base_attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "body_size_category": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "control_mode": {
+          "type": "string"
+        },
+        "cost_gold": {
+          "type": "integer"
+        },
+        "current_mp": {
+          "type": "integer"
+        },
+        "details_text": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "effective_age_stage_id": {
+          "type": "string"
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecruitmentEquipmentJsonDto"
+          }
+        },
+        "faction_id": {
+          "type": "string"
+        },
+        "member_id": {
+          "type": "string"
+        },
+        "natural_age_stage_id": {
+          "type": "string"
+        },
+        "origin_id": {
+          "type": "string"
+        },
+        "portrait_id": {
+          "type": "string"
+        },
+        "race_id": {
+          "type": "string"
+        },
+        "skill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "storage_space": {
+          "type": "integer"
+        },
+        "subrace_id": {
+          "type": "string"
+        },
+        "summary_text": {
+          "type": "string"
+        },
+        "versatility_pick": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string",
+          "description": "Optional file-local template identifier consumed and removed by the template merger.",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "RecruitmentCandidateJsonDto__templated_candidate_id_template_with_ContentJsonTemplateReferenceSchemaDto": {
+      "description": "Strict authored recruitment candidate with a playable starting loadout.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "age_profile_id": {
+          "type": "string"
+        },
+        "age_years": {
+          "type": "integer"
+        },
+        "available_world_generation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "base_attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "body_size_category": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "control_mode": {
+          "type": "string"
+        },
+        "cost_gold": {
+          "type": "integer"
+        },
+        "current_mp": {
+          "type": "integer"
+        },
+        "details_text": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "effective_age_stage_id": {
+          "type": "string"
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecruitmentEquipmentJsonDto"
+          }
+        },
+        "faction_id": {
+          "type": "string"
+        },
+        "member_id": {
+          "type": "string"
+        },
+        "natural_age_stage_id": {
+          "type": "string"
+        },
+        "origin_id": {
+          "type": "string"
+        },
+        "portrait_id": {
+          "type": "string"
+        },
+        "race_id": {
+          "type": "string"
+        },
+        "skill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "storage_space": {
+          "type": "integer"
+        },
+        "subrace_id": {
+          "type": "string"
+        },
+        "summary_text": {
+          "type": "string"
+        },
+        "versatility_pick": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string",
+          "description": "Optional file-local template identifier consumed and removed by the template merger.",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "template"
+      ]
+    },
+    "RecruitmentEquipmentJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "type": "string"
+        },
+        "slot_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "slot_id"
+      ]
+    },
+    "RecruitmentJsonDocumentDto": {
+      "description": "Recruitment candidate authoring document with file-local templates.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "type": "string",
+          "const": "recruitment"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecruitmentCandidateJsonDto__authoring_candidate_id_template_with_ContentJsonTemplateReferenceSchemaDto"
+          }
+        },
+        "family": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "integer",
+          "const": 1
+        },
+        "templates": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RecruitmentCandidateJsonDto__partial_with_ContentJsonTemplateReferenceSchemaDto"
+          }
+        }
+      },
+      "required": [
+        "domain",
+        "entries",
+        "family",
+        "schema",
+        "templates"
+      ]
+    }
+  }
+}

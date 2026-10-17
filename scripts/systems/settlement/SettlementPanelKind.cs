@@ -8,6 +8,7 @@ internal enum SettlementPanelKind
     BountyBoard,
     Forge,
     Stagecoach,
+    Recruitment,
 }
 
 internal static class SettlementPanelKinds
@@ -34,6 +35,9 @@ internal static class SettlementPanelKinds
             case "stagecoach":
                 panelKind = SettlementPanelKind.Stagecoach;
                 return true;
+            case "recruitment":
+                panelKind = SettlementPanelKind.Recruitment;
+                return true;
             default:
                 return false;
         }
@@ -47,6 +51,7 @@ internal static class SettlementPanelKinds
             SettlementPanelKind.BountyBoard => "bounty_board",
             SettlementPanelKind.Forge => "forge",
             SettlementPanelKind.Stagecoach => "stagecoach",
+            SettlementPanelKind.Recruitment => "recruitment",
             _ => "",
         };
 }
