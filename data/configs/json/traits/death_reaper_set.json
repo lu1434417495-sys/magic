@@ -1,0 +1,372 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "death_reaper_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.death_reaper.head.negative_energy_resistance",
+      "display_name": "亡灵收割者兜帽负能抗性",
+      "description": "亡灵收割者兜帽使装备者受到的 negative_energy 伤害减半。",
+      "categories": [],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "negative_energy",
+          "mitigation_tier": "half"
+        }
+      ],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.death_reaper.head.death_sight",
+      "display_name": "猎亡",
+      "description": "对亡灵（undead）的攻击检定 +2。与亡灵收割者套装2件效果的 +1 同组取最高，不与自身叠加。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.death_reaper.body.negative_energy_resistance",
+      "display_name": "亡灵收割者长袍负能抗性",
+      "description": "亡灵收割者长袍使装备者受到的 negative_energy 伤害减半；与兜帽、斗篷的同类抗性不叠加。",
+      "categories": [],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "negative_energy",
+          "mitigation_tier": "half"
+        }
+      ],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.death_reaper.body.soul_harvest",
+      "display_name": "收割者之触·长袍",
+      "description": "击杀一个活体或亡灵敌人后，恢复 1D8+4 HP（120 TU 冷却）。与套装4件效果的 1D6+意志修正、戒指的 1D8 同属 death_kill_heal_amount 组：一次击杀只结算最高一档，任意来源结算后全组进入 120 TU 冷却。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [
+        {
+          "status_id": "death_reaper_body_kill_heal_active",
+          "power": 1,
+          "stacks": 1,
+          "display_label": "收割者之触·长袍",
+          "undispellable": true,
+          "counts_as_debuff_override": true,
+          "counts_as_debuff": false,
+          "save_immunity_tags": []
+        }
+      ],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.death_reaper.hands.death_touch",
+      "display_name": "亡者之触",
+      "description": "近战武器、徒手或接触性法术命中时，每个 qualifying 主直接伤害段附加 1D6 negative_energy。死灵系伤害对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.death_reaper.cloak.negative_energy_resistance",
+      "display_name": "亡灵收割者斗篷负能抗性",
+      "description": "亡灵收割者斗篷使装备者受到的 negative_energy 伤害减半；与兜帽、长袍的同类抗性不叠加。",
+      "categories": [],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "negative_energy",
+          "mitigation_tier": "half"
+        }
+      ],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.death_reaper.ring_1.soul_drain",
+      "display_name": "生命收割",
+      "description": "主动「生命收割」：1 AP，每日 3 次（跟戒指实例走），触碰一个生物造成 2D6 negative_energy，并恢复等同实际造成伤害的 HP（最多 12）。击杀一个活体或亡灵敌人后恢复 1D8 HP（120 TU 冷却；与长袍、套装4件效果同组只结算最高一档）。死灵系伤害对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.death_reaper.trinket.soul_release",
+      "display_name": "释放灵魂",
+      "description": "主动「释放灵魂」：1 AP，每日 1 次（跟沙漏实例走），选择一个 3 格内的目标：敌方受到 3D10 negative_energy，友方恢复 3D10 HP。灵魂的转化可以是破坏，也可以是治愈。死灵系伤害对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.death_reaper.2.grave_whisper",
+      "display_name": "亡者的低语",
+      "description": "亡灵收割者套装2件效果：受到的 negative_energy 伤害减半；对亡灵（undead）的攻击检定 +1，与兜帽的 +2 同组取最高，完整命中线为 +2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "negative_energy",
+          "mitigation_tier": "half"
+        }
+      ],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.death_reaper.4.soul_harvest",
+      "display_name": "收割者之触",
+      "description": "亡灵收割者套装4件效果：击杀活体或亡灵敌人后，恢复 1D6 + 意志修正 HP（负修正按 0 计，120 TU 冷却；与长袍 1D8+4、戒指 1D8 同组只结算最高一档）。残血收割：目标在本段结算前 HP 不高于 50% 时，每个 qualifying 近战主直接伤害段附加 1D4 negative_energy。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [
+        {
+          "status_id": "death_reaper_set_kill_heal_active",
+          "power": 1,
+          "stacks": 1,
+          "display_label": "收割者之触·套装",
+          "undispellable": true,
+          "counts_as_debuff_override": true,
+          "counts_as_debuff": false,
+          "save_immunity_tags": []
+        }
+      ],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.death_reaper.6.harvest_mark",
+      "display_name": "收割标记",
+      "description": "亡灵收割者套装6件效果：主动「收割标记」1 AP，每场战斗 1 次，选择 6 格内一个目标：标记 180 TU，目标受到的一切治疗减半（技能与装备治疗均生效），穿戴者对其攻击检定 +1；同一时间只能维持一个标记，标记目标死亡或被替换即清除。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.death_reaper.8.reaper_manifest",
+      "display_name": "收割者显形",
+      "description": "亡灵收割者套装8件效果：主动「收割者显形」2 AP，每日 1 次（跟套装锚点长袍实例走），进入 300 TU 形态：4件残血附伤升级为 1D8 negative_energy；2 格内敌人进入时触发恐惧脉冲（意志豁免，失败恐惧 60 TU，120 TU 节流，部署不触发）。形态结束或套装失效立即关闭。8件签名主动「死亡之握」因技能内容模型限制（airborne_pull 为纯控制，不能与伤害同技能）延期落地。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    }
+  ]
+}

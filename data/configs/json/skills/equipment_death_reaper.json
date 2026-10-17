@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_death_reaper",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "gear_set_death_reaper_harvest_mark",
+      "icon_id": "mage_black_flame",
+      "display_name": "收割标记",
+      "description": "亡灵收割者套装6件装备技能。消耗 1 AP，选择 6 格内一个目标施加「收割标记」180 TU：目标受到的一切治疗减半（技能与装备治疗均生效），穿戴者对其攻击检定 +1；同一时间只能维持一个标记。每场战斗一次。标记本身不携带数值效果，死亡或换目标即清除。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "death_reaper_set",
+        "gear_set",
+        "debuff",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_death_reaper_harvest_mark",
+        "target_team_filter": "enemy",
+        "range_value": 6,
+        "ap_cost": 1,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "death_reaper_set",
+          "gear_set",
+          "debuff",
+          "control"
+        ],
+        "target_selection_mode": "single_unit",
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_death_reaper_reaper_manifest",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "收割者显形",
+      "description": "亡灵收割者套装8件装备技能。消耗 2 AP，进入 300 TU「收割者显形」形态（每日一次，次数跟套装锚点长袍实例走）：4件套的残血附伤升级为 1D8 negative_energy；2 格内敌人进入时触发恐惧脉冲（意志豁免，失败恐惧 60 TU，120 TU 节流）。形态结束或套装失效立即关闭，恐惧脉冲不返还次数。死灵系恐惧对无形亡灵（尸妖、幽灵、幽魂）无效。8件签名主动「死亡之握」因技能内容模型限制（airborne_pull 为纯控制，不能与伤害同技能）延期落地。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "death_reaper_set",
+        "gear_set",
+        "buff"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_death_reaper_reaper_manifest",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "death_reaper_set",
+          "gear_set",
+          "buff"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_death_reaper_fear_pulse",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "恐惧脉冲",
+      "description": "收割者显形的恐惧光环脉冲：以自身为中心半径 2 格，范围内敌人进行意志豁免（DC=8+意志修正+熟练），失败则恐惧 60 TU（攻击劣势、不能反击）。仅由收割者显形的恐惧光环触发，恐惧免疫目标不受影响。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "death_reaper_set",
+        "gear_set",
+        "control",
+        "debuff"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_death_reaper_fear_pulse",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "range_value": 0,
+        "area_pattern": "radius",
+        "area_value": 2,
+        "ap_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "power": 0,
+            "duration_tu": 60,
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "status_id": "frightened",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "willpower",
+            "save_ability": "willpower",
+            "save_tag": "frightened",
+            "save_failure_status_id": "frightened",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "lock_counterattack": true,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true
+          }
+        ],
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "death_reaper_set",
+          "gear_set",
+          "control",
+          "debuff"
+        ],
+        "target_selection_mode": "single_coord"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_death_reaper_ring_drain",
+      "icon_id": "mage_life_drain",
+      "display_name": "生命收割",
+      "description": "亡灵收割者戒指·收割装备技能。消耗 1 AP，触碰一个生物造成 2D6 negative_energy（无需命中检定），并恢复等同实际造成伤害的 HP（最多 12）。每日 3 次，次数跟戒指实例走。死灵系伤害对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "death_reaper_set",
+        "damage",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_death_reaper_ring_drain",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "damage_tags": [
+              "negative_energy"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy"
+          }
+        ],
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "death_reaper_set",
+          "damage",
+          "heal"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_death_reaper_soul_release",
+      "icon_id": "mage_grave_mist",
+      "display_name": "释放灵魂",
+      "description": "亡灵收割者灵魂沙漏装备技能。消耗 1 AP，选择 3 格内一个目标翻转沙漏：敌方受到 3D10 negative_energy，友方恢复 3D10 HP。灵魂的转化可以是破坏，也可以是治愈。每日 1 次，次数跟沙漏实例走。死灵系伤害对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "death_reaper_set",
+        "damage",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_death_reaper_soul_release",
+        "target_team_filter": "any",
+        "range_value": 3,
+        "ap_cost": 1,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "damage_tags": [
+              "negative_energy"
+            ],
+            "dice_count": 3,
+            "dice_sides": 10,
+            "effect_target_team_filter": "enemy"
+          },
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 3,
+            "dice_sides": 10,
+            "effect_target_team_filter": "ally"
+          }
+        ],
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "death_reaper_set",
+          "damage",
+          "heal"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

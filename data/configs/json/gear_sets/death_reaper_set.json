@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "death_reaper_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "death_reaper_set",
+      "display_name": "亡灵收割者",
+      "description": "亡灵法师结社「终末之镰」的八件传承装备：四件中甲加斗篷、项链与两件饰品。套装阈值为2/4/6/8件。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效，队伍需要物理或光耀手段互补。",
+      "member_item_ids": [
+        "armor_death_reaper_head",
+        "armor_death_reaper_body",
+        "armor_death_reaper_hands",
+        "armor_death_reaper_feet",
+        "acc_death_reaper_cloak_7",
+        "acc_death_reaper_necklace_7",
+        "acc_death_reaper_ring_1_7",
+        "acc_death_reaper_trinket_7"
+      ],
+      "usage_anchor_item_id": "armor_death_reaper_body",
+      "thresholds": [
+        {
+          "threshold_id": "grave_whisper",
+          "required_piece_count": 2,
+          "display_name": "亡者的低语",
+          "description": "受到的 negative_energy 伤害减半；对亡灵（undead）的攻击检定 +1（与兜帽的 +2 同组取最高）。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.death_reaper.2.grave_whisper"
+          ]
+        },
+        {
+          "threshold_id": "soul_harvest",
+          "required_piece_count": 4,
+          "display_name": "收割者之触",
+          "description": "击杀活体或亡灵敌人后恢复 1D6 + 意志修正 HP（120 TU 冷却，与长袍、戒指的击杀治疗同组只结算最高一档）；目标 HP 不高于 50% 时，近战主直接伤害段附加 1D4 negative_energy。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.death_reaper.4.soul_harvest"
+          ]
+        },
+        {
+          "threshold_id": "harvest_mark",
+          "required_piece_count": 6,
+          "display_name": "收割标记",
+          "description": "每场战斗一次，1 AP 标记 6 格内一个目标 180 TU：目标受到的一切治疗减半，穿戴者对其攻击检定 +1；同一时间只能维持一个标记。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.death_reaper.6.harvest_mark"
+          ]
+        },
+        {
+          "threshold_id": "reaper_manifest",
+          "required_piece_count": 8,
+          "display_name": "收割者显形",
+          "description": "每日一次，2 AP 进入 300 TU 显形形态：残血附伤升级为 1D8 negative_energy；2 格内敌人进入时触发恐惧脉冲（意志豁免，失败恐惧 60 TU，120 TU 节流）。死亡之握（4D10 negative_energy + 失败拉近 2 格）因技能内容模型限制（airborne_pull 为纯控制，不能与伤害同技能）延期落地。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.death_reaper.8.reaper_manifest"
+          ]
+        }
+      ]
+    }
+  ]
+}

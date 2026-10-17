@@ -1,0 +1,373 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "death_reaper_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_death_reaper_head",
+      "display_name": "亡灵收割者兜帽",
+      "description": "一顶由人皮与阴影丝绸缝制的黑色兜帽，兜帽内部缝有数百个微型灵魂瓶——每个瓶子中都封存着一个被收割的灵魂碎片。戴上兜帽时，能听到微弱的低语声，那是瓶中灵魂在诉说。这顶兜帽是「第一收割者」莫德雷德亲手制作的，他在发现灵魂无法转生后开始疯狂收割灵魂，他说：既然你们无法自己找到归宿，那我就成为你们的归宿。\n\n对亡灵（undead）的攻击检定 \u002B2。装备者受到的 negative_energy 伤害减半。集齐亡灵收割者套装可唤醒收割者之触。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效——它们的灵魂早已不在体内，无从收割。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 16500,
+      "buy_price": 16500,
+      "sell_price": 8250,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "cloth",
+        "medium_armor",
+        "death_reaper_set"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.death_reaper.head.death_sight",
+        "equipment.death_reaper.head.negative_energy_resistance"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_death_reaper_head"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 3
+    },
+    {
+      "item_id": "armor_death_reaper_body",
+      "display_name": "亡灵收割者长袍",
+      "description": "一件由亡者之发与阴影布料编织而成的黑色长袍，袍身上不断有微弱的幽绿色光芒流动，如同血管中的血液。长袍的下摆永远沾着某种黑色的液体——那不是污垢，而是浓缩的死亡，干涸后又会重新渗出。这件长袍是莫德雷德用一百个亡者的头发编织的，那些流动的幽绿色光芒就是亡者意识的残余。\n\nAC \u002B4，最大生命 \u002B10。装备者受到的 negative_energy 伤害减半。击杀一个活体或亡灵敌人后，恢复 1D8\u002B4 HP（120 TU 冷却，与套装的击杀治疗同组只结算最高一档）。这件长袍是套装的次数锚点，为结社宝库任务唯一产出，「收割者显形」的每日次数由它记账。集齐亡灵收割者套装可唤醒收割者之触。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 29000,
+      "buy_price": 29000,
+      "sell_price": 14500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "cloth",
+        "medium_armor",
+        "death_reaper_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.death_reaper.body.negative_energy_resistance",
+        "equipment.death_reaper.body.soul_harvest"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 4,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_death_reaper_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_death_reaper_body"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 3
+    },
+    {
+      "item_id": "armor_death_reaper_hands",
+      "display_name": "亡灵收割者手套",
+      "description": "一对由亡者皮肤鞣制而成的苍白手套，指尖各嵌有一枚指甲形状的黑色水晶。触碰活物时，指尖的水晶会微微发热，仿佛渴望吸取生命力。这对手套是莫德雷德用一位死在他手中的圣骑士的双手制作的，他说：现在，你也在为我收割了。\n\nAC \u002B1，攻击检定 \u002B1。近战武器、徒手或接触性法术命中时附加 1D6 negative_energy。集齐亡灵收割者套装可唤醒收割者之触。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 12500,
+      "buy_price": 12500,
+      "sell_price": 6250,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "cloth",
+        "medium_armor",
+        "death_reaper_set"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.death_reaper.hands.death_touch"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_death_reaper_hands"
+        },
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_death_reaper_hands"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "armor_death_reaper_feet",
+      "display_name": "亡灵收割者软靴",
+      "description": "一对由亡者足底皮与阴影布料制成的软靴，靴底没有纹路——因为它们不需要接触地面。行走时软靴会在地面之上悬浮约半寸，不会留下任何脚印或声音。这对软靴属于终末之镰最安静的刺客「无声收割者」奈克斯，他临终前请求莫德雷德将自己的皮做成软靴：我一生都在追求安静，死后请让我继续安静下去。\n\nAC \u002B1。集齐亡灵收割者套装可唤醒收割者之触。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 12500,
+      "buy_price": 12500,
+      "sell_price": 6250,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "cloth",
+        "medium_armor",
+        "death_reaper_set"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_death_reaper_feet"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_death_reaper_cloak_7",
+      "display_name": "亡灵收割者斗篷",
+      "description": "一件由亡者之发与阴影布料编织而成的黑色斗篷，表面不断有微弱的幽绿色光芒在流动——那不是装饰，而是被封印在丝线中的灵魂碎片在活动。斗篷没有固定的形状，死亡越多，斗篷越厚重；它的灵魂流苏每一根都连接着一个被收割的灵魂。一位后来的亡灵法师说：当我脱下它时，发现它比早上重了三倍。\n\n装备者受到的 negative_energy 伤害减半。集齐亡灵收割者套装可唤醒收割者之触。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "death_reaper_set"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.death_reaper.cloak.negative_energy_resistance"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_death_reaper_necklace_7",
+      "display_name": "亡灵收割者项链",
+      "description": "一条由人骨碎片与阴影丝串联而成的项链，中央镶嵌着一颗「死亡之眼」——一颗能够看到灵魂的魔法宝石。项链佩戴时，宝石会随周围的死亡气息变化颜色——死亡越多，宝石越绿，光芒越亮。莫德雷德将一位垂死圣骑士的眼晶封入宝石，说：这双眼睛曾经只看到光明，现在它将看到死亡以及死亡之后的真相。\n\n智力 \u002B1，最大法力 \u002B15。集齐亡灵收割者套装可唤醒收割者之触。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "death_reaper_set"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "intelligence",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_death_reaper_necklace_7"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 15,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_death_reaper_necklace_7"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_death_reaper_ring_1_7",
+      "display_name": "亡灵收割者戒指·收割",
+      "description": "一枚由人骨与死亡符文锻造的苍白戒指，戒指表面刻有终末之镰的收割符文——一个不断旋转的微型镰刀图案。戒指佩戴时会根据周围的死亡气息变化温度——死亡越多，戒指越冷，冷得几乎冻伤手指。这枚戒指是莫德雷德在完成他最后的收割后，用村长的心脏碎片制作的。\n\n攻击检定 \u002B1，最大法力 \u002B5。主动「生命收割」：1 AP，每日 3 次，触碰一个生物造成 2D6 negative_energy 并恢复自身等同实际伤害的 HP（最多 12）。击杀一个活体或亡灵敌人后恢复 1D8 HP（120 TU 冷却，与套装的击杀治疗同组只结算最高一档，次数跟戒指实例走）。集齐亡灵收割者套装可唤醒收割者之触。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "death_reaper_set"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.death_reaper.ring_1.soul_drain"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_death_reaper_ring_1_7"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_death_reaper_ring_1_7"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_death_reaper_trinket_7",
+      "display_name": "亡灵收割者灵魂沙漏",
+      "description": "一个由人骨与阴影玻璃制成的小型沙漏，沙漏中的沙子不是普通的沙子——是灵魂沙，每一粒都代表一个被收割的灵魂。沙子会不断从上部流向下部，但永远不会流完。莫德雷德说：灵魂不会真正消失，它们只是转化了——从肉体转化为记忆，从记忆转化为沙子，从沙子转化为永恒。\n\n主动「释放灵魂」：1 AP，每日 1 次，选择一个 3 格内的目标：敌方受到 3D10 negative_energy，友方恢复 3D10 HP（次数跟沙漏实例走）。集齐亡灵收割者套装可唤醒收割者之触。死灵系伤害与恐惧对无形亡灵（尸妖、幽灵、幽魂）无效——它们的灵魂不受灵魂沙约束。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "death_reaper_set"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.death_reaper.trinket.soul_release"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    }
+  ]
+}
