@@ -21,14 +21,14 @@ internal static class TraitImportValueRules
 
     private static readonly HashSet<string> EffectTypes = Set(
         "attribute_modifier", "darkvision", "superior_darkvision", "fey_ancestry", "brave",
-        "halfling_luck", "savage_attacks", "relentless_endurance", "gnome_cunning",
+        "halfling_luck", "savage_attacks", "relentless_endurance",
         "dwarven_resilience", "duergar_resilience", "generic", "skill_mastery_gain_multiplier", "small_body",
         "fleet_of_foot", "dragon_breath", "racial_spell_grant", "damage_resistance",
         "save_advantage", "civil_militia", "keen_senses", "trance", "elven_weapon_training",
         "drow_weapon_training", "dwarven_combat_training", "shield_dwarf_armor_training",
         "dwarven_toughness", "menacing", "halfling_nimbleness", "naturally_stealthy",
-        "mask_of_the_wild", "stonecunning", "forest_gnome_magic", "deep_gnome_camouflage",
-        "artificers_lore", "duergar_magic", "githyanki_martial_prodigy", "astral_knowledge",
+        "mask_of_the_wild", "stonecunning",
+        "duergar_magic", "githyanki_martial_prodigy", "astral_knowledge",
         "githyanki_psionics", "infernal_legacy", "asmodeus_legacy", "mephistopheles_legacy",
         "zariel_legacy", "drow_magic", "draconic_ancestry", "equipment_ability"
     );
@@ -65,7 +65,7 @@ internal static class TraitImportValueRules
         "strength_modifier", "agility_modifier", "constitution_modifier", "perception_modifier",
         "intelligence_modifier", "willpower_modifier", "hp_max", "character_hp_max_percent_bonus",
         "mp_max", "stamina_max", "stamina_recovery_percent_bonus", "aura_max", "action_points",
-        "action_threshold", "armor_class", "armor_ac_bonus", "shield_ac_bonus", "dodge_bonus",
+        "action_threshold", "attack_bonus", "armor_class", "armor_ac_bonus", "shield_ac_bonus", "dodge_bonus",
         "deflection_bonus", "natural_armor_ac_bonus", "armor_max_dex_bonus",
         "move_point_capacity_bonus"
     );

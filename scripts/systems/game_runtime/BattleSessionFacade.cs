@@ -771,10 +771,16 @@ public sealed class BattleSessionFacade : IDisposable
         if (delta == null || delta.PendingProfessionChoicesTyped.Count == 0)
             return GameRuntimePromotionPromptContext.Empty;
         var memberId = delta.member_id;
-        int racialHitDieSides = Port?.GetMemberRacialHitDieSides(memberId) ?? 0;
-        if (racialHitDieSides <= 0)
+        IGameRuntimeBattleSessionPort port = Port;
+        if (port == null
+            || !port.TryGetMemberHealthGrowthContext(
+                memberId,
+                out CharacterHealthGrowthContext health
+            )
+            || health.RacialHitDieCount <= 0
+            || health.RacialHitDieSides <= 0)
             return GameRuntimePromotionPromptContext.Empty;
-        string memberName = Port?.GetMemberDisplayName(memberId) ?? memberId.ToString();
+        string memberName = port.GetMemberDisplayName(memberId) ?? memberId.ToString();
         var choiceEntries = new List<GameRuntimePromotionChoiceContext>();
         foreach (PendingProfessionChoice choiceObj in delta.PendingProfessionChoicesTyped)
         {
@@ -789,8 +795,7 @@ public sealed class BattleSessionFacade : IDisposable
                 if (targetRank <= 0 || choiceObj.DefaultSelection.TargetRank != targetRank)
                     continue;
                 if (
-                    Port == null
-                    || !Port.TryGetProfessionDefinition(
+                    !port.TryGetProfessionDefinition(
                         pid,
                         out ProfessionDefinition professionDef
                     )
@@ -809,14 +814,14 @@ public sealed class BattleSessionFacade : IDisposable
                         !string.IsNullOrEmpty(professionDef.DisplayName)
                             ? professionDef.DisplayName
                             : pid.ToString(),
-                        $"职业等级 {targetRank}\n成长技能：{Port.GetSkillDisplayName(choiceObj.DefaultSelection.GrowthTriggerSkillId)}",
+                        $"职业等级 {targetRank}\n成长技能：{port.GetSkillDisplayName(choiceObj.DefaultSelection.GrowthTriggerSkillId)}",
                         professionDef.Description,
                         grantedSkillIds,
-                        selectionHint + "\n职业核心：" + string.Join("、", choiceObj.DefaultSelection.AssignedCoreSkillIds.Select(Port.GetSkillDisplayName))
+                        selectionHint + "\n职业核心：" + string.Join("、", choiceObj.DefaultSelection.AssignedCoreSkillIds.Select(port.GetSkillDisplayName))
                             + (choiceObj.DefaultSelection.QualifierSkillIds.Count > 0
-                                ? "\n资格技能：" + string.Join("、", choiceObj.DefaultSelection.QualifierSkillIds.Select(Port.GetSkillDisplayName)) : "")
-                            + $"\n生命上限：1d{racialHitDieSides}（种族）+ 1d{professionDef.HitDieSides}（职业）+ 2 × 自身体质修正，至少增加 1。"
-                            + "\n授予技能：" + (grantedSkillIds.Count == 0 ? "无" : string.Join("、", grantedSkillIds.Select(Port.GetSkillDisplayName))),
+                                ? "\n资格技能：" + string.Join("、", choiceObj.DefaultSelection.QualifierSkillIds.Select(port.GetSkillDisplayName)) : "")
+                            + $"\n生命上限：{health.RacialHitDieCount}d{health.RacialHitDieSides}（种族）+ 1d{professionDef.HitDieSides}（职业）+ 2 × 自身体质修正，至少增加 1。"
+                            + "\n授予技能：" + (grantedSkillIds.Count == 0 ? "无" : string.Join("、", grantedSkillIds.Select(port.GetSkillDisplayName))),
                         choiceObj.DefaultSelection
                     )
                 );

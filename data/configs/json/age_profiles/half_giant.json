@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "domain": "age_profiles",
+  "family": "half_giant",
+  "templates": {},
+  "entries": [
+    {
+      "profile_id": "half_giant_age_profile",
+      "race_id": "half_giant",
+      "child_age": 0,
+      "teen_age": 60,
+      "young_adult_age": 90,
+      "adult_age": 120,
+      "middle_age": 200,
+      "old_age": 302,
+      "venerable_age": 340,
+      "max_natural_age": 360,
+      "stage_rules": [
+        {
+          "stage_id": "child",
+          "display_name": "未成熟",
+          "description": "半巨人的自然年龄阶段；种族成长单独计算。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": true,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "teen",
+          "display_name": "少年",
+          "description": "半巨人的自然年龄阶段；种族成长单独计算。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "young_adult",
+          "display_name": "青年",
+          "description": "半巨人的自然年龄阶段；种族成长单独计算。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "adult",
+          "display_name": "成年",
+          "description": "半巨人的自然年龄阶段；种族成长单独计算。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "middle_age",
+          "display_name": "中年",
+          "description": "半巨人的自然年龄阶段；种族成长单独计算。",
+          "attribute_modifiers": [],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "old",
+          "display_name": "老年",
+          "description": "半巨人的自然年龄阶段；种族成长单独计算。",
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": -2,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_giant_age_profile"
+            },
+            {
+              "attribute_id": "agility",
+              "mode": "flat",
+              "value": -1,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_giant_age_profile"
+            },
+            {
+              "attribute_id": "constitution",
+              "mode": "flat",
+              "value": -2,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_giant_age_profile"
+            }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        },
+        {
+          "stage_id": "venerable",
+          "display_name": "暮年",
+          "description": "半巨人的自然年龄阶段；种族成长单独计算。",
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": -3,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_giant_age_profile"
+            },
+            {
+              "attribute_id": "agility",
+              "mode": "flat",
+              "value": -2,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_giant_age_profile"
+            },
+            {
+              "attribute_id": "constitution",
+              "mode": "flat",
+              "value": -3,
+              "value_per_rank": 0,
+              "source_type": "age",
+              "source_id": "half_giant_age_profile"
+            }
+          ],
+          "trait_ids": [],
+          "trait_summary": [],
+          "selectable_in_creation": false,
+          "reachable_by_aging": true
+        }
+      ],
+      "creation_stage_ids": [
+        "child"
+      ],
+      "default_age_by_stage": {
+        "child": 18
+      }
+    }
+  ]
+}

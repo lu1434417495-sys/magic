@@ -306,6 +306,7 @@ internal sealed class RaceJsonDto
     [JsonPropertyName("body_size_category"), JsonRequired] public string BodySizeCategory { get; init; } = "";
     [JsonPropertyName("base_speed"), JsonRequired] public int BaseSpeed { get; init; }
     [JsonPropertyName("hit_die_sides"), JsonRequired] public int HitDieSides { get; init; }
+    [JsonPropertyName("hit_die_count"), JsonRequired] public int HitDieCount { get; init; }
     [JsonPropertyName("attribute_modifiers"), JsonRequired] public IReadOnlyList<IdentityAttributeModifierJsonDto> AttributeModifiers { get; init; } = Array.Empty<IdentityAttributeModifierJsonDto>();
     [JsonPropertyName("trait_ids"), JsonRequired] public IReadOnlyList<string> TraitIds { get; init; } = Array.Empty<string>();
     [JsonPropertyName("racial_granted_skills"), JsonRequired] public IReadOnlyList<RacialGrantedSkillJsonDto> RacialGrantedSkills { get; init; } = Array.Empty<RacialGrantedSkillJsonDto>();
@@ -429,6 +430,7 @@ internal sealed class RacialGrowthStageJsonDto
     [JsonPropertyName("stage_id"), JsonRequired] public string StageId { get; init; } = "";
     [JsonPropertyName("display_name"), JsonRequired] public string DisplayName { get; init; } = "";
     [JsonPropertyName("minimum_points"), JsonRequired] public int MinimumPoints { get; init; }
+    [JsonPropertyName("racial_hit_die_count")] public int? RacialHitDieCount { get; init; }
     [JsonPropertyName("attribute_modifiers"), JsonRequired] public IReadOnlyList<IdentityAttributeModifierJsonDto> AttributeModifiers { get; init; } = Array.Empty<IdentityAttributeModifierJsonDto>();
 }
 

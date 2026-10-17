@@ -111,6 +111,20 @@ public partial class run_battle_session_promotion_prompt_regression : LifecycleT
                 "Hero",
                 "Prompt should still include the member display name."
             );
+            var halfGiant = runtime.GetPartyState().GetMemberState("hero");
+            halfGiant.SetIdentity("half_giant", "standard_half_giant");
+            halfGiant.SetAgeProjection(18, 18, 0, 0);
+            foreach (var stage in new[] { (Points: 18, Dice: 2), (Points: 300, Dice: 6) })
+            {
+                halfGiant.SetRacialGrowth("half_giant_growth", stage.Points, 0);
+                var giantPrompt = facade.BuildPromotionPromptPlain(delta, "");
+                var giantChoices = PlainArray(giantPrompt, "choices");
+                _test.Eq(giantChoices.Count, 1, "Half-giant promotion keeps the same legal profession choice.");
+                if (giantChoices.Count > 0)
+                    _test.True(PlainString(giantChoices[0] as IReadOnlyDictionary<string, object>, "selection_hint", "")
+                        .Contains($"{stage.Dice}d4（种族）+ 1d10（职业）"),
+                        "Promotion preview reads the current growth stage's dice pool.");
+            }
         }
         finally
         {

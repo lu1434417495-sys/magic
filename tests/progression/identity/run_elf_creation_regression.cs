@@ -94,6 +94,7 @@ public partial class run_elf_creation_regression : LifecycleTestSceneTree
             AttributeService attributes = BuildAttributes(member, catalog);
             int effectiveConstitution = attributes.GetTotalValue("constitution");
             int expectedHp = CharacterCreationService.CalculateInitialHpMax(
+                1,
                 catalog.RaceDefs[raceId].HitDieSides,
                 effectiveConstitution
             );

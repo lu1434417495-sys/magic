@@ -54,7 +54,10 @@ internal interface IGameRuntimeBattleSessionPort
     bool HasPendingPromotionPrompt();
     void SetPendingPromotionPrompt(GameRuntimePromotionPromptContext prompt);
     string GetMemberDisplayName(StringName memberId);
-    int GetMemberRacialHitDieSides(StringName memberId);
+    bool TryGetMemberHealthGrowthContext(
+        StringName memberId,
+        out CharacterHealthGrowthContext health
+    );
     string GetSkillDisplayName(StringName skillId);
     bool TryGetProfessionDefinition(
         StringName professionId,

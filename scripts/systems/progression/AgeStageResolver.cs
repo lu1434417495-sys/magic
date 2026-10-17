@@ -53,7 +53,7 @@ public static class AgeStageResolver
             {
                 if (modifier == null)
                     continue;
-                if (!_modifier_applies_to_member(modifier, member_state))
+                if (!StageAdvancementApplicabilityRules.AppliesToMember(modifier, member_state))
                     continue;
                 var modifier_result = _resolve_modifier_stage_result(
                     modifier,
@@ -146,45 +146,6 @@ public static class AgeStageResolver
     {
         return targetAxis
             is StageAdvancementTargetAxis.Bloodline or StageAdvancementTargetAxis.Divine;
-    }
-
-    private static bool _modifier_applies_to_member(
-        StageAdvancementDefinition modifier,
-        PartyMemberState member_state
-    )
-    {
-        if (modifier == null || member_state == null)
-            return false;
-
-        if (
-            modifier.AppliesToRaceIds.Count > 0
-            && !_contains_id(modifier.AppliesToRaceIds, member_state.race_id)
-        )
-            return false;
-        if (
-            modifier.AppliesToSubraceIds.Count > 0
-            && !_contains_id(modifier.AppliesToSubraceIds, member_state.subrace_id)
-        )
-            return false;
-        if (
-            modifier.AppliesToBloodlineIds.Count > 0
-            && !_contains_id(modifier.AppliesToBloodlineIds, member_state.bloodline_id)
-        )
-            return false;
-        if (
-            modifier.AppliesToAscensionIds.Count > 0
-            && !_contains_id(modifier.AppliesToAscensionIds, member_state.ascension_id)
-        )
-            return false;
-        return true;
-    }
-
-    private static bool _contains_id(IReadOnlyList<StringName> values, StringName expected)
-    {
-        foreach (StringName value in values)
-            if (value == expected)
-                return true;
-        return false;
     }
 
     private static AgeStageResolution _build_result(

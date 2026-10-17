@@ -193,6 +193,16 @@
         "minimum_points": {
           "type": "integer"
         },
+        "racial_hit_die_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "stage_id": {
           "type": "string"
         }

@@ -24,6 +24,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 12,
       "attribute_modifiers": [],
       "trait_ids": [
@@ -59,6 +60,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 6,
       "attribute_modifiers": [
         {
@@ -116,6 +118,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 5,
+      "hit_die_count": 1,
       "hit_die_sides": 10,
       "attribute_modifiers": [
         {
@@ -177,6 +180,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 6,
       "attribute_modifiers": [
         {
@@ -233,6 +237,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 8,
       "attribute_modifiers": [],
       "trait_ids": [
@@ -266,48 +271,6 @@
       ]
     },
     {
-      "race_id": "gnome",
-      "display_name": "侏儒",
-      "description": "小巧而机敏的族群，擅长抵御精神类魔法。",
-      "age_profile_id": "gnome_age_profile",
-      "default_subrace_id": "forest_gnome",
-      "subrace_ids": [
-        "forest_gnome",
-        "deep_gnome",
-        "rock_gnome"
-      ],
-      "body_size_category": "small",
-      "base_speed": 5,
-      "hit_die_sides": 6,
-      "attribute_modifiers": [],
-      "trait_ids": [
-        "darkvision",
-        "gnome_cunning",
-        "small_body"
-      ],
-      "racial_granted_skills": [],
-      "proficiency_tags": [],
-      "vision_tags": [
-        "darkvision"
-      ],
-      "save_advantage_tags": [
-        "magic",
-        "intelligence",
-        "willpower"
-      ],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistances": {},
-      "dialogue_tags": [
-        "gnome"
-      ],
-      "racial_trait_summary": [
-        "黑暗视觉。",
-        "侏儒狡黠。",
-        "小型体型。"
-      ]
-    },
-    {
       "race_id": "half_elf",
       "display_name": "半精灵",
       "description": "兼具人类与精灵血脉，成熟较快，拥有灵巧身姿与坚定意志。",
@@ -320,6 +283,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 8,
       "attribute_modifiers": [
         {
@@ -392,6 +356,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 10,
       "attribute_modifiers": [
         {
@@ -441,6 +406,7 @@
       ],
       "body_size_category": "small",
       "base_speed": 5,
+      "hit_die_count": 1,
       "hit_die_sides": 6,
       "attribute_modifiers": [],
       "trait_ids": [
@@ -481,6 +447,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 8,
       "attribute_modifiers": [],
       "trait_ids": [
@@ -525,6 +492,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 8,
       "attribute_modifiers": [
         {

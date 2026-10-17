@@ -26,6 +26,7 @@ public partial class run_identity_required_text_schema_regression : LifecycleTes
             RaceId = "blank_text_race", DisplayName = "   ", Description = "",
             AgeProfileId = "probe_age", DefaultSubraceId = "probe_subrace",
             SubraceIds = new[] { "probe_subrace" }, BodySizeCategory = "medium", BaseSpeed = 6,
+            HitDieCount = 1, HitDieSides = 8,
         };
         using RaceContentRegistry registry = new(
             new IdentityJsonTestSourceReader(

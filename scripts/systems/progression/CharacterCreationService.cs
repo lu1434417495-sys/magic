@@ -40,15 +40,27 @@ public sealed class CharacterCreationService
         "racial_growth_year_boundary_world_step",
     };
 
-    public static int CalculateInitialHpMax(int racialHitDieSides, int constitutionValue)
+    public static int CalculateInitialHpMax(
+        int racialHitDieCount,
+        int racialHitDieSides,
+        int constitutionValue
+    )
     {
+        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(racialHitDieCount);
         System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(racialHitDieSides);
         return Mathf.Max(
             1,
-            INITIAL_HP_BASE + racialHitDieSides
+            INITIAL_HP_BASE + racialHitDieCount * racialHitDieSides
                 + ProgressionService.CalculateConstitutionModifier(constitutionValue) * 2
         );
     }
+
+    internal static int CalculateInitialHpMax(CharacterHealthGrowthContext health) =>
+        CalculateInitialHpMax(
+            health.RacialHitDieCount,
+            health.RacialHitDieSides,
+            health.ConstitutionValue
+        );
 
     public static PartyMemberState CreateMemberFromCharacterCreationPayloadWithoutContentSource(
         StringName memberId,
@@ -209,7 +221,7 @@ public sealed class CharacterCreationService
         attributes.SetupContext(context);
         member.progression.unit_base_attributes.SetAttributeValue(
             "hp_max",
-            CalculateInitialHpMax(health.RacialHitDieSides, health.ConstitutionValue)
+            CalculateInitialHpMax(health)
         );
         attributes.InvalidateSnapshot();
         member.SetCurrentHp(attributes.GetTotalValue("hp_max"));

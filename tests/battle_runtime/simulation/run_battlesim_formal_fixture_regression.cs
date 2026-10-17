@@ -236,25 +236,22 @@ public partial class run_battlesim_formal_fixture_regression : LifecycleTestScen
             mage,
             _contentSnapshot.IdentityCatalog
         );
-        int expectedHp = CharacterCreationService.CalculateInitialHpMax(
-            healthContext.RacialHitDieSides,
-            healthContext.ConstitutionValue
-        );
+        int expectedHp = CharacterCreationService.CalculateInitialHpMax(healthContext);
         RuntimeRandom hpRng = new(seed + BattleSimFormalCombatFixture.HP_ROLL_SEED_OFFSET);
         for (int swordRank = 0; swordRank < 4 * 2; swordRank++)
         {
-            hpRng.RandiRange(1, healthContext.RacialHitDieSides);
+            RollRacialHitDice(hpRng, healthContext);
             hpRng.RandiRange(1, 10);
         }
         for (int archerRank = 0; archerRank < 2; archerRank++)
         {
-            hpRng.RandiRange(1, healthContext.RacialHitDieSides);
+            RollRacialHitDice(hpRng, healthContext);
             hpRng.RandiRange(1, 8);
         }
         for (int mageRank = 0; mageRank < 5; mageRank++)
         {
             expectedHp += ProgressionService.CalculateProfessionHitPointGain(
-                hpRng.RandiRange(1, healthContext.RacialHitDieSides),
+                RollRacialHitDice(hpRng, healthContext),
                 hpRng.RandiRange(1, 6),
                 healthContext.ConstitutionValue
             );
@@ -264,6 +261,17 @@ public partial class run_battlesim_formal_fixture_regression : LifecycleTestScen
             expectedHp,
             "6v12 法师职业生命应按每个 rank 独立掷种族与职业生命骰后累加。"
         );
+    }
+
+    private static int RollRacialHitDice(
+        RuntimeRandom rng,
+        CharacterHealthGrowthContext healthContext
+    )
+    {
+        int total = 0;
+        for (int dieIndex = 0; dieIndex < healthContext.RacialHitDieCount; dieIndex++)
+            total += rng.RandiRange(1, healthContext.RacialHitDieSides);
+        return total;
     }
 
     private void TestMixed6v12OmitsExplicitActionThreshold()

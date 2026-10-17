@@ -1243,10 +1243,12 @@ public sealed class BattleSimFormalCombatFixture
         int total = 0;
         for (int ri = 0; ri < Mathf.Max(rank, 0); ri++)
         {
-            int racial_hit_die_roll = _hp_roll_rng.RandiRange(
-                1,
-                healthContext.RacialHitDieSides
-            );
+            int racial_hit_die_roll = 0;
+            for (int die_index = 0; die_index < healthContext.RacialHitDieCount; die_index++)
+                racial_hit_die_roll += _hp_roll_rng.RandiRange(
+                    1,
+                    healthContext.RacialHitDieSides
+                );
             int profession_hit_die_roll = _hp_roll_rng.RandiRange(
                 1,
                 profession_hit_die_sides

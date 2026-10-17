@@ -11,7 +11,6 @@ internal enum TraitEffectKind
     HalflingLuck,
     SavageAttacks,
     RelentlessEndurance,
-    GnomeCunning,
     DwarvenResilience,
     DuergarResilience,
     Generic,
@@ -35,9 +34,6 @@ internal enum TraitEffectKind
     NaturallyStealthy,
     MaskOfTheWild,
     Stonecunning,
-    ForestGnomeMagic,
-    DeepGnomeCamouflage,
-    ArtificersLore,
     DuergarMagic,
     GithyankiMartialProdigy,
     AstralKnowledge,
@@ -111,7 +107,6 @@ public static class TraitContentRules
     private static readonly StringName EffectHalflingLuck = "halfling_luck";
     private static readonly StringName EffectSavageAttacks = "savage_attacks";
     private static readonly StringName EffectRelentlessEndurance = "relentless_endurance";
-    private static readonly StringName EffectGnomeCunning = "gnome_cunning";
     private static readonly StringName EffectDwarvenResilience = "dwarven_resilience";
     private static readonly StringName EffectDuergarResilience = "duergar_resilience";
     private static readonly StringName EffectGeneric = "generic";
@@ -138,9 +133,6 @@ public static class TraitContentRules
     private static readonly StringName EffectNaturallyStealthy = "naturally_stealthy";
     private static readonly StringName EffectMaskOfTheWild = "mask_of_the_wild";
     private static readonly StringName EffectStonecunning = "stonecunning";
-    private static readonly StringName EffectForestGnomeMagic = "forest_gnome_magic";
-    private static readonly StringName EffectDeepGnomeCamouflage = "deep_gnome_camouflage";
-    private static readonly StringName EffectArtificersLore = "artificers_lore";
     private static readonly StringName EffectDuergarMagic = "duergar_magic";
     private static readonly StringName EffectGithyankiMartialProdigy =
         "githyanki_martial_prodigy";
@@ -203,8 +195,6 @@ public static class TraitContentRules
             return TraitEffectKind.SavageAttacks;
         if (value == EffectRelentlessEndurance)
             return TraitEffectKind.RelentlessEndurance;
-        if (value == EffectGnomeCunning)
-            return TraitEffectKind.GnomeCunning;
         if (value == EffectDwarvenResilience)
             return TraitEffectKind.DwarvenResilience;
         if (value == EffectDuergarResilience)
@@ -251,12 +241,6 @@ public static class TraitContentRules
             return TraitEffectKind.MaskOfTheWild;
         if (value == EffectStonecunning)
             return TraitEffectKind.Stonecunning;
-        if (value == EffectForestGnomeMagic)
-            return TraitEffectKind.ForestGnomeMagic;
-        if (value == EffectDeepGnomeCamouflage)
-            return TraitEffectKind.DeepGnomeCamouflage;
-        if (value == EffectArtificersLore)
-            return TraitEffectKind.ArtificersLore;
         if (value == EffectDuergarMagic)
             return TraitEffectKind.DuergarMagic;
         if (value == EffectGithyankiMartialProdigy)
@@ -294,7 +278,6 @@ public static class TraitContentRules
             TraitEffectKind.HalflingLuck => EffectHalflingLuck,
             TraitEffectKind.SavageAttacks => EffectSavageAttacks,
             TraitEffectKind.RelentlessEndurance => EffectRelentlessEndurance,
-            TraitEffectKind.GnomeCunning => EffectGnomeCunning,
             TraitEffectKind.DwarvenResilience => EffectDwarvenResilience,
             TraitEffectKind.DuergarResilience => EffectDuergarResilience,
             TraitEffectKind.Generic => EffectGeneric,
@@ -318,9 +301,6 @@ public static class TraitContentRules
             TraitEffectKind.NaturallyStealthy => EffectNaturallyStealthy,
             TraitEffectKind.MaskOfTheWild => EffectMaskOfTheWild,
             TraitEffectKind.Stonecunning => EffectStonecunning,
-            TraitEffectKind.ForestGnomeMagic => EffectForestGnomeMagic,
-            TraitEffectKind.DeepGnomeCamouflage => EffectDeepGnomeCamouflage,
-            TraitEffectKind.ArtificersLore => EffectArtificersLore,
             TraitEffectKind.DuergarMagic => EffectDuergarMagic,
             TraitEffectKind.GithyankiMartialProdigy => EffectGithyankiMartialProdigy,
             TraitEffectKind.AstralKnowledge => EffectAstralKnowledge,

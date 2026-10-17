@@ -495,6 +495,7 @@ internal static class ProfessionIdentityJsonImport
         Required(diagnostics, context, value.BodySizeCategory, "/body_size_category");
         Positive(diagnostics, context, value.BaseSpeed, "/base_speed");
         Positive(diagnostics, context, value.HitDieSides, "/hit_die_sides");
+        Positive(diagnostics, context, value.HitDieCount, "/hit_die_count");
         DuplicateStrings(diagnostics, context, value.SubraceIds, "/subrace_ids");
         return diagnostics;
     }
@@ -609,6 +610,7 @@ internal static class ProfessionIdentityJsonImport
             "/stages"
         );
         int previousMinimum = -1;
+        int? previousExplicitHitDieCount = null;
         for (int index = 0; index < value.Stages.Count; index++)
         {
             RacialGrowthStageJsonDto stage = value.Stages[index];
@@ -645,6 +647,28 @@ internal static class ProfessionIdentityJsonImport
                     $"/stages/{index}/minimum_points"
                 );
             previousMinimum = stage.MinimumPoints;
+            if (stage.RacialHitDieCount is int hitDieCount)
+            {
+                Positive(
+                    diagnostics,
+                    context,
+                    hitDieCount,
+                    $"/stages/{index}/racial_hit_die_count"
+                );
+                if (
+                    previousExplicitHitDieCount.HasValue
+                    && hitDieCount < previousExplicitHitDieCount.Value
+                )
+                {
+                    Invalid(
+                        diagnostics,
+                        context,
+                        "Explicit racial hit die counts must not decrease within a profile.",
+                        $"/stages/{index}/racial_hit_die_count"
+                    );
+                }
+                previousExplicitHitDieCount = hitDieCount;
+            }
         }
         if (value.Stages.Count > 0 && value.Stages[^1].MinimumPoints != value.Cap)
             Invalid(

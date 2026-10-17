@@ -114,6 +114,9 @@
         "display_name": {
           "type": "string"
         },
+        "hit_die_count": {
+          "type": "integer"
+        },
         "hit_die_sides": {
           "type": "integer"
         },
@@ -188,6 +191,7 @@
         "description",
         "dialogue_tags",
         "display_name",
+        "hit_die_count",
         "hit_die_sides",
         "proficiency_tags",
         "race_id",
@@ -250,6 +254,9 @@
         },
         "display_name": {
           "type": "string"
+        },
+        "hit_die_count": {
+          "type": "integer"
         },
         "hit_die_sides": {
           "type": "integer"
@@ -360,6 +367,9 @@
         },
         "display_name": {
           "type": "string"
+        },
+        "hit_die_count": {
+          "type": "integer"
         },
         "hit_die_sides": {
           "type": "integer"

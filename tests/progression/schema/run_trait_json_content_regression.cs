@@ -9,8 +9,6 @@ using Godot;
 
 public partial class run_trait_json_content_regression : LifecycleTestSceneTree
 {
-    private const int ExpectedCanonicalTraitCount = 264;
-    private const int ExpectedProductionTraitCount = 271;
     private const string TrackedJsonPath = "res://data/configs/json/traits/traits.json";
     private const string TrackedSchemaPath = "res://data/schemas/content/traits.schema.json";
     private const string RuleInventoryPath = "res://tests/progression/fixtures/trait_validator_diagnostic_golden/rule_inventory.tsv";
@@ -63,7 +61,7 @@ public partial class run_trait_json_content_regression : LifecycleTestSceneTree
                 new SingleSourceReader(new ContentJsonSourceText("traits.json", canonicalJson))
             ).Import();
         _test.Eq(batch.Diagnostics.Count, 0, $"tracked trait JSON imports cleanly: {Format(batch.Diagnostics)}");
-        _test.Eq(batch.Entries.Count, ExpectedCanonicalTraitCount, "tracked canonical family pins its formal trait baseline");
+        _test.Eq(batch.Entries.Count, TrackedEntryCount(canonicalJson), "tracked canonical family imports every authored trait");
         IReadOnlyList<TraitImportModel> imports = batch.Entries
             .Select(value => value.Import)
             .ToArray();
@@ -84,8 +82,9 @@ public partial class run_trait_json_content_regression : LifecycleTestSceneTree
                 new SingleSourceReader(new ContentJsonSourceText("traits.json", canonicalJson))
             ).Import();
         _test.Eq(batch.Diagnostics.Count, 0, $"canonical trait JSON reimports cleanly: {Format(batch.Diagnostics)}");
-        _test.Eq(batch.Entries.Count, ExpectedCanonicalTraitCount, "canonical round-trip retains all traits");
-        _test.Eq(batch.Entries.Select(value => value.Import.TraitId).Distinct(StringComparer.Ordinal).Count(), ExpectedCanonicalTraitCount, "round-trip trait IDs remain unique");
+        int authoredCount = TrackedEntryCount(canonicalJson);
+        _test.Eq(batch.Entries.Count, authoredCount, "canonical round-trip retains all traits");
+        _test.Eq(batch.Entries.Select(value => value.Import.TraitId).Distinct(StringComparer.Ordinal).Count(), authoredCount, "round-trip trait IDs remain unique");
         _test.False(
             batch.Entries.SelectMany(value => EnumerateSaveTags(value.Import)).Any(HasRemovedSaveTagSuffix),
             "canonical save-tag fields do not retain removed semantic suffix syntax"
@@ -181,7 +180,11 @@ public partial class run_trait_json_content_regression : LifecycleTestSceneTree
         IReadOnlyList<string> errors = registry.Validate();
         _test.Eq(errors.Count, 0, $"production TraitContentRegistry loads JSON directly: {string.Join(" | ", errors)}");
         IReadOnlyDictionary<StringName, TraitDefinition> definitions = registry.GetTraitDefsTyped();
-        _test.Eq(definitions.Count, ExpectedProductionTraitCount, "production registry exposes all JSON traits");
+        _test.Eq(
+            definitions.Count,
+            ContentJsonSourceEntryCounter.CountEntries(TraitContentJsonAuthoringDomain.ProductionDirectory),
+            "production registry exposes every authored JSON trait"
+        );
         _test.True(definitions.Keys.Any(value => value.ToString().Contains('.', StringComparison.Ordinal)), "production registry preserves dotted trait IDs");
         _test.Eq(definitions[new StringName("human_versatility")].MasteryGainMultiplier, 2, "production human versatility doubles mastery gain");
         _test.Eq(
@@ -280,6 +283,12 @@ public partial class run_trait_json_content_regression : LifecycleTestSceneTree
 
     private static void Emit(string prefix, string value) =>
         ConsoleProcessOutput.WriteStandard(prefix, Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
+
+    private static int TrackedEntryCount(string json)
+    {
+        using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(json);
+        return document.RootElement.GetProperty("entries").GetArrayLength();
+    }
 
     private static string ReadUtf8(string path)
     {

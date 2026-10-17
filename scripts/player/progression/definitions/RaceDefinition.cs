@@ -26,7 +26,8 @@ public sealed class RaceDefinition
         IReadOnlyDictionary<StringName, StringName> damageResistances,
         IReadOnlyList<StringName> dialogueTags,
         IReadOnlyList<string> racialTraitSummary,
-        StringName racialGrowthProfileId = default
+        StringName racialGrowthProfileId = default,
+        int hitDieCount = 1
     )
     {
         RaceId = raceId;
@@ -47,6 +48,7 @@ public sealed class RaceDefinition
         BodySizeCategory = bodySizeCategory;
         BaseSpeed = baseSpeed;
         HitDieSides = hitDieSides;
+        HitDieCount = hitDieCount;
         AttributeModifiers = IdentityDefinitionProjection.FreezeList(
             attributeModifiers,
             "RaceDefinition.AttributeModifiers"
@@ -103,6 +105,7 @@ public sealed class RaceDefinition
     public StringName BodySizeCategory { get; }
     public int BaseSpeed { get; }
     public int HitDieSides { get; }
+    public int HitDieCount { get; }
     public IReadOnlyList<AttributeModifierDefinition> AttributeModifiers { get; }
     public IReadOnlyList<StringName> TraitIds { get; }
     public IReadOnlyList<RacialGrantedSkillDefinition> RacialGrantedSkills { get; }

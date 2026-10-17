@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "domain": "racial_growth_profiles",
+  "family": "half_giant",
+  "templates": {},
+  "entries": [
+    {
+      "profile_id": "half_giant_growth",
+      "race_id": "half_giant",
+      "cap": 300,
+      "initial_points": 18,
+      "stages": [
+        {
+          "stage_id": "child",
+          "display_name": "幼年",
+          "minimum_points": 0,
+          "racial_hit_die_count": 2,
+          "attribute_modifiers": []
+        },
+        {
+          "stage_id": "early_growth",
+          "display_name": "早期成长",
+          "minimum_points": 100,
+          "racial_hit_die_count": 3,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": 1,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            }
+          ]
+        },
+        {
+          "stage_id": "adolescent_growth",
+          "display_name": "少年成长",
+          "minimum_points": 160,
+          "racial_hit_die_count": 4,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": 2,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            },
+            {
+              "attribute_id": "constitution",
+              "mode": "flat",
+              "value": 1,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            }
+          ]
+        },
+        {
+          "stage_id": "mature_growth",
+          "display_name": "逐渐成熟",
+          "minimum_points": 220,
+          "racial_hit_die_count": 5,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": 3,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            },
+            {
+              "attribute_id": "constitution",
+              "mode": "flat",
+              "value": 2,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            }
+          ]
+        },
+        {
+          "stage_id": "late_growth",
+          "display_name": "后期成长",
+          "minimum_points": 260,
+          "racial_hit_die_count": 5,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": 4,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            },
+            {
+              "attribute_id": "constitution",
+              "mode": "flat",
+              "value": 2,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            }
+          ]
+        },
+        {
+          "stage_id": "complete_growth",
+          "display_name": "完全成熟",
+          "minimum_points": 300,
+          "racial_hit_die_count": 6,
+          "attribute_modifiers": [
+            {
+              "attribute_id": "strength",
+              "mode": "flat",
+              "value": 5,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            },
+            {
+              "attribute_id": "constitution",
+              "mode": "flat",
+              "value": 3,
+              "value_per_rank": 0,
+              "source_type": "racial_growth",
+              "source_id": "half_giant_growth"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

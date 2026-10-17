@@ -130,6 +130,9 @@ public class RaceContentRegistry : IdentityContentRegistryBase
             if (raceDef.HitDieSides <= 0)
                 errors.Add($"{label}.hit_die_sides must be > 0.");
 
+            if (raceDef.HitDieCount <= 0)
+                errors.Add($"{label}.hit_die_count must be > 0.");
+
             _append_attribute_modifier_array_errors(
                 errors,
                 label,

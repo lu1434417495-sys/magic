@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "domain": "subraces",
+  "family": "half_giant",
+  "templates": {},
+  "entries": [
+    {
+      "subrace_id": "standard_half_giant",
+      "parent_race_id": "half_giant",
+      "display_name": "半巨人",
+      "description": "没有额外血脉分支的半巨人。",
+      "body_size_category_override": "",
+      "speed_bonus": 0,
+      "attribute_modifiers": [],
+      "trait_ids": [],
+      "racial_granted_skills": [],
+      "proficiency_tags": [],
+      "vision_tags": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistances": {},
+      "dialogue_tags": [
+        "half_giant"
+      ],
+      "racial_trait_summary": [],
+      "racial_growth_profile_id_override": "half_giant_growth"
+    }
+  ]
+}

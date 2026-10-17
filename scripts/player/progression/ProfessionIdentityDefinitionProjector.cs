@@ -42,7 +42,7 @@ internal static class ProfessionIdentityDefinitionProjector
             Names(value.VisionTags), Names(value.SaveAdvantageTags),
             Names(value.SaveDisadvantageTags), Names(value.SaveImmunityTags),
             NameMap(value.DamageResistances), Names(value.DialogueTags), value.RacialTraitSummary,
-            Name(value.RacialGrowthProfileId)
+            Name(value.RacialGrowthProfileId), value.HitDieCount
         );
     }
 
@@ -110,7 +110,8 @@ internal static class ProfessionIdentityDefinitionProjector
                 Name(stage.StageId),
                 stage.DisplayName,
                 stage.MinimumPoints,
-                stage.AttributeModifiers.Select(Project).ToArray()
+                stage.AttributeModifiers.Select(Project).ToArray(),
+                stage.RacialHitDieCount
             )).ToArray(),
             value.InitialPoints
         );

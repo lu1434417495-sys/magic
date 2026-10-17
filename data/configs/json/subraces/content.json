@@ -284,38 +284,6 @@
       ]
     },
     {
-      "subrace_id": "deep_gnome",
-      "parent_race_id": "gnome",
-      "display_name": "地底侏儒",
-      "description": "幽暗地域的侏儒，拥有高级黑暗视觉。",
-      "body_size_category_override": "",
-      "speed_bonus": 0,
-      "attribute_modifiers": [],
-      "trait_ids": [
-        "superior_darkvision",
-        "deep_gnome_camouflage"
-      ],
-      "racial_granted_skills": [],
-      "proficiency_tags": [
-        "stealth"
-      ],
-      "vision_tags": [
-        "superior_darkvision"
-      ],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistances": {},
-      "dialogue_tags": [
-        "gnome",
-        "deep_gnome"
-      ],
-      "racial_trait_summary": [
-        "高级黑暗视觉。",
-        "石中伪装。"
-      ]
-    },
-    {
       "subrace_id": "drow_half_elf",
       "parent_race_id": "half_elf",
       "display_name": "卓尔半精灵",
@@ -385,34 +353,6 @@
         "高级黑暗视觉"
       ],
       "racial_growth_profile_id_override": "duergar_growth"
-    },
-    {
-      "subrace_id": "forest_gnome",
-      "parent_race_id": "gnome",
-      "display_name": "森林侏儒",
-      "description": "拥有森林血脉身份标记的侏儒。",
-      "body_size_category_override": "",
-      "speed_bonus": 0,
-      "attribute_modifiers": [],
-      "trait_ids": [
-        "forest_gnome_magic"
-      ],
-      "racial_granted_skills": [],
-      "proficiency_tags": [
-        "forest_lore"
-      ],
-      "vision_tags": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistances": {},
-      "dialogue_tags": [
-        "gnome",
-        "forest_gnome"
-      ],
-      "racial_trait_summary": [
-        "森林侏儒魔法。"
-      ]
     },
     {
       "subrace_id": "gold_dragonborn",
@@ -770,34 +710,6 @@
         "炽热耐力：体力上限 +10。",
         "火焰锥形龙息。",
         "火焰抗性。"
-      ]
-    },
-    {
-      "subrace_id": "rock_gnome",
-      "parent_race_id": "gnome",
-      "display_name": "岩侏儒",
-      "description": "拥有工匠与学识身份的侏儒。",
-      "body_size_category_override": "",
-      "speed_bonus": 0,
-      "attribute_modifiers": [],
-      "trait_ids": [
-        "artificers_lore"
-      ],
-      "racial_granted_skills": [],
-      "proficiency_tags": [
-        "artificer_lore"
-      ],
-      "vision_tags": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistances": {},
-      "dialogue_tags": [
-        "gnome",
-        "rock_gnome"
-      ],
-      "racial_trait_summary": [
-        "工匠学识。"
       ]
     },
     {

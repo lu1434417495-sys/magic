@@ -361,12 +361,25 @@ public sealed partial class ProgressionService
         if (_unit_progress?.unit_base_attributes == null || professionDef == null)
             return;
 
-        int racialHitDieRoll = RollProfessionHitDie(health.RacialHitDieSides);
+        int racialHitDieRoll = RollRacialHitDice(
+            health.RacialHitDieCount,
+            health.RacialHitDieSides
+        );
         int professionHitDieRoll = RollProfessionHitDie(professionDef.HitDieSides);
         int hpGain = CalculateProfessionHitPointGain(
             racialHitDieRoll, professionHitDieRoll, health.ConstitutionValue);
         int currentHpMax = _unit_progress.unit_base_attributes.GetAttributeValue(HpMaxAttributeId);
         _unit_progress.unit_base_attributes.SetAttributeValue(HpMaxAttributeId, currentHpMax + hpGain);
+    }
+
+    internal static int RollRacialHitDice(int hitDieCount, int hitDieSides)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(hitDieCount);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(hitDieSides);
+        int total = 0;
+        for (int dieIndex = 0; dieIndex < hitDieCount; dieIndex++)
+            total += TrueRandomSeedService.RandiRange(1, hitDieSides);
+        return total;
     }
 
     private static int RollProfessionHitDie(int hitDieSides)

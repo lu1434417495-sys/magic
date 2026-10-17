@@ -65,7 +65,10 @@ public sealed partial class ProgressionService
     internal PreparedPromotion PreparePromotion(
         StringName professionId, PromotionCommitRequest request, CharacterHealthGrowthContext health)
     {
-        if (_unit_progress == null || request?.IsWellFormed != true || health.RacialHitDieSides <= 0)
+        if (_unit_progress == null
+            || request?.IsWellFormed != true
+            || health.RacialHitDieCount <= 0
+            || health.RacialHitDieSides <= 0)
             return new(PromotionFailureKind.InvalidRequest);
         if (!_unit_progress.HasValidPromotionHistory())
             return new(PromotionFailureKind.InvalidHistory);

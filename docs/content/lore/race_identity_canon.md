@@ -1,7 +1,7 @@
 # 种族与身份设定基准
 
 > 状态：本轮统一后的内容创作基准；文中实现状态以生产 JSON、运行时和验证证据为准，不把未接入玩法写成已实现。
-> 更新日期：2026-10-09（同步兽人八支生产身份与年龄标尺）。
+> 更新日期：2026-10-13（移除侏儒可玩身份，同步半巨人与当前成长入口）。
 > 适用范围：种族世界观、人物背景、信仰叙事、种族相关任务及后续内容提案。
 
 ## 1. 使用顺序与实现边界
@@ -10,7 +10,7 @@
 
 是否已经可玩仍由生产 JSON、严格导入、运行时和验证证据决定。本文不新增种族 ID、身份字段、任务目标、奖励类型或存档兼容，不修改技能数值。当前实现入口见[上下文索引](../../design/project_context_units.md)与[角色模块](../../design/progression/character_module.md)。
 
-当前生产内容有12个主种族、47个亚种（含金精灵、八支半兽人与八支兽人），保留这些ID与对应关系。世界里可以存在尚不可选的族群，例如天然半龙；叙事存在不等于已经加入建卡或敌人模板。
+当前生产内容有12个主种族、45个亚种（含金精灵、八支半兽人、八支兽人与半巨人）。侏儒及森林、地底、岩侏儒三个亚种已按2026-10-13决定移除，专属年龄和特质内容一并删除，不再作为可玩身份或后续实施待办。世界里可以存在尚不可选的族群，例如天然半龙；叙事存在不等于已经加入建卡或敌人模板。
 
 ## 2. 身份概念
 
@@ -49,7 +49,7 @@
 | 卓尔 `drow` | 罗丝誓约卓尔、瑟达琳卓尔 | 100／750 |
 | 半精灵 `half_elf` | 高等、木、卓尔半精灵 | 20／180 |
 | 矮人 `dwarf` | 黄金矮人、盾矮人、灰矮人 | 50／350 |
-| 侏儒 `gnome` | 森林、地底、岩侏儒 | 40／500 |
+| 半巨人 `half_giant` | 标准半巨人 | 120／360 |
 | 半身人 `halfling` | 轻足、强心半身人 | 20／150 |
 | 半兽人 `half_orc` | 兔、猫、狼、狐、虎、熊、牛、猪裔半兽人 | 18／75 |
 | 兽人 `orc` | 兔人、猫人、狼人、狐人、虎人、熊人、牛人、猪人 | 15／65 |
@@ -66,9 +66,11 @@
 
 ### 3.2 年龄规则尚未落地的部分
 
-当前精灵3项、卓尔2项、半精灵3项和矮人3项，共11个条目已固定18岁建卡，独立成长度、阶段属性及按生理年龄投影的衰老来源已接入；半精灵范围见[半精灵初始身份](../../design/progression/half_elf_initial_identity.md)，精灵／卓尔范围见[精灵初始身份](../../design/progression/elf_initial_identity.md)，矮人范围见[矮人初始身份](../../design/progression/dwarf_initial_identity.md)。提夫林三支固定18岁成年、G18/18，不配置衰老惩罚，见[提夫林初始身份](../../design/progression/tiefling_initial_identity.md)。龙裔十色固定18岁成年、G15/15，独立属性与专长已接入，本轮不新增衰老扣点，见[龙裔初始身份](../../design/progression/dragonborn_initial_identity.md)。半兽人八支固定18岁成年，不绑定成长度，见[半兽人初始身份](../../design/progression/half_orc_initial_identity.md)。兽人八支也固定18岁成年建卡，15岁是生理成年阈值、不补发3年成长；见[兽人初始身份](../../design/progression/orc_initial_identity.md)。目前共40个条目固定18岁；人类、侏儒、半身人、吉斯洋基4个主种族共7个亚种仍保留青年／成年两个建卡阶段，阶段属性和trait内容为空。自然年度增龄和寿终死亡尚无完整生产流程，因此年龄标尺与衰老投影不等于已经能自然推进至寿终。
+当前精灵3项、卓尔2项、半精灵3项和矮人3项，共11个条目已固定18岁建卡，独立成长度、阶段属性及按生理年龄投影的衰老来源已接入；半精灵范围见[半精灵初始身份](../../design/progression/half_elf_initial_identity.md)，精灵／卓尔范围见[精灵初始身份](../../design/progression/elf_initial_identity.md)，矮人范围见[矮人初始身份](../../design/progression/dwarf_initial_identity.md)。提夫林三支固定18岁成年、G18/18，不配置衰老惩罚，见[提夫林初始身份](../../design/progression/tiefling_initial_identity.md)。龙裔十色固定18岁成年、G15/15，独立属性与专长已接入，见[龙裔初始身份](../../design/progression/dragonborn_initial_identity.md)。半兽人八支固定18岁成年，不绑定成长度，见[半兽人初始身份](../../design/progression/half_orc_initial_identity.md)。兽人八支也固定18岁成年建卡，15岁是生理成年阈值、不补发3年成长；见[兽人初始身份](../../design/progression/orc_initial_identity.md)。半巨人固定18岁未成熟开局、G18/300，见[半巨人初始身份](../../design/progression/half_giant_initial_identity.md)。目前共41个条目固定18岁；人类、半身人、吉斯洋基3个主种族共4个亚种仍保留青年／成年两个建卡阶段，阶段属性和trait内容为空。
 
-剩余4个主种族中，部分族的青年默认年龄仍等于成年阈值。[其他种族初始设置提案](../../proposals/progression/other_race_initial_settings_design.md)与[剩余五族详细设计](../../proposals/progression/remaining_race_initial_identity_design.md)保留侏儒、半身人、吉斯洋基及人类年龄收尾的后续18岁方案。龙裔原青年16岁与成年15岁的交叠已经通过唯一adult18创建收束；这些初始身份落地不代表自然年度或事件成长度已经可用。
+自然年度入口现已为有成长profile的成员接通，每5400世界步推进实际／生理年龄和G；无成长profile的种族尚不经该入口自然增龄。任务奖励G的通用领取／保存事务已实现，但尚无正式成长奖励任务。寿终处理和长期休养尚未接入，不能把年龄上限视为自动死亡规则。
+
+[剩余初始身份方案](../../proposals/progression/remaining_race_initial_identity_design.md)保留半身人与人类年龄收尾；[吉斯洋基专题](../../proposals/progression/githyanki_race_design.md)记录该族待实施的详细设计。侏儒旧提案已取消。上述提案不改变当前生产能力或创建年龄。
 
 ## 4. 精灵、卓尔与深根先民
 

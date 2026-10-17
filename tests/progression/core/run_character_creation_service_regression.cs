@@ -160,17 +160,17 @@ public partial class run_character_creation_service_regression : LifecycleTestSc
     private void TestInitialHpMaxUsesLevelZeroFormula()
     {
         _test.Eq(
-            CharacterCreationService.CalculateInitialHpMax(8, 10),
+            CharacterCreationService.CalculateInitialHpMax(1, 8, 10),
             14,
             "10 体质的 0 级初始生命应为 14。"
         );
         _test.Eq(
-            CharacterCreationService.CalculateInitialHpMax(8, 14),
+            CharacterCreationService.CalculateInitialHpMax(1, 8, 14),
             18,
             "14 体质的 0 级初始生命应为 14 + 2*2。"
         );
         _test.Eq(
-            CharacterCreationService.CalculateInitialHpMax(8, 8),
+            CharacterCreationService.CalculateInitialHpMax(1, 8, 8),
             12,
             "8 体质的 0 级初始生命应为 14 - 1*2。"
         );

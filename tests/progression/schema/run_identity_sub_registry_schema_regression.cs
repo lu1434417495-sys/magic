@@ -106,6 +106,8 @@ public partial class run_identity_sub_registry_schema_regression : LifecycleTest
             SubraceIds = new[] { "common_human" },
             BodySizeCategory = "medium",
             BaseSpeed = 6,
+            HitDieCount = 1,
+            HitDieSides = 8,
             SaveAdvantageTags = new[] { "poison", "poison" },
             SaveDisadvantageTags = new[] { "not_a_save_tag" },
             SaveImmunityTags = new[] { "sleep_immunity" },

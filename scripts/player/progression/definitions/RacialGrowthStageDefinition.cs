@@ -7,7 +7,8 @@ public sealed class RacialGrowthStageDefinition
         StringName stageId,
         string displayName,
         int minimumPoints,
-        IReadOnlyList<AttributeModifierDefinition> attributeModifiers
+        IReadOnlyList<AttributeModifierDefinition> attributeModifiers,
+        int? racialHitDieCount = null
     )
     {
         StageId = stageId;
@@ -16,6 +17,7 @@ public sealed class RacialGrowthStageDefinition
             "RacialGrowthStageDefinition.DisplayName"
         );
         MinimumPoints = minimumPoints;
+        RacialHitDieCount = racialHitDieCount;
         AttributeModifiers = IdentityDefinitionProjection.FreezeList(
             attributeModifiers,
             "RacialGrowthStageDefinition.AttributeModifiers"
@@ -25,5 +27,6 @@ public sealed class RacialGrowthStageDefinition
     public StringName StageId { get; }
     public string DisplayName { get; }
     public int MinimumPoints { get; }
+    public int? RacialHitDieCount { get; }
     public IReadOnlyList<AttributeModifierDefinition> AttributeModifiers { get; }
 }

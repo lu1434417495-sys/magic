@@ -20,6 +20,7 @@ public partial class run_bloodline_ascension_regression : LifecycleTestSceneTree
         TestCharacterManagementRejectsInvalidIdentityApplyWithoutMutation();
         TestCharacterManagementAppliesIdentityAndRefreshesGrants();
         TestStageAdvancementRefreshesEffectiveStage();
+        TestStageAdvancementAdmissionMatchesResolution();
         TestIdentitySummaryIncludesIdentityProjection();
 
         RequestTestExit(_test.Finish("Bloodline ascension regression"));
@@ -307,6 +308,73 @@ public partial class run_bloodline_ascension_regression : LifecycleTestSceneTree
         );
     }
 
+    private void TestStageAdvancementAdmissionMatchesResolution()
+    {
+        StringName[] none = Array.Empty<StringName>();
+        var cases = new (string CaseId, StringName[] Races, StringName[] Subraces, StringName[] Bloodlines, StringName[] Ascensions, bool Expected)[]
+        {
+            ("unrestricted", none, none, none, none, true),
+            ("race_match", new StringName[] { "human" }, none, none, none, true),
+            ("race_list_match", new StringName[] { "elf", "human" }, none, none, none, true),
+            ("race_miss", new StringName[] { "elf" }, none, none, none, false),
+            ("subrace_match", none, new StringName[] { "high_human" }, none, none, true),
+            ("subrace_miss", none, new StringName[] { "wood_elf" }, none, none, false),
+            ("bloodline_match", none, none, new StringName[] { "titan" }, none, true),
+            ("bloodline_miss", none, none, new StringName[] { "dragon" }, none, false),
+            ("ascension_match", none, none, none, new StringName[] { "dragon_ascension" }, true),
+            ("ascension_miss", none, none, none, new StringName[] { "elf_ascension" }, false),
+            (
+                "all_match",
+                new StringName[] { "human" }, new StringName[] { "high_human" },
+                new StringName[] { "titan" }, new StringName[] { "dragon_ascension" }, true
+            ),
+            (
+                "and_one_miss",
+                new StringName[] { "human" }, new StringName[] { "high_human" },
+                new StringName[] { "titan" }, new StringName[] { "elf_ascension" }, false
+            ),
+        };
+
+        AgeProfileDefinition ageProfile = MakeAgeProfile();
+        foreach (var testCase in cases)
+        {
+            StageAdvancementDefinition modifier = MakeStageAdvancement(
+                testCase.CaseId, testCase.Races, testCase.Subraces,
+                testCase.Bloodlines, testCase.Ascensions
+            );
+            PartyMemberState member = MakeMemberState("hero");
+            member.bloodline_id = "titan";
+            member.ascension_id = "dragon_ascension";
+
+            StageAdvancementApplyService stageService = new();
+            stageService.Setup(MakeStageAdvancementCatalog(modifier));
+            bool admitted = stageService.AddStageAdvancementModifier(member, modifier.ModifierId);
+            AgeStageResolution resolution = AgeStageResolver.ResolveEffectiveStage(
+                member, ageProfile, new[] { modifier }
+            );
+            bool resolved = resolution.SourceType == "stage_advancement"
+                && resolution.SourceId == modifier.ModifierId;
+
+            _test.Eq(admitted, testCase.Expected, $"{testCase.CaseId}: 阶段提升准入应符合四维身份条件。");
+            _test.Eq(resolved, admitted, $"{testCase.CaseId}: 解析生效必须与准入结果一致。");
+        }
+
+        StageAdvancementDefinition unrestricted = MakeStageAdvancement(
+            "null_member", none, none, none, none
+        );
+        StageAdvancementApplyService nullService = new();
+        nullService.Setup(MakeStageAdvancementCatalog(unrestricted));
+        _test.False(
+            nullService.AddStageAdvancementModifier(null, unrestricted.ModifierId),
+            "空成员不应通过阶段提升准入。"
+        );
+        _test.Eq(
+            AgeStageResolver.ResolveEffectiveStage(null, ageProfile, new[] { unrestricted }).SourceType,
+            new StringName(""),
+            "空成员不应让阶段提升解析生效。"
+        );
+    }
+
     private void TestIdentitySummaryIncludesIdentityProjection()
     {
         ProgressionIdentityCatalogData catalog = MakeIdentityCatalog();
@@ -580,10 +648,35 @@ public partial class run_bloodline_ascension_regression : LifecycleTestSceneTree
         );
 
     private static StageAdvancementDefinition MakeStageAdvancement(StringName modifierId) =>
+        MakeStageAdvancement(
+            modifierId, new[] { new StringName("human") }, Array.Empty<StringName>(),
+            Array.Empty<StringName>(), Array.Empty<StringName>()
+        );
+
+    private static StageAdvancementDefinition MakeStageAdvancement(
+        StringName modifierId,
+        IReadOnlyList<StringName> raceIds,
+        IReadOnlyList<StringName> subraceIds,
+        IReadOnlyList<StringName> bloodlineIds,
+        IReadOnlyList<StringName> ascensionIds
+    ) =>
         new(
             modifierId, modifierId.ToString(), "full", 2, "old",
-            new[] { new StringName("human") }, Array.Empty<StringName>(),
-            Array.Empty<StringName>(), Array.Empty<StringName>(), true, true, true
+            raceIds, subraceIds, bloodlineIds, ascensionIds, true, true, true
+        );
+
+    private static ProgressionIdentityCatalogData MakeStageAdvancementCatalog(
+        StageAdvancementDefinition modifier
+    ) =>
+        new(
+            new Dictionary<StringName, RaceDefinition>(),
+            new Dictionary<StringName, SubraceDefinition>(),
+            new Dictionary<StringName, AgeProfileDefinition>(),
+            new Dictionary<StringName, BloodlineDefinition>(),
+            new Dictionary<StringName, BloodlineStageDefinition>(),
+            new Dictionary<StringName, AscensionDefinition>(),
+            new Dictionary<StringName, AscensionStageDefinition>(),
+            new Dictionary<StringName, StageAdvancementDefinition> { [modifier.ModifierId] = modifier }
         );
 
     private static Dictionary<StringName, SkillDefinition> BuildSkillIndex(

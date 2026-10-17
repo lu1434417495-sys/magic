@@ -89,8 +89,15 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleSessionPort
     string IGameRuntimeBattleSessionPort.GetMemberDisplayName(StringName memberId) =>
         GetMemberDisplayName(memberId);
 
-    int IGameRuntimeBattleSessionPort.GetMemberRacialHitDieSides(StringName memberId) =>
-        _character_management?.GetMemberRacialHitDieSides(memberId) ?? 0;
+    bool IGameRuntimeBattleSessionPort.TryGetMemberHealthGrowthContext(
+        StringName memberId,
+        out CharacterHealthGrowthContext health
+    )
+    {
+        health = default;
+        return _character_management?.TryGetMemberHealthGrowthContext(memberId, out health)
+            == true;
+    }
 
     string IGameRuntimeBattleSessionPort.GetSkillDisplayName(StringName skillId) =>
         GetSkillDisplayName(skillId);

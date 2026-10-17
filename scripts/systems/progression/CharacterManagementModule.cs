@@ -483,8 +483,14 @@ public sealed partial class CharacterManagementModule
         return member_state == null ? null : GetRaceDef(member_state.race_id);
     }
 
-    internal int GetMemberRacialHitDieSides(StringName memberId) =>
-        GetRaceDefForMember(memberId)?.HitDieSides ?? 0;
+    internal bool TryGetMemberHealthGrowthContext(
+        StringName memberId,
+        out CharacterHealthGrowthContext health
+    ) => CharacterHealthGrowthRules.TryResolveContext(
+        GetMemberState(memberId),
+        _progression_identity_catalog,
+        out health
+    );
 
     private SubraceDefinition GetSubraceDefForMember(StringName member_id)
     {

@@ -22,6 +22,7 @@
       ],
       "body_size_category": "medium",
       "base_speed": 6,
+      "hit_die_count": 1,
       "hit_die_sides": 10,
       "attribute_modifiers": [
         {
