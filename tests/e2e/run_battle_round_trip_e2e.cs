@@ -15,6 +15,7 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
     private const string SkillActionId = "skill";
     private const string MoveActionId = "move";
     private const string WaitActionId = "wait";
+    private const string InteractActionId = "interact";
     private static readonly Vector2I[] CardinalDirections =
     {
         Vector2I.Right,
@@ -23,7 +24,7 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
         Vector2I.Up,
     };
 
-    private readonly HashSet<Vector2I> _visitedMoveCoords = new();
+    private readonly Dictionary<StringName, HashSet<Vector2I>> _visitedMoveCoordsByUnit = new();
 
     private protected override string ScenarioLabel =>
         "E2E battle action, resolution, and world return";
@@ -33,9 +34,18 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
         await base.RunScenarioAsync();
 
         WorldMapSystem worldMap = CurrentScene as WorldMapSystem;
+        await CompleteActiveBattleAndReturnThroughUiAsync(worldMap);
+    }
+
+    private protected async Task CompleteActiveBattleAndReturnThroughUiAsync(
+        WorldMapSystem worldMap
+    )
+    {
         Test.True(worldMap != null, "Battle journey should remain in the real world-map scene.");
         if (worldMap == null)
             return;
+
+        _visitedMoveCoordsByUnit.Clear();
 
         GameRuntimeFacade runtime = worldMap._runtime;
         GameSession gameSession = worldMap._game_session;
@@ -82,10 +92,14 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
             return;
 
         ulong journeyStartedAtMsec = Time.GetTicksMsec();
+        ulong journeyTimeoutMsec = enteredBattleState.ObjectiveRuntimeState is BattleBossObjectiveRuntimeState
+            ? JourneyTimeoutMsec * 2
+            : JourneyTimeoutMsec;
         int manualActionCount = 0;
         int skillActionCount = 0;
         int moveActionCount = 0;
         int waitActionCount = 0;
+        int objectiveInteractionCount = 0;
         int promotionConfirmCount = 0;
         string lastBattleSnapshot = DescribeBattle(runtime);
 
@@ -97,10 +111,10 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
                     $"Battle E2E exceeded {ManualActionLimit} manual commands. Last state: {lastBattleSnapshot}"
                 );
             }
-            if (Time.GetTicksMsec() - journeyStartedAtMsec >= JourneyTimeoutMsec)
+            if (Time.GetTicksMsec() - journeyStartedAtMsec >= journeyTimeoutMsec)
             {
                 throw new TimeoutException(
-                    $"Battle E2E exceeded {JourneyTimeoutMsec} ms. Last state: {lastBattleSnapshot}"
+                    $"Battle E2E exceeded {journeyTimeoutMsec} ms. Last state: {lastBattleSnapshot}; metrics={DescribePlayerMetrics(runtime)}; logs={DescribeRecentBattleLogs(enteredBattleState)}"
                 );
             }
 
@@ -141,7 +155,19 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
 
             if (runtime.GetBattleState()?.PhaseKind == BattlePhaseKind.ChoosingFacing)
             {
+                StringName facingActorId =
+                    runtime.GetBattleState()?.active_unit_id ?? new StringName("");
                 await Input.ClickAsync(battlePanel.resolve_button);
+                await WaitForBattleFactAsync(
+                    () =>
+                        !runtime.IsBattleActive()
+                        || runtime.GetActiveModalId() == "promotion"
+                        || runtime.GetBattleState()?.PhaseKind
+                            != BattlePhaseKind.ChoosingFacing,
+                    runtime,
+                    $"the real resolve button to confirm {facingActorId}'s facing",
+                    battlePanel
+                );
                 manualActionCount++;
                 continue;
             }
@@ -151,10 +177,29 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
                 continue;
 
             lastBattleSnapshot = DescribeBattle(runtime);
+            if (await TryAdvanceRescueObjectiveThroughUiAsync(runtime, battlePanel, actor))
+            {
+                manualActionCount++;
+                objectiveInteractionCount++;
+                continue;
+            }
+            if (
+                runtime.GetBattleState()?.ObjectiveRuntimeState is BattleBossObjectiveRuntimeState
+                && GetLivingEnemies(runtime, runtime.GetBattleState())
+                    .All(enemy => DistanceBetweenUnitAndUnit(actor, enemy) > 1)
+                && await TryIssueMoveThroughUiAsync(runtime, battlePanel, actor)
+            )
+            {
+                manualActionCount++;
+                moveActionCount++;
+                continue;
+            }
             if (await TryIssueSkillThroughUiAsync(runtime, battlePanel, actor))
             {
                 manualActionCount++;
                 skillActionCount++;
+                if (enteredBattleState.ObjectiveRuntimeState is BattleBossObjectiveRuntimeState)
+                    GD.Print($"BOSS_UI_ACTION actor={actor.unit_id}; metrics={DescribePlayerMetrics(runtime)}; logs={DescribeRecentBattleLogs(enteredBattleState)}");
                 continue;
             }
             if (await TryIssueMoveThroughUiAsync(runtime, battlePanel, actor))
@@ -164,17 +209,51 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
                 continue;
             }
 
-            await ClearSelectedSkillThroughUiAsync(runtime);
-            int waitCountBefore = GetActionCount(runtime, actor.unit_id, WaitActionId);
-            await Input.ClickAsync(battlePanel.resolve_button);
+            await ClearSelectedSkillThroughUiAsync(runtime, battlePanel);
+            await Wait.NextFrameAsync();
+            if (!runtime.IsBattleActive())
+                continue;
+            if (runtime.GetActiveModalId() == "promotion")
+                continue;
             if (runtime.GetBattleState()?.PhaseKind == BattlePhaseKind.ChoosingFacing)
+                continue;
+
+            BattleUnitState waitActor = ResolveManualPlayerActor(runtime);
+            if (waitActor == null || waitActor.unit_id != actor.unit_id)
+                continue;
+
+            int waitCountBefore = GetActionCount(runtime, waitActor.unit_id, WaitActionId);
+            await Input.ClickAsync(battlePanel.resolve_button);
+            await WaitForBattleFactAsync(
+                () =>
+                    !runtime.IsBattleActive()
+                    || runtime.GetActiveModalId() == "promotion"
+                    || runtime.GetBattleState()?.PhaseKind
+                        == BattlePhaseKind.ChoosingFacing
+                    || GetActionCount(runtime, waitActor.unit_id, WaitActionId)
+                        > waitCountBefore,
+                runtime,
+                $"the first real resolve click to begin {waitActor.unit_id}'s wait/facing completion",
+                battlePanel
+            );
+            if (
+                runtime.IsBattleActive()
+                && runtime.GetActiveModalId() != "promotion"
+                && runtime.GetBattleState()?.PhaseKind == BattlePhaseKind.ChoosingFacing
+            )
+            {
                 await Input.ClickAsync(battlePanel.resolve_button);
-            bool waitIssued =
-                !runtime.IsBattleActive()
-                || GetActionCount(runtime, actor.unit_id, WaitActionId) > waitCountBefore;
-            Test.True(waitIssued, "The real resolve button should issue the player's wait command.");
-            if (!waitIssued)
-                return;
+                await WaitForBattleFactAsync(
+                    () =>
+                        !runtime.IsBattleActive()
+                        || runtime.GetActiveModalId() == "promotion"
+                        || GetActionCount(runtime, waitActor.unit_id, WaitActionId)
+                            > waitCountBefore,
+                    runtime,
+                    $"the second real resolve click to confirm {waitActor.unit_id}'s facing and issue wait",
+                    battlePanel
+                );
+            }
             manualActionCount++;
             waitActionCount++;
         }
@@ -207,9 +286,22 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
             _ => false,
         };
 
+        bool isRescueObjective =
+            enteredBattleState.ObjectiveRuntimeState is BattleRescueObjectiveRuntimeState;
+        if (
+            finalDecision?.Outcome != BattleOutcomeKind.PlayerSuccess
+            || !worldResolutionApplied
+        )
+        {
+            throw new InvalidOperationException(
+                $"Battle E2E did not reach persisted player success. outcome={finalDecision?.Outcome ?? BattleOutcomeKind.Unknown}; world_resolution_applied={worldResolutionApplied}; expected_resolution={expectedSuccessResolution}; actions=skill:{skillActionCount},move:{moveActionCount},wait:{waitActionCount},objective:{objectiveInteractionCount},promotion:{promotionConfirmCount}; metrics={DescribePlayerMetrics(runtime)}; last={lastBattleSnapshot}; current={DescribeBattle(runtime)}; logs={DescribeRecentBattleLogs(enteredBattleState)}"
+            );
+        }
         Test.True(
-            skillActionCount > 0,
-            "The completed journey must issue at least one real player skill command."
+            isRescueObjective ? objectiveInteractionCount > 0 : skillActionCount > 0,
+            isRescueObjective
+                ? "The completed rescue journey must issue the real objective interaction through the battle board."
+                : "The completed journey must issue at least one real player skill command."
         );
         Test.True(
             manualActionCount > 0,
@@ -222,17 +314,12 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
         Test.Eq(
             finalDecision?.Outcome ?? BattleOutcomeKind.Unknown,
             BattleOutcomeKind.PlayerSuccess,
-            $"The deterministic UI journey should end in player success. actions=skill:{skillActionCount},move:{moveActionCount},wait:{waitActionCount},promotion:{promotionConfirmCount}; last={lastBattleSnapshot}"
+            $"The deterministic UI journey should end in player success. actions=skill:{skillActionCount},move:{moveActionCount},wait:{waitActionCount},objective:{objectiveInteractionCount},promotion:{promotionConfirmCount}; last={lastBattleSnapshot}"
         );
         Test.True(
             worldResolutionApplied,
             $"Player success should apply the encounter's declared {expectedSuccessResolution} world resolution. encounter={encounterId}, profile={enteredEncounter.encounter_profile_id}"
         );
-        if (
-            finalDecision?.Outcome != BattleOutcomeKind.PlayerSuccess
-            || !worldResolutionApplied
-        )
-            return;
 
         await Wait.UntilAsync(
             () =>
@@ -291,20 +378,154 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
         );
     }
 
+    private async Task WaitForBattleFactAsync(
+        Func<bool> predicate,
+        GameRuntimeFacade runtime,
+        string description,
+        BattleMapPanel battlePanel = null
+    )
+    {
+        try
+        {
+            await Wait.UntilAsync(
+                predicate,
+                UiStateMaxFrames,
+                UiStateTimeoutMsec,
+                description
+            );
+        }
+        catch (TimeoutException exception)
+        {
+            throw new TimeoutException(
+                $"Timed out waiting for {description}. current={DescribeBattle(runtime)}; presentation_busy={battlePanel?.IsPresentationBusy}; selected_skill={runtime.GetSelectedBattleSkillId()}; status={runtime.GetStatusText()}",
+                exception
+            );
+        }
+    }
+
+    private async Task<bool> TryAdvanceRescueObjectiveThroughUiAsync(
+        GameRuntimeFacade runtime,
+        BattleMapPanel battlePanel,
+        BattleUnitState actor
+    )
+    {
+        BattleState state = runtime.GetBattleState();
+        if (
+            state?.ObjectiveRuntimeState is not BattleRescueObjectiveRuntimeState rescue
+            || rescue.TargetSecured
+            || actor.GetCurrentAp() <= 0
+        )
+        {
+            return false;
+        }
+
+        BattleUnitState target = state.GetUnit(rescue.TargetUnitId);
+        if (target?.IsAlive() != true)
+            return false;
+
+        await ClearSelectedSkillThroughUiAsync(runtime, battlePanel);
+        if (
+            battlePanel.IsPresentationBusy
+            || ResolveManualPlayerActor(runtime)?.unit_id != actor.unit_id
+        )
+        {
+            return false;
+        }
+        if (DistanceBetweenUnitAndUnit(actor, target) <= 1)
+        {
+            if (!IsBattleCoordClickable(battlePanel, target.GetAnchorCoord()))
+                return false;
+            int interactCountBefore = GetActionCount(
+                runtime,
+                actor.unit_id,
+                InteractActionId
+            );
+            await ClickBattleCoordAsync(battlePanel, target.GetAnchorCoord());
+            try
+            {
+                await Wait.UntilAsync(
+                () =>
+                    !runtime.IsBattleActive()
+                    || GetActionCount(runtime, actor.unit_id, InteractActionId)
+                        > interactCountBefore,
+                UiStateMaxFrames,
+                UiStateTimeoutMsec,
+                $"the real battle-board click to rescue {target.display_name}"
+                );
+            }
+            catch (TimeoutException exception)
+            {
+                throw new TimeoutException($"Rescue interaction failed: actor={actor.unit_id},ap={actor.GetCurrentAp()},target={target.GetAnchorCoord()},selected={runtime.GetSelectedBattleSkillId()},busy={battlePanel.IsPresentationBusy},status={runtime.GetStatusText()},state={DescribeBattle(runtime)}", exception);
+            }
+            return true;
+        }
+
+        IReadOnlyList<Vector2I> reachableCoords = runtime.GetBattleMovementReachableCoords();
+        Vector2I? approachCoord = reachableCoords
+            .Where(coord =>
+                coord != actor.GetAnchorCoord()
+                && IsBattleCoordClickable(battlePanel, coord)
+            )
+            .Select(coord => new
+            {
+                Coord = coord,
+                TargetDistance = DistanceBetweenCoordAndUnit(coord, target),
+                TravelDistance = ManhattanDistance(actor.GetAnchorCoord(), coord),
+            })
+            .Where(candidate =>
+                candidate.TargetDistance < DistanceBetweenUnitAndUnit(actor, target)
+            )
+            .OrderBy(candidate => candidate.TargetDistance)
+            .ThenByDescending(candidate => candidate.TravelDistance)
+            .ThenBy(candidate => candidate.Coord.X)
+            .ThenBy(candidate => candidate.Coord.Y)
+            .Select(candidate => (Vector2I?)candidate.Coord)
+            .FirstOrDefault();
+        if (!approachCoord.HasValue)
+            return false;
+
+        int moveCountBefore = GetActionCount(runtime, actor.unit_id, MoveActionId);
+        await ClickBattleCoordAsync(battlePanel, approachCoord.Value);
+        await Wait.UntilAsync(
+            () =>
+                !runtime.IsBattleActive()
+                || GetActionCount(runtime, actor.unit_id, MoveActionId) > moveCountBefore,
+            UiStateMaxFrames,
+            UiStateTimeoutMsec,
+            $"the real battle-board click to approach rescue target {target.display_name}"
+        );
+        GetVisitedMoveCoords(actor.unit_id).Add(approachCoord.Value);
+        return true;
+    }
+
     private async Task<bool> TryIssueSkillThroughUiAsync(
         GameRuntimeFacade runtime,
         BattleMapPanel battlePanel,
         BattleUnitState actor
     )
     {
-        await ClearSelectedSkillThroughUiAsync(runtime);
+        await ClearSelectedSkillThroughUiAsync(runtime, battlePanel);
+        if (
+            battlePanel.IsPresentationBusy
+            || ResolveManualPlayerActor(runtime)?.unit_id != actor.unit_id
+        )
+        {
+            return false;
+        }
         int enabledSkillCount = CollectEnabledSkillButtons(battlePanel.skill_grid).Count;
         for (int index = 0; index < enabledSkillCount; index++)
         {
             if (!runtime.IsBattleActive() || ResolveManualPlayerActor(runtime) == null)
                 return false;
 
-            await ClearSelectedSkillThroughUiAsync(runtime);
+            await ClearSelectedSkillThroughUiAsync(runtime, battlePanel);
+            if (
+                battlePanel.IsPresentationBusy
+                || ResolveManualPlayerActor(runtime)?.unit_id != actor.unit_id
+            )
+            {
+                return false;
+            }
             List<BattleSkillSlotButton> currentButtons = CollectEnabledSkillButtons(
                 battlePanel.skill_grid
             );
@@ -313,9 +534,14 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
 
             int skillCountBefore = GetActionCount(runtime, actor.unit_id, SkillActionId);
             await Input.ClickAsync(currentButtons[index]);
-            if (!runtime.IsBattleActive())
-                return true;
-            if (GetActionCount(runtime, actor.unit_id, SkillActionId) > skillCountBefore)
+            if (
+                await DidSkillCommandAdvanceAsync(
+                    runtime,
+                    battlePanel,
+                    actor,
+                    skillCountBefore
+                )
+            )
                 return true;
             if (runtime.GetSelectedBattleSkillId() == "")
                 continue;
@@ -325,13 +551,25 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
                 continue;
 
             await ClickBattleCoordAsync(battlePanel, targetCoord.Value);
-            if (!runtime.IsBattleActive())
-                return true;
-            if (GetActionCount(runtime, actor.unit_id, SkillActionId) > skillCountBefore)
+            if (
+                await DidSkillCommandAdvanceAsync(
+                    runtime,
+                    battlePanel,
+                    actor,
+                    skillCountBefore
+                )
+            )
                 return true;
         }
 
-        await ClearSelectedSkillThroughUiAsync(runtime);
+        await ClearSelectedSkillThroughUiAsync(runtime, battlePanel);
+        if (
+            battlePanel.IsPresentationBusy
+            || ResolveManualPlayerActor(runtime)?.unit_id != actor.unit_id
+        )
+        {
+            return false;
+        }
         Vector2I? directTarget = FindVisibleLivingEnemyCoord(runtime, battlePanel, actor);
         if (directTarget.HasValue)
         {
@@ -341,23 +579,40 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
                 SkillActionId
             );
             await ClickBattleCoordAsync(battlePanel, directTarget.Value);
-            bool directSkillIssued =
-                !runtime.IsBattleActive()
-                || GetActionCount(runtime, actor.unit_id, SkillActionId)
-                    > directSkillCountBefore;
+            bool directSkillIssued = await DidSkillCommandAdvanceAsync(
+                runtime,
+                battlePanel,
+                actor,
+                directSkillCountBefore
+            );
             if (directSkillIssued)
                 return true;
         }
 
-        await ClearSelectedSkillThroughUiAsync(runtime);
-        Vector2I? adjacentEnemyCoord = CardinalDirections
-            .Select(direction => actor.GetAnchorCoord() + direction)
-            .Where(coord =>
-                GetLivingEnemies(runtime, runtime.GetBattleState())
-                    .Any(enemy => enemy.OccupiesCoord(coord))
-            )
-            .Select(coord => (Vector2I?)coord)
-            .FirstOrDefault();
+        await ClearSelectedSkillThroughUiAsync(runtime, battlePanel);
+        if (
+            battlePanel.IsPresentationBusy
+            || ResolveManualPlayerActor(runtime)?.unit_id != actor.unit_id
+        )
+        {
+            return false;
+        }
+        BattleState currentState = runtime.GetBattleState();
+        Vector2I? adjacentEnemyCoord = IsStandardElimination(currentState)
+            ? CardinalDirections
+                .Select(direction => actor.GetAnchorCoord() + direction)
+                .Where(coord =>
+                    GetLivingEnemies(runtime, currentState)
+                        .Any(enemy => enemy.OccupiesCoord(coord))
+                )
+                .Select(coord => (Vector2I?)coord)
+                .FirstOrDefault()
+            : OrderEnemiesForManualTactics(runtime, currentState, actor)
+                .Where(enemy => DistanceBetweenUnitAndUnit(actor, enemy) == 1)
+                .SelectMany(enemy => enemy.GetOccupiedCoordsTyped())
+                .Where(coord => ManhattanDistance(actor.GetAnchorCoord(), coord) == 1)
+                .Select(coord => (Vector2I?)coord)
+                .FirstOrDefault();
         if (!adjacentEnemyCoord.HasValue)
             return false;
 
@@ -373,68 +628,172 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
                 > directionalSkillCountBefore;
     }
 
+    private async Task<bool> DidSkillCommandAdvanceAsync(
+        GameRuntimeFacade runtime,
+        BattleMapPanel battlePanel,
+        BattleUnitState actor,
+        int skillCountBefore
+    )
+    {
+        if (!runtime.IsBattleActive())
+            return true;
+        if (battlePanel.IsPresentationBusy)
+        {
+            await WaitForBattleFactAsync(
+                () => !runtime.IsBattleActive() || !battlePanel.IsPresentationBusy,
+                runtime,
+                $"the presentation triggered while trying {actor.unit_id}'s skill",
+                battlePanel
+            );
+        }
+        if (!runtime.IsBattleActive())
+            return true;
+        return GetActionCount(runtime, actor.unit_id, SkillActionId) > skillCountBefore
+            || ResolveManualPlayerActor(runtime)?.unit_id != actor.unit_id;
+    }
+
     private async Task<bool> TryIssueMoveThroughUiAsync(
         GameRuntimeFacade runtime,
         BattleMapPanel battlePanel,
         BattleUnitState actor
     )
     {
-        await ClearSelectedSkillThroughUiAsync(runtime);
+        await ClearSelectedSkillThroughUiAsync(runtime, battlePanel);
+        if (
+            battlePanel.IsPresentationBusy
+            || ResolveManualPlayerActor(runtime)?.unit_id != actor.unit_id
+        )
+        {
+            return false;
+        }
         BattleState state = runtime.GetBattleState();
         if (state == null)
             return false;
 
-        List<BattleUnitState> enemies = GetLivingEnemies(runtime, state);
+        List<BattleUnitState> enemies = OrderEnemiesForManualTactics(runtime, state, actor);
         if (enemies.Count == 0)
             return false;
 
-        _visitedMoveCoords.Add(actor.GetAnchorCoord());
-        int currentDistance = enemies.Min(enemy => DistanceBetweenUnitAndUnit(actor, enemy));
+        BattleUnitState focusEnemy = enemies[0];
+        BattleUnitState defenseTarget = ResolveDefenseTarget(state);
+        bool standardElimination = IsStandardElimination(state);
+        HashSet<Vector2I> visitedCoords = GetVisitedMoveCoords(actor.unit_id);
+        visitedCoords.Add(actor.GetAnchorCoord());
+        int currentDistance = standardElimination
+            ? enemies.Min(enemy => DistanceBetweenUnitAndUnit(actor, enemy))
+            : DistanceBetweenUnitAndUnit(actor, focusEnemy);
+        int currentDefenseDistance = defenseTarget != null
+            ? DistanceBetweenUnitAndUnit(actor, defenseTarget)
+            : int.MaxValue;
         IReadOnlyList<Vector2I> reachableCoords = runtime.GetBattleMovementReachableCoords();
-        Vector2I? cardinalMoveCoord = CardinalDirections
-            .Select(direction => actor.GetAnchorCoord() + direction)
-            .Where(coord => reachableCoords.Contains(coord))
-            .Select(coord => new
-            {
-                Coord = coord,
-                EnemyDistance = enemies.Min(enemy => DistanceBetweenCoordAndUnit(coord, enemy)),
-                Visited = _visitedMoveCoords.Contains(coord),
-            })
-            .Where(candidate => !candidate.Visited || candidate.EnemyDistance < currentDistance)
-            .OrderBy(candidate => candidate.EnemyDistance)
-            .ThenBy(candidate => candidate.Visited)
-            .ThenBy(candidate => candidate.Coord.X)
-            .ThenBy(candidate => candidate.Coord.Y)
-            .Select(candidate => (Vector2I?)candidate.Coord)
-            .FirstOrDefault();
-        if (cardinalMoveCoord.HasValue)
+
+        if (defenseTarget == null && state.ObjectiveRuntimeState is not BattleBossObjectiveRuntimeState)
         {
-            int cardinalMoveCountBefore = GetActionCount(
+            Vector2I? cardinalMoveCoord = CardinalDirections
+                .Select(direction => actor.GetAnchorCoord() + direction)
+                .Where(reachableCoords.Contains)
+                .Select(coord => new
+                {
+                    Coord = coord,
+                    EnemyDistance = standardElimination
+                        ? enemies.Min(enemy => DistanceBetweenCoordAndUnit(coord, enemy))
+                        : DistanceBetweenCoordAndUnit(coord, focusEnemy),
+                    Visited = visitedCoords.Contains(coord),
+                })
+                .Where(candidate =>
+                    !candidate.Visited || candidate.EnemyDistance < currentDistance
+                )
+                .OrderBy(candidate => candidate.EnemyDistance)
+                .ThenBy(candidate => candidate.Visited)
+                .ThenBy(candidate => candidate.Coord.X)
+                .ThenBy(candidate => candidate.Coord.Y)
+                .Select(candidate => (Vector2I?)candidate.Coord)
+                .FirstOrDefault();
+            if (cardinalMoveCoord.HasValue)
+            {
+                int cardinalMoveCountBefore = GetActionCount(
+                    runtime,
+                    actor.unit_id,
+                    MoveActionId
+                );
+                await Input.TapKeyAsync(
+                    KeyForDirection(cardinalMoveCoord.Value - actor.GetAnchorCoord())
+                );
+                bool cardinalMoveIssued =
+                    !runtime.IsBattleActive()
+                    || GetActionCount(runtime, actor.unit_id, MoveActionId)
+                        > cardinalMoveCountBefore;
+                if (cardinalMoveIssued)
+                    visitedCoords.Add(cardinalMoveCoord.Value);
+                return cardinalMoveIssued;
+            }
+
+            Vector2I? fallbackMoveCoord = reachableCoords
+                .Where(coord =>
+                    coord != actor.GetAnchorCoord()
+                    && IsBattleCoordClickable(battlePanel, coord)
+                )
+                .Select(coord => new
+                {
+                    Coord = coord,
+                    EnemyDistance = standardElimination
+                        ? enemies.Min(enemy => DistanceBetweenCoordAndUnit(coord, enemy))
+                        : DistanceBetweenCoordAndUnit(coord, focusEnemy),
+                    Visited = visitedCoords.Contains(coord),
+                })
+                .Where(candidate =>
+                    !candidate.Visited || candidate.EnemyDistance < currentDistance
+                )
+                .OrderBy(candidate => candidate.EnemyDistance)
+                .ThenBy(candidate => candidate.Visited)
+                .ThenBy(candidate => candidate.Coord.X)
+                .ThenBy(candidate => candidate.Coord.Y)
+                .Select(candidate => (Vector2I?)candidate.Coord)
+                .FirstOrDefault();
+            if (!fallbackMoveCoord.HasValue)
+                return false;
+
+            int fallbackMoveCountBefore = GetActionCount(
                 runtime,
                 actor.unit_id,
                 MoveActionId
             );
-            await Input.TapKeyAsync(KeyForDirection(cardinalMoveCoord.Value - actor.GetAnchorCoord()));
-            bool cardinalMoveIssued =
+            await ClickBattleCoordAsync(battlePanel, fallbackMoveCoord.Value);
+            bool fallbackMoveIssued =
                 !runtime.IsBattleActive()
                 || GetActionCount(runtime, actor.unit_id, MoveActionId)
-                    > cardinalMoveCountBefore;
-            if (cardinalMoveIssued)
-                _visitedMoveCoords.Add(cardinalMoveCoord.Value);
-            return cardinalMoveIssued;
+                    > fallbackMoveCountBefore;
+            if (fallbackMoveIssued)
+                visitedCoords.Add(fallbackMoveCoord.Value);
+            return fallbackMoveIssued;
         }
 
         Vector2I? moveCoord = reachableCoords
-            .Where(coord => coord != actor.GetAnchorCoord() && IsBattleCoordClickable(battlePanel, coord))
+            .Where(coord =>
+                coord != actor.GetAnchorCoord()
+                && IsBattleCoordClickable(battlePanel, coord)
+            )
             .Select(coord => new
             {
                 Coord = coord,
-                EnemyDistance = enemies.Min(enemy => DistanceBetweenCoordAndUnit(coord, enemy)),
+                EnemyDistance = DistanceBetweenCoordAndUnit(coord, focusEnemy),
+                DefenseDistance = defenseTarget != null
+                    ? DistanceBetweenCoordAndUnit(coord, defenseTarget)
+                    : int.MaxValue,
                 TravelDistance = ManhattanDistance(actor.GetAnchorCoord(), coord),
-                Visited = _visitedMoveCoords.Contains(coord),
+                Visited = visitedCoords.Contains(coord),
             })
-            .Where(candidate => !candidate.Visited || candidate.EnemyDistance < currentDistance)
+            .Where(candidate =>
+                !candidate.Visited
+                || candidate.EnemyDistance < currentDistance
+                || (
+                    defenseTarget != null
+                    && candidate.EnemyDistance == currentDistance
+                    && candidate.DefenseDistance < currentDefenseDistance
+                )
+            )
             .OrderBy(candidate => candidate.EnemyDistance)
+            .ThenBy(candidate => candidate.DefenseDistance)
             .ThenBy(candidate => candidate.Visited)
             .ThenByDescending(candidate => candidate.TravelDistance)
             .ThenBy(candidate => candidate.Coord.X)
@@ -450,21 +809,53 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
             !runtime.IsBattleActive()
             || GetActionCount(runtime, actor.unit_id, MoveActionId) > moveCountBefore;
         if (issued)
-            _visitedMoveCoords.Add(moveCoord.Value);
+            visitedCoords.Add(moveCoord.Value);
         return issued;
     }
 
-    private async Task ClearSelectedSkillThroughUiAsync(GameRuntimeFacade runtime)
+    private async Task ClearSelectedSkillThroughUiAsync(
+        GameRuntimeFacade runtime,
+        BattleMapPanel battlePanel
+    )
     {
-        if (!runtime.IsBattleActive() || runtime.GetSelectedBattleSkillId() == "")
-            return;
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            if (!runtime.IsBattleActive() || runtime.GetSelectedBattleSkillId() == "")
+                return;
 
-        await Input.TapKeyAsync(Key.Escape);
-        await Wait.UntilAsync(
-            () => !runtime.IsBattleActive() || runtime.GetSelectedBattleSkillId() == "",
-            UiStateMaxFrames,
-            UiStateTimeoutMsec,
-            "the real Escape input to clear the selected battle skill"
+            await WaitForBattleFactAsync(
+                () =>
+                    !runtime.IsBattleActive()
+                    || runtime.GetBattleState()?.PhaseKind != BattlePhaseKind.UnitActing
+                    || !battlePanel.IsPresentationBusy,
+                runtime,
+                "battle presentation to finish before clearing the selected skill",
+                battlePanel
+            );
+            if (
+                !runtime.IsBattleActive()
+                || runtime.GetBattleState()?.PhaseKind != BattlePhaseKind.UnitActing
+                || runtime.GetSelectedBattleSkillId() == ""
+            )
+            {
+                return;
+            }
+
+            await Input.TapKeyAsync(Key.Escape);
+            await WaitForBattleFactAsync(
+                () =>
+                    !runtime.IsBattleActive()
+                    || runtime.GetBattleState()?.PhaseKind != BattlePhaseKind.UnitActing
+                    || runtime.GetSelectedBattleSkillId() == ""
+                    || battlePanel.IsPresentationBusy,
+                runtime,
+                "the real Escape input to clear the selected battle skill",
+                battlePanel
+            );
+        }
+
+        throw new InvalidOperationException(
+            $"Three real Escape attempts did not clear the battle skill. current={DescribeBattle(runtime)}; presentation_busy={battlePanel.IsPresentationBusy}; selected_skill={runtime.GetSelectedBattleSkillId()}; status={runtime.GetStatusText()}"
         );
     }
 
@@ -493,7 +884,7 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
         await Wait.NextFrameAsync();
     }
 
-    private async Task CompleteKnownPostBattleModalsAsync(
+    private protected async Task CompleteKnownPostBattleModalsAsync(
         WorldMapSystem worldMap,
         GameRuntimeFacade runtime
     )
@@ -550,6 +941,7 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
                 || runtime.GetBattleState()?.PhaseKind == BattlePhaseKind.ChoosingFacing)
             && battlePanel != null
             && battlePanel.IsVisibleInTree()
+            && !battlePanel.IsPresentationBusy
             && battlePanel.IsBattleRenderContentReady()
             && IsClickable(battlePanel, battlePanel.resolve_button)
             && battlePanel.map_viewport_container != null
@@ -611,6 +1003,57 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
             .ToList();
     }
 
+    private static List<BattleUnitState> OrderEnemiesForManualTactics(
+        GameRuntimeFacade runtime,
+        BattleState state,
+        BattleUnitState actor
+    )
+    {
+        List<BattleUnitState> enemies = GetLivingEnemies(runtime, state);
+        if (actor == null || enemies.Count <= 1)
+            return enemies;
+
+        return state.ObjectiveRuntimeState switch
+        {
+            BattleBossObjectiveRuntimeState boss => enemies
+                .OrderBy(enemy => enemy.unit_id == boss.TargetUnitId ? 1 : 0)
+                .ThenBy(enemy => DistanceBetweenUnitAndUnit(actor, enemy))
+                .ThenBy(enemy => enemy.unit_id.ToString(), StringComparer.Ordinal)
+                .ToList(),
+            BattleDefenseObjectiveRuntimeState defense => enemies
+                .OrderBy(enemy =>
+                    state.GetUnit(defense.TargetUnitId) is BattleUnitState defenseTarget
+                        ? DistanceBetweenUnitAndUnit(defenseTarget, enemy)
+                        : int.MaxValue
+                )
+                .ThenBy(enemy => DistanceBetweenUnitAndUnit(actor, enemy))
+                .ThenBy(enemy => enemy.unit_id.ToString(), StringComparer.Ordinal)
+                .ToList(),
+            _ => enemies
+                .OrderBy(enemy => DistanceBetweenUnitAndUnit(actor, enemy))
+                .ThenBy(enemy => enemy.unit_id.ToString(), StringComparer.Ordinal)
+                .ToList(),
+        };
+    }
+
+    private static BattleUnitState ResolveDefenseTarget(BattleState state) =>
+        state?.ObjectiveRuntimeState is BattleDefenseObjectiveRuntimeState defense
+            ? state.GetUnit(defense.TargetUnitId)
+            : null;
+
+    private static bool IsStandardElimination(BattleState state) =>
+        state?.ObjectiveRuntimeState is BattleEliminationObjectiveRuntimeState;
+
+    private HashSet<Vector2I> GetVisitedMoveCoords(StringName unitId)
+    {
+        if (!_visitedMoveCoordsByUnit.TryGetValue(unitId, out HashSet<Vector2I> coords))
+        {
+            coords = new HashSet<Vector2I>();
+            _visitedMoveCoordsByUnit[unitId] = coords;
+        }
+        return coords;
+    }
+
     private static Vector2I? FindVisibleSelectedEnemyTarget(
         GameRuntimeFacade runtime,
         BattleMapPanel battlePanel,
@@ -620,18 +1063,39 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
         BattleState state = runtime.GetBattleState();
         if (state == null)
             return null;
-        List<BattleUnitState> enemies = GetLivingEnemies(runtime, state);
-        return runtime
+        if (IsStandardElimination(state))
+        {
+            List<BattleUnitState> enemies = GetLivingEnemies(runtime, state);
+            return runtime
+                .GetBattleOverlayTargetCoords()
+                .Where(coord =>
+                    enemies.Any(enemy => enemy.OccupiesCoord(coord))
+                    && IsBattleCoordClickable(battlePanel, coord)
+                )
+                .OrderBy(coord => ManhattanDistance(actor.GetAnchorCoord(), coord))
+                .ThenBy(coord => coord.X)
+                .ThenBy(coord => coord.Y)
+                .Select(coord => (Vector2I?)coord)
+                .FirstOrDefault();
+        }
+        HashSet<Vector2I> overlayCoords = runtime
             .GetBattleOverlayTargetCoords()
-            .Where(coord =>
-                enemies.Any(enemy => enemy.OccupiesCoord(coord))
-                && IsBattleCoordClickable(battlePanel, coord)
-            )
-            .OrderBy(coord => ManhattanDistance(actor.GetAnchorCoord(), coord))
-            .ThenBy(coord => coord.X)
-            .ThenBy(coord => coord.Y)
-            .Select(coord => (Vector2I?)coord)
-            .FirstOrDefault();
+            .Where(coord => IsBattleCoordClickable(battlePanel, coord))
+            .ToHashSet();
+        foreach (BattleUnitState enemy in OrderEnemiesForManualTactics(runtime, state, actor))
+        {
+            Vector2I? targetCoord = enemy
+                .GetOccupiedCoordsTyped()
+                .Where(overlayCoords.Contains)
+                .OrderBy(coord => ManhattanDistance(actor.GetAnchorCoord(), coord))
+                .ThenBy(coord => coord.X)
+                .ThenBy(coord => coord.Y)
+                .Select(coord => (Vector2I?)coord)
+                .FirstOrDefault();
+            if (targetCoord.HasValue)
+                return targetCoord;
+        }
+        return null;
     }
 
     private static Vector2I? FindVisibleLivingEnemyCoord(
@@ -643,14 +1107,31 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
         BattleState state = runtime.GetBattleState();
         if (state == null)
             return null;
-        return GetLivingEnemies(runtime, state)
-            .SelectMany(enemy => enemy.GetOccupiedCoordsTyped())
-            .Where(coord => IsBattleCoordClickable(battlePanel, coord))
-            .OrderBy(coord => ManhattanDistance(actor.GetAnchorCoord(), coord))
-            .ThenBy(coord => coord.X)
-            .ThenBy(coord => coord.Y)
-            .Select(coord => (Vector2I?)coord)
-            .FirstOrDefault();
+        if (IsStandardElimination(state))
+        {
+            return GetLivingEnemies(runtime, state)
+                .SelectMany(enemy => enemy.GetOccupiedCoordsTyped())
+                .Where(coord => IsBattleCoordClickable(battlePanel, coord))
+                .OrderBy(coord => ManhattanDistance(actor.GetAnchorCoord(), coord))
+                .ThenBy(coord => coord.X)
+                .ThenBy(coord => coord.Y)
+                .Select(coord => (Vector2I?)coord)
+                .FirstOrDefault();
+        }
+        foreach (BattleUnitState enemy in OrderEnemiesForManualTactics(runtime, state, actor))
+        {
+            Vector2I? targetCoord = enemy
+                .GetOccupiedCoordsTyped()
+                .Where(coord => IsBattleCoordClickable(battlePanel, coord))
+                .OrderBy(coord => ManhattanDistance(actor.GetAnchorCoord(), coord))
+                .ThenBy(coord => coord.X)
+                .ThenBy(coord => coord.Y)
+                .Select(coord => (Vector2I?)coord)
+                .FirstOrDefault();
+            if (targetCoord.HasValue)
+                return targetCoord;
+        }
+        return null;
     }
 
     private static bool IsBattleCoordClickable(BattleMapPanel battlePanel, Vector2I coord)
@@ -769,18 +1250,25 @@ public partial class run_battle_round_trip_e2e : run_enter_battle_e2e
         BattleMetricsState metrics = runtime?.GetBattleRuntime()?.GetBattleMetricsTyped();
         if (metrics == null)
             return "metrics=null";
-        BattleMetricEntry entry = metrics.Units.Values.FirstOrDefault(candidate =>
-            candidate != null
-            && string.Equals(
-                candidate.FactionId,
-                runtime.GetPlayerFactionId(),
-                StringComparison.Ordinal
+        List<BattleMetricEntry> entries = metrics
+            .Units.Values.Where(candidate =>
+                candidate != null
+                && string.Equals(
+                    candidate.FactionId,
+                    runtime.GetPlayerFactionId(),
+                    StringComparison.Ordinal
+                )
+            )
+            .OrderBy(candidate => candidate.UnitId, StringComparer.Ordinal)
+            .ToList();
+        if (entries.Count == 0)
+            return "player_metrics=missing";
+        return string.Join(
+            " | ",
+            entries.Select(entry =>
+                $"{entry.UnitId}:actions=[{FormatCounts(entry.ActionCounts)}],attempts=[{FormatCounts(entry.SkillAttemptCounts)}],success=[{FormatCounts(entry.SkillSuccessCounts)}],damage={entry.TotalDamageDone},taken={entry.TotalDamageTaken},kills={entry.KillCount},deaths={entry.DeathCount}"
             )
         );
-        if (entry == null)
-            return "player_metrics=missing";
-        return
-            $"actions=[{FormatCounts(entry.ActionCounts)}],attempts=[{FormatCounts(entry.SkillAttemptCounts)}],success=[{FormatCounts(entry.SkillSuccessCounts)}],damage={entry.TotalDamageDone},taken={entry.TotalDamageTaken},kills={entry.KillCount},deaths={entry.DeathCount}";
     }
 
     private static string DescribeRecentBattleLogs(BattleState state)

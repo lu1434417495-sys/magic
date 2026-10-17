@@ -21,7 +21,7 @@ SPEC.loader.exec_module(runner)
 
 
 class E2eSuiteRunnerTests(unittest.TestCase):
-	def test_registry_exposes_five_public_scenarios_and_seven_process_steps(self) -> None:
+	def test_registry_exposes_nine_public_scenarios_and_seventeen_process_steps(self) -> None:
 		self.assertEqual(
 			(
 				"cold_boot",
@@ -29,11 +29,15 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 				"world_save_round_trip",
 				"enter_battle",
 				"battle_round_trip",
+				"quest_opening_journey",
+				"controlled_boss_objective",
+				"controlled_defense_objective",
+				"controlled_rescue_objective",
 			),
 			tuple(scenario.name for scenario in runner.E2E_SCENARIOS),
 		)
 		self.assertEqual(
-			7,
+			17,
 			sum(len(scenario.steps) for scenario in runner.E2E_SCENARIOS),
 		)
 		new_and_load = runner.select_scenarios(["new_and_load"], "")[0]
@@ -96,6 +100,7 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 				"42.5",
 				"--fail-on-output-error",
 				"--lifecycle-correctness",
+				"--native",
 			]
 		)
 
@@ -104,6 +109,7 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 		self.assertEqual(42.5, args.test_timeout_seconds)
 		self.assertTrue(args.fail_on_output_error)
 		self.assertTrue(args.lifecycle_correctness)
+		self.assertTrue(args.native)
 
 	def test_parser_rejects_non_finite_or_non_positive_timeout(self) -> None:
 		for value in ("0", "-1", "nan", "inf", "-inf"):
@@ -260,8 +266,11 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 					env: dict[str, str],
 					_realtime: bool,
 					_timeout: float,
+					*,
+					headless: bool,
 				):
 					calls.append((test_path, dict(env)))
+					self.assertTrue(headless)
 					return 0, "", "", ()
 
 				scenario = runner.select_scenarios([scenario_name], "")[0]
@@ -277,6 +286,7 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 						Path(temp_dir),
 						True,
 						30.0,
+						False,
 						False,
 						False,
 						False,
@@ -299,6 +309,44 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 				)
 				self.assertTrue(all(result.returncode == 0 for result in results))
 
+	def test_native_mode_is_forwarded_as_the_inverse_headless_process_flag(self) -> None:
+		scenario = runner.select_scenarios(["cold_boot"], "")[0]
+		observed_headless: list[bool] = []
+
+		def completed_process(
+			_godot,
+			_repo,
+			_test_path,
+			_env,
+			_realtime,
+			_timeout,
+			*,
+			headless,
+		):
+			observed_headless.append(headless)
+			return 0, "", "", ()
+
+		with tempfile.TemporaryDirectory() as temp_dir, mock.patch.object(
+			runner.regression_runner,
+			"run_godot_process",
+			side_effect=completed_process,
+		), contextlib.redirect_stdout(io.StringIO()):
+			for native in (False, True):
+				runner.run_scenarios(
+					"godot",
+					Path.cwd(),
+					(scenario,),
+					Path(temp_dir),
+					False,
+					30.0,
+					False,
+					False,
+					False,
+					native,
+				)
+
+		self.assertEqual([True, False], observed_headless)
+
 	def test_generic_output_gate_is_optional_but_lifecycle_fatal_is_always_enforced(self) -> None:
 		scenario = runner.select_scenarios(["cold_boot"], "")[0]
 		step = scenario.steps[0]
@@ -311,10 +359,10 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 				return_value=(0, "", "ERROR: broken scene\n", generic_marker),
 			):
 				permissive = runner.run_e2e_step(
-					"godot", Path.cwd(), scenario, step, run_root, False, 30, False, False
+					"godot", Path.cwd(), scenario, step, run_root, False, 30, False, False, False
 				)
 				strict = runner.run_e2e_step(
-					"godot", Path.cwd(), scenario, step, run_root, True, 30, False, False
+					"godot", Path.cwd(), scenario, step, run_root, True, 30, False, False, False
 				)
 
 			with mock.patch.object(
@@ -323,7 +371,7 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 				return_value=(0, "", "GodotObject.Finalize()\n", ()),
 			):
 				lifecycle = runner.run_e2e_step(
-					"godot", Path.cwd(), scenario, step, run_root, False, 30, False, False
+					"godot", Path.cwd(), scenario, step, run_root, False, 30, False, False, False
 				)
 
 		self.assertEqual(0, permissive.returncode)
@@ -338,7 +386,17 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 	def test_failure_skips_dependent_steps_and_can_continue_with_next_scenario(self) -> None:
 		calls: list[str] = []
 
-		def process_result(_godot, _repo, test_path, _env, _realtime, _timeout):
+		def process_result(
+			_godot,
+			_repo,
+			test_path,
+			_env,
+			_realtime,
+			_timeout,
+			*,
+			headless,
+		):
+			self.assertTrue(headless)
 			calls.append(test_path)
 			if test_path.endswith("run_new_game_e2e.cs"):
 				return 7, "", "", ()
@@ -357,6 +415,7 @@ class E2eSuiteRunnerTests(unittest.TestCase):
 				Path(temp_dir),
 				False,
 				30,
+				False,
 				False,
 				False,
 				False,

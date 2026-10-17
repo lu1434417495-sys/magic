@@ -16,19 +16,45 @@ public partial class run_enter_battle_e2e : E2eSceneTree
 
     private sealed record RoutePlan(EncounterAnchorData Target, List<Vector2I> Steps);
 
+    private protected sealed record EnteredEncounterJourney(
+        Vector2I StartCoord,
+        EncounterAnchorData Target,
+        IReadOnlyList<Vector2I> Steps
+    );
+
     private protected override string ScenarioLabel => "E2E world map to battle";
 
     private protected override async Task RunScenarioAsync()
     {
         WorldMapSystem worldMap = await CreateTestGameThroughUiAsync("E2E Battler");
+        await EnterEncounterThroughUiAsync(worldMap);
+    }
+
+    private protected async Task<EnteredEncounterJourney> EnterEncounterThroughUiAsync(
+        WorldMapSystem worldMap,
+        StringName requiredEncounterProfileId = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(worldMap);
         GameRuntimeFacade runtime = worldMap._runtime;
         GameSession gameSession = worldMap._game_session;
         WorldRuntimeData worldData = runtime.GetActiveWorldRuntimeData();
-        RoutePlan route = FindRouteToEncounter(runtime, worldData);
+        Vector2I startCoord = runtime.GetPlayerCoord();
+        RoutePlan route = FindRouteToEncounter(
+            runtime,
+            worldData,
+            requiredEncounterProfileId
+        );
 
-        Test.True(route != null, "Generated test world should expose a safe route to a wild encounter.");
+        string profileContext = requiredEncounterProfileId == ""
+            ? "a wild encounter"
+            : $"encounter profile {requiredEncounterProfileId}";
+        Test.True(
+            route != null,
+            $"Generated test world should expose a safe route to {profileContext}."
+        );
         if (route == null)
-            return;
+            return null;
 
         Vector2I expectedCoord = runtime.GetPlayerCoord();
         foreach (Vector2I nextCoord in route.Steps)
@@ -124,11 +150,13 @@ public partial class run_enter_battle_e2e : E2eSceneTree
             worldMap.submap_entry_window.Visible,
             "Battle-start confirmation should close after the real button click."
         );
+        return new EnteredEncounterJourney(startCoord, route.Target, route.Steps);
     }
 
     private static RoutePlan FindRouteToEncounter(
         GameRuntimeFacade runtime,
-        WorldRuntimeData worldData
+        WorldRuntimeData worldData,
+        StringName requiredEncounterProfileId
     )
     {
         Vector2I start = runtime.GetPlayerCoord();
@@ -139,6 +167,10 @@ public partial class run_enter_battle_e2e : E2eSceneTree
                 && anchor.encounter_kind == SingleEncounterKind
                 && anchor.suppressed_until_step <= worldData.WorldStep
                 && anchor.world_coord != start
+                && (
+                    requiredEncounterProfileId == ""
+                    || anchor.encounter_profile_id == requiredEncounterProfileId
+                )
             )
             .OrderBy(anchor => ManhattanDistance(start, anchor.world_coord))
             .ThenBy(anchor => anchor.entity_id.ToString(), StringComparer.Ordinal);

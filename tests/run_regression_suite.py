@@ -312,9 +312,14 @@ def run_godot_process(
 	env: dict[str, str] | None,
 	realtime_output: bool,
 	test_timeout_seconds: float,
+	headless: bool = True,
 ) -> tuple[int, str, str, tuple[str, ...]]:
+	command = [godot_command]
+	if headless:
+		command.append("--headless")
+	command.extend(("--script", test_path))
 	process = subprocess.Popen(
-		[godot_command, "--headless", "--script", test_path],
+		command,
 		cwd=repo_root,
 		env=env,
 		stdout=subprocess.PIPE,

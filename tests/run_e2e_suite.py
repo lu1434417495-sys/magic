@@ -32,6 +32,7 @@ class E2eScenario:
 	sandbox_group: str
 	steps: tuple[E2eStep, ...]
 	deterministic_seed: int | None = None
+	requires_native: bool = False
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,97 @@ E2E_SCENARIOS = (
 		),
 		deterministic_seed=39208,
 	),
+	E2eScenario(
+		name="quest_opening_journey",
+		description=(
+			"Create a new game through the rendered UI, accept the village chief's first "
+			"quest, defeat a wolf pack, return, and claim the opening rewards."
+		),
+		sandbox_group="quest_opening_journey",
+		steps=(
+			E2eStep(
+				"quest_opening_journey",
+				"tests/e2e/run_quest_opening_journey_e2e.cs",
+			),
+		),
+		deterministic_seed=39208,
+		requires_native=True,
+	),
+	E2eScenario(
+		name="controlled_boss_objective",
+		description=(
+			"Prepare a clearly labelled controlled small-world save, accept the production "
+			"rift boss contract through native UI, win by real battle input, clear its world "
+			"anchor, and verify both quest and world state after a cold-process UI load."
+		),
+		sandbox_group="controlled_boss_objective",
+		steps=(
+			E2eStep(
+				"controlled_fixture",
+				"tests/e2e/run_controlled_quest_encounter_fixture_e2e.cs",
+			),
+			E2eStep(
+				"native_objective",
+				"tests/e2e/run_controlled_quest_encounter_native_e2e.cs",
+			),
+			E2eStep(
+				"reload_verification",
+				"tests/e2e/run_controlled_quest_encounter_reload_e2e.cs",
+			),
+		),
+		deterministic_seed=78131,
+		requires_native=True,
+	),
+	E2eScenario(
+		name="controlled_defense_objective",
+		description=(
+			"Prepare a controlled small-world save, accept the border-defense contract "
+			"through native UI, defend the scout through real battle input, and cold-load "
+			"the persisted completed objective plus cleared world anchor."
+		),
+		sandbox_group="controlled_defense_objective",
+		steps=(
+			E2eStep(
+				"controlled_fixture",
+				"tests/e2e/run_controlled_quest_encounter_fixture_e2e.cs",
+			),
+			E2eStep(
+				"native_objective",
+				"tests/e2e/run_controlled_quest_encounter_native_e2e.cs",
+			),
+			E2eStep(
+				"reload_verification",
+				"tests/e2e/run_controlled_quest_encounter_reload_e2e.cs",
+			),
+		),
+		deterministic_seed=78132,
+		requires_native=True,
+	),
+	E2eScenario(
+		name="controlled_rescue_objective",
+		description=(
+			"Prepare a controlled small-world save, accept the missing-child contract "
+			"through native UI, perform the rescue through real battle-board input, and "
+			"cold-load the persisted encounter objective plus cleared world anchor."
+		),
+		sandbox_group="controlled_rescue_objective",
+		steps=(
+			E2eStep(
+				"controlled_fixture",
+				"tests/e2e/run_controlled_quest_encounter_fixture_e2e.cs",
+			),
+			E2eStep(
+				"native_objective",
+				"tests/e2e/run_controlled_quest_encounter_native_e2e.cs",
+			),
+			E2eStep(
+				"reload_verification",
+				"tests/e2e/run_controlled_quest_encounter_reload_e2e.cs",
+			),
+		),
+		deterministic_seed=78133,
+		requires_native=True,
+	),
 )
 
 
@@ -175,6 +267,19 @@ def build_parser() -> argparse.ArgumentParser:
 		"--keep-user-data",
 		action="store_true",
 		help="Keep the unique per-run user-data sandbox after a successful run.",
+	)
+	parser.add_argument(
+		"--native",
+		action="store_true",
+		help="Run with the rendered Godot display instead of --headless.",
+	)
+	parser.add_argument(
+		"--capture-dir",
+		default="",
+		help=(
+			"Absolute directory outside the repository for rendered quest screenshots. "
+			"Sets MAGIC_QUEST_CAPTURE_DIR for child processes."
+		),
 	)
 	return parser
 
@@ -271,6 +376,7 @@ def run_e2e_step(
 	test_timeout_seconds: float,
 	verbose: bool,
 	lifecycle_correctness: bool,
+	native: bool,
 	base_env: dict[str, str] | None = None,
 ) -> E2eStepResult:
 	env, group_dir = prepare_sandbox_group_env(
@@ -290,6 +396,7 @@ def run_e2e_step(
 		env,
 		verbose,
 		test_timeout_seconds,
+		headless=not native,
 	)
 	lifecycle_fatal_lines = regression_runner.find_lifecycle_fatal_lines(stdout, stderr)
 	output_error_lines = detected_output_errors if fail_on_output_error else ()
@@ -343,6 +450,7 @@ def run_scenarios(
 	verbose: bool,
 	lifecycle_correctness: bool,
 	stop_on_failure: bool,
+	native: bool,
 	base_env: dict[str, str] | None = None,
 ) -> list[E2eStepResult]:
 	results: list[E2eStepResult] = []
@@ -367,6 +475,7 @@ def run_scenarios(
 				test_timeout_seconds,
 				verbose,
 				lifecycle_correctness,
+				native,
 				base_env,
 			)
 			results.append(result)
@@ -399,9 +508,16 @@ def main(argv: list[str] | None = None) -> int:
 	if args.list_scenarios:
 		print_scenario_list(scenarios)
 		return 0
+	if not args.scenario and not args.pattern and not args.native:
+		scenarios = tuple(scenario for scenario in scenarios if not scenario.requires_native)
 	if not scenarios:
 		print("No matching E2E scenarios found.", file=sys.stderr)
 		return 1
+	if any(scenario.requires_native for scenario in scenarios) and not args.native:
+		required = ", ".join(
+			scenario.name for scenario in scenarios if scenario.requires_native
+		)
+		parser.error(f"Rendered E2E scenario(s) require --native: {required}.")
 
 	repo_root = SCRIPT_ROOT.parent
 	missing_paths = validate_runner_paths(repo_root, scenarios)
@@ -415,8 +531,24 @@ def main(argv: list[str] | None = None) -> int:
 		print(f"Godot executable not found: {args.godot}", file=sys.stderr)
 		return 1
 
+	base_env = dict(os.environ)
+	if args.capture_dir:
+		capture_dir = Path(args.capture_dir)
+		if not capture_dir.is_absolute():
+			parser.error("--capture-dir must be an absolute path.")
+		capture_dir = capture_dir.resolve()
+		try:
+			capture_dir.relative_to(repo_root.resolve())
+		except ValueError:
+			pass
+		else:
+			parser.error("--capture-dir must be outside the repository.")
+		capture_dir.mkdir(parents=True, exist_ok=True)
+		base_env["MAGIC_QUEST_CAPTURE_DIR"] = str(capture_dir)
+
 	run_user_data_root = create_isolated_user_data_root(args.user_data_root)
 	print(f"Isolated Godot user-data root: {run_user_data_root}", flush=True)
+	print(f"Godot display mode: {'native' if args.native else 'headless'}", flush=True)
 	results: list[E2eStepResult] = []
 	unexpected_failure = False
 	try:
@@ -430,6 +562,8 @@ def main(argv: list[str] | None = None) -> int:
 			args.verbose,
 			args.lifecycle_correctness,
 			args.stop_on_failure,
+			args.native,
+			base_env,
 		)
 	except Exception:
 		unexpected_failure = True

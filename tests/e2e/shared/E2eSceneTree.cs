@@ -127,6 +127,21 @@ public abstract partial class E2eSceneTree : LifecycleTestSceneTree
         string displayName
     )
     {
+        return await CreateGameThroughUiAsync(displayName, useSmallPreset: false);
+    }
+
+    private protected async Task<WorldMapSystem> CreateSmallGameThroughUiAsync(
+        string displayName
+    )
+    {
+        return await CreateGameThroughUiAsync(displayName, useSmallPreset: true);
+    }
+
+    private async Task<WorldMapSystem> CreateGameThroughUiAsync(
+        string displayName,
+        bool useSmallPreset
+    )
+    {
         RequireIsolatedUserData();
         if (string.IsNullOrWhiteSpace(displayName))
             throw new ArgumentException("Character display name is required.", nameof(displayName));
@@ -134,8 +149,25 @@ public abstract partial class E2eSceneTree : LifecycleTestSceneTree
             throw new ArgumentOutOfRangeException(nameof(displayName), "Character display name exceeds the UI limit.");
 
         LoginScreen login = await LoadProjectMainSceneAsync<LoginScreen>();
-        await WaitForClickableAsync(login.test_button, "login TestButton");
-        await _input.ClickAsync(login.test_button);
+        if (useSmallPreset)
+        {
+            await WaitForClickableAsync(login.start_button, "login StartButton");
+            await _input.ClickAsync(login.start_button);
+            WorldPresetPickerWindow picker = login.world_preset_picker_window;
+            await _wait.UntilAsync(
+                () =>
+                    IsLiveVisible(picker)
+                    && picker.GetSelectedItemId() == new StringName("small"),
+                DefaultUiTimeoutFrames,
+                "world-preset picker to select the default small preset"
+            );
+            await _input.ClickAsync(picker.GetNode<Button>("%ConfirmButton"));
+        }
+        else
+        {
+            await WaitForClickableAsync(login.test_button, "login TestButton");
+            await _input.ClickAsync(login.test_button);
+        }
 
         CharacterCreationWindow creationWindow = login.character_creation_window;
         await _wait.UntilAsync(
@@ -190,6 +222,54 @@ public abstract partial class E2eSceneTree : LifecycleTestSceneTree
                 && worldMap.battle_map_panel != null,
             WorldReadyTimeoutFrames,
             "world-map runtime and primary UI bindings"
+        );
+        return worldMap;
+    }
+
+    private protected async Task<WorldMapSystem> LoadOnlySaveThroughUiAsync()
+    {
+        RequireIsolatedUserData();
+        LoginScreen login = await LoadProjectMainSceneAsync<LoginScreen>();
+        GameSession gameSession = Root.GetNodeOrNull<GameSession>("GameSession");
+        if (gameSession == null)
+            throw new InvalidOperationException(
+                "Save-load E2E requires the canonical GameSession autoload."
+            );
+
+        System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>> slots =
+            gameSession.ListSaveSlotsPlain();
+        if (slots.Count != 1)
+            throw new InvalidOperationException(
+                $"Save-load E2E requires exactly one isolated slot, but found {slots.Count}."
+            );
+
+        await WaitForClickableAsync(login.load_button, "login LoadButton");
+        await _input.ClickAsync(login.load_button);
+        SaveListWindow saveList = login.save_list_window;
+        await _wait.UntilAsync(
+            () =>
+                IsLiveVisible(saveList)
+                && saveList.GetSelectedItemId() != (StringName)"",
+            DefaultUiTimeoutFrames,
+            "save list to select the only isolated slot"
+        );
+        Button confirmButton = saveList.GetNode<Button>("%ConfirmButton");
+        await WaitForClickableAsync(confirmButton, "save-list ConfirmButton");
+        await _input.ClickAsync(confirmButton);
+
+        WorldMapSystem worldMap = await WaitForCurrentSceneAsync<WorldMapSystem>(
+            "loaded save to enter the world-map scene",
+            WorldReadyTimeoutFrames
+        );
+        await _wait.UntilAsync(
+            () =>
+                GodotObject.IsInstanceValid(worldMap)
+                && worldMap._runtime != null
+                && worldMap._game_session != null
+                && worldMap.world_map_view != null
+                && worldMap.battle_map_panel != null,
+            WorldReadyTimeoutFrames,
+            "loaded world-map runtime and primary UI bindings"
         );
         return worldMap;
     }
