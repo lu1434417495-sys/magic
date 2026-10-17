@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "flame_mage_set",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_flame_mage_ash_bottle",
+      "icon_id": "mage_fireball",
+      "display_name": "灰烬之瓶",
+      "description": "2 AP，0 MP，世界日一次。选择6格内落点，半径3格内敌人承受3D10火焰伤害；敏捷DC16成功减半。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "flame_mage_set",
+        "fire"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_flame_mage_ash_bottle",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 6,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "area_pattern": "radius",
+        "area_value": 3,
+        "area_origin_mode": "target",
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "fire",
+            "dice_count": 3,
+            "dice_sides": 10,
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "fireball",
+            "save_partial_on_success": true,
+            "effect_target_team_filter": "enemy"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_flame_mage_ring_2_ready",
+      "icon_id": "mage_fireball",
+      "display_name": "回焰准备",
+      "description": "1 AP，0 MP，每日一次。进入120 TU回焰准备。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "flame_mage_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_flame_mage_ring_2_ready",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_flame_mage_origin_burst",
+      "icon_id": "mage_fireball",
+      "display_name": "原点复生爆发",
+      "description": "复生时以原点为中心，半径3格敌人承受3D6火焰伤害；敏捷DC16成功减半。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "flame_mage_set",
+        "fire"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_flame_mage_origin_burst",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "area_pattern": "radius",
+        "area_value": 3,
+        "area_origin_mode": "target",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "fire",
+            "dice_count": 3,
+            "dice_sides": 6,
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "fireball",
+            "save_partial_on_success": true,
+            "effect_target_team_filter": "enemy"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

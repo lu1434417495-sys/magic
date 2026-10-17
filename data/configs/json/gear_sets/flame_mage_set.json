@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "flame_mage_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "flame_mage_set",
+      "display_name": "灰烬之环·不灭薪火",
+      "description": "十件火焰法师传奇套装；套装阈值为3/6/9/10件。",
+      "member_item_ids": [
+        "armor_flame_mage_head",
+        "armor_flame_mage_body",
+        "armor_flame_mage_hands",
+        "armor_flame_mage_feet",
+        "acc_flame_mage_cloak_4",
+        "acc_flame_mage_necklace_4",
+        "acc_flame_mage_ring_1_4",
+        "acc_flame_mage_ring_2_4",
+        "acc_flame_mage_trinket_4",
+        "acc_flame_mage_badge_4"
+      ],
+      "usage_anchor_item_id": "armor_flame_mage_body",
+      "thresholds": [
+        {
+          "threshold_id": "ashen_law",
+          "required_piece_count": 3,
+          "display_name": "灰烬法统",
+          "description": "所有法术命中与动态豁免DC+1，火系额外+1。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.flame_mage.3.ashen_law"
+          ]
+        },
+        {
+          "threshold_id": "hearth_transmission",
+          "required_piece_count": 6,
+          "display_name": "薪火相传",
+          "description": "法术伤害+10%，火系+25%；后续火系法术每目标首次主火焰段追加2D6。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.flame_mage.6.hearth_transmission"
+          ]
+        },
+        {
+          "threshold_id": "ember_return",
+          "required_piece_count": 9,
+          "display_name": "焰流归源",
+          "description": "法术MP减耗10%，火系20%；满足条件时返还已付MP的25%，每次最多12，每战3次。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.flame_mage.9.ember_return"
+          ]
+        },
+        {
+          "threshold_id": "undying_spark",
+          "required_piece_count": 10,
+          "display_name": "不灭薪火",
+          "description": "法术伤害+20%，火系+50%；自身火焰伤害忽略火焰减半。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.flame_mage.10.undying_spark"
+          ]
+        }
+      ]
+    }
+  ]
+}
