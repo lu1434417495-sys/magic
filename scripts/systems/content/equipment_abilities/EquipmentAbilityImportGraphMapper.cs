@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-internal static class EquipmentAbilityImportGraphMapper
+internal static partial class EquipmentAbilityImportGraphMapper
 {
 
     internal static EquipmentAbilityContentPackImportModel FromDto(
@@ -59,10 +59,23 @@ internal static class EquipmentAbilityImportGraphMapper
             required_item_tags = MapStringNames(value.RequiredItemTags),
             supported_equipment_type_ids = MapStringNames(value.SupportedEquipmentTypeIds),
             activation_status_id = value.ActivationStatusId ?? "",
+            charge_profiles = Map(value.ChargeProfiles, static (item, _) => FromDto(item)),
+            melee_bursts = Map(value.MeleeBursts, static (item, _) => FromDto(item)),
+            damage_resonances = Map(value.DamageResonances, static (item, _) => FromDto(item)),
+            temporal_profiles = Map(value.TemporalProfiles, static (item, _) => FromDto(item)),
+            exploration_modifiers = Map(value.ExplorationModifiers, static (item, _) => FromDto(item)),
+            save_modifiers = Map(value.SaveModifiers, static (item, _) => FromDto(item)),
             state_schemas = Map(value.StateSchemas, (item, index) => FromDto(item, context, $"{pointer}/state_schemas/{index}", diagnostics)),
             reactions = Map(value.Reactions, (item, index) => FromDto(item, context, $"{pointer}/reactions/{index}", diagnostics)),
             fatal_intercepts = Map(value.FatalIntercepts, (item, index) => FromDto(item, context, $"{pointer}/fatal_intercepts/{index}", diagnostics)),
             mitigation_auras = Map(value.MitigationAuras, (item, index) => FromDto(item, context, $"{pointer}/mitigation_auras/{index}", diagnostics)),
+            rescue_relocations = Map(value.RescueRelocations, static (item, _) => FromDto(item)),
+            spell_modifiers = Map(value.SpellModifiers, static (item, _) => FromDto(item)),
+            ranged_modifiers = Map(value.RangedModifiers, (item, index) => FromDto(item, context, $"{pointer}/ranged_modifiers/{index}", diagnostics)),
+            environmental_modifiers = Map(value.EnvironmentalModifiers, static (item, _) => FromDto(item)),
+            incoming_damage_conversions = Map(value.IncomingDamageConversions, static (item, _) => FromDto(item)),
+            movement_cost_auras = Map(value.MovementCostAuras, static (item, _) => FromDto(item)),
+            ignored_terrain_move_cost_surcharges = MapStringNames(value.IgnoredTerrainMoveCostSurcharges),
             movement_trails = Map(value.MovementTrails, (item, index) => FromDto(item, context, $"{pointer}/movement_trails/{index}", diagnostics)),
             granted_actions = Map(value.GrantedActions, (item, index) => FromDto(item, context, $"{pointer}/granted_actions/{index}", diagnostics)),
             temporal_progress_modifiers = Map(value.TemporalProgressModifiers, (item, index) => FromDto(item, context, $"{pointer}/temporal_progress_modifiers/{index}", diagnostics)),
@@ -87,10 +100,23 @@ internal static class EquipmentAbilityImportGraphMapper
             RequiredItemTags = MapStringNamesToText(value.required_item_tags),
             SupportedEquipmentTypeIds = MapStringNamesToText(value.supported_equipment_type_ids),
             ActivationStatusId = value.activation_status_id,
+            ChargeProfiles = Map(value.charge_profiles, static (item, _) => ToDto(item)),
+            MeleeBursts = Map(value.melee_bursts, static (item, _) => ToDto(item)),
+            DamageResonances = Map(value.damage_resonances, static (item, _) => ToDto(item)),
+            TemporalProfiles = Map(value.temporal_profiles, static (item, _) => ToDto(item)),
+            ExplorationModifiers = Map(value.exploration_modifiers, static (item, _) => ToDto(item)),
+            SaveModifiers = Map(value.save_modifiers, static (item, _) => ToDto(item)),
             StateSchemas = Map(value.state_schemas, static (item, _) => ToDto(item)),
             Reactions = Map(value.reactions, static (item, _) => ToDto(item)),
             FatalIntercepts = Map(value.fatal_intercepts, static (item, _) => ToDto(item)),
             MitigationAuras = Map(value.mitigation_auras, static (item, _) => ToDto(item)),
+            RescueRelocations = Map(value.rescue_relocations, static (item, _) => ToDto(item)),
+            SpellModifiers = Map(value.spell_modifiers, static (item, _) => ToDto(item)),
+            RangedModifiers = Map(value.ranged_modifiers, static (item, _) => ToDto(item)),
+            EnvironmentalModifiers = Map(value.environmental_modifiers, static (item, _) => ToDto(item)),
+            IncomingDamageConversions = Map(value.incoming_damage_conversions, static (item, _) => ToDto(item)),
+            MovementCostAuras = Map(value.movement_cost_auras, static (item, _) => ToDto(item)),
+            IgnoredTerrainMoveCostSurcharges = MapStringNamesToText(value.ignored_terrain_move_cost_surcharges),
             MovementTrails = Map(value.movement_trails, static (item, _) => ToDto(item)),
             GrantedActions = Map(value.granted_actions, static (item, _) => ToDto(item)),
             TemporalProgressModifiers = Map(value.temporal_progress_modifiers, static (item, _) => ToDto(item)),
@@ -116,6 +142,9 @@ internal static class EquipmentAbilityImportGraphMapper
             timing = value.Timing ?? "",
             priority = value.Priority,
             once_scope = value.OnceScope ?? "",
+            cooldown_tu = value.CooldownTu,
+            radius = value.Radius,
+            target_team_filter = value.TargetTeamFilter ?? "",
             requires_player_confirmation = value.RequiresPlayerConfirmation,
             condition_group = value.ConditionGroup == null ? null! : FromDto(value.ConditionGroup, context, $"{pointer}/condition_group", diagnostics),
             roll_gate = value.RollGate == null ? null! : FromDto(value.RollGate, context, $"{pointer}/roll_gate", diagnostics),
@@ -135,6 +164,9 @@ internal static class EquipmentAbilityImportGraphMapper
             Timing = value.timing,
             Priority = value.priority,
             OnceScope = value.once_scope,
+            CooldownTu = value.cooldown_tu,
+            Radius = value.radius,
+            TargetTeamFilter = value.target_team_filter ?? "",
             RequiresPlayerConfirmation = value.requires_player_confirmation,
             ConditionGroup = value.condition_group == null ? null! : ToDto(value.condition_group),
             RollGate = value.roll_gate == null ? null! : ToDto(value.roll_gate),
@@ -444,6 +476,7 @@ internal static class EquipmentAbilityImportGraphMapper
             damage_type = value.DamageType ?? "",
             damage_type_mode = value.DamageTypeMode ?? "",
             require_weapon_damage = value.RequireWeaponDamage,
+            allow_equipment_triggered_skill = value.AllowEquipmentTriggeredSkill,
             subtract = value.Subtract,
             replacement_group_id = value.ReplacementGroupId ?? "",
             replacement_priority = value.ReplacementPriority,
@@ -463,6 +496,7 @@ internal static class EquipmentAbilityImportGraphMapper
             DamageType = value.damage_type,
             DamageTypeMode = value.damage_type_mode,
             RequireWeaponDamage = value.require_weapon_damage,
+            AllowEquipmentTriggeredSkill = value.allow_equipment_triggered_skill,
             Subtract = value.subtract,
             ReplacementGroupId = value.replacement_group_id,
             ReplacementPriority = value.replacement_priority,
@@ -553,6 +587,8 @@ internal static class EquipmentAbilityImportGraphMapper
         {
             target_selector = value.TargetSelector ?? "",
             dice = value.Dice == null ? null! : FromDto(value.Dice, context, $"{pointer}/dice", diagnostics),
+            attribute_modifier_id = value.AttributeModifierId ?? "",
+            clamp_attribute_bonus_at_zero = value.ClampAttributeBonusAtZero,
         };
     }
 
@@ -563,6 +599,8 @@ internal static class EquipmentAbilityImportGraphMapper
         {
             TargetSelector = value.target_selector,
             Dice = value.dice == null ? null! : ToDto(value.dice),
+            AttributeModifierId = value.attribute_modifier_id ?? "",
+            ClampAttributeBonusAtZero = value.clamp_attribute_bonus_at_zero,
         };
     }
 
@@ -829,6 +867,8 @@ internal static class EquipmentAbilityImportGraphMapper
             stack_limit = value.StackLimit,
             display_label = value.DisplayLabel,
             attack_roll_penalty = value.AttackRollPenalty,
+            attack_roll_bonus = value.AttackRollBonus,
+            save_bonus = value.SaveBonus,
             armor_class_bonus_per_stack = value.ArmorClassBonusPerStack,
             source_bound_attack_roll_penalty = value.SourceBoundAttackRollPenalty,
             source_bound_attack_roll_penalty_min_stacks = value.SourceBoundAttackRollPenaltyMinStacks,
@@ -876,6 +916,8 @@ internal static class EquipmentAbilityImportGraphMapper
             StackLimit = value.stack_limit,
             DisplayLabel = value.display_label,
             AttackRollPenalty = value.attack_roll_penalty,
+            AttackRollBonus = value.attack_roll_bonus,
+            SaveBonus = value.save_bonus,
             ArmorClassBonusPerStack = value.armor_class_bonus_per_stack,
             SourceBoundAttackRollPenalty = value.source_bound_attack_roll_penalty,
             SourceBoundAttackRollPenaltyMinStacks = value.source_bound_attack_roll_penalty_min_stacks,
@@ -995,6 +1037,7 @@ internal static class EquipmentAbilityImportGraphMapper
             mirror_status_stack_behavior = value.MirrorStatusStackBehavior ?? "",
             mirror_status_stack_limit = value.MirrorStatusStackLimit,
             mirror_status_display_label = value.MirrorStatusDisplayLabel,
+            mirror_status_heal_multiplier_percent = value.MirrorStatusHealMultiplierPercent,
             clear_status_ids_on_replace = MapStringNames(value.ClearStatusIdsOnReplace),
         };
     }
@@ -1015,6 +1058,7 @@ internal static class EquipmentAbilityImportGraphMapper
             MirrorStatusStackBehavior = value.mirror_status_stack_behavior,
             MirrorStatusStackLimit = value.mirror_status_stack_limit,
             MirrorStatusDisplayLabel = value.mirror_status_display_label,
+            MirrorStatusHealMultiplierPercent = value.mirror_status_heal_multiplier_percent,
             ClearStatusIdsOnReplace = MapStringNamesToText(value.clear_status_ids_on_replace),
         };
     }
@@ -1605,6 +1649,11 @@ internal static class EquipmentAbilityImportGraphMapper
             roll_gate = value.RollGate == null ? null! : FromDto(value.RollGate, context, $"{pointer}/roll_gate", diagnostics),
             recovery_kind = value.RecoveryKind ?? "",
             recovery_dice = value.RecoveryDice == null ? null! : FromDto(value.RecoveryDice, context, $"{pointer}/recovery_dice", diagnostics),
+            recovery_minimum_hp = value.RecoveryMinimumHp,
+            upgrade_trait_id = value.UpgradeTraitId ?? "",
+            upgraded_recovery_minimum_hp = value.UpgradedRecoveryMinimumHp,
+            upgraded_safe_teleport_radius = value.UpgradedSafeTeleportRadius,
+            origin_burst_skill_id = value.OriginBurstSkillId ?? "",
             recovery_percent_basis_points = value.RecoveryPercentBasisPoints,
             success_actions = Map(value.SuccessActions, (item, index) => FromDto(item, context, $"{pointer}/success_actions/{index}", diagnostics)),
         };
@@ -1624,6 +1673,11 @@ internal static class EquipmentAbilityImportGraphMapper
             RollGate = value.roll_gate == null ? null! : ToDto(value.roll_gate),
             RecoveryKind = value.recovery_kind,
             RecoveryDice = value.recovery_dice == null ? null! : ToDto(value.recovery_dice),
+            RecoveryMinimumHp = value.recovery_minimum_hp,
+            UpgradeTraitId = value.upgrade_trait_id,
+            UpgradedRecoveryMinimumHp = value.upgraded_recovery_minimum_hp,
+            UpgradedSafeTeleportRadius = value.upgraded_safe_teleport_radius,
+            OriginBurstSkillId = value.origin_burst_skill_id,
             RecoveryPercentBasisPoints = value.recovery_percent_basis_points,
             SuccessActions = Map(value.success_actions, static (item, _) => ToDto(item)),
         };
@@ -1659,6 +1713,38 @@ internal static class EquipmentAbilityImportGraphMapper
             TargetTeamFilter = value.target_team_filter,
             DamageTag = value.damage_tag,
             MitigationTier = value.mitigation_tier,
+            Label = value.label,
+        };
+    }
+
+    internal static EquipmentMovementCostAuraImportModel FromDto(
+        EquipmentMovementCostAuraJsonDto value
+    )
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return new EquipmentMovementCostAuraImportModel
+        {
+            aura_id = value.AuraId ?? "",
+            radius = value.Radius,
+            target_team_filter = value.TargetTeamFilter ?? "",
+            move_cost_delta = value.MoveCostDelta,
+            does_not_stack_with_status_ids = MapStringNames(value.DoesNotStackWithStatusIds),
+            label = value.Label ?? "",
+        };
+    }
+
+    internal static EquipmentMovementCostAuraJsonDto ToDto(
+        EquipmentMovementCostAuraImportModel value
+    )
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return new EquipmentMovementCostAuraJsonDto
+        {
+            AuraId = value.aura_id,
+            Radius = value.radius,
+            TargetTeamFilter = value.target_team_filter,
+            MoveCostDelta = value.move_cost_delta,
+            DoesNotStackWithStatusIds = MapStringNamesToText(value.does_not_stack_with_status_ids),
             Label = value.label,
         };
     }

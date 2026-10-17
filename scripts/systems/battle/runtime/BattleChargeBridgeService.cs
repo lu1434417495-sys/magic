@@ -162,6 +162,15 @@ internal sealed class BattleChargeBridgeService
             ?._equipment_ability_runtime_service
             ?.ApplyMovementTrails(sourceUnit, executedPath, skillId, batch);
 
+    void IBattleChargeRuntimePort.NotifyEquipmentUnitEnterRadius(
+        BattleUnitState enteredUnit,
+        Vector2I previousAnchor,
+        BattleEventBatch batch
+    ) =>
+        _runtime
+            ?._equipment_ability_runtime_service
+            ?.ResolveUnitEnterRadius(enteredUnit, previousAnchor, batch);
+
     StringName IBattleChargeRuntimePort.ResolveEffectTargetFilter(
         SkillDefinition skillDefinition,
         CombatEffectDefinition effectDefinition

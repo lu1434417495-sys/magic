@@ -40,6 +40,8 @@ internal interface IBattleSkillPreviewRuntimePort
 
     BattleChargeResolver GetChargeResolver();
 
+    IBattleEquipmentSaveModifierQuery GetEquipmentSaveModifierQuery();
+
     SkillDefinition GetSkillDefinition(StringName skillId);
 
     BattleStatusTickAdvancePreview PreviewStatusTickAdvance(

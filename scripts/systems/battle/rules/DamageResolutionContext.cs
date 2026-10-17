@@ -21,6 +21,10 @@ internal sealed class DamageResolutionContext
     public bool DispatchEvents { get; }
     public StringName EquipmentSlotOverride { get; }
     public BattleState BattleState { get; }
+    internal BattleIncomingDamageConversionRollSnapshot IncomingConversionRollSnapshot { get; }
+    internal int FrozenStatusSpellDamagePercentBonus { get; }
+    internal bool FrozenStatusSpellIgnoreHalfResistance { get; }
+    internal BattleDamageMultiplierPolicy DamageMultiplierPolicy { get; }
     internal bool IsPreview { get; }
     internal bool IsDetachedPreview { get; }
     internal int DetachedPreviewDepth { get; }
@@ -45,7 +49,11 @@ internal sealed class DamageResolutionContext
         int detachedPreviewDepth = 0,
         bool forcedMoveApplied = false,
         bool hasAttackCheck = false,
-        BattleDamageOriginKind damageOriginKind = BattleDamageOriginKind.Unknown
+        BattleDamageOriginKind damageOriginKind = BattleDamageOriginKind.Unknown,
+        BattleIncomingDamageConversionRollSnapshot incomingConversionRollSnapshot = null,
+        int frozenStatusSpellDamagePercentBonus = 0,
+        bool frozenStatusSpellIgnoreHalfResistance = false,
+        BattleDamageMultiplierPolicy damageMultiplierPolicy = BattleDamageMultiplierPolicy.Normal
     )
     {
         DamageRollMode = damageRollMode == "" ? DefaultDamageRollMode : damageRollMode;
@@ -67,6 +75,10 @@ internal sealed class DamageResolutionContext
         DamageApplicationHookOrigin = damageApplicationHookOrigin ?? BattleEffectOrigin.PlayerCommand();
         HasAttackCheck = hasAttackCheck;
         DamageOriginKind = damageOriginKind;
+        IncomingConversionRollSnapshot = incomingConversionRollSnapshot;
+        FrozenStatusSpellDamagePercentBonus = frozenStatusSpellDamagePercentBonus;
+        FrozenStatusSpellIgnoreHalfResistance = frozenStatusSpellIgnoreHalfResistance;
+        DamageMultiplierPolicy = damageMultiplierPolicy;
     }
 
     public static DamageResolutionContext Empty() =>
@@ -157,7 +169,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -182,7 +197,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -210,7 +228,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -234,7 +255,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -261,7 +285,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -285,7 +312,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -309,7 +339,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -333,7 +366,10 @@ internal sealed class DamageResolutionContext
             Math.Max(detachedPreviewDepth, 0),
             ForcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -357,7 +393,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             forcedMoveApplied,
             HasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -381,7 +420,10 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             hasAttackCheck,
-            DamageOriginKind
+            DamageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
 
@@ -407,9 +449,38 @@ internal sealed class DamageResolutionContext
             DetachedPreviewDepth,
             ForcedMoveApplied,
             HasAttackCheck,
-            damageOriginKind
+            damageOriginKind,
+            IncomingConversionRollSnapshot,
+            FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance,
+            DamageMultiplierPolicy
         );
     }
+
+    internal DamageResolutionContext WithIncomingConversionRollSnapshot(
+        BattleIncomingDamageConversionRollSnapshot snapshot) => new(
+            DamageRollMode, CriticalHit, AttackSuccess, SecondaryHitSuccess,
+            SkillId, SourceSkillLevel, SaveRollOverrides, DispatchEvents,
+            EquipmentSlotOverride, DamageApplicationHookBatch, DamageApplicationHookOrigin,
+            BattleState, IsPreview, IsDetachedPreview, DetachedPreviewDepth,
+            ForcedMoveApplied, HasAttackCheck, DamageOriginKind, snapshot, FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance, DamageMultiplierPolicy);
+
+    internal DamageResolutionContext WithFrozenStatusSpellModifier(int damagePercentBonus, bool ignoreHalfResistance) => new(
+        DamageRollMode, CriticalHit, AttackSuccess, SecondaryHitSuccess,
+        SkillId, SourceSkillLevel, SaveRollOverrides, DispatchEvents,
+        EquipmentSlotOverride, DamageApplicationHookBatch, DamageApplicationHookOrigin,
+        BattleState, IsPreview, IsDetachedPreview, DetachedPreviewDepth,
+        ForcedMoveApplied, HasAttackCheck, DamageOriginKind, IncomingConversionRollSnapshot,
+        Math.Max(damagePercentBonus, 0), ignoreHalfResistance, DamageMultiplierPolicy);
+
+    internal DamageResolutionContext WithDamageMultiplierPolicy(
+        BattleDamageMultiplierPolicy policy
+    ) => new(
+        DamageRollMode, CriticalHit, AttackSuccess, SecondaryHitSuccess,
+        SkillId, SourceSkillLevel, SaveRollOverrides, DispatchEvents,
+        EquipmentSlotOverride, DamageApplicationHookBatch, DamageApplicationHookOrigin,
+        BattleState, IsPreview, IsDetachedPreview, DetachedPreviewDepth,
+        ForcedMoveApplied, HasAttackCheck, DamageOriginKind, IncomingConversionRollSnapshot,
+        FrozenStatusSpellDamagePercentBonus, FrozenStatusSpellIgnoreHalfResistance, policy);
 
     public BattleSaveContext ToBattleSaveContext() =>
         new(SkillId, SaveRollOverrides ?? Array.Empty<int>());

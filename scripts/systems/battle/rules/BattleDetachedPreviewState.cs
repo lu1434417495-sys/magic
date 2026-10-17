@@ -64,6 +64,10 @@ internal sealed class BattleDetachedPreviewState
             }
             detached.SetUnits(units);
             detached.ReplaceTemporaryEdgeFeaturesTyped(sourceState.GetTemporaryEdgeFeaturesTyped());
+            var barriers = new List<KeyValuePair<StringName, BattleBarrierInstanceState>>();
+            foreach (var barrier in sourceState.LayeredBarrierStore.ValuesSorted())
+                barriers.Add(new KeyValuePair<StringName, BattleBarrierInstanceState>(barrier.BarrierInstanceId, barrier));
+            detached.ReplaceLayeredBarrierFieldsTyped(barriers);
         }
 
         foreach (BattleUnitState required in requiredUnits ?? System.Array.Empty<BattleUnitState>())

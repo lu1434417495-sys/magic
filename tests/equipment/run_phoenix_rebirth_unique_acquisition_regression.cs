@@ -54,11 +54,11 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 .GetContentCatalogTyped()
                 .GetGearSetDefinitionsTyped()[WorldUniqueEquipmentPoolState.PhoenixRebirthPoolId];
             IReadOnlyList<EquipmentInstanceState> seededInstances = pool.SnapshotInstances();
-            _test.Eq(seededInstances.Count, 10, "新存档必须且只初始生成十件凤凰套装实例。");
+            _test.Eq(seededInstances.Count, 20, "新存档应初始化两个已注册唯一套装的二十件实例。");
             _test.Eq(
                 pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Reserve),
-                10,
-                "初始十件实例应全部位于隐藏储备池。"
+                20,
+                "初始二十件实例应全部位于隐藏储备池。"
             );
 
             var expectedItems = new HashSet<StringName>(phoenixSet.MemberItemIds);
@@ -69,8 +69,9 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
             );
             foreach (EquipmentInstanceState instance in seededInstances)
             {
-                actualItems.Add(instance.item_id);
                 instanceIds.Add(instance.instance_id);
+                if (expectedItems.Contains(instance.item_id))
+                    actualItems.Add(instance.item_id);
                 _test.Eq(
                     instance.rarity,
                     (int)EquipmentInstanceState.RarityTier.LEGENDARY,
@@ -86,8 +87,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                     $"{instance.item_id} 的已有 equipment_roll trait 应在池中可重载。"
                 );
             }
-            _test.Eq(actualItems.Count, expectedItems.Count, "储备池应覆盖套装十个不同 member_item_id。");
-            _test.Eq(instanceIds.Count, 10, "储备池十件装备应各有不同且稳定的 instance_id。");
+            _test.Eq(actualItems.Count, expectedItems.Count, "储备池应覆盖凤凰套装十个不同 member_item_id。");
+            _test.Eq(instanceIds.Count, 20, "储备池二十件装备应各有不同且稳定的 instance_id。");
             foreach (StringName memberItemId in expectedItems)
                 _test.True(actualItems.Contains(memberItemId), $"储备池缺少套装成员 {memberItemId}。");
 
@@ -178,7 +179,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 1
             );
             _test.True(purchase.Ok, $"正式商店购买应成功：{purchase.Message}");
-            _test.Eq(runtimePool.RemainingInstanceCount, 9, "购买应使 world pool 10→9。");
+            _test.Eq(runtimePool.RemainingInstanceCount, 19, "购买应使 world pool 20→19。");
             _test.Eq(
                 runtimePool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
                 0,
@@ -207,7 +208,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 ) == null,
                 "卖回后玩家仓库不应继续持有该实例。"
             );
-            _test.Eq(runtimePool.RemainingInstanceCount, 10, "卖回应把原实例重新纳入世界池。");
+            _test.Eq(runtimePool.RemainingInstanceCount, 20, "卖回应把原实例重新纳入世界池。");
             _test.Eq(
                 runtimePool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
                 1,
@@ -367,7 +368,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 ) == null,
                 "raw AddItem 失败不得向仓库伪造池实例。"
             );
-            _test.Eq(pool.RemainingInstanceCount, 10, "raw AddItem 失败不得消耗 world pool。");
+            _test.Eq(pool.RemainingInstanceCount, 20, "raw AddItem 失败不得消耗 world pool。");
 
             EquipmentInstanceState emptyId = EquipmentInstanceState.CreateTransientInstance(
                 seeded.item_id
@@ -401,7 +402,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
             PartyWarehouseService.WarehouseAddItemResult legalResult =
                 warehouse.AddEquipmentInstanceTyped(transferred);
             _test.Eq(legalResult.AddedQuantity, 1, "持有稳定 ID 的合法池实例应允许入仓。");
-            _test.Eq(pool.RemainingInstanceCount, 9, "合法转移应只从池移走一件。");
+            _test.Eq(pool.RemainingInstanceCount, 19, "合法转移应只从池移走一件。");
             AssertSameEquipmentInstance(
                 seeded,
                 FindWarehouseInstance(
@@ -447,8 +448,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
         _test.True(decoded?.UniqueEquipmentPool != null, "玩家手改重复实例不应触发全局去重或拒绝加载。");
         _test.Eq(
             decoded?.UniqueEquipmentPool?.RemainingInstanceCount ?? 0,
-            11,
-            "玩家手改出来的第十一条实例应原样保留。"
+            21,
+            "玩家手改出来的第二十一条实例应原样保留。"
         );
     }
 
@@ -483,7 +484,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
         WorldRuntimeData reloaded = ReadSessionWorldData(session);
         _test.False(
             reloaded?.HasUniqueEquipmentPool ?? true,
-            "LoadSave 不得给旧存档回填凤凰套装。"
+            "LoadSave 不得给旧存档回填任何已注册唯一套装。"
         );
     }
 
@@ -514,7 +515,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
             var seededIds = new HashSet<StringName>();
             foreach (EquipmentInstanceState instance in before)
                 seededIds.Add(instance.instance_id);
-            _test.Eq(pool?.RemainingInstanceCount ?? -1, 10, "正式击杀掉落前池应有十件原实例。");
+            _test.Eq(pool?.RemainingInstanceCount ?? -1, 20, "正式击杀掉落前池应有二十件原实例。");
 
             BattleRuntimeModule battleRuntime = runtime.GetBattleRuntime();
             InjectRandomEquipmentEnemyTemplate(
@@ -550,7 +551,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 0,
                 "BattleRuntimeLootResolver 只冻结请求，不得提前调用普通生成器。"
             );
-            _test.Eq(pool?.RemainingInstanceCount ?? -1, 10, "resolver 阶段不得提前消费 world pool。");
+            _test.Eq(pool?.RemainingInstanceCount ?? -1, 20, "resolver 阶段不得提前消费 world pool。");
 
             GameRuntimeBattleLootCommitService.BattleLootCommitResult commit =
                 BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, resolution, out _);
@@ -561,7 +562,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 0,
                 "命中凤凰成员时绝不能调用 EquipmentDropService 生成新实例。"
             );
-            _test.Eq(pool?.RemainingInstanceCount ?? -1, 9, "随机掉落应从储备池移走一个原实例。");
+            _test.Eq(pool?.RemainingInstanceCount ?? -1, 19, "随机掉落应从储备池移走一个原实例。");
             _test.Eq(
                 resolution.loot_entries.Count,
                 1,
@@ -667,7 +668,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                     0,
                     "显式凤凰成员无 reserve 实例时普通 generator 调用数必须保持 0。"
                 );
-                _test.Eq(pool?.RemainingInstanceCount ?? -1, 9, "显式缺货请求不得继续消耗池。");
+                _test.Eq(pool?.RemainingInstanceCount ?? -1, 19, "显式缺货请求不得继续消耗池。");
                 _test.Eq(
                     CountWarehouseInstancesByItem(
                         session.GetPartyState().warehouse_state,

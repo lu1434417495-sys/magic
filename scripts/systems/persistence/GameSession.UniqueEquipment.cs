@@ -5,7 +5,22 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public partial class GameSession
 {
-    private static readonly StringName PhoenixRebirthSetId = "phoenix_rebirth_set";
+    private const int UniqueEquipmentSetMemberCount = 10;
+    private const string NewWorldUniqueEquipmentPoolId = "world_unique_equipment_pool";
+    private static readonly IReadOnlyList<StringName> RegisteredWorldUniqueEquipmentSetIds =
+        Array.AsReadOnly(
+            new StringName[]
+            {
+                "phoenix_rebirth_set",
+                "frost_warden_set",
+                "flame_mage_set",
+                "silvermoon_ranger_set",
+                "storm_walker_set",
+            }
+        );
+
+    internal static IReadOnlyList<StringName> GetRegisteredWorldUniqueEquipmentSetIds() =>
+        RegisteredWorldUniqueEquipmentSetIds;
 
     private int InitializeNewWorldUniqueEquipmentPool()
     {
@@ -14,30 +29,39 @@ public partial class GameSession
 
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSets =
             GetContentCatalogTyped().GetGearSetDefinitionsTyped();
-        if (
-            !gearSets.TryGetValue(PhoenixRebirthSetId, out GearSetDefinition phoenixSet)
-            || phoenixSet == null
-            || phoenixSet.MemberItemIds.Count != 10
-        )
-        {
-            return (int)Error.InvalidData;
-        }
-
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = GetItemDefsTyped();
-        var instances = new List<EquipmentInstanceState>(phoenixSet.MemberItemIds.Count);
-        using var traitRollService = new EquipmentTraitRollService(GetTraitDefsTyped().Values);
-        foreach (StringName memberItemId in phoenixSet.MemberItemIds)
+        var registeredItems = new List<(StringName ItemId, ItemDefinition Definition)>();
+        var registeredItemIds = new HashSet<StringName>();
+        foreach (StringName setId in RegisteredWorldUniqueEquipmentSetIds)
         {
             if (
-                memberItemId == ""
-                || !itemDefinitions.TryGetValue(memberItemId, out ItemDefinition itemDefinition)
-                || itemDefinition == null
-                || !itemDefinition.IsEquipment()
+                !gearSets.TryGetValue(setId, out GearSetDefinition gearSet)
+                || gearSet == null
+                || gearSet.MemberItemIds.Count != UniqueEquipmentSetMemberCount
             )
             {
                 return (int)Error.InvalidData;
             }
+            foreach (StringName memberItemId in gearSet.MemberItemIds)
+            {
+                if (
+                    memberItemId == ""
+                    || !registeredItemIds.Add(memberItemId)
+                    || !itemDefinitions.TryGetValue(memberItemId, out ItemDefinition itemDefinition)
+                    || itemDefinition == null
+                    || !itemDefinition.IsEquipment()
+                )
+                {
+                    return (int)Error.InvalidData;
+                }
+                registeredItems.Add((memberItemId, itemDefinition));
+            }
+        }
 
+        var instances = new List<EquipmentInstanceState>(registeredItems.Count);
+        using var traitRollService = new EquipmentTraitRollService(GetTraitDefsTyped().Values);
+        foreach ((StringName memberItemId, ItemDefinition itemDefinition) in registeredItems)
+        {
             StringName instanceId = AllocateNewWorldEquipmentInstanceIdUnchecked();
             if (instanceId == "")
                 return (int)Error.InvalidData;
@@ -54,10 +78,10 @@ public partial class GameSession
         }
 
         WorldUniqueEquipmentPoolState pool = WorldUniqueEquipmentPoolState.CreateNew(
-            PhoenixRebirthSetId.ToString(),
+            NewWorldUniqueEquipmentPoolId,
             instances
         );
-        if (pool == null || pool.RemainingInstanceCount != phoenixSet.MemberItemIds.Count)
+        if (pool == null || pool.RemainingInstanceCount != registeredItems.Count)
             return (int)Error.InvalidData;
 
         WorldRuntimeData worldData;

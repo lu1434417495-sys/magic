@@ -21,6 +21,11 @@ internal interface IBattleTimelineRuntimePort
 
     BattleState GetBattleState();
 
+    bool HasEquipmentDamageAuras() => false;
+    void ProcessTimedEquipmentEffects(BattleEventBatch batch) { }
+    void OnEquipmentActivationStarted(BattleUnitState unit) { }
+    void OnEquipmentActivationEnded(BattleUnitState unit) { }
+
     // --- 回合与状态推进 ---
     void AdvanceUnitTurnTimers(BattleUnitState unitState, BattleEventBatch batch);
     BattleStatusTickResult ApplyTurnStartStatuses(BattleUnitState unitState, BattleEventBatch batch);
@@ -39,6 +44,10 @@ internal interface IBattleTimelineRuntimePort
         int tuDelta,
         BattleEventBatch batch
     );
+    bool CompleteDueStatusHealing(
+        BattleUnitState unitState,
+        BattleEventBatch batch
+    );
     bool IsTurnAiOverrideActive(BattleUnitState unitState);
     BattleTurnControlStatusResult ResolveTurnControlStatus(
         BattleUnitState unitState,
@@ -53,6 +62,7 @@ internal interface IBattleTimelineRuntimePort
         ISet<StringName> stasisFrozenUnitIds
     );
     void CompleteReadyPendingCasts(BattleEventBatch batch);
+    void CompleteReadyEquipmentRangedCommands(BattleEventBatch batch);
 
     // --- 场上持续效果 ---
     void ProcessDueDelayedAreaEffects(BattleEventBatch batch);

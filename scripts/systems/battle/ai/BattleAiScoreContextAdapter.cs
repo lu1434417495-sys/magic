@@ -54,6 +54,8 @@ internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
 
     ISkillCatalog IBattleAiScoreContext.skill_catalog => _skillCatalog;
 
+    BattleEquipmentSpellCast IBattleAiScoreContext.equipment_spell_cast => null;
+
     Func<
         BattleUnitState,
         SkillDefinition,

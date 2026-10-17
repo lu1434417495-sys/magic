@@ -13,6 +13,7 @@ internal interface IBattleAiScoreContext
     IReadOnlyDictionary<StringName, ItemDefinition> item_definitions { get; }
     IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrier_profile_definitions { get; }
     ISkillCatalog skill_catalog { get; }
+    BattleEquipmentSpellCast equipment_spell_cast { get; }
     Func<
         BattleUnitState,
         SkillDefinition,

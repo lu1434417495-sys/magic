@@ -7,6 +7,7 @@ internal partial class BattleMovementService
     private static readonly StringName TraceMovePathGridResolve = "move_path:grid_resolve";
     private static readonly StringName TraceMovePathExtractPath = "move_path:extract_path";
     internal Action<BattleVoluntaryMoveStepPaymentFact, BattleEventBatch> VoluntaryStepPaymentSink { get; set; }
+    private IBattleEquipmentMovementQuery _equipmentMovementQuery;
 
     private static readonly StringName TraceMovePathSemanticCost = "move_path:semantic_cost";
 
@@ -23,9 +24,15 @@ internal partial class BattleMovementService
         _runtime = runtime;
     }
 
+    internal void SetEquipmentMovementQuery(IBattleEquipmentMovementQuery query)
+    {
+        _equipmentMovementQuery = query;
+    }
+
     internal void Dispose()
     {
         VoluntaryStepPaymentSink = null;
+        _equipmentMovementQuery = null;
         _runtime = null;
     }
 
@@ -189,12 +196,18 @@ internal partial class BattleMovementService
             AppendChangedCoords(batch, previousCoords);
             AppendChangedUnitCoords(batch, sourceUnit);
             Vector2I finalAnchor = sourceUnit.GetAnchorCoord();
-            _runtime?.EmitContingencyPositionChanged(
-                sourceUnit,
-                previousAnchor,
-                finalAnchor,
-                _runtime.AllocateContingencySourceEventId("position_changed")
-            );
+            if (
+                sourceUnit.IsAlive()
+                && !WasDisplacedFromCommittedPath(executionResult, plan.Path)
+            )
+            {
+                _runtime?.EmitContingencyPositionChanged(
+                    sourceUnit,
+                    previousAnchor,
+                    finalAnchor,
+                    _runtime.AllocateContingencySourceEventId("position_changed")
+                );
+            }
         }
 
         int movedSteps = Math.Max(executionResult.ExecutedPath.Count - 1, 0);
@@ -255,6 +268,36 @@ internal partial class BattleMovementService
         batch?.AddChangedUnitId(sourceUnit.unit_id);
         AppendChangedCoords(batch, previousCoords);
         AppendChangedUnitCoords(batch, sourceUnit);
+        if (!sourceUnit.IsAlive())
+        {
+            AppendLog(
+                batch,
+                $"{sourceUnit.display_name} 已落到 ({plan.Destination.X}, {plan.Destination.Y})，但在落点反应中倒下，后续位移效果中断。"
+            );
+            return true;
+        }
+        if (sourceUnit.GetAnchorCoord() != plan.Destination)
+        {
+            Vector2I actualAnchor = sourceUnit.GetAnchorCoord();
+            AppendLog(
+                batch,
+                $"{sourceUnit.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，后续位移效果中断。"
+            );
+            return true;
+        }
+        _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+            sourceUnit,
+            previousAnchor,
+            batch
+        );
+        if (!sourceUnit.IsAlive())
+        {
+            AppendLog(
+                batch,
+                $"{sourceUnit.display_name} 在进入反应中倒下，后续位移效果中断。"
+            );
+            return true;
+        }
         _runtime?._equipment_ability_runtime_service?.ApplyMovementTrails(
             sourceUnit,
             plan.AnchorPath,
@@ -326,6 +369,14 @@ internal partial class BattleMovementService
         batch?.AddChangedUnitId(sourceUnit.unit_id);
         AppendChangedCoords(batch, previousCoords);
         AppendChangedUnitCoords(batch, sourceUnit);
+        if (!sourceUnit.IsAlive())
+        {
+            return movedSteps;
+        }
+        if (WasDisplacedFromCommittedPath(executionResult, plan.Path))
+        {
+            return movedSteps;
+        }
         Vector2I finalAnchor = sourceUnit.GetAnchorCoord();
         AppendLog(
             batch,
@@ -392,7 +443,11 @@ internal partial class BattleMovementService
                     {
                         continue;
                     }
-                    int moveCost = GetMoveCostForUnitTarget(unit_state, neighborCoord);
+                    int moveCost = GetMoveCostForUnitStep(
+                        unit_state,
+                        currentCoord,
+                        neighborCoord
+                    );
                     int nextCost = spentCost + moveCost;
                     if (nextCost > maxMovePoints)
                     {
@@ -416,23 +471,81 @@ internal partial class BattleMovementService
 
     internal int GetMoveCostForUnitTarget(BattleUnitState unit_state, Vector2I target_coord)
     {
+        return GetMoveCostForUnitStep(
+            unit_state,
+            unit_state?.GetAnchorCoord() ?? target_coord,
+            target_coord
+        );
+    }
+
+    internal int GetMoveCostForUnitStep(
+        BattleUnitState unitState,
+        Vector2I fromCoord,
+        Vector2I targetCoord
+    )
+    {
         BattleState state = State;
         BattleGridService gridService = GridService;
-        if (state == null || gridService == null || unit_state == null)
+        if (state == null || gridService == null || unitState == null)
         {
             return 1;
         }
-        int moveCost = gridService.GetUnitMoveCost(state, unit_state, target_coord);
+
+        var surchargeContext = new BattleEquipmentTerrainMoveCostSurchargeContext
+        {
+            BattleState = state,
+            TargetUnit = unitState,
+            TargetCell = fromCoord,
+            DestinationCell = targetCoord,
+        };
+        HashSet<StringName> ignoredTerrainSurchargeIds =
+            BattleEquipmentMovementCostRules.CollectIgnoredTerrainSurchargeIds(
+                _equipmentMovementQuery,
+                surchargeContext
+            );
+        int moveCost = GetTerrainBaseMoveCost(
+            state,
+            gridService,
+            unitState,
+            targetCoord,
+            ignoredTerrainSurchargeIds
+        );
         BattleTerrainEffectSystem terrainEffectSystem = TerrainEffectSystem;
         if (terrainEffectSystem != null)
         {
-            moveCost += terrainEffectSystem.GetMoveCostDeltaForUnitTarget(unit_state, target_coord);
+            moveCost += terrainEffectSystem.GetMoveCostResultForUnitTarget(
+                unitState,
+                targetCoord,
+                ignoredTerrainSurchargeIds
+            ).PositiveDelta;
         }
-        moveCost += GetStatusMoveCostDelta(unit_state);
-        return moveCost;
+        IReadOnlyList<BattleEquipmentMovementCostAuraResult> auraResults =
+            _equipmentMovementQuery?.CollectMovementCostAuras(
+                new BattleEquipmentMovementCostAuraContext
+                {
+                    BattleState = state,
+                    TargetUnit = unitState,
+                    TargetCell = fromCoord,
+                    DestinationCell = targetCoord,
+                }
+            ) ?? Array.Empty<BattleEquipmentMovementCostAuraResult>();
+        moveCost += BattleEquipmentMovementCostRules.ResolveStatusAndAuraDelta(
+            unitState,
+            auraResults
+        );
+        return Math.Max(moveCost, 1);
     }
 
     internal int GetMoveCostForUnitTarget(BattleUnitReadView unitView, Vector2I target_coord)
+    {
+        return GetMoveCostForUnitStep(unitView, unitView.Coord, target_coord);
+    }
+
+    internal int GetMoveCostForUnitStep(
+        BattleUnitReadView unitView,
+        Vector2I fromCoord,
+        Vector2I targetCoord
+    )
     {
         BattleState state = State;
         BattleGridService gridService = GridService;
@@ -440,21 +553,62 @@ internal partial class BattleMovementService
         {
             return 1;
         }
-        int moveCost = gridService.GetUnitMoveCost(state, unitView, target_coord);
+        BattleUnitState unitState = state.GetUnit(unitView.UnitId);
+        var surchargeContext = new BattleEquipmentTerrainMoveCostSurchargeContext
+        {
+            BattleState = state,
+            TargetUnit = unitState,
+            TargetCell = fromCoord,
+            DestinationCell = targetCoord,
+        };
+        HashSet<StringName> ignoredTerrainSurchargeIds =
+            BattleEquipmentMovementCostRules.CollectIgnoredTerrainSurchargeIds(
+                _equipmentMovementQuery,
+                surchargeContext
+            );
+        int moveCost = GetTerrainBaseMoveCost(
+            state,
+            gridService,
+            unitView,
+            targetCoord,
+            ignoredTerrainSurchargeIds
+        );
         BattleTerrainEffectSystem terrainEffectSystem = TerrainEffectSystem;
         if (terrainEffectSystem != null)
         {
-            moveCost += terrainEffectSystem.GetMoveCostDeltaForUnitTarget(unitView, target_coord);
+            moveCost += terrainEffectSystem.GetMoveCostResultForUnitTarget(
+                unitView,
+                targetCoord,
+                ignoredTerrainSurchargeIds
+            ).PositiveDelta;
         }
-        moveCost += unitView.GetStatusMoveCostDelta();
-        return moveCost;
+        if (unitState == null)
+            return Math.Max(moveCost + unitView.GetStatusMoveCostDelta(), 1);
+
+        IReadOnlyList<BattleEquipmentMovementCostAuraResult> auraResults =
+            _equipmentMovementQuery?.CollectMovementCostAuras(
+                new BattleEquipmentMovementCostAuraContext
+                {
+                    BattleState = state,
+                    TargetUnit = unitState,
+                    TargetCell = fromCoord,
+                    DestinationCell = targetCoord,
+                }
+            ) ?? Array.Empty<BattleEquipmentMovementCostAuraResult>();
+        moveCost += BattleEquipmentMovementCostRules.ResolveStatusAndAuraDelta(
+            unitState,
+            auraResults
+        );
+        return Math.Max(moveCost, 1);
     }
 
     private int GetMoveCostForUnitId(StringName unit_id, Vector2I _from_coord, Vector2I target_coord)
     {
         BattleState state = State;
         BattleUnitState unitState = state?.GetUnit(unit_id);
-        return unitState == null ? 1 : GetMoveCostForUnitTarget(unitState, target_coord);
+        return unitState == null
+            ? 1
+            : GetMoveCostForUnitStep(unitState, _from_coord, target_coord);
     }
 
     internal int GetMovePathCost(BattleUnitState unit_state, IReadOnlyList<Vector2I> anchor_path)
@@ -466,7 +620,11 @@ internal partial class BattleMovementService
         int totalCost = 0;
         for (int pathIndex = 1; pathIndex < anchor_path.Count; pathIndex++)
         {
-            totalCost += GetMoveCostForUnitTarget(unit_state, anchor_path[pathIndex]);
+            totalCost += GetMoveCostForUnitStep(
+                unit_state,
+                anchor_path[pathIndex - 1],
+                anchor_path[pathIndex]
+            );
         }
         return totalCost;
     }
@@ -480,9 +638,65 @@ internal partial class BattleMovementService
         int totalCost = 0;
         for (int pathIndex = 1; pathIndex < anchor_path.Count; pathIndex++)
         {
-            totalCost += GetMoveCostForUnitTarget(unitView, anchor_path[pathIndex]);
+            totalCost += GetMoveCostForUnitStep(
+                unitView,
+                anchor_path[pathIndex - 1],
+                anchor_path[pathIndex]
+            );
         }
         return totalCost;
+    }
+
+    private static int GetTerrainBaseMoveCost(
+        BattleState state,
+        BattleGridService gridService,
+        BattleUnitState unitState,
+        Vector2I targetCoord,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
+    {
+        int moveCost = 1;
+        foreach (Vector2I occupiedCoord in gridService.GetUnitTargetCoords(unitState, targetCoord))
+        {
+            BattleCellState cell = gridService.GetCellState(state, occupiedCoord);
+            if (cell == null)
+                continue;
+            moveCost = Math.Max(
+                moveCost,
+                BattleTerrainRules.GetUnitMoveCostWithSurchargeExemptions(
+                    cell.base_terrain,
+                    unitState.GetMovementTagsReadViewTyped().Tags,
+                    ignoredTerrainSurchargeIds
+                )
+            );
+        }
+        return moveCost;
+    }
+
+    private static int GetTerrainBaseMoveCost(
+        BattleState state,
+        BattleGridService gridService,
+        BattleUnitReadView unitView,
+        Vector2I targetCoord,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
+    {
+        int moveCost = 1;
+        foreach (Vector2I occupiedCoord in unitView.GetTargetCoords(targetCoord))
+        {
+            BattleCellState cell = gridService.GetCellState(state, occupiedCoord);
+            if (cell == null)
+                continue;
+            moveCost = Math.Max(
+                moveCost,
+                BattleTerrainRules.GetUnitMoveCostWithSurchargeExemptions(
+                    cell.base_terrain,
+                    unitView.GetMovementTags(),
+                    ignoredTerrainSurchargeIds
+                )
+            );
+        }
+        return moveCost;
     }
 
     internal int GetStatusMoveCostDelta(BattleUnitState unit_state)
@@ -537,7 +751,7 @@ internal partial class BattleMovementService
                 active_unit.GetAnchorCoord(),
                 target_coord,
                 availableMovePoints,
-                GetMoveCostForUnitTarget);
+                GetMoveCostForUnitStep);
         }
         finally
         {
@@ -619,7 +833,7 @@ internal partial class BattleMovementService
                 activeUnit.Coord,
                 target_coord,
                 availableMovePoints,
-                GetMoveCostForUnitTarget);
+                GetMoveCostForUnitStep);
         }
         finally
         {
@@ -672,6 +886,8 @@ internal partial class BattleMovementService
         {
             return 0;
         }
+        if (BattleStatusSemanticTable.HasSkipTurnControl(unit_state))
+            return 0;
         if (!IsNormalMovementLocked(unit_state))
         {
             return normalMovePoints;
@@ -690,6 +906,8 @@ internal partial class BattleMovementService
         {
             return 0;
         }
+        if (BattleStatusSemanticTable.HasSkipTurnControl(unitView))
+            return 0;
         if (!IsNormalMovementLocked(unitView))
         {
             return normalMovePoints;
@@ -736,6 +954,8 @@ internal partial class BattleMovementService
         int moveCost = moveResult.Cost;
         IReadOnlyList<Vector2I> anchorPath = moveResult.Path;
 
+        bool equipmentMoveUnlocked = !active_unit.HasTakenActionThisTurnTyped() && !active_unit.HasMovedThisTurnTyped();
+        IReadOnlySet<string> equipmentMoveSources = _runtime?.CaptureEquipmentMoveSources(active_unit);
         Vector2I previousAnchor = active_unit.GetAnchorCoord();
         List<Vector2I> previousCoords = CloneCoords(
             active_unit.GetOccupiedCoordsReadViewTyped()
@@ -770,6 +990,16 @@ internal partial class BattleMovementService
             }
             AppendChangedCoords(batch, previousCoords);
             AppendChangedUnitCoords(batch, active_unit);
+            if (
+                !active_unit.IsAlive()
+                || WasDisplacedFromCommittedPath(executionResult, anchorPath)
+            )
+            {
+                return;
+            }
+            if (executionResult.ExecutedPath.Count > 0)
+                _runtime?.OnEquipmentOrdinaryMoveEnded(active_unit, previousAnchor,
+                    executionResult.ExecutedPath[executionResult.ExecutedPath.Count - 1], equipmentMoveUnlocked, equipmentMoveSources);
             _runtime?._equipment_ability_runtime_service?.ApplyMovementTrails(
                 active_unit,
                 executionResult.ExecutedPath,
@@ -906,10 +1136,29 @@ internal partial class BattleMovementService
             }
 
             // Freeze after boundary reactions, before movement/contact can replace or expire fields.
-            BattleTerrainMoveCostResult terrainCost = TerrainEffectSystem?.GetMoveCostResultForUnitTarget(active_unit, nextCoord)
-                ?? BattleTerrainMoveCostResult.None;
-            int stepCost = gridService.GetUnitMoveCost(state, active_unit, nextCoord)
-                + GetStatusMoveCostDelta(active_unit) + terrainCost.PositiveDelta;
+            BattleEquipmentTerrainMoveCostSurchargeContext surchargeContext = new()
+            {
+                BattleState = state,
+                TargetUnit = active_unit,
+                TargetCell = active_unit.GetAnchorCoord(),
+                DestinationCell = nextCoord,
+            };
+            HashSet<StringName> ignoredTerrainSurchargeIds =
+                BattleEquipmentMovementCostRules.CollectIgnoredTerrainSurchargeIds(
+                    _equipmentMovementQuery,
+                    surchargeContext
+                );
+            BattleTerrainMoveCostResult terrainCost = TerrainEffectSystem
+                ?.GetMoveCostResultForUnitTarget(
+                    active_unit,
+                    nextCoord,
+                    ignoredTerrainSurchargeIds
+                ) ?? BattleTerrainMoveCostResult.None;
+            int stepCost = GetMoveCostForUnitStep(
+                active_unit,
+                active_unit.GetAnchorCoord(),
+                nextCoord
+            );
             if (captureVoluntaryPayments && result.VerifiedMoveCost + stepCost > active_unit.GetCurrentMovePoints())
                 return result;
             var payment = new BattleVoluntaryMoveStepPaymentFact(active_unit.unit_id,
@@ -926,7 +1175,41 @@ internal partial class BattleMovementService
             if (facingPolicy == BattleMovementFacingPolicy.FollowPath)
                 active_unit.SetFacing(BattleFacingRules.ResolveRequestedFacing(active_unit,
                     BattleFacingRules.FaceVector(nextCoord - path[pathIndex - 1], active_unit.Facing)));
-            executedPath.Add(active_unit.GetAnchorCoord());
+            Vector2I actualAnchor = active_unit.GetAnchorCoord();
+            executedPath.Add(actualAnchor);
+            result.ExecutedFacings.Add(active_unit.Facing);
+            result.ExecutedFacingLocks.Add(BattleFacingRules.IsFacingLocked(active_unit));
+            if (!active_unit.IsAlive())
+            {
+                AppendLog(
+                    batch,
+                    $"{active_unit.display_name} 已进入 ({nextCoord.X}, {nextCoord.Y})，但在落点反应中倒下，移动在已提交位置中断。"
+                );
+                return result;
+            }
+            if (actualAnchor != nextCoord)
+            {
+                AppendLog(
+                    batch,
+                    $"{active_unit.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，原移动路径中断。"
+                );
+                return result;
+            }
+            _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+                active_unit,
+                executedPath.Count >= 2
+                    ? executedPath[executedPath.Count - 2]
+                    : active_unit.GetAnchorCoord(),
+                batch
+            );
+            if (!active_unit.IsAlive())
+            {
+                AppendLog(
+                    batch,
+                    $"{active_unit.display_name} 在进入反应中倒下，移动在已提交位置中断。"
+                );
+                return result;
+            }
             TerrainEffectSystem?.ApplyContactEffectsForUnit(
                 active_unit,
                 BattleSaveContext.Empty,
@@ -940,8 +1223,6 @@ internal partial class BattleMovementService
                     batch,
                     processedTerrainContactKeys
                 ) ?? BattleTerrainMovementContactResult.None;
-            result.ExecutedFacings.Add(active_unit.Facing);
-            result.ExecutedFacingLocks.Add(BattleFacingRules.IsFacingLocked(active_unit));
             if (movementContact.MovementBlocked)
             {
                 result.StoppedByTerrainContact = true;
@@ -1021,6 +1302,24 @@ internal partial class BattleMovementService
             result.Add(coord);
         }
         return result;
+    }
+
+    private static bool WasDisplacedFromCommittedPath(
+        BattleValidatedMoveExecutionResult executionResult,
+        IReadOnlyList<Vector2I> plannedPath
+    )
+    {
+        if (
+            executionResult == null
+            || plannedPath == null
+            || executionResult.ExecutedPath.Count <= 1
+            || executionResult.ExecutedPath.Count > plannedPath.Count
+        )
+        {
+            return false;
+        }
+        int lastStepIndex = executionResult.ExecutedPath.Count - 1;
+        return executionResult.ExecutedPath[lastStepIndex] != plannedPath[lastStepIndex];
     }
 
     private static int CompareCoordsYThenX(Vector2I left, Vector2I right)

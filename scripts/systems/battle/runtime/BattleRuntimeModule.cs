@@ -244,6 +244,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         set => SetTerrainGenerator(value, false);
     }
 	internal BattleDamageResolver _damage_resolver = new();
+	internal readonly BattleStatusCompletionHealingService _statusCompletionHealingService = new();
 	internal BattleHitResolver _hit_resolver = new();
     internal BattleAiService _ai_service = new();
     internal readonly BattleAiActionAssembler _ai_action_assembler = new();
@@ -290,6 +291,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
 	internal BattleMeteorSwarmResolver _meteor_swarm_resolver;
     internal BattleAttackCheckPolicyService _attack_check_policy_service = new();
     internal BattleEquipmentAbilityRuntimeService _equipment_ability_runtime_service = new();
+    internal BattleEquipmentRangedRuntimeService _equipmentRangedRuntimeService = new();
     internal BattleSkillOutcomeCommitter _skill_outcome_committer = new();
     private readonly Dictionary<StringName, BattleRatingMemberStats> _battleRatingStatsByMemberId = new();
     private readonly List<PendingCharacterReward> _pendingPostBattleCharacterRewards = new();
@@ -925,6 +927,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
             {
                 InitializeBattleFacing();
                 _timeline_driver.InitializeUnitActionThresholds();
+                InitializeEquipmentTemporalState();
                 _aiDecisionBindingService._build_ai_action_plans();
                 _state.PhaseKind = BattlePhaseKind.TimelineRunning;
                 _state.active_unit_id = "";
@@ -1279,9 +1282,13 @@ public sealed partial class BattleRuntimeModule : IDisposable
             EffectExecutionContext.Push(
                 BattleEffectOrigin.PlayerCommand()
             );
+        BattleUnitState meleeActor = null;
+        long meleeCommandId = 0;
         try
         {
-            ExecuteCommandCoreIntoBatch(command, batch);
+            ReconcileEquipmentTemporalState();
+            ExecuteCommandCoreIntoBatch(command, batch, out meleeActor, out meleeCommandId);
+            ProcessTimedEquipmentEffects(batch);
             int logCountBeforeDrain = batch.LogLinesTyped.Count;
             int reportCountBeforeDrain =
                 batch.ReportEntriesTyped.Count;
@@ -1289,6 +1296,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
             using (BattleReactionBoundaryScope completionBoundary =
                 _attackActionCoordinator.BeginReactionBoundary(batch))
             {
+                _equipmentRangedRuntimeService?.CompleteReadyCommands(batch);
                 CompleteCommandOrRequestFacing(command, batch);
                 completionBoundary.Complete();
             }
@@ -1304,13 +1312,27 @@ public sealed partial class BattleRuntimeModule : IDisposable
             AbortActiveReactionBoundary();
             throw;
         }
+        finally
+        {
+            if (meleeCommandId != 0) _equipment_ability_runtime_service?.EndMeleeCommand(meleeActor, meleeCommandId);
+        }
     }
 
     private void ExecuteCommandCoreIntoBatch(
         BattleCommand command,
-        BattleEventBatch batch
+        BattleEventBatch batch,
+        out BattleUnitState meleeActor,
+        out long meleeCommandId
     )
     {
+        meleeActor = null;
+        meleeCommandId = 0;
+        if (command.CommandKind != BattleCommandKind.Skill
+            && (command.equipment_discharge_pool_id != "" || command.equipment_melee_burst_modifier_id != "" || command.equipment_melee_burst_segments != 0))
+        {
+            batch.AddLogLine("装备近战附伤选项只能用于近战技能命令。");
+            return;
+        }
         if (_state.PhaseKind == BattlePhaseKind.BattleEnded)
             return;
         if (_state.ModalStateKind != BattleModalStateKind.None)
@@ -1352,6 +1374,18 @@ public sealed partial class BattleRuntimeModule : IDisposable
             }
             return;
         }
+        if (
+            command.CommandKind != BattleCommandKind.Wait
+            && BattleStatusSemanticTable.HasSkipTurnControl(activeUnit)
+        )
+        {
+            activeUnit.SetCurrentAp(0);
+            activeUnit.SetCurrentMovePoints(0);
+            batch.AddChangedUnitId(activeUnit.unit_id);
+            batch.AddLogLine($"{activeUnit.display_name} 处于无法行动状态。");
+            _append_batch_logs_to_state(batch);
+            return;
+        }
         _skill_turn_resolver.EnsureUnitTurnAnchor(activeUnit);
         if (
             activeUnit.IsTurnCastingExhaustedTyped()
@@ -1374,6 +1408,17 @@ public sealed partial class BattleRuntimeModule : IDisposable
             return;
         }
 
+        if (command.CommandKind == BattleCommandKind.Skill && _equipment_ability_runtime_service != null)
+        {
+            meleeActor = activeUnit;
+            meleeCommandId = _equipment_ability_runtime_service.BeginMeleeCommand(activeUnit, command, _state, out StringName reason);
+            if (meleeCommandId == 0)
+            {
+                batch.AddLogLine($"装备附伤选项不可用：{reason}。");
+                _append_batch_logs_to_state(batch);
+                return;
+            }
+        }
         if (command.CommandKind == BattleCommandKind.Move)
             _movementCommandService._handle_move_command(activeUnit, command, batch);
         else if (command.CommandKind == BattleCommandKind.Skill)
@@ -1577,6 +1622,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         {
             AssertRuntimeAvailable();
             EnsureCounterattackUnitOwnersInitialized();
+            InitializeEquipmentTemporalState();
             _contingency_system.ResetForBattle(_characterGateway?.GetPartyState(), _state);
         }
     }
@@ -1748,6 +1794,9 @@ public sealed partial class BattleRuntimeModule : IDisposable
     {
         if (_state == null)
             return BattleEndResult.Success();
+        bool completeStatusHealing =
+            options.CommitProgression
+            && _state.FinalDecision?.Outcome == BattleOutcomeKind.PlayerSuccess;
         var deathCommitResults = new List<BattleDeathCommitResult>();
         if (_characterGateway != null && options.CommitProgression)
         {
@@ -1763,6 +1812,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
                 if (!validationResult.Ok)
                     return BattleEndResult.ContingencyConsumedFailure(validationResult);
             }
+            if (completeStatusHealing)
+                CompleteStatusHealingBeforeSuccessfulWriteback();
             foreach (StringName allyUnitId in _state.ally_unit_ids)
             {
                 _state.TryGetUnitTyped(allyUnitId, out BattleUnitState unitState);
@@ -1801,6 +1852,10 @@ public sealed partial class BattleRuntimeModule : IDisposable
             if (flushError != (int)Error.Ok)
                 return BattleEndResult.FlushFailure(flushError);
         }
+        else if (completeStatusHealing)
+        {
+            CompleteStatusHealingBeforeSuccessfulWriteback();
+        }
         if (
             _battle_resolution_result == null
             && !_battle_resolution_result_consumed
@@ -1808,6 +1863,23 @@ public sealed partial class BattleRuntimeModule : IDisposable
         )
             _battle_resolution_result = _build_battle_resolution_result();
         return BattleEndResult.Success(deathCommitResults);
+    }
+
+    private void CompleteStatusHealingBeforeSuccessfulWriteback()
+    {
+        foreach (StringName allyUnitId in _state.ally_unit_ids)
+        {
+            BattleUnitState unitState = _state.GetUnit(allyUnitId);
+            if (unitState == null)
+                continue;
+            foreach (BattleStatusEffectState status in unitState.GetStatusEffectsTyped())
+            {
+                _statusCompletionHealingService.CompleteForSuccessfulBattleExit(
+                    unitState,
+                    status
+                );
+            }
+        }
     }
 
     private bool IsPersistentPartyBattleUnit(BattleUnitState unitState)
@@ -1865,6 +1937,38 @@ public sealed partial class BattleRuntimeModule : IDisposable
 
     public BattleDamageResolver GetDamageResolver() => _damage_resolver;
 
+    internal IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot>
+        CollectEquipmentRangedAugmentOptions(
+            BattleUnitState source,
+            SkillDefinition skill,
+            IReadOnlyList<CombatEffectDefinition> effects,
+            BattleUnitState anchor = null
+        ) => _equipmentRangedRuntimeService?.CollectAugmentOptions(
+            source,
+            skill,
+            effects,
+            anchor
+        ) ?? Array.Empty<BattleEquipmentRangedAugmentOptionSnapshot>();
+
+    internal bool CanSelectEquipmentRangedScatterAdditionalTarget(
+        BattleUnitState source,
+        BattleUnitState anchor,
+        BattleUnitState candidate,
+        IReadOnlyCollection<StringName> selectedIds,
+        int radius
+    ) => _equipmentRangedRuntimeService?.CanSelectScatterAdditionalTarget(
+        source,
+        anchor,
+        candidate,
+        selectedIds,
+        radius
+    ) == true;
+
+    internal IReadOnlyList<BattleEquipmentRangedMarkView>
+        CollectEquipmentRangedMarksForTarget(BattleUnitState target) =>
+            _equipmentRangedRuntimeService?.CollectMarksForTarget(target)
+            ?? Array.Empty<BattleEquipmentRangedMarkView>();
+
     public void ConfigureDamageResolverForTests(BattleDamageResolver damage_resolver)
     {
         if (_attackActionCoordinator.HasActiveBoundary)
@@ -1874,10 +1978,12 @@ public sealed partial class BattleRuntimeModule : IDisposable
             );
         }
         _damage_resolver?.SetEquipmentAbilityPorts(null, null);
+        _damage_resolver?.SetEquipmentRangedRuntime(null);
         _damage_resolver?.SetFatalInterceptArbiter(null);
         _damage_resolver?.SetRangedWeaponAttackReactionSink(null);
         _damage_resolver?.SetIncomingAttackDisadvantageSink(null);
         _damage_resolver?.SetTerrainAttackDisadvantageSink(null);
+        _damage_resolver?.SetStatusCompletionHealingService(null);
         _reactionSinkBoundDamageResolver
             ?.SetAttackResolutionSink(null);
         _reactionSinkBoundDamageResolver = null;
@@ -2534,12 +2640,17 @@ public sealed partial class BattleRuntimeModule : IDisposable
         RunTeardownStep(ref accumulatedFailure, () => _casting_time_service?.Dispose());
         RunTeardownStep(ref accumulatedFailure, () => _meteor_swarm_resolver?.Dispose());
         RunTeardownStep(ref accumulatedFailure, UnbindEquipmentRulePorts);
+        RunTeardownStep(
+            ref accumulatedFailure,
+            () => _equipmentRangedRuntimeService?.DisposeRuntime()
+        );
         RunTeardownStep(ref accumulatedFailure, () => _attack_check_policy_service?.Dispose());
         RunTeardownStep(ref accumulatedFailure, () => _equipment_ability_runtime_service?.Dispose());
         RunTeardownStep(ref accumulatedFailure, () => _skill_outcome_committer?.Dispose());
         RunTeardownStep(ref accumulatedFailure, () => _skill_mastery_service?.Dispose());
         RunTeardownStep(ref accumulatedFailure, () => _fate_runtime?.DisposeRuntime());
         RunTeardownStep(ref accumulatedFailure, () => _damage_resolver?.Dispose());
+        RunTeardownStep(ref accumulatedFailure, _statusCompletionHealingService.EndBattle);
         RunTeardownStep(ref accumulatedFailure, () => _hit_resolver?.Dispose());
 
         _meteor_swarm_resolver = null;
@@ -2592,6 +2703,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         RunTeardownStep(ref accumulatedFailure, _aiDecisionBindingService.ClearAiActionPlans);
 
         BattleState state = _state;
+        ClearEquipmentBattleState(state);
         _state = null;
         if (state != null)
         {
@@ -2623,6 +2735,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
             ExceptionDispatchInfo.Capture(accumulatedFailure).Throw();
         }
 
+        ClearEquipmentBattleState(_state);
         _state = state;
         if (state == null)
         {
@@ -2827,6 +2940,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         );
         unit_state.MarkDead();
         _clear_equipment_target_marks_for_defeated_unit(unit_state, batch);
+        OnEquipmentUnitDefeated(unit_state);
         _grid_service.ClearUnitOccupancy(_state, unit_state);
         _append_changed_coords_typed(batch, previousCoords);
         _append_changed_unit_id(batch, unit_state.unit_id);
@@ -2840,7 +2954,11 @@ public sealed partial class BattleRuntimeModule : IDisposable
     {
         if (_state == null || unit_state == null)
             return;
+        if (_statusCompletionHealingService.CancelForDeath(unit_state))
+            _append_changed_unit_id(batch, unit_state.unit_id);
         _clear_equipment_target_marks_for_defeated_unit(unit_state, batch);
+        _equipmentRangedRuntimeService?.HandleUnitDefeated(unit_state);
+        OnEquipmentUnitDefeated(unit_state);
         _handle_adjacent_ally_defeat(unit_state);
         _handle_low_luck_relic_ally_defeat(unit_state, batch);
         List<Vector2I> previousCoords = new(
@@ -3152,6 +3270,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _damage_resolver.SetRangedWeaponAttackReactionSink(_skill_orchestrator);
         _damage_resolver.SetIncomingAttackDisadvantageSink(_skill_orchestrator);
         _damage_resolver.SetTerrainAttackDisadvantageSink(this);
+        _statusCompletionHealingService.Setup(_damage_resolver);
+        _damage_resolver.SetStatusCompletionHealingService(_statusCompletionHealingService);
         EnsureReactionRuntimeReady();
     }
 
@@ -3193,6 +3313,15 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _attack_check_policy_service ??= new BattleAttackCheckPolicyService();
         _equipment_ability_runtime_service ??= new BattleEquipmentAbilityRuntimeService();
         _equipment_ability_runtime_service.Setup(this, _damage_resolver);
+        _equipmentTemporalRuntime ??= new BattleEquipmentTemporalRuntimeService(this, _equipment_ability_runtime_service);
+        _grid_service.UnitPositionCommitted = OnEquipmentPositionCommitted;
+        _damage_resolver.SetEquipmentSaveModifierPorts(_equipment_ability_runtime_service.SaveModifierQuery, _equipment_ability_runtime_service.SaveModifierSink);
+        _equipmentRangedRuntimeService ??= new BattleEquipmentRangedRuntimeService();
+        _equipmentRangedRuntimeService.Setup(
+            this,
+            _equipment_ability_runtime_service,
+            _damage_resolver
+        );
         _attack_check_policy_service.Setup(
             _hit_resolver,
             _equipment_ability_runtime_service.AttackCheckQuery
@@ -3201,19 +3330,30 @@ public sealed partial class BattleRuntimeModule : IDisposable
             _equipment_ability_runtime_service.DamageQuery,
             _equipment_ability_runtime_service.ReactionSink
         );
+        _damage_resolver.SetEquipmentRangedRuntime(_equipmentRangedRuntimeService);
         _damage_resolver.SetFatalInterceptArbiter(
             _equipment_ability_runtime_service.FatalInterceptArbiter
+        );
+        _movement_service.SetEquipmentMovementQuery(
+            _equipment_ability_runtime_service.MovementQuery
         );
     }
 
     private void UnbindEquipmentRulePorts()
     {
+        _equipmentTemporalRuntime?.Dispose();
+        _equipmentTemporalRuntime = null;
+        if (_grid_service != null) _grid_service.UnitPositionCommitted = null;
+        _damage_resolver?.SetEquipmentSaveModifierPorts(null, null);
         _attack_check_policy_service?.UnbindEquipmentAttackCheckQuery();
         _damage_resolver?.SetEquipmentAbilityPorts(null, null);
+        _damage_resolver?.SetEquipmentRangedRuntime(null);
         _damage_resolver?.SetFatalInterceptArbiter(null);
+        _movement_service?.SetEquipmentMovementQuery(null);
         _damage_resolver?.SetRangedWeaponAttackReactionSink(null);
         _damage_resolver?.SetIncomingAttackDisadvantageSink(null);
         _damage_resolver?.SetTerrainAttackDisadvantageSink(null);
+        _damage_resolver?.SetStatusCompletionHealingService(null);
     }
 
     internal static bool IsEmpty(StringName value) => value == default || value == (StringName)"";

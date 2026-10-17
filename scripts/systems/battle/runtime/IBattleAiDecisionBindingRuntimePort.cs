@@ -73,5 +73,11 @@ internal interface IBattleAiDecisionBindingRuntimePort
 
     int GetMoveCostForUnitTarget(BattleUnitState unitState, Vector2I toCoord);
 
+    int GetMoveCostForUnitStep(
+        BattleUnitState unitState,
+        Vector2I fromCoord,
+        Vector2I toCoord
+    );
+
     void ClearTurnAiOverride(BattleUnitState unitState);
 }

@@ -141,6 +141,8 @@ internal static class BattleRuntimeEffectDefinitions
         );
     }
 
+    // diceBonus 允许为负：装备 heal 动作的 attribute_modifier_id 未 clamp 时负修正
+    // 需要经同一目标侧管道扣减治疗量（ResolveHealAmount 仍有 ≥1 下限）。
     internal static CombatEffectDefinition Heal(
         int diceCount,
         int diceSides,
@@ -152,7 +154,7 @@ internal static class BattleRuntimeEffectDefinitions
             effectType: "heal",
             diceCount: Math.Max(diceCount, 0),
             diceSides: Math.Max(diceSides, 0),
-            diceBonus: Math.Max(diceBonus, 0),
+            diceBonus: diceBonus,
             power: Math.Max(power, 0),
             payload: new HealEffectPayloadDefinition()
         );

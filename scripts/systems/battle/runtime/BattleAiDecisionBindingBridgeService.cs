@@ -95,7 +95,59 @@ internal sealed class BattleAiDecisionBindingBridgeService
                 runtime._ai_skill_score_input_callback,
                 runtime._ai_action_score_input_callback,
                 runtime._ai_skill_cast_block_reason_callback
-            ) { ProjectedSkillTargetAllowedCallback = runtime.CanProjectedSkillAffectTarget },
+            )
+            {
+                ProjectedSkillTargetAllowedCallback = runtime.CanProjectedSkillAffectTarget,
+                EquipmentSpellOptionCallback = (
+                    actor,
+                    skill,
+                    effects
+                ) => BattleEquipmentSpellOptionRules.Query(
+                    runtime._equipment_ability_runtime_service,
+                    actor,
+                    skill,
+                    effects,
+                    runtime.GetBattleWorldStep(),
+                    runtime._state?.timeline?.current_tu ?? 0
+                ),
+                EquipmentSpellCastCallback = (
+                    actor,
+                    skill,
+                    effects,
+                    optionalModifier
+                ) => BattleEquipmentSpellRules.Capture(
+                    runtime._equipment_ability_runtime_service,
+                    actor,
+                    skill,
+                    effects,
+                    runtime._state?.timeline?.current_tu ?? 0,
+                    optionalModifier
+                ),
+                EquipmentRangedAugmentOptionsCallback = (
+                    actor,
+                    skill,
+                    effects,
+                    anchor
+                ) => runtime.CollectEquipmentRangedAugmentOptions(
+                    actor,
+                    skill,
+                    effects,
+                    anchor
+                ),
+                EquipmentRangedScatterTargetAllowedCallback = (
+                    actor,
+                    anchor,
+                    candidate,
+                    selectedIds,
+                    radius
+                ) => runtime.CanSelectEquipmentRangedScatterAdditionalTarget(
+                    actor,
+                    anchor,
+                    candidate,
+                    selectedIds,
+                    radius
+                ),
+            },
             aiContext
         );
     }
@@ -120,11 +172,68 @@ internal sealed class BattleAiDecisionBindingBridgeService
                 runtime._ai_trace_enabled,
                 runtime._skillCatalog,
                 runtime._ai_move_cost_callback,
+                (unitState, fromCoord, toCoord) => runtime._ai_move_query_cost_callback(
+                    unitState?.unit_id ?? new StringName(""),
+                    fromCoord,
+                    toCoord
+                ),
                 runtime._ai_preview_command_callback,
                 runtime._ai_skill_score_input_callback,
                 runtime._ai_action_score_input_callback,
                 runtime._ai_skill_cast_block_reason_callback
-            ) { ProjectedSkillTargetAllowedCallback = runtime.CanProjectedSkillAffectTarget }
+            )
+            {
+                ProjectedSkillTargetAllowedCallback = runtime.CanProjectedSkillAffectTarget,
+                EquipmentSpellOptionCallback = (
+                    actor,
+                    skill,
+                    effects
+                ) => BattleEquipmentSpellOptionRules.Query(
+                    runtime._equipment_ability_runtime_service,
+                    actor,
+                    skill,
+                    effects,
+                    runtime.GetBattleWorldStep(),
+                    runtime._state?.timeline?.current_tu ?? 0
+                ),
+                EquipmentSpellCastCallback = (
+                    actor,
+                    skill,
+                    effects,
+                    optionalModifier
+                ) => BattleEquipmentSpellRules.Capture(
+                    runtime._equipment_ability_runtime_service,
+                    actor,
+                    skill,
+                    effects,
+                    runtime._state?.timeline?.current_tu ?? 0,
+                    optionalModifier
+                ),
+                EquipmentRangedAugmentOptionsCallback = (
+                    actor,
+                    skill,
+                    effects,
+                    anchor
+                ) => runtime.CollectEquipmentRangedAugmentOptions(
+                    actor,
+                    skill,
+                    effects,
+                    anchor
+                ),
+                EquipmentRangedScatterTargetAllowedCallback = (
+                    actor,
+                    anchor,
+                    candidate,
+                    selectedIds,
+                    radius
+                ) => runtime.CanSelectEquipmentRangedScatterAdditionalTarget(
+                    actor,
+                    anchor,
+                    candidate,
+                    selectedIds,
+                    radius
+                ),
+            }
         );
     }
 
@@ -201,6 +310,15 @@ internal sealed class BattleAiDecisionBindingBridgeService
         _runtime
             ?._movementCommandService
             ?._get_move_cost_for_unit_target(unitState, toCoord) ?? 1;
+
+    int IBattleAiDecisionBindingRuntimePort.GetMoveCostForUnitStep(
+        BattleUnitState unitState,
+        Vector2I fromCoord,
+        Vector2I toCoord
+    ) =>
+        _runtime
+            ?._movementCommandService
+            ?._get_move_cost_for_unit_step(unitState, fromCoord, toCoord) ?? 1;
 
     void IBattleAiDecisionBindingRuntimePort.ClearTurnAiOverride(BattleUnitState unitState) =>
         _runtime?._skill_turn_resolver?.ClearTurnAiOverride(unitState);

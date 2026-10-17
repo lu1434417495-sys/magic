@@ -159,6 +159,22 @@ public partial class BattleDamageResolver
         bool conditionalBonusOnly = false
     )
     {
+        if (HasIncomingDamageConversionSource(workingSet.TargetPreview))
+            return ResolveIncomingConversionGateBranches(workingSet, effectDefinition,
+                damageContext, rollMode, saveMode, conditionalBonusOnly);
+        return ResolveDamagePreviewCoreSinglePathResolved(workingSet, effectDefinition,
+            damageContext, rollMode, saveMode, conditionalBonusOnly);
+    }
+
+    private DamagePreviewCoreResult ResolveDamagePreviewCoreSinglePathResolved(
+        BattleDamagePreviewWorkingSet workingSet,
+        CombatEffectDefinition effectDefinition,
+        DamageResolutionContext damageContext,
+        BattleDamagePreviewRollMode rollMode,
+        BattleDamagePreviewSaveMode saveMode,
+        bool conditionalBonusOnly = false
+    )
+    {
         BattleUnitState sourcePreview = workingSet.SourcePreview;
         BattleUnitState targetPreview = workingSet.TargetPreview;
         BattleDamagePreviewRollMode resolvedRollMode =
@@ -173,7 +189,9 @@ public partial class BattleDamageResolver
         DamageResolutionContext previewContextFlags =
             (damageContext ?? DamageResolutionContext.Empty())
                 .WithBattleState(workingSet.BattleState)
+                .WithDetachedPreviewMode()
                 .WithDamageRollMode(ToStringName(resolvedRollMode));
+        IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls = Array.Empty<EquipmentAbilityTaggedBonusDamageRoll>();
         DamageOutcomeResult damageOutcome;
         if (conditionalBonusOnly)
         {
@@ -192,7 +210,7 @@ public partial class BattleDamageResolver
         else
         {
             damageOutcome = ResolveDamageOutcome(sourcePreview, targetPreview,
-                effectDefinition, previewContextFlags);
+                effectDefinition, previewContextFlags, out equipmentBaseRolls);
         }
         if (damageOutcome.InvalidDamageTag)
         {
@@ -224,6 +242,10 @@ public partial class BattleDamageResolver
             preSaveDamage,
             resolvedSaveMode
         );
+        if ((damageOutcome.IncomingConversions?.Count ?? 0) > 0
+            || (saveEstimate.HasSave && (HasIncomingDamageConversionSource(targetPreview) || HasSequentialEquipmentSource(sourcePreview) || equipmentBaseRolls.Count > 0)))
+            return ResolveIncomingConversionPreview(workingSet, effectDefinition,
+                previewContextFlags, damageOutcome, saveEstimate, resolvedRollMode, resolvedSaveMode,equipmentBaseRolls);
         damageOutcome = WithDamagePreviewSaveEstimate(damageOutcome, saveEstimate, resolvedSaveMode);
         DamagePreviewBranchLethalEstimate branchLethalEstimate =
             saveEstimate.HasSave
@@ -255,6 +277,10 @@ public partial class BattleDamageResolver
             sourcePreview,
             previewContextFlags.WithDetachedPreviewMode()
         );
+        damageResult = MergeEquipmentFollowupPreview(sourcePreview,targetPreview,effectDefinition,previewContextFlags,damageResult,equipmentBaseRolls,out int followupBudget);
+        preSaveDamage += followupBudget;
+        damageOutcome = damageOutcome.WithResolvedDamage(damageOutcome.ResolvedDamage + followupBudget);
+        saveEstimate = AddEquipmentFollowupPreviewBudget(saveEstimate,followupBudget);
         if (saveEstimate.HasSave)
         {
             damageResult = damageResult.WithFatalInterceptPreview(
@@ -269,6 +295,11 @@ public partial class BattleDamageResolver
             workingSet.ReplaceContinuationBranches(
                 damageResult.FatalInterceptPreview.ContinuationBranches
             );
+            // A deterministic continuation owns the final detached state (including
+            // rescue relocation and success actions). The summary input remains pure;
+            // publish the adopted branch instead of the stale pre-branch local pair.
+            sourcePreview = workingSet.SourcePreview;
+            targetPreview = workingSet.TargetPreview;
         }
         return new DamagePreviewCoreResult(
             sourcePreview,
@@ -390,6 +421,14 @@ public partial class BattleDamageResolver
             );
         }
 
+        return CombineDamagePreviewCores(workingSet, weightedCores, nextBranches);
+    }
+
+    private static DamagePreviewCoreResult CombineDamagePreviewCores(
+        BattleDamagePreviewWorkingSet workingSet,
+        List<(DamagePreviewCoreResult Core, int Probability)> weightedCores,
+        List<BattleFatalInterceptPreviewBranch> nextBranches)
+    {
         workingSet.ReplaceContinuationBranches(nextBranches);
         DamagePreviewCoreResult template = weightedCores[0].Core;
         int preSaveDamage = WeightedCoreValue(weightedCores, core => core.PreSaveDamage);
@@ -455,6 +494,13 @@ public partial class BattleDamageResolver
                 core => core.DamageOutcome.ResolvedDamage
             )
         );
+        DamagePreviewSaveEstimate aggregateSave = template.SaveEstimate with
+        {
+            DamageBeforeSave = preSaveDamage,
+            DamageAfterSave = WeightedCoreValue(weightedCores, core => core.SaveEstimate.DamageAfterSave),
+            DamageAfterSaveEstimate = WeightedCoreValue(weightedCores, core => core.SaveEstimate.DamageAfterSaveEstimate),
+            DamageAfterSaveWorst = WeightedCoreValue(weightedCores, core => core.SaveEstimate.DamageAfterSaveWorst),
+        };
         return new DamagePreviewCoreResult(
             workingSet.SourcePreview,
             workingSet.TargetPreview,
@@ -464,7 +510,7 @@ public partial class BattleDamageResolver
             shieldHpBefore,
             shieldHpAfter,
             aggregateOutcome,
-            template.SaveEstimate,
+            aggregateSave,
             aggregateDamageResult,
             lethalProbability >= 10000,
             Math.Clamp(lethalProbability, 0, 10000),
@@ -1384,6 +1430,13 @@ public partial class BattleDamageResolver
         AppliedDamageResult damageResult
     )
     {
+        if ((damageResult.FatalInterceptPreview?.ContinuationBranches?.Count ?? 0)>0)
+        {
+            int lethal=0;
+            foreach(var branch in damageResult.FatalInterceptPreview.ContinuationBranches)
+                if(branch.TargetUnit?.IsAlive()!=true)lethal+=branch.ProbabilityBasisPoints;
+            return Math.Clamp(lethal,0,10000);
+        }
         if (targetPreview?.IsAlive() == true)
             return 0;
         int interceptProbability = Math.Clamp(
@@ -1408,7 +1461,7 @@ public partial class BattleDamageResolver
                 sourceUnit,
                 targetUnit,
                 effectDefinition,
-                (damageContext ?? DamageResolutionContext.Empty()).ToBattleSaveContext()
+                EquipmentSaveContext(damageContext)
             );
         if (!probability.HasSave)
         {

@@ -208,6 +208,9 @@ public sealed class SnapshotTestRuntime : IGameRuntimeSnapshotSource, IBattleHud
 
     public StringName GetSelectedBattleSkillVariantId() => "";
 
+    public BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption() =>
+        BattleEquipmentSpellOptionSnapshot.None;
+
     public string GetSelectedBattleSkillName() => "";
 
     public string GetSelectedBattleSkillVariantName() => "";

@@ -65,6 +65,30 @@ internal static class BattleBarrierBoundaryRules
         return false;
     }
 
+    internal static BattleBarrierLayerState FindFirstBlockingLayer(BattleBarrierInstanceState barrier, IEnumerable<StringName> categories)
+    {
+        var lookup = new HashSet<StringName>(categories ?? System.Array.Empty<StringName>());
+        foreach (BattleBarrierLayerState layer in barrier?.GetLayersTyped() ?? new List<BattleBarrierLayerState>())
+        {
+            if (layer == null || layer.Broken) continue;
+            foreach (StringName category in layer.BlockedCategories)
+                if (lookup.Contains(category)) return layer;
+        }
+        return null;
+    }
+
+    internal static bool BlocksProjectedEffectBetween(BattleState state, BattleGridService grid,
+        Vector2I from, Vector2I to, IEnumerable<StringName> categories)
+    {
+        foreach (StringName key in state.LayeredBarrierStore.SortedKeys())
+        {
+            if (!TryReadBarrier(state, key, out var barrier) || GetActiveLayer(barrier) == null) continue;
+            if (!BattleBarrierGeometryService.LineCrossesBarrierArea(from, to, GetBarrierCoords(state, grid, barrier))) continue;
+            if (barrier.CatchAllProjectedEffects || FindFirstBlockingLayer(barrier, categories) != null) return true;
+        }
+        return false;
+    }
+
     internal static BattleBarrierLayerState GetActiveLayer(BattleBarrierInstanceState barrier)
     {
         foreach (

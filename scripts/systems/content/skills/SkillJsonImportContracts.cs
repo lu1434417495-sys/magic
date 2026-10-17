@@ -922,6 +922,7 @@ internal sealed class SkillLevelOverrideJsonDto
 [JsonSerializable(typeof(CombatEffectJsonDto))]
 [JsonSerializable(typeof(EmptyCombatEffectPayloadJsonDto))]
 [JsonSerializable(typeof(StatusEffectPayloadJsonDto))]
+[JsonSerializable(typeof(StatusCompletionHealJsonDto))]
 [JsonSerializable(typeof(AdvanceStatusTicksEffectPayloadJsonDto))]
 [JsonSerializable(typeof(HealEffectPayloadJsonDto))]
 [JsonSerializable(typeof(EquipmentDurabilityDamageEffectPayloadJsonDto))]

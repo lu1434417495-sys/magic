@@ -53,7 +53,8 @@ public sealed class StatusEffectPayloadDefinition
         int sourceBoundAttackRollPenalty = 0,
         int sourceBoundAttackRollPenaltyMinStacks = 1,
         int sourceBoundIncomingAttackRollBonusPerStack = 0,
-        int sourceBoundIncomingAttackRollBonusMinStacks = 1
+        int sourceBoundIncomingAttackRollBonusMinStacks = 1,
+        StatusCompletionHealDefinition? completionHeal = null
     )
     {
         BreaksBarrierLayer = Normalize(breaksBarrierLayer);
@@ -65,6 +66,7 @@ public sealed class StatusEffectPayloadDefinition
             sourceBoundIncomingAttackRollBonusPerStack;
         SourceBoundIncomingAttackRollBonusMinStacks =
             sourceBoundIncomingAttackRollBonusMinStacks;
+        CompletionHeal = completionHeal;
     }
 
     public CombatEffectPayloadKind Kind => CombatEffectPayloadKind.Status;
@@ -75,6 +77,7 @@ public sealed class StatusEffectPayloadDefinition
     public int SourceBoundAttackRollPenaltyMinStacks { get; }
     public int SourceBoundIncomingAttackRollBonusPerStack { get; }
     public int SourceBoundIncomingAttackRollBonusMinStacks { get; }
+    public StatusCompletionHealDefinition? CompletionHeal { get; }
 
     private static StringName Normalize(StringName? value) => value ?? new StringName("");
 
@@ -93,6 +96,12 @@ public sealed class StatusEffectPayloadDefinition
         );
     }
 }
+
+public sealed record StatusCompletionHealDefinition(
+    int DiceCount,
+    int DiceSides,
+    int FlatBonus
+);
 
 public sealed class HealEffectPayloadDefinition
     : ICombatEffectPayloadDefinition

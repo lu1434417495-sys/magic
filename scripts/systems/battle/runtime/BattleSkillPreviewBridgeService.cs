@@ -68,6 +68,10 @@ internal sealed class BattleSkillPreviewBridgeService
     BattleChargeResolver IBattleSkillPreviewRuntimePort.GetChargeResolver() =>
         _runtime?._charge_resolver;
 
+    IBattleEquipmentSaveModifierQuery
+        IBattleSkillPreviewRuntimePort.GetEquipmentSaveModifierQuery() =>
+            _runtime?._equipment_ability_runtime_service?.SaveModifierQuery;
+
     SkillDefinition IBattleSkillPreviewRuntimePort.GetSkillDefinition(StringName skillId) =>
         _runtime?.GetSkillDefinitionTyped(skillId);
 

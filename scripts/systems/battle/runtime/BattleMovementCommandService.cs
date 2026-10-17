@@ -18,6 +18,20 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
         return _runtime._movement_service.GetMoveCostForUnitTarget(unit_state, target_coord);
     }
 
+    internal int _get_move_cost_for_unit_step(
+        BattleUnitState unitState,
+        Vector2I fromCoord,
+        Vector2I targetCoord
+    )
+    {
+        _runtime.AssertRuntimeAvailable();
+        return _runtime._movement_service.GetMoveCostForUnitStep(
+            unitState,
+            fromCoord,
+            targetCoord
+        );
+    }
+
     internal int _get_move_path_cost(BattleUnitState unit_state, GVector2IArray anchor_path)
     {
         _runtime.AssertRuntimeAvailable();

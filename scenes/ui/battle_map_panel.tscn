@@ -342,10 +342,117 @@ theme_override_constants/separation = 8
 
 [node name="SkillSubtitleLabel" type="Label" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/SkillHeader" unique_id=276460978]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "等待战斗数据"
 autowrap_mode = 3
+
+[node name="EquipmentSpellOptionToggle" type="CheckButton" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/SkillHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "燃烧戒指强化"
+tooltip_text = "当前技能没有可用的燃烧戒指强化。"
+
+[node name="EquipmentRangedAugmentRow" type="VBoxContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="EquipmentRangedAugmentSummary" type="Label" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentRangedAugmentRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "满月狩猎：远程直伤 +50% · 月辉 2D8 · 齐射剩余 3/战"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="EquipmentRangedAugmentButtons" type="HBoxContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentRangedAugmentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="EquipmentRangedAugmentOffButton" type="Button" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentRangedAugmentRow/EquipmentRangedAugmentButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "不发动"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="EquipmentRangedAugmentFocusButton" type="Button" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentRangedAugmentRow/EquipmentRangedAugmentButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(145, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "集火 6D8"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="EquipmentRangedAugmentScatterButton" type="Button" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentRangedAugmentRow/EquipmentRangedAugmentButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(185, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "散射 3D8/目标"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="EquipmentRangedAugmentConfirmButton" type="Button" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentRangedAugmentRow/EquipmentRangedAugmentButtons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(165, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "确认散射 (0/2)"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="EquipmentMeleeOptionRow" type="VBoxContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="EquipmentMeleeStatusLabel" type="Label" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentMeleeOptionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "蓄电 0 可用 · 0 待成熟"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="EquipmentMeleeOptionButtons" type="HBoxContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentMeleeOptionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EquipmentDischargeToggle" type="CheckButton" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentMeleeOptionRow/EquipmentMeleeOptionButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "本次攻击放电"
+
+[node name="EquipmentMeleeBurstLabel" type="Label" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentMeleeOptionRow/EquipmentMeleeOptionButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "戒指附伤"
+
+[node name="EquipmentMeleeBurstSelector" type="OptionButton" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentMeleeOptionRow/EquipmentMeleeOptionButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(116, 30)
+layout_mode = 2
+focus_mode = 0
 
 [node name="SkillScroll" type="ScrollContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout"]
 unique_name_in_owner = true

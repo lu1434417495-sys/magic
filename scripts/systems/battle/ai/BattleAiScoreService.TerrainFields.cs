@@ -94,7 +94,7 @@ public partial class BattleAiScoreService
     {
         // Canonical pathfinding determines passability and may route around the candidate field.
         var tree = grid.BuildUnitMovePathTreeTyped(state, mover, mover.GetAnchorCoord(), int.MaxValue / 4,
-            (unit, coord) => grid.GetUnitMoveCost(state, unit, coord)
+            (unit, _, coord) => grid.GetUnitMoveCost(state, unit, coord)
                 + BattleTerrainEffectSystem.GetMoveCostResultForUnitTarget(state, grid, unit, coord).PositiveDelta
                 + unit.GetSortedStatusEffectIdsTyped().Sum(id => BattleStatusSemanticTable.GetMoveCostDelta(unit.GetStatusEffect(id))));
         int best = int.MaxValue;

@@ -71,6 +71,33 @@ public partial class run_text_command_parse_regression : LifecycleTestSceneTree
             _test.True(validOption.code != RuntimeCommandCode.InvalidArgument,
                 "有效变体参数应进入正式战斗状态校验：" + direction);
         }
+        foreach (string command in new[]
+        {
+            "battle spell-option",
+            "battle spell-option yes",
+            "battle spell-option on extra",
+        })
+        {
+            using GameTextCommandResult invalidSpellOption = RunCommandExpectFail(
+                runner,
+                command
+            );
+            _test.Eq(
+                invalidSpellOption.code,
+                RuntimeCommandCode.InvalidArgument,
+                "非法装备法术选项参数必须在调用 facade 前被拒绝：" + command
+            );
+        }
+        foreach (string value in new[] { "on", "off" })
+        {
+            using GameTextCommandResult spellOption = runner.ExecuteLine(
+                "battle spell-option " + value
+            );
+            _test.True(
+                spellOption.code != RuntimeCommandCode.InvalidArgument,
+                "合法装备法术选项应进入正式 facade 战斗状态校验：" + value
+            );
+        }
 
         GameTextCommandResult badCapacity = RunCommandExpectFail(runner, "warehouse capacity nope");
         _test.True(badCapacity.message.Contains("仓库容量"), "非法 warehouse capacity 应返回明确整数校验错误。");

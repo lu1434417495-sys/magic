@@ -334,6 +334,8 @@ internal sealed class BattleEquipmentStatusActionResolver
             statusEntry.heal_multiplier_percent = null;
         statusEntry.armor_class_bonus_per_stack =
             Math.Max(payload.ArmorClassBonusPerStack, 0);
+        statusEntry.attack_roll_bonus = payload.AttackRollBonus;
+        statusEntry.save_bonus = payload.SaveBonus;
         if (payload.MovePointCapacityDelta != 0)
             statusEntry.move_point_capacity_delta = payload.MovePointCapacityDelta;
         statusEntry.forced_move_immune = payload.ForcedMoveImmune;

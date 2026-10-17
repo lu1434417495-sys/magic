@@ -96,6 +96,7 @@ public sealed partial class BattleBoardController : IDisposable
     private static readonly StringName SOURCE_MOVE_REACHABLE = "move_reachable";
     private static readonly StringName SOURCE_OBJECTIVE_EXIT = "objective_exit";
     private static readonly StringName SOURCE_PREVIEW = "preview";
+    private static readonly StringName SOURCE_LOCAL_MOONLIGHT = "local_moonlight";
     private static readonly Vector2I INVALID_OPTION_COORD = new(-999999, -999999);
     private static readonly StringName PROP_SPIKE_BARRICADE = "spike_barricade";
     private const string BattleBoardPropScenePath =
@@ -1874,6 +1875,8 @@ public sealed partial class BattleBoardController : IDisposable
             var key when key == SOURCE_RUBBLE => new Color(0.42f, 0.39f, 0.34f, 0.72f),
             var key when key == SOURCE_SELECTED => new Color(0.98f, 0.92f, 0.42f, 0.42f),
             var key when key == SOURCE_PREVIEW => new Color(0.88f, 0.82f, 0.36f, 0.34f),
+            var key when key == SOURCE_LOCAL_MOONLIGHT =>
+                new Color(0.48f, 0.72f, 1.0f, 0.30f),
             _ => new Color(0.5f, 0.42f, 0.32f, 0.9f),
         };
         Vector2I tileSize = source_spec?.BoardTileSize ?? _get_board_tile_size();

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
@@ -67,6 +68,245 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         }
         CombatCastVariantDefinition castVariant = GetSelectedBattleSkillVariant(activeUnit);
         return castVariant?.DisplayName ?? "";
+    }
+
+    internal BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption()
+    {
+        BattleUnitState activeUnit = GetManualActiveUnit();
+        SkillDefinition skill = GetSelectedBattleSkillDefinition(activeUnit);
+        if (activeUnit == null || skill == null)
+            return BattleEquipmentSpellOptionSnapshot.None;
+        CombatCastVariantDefinition variant = GetSelectedBattleSkillVariant(activeUnit);
+        IReadOnlyList<CombatEffectDefinition> effects =
+            variant?.EffectDefinitions ?? skill.CombatProfile?.EffectDefinitions;
+        BattleEquipmentSpellOptionSnapshot option =
+            Port?.QueryEquipmentSpellOption(activeUnit, skill, effects)
+            ?? BattleEquipmentSpellOptionSnapshot.None;
+        if (!option.Available && GetSelectedEquipmentSpellModifierId() != "")
+            SetSelectedEquipmentSpellModifierId("");
+        return option with
+        {
+            Selected = option.Available
+                && GetSelectedEquipmentSpellModifierId() == option.ModifierId,
+        };
+    }
+
+    internal void SetSelectedEquipmentSpellOptionEnabled(bool enabled)
+    {
+        BattleEquipmentSpellOptionSnapshot option = GetSelectedEquipmentSpellOption();
+        SetSelectedEquipmentSpellModifierId(enabled && option.Available ? option.ModifierId : "");
+        RefreshBattleSelectionState();
+    }
+
+    internal BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection()
+    {
+        BattleUnitState activeUnit = GetManualActiveUnit();
+        SkillDefinition skill = GetSelectedBattleSkillDefinition(activeUnit);
+        if (!IsEquipmentMeleeEligible(activeUnit, skill))
+        {
+            ClearSelectedEquipmentMelee();
+            return BattleEquipmentMeleeSelectionSnapshot.Empty;
+        }
+
+        IReadOnlyList<BattleEquipmentMeleeOptionSnapshot> options =
+            Port?.QueryEquipmentMeleeOptions(activeUnit)
+            ?? Array.Empty<BattleEquipmentMeleeOptionSnapshot>();
+        StringName selectedPoolId = GetSelectedEquipmentDischargePoolId();
+        StringName selectedBurstId = GetSelectedEquipmentMeleeBurstModifierId();
+        BattleEquipmentMeleeOptionSnapshot discharge = options.FirstOrDefault(
+            option => option != null && option.PoolId != ""
+                && (selectedPoolId == "" || option.PoolId == selectedPoolId)
+        );
+        BattleEquipmentMeleeOptionSnapshot burst = options.FirstOrDefault(
+            option => option != null && option.BurstModifierId != ""
+                && (selectedBurstId == "" || option.BurstModifierId == selectedBurstId)
+        );
+
+        if (selectedPoolId != ""
+            && (discharge == null || discharge.PoolId != selectedPoolId
+                || discharge.AvailableCharges <= 0))
+        {
+            SetSelectedEquipmentDischargePoolId("");
+            selectedPoolId = "";
+            discharge = options.FirstOrDefault(
+                option => option != null && option.PoolId != ""
+            );
+        }
+
+        int burstSegments = GetSelectedEquipmentMeleeBurstSegments();
+        if (selectedBurstId != ""
+            && (burst == null || burst.BurstModifierId != selectedBurstId
+                || burstSegments <= 0 || burstSegments > Math.Min(3, burst.BurstRemaining)))
+        {
+            SetSelectedEquipmentMeleeBurstModifierId("");
+            SetSelectedEquipmentMeleeBurstSegmentsState(0);
+            selectedBurstId = "";
+            burstSegments = 0;
+            burst = options.FirstOrDefault(
+                option => option != null && option.BurstModifierId != ""
+            );
+        }
+
+        return new BattleEquipmentMeleeSelectionSnapshot(
+            discharge?.PoolId ?? new StringName(""),
+            Math.Max(discharge?.AvailableCharges ?? 0, 0),
+            Math.Max(discharge?.PendingCharges ?? 0, 0),
+            selectedPoolId != "" && selectedPoolId == discharge?.PoolId,
+            burst?.BurstModifierId ?? new StringName(""),
+            Math.Max(burst?.BurstRemaining ?? 0, 0),
+            selectedBurstId != "" && selectedBurstId == burst?.BurstModifierId
+                ? burstSegments
+                : 0
+        );
+    }
+
+    internal void SetSelectedEquipmentDischargeEnabled(bool enabled)
+    {
+        BattleEquipmentMeleeSelectionSnapshot selection =
+            GetSelectedEquipmentMeleeSelection();
+        SetSelectedEquipmentDischargePoolId(
+            enabled && selection.HasDischarge && selection.AvailableCharges > 0
+                ? selection.PoolId
+                : ""
+        );
+        RefreshBattleSelectionState();
+    }
+
+    internal void SetSelectedEquipmentMeleeBurstSegments(int segments)
+    {
+        BattleEquipmentMeleeSelectionSnapshot selection =
+            GetSelectedEquipmentMeleeSelection();
+        int selectedSegments = selection.HasBurst
+            ? Math.Clamp(segments, 0, Math.Min(3, selection.BurstRemaining))
+            : 0;
+        SetSelectedEquipmentMeleeBurstModifierId(
+            selectedSegments > 0 ? selection.BurstModifierId : ""
+        );
+        SetSelectedEquipmentMeleeBurstSegmentsState(selectedSegments);
+        RefreshBattleSelectionState();
+    }
+
+    internal BattleEquipmentRangedAugmentSelectionSnapshot GetSelectedEquipmentRangedAugmentSelection()
+    {
+        BattleUnitState activeUnit = GetManualActiveUnit();
+        SkillDefinition skill = GetSelectedBattleSkillDefinition(activeUnit);
+        if (activeUnit == null || skill == null)
+            return BattleEquipmentRangedAugmentSelectionSnapshot.Empty;
+        CombatCastVariantDefinition variant = GetSelectedBattleSkillVariant(activeUnit);
+        using var rules = new BattleSkillResolutionRules();
+        IReadOnlyList<CombatEffectDefinition> effects =
+            rules.CollectUnitSkillEffectDefinitions(skill, variant, activeUnit);
+        BattleUnitState anchor = GetBattleUnitById(
+            GetSelectedEquipmentRangedAugmentAnchorUnitId()
+        );
+        IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot> options =
+            Port?.QueryEquipmentRangedAugmentOptions(activeUnit, skill, effects, anchor)
+            ?? Array.Empty<BattleEquipmentRangedAugmentOptionSnapshot>();
+        StringName selectedModifierId = GetSelectedEquipmentRangedAugmentModifierId();
+        BattleEquipmentRangedAugmentOptionSnapshot option = null;
+        foreach (BattleEquipmentRangedAugmentOptionSnapshot candidate in options)
+        {
+            if (candidate == null || candidate.ModifierId == "")
+                continue;
+            option ??= candidate;
+            if (selectedModifierId != "" && candidate.ModifierId == selectedModifierId)
+            {
+                option = candidate;
+                break;
+            }
+        }
+        if (
+            selectedModifierId != ""
+            && (option == null || option.ModifierId != selectedModifierId || !option.Available)
+        )
+        {
+            ClearSelectedEquipmentRangedAugment();
+        }
+        return option == null
+            ? BattleEquipmentRangedAugmentSelectionSnapshot.Empty
+            : new BattleEquipmentRangedAugmentSelectionSnapshot(
+                option,
+                GetSelectedEquipmentRangedAugmentMode(),
+                anchor?.unit_id ?? new StringName(""),
+                anchor?.display_name ?? "",
+                new List<StringName>(GetSelectedEquipmentRangedAugmentTargetUnitIds()),
+                GetSelectionStage()
+            );
+    }
+
+    internal void SetSelectedEquipmentRangedAugmentMode(
+        BattleEquipmentRangedAugmentMode mode
+    )
+    {
+        bool hadPendingAugmentSelection =
+            GetSelectionStage()
+                == GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor
+            || GetSelectionStage()
+                == GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets;
+        if (mode == BattleEquipmentRangedAugmentMode.None)
+        {
+            ClearSelectedEquipmentRangedAugment();
+            if (hadPendingAugmentSelection)
+                ClearBattleSkillTargetSelection();
+            RefreshBattleSelectionState();
+            return;
+        }
+        BattleEquipmentRangedAugmentSelectionSnapshot selection =
+            GetSelectedEquipmentRangedAugmentSelection();
+        if (selection.Option == null || !selection.Option.Available)
+        {
+            UpdateStatus(selection.Option?.UnavailableReason ?? "当前射击不能发动月神齐射。");
+            RefreshBattleSelectionState();
+            return;
+        }
+        SetSelectedEquipmentRangedAugmentModifierId(selection.Option.ModifierId);
+        SetSelectedEquipmentRangedAugmentModeState(mode);
+        SetSelectedEquipmentRangedAugmentAnchorUnitId("");
+        SetSelectedEquipmentRangedAugmentTargetUnitIds(Array.Empty<StringName>());
+        SetQueuedSourceRetreatDirection(Vector2I.Zero);
+        SetQueuedForcedMoveDestinationCoord(new Vector2I(-1, -1));
+        if (hadPendingAugmentSelection)
+            ClearBattleSkillTargetSelection();
+        else
+            SetSelectionStage(GameRuntimeBattleSelectionStage.Target);
+        RefreshBattleSelectionState();
+        UpdateStatus(
+            mode == BattleEquipmentRangedAugmentMode.Focus
+                ? "月神齐射已设为集火，请选择本次射击目标。"
+                : "月神齐射已设为散射，请先选择本次射击目标。"
+        );
+    }
+
+    internal BattleRefreshMode ConfirmSelectedEquipmentRangedScatter()
+    {
+        BattleUnitState activeUnit = GetManualActiveUnit();
+        if (
+            activeUnit == null
+            || GetSelectedEquipmentRangedAugmentMode()
+                != BattleEquipmentRangedAugmentMode.Scatter
+            || GetSelectedEquipmentRangedAugmentAnchorUnitId() == ""
+        )
+        {
+            UpdateStatus("请先选择散射的原攻击目标。");
+            return BattleRefreshMode.Overlay;
+        }
+        BattleCommand command = BuildQueuedSelectedSkillCommand(activeUnit);
+        if (command == null)
+        {
+            UpdateStatus("当前射击选择已经失效，请重新选择目标。");
+            return BattleRefreshMode.Error;
+        }
+        ApplySelectedEquipmentRangedAugment(command);
+        BattlePreview preview = PreviewBattleCommand(command);
+        if (preview?.allowed == true)
+            return IssueBattleCommand(command);
+        RefreshBattleSelectionState();
+        UpdateStatus(
+            preview != null && preview.LogLinesTyped.Count > 0
+                ? preview.LogLinesTyped[^1]
+                : "当前散射目标组合无效。"
+        );
+        return BattleRefreshMode.Error;
     }
 
     internal IReadOnlyList<Vector2I> GetSelectedBattleSkillTargetCoordsSnapshotPlain() =>
@@ -165,10 +405,18 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             UpdateStatus(blockReason);
             return SelectionErrorTyped(blockReason);
         }
+        if (!skillEntry.IsSelectable)
+        {
+            RefreshBattleSelectionState();
+            UpdateStatus(BattleSkillAvailabilityService.SkillEntryDisabledMessage);
+            return SelectionErrorTyped(BattleSkillAvailabilityService.SkillEntryDisabledMessage);
+        }
 
         SetSelectedSkillEntryId(skillEntryId);
         SetSelectedSkillId(skillId);
         SetSelectedSkillVariantId("");
+        SetSelectedEquipmentSpellModifierId("");
+        ClearSelectedEquipmentRangedAugment();
         SetSelectedWindupTier(1);
         ClearBattleSkillTargetSelection();
 
@@ -273,6 +521,8 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         if (unlockedOptions[nextIndex] is CombatCastVariantDefinition nextValue)
         {
             SetSelectedSkillVariantId(nextValue.VariantId);
+            SetSelectedEquipmentSpellModifierId("");
+            ClearSelectedEquipmentRangedAugment();
         }
         ClearBattleSkillTargetSelection();
         RefreshBattleSelectionState();
@@ -287,6 +537,10 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
                     == GameRuntimeBattleSelectionStage.SourceRetreatDirection
                 || GetSelectionStage()
                     == GameRuntimeBattleSelectionStage.ForcedMoveDestination
+                || GetSelectionStage()
+                    == GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor
+                || GetSelectionStage()
+                    == GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets
             )
             && GetSelectedSkillId() != ""
         )
@@ -305,6 +559,8 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         SetSelectedSkillEntryId("");
         SetSelectedSkillId("");
         SetSelectedSkillVariantId("");
+        SetSelectedEquipmentSpellModifierId("");
+        ClearSelectedEquipmentRangedAugment();
         SetSelectedWindupTier(1);
         ClearBattleSkillTargetSelection();
         SetLastManualUnitId("");
@@ -327,6 +583,8 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             SetSelectedSkillEntryId("");
             SetSelectedSkillId("");
             SetSelectedSkillVariantId("");
+            SetSelectedEquipmentSpellModifierId("");
+            ClearSelectedEquipmentRangedAugment();
             ClearBattleSkillTargetSelection();
         }
         SetLastManualUnitId(activeUnitId);
@@ -335,6 +593,8 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             SetSelectedSkillEntryId("");
             SetSelectedSkillId("");
             SetSelectedSkillVariantId("");
+            SetSelectedEquipmentSpellModifierId("");
+            ClearSelectedEquipmentRangedAugment();
             ClearBattleSkillTargetSelection();
             return;
         }
@@ -354,11 +614,14 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
                 BattleSkillAvailabilityConsumer.ManualSelection,
                 out BattleAvailableSkillEntry selectedEntry
             )
+            || !selectedEntry.IsSelectable
         )
         {
             SetSelectedSkillEntryId("");
             SetSelectedSkillId("");
             SetSelectedSkillVariantId("");
+            SetSelectedEquipmentSpellModifierId("");
+            ClearSelectedEquipmentRangedAugment();
             ClearBattleSkillTargetSelection();
             return;
         }
@@ -371,24 +634,30 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             SetSelectedSkillEntryId("");
             SetSelectedSkillId("");
             SetSelectedSkillVariantId("");
+            SetSelectedEquipmentSpellModifierId("");
+            ClearSelectedEquipmentRangedAugment();
             ClearBattleSkillTargetSelection();
             return;
         }
         if (combatProfile.CastVariants.Count == 0)
         {
             SetSelectedSkillVariantId("");
-            return;
         }
-        CombatCastVariantDefinition castVariant = GetSelectedBattleSkillVariant(activeUnit);
-        if (castVariant == null)
+        else
         {
-            SetSelectedSkillEntryId("");
-            SetSelectedSkillId("");
-            SetSelectedSkillVariantId("");
-            ClearBattleSkillTargetSelection();
-            return;
+            CombatCastVariantDefinition castVariant = GetSelectedBattleSkillVariant(activeUnit);
+            if (castVariant == null)
+            {
+                SetSelectedSkillEntryId("");
+                SetSelectedSkillId("");
+                SetSelectedSkillVariantId("");
+                ClearSelectedEquipmentRangedAugment();
+                ClearBattleSkillTargetSelection();
+                return;
+            }
+            SetSelectedSkillVariantId(castVariant.VariantId);
         }
-        SetSelectedSkillVariantId(castVariant.VariantId);
+        GetSelectedEquipmentRangedAugmentSelection();
     }
 
     internal BattleRefreshMode AttemptBattleMoveTo(Vector2I target_coord)
@@ -439,6 +708,20 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         {
             return HandleForcedMoveDestinationClick(activeUnit, target_coord);
         }
+        if (
+            GetSelectionStage()
+                == GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor
+        )
+        {
+            return HandleEquipmentRangedAugmentAnchorClick(activeUnit, target_coord);
+        }
+        if (
+            GetSelectionStage()
+                == GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets
+        )
+        {
+            return HandleEquipmentRangedScatterTargetClick(activeUnit, target_coord);
+        }
 
         if (IsSelectedGroundSkillReady(activeUnit))
         {
@@ -455,12 +738,6 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             }
 
             BattleCommand skillCommand = BuildSelectedSkillCommand(activeUnit, targetUnit);
-            if (skillCommand != null)
-            {
-                return IssueBattleCommand(skillCommand);
-            }
-
-            skillCommand = BuildSkillCommand(activeUnit, targetUnit);
             if (skillCommand != null)
             {
                 return IssueBattleCommand(skillCommand);
@@ -493,6 +770,15 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             );
             if (interactionPreview?.allowed == true)
                 return IssueBattleCommand(interactionCommand);
+        }
+
+        if (targetUnit != null)
+        {
+            BattleCommand skillCommand = BuildSkillCommand(activeUnit, targetUnit);
+            if (skillCommand != null)
+            {
+                return IssueBattleCommand(skillCommand);
+            }
         }
 
         if (activeUnit.OccupiesCoord(target_coord))
@@ -689,10 +975,63 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             windup_tier = GetSelectedWindupTier(),
             target_unit_id = targetUnit.unit_id,
             target_coord = targetUnit.GetAnchorCoord(),
+            equipment_spell_modifier_id = GetSelectedEquipmentSpellModifierId(),
         };
     }
 
     internal BattleCommand BuildSelectedSkillPreviewCommand(
+        BattleUnitState activeUnit,
+        Vector2I coord
+    )
+    {
+        GameRuntimeBattleSelectionStage stage = GetSelectionStage();
+        bool choosingAnchor = stage == GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor;
+        bool choosingScatter = stage == GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets;
+        BattleCommand command = choosingAnchor || choosingScatter
+            ? BuildQueuedSelectedSkillCommand(activeUnit)
+            : BuildSelectedSkillPreviewBaseCommand(activeUnit, coord);
+        if (command == null || !HasSelectedEquipmentRangedAugment())
+            return command;
+
+        BattleUnitState hoveredUnit = GetRuntimeUnitAtCoord(coord);
+        StringName anchorId = GetSelectedEquipmentRangedAugmentAnchorUnitId();
+        if (choosingAnchor)
+        {
+            // The original target set is already fixed. Hover only chooses its
+            // augment anchor, without adding another target to the base skill.
+            BattlePreview basePreview = PreviewBattleCommand(command);
+            if (hoveredUnit == null || basePreview?.allowed != true
+                || !basePreview.ContainsTargetUnitId(hoveredUnit.unit_id))
+                return null;
+            anchorId = hoveredUnit.unit_id;
+        }
+        else if (anchorId == "")
+        {
+            anchorId = command.target_unit_id;
+        }
+
+        var additionalTargets = new List<StringName>(GetSelectedEquipmentRangedAugmentTargetUnitIds());
+        if (choosingScatter && hoveredUnit != null && !additionalTargets.Contains(hoveredUnit.unit_id))
+        {
+            BattleEquipmentRangedAugmentSelectionSnapshot selection = GetSelectedEquipmentRangedAugmentSelection();
+            int limit = Math.Min(Math.Max(selection.Option?.AdditionalTargetLimit ?? 0, 0), 2);
+            if (additionalTargets.Count < limit
+                && Port?.CanSelectEquipmentRangedScatterAdditionalTarget(
+                    activeUnit,
+                    GetBattleUnitById(anchorId),
+                    hoveredUnit,
+                    additionalTargets,
+                    selection.Option.ScatterRadius
+                ) == true)
+            {
+                additionalTargets.Add(hoveredUnit.unit_id);
+            }
+        }
+        ApplySelectedEquipmentRangedAugment(command, anchorId, additionalTargets);
+        return command;
+    }
+
+    private BattleCommand BuildSelectedSkillPreviewBaseCommand(
         BattleUnitState activeUnit,
         Vector2I coord
     )
@@ -715,6 +1054,7 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             skill_variant_id = castVariant?.VariantId ?? GetSelectedSkillVariantId(),
             windup_tier = GetSelectedWindupTier(),
             target_coord = coord,
+            equipment_spell_modifier_id = GetSelectedEquipmentSpellModifierId(),
         };
 
         if (
@@ -949,11 +1289,23 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             skill_entry_id = GetSelectedSkillEntryId(),
             skill_id = GetSelectedSkillId(),
             skill_variant_id = castVariant.VariantId,
+            equipment_spell_modifier_id = GetSelectedEquipmentSpellModifierId(),
             target_coords = DuplicateVector2IArray(resolvedTargetCoords),
             target_coord = targetCoord,
         };
 
         BattlePreview preview = PreviewBattleCommand(skillCommand);
+        if (
+            preview?.allowed == true
+            && preview.TargetUnitIdsTyped.Count > 0
+            && HasSelectedEquipmentRangedAugment()
+        )
+        {
+            SetSelectionStage(GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor);
+            RefreshBattleSelectionState();
+            UpdateStatus("射击范围已确定，请从本次合法目标中选择月神齐射锚点。");
+            return BattleRefreshMode.Overlay;
+        }
         if (preview != null && preview.allowed)
         {
             return IssueBattleCommand(skillCommand);
@@ -1025,6 +1377,7 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             SetTargetCoordsStateTyped(
                 new[] { targetUnit.GetAnchorCoord() }
             );
+            PrepareEquipmentRangedAugmentAnchor(targetUnit);
             SetSelectionStage(
                 GameRuntimeBattleSelectionStage.SourceRetreatDirection
             );
@@ -1048,6 +1401,7 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
                 return BattleRefreshMode.None;
             SetTargetUnitIdsStateTyped(new[] { targetUnit.unit_id });
             SetTargetCoordsStateTyped(new[] { targetUnit.GetAnchorCoord() });
+            PrepareEquipmentRangedAugmentAnchor(targetUnit);
             SetSelectionStage(
                 GameRuntimeBattleSelectionStage.ForcedMoveDestination
             );
@@ -1059,7 +1413,29 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         }
 
         BattleCommand skillCommand = BuildSelectedSkillCommand(activeUnit, targetUnit);
-        return skillCommand != null ? IssueBattleCommand(skillCommand) : BattleRefreshMode.None;
+        if (skillCommand == null)
+            return BattleRefreshMode.None;
+        if (!HasSelectedEquipmentRangedAugment())
+            return IssueBattleCommand(skillCommand);
+
+        SetSelectedEquipmentRangedAugmentAnchorUnitId(targetUnit.unit_id);
+        if (
+            GetSelectedEquipmentRangedAugmentMode()
+                == BattleEquipmentRangedAugmentMode.Scatter
+        )
+        {
+            BattlePreview basePreview = PreviewBattleCommand(skillCommand);
+            if (basePreview?.allowed != true)
+                return BattleRefreshMode.None;
+            SetSelectionStage(GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets);
+            RefreshBattleSelectionState();
+            UpdateStatus(
+                $"散射锚点：{targetUnit.display_name}。请点选至多两名次目标，再点击确认散射。"
+            );
+            return BattleRefreshMode.Overlay;
+        }
+        ApplySelectedEquipmentRangedAugment(skillCommand);
+        return IssueBattleCommand(skillCommand);
     }
 
     private BattleRefreshMode HandleSourceRetreatDirectionClick(
@@ -1114,6 +1490,25 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             return BattleRefreshMode.Error;
         }
         skillCommand.source_retreat_direction = direction;
+        SetQueuedSourceRetreatDirection(direction);
+        if (
+            HasSelectedEquipmentRangedAugment()
+            && GetSelectedEquipmentRangedAugmentMode()
+                == BattleEquipmentRangedAugmentMode.Scatter
+        )
+        {
+            BattlePreview basePreview = PreviewBattleCommand(skillCommand);
+            if (basePreview?.allowed == true)
+            {
+                SetSelectionStage(
+                    GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets
+                );
+                RefreshBattleSelectionState();
+                UpdateStatus("后撤方向已确定。请点选至多两名散射次目标，再点击确认散射。");
+                return BattleRefreshMode.Overlay;
+            }
+        }
+        ApplySelectedEquipmentRangedAugment(skillCommand);
         BattlePreview preview = PreviewBattleCommand(skillCommand);
         if (preview?.allowed == true)
         {
@@ -1161,6 +1556,25 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         if (command == null)
             return BattleRefreshMode.Error;
         command.forced_move_destination_coord = selectedCoord;
+        SetQueuedForcedMoveDestinationCoord(selectedCoord);
+        if (
+            HasSelectedEquipmentRangedAugment()
+            && GetSelectedEquipmentRangedAugmentMode()
+                == BattleEquipmentRangedAugmentMode.Scatter
+        )
+        {
+            BattlePreview basePreview = PreviewBattleCommand(command);
+            if (basePreview?.allowed == true)
+            {
+                SetSelectionStage(
+                    GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets
+                );
+                RefreshBattleSelectionState();
+                UpdateStatus("牵引落点已确定。请点选至多两名散射次目标，再点击确认散射。");
+                return BattleRefreshMode.Overlay;
+            }
+        }
+        ApplySelectedEquipmentRangedAugment(command);
         BattlePreview preview = PreviewBattleCommand(command);
         if (preview?.allowed == true)
             return IssueBattleCommand(command);
@@ -1171,6 +1585,230 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
                 : "当前牵引落点无效。"
         );
         return BattleRefreshMode.Error;
+    }
+
+    private BattleRefreshMode HandleEquipmentRangedAugmentAnchorClick(
+        BattleUnitState activeUnit,
+        Vector2I selectedCoord
+    )
+    {
+        BattleUnitState anchor = GetRuntimeUnitAtCoord(selectedCoord);
+        BattleCommand command = BuildQueuedSelectedSkillCommand(activeUnit);
+        BattlePreview basePreview = PreviewBattleCommand(command);
+        if (
+            anchor == null
+            || basePreview?.allowed != true
+            || !basePreview.ContainsTargetUnitId(anchor.unit_id)
+        )
+        {
+            RefreshBattleSelectionState();
+            UpdateStatus("请选择本次原技能已覆盖的合法敌人作为齐射锚点。");
+            return BattleRefreshMode.Overlay;
+        }
+
+        SetSelectedEquipmentRangedAugmentAnchorUnitId(anchor.unit_id);
+        SetSelectedEquipmentRangedAugmentTargetUnitIds(Array.Empty<StringName>());
+        if (
+            GetSelectedEquipmentRangedAugmentMode()
+                == BattleEquipmentRangedAugmentMode.Scatter
+        )
+        {
+            SetSelectionStage(GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets);
+            RefreshBattleSelectionState();
+            UpdateStatus(
+                $"散射锚点：{anchor.display_name}。请点选至多两名次目标，再点击确认散射。"
+            );
+            return BattleRefreshMode.Overlay;
+        }
+
+        ApplySelectedEquipmentRangedAugment(command);
+        BattlePreview preview = PreviewBattleCommand(command);
+        if (preview?.allowed == true)
+            return IssueBattleCommand(command);
+        RefreshBattleSelectionState();
+        UpdateStatus(
+            preview != null && preview.LogLinesTyped.Count > 0
+                ? preview.LogLinesTyped[^1]
+                : "当前集火锚点无效。"
+        );
+        return BattleRefreshMode.Error;
+    }
+
+    private BattleRefreshMode HandleEquipmentRangedScatterTargetClick(
+        BattleUnitState activeUnit,
+        Vector2I selectedCoord
+    )
+    {
+        BattleUnitState anchor = GetBattleUnitById(
+            GetSelectedEquipmentRangedAugmentAnchorUnitId()
+        );
+        BattleUnitState candidate = GetRuntimeUnitAtCoord(selectedCoord);
+        if (activeUnit == null || anchor == null || candidate == null)
+        {
+            RefreshBattleSelectionState();
+            UpdateStatus("请选择散射锚点附近的合法敌人。");
+            return BattleRefreshMode.Overlay;
+        }
+        if (candidate.unit_id == anchor.unit_id)
+        {
+            RefreshBattleSelectionState();
+            UpdateStatus("原攻击目标已作为散射锚点，无需重复选择。");
+            return BattleRefreshMode.Overlay;
+        }
+
+        var selectedIds = new List<StringName>(
+            GetSelectedEquipmentRangedAugmentTargetUnitIds()
+        );
+        if (selectedIds.Remove(candidate.unit_id))
+        {
+            SetSelectedEquipmentRangedAugmentTargetUnitIds(selectedIds);
+            RefreshBattleSelectionState();
+            UpdateStatus($"已取消散射次目标：{candidate.display_name}。");
+            return BattleRefreshMode.Overlay;
+        }
+
+        BattleEquipmentRangedAugmentSelectionSnapshot selection =
+            GetSelectedEquipmentRangedAugmentSelection();
+        int limit = Math.Min(
+            Math.Max(selection.Option?.AdditionalTargetLimit ?? 0, 0),
+            2
+        );
+        if (selectedIds.Count >= limit)
+        {
+            UpdateStatus($"散射最多选择 {limit} 名次目标；点击已选目标可取消。");
+            return BattleRefreshMode.Overlay;
+        }
+        if (
+            Port?.CanSelectEquipmentRangedScatterAdditionalTarget(
+                activeUnit,
+                anchor,
+                candidate,
+                selectedIds,
+                selection.Option.ScatterRadius
+            ) != true
+        )
+        {
+            RefreshBattleSelectionState();
+            UpdateStatus("该单位不在散射的合法范围或可知范围内。");
+            return BattleRefreshMode.Overlay;
+        }
+
+        selectedIds.Add(candidate.unit_id);
+        SetSelectedEquipmentRangedAugmentTargetUnitIds(selectedIds);
+        RefreshBattleSelectionState();
+        UpdateStatus(
+            $"已选择散射次目标 {selectedIds.Count} / {limit}：{candidate.display_name}。"
+        );
+        return BattleRefreshMode.Overlay;
+    }
+
+    private BattleCommand BuildQueuedSelectedSkillCommand(BattleUnitState activeUnit)
+    {
+        SkillDefinition skillDefinition = GetSelectedBattleSkillDefinition(activeUnit);
+        CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
+        if (activeUnit == null || combatProfile == null)
+            return null;
+
+        CombatCastVariantDefinition castVariant = GetSelectedBattleSkillVariant(activeUnit);
+        BattleTargetSelectionMode selectionMode =
+            GetSelectedBattleSkillTargetSelectionModeKind(activeUnit);
+        BattleTargetMode targetMode = castVariant?.TargetModeKind
+            ?? combatProfile.TargetModeKind;
+        BattleCommand command;
+        if (selectionMode == BattleTargetSelectionMode.MultiUnit)
+        {
+            IReadOnlyList<StringName> targetUnitIds = GetTargetUnitIdsStateTyped();
+            if (targetUnitIds.Count == 0)
+                return null;
+            command = new BattleCommand
+            {
+                CommandKind = BattleCommandKind.Skill,
+                unit_id = activeUnit.unit_id,
+                skill_entry_id = GetSelectedSkillEntryId(),
+                skill_id = GetSelectedSkillId(),
+                skill_variant_id = GetSelectedSkillVariantId(),
+                windup_tier = GetSelectedWindupTier(),
+                target_unit_ids = DuplicateStringNameArray(targetUnitIds),
+                equipment_spell_modifier_id = GetSelectedEquipmentSpellModifierId(),
+            };
+            BattleUnitState firstTarget = GetBattleUnitById(targetUnitIds[0]);
+            if (firstTarget != null)
+                command.target_coord = firstTarget.GetAnchorCoord();
+        }
+        else if (targetMode == BattleTargetMode.Ground)
+        {
+            IReadOnlyList<Vector2I> targetCoords = GetTargetCoordsStateTyped();
+            if (targetCoords.Count == 0)
+                return null;
+            command = new BattleCommand
+            {
+                CommandKind = BattleCommandKind.Skill,
+                unit_id = activeUnit.unit_id,
+                skill_entry_id = GetSelectedSkillEntryId(),
+                skill_id = GetSelectedSkillId(),
+                skill_variant_id = castVariant?.VariantId ?? GetSelectedSkillVariantId(),
+                windup_tier = GetSelectedWindupTier(),
+                target_coords = DuplicateVector2IArray(targetCoords),
+                target_coord = targetCoords[^1],
+                equipment_spell_modifier_id = GetSelectedEquipmentSpellModifierId(),
+            };
+        }
+        else
+        {
+            BattleUnitState target = GetBattleUnitById(
+                GetSelectedEquipmentRangedAugmentAnchorUnitId()
+            );
+            command = BuildSelectedSkillCommand(activeUnit, target);
+            if (command == null)
+                return null;
+        }
+
+        Vector2I sourceRetreatDirection = GetQueuedSourceRetreatDirection();
+        if (sourceRetreatDirection != Vector2I.Zero)
+            command.source_retreat_direction = sourceRetreatDirection;
+        Vector2I forcedMoveDestination = GetQueuedForcedMoveDestinationCoord();
+        if (forcedMoveDestination != new Vector2I(-1, -1))
+            command.forced_move_destination_coord = forcedMoveDestination;
+        return command;
+    }
+
+    private void ApplySelectedEquipmentRangedAugment(BattleCommand command)
+    {
+        ApplySelectedEquipmentRangedAugment(
+            command,
+            GetSelectedEquipmentRangedAugmentAnchorUnitId(),
+            GetSelectedEquipmentRangedAugmentTargetUnitIds()
+        );
+    }
+
+    private void ApplySelectedEquipmentRangedAugment(
+        BattleCommand command,
+        StringName anchorUnitId,
+        IEnumerable<StringName> additionalTargetIds
+    )
+    {
+        if (command == null || !HasSelectedEquipmentRangedAugment())
+            return;
+        if (anchorUnitId == "")
+            return;
+        command.equipment_ranged_augment_modifier_id =
+            GetSelectedEquipmentRangedAugmentModifierId();
+        command.equipment_ranged_augment_mode = GetSelectedEquipmentRangedAugmentMode();
+        command.target_unit_id = anchorUnitId;
+        command.SetEquipmentRangedAugmentTargetUnitIds(additionalTargetIds);
+    }
+
+    private bool HasSelectedEquipmentRangedAugment() =>
+        GetSelectedEquipmentRangedAugmentModifierId() != ""
+        && GetSelectedEquipmentRangedAugmentMode()
+            != BattleEquipmentRangedAugmentMode.None;
+
+    private void PrepareEquipmentRangedAugmentAnchor(BattleUnitState targetUnit)
+    {
+        if (!HasSelectedEquipmentRangedAugment() || targetUnit == null)
+            return;
+        SetSelectedEquipmentRangedAugmentAnchorUnitId(targetUnit.unit_id);
+        SetSelectedEquipmentRangedAugmentTargetUnitIds(Array.Empty<StringName>());
     }
 
     private SkillDefinition GetSelectedBattleSkillDefinition(BattleUnitState activeUnit)
@@ -1346,6 +1984,20 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         {
             return CollectAirbornePullDestinationCoords(activeUnit);
         }
+        if (
+            GetSelectionStage()
+                == GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor
+        )
+        {
+            return CollectEquipmentRangedAugmentAnchorCoords(activeUnit);
+        }
+        if (
+            GetSelectionStage()
+                == GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets
+        )
+        {
+            return CollectEquipmentRangedScatterTargetCoords(activeUnit);
+        }
         if (GetSelectedBattleSkillTargetSelectionModeKind(activeUnit) == BattleTargetSelectionMode.MultiUnit)
         {
             return CollectValidUnitSkillTargetCoords(
@@ -1426,6 +2078,65 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
                 effect
             )
         );
+    }
+
+    private List<Vector2I> CollectEquipmentRangedAugmentAnchorCoords(
+        BattleUnitState activeUnit
+    )
+    {
+        var result = new HashSet<Vector2I>();
+        BattleCommand command = BuildQueuedSelectedSkillCommand(activeUnit);
+        BattlePreview preview = PreviewBattleCommand(command);
+        if (preview?.allowed != true)
+            return new List<Vector2I>();
+        foreach (StringName targetUnitId in preview.TargetUnitIdsTyped)
+        {
+            BattleUnitState target = GetBattleUnitById(targetUnitId);
+            if (target == null)
+                continue;
+            foreach (Vector2I coord in target.GetOccupiedCoordsReadViewTyped())
+                result.Add(coord);
+        }
+        return SortCoordsTyped(result);
+    }
+
+    private List<Vector2I> CollectEquipmentRangedScatterTargetCoords(
+        BattleUnitState activeUnit
+    )
+    {
+        var result = new HashSet<Vector2I>();
+        BattleState state = GetBattleState();
+        BattleUnitState anchor = GetBattleUnitById(
+            GetSelectedEquipmentRangedAugmentAnchorUnitId()
+        );
+        if (state == null || activeUnit == null || anchor == null)
+            return new List<Vector2I>();
+        IReadOnlyList<StringName> selectedIds =
+            GetSelectedEquipmentRangedAugmentTargetUnitIds();
+        int radius =
+            GetSelectedEquipmentRangedAugmentSelection().Option?.ScatterRadius ?? 0;
+        foreach (BattleUnitState candidate in state.GetUnitsTyped())
+        {
+            if (candidate == null || candidate.unit_id == anchor.unit_id)
+                continue;
+            bool selected = selectedIds.Contains(candidate.unit_id);
+            if (
+                !selected
+                && Port?.CanSelectEquipmentRangedScatterAdditionalTarget(
+                    activeUnit,
+                    anchor,
+                    candidate,
+                    selectedIds,
+                    radius
+                ) != true
+            )
+            {
+                continue;
+            }
+            foreach (Vector2I coord in candidate.GetOccupiedCoordsReadViewTyped())
+                result.Add(coord);
+        }
+        return SortCoordsTyped(result);
     }
 
     private List<Vector2I> CollectValidUnitSkillTargetCoords(
@@ -2406,6 +3117,7 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             skill_variant_id = GetSelectedSkillVariantId(),
             windup_tier = GetSelectedWindupTier(),
             target_unit_ids = DuplicateStringNameArray(GetTargetUnitIdsStateTyped()),
+            equipment_spell_modifier_id = GetSelectedEquipmentSpellModifierId(),
         };
         if (skillCommand.target_unit_ids.Count > 0)
         {
@@ -2417,6 +3129,17 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         }
 
         BattlePreview preview = PreviewBattleCommand(skillCommand);
+        if (
+            preview?.allowed == true
+            && preview.TargetUnitIdsTyped.Count > 0
+            && HasSelectedEquipmentRangedAugment()
+        )
+        {
+            SetSelectionStage(GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor);
+            RefreshBattleSelectionState();
+            UpdateStatus("原技能目标已确定，请从本次合法目标中选择月神齐射锚点。");
+            return BattleRefreshMode.Overlay;
+        }
         if (preview != null && preview.allowed)
         {
             return IssueBattleCommand(skillCommand);
@@ -2618,6 +3341,10 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
     {
         ClearTargetCoordsState();
         ClearTargetUnitIdsState();
+        SetSelectedEquipmentRangedAugmentAnchorUnitId("");
+        SetSelectedEquipmentRangedAugmentTargetUnitIds(Array.Empty<StringName>());
+        SetQueuedSourceRetreatDirection(Vector2I.Zero);
+        SetQueuedForcedMoveDestinationCoord(new Vector2I(-1, -1));
         SetSelectionStage(GameRuntimeBattleSelectionStage.Target);
     }
 
@@ -2682,15 +3409,21 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         return Port?.GetEquipmentAbilityBindings();
     }
 
+    private BattleSkillAvailabilityService CreateSkillAvailabilityService()
+    {
+        return new BattleSkillAvailabilityService(
+            GetSkillCatalog(),
+            equipmentAbilityBindings: GetEquipmentAbilityBindings(),
+            itemDefinitions: Port?.GetItemDefinitions()
+        );
+    }
+
     private BattleSkillAvailabilityView BuildSkillAvailabilityView(
         BattleUnitState activeUnit,
         BattleSkillAvailabilityConsumer consumer
     )
     {
-        BattleSkillAvailabilityService service = new(
-            GetSkillCatalog(),
-            equipmentAbilityBindings: GetEquipmentAbilityBindings()
-        );
+        BattleSkillAvailabilityService service = CreateSkillAvailabilityService();
         return service.BuildView(
             new BattleSkillAvailabilityQuery
             {
@@ -2710,10 +3443,7 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         out BattleAvailableSkillEntry entry
     )
     {
-        BattleSkillAvailabilityService service = new(
-            GetSkillCatalog(),
-            equipmentAbilityBindings: GetEquipmentAbilityBindings()
-        );
+        BattleSkillAvailabilityService service = CreateSkillAvailabilityService();
         return service.TryGetSkillEntryBySlot(
             new BattleSkillAvailabilityQuery
             {
@@ -2735,10 +3465,7 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         out BattleAvailableSkillEntry entry
     )
     {
-        BattleSkillAvailabilityService service = new(
-            GetSkillCatalog(),
-            equipmentAbilityBindings: GetEquipmentAbilityBindings()
-        );
+        BattleSkillAvailabilityService service = CreateSkillAvailabilityService();
         return service.TryResolveSkillEntry(
             new BattleSkillAvailabilityQuery
             {
@@ -2757,6 +3484,7 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
 
     private BattlePreview PreviewBattleCommand(BattleCommand command)
     {
+        ApplySelectedEquipmentMelee(command);
         return Port?.PreviewBattleCommand(command);
     }
 
@@ -2843,6 +3571,7 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
 
     private BattleRefreshMode IssueBattleCommand(BattleCommand command)
     {
+        ApplySelectedEquipmentMelee(command);
         return Port?.IssueBattleCommand(command) ?? BattleRefreshMode.Overlay;
     }
 
@@ -2878,11 +3607,15 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
 
     private void SetSelectedSkillEntryId(StringName skillEntryId)
     {
+        if (GetSelectedSkillEntryId() != skillEntryId)
+            ClearSelectedEquipmentMelee();
         Port?.SetSelectedSkillEntryId(skillEntryId);
     }
 
     private void SetSelectedSkillId(StringName skillId)
     {
+        if (GetSelectedSkillId() != skillId)
+            ClearSelectedEquipmentMelee();
         Port?.SetSelectedSkillId(skillId);
     }
 
@@ -2893,7 +3626,132 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
 
     private void SetSelectedSkillVariantId(StringName optionId)
     {
+        if (GetSelectedSkillVariantId() != optionId)
+            ClearSelectedEquipmentMelee();
         Port?.SetSelectedSkillVariantId(optionId);
+    }
+
+    private StringName GetSelectedEquipmentSpellModifierId() =>
+        Port?.GetSelectedEquipmentSpellModifierId() ?? new StringName("");
+
+    private void SetSelectedEquipmentSpellModifierId(StringName modifierId) =>
+        Port?.SetSelectedEquipmentSpellModifierId(modifierId);
+
+    private StringName GetSelectedEquipmentDischargePoolId() =>
+        Port?.GetSelectedEquipmentDischargePoolId() ?? new StringName("");
+
+    private void SetSelectedEquipmentDischargePoolId(StringName poolId) =>
+        Port?.SetSelectedEquipmentDischargePoolId(poolId);
+
+    private StringName GetSelectedEquipmentMeleeBurstModifierId() =>
+        Port?.GetSelectedEquipmentMeleeBurstModifierId() ?? new StringName("");
+
+    private void SetSelectedEquipmentMeleeBurstModifierId(StringName modifierId) =>
+        Port?.SetSelectedEquipmentMeleeBurstModifierId(modifierId);
+
+    private int GetSelectedEquipmentMeleeBurstSegments() =>
+        Port?.GetSelectedEquipmentMeleeBurstSegments() ?? 0;
+
+    private void SetSelectedEquipmentMeleeBurstSegmentsState(int segments) =>
+        Port?.SetSelectedEquipmentMeleeBurstSegments(segments);
+
+    private void ClearSelectedEquipmentMelee()
+    {
+        SetSelectedEquipmentDischargePoolId("");
+        SetSelectedEquipmentMeleeBurstModifierId("");
+        SetSelectedEquipmentMeleeBurstSegmentsState(0);
+    }
+
+    private bool IsEquipmentMeleeEligible(
+        BattleUnitState activeUnit,
+        SkillDefinition skill
+    )
+    {
+        if (activeUnit == null || skill?.CombatProfile == null
+            || activeUnit.GetWeaponProjectionReadViewTyped().Values.RangeType == "ranged")
+            return false;
+        CombatCastVariantDefinition variant = GetSelectedBattleSkillVariant(activeUnit);
+        IReadOnlyList<CombatEffectDefinition> effects =
+            variant?.EffectDefinitions ?? skill.CombatProfile.EffectDefinitions;
+        return effects?.Any(
+            effect => effect?.EffectKind == BattleEffectKind.Damage
+                && effect.AddWeaponDice
+        ) == true;
+    }
+
+    private void ApplySelectedEquipmentMelee(BattleCommand command)
+    {
+        if (command == null || command.CommandKind != BattleCommandKind.Skill
+            || command.skill_id == "" || command.skill_id != GetSelectedSkillId())
+            return;
+        BattleEquipmentMeleeSelectionSnapshot selection =
+            GetSelectedEquipmentMeleeSelection();
+        command.equipment_discharge_pool_id =
+            selection.DischargeSelected ? selection.PoolId : "";
+        command.equipment_melee_burst_modifier_id =
+            selection.BurstSegments > 0 ? selection.BurstModifierId : "";
+        command.equipment_melee_burst_segments = selection.BurstSegments;
+    }
+
+    private StringName GetSelectedEquipmentRangedAugmentModifierId() =>
+        Port?.GetSelectedEquipmentRangedAugmentModifierId() ?? new StringName("");
+
+    private void SetSelectedEquipmentRangedAugmentModifierId(StringName modifierId) =>
+        Port?.SetSelectedEquipmentRangedAugmentModifierId(modifierId);
+
+    private BattleEquipmentRangedAugmentMode GetSelectedEquipmentRangedAugmentMode() =>
+        Port?.GetSelectedEquipmentRangedAugmentMode()
+        ?? BattleEquipmentRangedAugmentMode.None;
+
+    private void SetSelectedEquipmentRangedAugmentModeState(
+        BattleEquipmentRangedAugmentMode mode
+    ) => Port?.SetSelectedEquipmentRangedAugmentMode(mode);
+
+    private StringName GetSelectedEquipmentRangedAugmentAnchorUnitId() =>
+        Port?.GetSelectedEquipmentRangedAugmentAnchorUnitId() ?? new StringName("");
+
+    private void SetSelectedEquipmentRangedAugmentAnchorUnitId(StringName unitId) =>
+        Port?.SetSelectedEquipmentRangedAugmentAnchorUnitId(unitId);
+
+    private IReadOnlyList<StringName> GetSelectedEquipmentRangedAugmentTargetUnitIds() =>
+        Port?.GetSelectedEquipmentRangedAugmentTargetUnitIds()
+        ?? Array.Empty<StringName>();
+
+    private void SetSelectedEquipmentRangedAugmentTargetUnitIds(
+        IEnumerable<StringName> targetUnitIds
+    ) => Port?.SetSelectedEquipmentRangedAugmentTargetUnitIds(targetUnitIds);
+
+    private Vector2I GetQueuedSourceRetreatDirection() =>
+        Port?.GetQueuedSourceRetreatDirection() ?? Vector2I.Zero;
+
+    private void SetQueuedSourceRetreatDirection(Vector2I direction) =>
+        Port?.SetQueuedSourceRetreatDirection(direction);
+
+    private Vector2I GetQueuedForcedMoveDestinationCoord() =>
+        Port?.GetQueuedForcedMoveDestinationCoord() ?? new Vector2I(-1, -1);
+
+    private void SetQueuedForcedMoveDestinationCoord(Vector2I coord) =>
+        Port?.SetQueuedForcedMoveDestinationCoord(coord);
+
+    private void ClearSelectedEquipmentRangedAugment()
+    {
+        SetSelectedEquipmentRangedAugmentModifierId("");
+        SetSelectedEquipmentRangedAugmentModeState(
+            BattleEquipmentRangedAugmentMode.None
+        );
+        SetSelectedEquipmentRangedAugmentAnchorUnitId("");
+        SetSelectedEquipmentRangedAugmentTargetUnitIds(Array.Empty<StringName>());
+        SetQueuedSourceRetreatDirection(Vector2I.Zero);
+        SetQueuedForcedMoveDestinationCoord(new Vector2I(-1, -1));
+        if (
+            GetSelectionStage()
+                == GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor
+            || GetSelectionStage()
+                == GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets
+        )
+        {
+            SetSelectionStage(GameRuntimeBattleSelectionStage.Target);
+        }
     }
 
     private int GetSelectedWindupTier() =>
@@ -2998,6 +3856,31 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
 
     void IBattleSelectionSessionSurface.ClearBattleSkillSelection(bool announce) =>
         ClearBattleSkillSelection(announce);
+
+    BattleEquipmentSpellOptionSnapshot IBattleSelectionSessionSurface.GetSelectedEquipmentSpellOption() =>
+        GetSelectedEquipmentSpellOption();
+
+    void IBattleSelectionSessionSurface.SetSelectedEquipmentSpellOptionEnabled(bool enabled) =>
+        SetSelectedEquipmentSpellOptionEnabled(enabled);
+
+    BattleEquipmentMeleeSelectionSnapshot IBattleSelectionSessionSurface.GetSelectedEquipmentMeleeSelection() =>
+        GetSelectedEquipmentMeleeSelection();
+
+    void IBattleSelectionSessionSurface.SetSelectedEquipmentDischargeEnabled(bool enabled) =>
+        SetSelectedEquipmentDischargeEnabled(enabled);
+
+    void IBattleSelectionSessionSurface.SetSelectedEquipmentMeleeBurstSegments(int segments) =>
+        SetSelectedEquipmentMeleeBurstSegments(segments);
+
+    BattleEquipmentRangedAugmentSelectionSnapshot IBattleSelectionSessionSurface.GetSelectedEquipmentRangedAugmentSelection() =>
+        GetSelectedEquipmentRangedAugmentSelection();
+
+    void IBattleSelectionSessionSurface.SetSelectedEquipmentRangedAugmentMode(
+        BattleEquipmentRangedAugmentMode mode
+    ) => SetSelectedEquipmentRangedAugmentMode(mode);
+
+    BattleRefreshMode IBattleSelectionSessionSurface.ConfirmSelectedEquipmentRangedScatter() =>
+        ConfirmSelectedEquipmentRangedScatter();
 
     BattleRefreshMode IBattleSelectionSessionSurface.AttemptBattleMoveTo(
         Vector2I targetCoord

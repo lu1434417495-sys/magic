@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Godot;
 
-internal sealed class EquipmentAbilityBindingValidator
+internal sealed partial class EquipmentAbilityBindingValidator
 {
     private readonly IReadOnlyDictionary<StringName, EquipmentAbilityHandlerSpec> _conditionSpecs;
     private readonly IReadOnlyDictionary<StringName, EquipmentAbilityHandlerSpec> _actionSpecs;
@@ -105,6 +105,15 @@ internal sealed class EquipmentAbilityBindingValidator
         ValidateReactions(binding, context, declaredStateKeys, errors);
         ValidateFatalIntercepts(binding, context, declaredStateKeys, errors);
         ValidateMitigationAuras(binding, errors);
+        ValidateRescueRelocations(binding, errors);
+        ValidateFatalRescueExtensions(binding, context, errors);
+        ValidateSpellModifiers(binding, errors);
+        ValidateRangedModifiers(binding, errors);
+        ValidateEnvironmentalModifiers(binding, errors);
+        ValidateIncomingDamageConversions(binding, errors);
+        ValidateChargeProfiles(binding, errors);
+        ValidateMovementCostAuras(binding, context, errors);
+        ValidateIgnoredTerrainMoveCostSurcharges(binding, errors);
         ValidateMovementTrails(binding, context, errors);
         ValidateGrantedActions(binding, context, errors);
         ValidateTemporalProgressModifiers(binding, errors);
@@ -537,6 +546,17 @@ internal sealed class EquipmentAbilityBindingValidator
             }
             if (triggerParsed && timingParsed)
                 ValidateTriggerTiming(trigger, timing, path, errors);
+            if (reaction.cooldown_tu < 0)
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_REACTION_COOLDOWN_INVALID",
+                    $"{path}.cooldown_tu",
+                    "reaction cooldown_tu must be zero or positive"
+                );
+            }
+            if (triggerParsed)
+                ValidateEnterRadiusTriggerFields(reaction, trigger, path, errors);
             if (reaction.requires_player_confirmation)
             {
                 EquipmentAbilityContentRegistry.AddError(
@@ -565,6 +585,49 @@ internal sealed class EquipmentAbilityBindingValidator
                 declaredStateKeys,
                 trigger,
                 errors
+            );
+        }
+    }
+
+    private static void ValidateEnterRadiusTriggerFields(
+        EquipmentAbilityReactionImportModel reaction,
+        EquipmentAbilityTriggerKind trigger,
+        string path,
+        List<string> errors
+    )
+    {
+        if (trigger == EquipmentAbilityTriggerKind.OnUnitEnterRadius)
+        {
+            if (reaction.radius <= 0)
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_ENTER_RADIUS_INVALID",
+                    $"{path}.radius",
+                    "on_unit_enter_radius requires a positive radius"
+                );
+            }
+            StringName teamFilter = ProgressionDataUtils.to_string_name(
+                reaction.target_team_filter ?? ""
+            );
+            if (teamFilter != "enemy" && teamFilter != "ally")
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_TARGET_TEAM_FILTER_INVALID",
+                    $"{path}.target_team_filter",
+                    "on_unit_enter_radius target_team_filter must be enemy or ally"
+                );
+            }
+            return;
+        }
+        if (reaction.radius != 0 || !string.IsNullOrEmpty(reaction.target_team_filter))
+        {
+            EquipmentAbilityContentRegistry.AddError(
+                errors,
+                "EQA_ENTER_RADIUS_INVALID",
+                path,
+                "radius and target_team_filter are only supported by the on_unit_enter_radius trigger"
             );
         }
     }
@@ -1233,6 +1296,113 @@ internal sealed class EquipmentAbilityBindingValidator
                     "EQA_MITIGATION_AURA_TIER_INVALID",
                     $"{path}.mitigation_tier",
                     "mitigation aura tier must be half, double, or immune"
+                );
+            }
+        }
+    }
+
+    private static void ValidateMovementCostAuras(
+        EquipmentAbilityBindingImportModel binding,
+        EquipmentAbilityContentValidationContext context,
+        List<string> errors
+    )
+    {
+        string bindingPath = EquipmentAbilityContentRegistry.BindingPath(binding);
+        var seenAuraIds = new HashSet<StringName>();
+        foreach (
+            EquipmentMovementCostAuraImportModel aura
+            in binding.movement_cost_auras
+                ?? Array.Empty<EquipmentMovementCostAuraImportModel>()
+        )
+        {
+            if (aura == null)
+                continue;
+            StringName auraId = ProgressionDataUtils.to_string_name(aura.aura_id);
+            string path = $"{bindingPath}.movement_cost_auras[{auraId}]";
+            if (auraId == "" || !seenAuraIds.Add(auraId))
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_MOVEMENT_COST_AURA_ID_INVALID",
+                    $"{path}.aura_id",
+                    "movement cost aura requires a unique non-empty aura_id"
+                );
+            }
+            if (aura.radius < 0)
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_MOVEMENT_COST_AURA_RADIUS_INVALID",
+                    $"{path}.radius",
+                    "movement cost aura radius must be non-negative"
+                );
+            }
+            if (!CombatTargetTeamContentRules.IsValidSkillTargetTeamFilter(aura.target_team_filter))
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_MOVEMENT_COST_AURA_TARGET_FILTER_INVALID",
+                    $"{path}.target_team_filter",
+                    $"movement cost aura target_team_filter must be one of {CombatTargetTeamContentRules.ValidSkillTargetTeamFilterLabel()}"
+                );
+            }
+            if (aura.move_cost_delta <= 0)
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_MOVEMENT_COST_AURA_DELTA_INVALID",
+                    $"{path}.move_cost_delta",
+                    "movement cost aura move_cost_delta must be positive"
+                );
+            }
+
+            var seenStatusIds = new HashSet<StringName>();
+            foreach (
+                string statusIdText
+                in aura.does_not_stack_with_status_ids ?? Array.Empty<string>()
+            )
+            {
+                StringName statusId = ProgressionDataUtils.to_string_name(statusIdText);
+                string statusPath = $"{path}.does_not_stack_with_status_ids[{statusId}]";
+                if (statusId == "" || !seenStatusIds.Add(statusId))
+                {
+                    EquipmentAbilityContentRegistry.AddError(
+                        errors,
+                        "EQA_MOVEMENT_COST_AURA_STATUS_ID_INVALID",
+                        statusPath,
+                        "does_not_stack_with_status_ids requires unique non-empty status ids"
+                    );
+                    continue;
+                }
+                ValidateStatusReference(statusId, context, statusPath, errors);
+            }
+        }
+    }
+
+    private static void ValidateIgnoredTerrainMoveCostSurcharges(
+        EquipmentAbilityBindingImportModel binding,
+        List<string> errors
+    )
+    {
+        string path = EquipmentAbilityContentRegistry.BindingPath(binding);
+        var seenTerrainIds = new HashSet<StringName>();
+        foreach (
+            string terrainIdText
+            in binding.ignored_terrain_move_cost_surcharges ?? Array.Empty<string>()
+        )
+        {
+            StringName terrainId = ProgressionDataUtils.to_string_name(terrainIdText);
+            string terrainPath = $"{path}.ignored_terrain_move_cost_surcharges[{terrainIdText}]";
+            if (
+                (terrainId != new StringName("ice") && terrainId != new StringName("snow"))
+                || !seenTerrainIds.Add(terrainId)
+            )
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_IGNORED_TERRAIN_MOVE_COST_SURCHARGE_INVALID",
+                    terrainPath,
+                    "ignored terrain move cost surcharges must contain unique ice or snow ids"
                 );
             }
         }

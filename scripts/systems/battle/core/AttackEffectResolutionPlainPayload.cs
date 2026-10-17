@@ -96,6 +96,13 @@ internal static class AttackEffectResolutionPlainPayload
         var payload = new Dictionary<string, object>(StringComparer.Ordinal)
         {
             ["damage_tag"] = (value.DamageTag ?? new StringName("")).ToString(),
+            ["converted_damage_tag"] = (value.ConvertedDamageTag ?? new StringName("")).ToString(),
+            ["original_type_resolved_damage"] = value.OriginalTypeResolvedDamage,
+            ["converted_type_resolved_damage"] = value.ConvertedTypeResolvedDamage,
+            ["equipment_absorbed_hp_damage"] = value.EquipmentAbsorbedHpDamage,
+            ["parent_damage_package_id"] = value.ParentDamagePackageId,
+            ["equipment_source_key"] = value.EquipmentSourceKey ?? "",
+            ["is_equipment_followup"] = value.IsEquipmentFollowup,
             ["damage"] = value.Damage,
             ["hp_damage"] = value.HpDamage,
             ["shield_absorbed"] = value.ShieldAbsorbed,

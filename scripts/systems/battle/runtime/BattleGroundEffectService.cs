@@ -958,7 +958,9 @@ internal class BattleGroundEffectService
                         BattleState = State,
                         SkillId = skillDefinition != null ? skillDefinition.SkillId : Empty,
                         EventBatch = batch,
-                        DamageOriginKind = BattleDamageOriginKind.Terrain,
+                        DamageOriginKind = BattleDamageOriginContentRules.ResolveProducerOrigin(
+                            sourceUnit?.EquipmentSpellCast?.IsEquipmentTriggered == true
+                                ? BattleDamageOriginKind.EquipmentTriggeredSkill : BattleDamageOriginKind.MainDirectEffect, sourceUnit, targetUnit),
                         Action = actionContext,
                     }
             );
@@ -975,7 +977,9 @@ internal class BattleGroundEffectService
                     DamageResolutionContext
                         .ForSkill(skillId)
                         .WithBattleState(State)
-                        .WithDamageOriginKind(BattleDamageOriginKind.Terrain)
+                        .WithDamageOriginKind(BattleDamageOriginContentRules.ResolveProducerOrigin(
+                            sourceUnit?.EquipmentSpellCast?.IsEquipmentTriggered == true
+                                ? BattleDamageOriginKind.EquipmentTriggeredSkill : BattleDamageOriginKind.MainDirectEffect, sourceUnit, targetUnit))
                         .WithDamageApplicationHookContext(
                             batch,
                             Runtime?.CurrentEffectOriginForContingency

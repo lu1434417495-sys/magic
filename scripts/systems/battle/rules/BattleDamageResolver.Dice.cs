@@ -113,7 +113,7 @@ public partial class BattleDamageResolver
         return AggregateEquipmentAbilityBonusDiceResults(
             diceResults,
             fallbackDamageTag,
-            rollMode
+            rollMode, HasSequentialEquipmentSource(sourceUnit)
         );
     }
 
@@ -141,7 +141,12 @@ public partial class BattleDamageResolver
             || sourceUnit == null
             || targetUnit == null
             || damageContext == null
-            || damageContext.DamageOriginKind != BattleDamageOriginKind.MainDirectEffect
+            || (
+                damageContext.DamageOriginKind
+                    != BattleDamageOriginKind.MainDirectEffect
+                && damageContext.DamageOriginKind
+                    != BattleDamageOriginKind.EquipmentTriggeredSkill
+            )
             || (damageContext.HasAttackCheck && !damageContext.AttackSuccess)
         )
         {
@@ -174,14 +179,15 @@ public partial class BattleDamageResolver
         return AggregateEquipmentAbilityBonusDiceResults(
             diceResults,
             primaryDamageTag,
-            rollMode
+            rollMode, HasSequentialEquipmentSource(sourceUnit)
         );
     }
 
     private IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> AggregateEquipmentAbilityBonusDiceResults(
         IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult> diceResults,
         StringName fallbackDamageTag,
-        StringName rollMode = default
+        StringName rollMode = default,
+        bool preserveSources = false
     )
     {
         var aggregateByTag = new List<EquipmentAbilityTaggedBonusDamageRoll>();
@@ -222,7 +228,8 @@ public partial class BattleDamageResolver
                 roll,
                 dice.Subtract,
                 dice.MitigationBypassDamageTags,
-                dice.MitigationBypassTiers
+                dice.MitigationBypassTiers,
+                preserveSources ? dice.SourceKey : ""
             );
         }
         return aggregateByTag.Count == 0
@@ -236,7 +243,8 @@ public partial class BattleDamageResolver
         DicePoolRollResult roll,
         bool subtract,
         IReadOnlyList<StringName> mitigationBypassDamageTags = null,
-        IReadOnlyList<StringName> mitigationBypassTiers = null
+        IReadOnlyList<StringName> mitigationBypassTiers = null,
+        string sourceKey = ""
     )
     {
         if (result == null || damageTag == "" || (!roll.HasDice && roll.Bonus <= 0))
@@ -244,7 +252,7 @@ public partial class BattleDamageResolver
         for (int index = 0; index < result.Count; index++)
         {
             EquipmentAbilityTaggedBonusDamageRoll existing = result[index];
-            if (existing.DamageTag != damageTag || existing.Subtract != subtract)
+            if (existing.DamageTag != damageTag || existing.Subtract != subtract || existing.SourceKey != sourceKey)
                 continue;
             result[index] = new EquipmentAbilityTaggedBonusDamageRoll(
                 damageTag,
@@ -254,7 +262,7 @@ public partial class BattleDamageResolver
                     existing.MitigationBypassDamageTags,
                     mitigationBypassDamageTags
                 ),
-                MergeStringNameLists(existing.MitigationBypassTiers, mitigationBypassTiers)
+                MergeStringNameLists(existing.MitigationBypassTiers, mitigationBypassTiers), sourceKey
             );
             return;
         }
@@ -264,7 +272,7 @@ public partial class BattleDamageResolver
                 roll,
                 subtract,
                 CopyStringNameList(mitigationBypassDamageTags),
-                CopyStringNameList(mitigationBypassTiers)
+                CopyStringNameList(mitigationBypassTiers), sourceKey
             )
         );
     }
@@ -289,7 +297,7 @@ public partial class BattleDamageResolver
                 roll.Roll,
                 roll.Subtract,
                 roll.MitigationBypassDamageTags,
-                roll.MitigationBypassTiers
+                roll.MitigationBypassTiers, roll.SourceKey
             );
         }
         return merged.Count == 0
@@ -411,6 +419,10 @@ public partial class BattleDamageResolver
 
     private static int BuildDicePoolTotal(int diceCount, int diceSides, StringName rollMode)
     {
+        if (rollMode == DamagePreviewRollModeMinimum)
+        {
+            return diceCount;
+        }
         if (rollMode == DamagePreviewRollModeAverage)
         {
             return RoundToInt((double)diceCount * (diceSides + 1) / 2.0);

@@ -410,7 +410,10 @@ internal static class TestSkillDefinitionProjection
         int forcedMoveMaxTargetBodySize = 0,
         CombatChainDamageDefinition chainDamage = null,
         int saveDcBonus = 0,
-        CombatSourceStatusGrantDefinition sourceStatusGrantOnHit = null
+        CombatSourceStatusGrantDefinition sourceStatusGrantOnHit = null,
+        bool skipTurn = false,
+        StringName mitigationTier = default,
+        bool lockCounterattack = false
     )
     {
         return new CombatEffectDefinition(
@@ -513,7 +516,10 @@ internal static class TestSkillDefinitionProjection
             forcedMoveMaxTargetBodySize: forcedMoveMaxTargetBodySize,
             chainDamage: chainDamage,
             saveDcBonus: saveDcBonus,
-            sourceStatusGrantOnHit: sourceStatusGrantOnHit
+            sourceStatusGrantOnHit: sourceStatusGrantOnHit,
+            skipTurn: skipTurn,
+            mitigationTier: mitigationTier,
+            lockCounterattack: lockCounterattack
         );
     }
 

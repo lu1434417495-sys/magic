@@ -33,6 +33,7 @@ public class BattleAttackCheckPolicyContext
     internal BattleUnitReadView attacker_view { get; set; }
     internal BattleUnitReadView target_view { get; set; }
     internal SkillDefinition skill_definition { get; set; }
+    internal System.Collections.Generic.IReadOnlyList<CombatEffectDefinition> effective_effect_definitions { get; set; }
     public StringName roll_kind { get; set; } = "";
     public StringName check_route { get; set; } = "";
     public StringName trace_source { get; set; } = "";

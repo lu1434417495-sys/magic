@@ -9,6 +9,7 @@ internal enum BattleDamagePreviewRollMode
 {
     Unknown = 0,
     Random,
+    Minimum,
     Average,
     Maximum,
 }
@@ -61,6 +62,7 @@ public partial class BattleDamageResolver : IDisposable
     internal static readonly StringName EffectEquipmentDurabilityDamage =
         BattleTypedNames.EffectEquipmentDurabilityDamage;
     private static readonly StringName DamagePreviewRollModeRandom = "random";
+    private static readonly StringName DamagePreviewRollModeMinimum = "minimum";
     private static readonly StringName DamagePreviewRollModeAverage = "average";
     private static readonly StringName DamagePreviewRollModeMaximum = "maximum";
     private static readonly StringName DamagePreviewSaveModeExpected = "expected";
@@ -103,6 +105,7 @@ public partial class BattleDamageResolver : IDisposable
     public void Dispose()
     {
         _rangedWeaponAttackReactionSink = null;
+        _equipmentRangedRuntime = null;
         _fate_event_bus.Dispose();
     }
 
@@ -428,14 +431,18 @@ public partial class BattleDamageResolver : IDisposable
     private IBattleDamageApplicationHook _damage_application_hook;
     private IBattleEquipmentDamageQuery _equipment_ability_damage_query;
     private IBattleEquipmentCombatReactionSink _equipment_ability_reaction_sink;
+    private IBattleEquipmentRangedRuntime _equipmentRangedRuntime;
     private IBattleFatalInterceptArbiter _fatal_intercept_arbiter;
     private IBattleAttackResolutionSink _attack_resolution_sink;
+    private BattleStatusCompletionHealingService _statusCompletionHealingService;
     private readonly BattleEquipmentDurabilityResolver _equipmentDurabilityResolver = new();
 
     internal static BattleDamagePreviewRollMode ToDamagePreviewRollMode(StringName value)
     {
         if (value == DamagePreviewRollModeRandom)
             return BattleDamagePreviewRollMode.Random;
+        if (value == DamagePreviewRollModeMinimum)
+            return BattleDamagePreviewRollMode.Minimum;
         if (value == DamagePreviewRollModeAverage)
             return BattleDamagePreviewRollMode.Average;
         if (value == DamagePreviewRollModeMaximum)
@@ -448,6 +455,7 @@ public partial class BattleDamageResolver : IDisposable
         return mode switch
         {
             BattleDamagePreviewRollMode.Random => DamagePreviewRollModeRandom,
+            BattleDamagePreviewRollMode.Minimum => DamagePreviewRollModeMinimum,
             BattleDamagePreviewRollMode.Average => DamagePreviewRollModeAverage,
             BattleDamagePreviewRollMode.Maximum => DamagePreviewRollModeMaximum,
             _ => "",
@@ -517,10 +525,17 @@ public partial class BattleDamageResolver : IDisposable
         _equipment_ability_reaction_sink = reactionSink;
     }
 
+    internal void SetEquipmentRangedRuntime(IBattleEquipmentRangedRuntime runtime) =>
+        _equipmentRangedRuntime = runtime;
+
     internal void SetFatalInterceptArbiter(IBattleFatalInterceptArbiter arbiter)
     {
         _fatal_intercept_arbiter = arbiter;
     }
+
+    internal void SetStatusCompletionHealingService(
+        BattleStatusCompletionHealingService service
+    ) => _statusCompletionHealingService = service;
 
     internal void SetAttackResolutionSink(
         IBattleAttackResolutionSink sink
@@ -1590,7 +1605,8 @@ public partial class BattleDamageResolver : IDisposable
         }
 
         DamageResolutionContext contextFlags = damage_context ?? DamageResolutionContext.Empty();
-        BattleSaveContext saveContext = contextFlags.ToBattleSaveContext();
+        Vector2I targetCoordAtResolutionStart = target_unit.GetAnchorCoord();
+        BattleSaveContext saveContext = EquipmentSaveContext(contextFlags);
         int totalDamage = 0;
         int totalHealing = 0;
         int totalShieldAbsorbed = 0;
@@ -1675,12 +1691,17 @@ public partial class BattleDamageResolver : IDisposable
                     damageSaveResult,
                     effectDefinition
                 );
+                long parentPackageId = source_unit?.EquipmentChargeState.AllocatePackageId() ?? 0;
+                var parentEvent = damageOutcome.Event;
+                parentEvent.ParentDamagePackageId = parentPackageId;
+                damageOutcome = damageOutcome with { Event = parentEvent };
                 AppliedDamageResult damageResult = ApplyDamageToTargetResult(
                     target_unit,
                     damageOutcome,
                     source_unit,
                     contextFlags
                 );
+                RecordEquipmentSpellHpLoss(source_unit, target_unit, contextFlags, damageResult.Event, damageResult.HpDamage);
                 int hpDamage = damageResult.Damage;
                 totalDamage += hpDamage;
                 totalShieldAbsorbed += damageResult.ShieldAbsorbed;
@@ -1804,6 +1825,20 @@ public partial class BattleDamageResolver : IDisposable
                     shieldBroken = shieldBroken || bonusWeaponDamageResult.ShieldBroken;
                     applied = true;
                 }
+                if (HasSequentialEquipmentSource(source_unit))
+                {
+                    foreach (var child in ResolveEquipmentParentFollowups(source_unit,target_unit,effectDefinition,
+                        contextFlags,damageResult,extraEquipmentBonusRolls,parentPackageId))
+                    {
+                        totalDamage += child.Damage;
+                        totalShieldAbsorbed += child.ShieldAbsorbed;
+                        shieldBroken |= child.ShieldBroken;
+                        blackStarWedgeTriggered |= child.LowLuckBlackStarWedgeTriggered;
+                        damageEvents.Add(child.Event);
+                        AppendRemovedStatusEffectIds(removedStatusEffectIds,child);
+                    }
+                }
+                else
                 foreach (
                     EquipmentAbilityTaggedBonusDamageRoll extraEquipmentBonusRoll in
                         extraEquipmentBonusRolls ?? Array.Empty<EquipmentAbilityTaggedBonusDamageRoll>()
@@ -1830,9 +1865,9 @@ public partial class BattleDamageResolver : IDisposable
                     }
                     AppliedDamageResult extraDamageResult = ApplyDamageToTargetResult(
                         target_unit,
-                        WithPostSaveVulnerability(extraDamageOutcome),
+                        WithSaveResult(extraDamageOutcome, default, null),
                         source_unit,
-                        contextFlags
+                        contextFlags.WithDamageOriginKind(BattleDamageOriginKind.EquipmentBonus)
                     );
                     totalDamage += extraDamageResult.Damage;
                     totalShieldAbsorbed += extraDamageResult.ShieldAbsorbed;
@@ -2105,7 +2140,7 @@ public partial class BattleDamageResolver : IDisposable
         }
 
         string errorCode = diagnostics.Count > 0 ? diagnostics[0].ErrorCode : "";
-        return AttackEffectResolutionResultReader.FinalizeTypedResult(
+        AttackEffectResolutionResult result = AttackEffectResolutionResultReader.FinalizeTypedResult(
             new AttackEffectResolutionResult
             {
                 Applied = applied,
@@ -2135,6 +2170,14 @@ public partial class BattleDamageResolver : IDisposable
                 TraitTriggerResults = Array.Empty<TraitTriggerEventResult>(),
             }
         );
+        return _equipmentRangedRuntime?.ResolveAfterMainDirectDamage(
+                source_unit,
+                target_unit,
+                effect_definitions,
+                contextFlags,
+                result,
+                targetCoordAtResolutionStart
+            ) ?? result;
     }
 
     internal AttackEffectResolutionResult ResolveFallDamageResult(
@@ -2250,6 +2293,17 @@ public partial class BattleDamageResolver : IDisposable
         BattleUnitState sourceUnit, BattleState battleState,
         DamageResolutionContext directDamageContext)
     {
+        var outcome = BuildTimelineDamageOutcome(targetUnit, rawDamage, damageTag,
+            sourceUnit, battleState, directDamageContext);
+        return WithSaveResult(outcome, default, null).ToDamageApplicationInput(
+            suppressDamageApplicationHook: directDamageContext.IsPreview);
+    }
+
+    private DamageOutcomeResult BuildTimelineDamageOutcome(
+        BattleUnitState targetUnit, int rawDamage, StringName damageTag,
+        BattleUnitState sourceUnit, BattleState battleState,
+        DamageResolutionContext directDamageContext)
+    {
         int normalizedDamage = Math.Max(rawDamage, 0);
         StringName normalizedDamageTag = ProgressionDataUtils.to_string_name(damageTag);
         if (DamageTagContentRules.ToDamageTagKind(normalizedDamageTag) == DamageTagKind.Unknown)
@@ -2259,9 +2313,12 @@ public partial class BattleDamageResolver : IDisposable
             || normalizedDamage <= 0
         )
         {
-            return DamageApplicationInput.Empty;
+            return new DamageOutcomeResult(new DamageEventResult(), false, "", "", "",
+                damageTag, 0, false, false, 100.0, 0, false, default);
         }
 
+        var conversionRolls = CreateIncomingConversionRollSnapshot(
+            sourceUnit, targetUnit, directDamageContext, normalizedDamageTag, normalizedDamage);
         MitigationTierResolution mitigation = normalizedDamageTag == ""
             ? new MitigationTierResolution(MitigationTierNormal, Array.Empty<MitigationSourceResult>())
             : ResolveMitigationTierResult(
@@ -2269,8 +2326,11 @@ public partial class BattleDamageResolver : IDisposable
             normalizedDamageTag,
             battleState: battleState,
             sourceUnit: sourceUnit,
-            damageContext: directDamageContext
+            damageContext: directDamageContext,
+            conversionRollSnapshot: conversionRolls
         );
+        if (mitigation.Tier == MitigationTierHalf && directDamageContext?.FrozenStatusSpellIgnoreHalfResistance == true)
+            mitigation = mitigation with { Tier = MitigationTierNormal };
         int resolvedDamage = normalizedDamage;
         if (mitigation.Tier == MitigationTierImmune)
         {
@@ -2302,11 +2362,12 @@ public partial class BattleDamageResolver : IDisposable
             SourceBoundWeaponBonusSkillIds = Array.Empty<StringName>(),
             TraitTriggerResults = Array.Empty<TraitTriggerEventResult>(),
         };
-        resolvedDamage = ApplyPostSaveVulnerability(resolvedDamage, damageOutcome.MitigationTier);
-        damageOutcome.ResolvedDamage = resolvedDamage;
-        return DamageApplicationInput.Create(
-            damageOutcome, resolvedDamage, shieldAbsorptionPercent: 100.0,
-            suppressDamageApplicationHook: directDamageContext.IsPreview);
+        var conversions = BuildIncomingConversionPlans(sourceUnit, targetUnit, null,
+            directDamageContext, normalizedDamageTag, normalizedDamage, mitigation,
+            new FixedMitigationResult(), conversionRolls, applyFixedMitigation: false);
+        return new DamageOutcomeResult(damageOutcome, false, "", "", "",
+            normalizedDamageTag, resolvedDamage, false, false, 100.0, 0, false,
+            default, conversions);
     }
 
     internal int ApplyDirectDamageToTargetTyped(
@@ -2622,6 +2683,8 @@ public partial class BattleDamageResolver : IDisposable
         bool bypassDeathPrevention = damageInput.BypassDeathPrevention;
         int minHpAfterDamage = damageInput.MinHpAfterDamage;
         int hpBeforeDamage = Math.Max(targetUnit.GetCurrentHp(), 0);
+        Vector2I originalDamageAnchor = targetUnit.GetAnchorCoord();
+        bool otherFatalProtectionSucceeded = false;
         if (!bypassShield)
         {
             targetUnit.NormalizeShieldState();
@@ -2637,6 +2700,16 @@ public partial class BattleDamageResolver : IDisposable
         }
 
         int hpDamage = projection.HpDamage;
+        int nativeHpDamage = OriginalTypeHpRemainder(applicationEvent,normalizedDamage,hpDamage,shieldAbsorbed);
+        if (nativeHpDamage > 0 && _equipment_ability_damage_query is IBattleEquipmentChargeDamagePort absorption
+            && absorption.TryAbsorb(sourceUnit,targetUnit,damageContext,applicationEvent.DamageTag,nativeHpDamage))
+        {
+            applicationEvent.EquipmentAbsorbedHpDamage = nativeHpDamage;
+            if (!damageContext.IsPreview)
+                damageContext.DamageApplicationHookBatch?.AddLogLine($"{targetUnit.display_name} 吸收了 {nativeHpDamage} 点伤害。");
+            hpDamage -= nativeHpDamage;
+            nativeHpDamage = 0;
+        }
         BattleFatalInterceptPreviewResult fatalInterceptPreview = null;
         bool finalizedResolvedFromPreviewBranches = false;
         var removedStatusEffectIds = new List<StringName>();
@@ -2687,6 +2760,7 @@ public partial class BattleDamageResolver : IDisposable
                             fatalTraitResult.ClampToHp,
                             1
                         ));
+                        otherFatalProtectionSucceeded = targetUnit.IsAlive();
                         AppendTraitTriggerResult(ref applicationEvent, fatalTraitResult);
                     }
                     else
@@ -2700,6 +2774,7 @@ public partial class BattleDamageResolver : IDisposable
                                 sourceUnit,
                                 damageContext?.BattleState
                             );
+                            otherFatalProtectionSucceeded = lastStandRecovered && targetUnit.IsAlive();
                         }
 
                         if (!lastStandRecovered)
@@ -2710,6 +2785,8 @@ public partial class BattleDamageResolver : IDisposable
                                 TargetUnit = targetUnit,
                                 BattleState = damageContext?.BattleState,
                                 DeathContext = deathContext,
+                                DamageTag = applicationEvent.DamageTag,
+                                OriginalAnchor = originalDamageAnchor,
                                 HpBefore = hpBeforeDamage,
                                 HpDamage = hpDamage,
                                 ProjectedHp = projectedHp,
@@ -2720,7 +2797,7 @@ public partial class BattleDamageResolver : IDisposable
                                         ?.WorldStep
                                     ?? -1,
                                 Batch = damageContext?.DamageApplicationHookBatch,
-                                SaveContext = damageContext?.ToBattleSaveContext() ?? default,
+                                SaveContext = EquipmentSaveContext(damageContext),
                                 IsDetachedPreview = damageContext?.IsDetachedPreview == true,
                                 DetachedPreviewDepth = Math.Max(
                                     damageContext?.DetachedPreviewDepth ?? 0,
@@ -2782,7 +2859,20 @@ public partial class BattleDamageResolver : IDisposable
             }
         }
 
-        int actualHpDamage = Math.Max(hpBeforeDamage - Math.Max(targetUnit.GetCurrentHp(), 0), 0);
+        if (otherFatalProtectionSucceeded && (damageContext?.IsPreview != true || damageContext.IsDetachedPreview))
+            _fatal_intercept_arbiter?.AfterFatalProtection(new BattleFatalInterceptContext
+            {
+                SourceUnit = sourceUnit, TargetUnit = targetUnit, BattleState = damageContext?.BattleState,
+                DeathContext = ResolveDeathContext(applicationEvent), HpBefore = hpBeforeDamage,
+                HpDamage = hpDamage, ProjectedHp = hpBeforeDamage - hpDamage,
+                DamageTag = applicationEvent.DamageTag, OriginalAnchor = originalDamageAnchor,
+                WorldStep = damageContext?.BattleState?.GetEnvironmentSnapshot()?.WorldStep ?? -1,
+                Batch = damageContext?.DamageApplicationHookBatch,
+                SaveContext = EquipmentSaveContext(damageContext),
+                IsDetachedPreview = damageContext?.IsDetachedPreview == true,
+                DetachedPreviewDepth = damageContext?.DetachedPreviewDepth ?? 0,
+            });
+        int actualHpDamage = Math.Min(Math.Max(hpDamage, 0), Math.Max(hpBeforeDamage - minHpAfterDamage, 0));
         if (actualHpDamage > 0 || shieldAbsorbed > 0)
         {
             AppendUniqueRemovedStatusEffectIds(
@@ -2803,6 +2893,9 @@ public partial class BattleDamageResolver : IDisposable
                 previewActionSink
             );
         }
+        if (_equipment_ability_damage_query is IBattleEquipmentChargeDamagePort charges)
+            charges.OnPrimaryHpDamage(sourceUnit,targetUnit,damageContext,applicationEvent.DamageTag,Math.Min(actualHpDamage,nativeHpDamage));
+        if (!targetUnit.IsAlive()) targetUnit.EquipmentChargeState.ClearTransient();
         AppliedDamageResult appliedDamageResult = BuildAppliedDamageResult(
                 damageInput with { Event = applicationEvent },
                 actualHpDamage,
@@ -2847,7 +2940,7 @@ public partial class BattleDamageResolver : IDisposable
                     .WithBattleState(branch.BattleState)
                     .WithDetachedPreviewMode();
             int branchHpDamage = Math.Max(
-                hpBefore - Math.Max(branch.TargetUnit.GetCurrentHp(), 0),
+                hpBefore,
                 0
             );
             if (branchHpDamage > 0)
@@ -2928,8 +3021,7 @@ public partial class BattleDamageResolver : IDisposable
             IsPreview = damageContext?.IsPreview == true,
             IsBranchLocalProjection = branchLocalProjection,
             PreviewActionSink = previewActionSink,
-            SaveContext = damageContext?.ToBattleSaveContext()
-                ?? BattleSaveContext.Empty,
+            SaveContext = EquipmentSaveContext(damageContext),
         };
         if (targetUnit.IsAlive() && (actualHpDamage > 0 || rawDamage > 0))
         {

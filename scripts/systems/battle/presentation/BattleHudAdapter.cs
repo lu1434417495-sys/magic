@@ -239,8 +239,65 @@ public sealed class BattleHudAdapter : IDisposable
             objectiveProgress: new BattleHudObjectiveProgressSnapshot(
                 new BattleStateReadView(battle_state).ObjectiveProgress
             ),
-            gearSetSummaries: BuildGearSetSummaries(focusUnit)
+            gearSetSummaries: BuildGearSetSummaries(focusUnit),
+            equipmentMeleeStatus: BuildEquipmentMeleeStatus(activeUnit)
         );
+    }
+
+    private BattleHudEquipmentMeleeStatusSnapshot BuildEquipmentMeleeStatus(
+        BattleUnitState activeUnit
+    )
+    {
+        if (activeUnit == null)
+            return BattleHudEquipmentMeleeStatusSnapshot.Hidden;
+        int availableCharges = 0;
+        int pendingCharges = 0;
+        bool hasChargePool = false;
+        foreach (
+            BattleEquipmentMeleeOptionSnapshot option
+            in _context?.QueryEquipmentMeleeOptions(activeUnit)
+                ?? Array.Empty<BattleEquipmentMeleeOptionSnapshot>()
+        )
+        {
+            if (option == null || option.PoolId == "")
+                continue;
+            hasChargePool = true;
+            availableCharges += Math.Max(option.AvailableCharges, 0);
+            pendingCharges += Math.Max(option.PendingCharges, 0);
+        }
+
+        int preparedMoveBonus = 0;
+        int activeMoveBonus = 0;
+        if (activeUnit.EquipmentTemporalState != null)
+        {
+            foreach (PreparedEquipmentMove move in activeUnit.EquipmentTemporalState.Moves.Values)
+            {
+                if (move == null || move.Bonus <= 0)
+                    continue;
+                if (move.Active)
+                    activeMoveBonus += move.Bonus;
+                else
+                    preparedMoveBonus += move.Bonus;
+            }
+        }
+
+        var summaryParts = new List<string>();
+        if (hasChargePool)
+            summaryParts.Add($"蓄电 {availableCharges} 可用 · {pendingCharges} 待成熟");
+        if (preparedMoveBonus > 0)
+            summaryParts.Add($"装备移动 +{preparedMoveBonus} 待生效");
+        if (activeMoveBonus > 0)
+            summaryParts.Add($"装备移动 +{activeMoveBonus} 已生效");
+        return summaryParts.Count == 0
+            ? BattleHudEquipmentMeleeStatusSnapshot.Hidden
+            : new BattleHudEquipmentMeleeStatusSnapshot(
+                true,
+                availableCharges,
+                pendingCharges,
+                preparedMoveBonus,
+                activeMoveBonus,
+                string.Join(" · ", summaryParts)
+            );
     }
 
     private IReadOnlyList<BattleHudGearSetSummarySnapshot> BuildGearSetSummaries(
@@ -532,7 +589,7 @@ public sealed class BattleHudAdapter : IDisposable
             battleState != null && battleState.enemy_unit_ids.Contains(unitState.unit_id);
         bool isSelf = battleState != null && unitState.unit_id == battleState.active_unit_id;
         IReadOnlyList<BattleHudStatusEffectSnapshot> statusEffects =
-            BuildStatusEffectSnapshots(unitState);
+            BuildHoverStatusEffectSnapshots(unitState);
         return new BattleHoverTargetUnitSnapshot(
             UnitId: unitState.unit_id,
             Name: FormatUnitName(unitState, "单位"),
@@ -609,6 +666,66 @@ public sealed class BattleHudAdapter : IDisposable
             );
         }
         return results.AsReadOnly();
+    }
+
+    private IReadOnlyList<BattleHudStatusEffectSnapshot> BuildHoverStatusEffectSnapshots(
+        BattleUnitState unitState
+    )
+    {
+        var results = new List<BattleHudStatusEffectSnapshot>(
+            BuildStatusEffectSnapshots(unitState)
+        );
+        IReadOnlyList<BattleEquipmentRangedMarkView> marks =
+            _context?.CollectEquipmentRangedMarksForTarget(unitState)
+            ?? Array.Empty<BattleEquipmentRangedMarkView>();
+        foreach (BattleEquipmentRangedMarkView mark in marks)
+        {
+            if (mark == null)
+                continue;
+            string displayName = string.IsNullOrWhiteSpace(mark.DisplayName)
+                ? "月标"
+                : mark.DisplayName;
+            string damageText = FormatEquipmentRangedMarkDamage(mark);
+            string sourceText = mark.SourceUnitId == ""
+                ? "未知来源"
+                : $"来源 {mark.SourceUnitId}";
+            results.Add(
+                new BattleHudStatusEffectSnapshot(
+                    $"equipment_ranged_mark::{mark.SourceUnitId}",
+                    string.IsNullOrEmpty(damageText)
+                        ? displayName
+                        : $"{displayName} {damageText}",
+                    1,
+                    Math.Max(mark.RemainingTu, 0),
+                    true,
+                    $"{displayName} · 下次被该来源的远程命令命中时消费"
+                        + (string.IsNullOrEmpty(damageText) ? "" : $" · 追加 {damageText} {mark.DamageTag}")
+                        + $" · 剩余 {Math.Max(mark.RemainingTu, 0)} TU · {sourceText}"
+                )
+            );
+        }
+        return results.AsReadOnly();
+    }
+
+    private static string FormatEquipmentRangedMarkDamage(
+        BattleEquipmentRangedMarkView mark
+    )
+    {
+        if (mark == null)
+            return "";
+        var parts = new List<string>();
+        foreach (
+            DiceExpressionTermDefinition term in
+                mark.DamageDice?.Terms ?? Array.Empty<DiceExpressionTermDefinition>()
+        )
+        {
+            if (term != null && term.DiceCount > 0 && term.DiceSides > 0)
+                parts.Add($"{term.DiceCount}D{term.DiceSides}");
+        }
+        int flatBonus = Math.Max(mark.FlatBonus, 0);
+        if (flatBonus > 0)
+            parts.Add($"+{flatBonus}");
+        return string.Join("", parts);
     }
 
     private static string BuildStatusEffectTooltip(
@@ -1017,6 +1134,12 @@ public sealed class BattleHudAdapter : IDisposable
                 string iconKey = GetSkillIconKey(skillDefinition);
                 Color accentColor = BuildSkillColor(iconKey, displayName);
                 SkillSlotState slotState = BuildSkillSlotState(activeUnit, skillDefinition, skillId, entry.SkillLevel);
+                if (!slotState.IsDisabled && !entry.IsSelectable)
+                    slotState = DisabledSkillSlot(
+                        "不可用",
+                        slotState.Cooldown,
+                        BattleSkillAvailabilityService.SkillEntryDisabledMessage
+                    );
                 string description =
                     skillDefinition != null ? skillDefinition.Description.StripEdges() : "";
                 skillSlots.Add(
@@ -1063,6 +1186,16 @@ public sealed class BattleHudAdapter : IDisposable
         SkillEffectiveCombatDefinition effective = GetEffectiveCombatDefinition(definition, level);
         CombatSkillResourceCosts costs = GetEffectiveSkillCosts(unit, definition, level);
         int range = BattleRangeService.GetEffectiveSkillRange(unit, definition, GetSkillCatalog());
+        int castingTimeTu = effective.CastingTimeTu;
+        if (castingTimeTu > 0)
+        {
+            int reduction = _context?.GetEquipmentSpellCastingReductionTu(
+                unit,
+                definition,
+                CollectTooltipSpellEffects(effective)
+            ) ?? 0;
+            castingTimeTu = Math.Max(castingTimeTu - reduction, 1);
+        }
         var context = new Dictionary<string, object>(StringComparer.Ordinal)
         {
             ["range"] = range, ["ap"] = costs.ApCost, ["mp"] = costs.MpCost,
@@ -1071,10 +1204,41 @@ public sealed class BattleHudAdapter : IDisposable
             ["con_mod"] = unit?.attribute_snapshot?.GetValue("constitution_modifier") ?? 0,
             ["will_mod"] = unit?.attribute_snapshot?.GetValue("willpower_modifier") ?? 0,
         };
-        return new BattleHudSkillTooltipSnapshot(costs, range, effective.CastingTimeTu,
+        return new BattleHudSkillTooltipSnapshot(costs, range, castingTimeTu,
             SkillLevelDescriptionFormatter.BuildLevelDescriptionTyped(definition, level, context),
             effective.MpCostPerTargetSlot > 0 || effective.StaminaCostPerTargetSlot > 0,
             BuildSkillMastery(unit, definition));
+    }
+
+    private static IReadOnlyList<CombatEffectDefinition> CollectTooltipSpellEffects(
+        SkillEffectiveCombatDefinition effective
+    )
+    {
+        var result = new List<CombatEffectDefinition>();
+        foreach (
+            CombatEffectDefinition effect in
+            effective?.CombatProfile?.EffectDefinitions
+                ?? Array.Empty<CombatEffectDefinition>()
+        )
+        {
+            if (effect?.IsUnlockedAtSkillLevel(effective.SkillLevel) == true)
+                result.Add(effect);
+        }
+        foreach (
+            CombatCastVariantDefinition variant in
+            effective?.UnlockedCastVariants ?? Array.Empty<CombatCastVariantDefinition>()
+        )
+        {
+            foreach (
+                CombatEffectDefinition effect in
+                variant?.EffectDefinitions ?? Array.Empty<CombatEffectDefinition>()
+            )
+            {
+                if (effect?.IsUnlockedAtSkillLevel(effective.SkillLevel) == true)
+                    result.Add(effect);
+            }
+        }
+        return result;
     }
 
     private BattleHudSkillMasterySnapshot BuildSkillMastery(BattleUnitState unit, SkillDefinition definition)
@@ -1798,6 +1962,22 @@ public sealed class BattleHudAdapter : IDisposable
     private static string BuildTerrainFieldText(BattleCellState cell, BattleState battleState)
     {
         var parts = new List<string>();
+        if (cell != null && battleState != null)
+        {
+            using var grid = new BattleGridService();
+            BattleLocalIlluminationResult moonlight =
+                BattleLocalIlluminationRules.ResolveCellMoonlight(
+                    battleState,
+                    grid,
+                    cell.coord
+                );
+            if (moonlight.IsMoonlit)
+            {
+                parts.Add(
+                    $"月光照射 · 剩余 {moonlight.RemainingTu} TU · 半径 {moonlight.Radius} 格 · 光源 {FormatCoord(moonlight.SourceCoord)}"
+                );
+            }
+        }
         foreach (var effect in cell?.timed_terrain_effects ?? new List<BattleTerrainEffectState>())
         {
             int remaining = effect?.GetRemainingTuAt(battleState?.timeline?.current_tu ?? 0) ?? 0;

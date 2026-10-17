@@ -899,12 +899,13 @@ internal sealed class BattleHudObjectiveProgressSnapshot
         progress ??= BattleObjectiveProgressSnapshot.Empty;
         Mode = progress.Mode;
         ModeId = BattleObjectiveRuntimeCodec.ToWireValue(progress.Mode);
-        Title = BuildTitle(progress.Mode);
+        Title = BuildTitle(progress);
         ProgressText = BuildProgressText(progress);
         TargetActorId = progress.TargetActorId.ToString();
         TargetUnitId = progress.TargetUnitId.ToString();
         TargetDisplayName = progress.TargetDisplayName;
         TargetAlive = progress.TargetAlive;
+        RequireAllHostilesDefeated = progress.RequireAllHostilesDefeated;
         TargetSecured = progress.TargetSecured;
         TargetReachedExit = progress.TargetReachedExit;
         ExitZoneId = progress.ExitZoneId.ToString();
@@ -946,6 +947,7 @@ internal sealed class BattleHudObjectiveProgressSnapshot
     internal string TargetUnitId { get; } = "";
     internal string TargetDisplayName { get; } = "";
     internal bool TargetAlive { get; }
+    internal bool RequireAllHostilesDefeated { get; }
     internal bool TargetSecured { get; }
     internal bool TargetReachedExit { get; }
     internal string ExitZoneId { get; } = "";
@@ -998,6 +1000,7 @@ internal sealed class BattleHudObjectiveProgressSnapshot
             ("target_unit_id", TargetUnitId),
             ("target_display_name", TargetDisplayName),
             ("target_alive", TargetAlive),
+            ("require_all_hostiles_defeated", RequireAllHostilesDefeated),
             ("target_secured", TargetSecured),
             ("target_reached_exit", TargetReachedExit),
             ("required_unit_ids", _requiredUnitIds),
@@ -1027,10 +1030,12 @@ internal sealed class BattleHudObjectiveProgressSnapshot
             ("control_score_target", ControlScoreTarget)
         );
 
-    private static string BuildTitle(BattleObjectiveMode mode) =>
-        mode switch
+    private static string BuildTitle(BattleObjectiveProgressSnapshot progress) =>
+        progress.Mode switch
         {
             BattleObjectiveMode.Elimination => "歼灭敌军",
+            BattleObjectiveMode.Boss when progress.RequireAllHostilesDefeated =>
+                "击败首领并清剿敌军",
             BattleObjectiveMode.Boss => "击败首领",
             BattleObjectiveMode.Rescue => "拯救目标",
             BattleObjectiveMode.Escape => "逃离战场",
@@ -1052,6 +1057,11 @@ internal sealed class BattleHudObjectiveProgressSnapshot
                 $"敌军存活 {progress.AliveEnemyUnitCount}/{progress.EnemyUnitCount}",
             BattleObjectiveMode.Boss =>
                 $"{ResolveTargetName(progress)}：{(progress.TargetAlive ? "存活" : "已击败")}"
+                + (
+                    progress.RequireAllHostilesDefeated
+                        ? $" · 敌军存活 {progress.AliveEnemyUnitCount}/{progress.EnemyUnitCount}"
+                        : ""
+                )
                 + $" · 队伍存活 {progress.AliveRequiredUnitCount}/{progress.RequiredUnitCount}",
             BattleObjectiveMode.Rescue =>
                 $"{ResolveTargetName(progress)}："
@@ -1246,6 +1256,29 @@ internal sealed class BattleHudControlZoneSnapshot
         );
 }
 
+internal sealed record BattleHudEquipmentMeleeStatusSnapshot(
+    bool Visible,
+    int AvailableCharges,
+    int PendingCharges,
+    int PreparedMoveBonus,
+    int ActiveMoveBonus,
+    string SummaryText
+) : IBattlePresentationSnapshotValue
+{
+    internal static BattleHudEquipmentMeleeStatusSnapshot Hidden { get; } =
+        new(false, 0, 0, 0, 0, "");
+
+    public IReadOnlyDictionary<string, object> CanonicalFacts =>
+        BattlePresentationSnapshotFacts.Map(
+            ("visible", Visible),
+            ("available_charges", AvailableCharges),
+            ("pending_charges", PendingCharges),
+            ("prepared_move_bonus", PreparedMoveBonus),
+            ("active_move_bonus", ActiveMoveBonus),
+            ("summary_text", SummaryText ?? "")
+        );
+}
+
 internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
 {
     private readonly ReadOnlyCollection<BattleHudQueueEntrySnapshot> _queueEntries;
@@ -1276,6 +1309,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
         EquipmentPanel = new BattleHudEquipmentPanelSnapshot(
             "", "", "", "", 0, false, "", null, null, ""
         );
+        EquipmentMeleeStatus = BattleHudEquipmentMeleeStatusSnapshot.Hidden;
     }
 
     internal BattleHudSnapshot(
@@ -1315,7 +1349,8 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
         IEnumerable<BattleHudBarrierSnapshot> barriers = null,
         string barrierSummaryText = "",
         BattleHudObjectiveProgressSnapshot objectiveProgress = null,
-        IEnumerable<BattleHudGearSetSummarySnapshot> gearSetSummaries = null
+        IEnumerable<BattleHudGearSetSummarySnapshot> gearSetSummaries = null,
+        BattleHudEquipmentMeleeStatusSnapshot equipmentMeleeStatus = null
     )
     {
         HeaderTitle = headerTitle ?? "";
@@ -1371,6 +1406,8 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
         _gearSetSummaries = new List<BattleHudGearSetSummarySnapshot>(
             gearSetSummaries ?? Array.Empty<BattleHudGearSetSummarySnapshot>()
         ).AsReadOnly();
+        EquipmentMeleeStatus =
+            equipmentMeleeStatus ?? BattleHudEquipmentMeleeStatusSnapshot.Hidden;
     }
 
     internal bool IsEmpty => _isEmpty;
@@ -1408,6 +1445,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
     internal string HintText { get; } = "";
     internal IReadOnlyList<string> RecentBattleLogLines => _recentBattleLogLines;
     internal BattleHudEquipmentPanelSnapshot EquipmentPanel { get; }
+    internal BattleHudEquipmentMeleeStatusSnapshot EquipmentMeleeStatus { get; }
     internal IReadOnlyList<BattleHudBarrierSnapshot> Barriers => _barriers;
     internal string BarrierSummaryText { get; } = "";
     internal BattleHudObjectiveProgressSnapshot ObjectiveProgress { get; } =
@@ -1453,6 +1491,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
                 ("hint_text", HintText),
                 ("recent_battle_log_lines", _recentBattleLogLines),
                 ("equipment_panel", EquipmentPanel),
+                ("equipment_melee_status", EquipmentMeleeStatus),
                 ("gear_set_summaries", _gearSetSummaries),
                 ("barriers", _barriers),
                 ("barrier_summary_text", BarrierSummaryText)

@@ -318,10 +318,22 @@ internal static partial class SkillCanonicalJsonSchema
     {
         ContentCanonicalJsonValueSchema<EmptyCombatEffectPayloadImportModel> empty =
             ContentCanonicalJsonValue.Object(new ContentCanonicalJsonObjectSchema<EmptyCombatEffectPayloadImportModel>());
+        ContentCanonicalJsonValueSchema<StatusCompletionHealImportModel> completionHeal =
+            ContentCanonicalJsonValue.Object(new ContentCanonicalJsonObjectSchema<StatusCompletionHealImportModel>(
+                RInt<StatusCompletionHealImportModel>("dice_count", static x => x.DiceCount),
+                RInt<StatusCompletionHealImportModel>("dice_sides", static x => x.DiceSides),
+                OInt<StatusCompletionHealImportModel>("flat_bonus", static x => x.FlatBonus)
+            ));
         ContentCanonicalJsonValueSchema<StatusEffectPayloadImportModel> status =
             ContentCanonicalJsonValue.Object(new ContentCanonicalJsonObjectSchema<StatusEffectPayloadImportModel>(
                 OName<StatusEffectPayloadImportModel>("breaks_barrier_layer", static x => x.BreaksBarrierLayer),
-                OName<StatusEffectPayloadImportModel>("source_skill_id", static x => x.SourceSkillId)
+                OName<StatusEffectPayloadImportModel>("source_skill_id", static x => x.SourceSkillId),
+                ContentCanonicalJsonProperty<StatusEffectPayloadImportModel>.Optional<StatusCompletionHealImportModel>(
+                    "completion_heal",
+                    static x => x.CompletionHeal!,
+                    null!,
+                    ContentCanonicalJsonValue.NullableReference(completionHeal)
+                )
             ));
         ContentCanonicalJsonValueSchema<HealEffectPayloadImportModel> heal =
             ContentCanonicalJsonValue.Object(new ContentCanonicalJsonObjectSchema<HealEffectPayloadImportModel>(

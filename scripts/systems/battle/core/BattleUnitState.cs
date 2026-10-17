@@ -903,7 +903,7 @@ public partial class BattleUnitState
                 continue;
             delta += status.move_point_capacity_delta;
         }
-        return Math.Max(DefaultMovePointsPerTurn + delta, 0);
+        return Math.Max(DefaultMovePointsPerTurn + delta + (EquipmentTemporalState?.CapacityBonus ?? 0), 0);
     }
 
     public void ClampCurrentMovePointsToCapacity()
@@ -1747,6 +1747,11 @@ public partial class BattleUnitState
         _statusEffects.Clear();
     }
 
+    public bool RemoveStatusEffect(StringName status_id)
+    {
+        return _statusEffects.Remove(status_id);
+    }
+
     internal void ReplaceStatusEffectsForMutationSnapshotExact(
         IEnumerable<KeyValuePair<StringName, BattleStatusEffectState>> effects
     )
@@ -1926,6 +1931,13 @@ public partial class BattleUnitState
                 _chargeState?.DuplicateState() ?? new BattleUnitChargeState(),
             death_ward_consumed_this_battle = death_ward_consumed_this_battle,
             pending_cast = pending_cast?.Clone(),
+            EquipmentChargeState = EquipmentChargeState?.Clone() ?? new BattleEquipmentChargeState(),
+            EquipmentTemporalState = EquipmentTemporalState?.Clone() ?? new BattleEquipmentTemporalState(),
+            EquipmentSpellCast = EquipmentSpellCast?.Clone(),
+            EquipmentRangedRuntimeState =
+                EquipmentRangedRuntimeState?.Clone()
+                ?? new BattleEquipmentRangedRuntimeState(),
+            EquipmentRangedCommandState = EquipmentRangedCommandState?.Clone(),
             ConsumedContingencySetups =
                 _consumedContingencySetups?.DuplicateState()
                 ?? new BattleConsumedContingencySetupCollection(),

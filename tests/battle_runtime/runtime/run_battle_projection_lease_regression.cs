@@ -159,7 +159,7 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
             );
             AssertOrder(
                 lease.Value,
-                "allowed,log_lines,target_unit_ids,target_coords,source_retreat_path,source_advance_path,random_chain_candidate_unit_ids,resolved_anchor_coord,move_cost,hit_preview,damage_preview,status_contribution_previews,fate_preview,save_branch_preview,equipment_ability_preview,terrain_contact_preview,shield_preview,equipment_durability_preview,forced_move_preview,position_swap_preview,ranged_weapon_reaction_preview,chain_damage_preview,special_profile_gate_result,special_profile_preview_facts",
+                "allowed,log_lines,target_unit_ids,target_coords,has_ground_terrain_effect_coords,ground_terrain_effect_coords,source_retreat_path,source_advance_path,random_chain_candidate_unit_ids,resolved_anchor_coord,move_cost,hit_preview,damage_preview,status_contribution_previews,fate_preview,save_branch_preview,equipment_ability_preview,terrain_contact_preview,shield_preview,equipment_durability_preview,forced_move_preview,position_swap_preview,ranged_weapon_reaction_preview,chain_damage_preview,special_profile_gate_result,special_profile_preview_facts",
                 "preview"
             );
             using GDictionary shieldPreview =
@@ -198,9 +198,11 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
                 "Preview residual StringName values must keep their Variant type."
             );
             AssertPreviewNestedSchema(lease.Value);
+            // Ground-field geometry contributes the two fields after target_coords.
+            // Removing their default false/[] fragment restores the prior golden exactly.
             AssertGolden(
                 lease.Value,
-                "2909:a1923069a30f945199214137584bbf550c2c042a255cb7a39cb257e5d7b40443",
+                "2984:9622212f5a86e1a37c326090f637bc15e09bd41de7d6eb1e124f1968e89eb770",
                 "preview fixed JSON golden"
             );
             fingerprint = Json.Stringify(lease.Value);
@@ -306,7 +308,7 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
                 lease.Value["source_preview_after"].AsGodotDictionary();
             AssertOrder(
                 sourceAfter,
-                "unit_id,source_member_id,enemy_template_id,encounter_actor_id,display_name,battle_sprite_asset_id,faction_id,control_mode,ai_brain_id,ai_state_id,cognition_kind,coord,facing,body_size,body_size_category,footprint_size,occupied_coords,is_alive,attribute_snapshot,equipment_view,current_hp,current_mp,current_stamina,current_aura,aura_max,current_ap,current_move_points,unlocked_combat_resource_ids,stamina_recovery_progress,is_resting,has_taken_action_this_turn,can_use_locked_move_points_this_turn,current_shield_hp,shield_max_hp,shield_duration,shield_family,shield_source_unit_id,shield_source_skill_id,action_progress,action_threshold,known_active_skill_ids,known_skill_level_map,known_skill_lock_hit_bonus_map,movement_tags,vision_tags,proficiency_tags,save_advantage_tags,save_disadvantage_tags,save_immunity_tags,damage_resistances,save_bonus_by_ability,save_bonus_by_tag,effective_trait_instances,effective_trait_ids,equipment_ability_sources,creature_type_tags,versatility_pick,weapon_profile_kind,weapon_item_id,weapon_profile_type_id,weapon_range_type,weapon_family,weapon_current_grip,weapon_attack_range,weapon_one_handed_dice,weapon_two_handed_dice,weapon_is_versatile,weapon_uses_two_hands,weapon_physical_damage_tag,cooldowns,last_turn_tu,status_effects,reaction_state,counterattack_capability_state",
+                "equipment_charge_state,equipment_temporal_state,unit_id,source_member_id,enemy_template_id,encounter_actor_id,display_name,battle_sprite_asset_id,faction_id,control_mode,ai_brain_id,ai_state_id,cognition_kind,coord,facing,body_size,body_size_category,footprint_size,occupied_coords,is_alive,attribute_snapshot,equipment_view,current_hp,current_mp,current_stamina,current_aura,aura_max,current_ap,current_move_points,unlocked_combat_resource_ids,stamina_recovery_progress,is_resting,has_taken_action_this_turn,can_use_locked_move_points_this_turn,current_shield_hp,shield_max_hp,shield_duration,shield_family,shield_source_unit_id,shield_source_skill_id,action_progress,action_threshold,known_active_skill_ids,known_skill_level_map,known_skill_lock_hit_bonus_map,movement_tags,vision_tags,proficiency_tags,save_advantage_tags,save_disadvantage_tags,save_immunity_tags,damage_resistances,save_bonus_by_ability,save_bonus_by_tag,effective_trait_instances,effective_trait_ids,equipment_ability_sources,creature_type_tags,versatility_pick,weapon_profile_kind,weapon_item_id,weapon_profile_type_id,weapon_range_type,weapon_family,weapon_current_grip,weapon_attack_range,weapon_one_handed_dice,weapon_two_handed_dice,weapon_is_versatile,weapon_uses_two_hands,weapon_physical_damage_tag,cooldowns,last_turn_tu,status_effects,reaction_state,counterattack_capability_state",
                 "damage source unit snapshot"
             );
             AssertDamageNestedSchema(lease.Value);
@@ -314,9 +316,11 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
             // 默认值 120 -> 40，各短 1 字符。
             // 2026-08-16 单位快照新增 save_bonus_by_tag flat key：payload 含两个单位，
             // 各多一个空 map key（含分隔逗号各 23 字符）。
+            // Detached source/target snapshots each add the default charge/temporal
+            // state (292 bytes); removing both fragments restores the prior golden.
             AssertGolden(
                 lease.Value,
-                "6077:466549fc4aa8f8e6847cb8b0dd55d6381f3c0abbe4768bf5d3534203cc1be364",
+                "6661:48c6c3bd882038836b886c07104d64b83b05b1717f6b481a964d160b73a5d03e",
                 "damage result fixed JSON golden"
             );
             fingerprint = Json.Stringify(lease.Value);

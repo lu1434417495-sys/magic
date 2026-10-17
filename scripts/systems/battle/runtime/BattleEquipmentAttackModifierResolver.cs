@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-internal sealed class BattleEquipmentAttackModifierResolver
+internal sealed partial class BattleEquipmentAttackModifierResolver
     : IBattleEquipmentAttackCheckQuery,
       IBattleEquipmentDamageQuery
 {
@@ -120,6 +120,8 @@ internal sealed class BattleEquipmentAttackModifierResolver
                 result
             );
         }
+        CollectRangedModifierAttackRollBonus(context, attacker, result);
+        CollectSpellAttackBonus(context, attacker, result);
         _summonResolver.CollectSummonedUnitAttackRollModifierActions(context, attacker, target, result);
         return result;
     }
@@ -138,7 +140,66 @@ internal sealed class BattleEquipmentAttackModifierResolver
         {
             CollectAttackDefenseModifierActions(context, activeBinding, attacker, target, adjustment);
         }
+        if (context.delivery_kind == BattleAttackDeliveryKind.RangedWeapon)
+        {
+            int critReduction = 0;
+            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _owner.CollectActiveBindings(attacker))
+                foreach (EquipmentRangedModifierDefinition modifier in active.Binding?.RangedModifiers ?? Array.Empty<EquipmentRangedModifierDefinition>())
+                    critReduction = Math.Max(critReduction, modifier?.NaturalD20CritThresholdReduction ?? 0);
+            adjustment.AddNaturalD20CritThresholdReduction(critReduction);
+        }
+        var targetBindings = new List<EquipmentAbilityBindingDefinition>();
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _owner.CollectActiveBindings(target))
+            if (active.Binding != null)
+                targetBindings.Add(active.Binding);
+        adjustment.AddArmorClassBonus(
+            BattleEquipmentEnvironmentalModifierResolver.ResolveArmorClassBonus(
+                context.battle_state,
+                _owner.GetBattleGridService(),
+                new BattleUnitReadView(target),
+                targetBindings
+            )
+        );
         return adjustment;
+    }
+
+    private void CollectRangedModifierAttackRollBonus(
+        BattleAttackCheckPolicyContext context,
+        BattleUnitState attacker,
+        List<BattleAttackRollModifierSpec> result
+    )
+    {
+        if (context?.delivery_kind != BattleAttackDeliveryKind.RangedWeapon || attacker == null)
+            return;
+        int bonus = 0;
+        StringName sourceId = "";
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _owner.CollectActiveBindings(attacker))
+        {
+            foreach (EquipmentRangedModifierDefinition modifier in active.Binding?.RangedModifiers ?? Array.Empty<EquipmentRangedModifierDefinition>())
+            {
+                int candidate = Math.Max(modifier?.AttackRollBonus ?? 0, 0);
+                if (candidate > bonus)
+                {
+                    bonus = candidate;
+                    sourceId = modifier.ModifierId;
+                }
+            }
+        }
+        if (bonus <= 0)
+            return;
+        result.Add(new BattleAttackRollModifierSpec
+        {
+            source_domain = "equipment_ranged_modifier",
+            source_id = sourceId,
+            label = "远程装备命中加值",
+            modifier_delta = bonus,
+            stack_key = "equipment_ranged_attack_bonus",
+            stack_mode = "max",
+            target_team_filter = "enemy",
+            endpoint_mode = "target",
+            footprint_mode = "any_cell",
+            applies_to = "attack_roll",
+        });
     }
 
     internal BattleEquipmentAbilityCriticalHitOverrideResult ResolveCriticalHitOverride(
@@ -552,11 +613,22 @@ internal sealed class BattleEquipmentAttackModifierResolver
         BattleWeaponProjectionValues weaponProjection = sourceUnit != null
             ? sourceUnit.GetWeaponProjectionReadViewTyped().Values
             : BattleWeaponProjectionValues.Clear;
+        bool declaredRangedWeaponDelivery =
+            skillDefinition?.CombatProfile?.AttackDeliveryKind
+                == BattleSpellAttackDeliveryKind.RangedWeapon
+            && BattleAttackDeliveryRules.Resolve(
+                skillDefinition,
+                normalizedEffects,
+                sourceUnit
+            ) == BattleAttackDeliveryKind.RangedWeapon;
         if (
             sourceUnit == null
             || weaponProjection.ItemId == ""
             || weaponProjection.RangeType != "ranged"
-            || !EffectsIncludeWeaponDamage(normalizedEffects)
+            || (
+                !EffectsIncludeWeaponDamage(normalizedEffects)
+                && !declaredRangedWeaponDelivery
+            )
         )
         {
             return Array.Empty<StringName>();
@@ -707,7 +779,11 @@ internal sealed class BattleEquipmentAttackModifierResolver
             context == null
             || context.SourceUnit == null
             || context.TargetUnit == null
-            || context.DamageOriginKind != BattleDamageOriginKind.MainDirectEffect
+            || (
+                context.DamageOriginKind != BattleDamageOriginKind.MainDirectEffect
+                && context.DamageOriginKind
+                    != BattleDamageOriginKind.EquipmentTriggeredSkill
+            )
             || (context.HasAttackCheck && !context.AttackSucceeded)
         )
         {
@@ -872,14 +948,8 @@ internal sealed class BattleEquipmentAttackModifierResolver
                         factContext,
                         activeBinding
                     )
-                    || !_owner.RollGatePasses(
-                        reaction.RollGate,
-                        binding.BindingId,
-                        reaction.ReactionId,
-                        "",
-                        forcedRollValue: 0,
-                        result: null
-                    )
+                    || !IncomingGatePasses(reaction.RollGate, activeBinding, reaction.ReactionId,
+                        "", context.IncomingConversionRollSnapshot, context.IsPreview)
                 )
                 {
                     continue;
@@ -901,14 +971,8 @@ internal sealed class BattleEquipmentAttackModifierResolver
                             factContext,
                             activeBinding
                         )
-                        || !_owner.RollGatePasses(
-                            action.RollGate,
-                            binding.BindingId,
-                            reaction.ReactionId,
-                            action.ActionId,
-                            forcedRollValue: 0,
-                            result: null
-                        )
+                        || !IncomingGatePasses(action.RollGate, activeBinding, reaction.ReactionId,
+                            action.ActionId, context.IncomingConversionRollSnapshot, context.IsPreview)
                     )
                     {
                         continue;
@@ -917,6 +981,7 @@ internal sealed class BattleEquipmentAttackModifierResolver
                     result.Add(
                         new BattleEquipmentAbilityDamageReductionResult
                         {
+                            SourceKey = $"{activeBinding.Source.SourceEquipmentInstanceId}::{binding.BindingId}::{reaction.ReactionId}::{action.ActionId}",
                             BindingId = binding.BindingId,
                             ActionId = action.ActionId,
                             Amount = Math.Max(payload.Amount, 0),
@@ -971,14 +1036,8 @@ internal sealed class BattleEquipmentAttackModifierResolver
                         factContext,
                         activeBinding
                     )
-                    || !_owner.RollGatePasses(
-                        reaction.RollGate,
-                        binding.BindingId,
-                        reaction.ReactionId,
-                        "",
-                        forcedRollValue: 0,
-                        result: null
-                    )
+                    || !IncomingGatePasses(reaction.RollGate, activeBinding, reaction.ReactionId,
+                        "", context.IncomingConversionRollSnapshot, context.IsPreview)
                 )
                 {
                     continue;
@@ -1002,14 +1061,8 @@ internal sealed class BattleEquipmentAttackModifierResolver
                             factContext,
                             activeBinding
                         )
-                        || !_owner.RollGatePasses(
-                            action.RollGate,
-                            binding.BindingId,
-                            reaction.ReactionId,
-                            action.ActionId,
-                            forcedRollValue: 0,
-                            result: null
-                        )
+                        || !IncomingGatePasses(action.RollGate, activeBinding, reaction.ReactionId,
+                            action.ActionId, context.IncomingConversionRollSnapshot, context.IsPreview)
                     )
                     {
                         continue;

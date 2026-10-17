@@ -570,6 +570,7 @@ internal class BattleAttackCheckPolicyService
             attacker_view = activeUnit,
             target_view = targetUnit,
             skill_definition = skillDefinition,
+            effective_effect_definitions = effectiveEffectDefinitions,
             roll_kind = rollKind,
             check_route = checkRoute,
             trace_source = traceSource,
@@ -1190,6 +1191,7 @@ internal class BattleAttackCheckPolicyService
         context.attacker_view = sourceContext.attacker_view;
         context.target_view = sourceContext.target_view;
         context.skill_definition = sourceContext.skill_definition;
+        context.effective_effect_definitions = sourceContext.effective_effect_definitions;
         context.roll_kind = ROLL_KIND_REPEAT_WEAPON_STAGE;
         context.check_route = !IsEmpty(checkRoute) ? checkRoute : sourceContext.check_route;
         context.trace_source = sourceContext.trace_source;

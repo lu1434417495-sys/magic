@@ -739,7 +739,14 @@ internal static class SkillDefinitionProjector
             value.MaxTicks, value.MaxSources, Name(value.RequiredSourceTag)),
         StatusEffectPayloadImportModel value => new StatusEffectPayloadDefinition(
             Name(value.BreaksBarrierLayer),
-            Name(value.SourceSkillId)
+            Name(value.SourceSkillId),
+            completionHeal: value.CompletionHeal == null
+                ? null
+                : new StatusCompletionHealDefinition(
+                    value.CompletionHeal.DiceCount,
+                    value.CompletionHeal.DiceSides,
+                    value.CompletionHeal.FlatBonus
+                )
         ),
         HealEffectPayloadImportModel value =>
             new HealEffectPayloadDefinition(value.ConModHeal),

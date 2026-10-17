@@ -12,8 +12,15 @@ internal sealed class EmptyCombatEffectPayloadImportModel
 
 internal sealed record StatusEffectPayloadImportModel(
     SkillImportStringName BreaksBarrierLayer,
-    SkillImportStringName SourceSkillId
+    SkillImportStringName SourceSkillId,
+    StatusCompletionHealImportModel? CompletionHeal = null
 ) : ICombatEffectPayloadImportModel;
+
+internal sealed record StatusCompletionHealImportModel(
+    int DiceCount,
+    int DiceSides,
+    int FlatBonus
+);
 
 internal sealed record HealEffectPayloadImportModel(bool ConModHeal)
     : ICombatEffectPayloadImportModel;

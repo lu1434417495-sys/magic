@@ -40,6 +40,32 @@ public sealed partial class GameRuntimeFacade : IBattleHudContext
         StringName skillId
     ) => GetBattleSkillCastBlockMessage(activeUnit, skillId);
 
+    int IBattleHudContext.GetEquipmentSpellCastingReductionTu(
+        BattleUnitState unit,
+        SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> effects
+    ) => BattleEquipmentSpellOptionRules.QueryCastingReductionTu(
+        _battle_runtime?._equipment_ability_runtime_service,
+        unit,
+        skill,
+        effects,
+        _battle_runtime?.GetState()?.timeline?.current_tu ?? 0
+    );
+
+    IReadOnlyList<BattleEquipmentRangedMarkView>
+        IBattleHudContext.CollectEquipmentRangedMarksForTarget(BattleUnitState target) =>
+        _battle_runtime?.CollectEquipmentRangedMarksForTarget(target)
+        ?? System.Array.Empty<BattleEquipmentRangedMarkView>();
+
+    IReadOnlyList<BattleEquipmentMeleeOptionSnapshot>
+        IBattleHudContext.QueryEquipmentMeleeOptions(BattleUnitState unit) =>
+        BattleEquipmentMeleeOptionRules.Query(
+            unit,
+            _battle_runtime?.GetState(),
+            _battle_runtime?.GetEquipmentAbilityBindingIndexTyped()
+                ?? new Dictionary<StringName, EquipmentAbilityBindingDefinition>()
+        );
+
     GearSetEvaluationSnapshot IBattleHudContext.EvaluateUnitGearSets(BattleUnitState unit) =>
         unit == null || unit.source_member_id == ""
             ? GearSetEvaluationSnapshot.Empty

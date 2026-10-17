@@ -1252,26 +1252,7 @@ internal partial class BattleBarrierService
     private BattleBarrierLayerState _FindFirstBlockingLayer(
         BattleBarrierInstanceState barrier,
         IEnumerable<StringName> categories
-    )
-    {
-        var categoryLookup = new HashSet<StringName>();
-        if (categories != null)
-        {
-            foreach (StringName category in categories)
-                categoryLookup.Add(category);
-        }
-        foreach (BattleBarrierLayerState layer in barrier?.GetLayersTyped() ?? new List<BattleBarrierLayerState>())
-        {
-            if (layer == null || layer.Broken)
-                continue;
-            foreach (StringName category in layer.BlockedCategories)
-            {
-                if (categoryLookup.Contains(category))
-                    return layer;
-            }
-        }
-        return null;
-    }
+    ) => BattleBarrierBoundaryRules.FindFirstBlockingLayer(barrier, categories);
 
     private static BattleBarrierLayerState _GetActiveLayer(BattleBarrierInstanceState barrier) =>
         BattleBarrierBoundaryRules.GetActiveLayer(barrier);

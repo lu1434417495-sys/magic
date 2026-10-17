@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Godot;
 
-internal static class EquipmentAbilityDefinitionProjection
+internal static partial class EquipmentAbilityDefinitionProjection
 {
     internal static EquipmentAbilityContentPackDefinition ProjectPack(
         EquipmentAbilityContentPackImportModel source,
@@ -38,10 +38,25 @@ internal static class EquipmentAbilityDefinitionProjection
             RequiredItemTags = CopyStringNameSet(source.required_item_tags),
             SupportedEquipmentTypeIds = CopyStringNameSet(source.supported_equipment_type_ids),
             ActivationStatusId = source.activation_status_id,
+            ChargeProfiles = ProjectChargeProfiles(source.charge_profiles),
+            MeleeBursts = ProjectMeleeBursts(source.melee_bursts),
+            DamageResonances = ProjectDamageResonances(source.damage_resonances),
+            TemporalProfiles = ProjectTemporalProfiles(source.temporal_profiles),
+            ExplorationModifiers = ProjectExplorationModifiers(source.exploration_modifiers),
+            SaveModifiers = ProjectSaveModifiers(source.save_modifiers),
             StateSchemas = ProjectStateSchemas(source.state_schemas),
             Reactions = ProjectReactions(source.reactions),
             FatalIntercepts = ProjectFatalIntercepts(source.fatal_intercepts),
             MitigationAuras = ProjectMitigationAuras(source.mitigation_auras),
+            RescueRelocations = ProjectRescueRelocations(source.rescue_relocations),
+            SpellModifiers = ProjectSpellModifiers(source.spell_modifiers),
+            RangedModifiers = ProjectRangedModifiers(source.ranged_modifiers),
+            EnvironmentalModifiers = ProjectEnvironmentalModifiers(source.environmental_modifiers),
+            IncomingDamageConversions = ProjectIncomingDamageConversions(source.incoming_damage_conversions),
+            MovementCostAuras = ProjectMovementCostAuras(source.movement_cost_auras),
+            IgnoredTerrainMoveCostSurcharges = CopyStringNameSet(
+                source.ignored_terrain_move_cost_surcharges
+            ),
             MovementTrails = ProjectMovementTrails(source.movement_trails),
             GrantedActions = ProjectGrantedActions(source.granted_actions),
             TemporalProgressModifiers = ProjectTemporalProgressModifiers(
@@ -91,6 +106,11 @@ internal static class EquipmentAbilityDefinitionProjection
                         ? recoveryKind
                         : EquipmentFatalInterceptRecoveryKind.HpDice,
                     RecoveryDice = ProjectDice(value.recovery_dice),
+                    RecoveryMinimumHp = value.recovery_minimum_hp,
+                    UpgradeTraitId = value.upgrade_trait_id,
+                    UpgradedRecoveryMinimumHp = value.upgraded_recovery_minimum_hp,
+                    UpgradedSafeTeleportRadius = value.upgraded_safe_teleport_radius,
+                    OriginBurstSkillId = value.origin_burst_skill_id,
                     RecoveryPercentBasisPoints = value.recovery_percent_basis_points,
                     SuccessActions = ProjectActions(value.success_actions),
                 }
@@ -159,6 +179,36 @@ internal static class EquipmentAbilityDefinitionProjection
         return result.Count == 0
             ? Array.Empty<EquipmentMovementTrailDefinition>()
             : new ReadOnlyCollection<EquipmentMovementTrailDefinition>(result);
+    }
+
+    private static IReadOnlyList<EquipmentMovementCostAuraDefinition> ProjectMovementCostAuras(
+        IReadOnlyList<EquipmentMovementCostAuraImportModel> values
+    )
+    {
+        if (values == null || values.Count == 0)
+            return Array.Empty<EquipmentMovementCostAuraDefinition>();
+        var result = new List<EquipmentMovementCostAuraDefinition>();
+        foreach (EquipmentMovementCostAuraImportModel value in values)
+        {
+            if (value == null)
+                continue;
+            result.Add(
+                new EquipmentMovementCostAuraDefinition
+                {
+                    AuraId = value.aura_id,
+                    Radius = Math.Max(value.radius, 0),
+                    TargetTeamFilter = value.target_team_filter,
+                    MoveCostDelta = value.move_cost_delta,
+                    DoesNotStackWithStatusIds = CopyStringNames(
+                        value.does_not_stack_with_status_ids
+                    ),
+                    Label = value.label ?? "",
+                }
+            );
+        }
+        return result.Count == 0
+            ? Array.Empty<EquipmentMovementCostAuraDefinition>()
+            : new ReadOnlyCollection<EquipmentMovementCostAuraDefinition>(result);
     }
 
     private static IReadOnlyList<EquipmentTemporalProgressModifierDefinition> ProjectTemporalProgressModifiers(
@@ -303,6 +353,11 @@ internal static class EquipmentAbilityDefinitionProjection
                         : EquipmentAbilityTimingKind.AfterHit,
                     Priority = value.priority,
                     OnceScope = value.once_scope,
+                    CooldownTu = Math.Max(value.cooldown_tu, 0),
+                    Radius = Math.Max(value.radius, 0),
+                    TargetTeamFilter = ProgressionDataUtils.to_string_name(
+                        value.target_team_filter ?? ""
+                    ),
                     RequiresPlayerConfirmation = value.requires_player_confirmation,
                     ConditionGroup = ProjectConditionGroup(value.condition_group),
                     RollGate = ProjectRollGate(value.roll_gate),
@@ -415,6 +470,7 @@ internal static class EquipmentAbilityDefinitionProjection
                     EquipmentAbilityDamageTypeModeContentRules.ToKind(damage.damage_type_mode)
                 ),
                 RequireWeaponDamage = damage.require_weapon_damage,
+                AllowEquipmentTriggeredSkill = damage.allow_equipment_triggered_skill,
                 Subtract = damage.subtract,
                 ReplacementGroupId = damage.replacement_group_id,
                 ReplacementPriority = damage.replacement_priority,
@@ -448,6 +504,10 @@ internal static class EquipmentAbilityDefinitionProjection
             {
                 TargetSelector = heal.target_selector,
                 Dice = ProjectDice(heal.dice),
+                AttributeModifierId = ProgressionDataUtils.to_string_name(
+                    heal.attribute_modifier_id ?? ""
+                ),
+                ClampAttributeBonusAtZero = heal.clamp_attribute_bonus_at_zero,
             },
             HealFromFactActionPayloadImportModel healFromFact => new HealFromFactActionPayloadDefinition
             {
@@ -535,6 +595,8 @@ internal static class EquipmentAbilityDefinitionProjection
                 StackLimit = status.stack_limit,
                 DisplayLabel = status.display_label ?? "",
                 AttackRollPenalty = status.attack_roll_penalty,
+                AttackRollBonus = status.attack_roll_bonus,
+                SaveBonus = status.save_bonus,
                 ArmorClassBonusPerStack = status.armor_class_bonus_per_stack,
                 SourceBoundAttackRollPenalty = status.source_bound_attack_roll_penalty,
                 SourceBoundAttackRollPenaltyMinStacks =
@@ -667,6 +729,10 @@ internal static class EquipmentAbilityDefinitionProjection
                 MirrorStatusStackBehavior = mark.mirror_status_stack_behavior,
                 MirrorStatusStackLimit = mark.mirror_status_stack_limit,
                 MirrorStatusDisplayLabel = mark.mirror_status_display_label ?? "",
+                MirrorStatusHealMultiplierPercent =
+                    mark.mirror_status_heal_multiplier_percent.HasValue
+                        ? Math.Clamp(mark.mirror_status_heal_multiplier_percent.Value, 0, 100)
+                        : null,
                 ClearStatusIdsOnReplace = CopyStringNames(mark.clear_status_ids_on_replace),
             },
             ClearStatusActionPayloadImportModel clear => new ClearStatusActionPayloadDefinition
@@ -1158,6 +1224,11 @@ internal static class EquipmentAbilityDefinitionProjection
             trigger = EquipmentAbilityTriggerKind.OnTargetMarkExpired;
             return true;
         }
+        if (value == "on_unit_enter_radius")
+        {
+            trigger = EquipmentAbilityTriggerKind.OnUnitEnterRadius;
+            return true;
+        }
         trigger = EquipmentAbilityTriggerKind.OnHit;
         return false;
     }
@@ -1212,6 +1283,11 @@ internal static class EquipmentAbilityDefinitionProjection
         if (value == "after_status_expired")
         {
             timing = EquipmentAbilityTimingKind.AfterStatusExpired;
+            return true;
+        }
+        if (value == "after_unit_enter")
+        {
+            timing = EquipmentAbilityTimingKind.AfterUnitEnter;
             return true;
         }
         timing = EquipmentAbilityTimingKind.AfterHit;

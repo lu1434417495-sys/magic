@@ -67,33 +67,7 @@ internal sealed class BattleAiDecisionResult
     }
 
     private static BattleCommand CloneCommand(BattleCommand source)
-    {
-        if (source == null)
-            return null;
-        var result = new BattleCommand
-        {
-            command_type = source.command_type,
-            unit_id = source.unit_id,
-            skill_entry_id = source.skill_entry_id,
-            skill_id = source.skill_id,
-            skill_variant_id = source.skill_variant_id,
-            windup_tier = source.windup_tier,
-            Facing = source.Facing,
-            target_unit_id = source.target_unit_id,
-            source_retreat_direction = source.source_retreat_direction,
-            forced_move_destination_coord = source.forced_move_destination_coord,
-            target_coord = source.target_coord,
-            equipment_operation = source.equipment_operation,
-            equipment_slot_id = source.equipment_slot_id,
-            equipment_item_id = source.equipment_item_id,
-            equipment_instance_id = source.equipment_instance_id,
-            equipment_instance = source.equipment_instance?.DuplicateState(),
-        };
-        result.SetTargetUnitIds(source.TargetUnitIdsTyped);
-        result.SetTargetCoords(source.TargetCoordsTyped);
-        result.SetEquipmentOccupiedSlotIds(source.EquipmentOccupiedSlotIdsTyped);
-        return result;
-    }
+        => source?.Clone();
 
     private static BattleAiStateResolver.TransitionResult CloneTransition(
         BattleAiStateResolver.TransitionResult source

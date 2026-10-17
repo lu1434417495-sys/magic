@@ -1020,7 +1020,7 @@ internal sealed partial class BattleSkillPreviewService
                 sourceUnit.UnsafeUnitForReadOnlyRules,
                 targetUnit.UnsafeUnitForReadOnlyRules,
                 effect,
-                BattleSaveContext.ForSkill(skillDefinition.SkillId)
+                BuildPreviewSaveContext(skillDefinition.SkillId)
             )
             : BattleSaveProbabilityResult.Empty("");
         int swapProbabilityBasisPoints =
@@ -1706,7 +1706,7 @@ internal sealed partial class BattleSkillPreviewService
                     sourceUnit,
                     targetUnit,
                     effectDefinition,
-                    BattleSaveContext.ForSkill(skillDefinition.SkillId)
+                    BuildPreviewSaveContext(skillDefinition.SkillId)
                 );
             if (distribution.ImmuneBasisPoints > 0)
             {
@@ -2215,7 +2215,7 @@ internal sealed partial class BattleSkillPreviewService
                     sourceState,
                     targetState,
                     effectDefinition,
-                    BattleSaveContext.ForSkill(skillDefinition.SkillId)
+                    BuildPreviewSaveContext(skillDefinition.SkillId)
                 );
             if (!weightedProbability.HasSave)
                 continue;
@@ -2279,7 +2279,7 @@ internal sealed partial class BattleSkillPreviewService
                 sourceState,
                 targetState,
                 lookup.Effect,
-                BattleSaveContext.ForSkill(skillDefinition.SkillId)
+                BuildPreviewSaveContext(skillDefinition.SkillId)
             );
         int saveSuccessBps = Mathf.Clamp(probability.SuccessProbabilityBasisPoints, 0, 10000);
         int hitChanceBps = probability.HasSave ? Mathf.Clamp(10000 - saveSuccessBps, 0, 10000) : 10000;

@@ -1198,7 +1198,8 @@
         "shortsword",
         "sword",
         "weapon_class_sword",
-        "weapon_type_shortsword"
+        "weapon_type_shortsword",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1354,7 +1355,8 @@
         "scimitar",
         "sword",
         "weapon_class_sword",
-        "weapon_type_scimitar"
+        "weapon_type_scimitar",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1481,7 +1483,8 @@
         "rapier",
         "sword",
         "weapon_class_sword",
-        "weapon_type_rapier"
+        "weapon_type_rapier",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1532,7 +1535,8 @@
         "one_handed",
         "sickle",
         "weapon_class_sickle",
-        "weapon_type_sickle"
+        "weapon_type_sickle",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1618,7 +1622,8 @@
         "trident",
         "spear",
         "weapon_class_spear",
-        "weapon_type_trident"
+        "weapon_type_trident",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1735,7 +1740,8 @@
         "javelin",
         "spear",
         "weapon_class_spear",
-        "weapon_type_javelin"
+        "weapon_type_javelin",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1786,7 +1792,8 @@
         "one_handed",
         "dagger",
         "weapon_class_dagger",
-        "weapon_type_dagger"
+        "weapon_type_dagger",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1840,7 +1847,8 @@
         "flail",
         "mace",
         "weapon_class_mace",
-        "weapon_type_flail"
+        "weapon_type_flail",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1890,7 +1898,8 @@
         "greatclub",
         "club",
         "weapon_class_club",
-        "weapon_type_greatclub"
+        "weapon_type_greatclub",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -1945,7 +1954,8 @@
         "greatsword",
         "sword",
         "weapon_class_sword",
-        "weapon_type_greatsword"
+        "weapon_type_greatsword",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -2009,7 +2019,8 @@
         "morningstar",
         "mace",
         "weapon_class_mace",
-        "weapon_type_morningstar"
+        "weapon_type_morningstar",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -2136,7 +2147,8 @@
         "war_pick",
         "pick",
         "weapon_class_pick",
-        "weapon_type_war_pick"
+        "weapon_type_war_pick",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -2186,7 +2198,8 @@
         "warhammer",
         "hammer",
         "weapon_class_hammer",
-        "weapon_type_warhammer"
+        "weapon_type_warhammer",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -2368,7 +2381,8 @@
         "handaxe",
         "axe",
         "weapon_class_axe",
-        "weapon_type_handaxe"
+        "weapon_type_handaxe",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -2492,7 +2506,8 @@
         "versatile",
         "spear",
         "weapon_class_spear",
-        "weapon_type_spear"
+        "weapon_type_spear",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -2689,7 +2704,8 @@
         "greataxe",
         "axe",
         "weapon_class_axe",
-        "weapon_type_greataxe"
+        "weapon_type_greataxe",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -2909,7 +2925,8 @@
         "light_hammer",
         "hammer",
         "weapon_class_hammer",
-        "weapon_type_light_hammer"
+        "weapon_type_light_hammer",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -2962,7 +2979,8 @@
         "battleaxe",
         "axe",
         "weapon_class_axe",
-        "weapon_type_battleaxe"
+        "weapon_type_battleaxe",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -3018,7 +3036,8 @@
         "glaive",
         "polearm",
         "weapon_class_polearm",
-        "weapon_type_glaive"
+        "weapon_type_glaive",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -3074,7 +3093,8 @@
         "pike",
         "polearm",
         "weapon_class_polearm",
-        "weapon_type_pike"
+        "weapon_type_pike",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -3161,7 +3181,8 @@
         "halberd",
         "polearm",
         "weapon_class_polearm",
-        "weapon_type_halberd"
+        "weapon_type_halberd",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -3217,7 +3238,8 @@
         "longsword",
         "sword",
         "weapon_class_sword",
-        "weapon_type_longsword"
+        "weapon_type_longsword",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],
@@ -3387,7 +3409,8 @@
         "one_handed",
         "mace",
         "weapon_class_mace",
-        "weapon_type_mace"
+        "weapon_type_mace",
+        "metal"
       ],
       "crafting_groups": [],
       "quest_groups": [],

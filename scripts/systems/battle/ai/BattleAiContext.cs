@@ -48,6 +48,9 @@ public class BattleAiContext : IBattleAiScoreContext
     IReadOnlyDictionary<StringName, BarrierProfileDefinition> IBattleAiScoreContext.barrier_profile_definitions =>
         BuildReadOnlyBarrierProfileDefinitionView();
     ISkillCatalog IBattleAiScoreContext.skill_catalog => skill_catalog;
+    BattleEquipmentSpellCast IBattleAiScoreContext.equipment_spell_cast =>
+        _scoringEquipmentSpellCast;
+    private BattleEquipmentSpellCast _scoringEquipmentSpellCast;
     internal Func<
         BattleAiContext,
         SkillDefinition,
@@ -70,12 +73,41 @@ public class BattleAiContext : IBattleAiScoreContext
     > action_score_input_callback { get; set; }
     public Func<BattleCommand, BattlePreview> preview_command_callback { get; set; }
     public Func<BattleUnitState, Vector2I, int> move_cost_callback { get; set; }
+    public Func<BattleUnitState, Vector2I, Vector2I, int> move_edge_cost_callback { get; set; }
     public Func<
         BattleUnitState,
         SkillDefinition,
         BattleSkillCastBlockReasonKind
     > skill_cast_block_reason_callback { get; set; }
     public Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> projected_skill_target_allowed_callback { get; set; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        BattleEquipmentSpellOptionSnapshot
+    > equipment_spell_option_callback { get; set; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        StringName,
+        BattleEquipmentSpellCast
+    > equipment_spell_cast_callback { get; set; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        BattleUnitState,
+        IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot>
+    > equipment_ranged_augment_options_callback { get; set; }
+    internal Func<
+        BattleUnitState,
+        BattleUnitState,
+        BattleUnitState,
+        IReadOnlyCollection<StringName>,
+        int,
+        bool
+    > equipment_ranged_scatter_target_allowed_callback { get; set; }
     internal BattleAiRuntimeActionPlan runtime_action_plan { get; set; }
     internal BattleAiQueryService ai_query_service;
     internal BattleAiCandidateEvaluationService candidate_evaluator { get; set; }
@@ -507,11 +539,17 @@ public class BattleAiContext : IBattleAiScoreContext
         candidate_evaluator = null;
         trace_enabled = false;
         move_cost_callback = null;
+        move_edge_cost_callback = null;
         preview_command_callback = null;
         skill_score_input_callback = null;
         action_score_input_callback = null;
         skill_cast_block_reason_callback = null;
         projected_skill_target_allowed_callback = null;
+        equipment_spell_option_callback = null;
+        equipment_spell_cast_callback = null;
+        equipment_ranged_augment_options_callback = null;
+        equipment_ranged_scatter_target_allowed_callback = null;
+        _scoringEquipmentSpellCast = null;
         ClearDecisionState();
         _skillDefinitionsSource = null;
         skill_catalog = null;
@@ -532,11 +570,17 @@ public class BattleAiContext : IBattleAiScoreContext
         || ai_query_service != null
         || candidate_evaluator != null
         || move_cost_callback != null
+        || move_edge_cost_callback != null
         || preview_command_callback != null
         || skill_score_input_callback != null
         || action_score_input_callback != null
         || skill_cast_block_reason_callback != null
         || projected_skill_target_allowed_callback != null
+        || equipment_spell_option_callback != null
+        || equipment_spell_cast_callback != null
+        || equipment_ranged_augment_options_callback != null
+        || equipment_ranged_scatter_target_allowed_callback != null
+        || _scoringEquipmentSpellCast != null
         || _skillDefinitionsSource != null
         || _skillDefinitionsById.Count != 0
         || _equipmentAbilityBindings.Count != 0
@@ -651,6 +695,17 @@ public class BattleAiContext : IBattleAiScoreContext
         return 1;
     }
 
+    internal int GetMoveCost(
+        BattleUnitState targetUnitState,
+        Vector2I fromCoord,
+        Vector2I targetCoord
+    )
+    {
+        if (move_edge_cost_callback != null)
+            return move_edge_cost_callback.Invoke(targetUnitState, fromCoord, targetCoord);
+        return GetMoveCost(targetUnitState, targetCoord);
+    }
+
     internal BattlePreview PreviewCommand(BattleCommand command)
     {
         if (command == null || preview_command_callback == null)
@@ -659,6 +714,37 @@ public class BattleAiContext : IBattleAiScoreContext
         }
         return preview_command_callback.Invoke(command);
     }
+
+    internal BattleEquipmentSpellOptionSnapshot QueryEquipmentSpellOption(
+        SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> effects
+    ) => equipment_spell_option_callback?.Invoke(unit_state, skill, effects)
+        ?? BattleEquipmentSpellOptionSnapshot.None;
+
+    internal IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot>
+        QueryEquipmentRangedAugmentOptions(
+            SkillDefinition skill,
+            IReadOnlyList<CombatEffectDefinition> effects,
+            BattleUnitState anchor
+        ) => equipment_ranged_augment_options_callback?.Invoke(
+            unit_state,
+            skill,
+            effects,
+            anchor
+        ) ?? System.Array.Empty<BattleEquipmentRangedAugmentOptionSnapshot>();
+
+    internal bool CanSelectEquipmentRangedScatterAdditionalTarget(
+        BattleUnitState anchor,
+        BattleUnitState candidate,
+        IReadOnlyCollection<StringName> selectedIds,
+        int radius
+    ) => equipment_ranged_scatter_target_allowed_callback?.Invoke(
+        unit_state,
+        anchor,
+        candidate,
+        selectedIds,
+        radius
+    ) == true;
 
     internal BattleAiScoreInput BuildSkillScoreInputTyped(
         SkillDefinition skillDefinition,
@@ -673,15 +759,31 @@ public class BattleAiContext : IBattleAiScoreContext
         {
             return null;
         }
-        return skill_score_input_callback.Invoke(
-            this,
+        IReadOnlyList<CombatEffectDefinition> copiedEffects =
+            CopyCombatEffectDefinitionList(effectDefinitions);
+        BattleEquipmentSpellCast previousCast = _scoringEquipmentSpellCast;
+        _scoringEquipmentSpellCast = equipment_spell_cast_callback?.Invoke(
+            unit_state,
             skillDefinition,
-            command,
-            preview,
-            CopyCombatEffectDefinitionList(effectDefinitions),
-            metadata,
-            candidateScoreFacts
+            copiedEffects,
+            command.equipment_spell_modifier_id
         );
+        try
+        {
+            return skill_score_input_callback.Invoke(
+                this,
+                skillDefinition,
+                command,
+                preview,
+                copiedEffects,
+                metadata,
+                candidateScoreFacts
+            );
+        }
+        finally
+        {
+            _scoringEquipmentSpellCast = previousCast;
+        }
     }
 
     internal BattleAiScoreInput BuildActionScoreInputTyped(

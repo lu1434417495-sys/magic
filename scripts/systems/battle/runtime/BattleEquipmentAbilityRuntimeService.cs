@@ -77,6 +77,7 @@ internal readonly struct EquipmentAbilityFactContext
     internal readonly StringName SaveTag;
     internal readonly IReadOnlyList<StringName> EffectCategories;
     internal readonly BattleDamageOriginKind DamageOriginKind;
+    internal readonly StringName EnteredUnitId;
 
     private EquipmentAbilityFactContext(
         bool criticalHit,
@@ -98,7 +99,8 @@ internal readonly struct EquipmentAbilityFactContext
         StringName skillId = default,
         StringName saveTag = default,
         IReadOnlyList<StringName> effectCategories = null,
-        BattleDamageOriginKind damageOriginKind = BattleDamageOriginKind.Unknown
+        BattleDamageOriginKind damageOriginKind = BattleDamageOriginKind.Unknown,
+        StringName enteredUnitId = default
     )
     {
         CriticalHit = criticalHit;
@@ -121,6 +123,7 @@ internal readonly struct EquipmentAbilityFactContext
         SaveTag = ProgressionDataUtils.to_string_name(saveTag);
         EffectCategories = effectCategories ?? Array.Empty<StringName>();
         DamageOriginKind = damageOriginKind;
+        EnteredUnitId = ProgressionDataUtils.to_string_name(enteredUnitId);
     }
 
     internal static EquipmentAbilityFactContext Empty => new(false, -1, null);
@@ -184,7 +187,8 @@ internal readonly struct EquipmentAbilityFactContext
         context?.BattleState,
         hpDamage: context?.WeaponHpDamage ?? 0,
         skillId: context?.SkillId ?? new StringName(""),
-        damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
+        damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown,
+        enteredUnitId: context?.EnteredUnitId ?? new StringName("")
     );
 
     internal static EquipmentAbilityFactContext FromAttackCheck(
@@ -223,7 +227,8 @@ internal readonly struct EquipmentAbilityFactContext
             skillKilledTargetCount: outcome.KilledTargetCount,
             skillHpDamageDealt: outcome.HpDamageDealt,
             skillMovedTargetCount: outcome.MovedTargetCount,
-            skillUnmovedTargetCount: outcome.UnmovedTargetCount
+            skillUnmovedTargetCount: outcome.UnmovedTargetCount,
+            skillId: context?.SkillId ?? new StringName("")
         );
     }
 
@@ -321,7 +326,7 @@ internal sealed class BattleEquipmentAbilitySummonResult
     public int CreatedCount { get; init; }
 }
 
-internal sealed class BattleEquipmentAbilityRuntimeService :
+internal sealed partial class BattleEquipmentAbilityRuntimeService :
     IBattleEquipmentCombatReactionSink,
     IBattleFatalInterceptArbiter
 {
@@ -431,7 +436,11 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
     internal IReadOnlyList<StringName> ClearTargetMarksForDefeatedUnit(
         BattleState state,
         BattleUnitState defeatedUnit
-    ) => _targetMarkResolver.ClearTargetMarksForDefeatedUnit(state, defeatedUnit);
+    )
+    {
+        BattleEquipmentSpellRules.ClearReadiness(defeatedUnit);
+        return _targetMarkResolver.ClearTargetMarksForDefeatedUnit(state, defeatedUnit);
+    }
 
     internal IReadOnlyList<StringName> ClearTargetMarksForRemovedEquipmentSources(
         BattleState state,
@@ -441,11 +450,14 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
     internal IReadOnlyList<StringName> ClearSourceBoundStatusesForRemovedEquipmentSources(
         BattleState state,
         BattleUnitState sourceUnit
-    ) =>
-        _statusActionResolver?.ClearSourceBoundStatusesForRemovedEquipmentSources(
+    )
+    {
+        BattleEquipmentSpellRules.PruneReadiness(this, sourceUnit);
+        return _statusActionResolver?.ClearSourceBoundStatusesForRemovedEquipmentSources(
             state,
             sourceUnit
         ) ?? Array.Empty<StringName>();
+    }
 
     internal IReadOnlyList<StringName> RefreshEquipmentProjectionAfterDurabilityDestruction(
         BattleUnitState targetUnit,
@@ -526,6 +538,8 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
     }
 
     internal BattleState GetBattleState() => _runtime?.GetState();
+
+    internal BattleGridService GetBattleGridService() => _runtime?._grid_service;
 
     internal int ApplyMovementTrails(
         BattleUnitState sourceUnit,
@@ -653,6 +667,8 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
     internal IBattleEquipmentAttackCheckQuery AttackCheckQuery => _attackModifierResolver;
 
     internal IBattleEquipmentDamageQuery DamageQuery => _attackModifierResolver;
+
+    internal IBattleEquipmentMovementQuery MovementQuery => _attackModifierResolver;
 
     internal IBattleEquipmentCombatReactionSink ReactionSink => this;
 
@@ -887,6 +903,14 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                 {
                     if (
                         action == null
+                        || !ReactionActionCooldownPasses(
+                            activeBinding,
+                            binding,
+                            reaction,
+                            action,
+                            context.SourceUnit,
+                            Math.Max(factContext.CurrentTu, 0)
+                        )
                         || !_conditionEvaluator.ConditionGroupPasses(
                             action.ConditionGroup,
                             context.SourceUnit,
@@ -906,6 +930,14 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                     {
                         continue;
                     }
+                    CommitReactionActionCooldown(
+                        activeBinding,
+                        binding,
+                        reaction,
+                        action,
+                        context.SourceUnit,
+                        Math.Max(factContext.CurrentTu, 0)
+                    );
                     if (
                         action.Kind == ActionKindModifyAbilityState
                         && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
@@ -1039,6 +1071,17 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                 {
                     if (
                         action == null
+                        || !ReactionActionCooldownPasses(
+                            activeBinding,
+                            binding,
+                            reaction,
+                            action,
+                            context.SourceUnit,
+                            Math.Max(
+                                EquipmentAbilityFactContext.FromBattleState(context.BattleState).CurrentTu,
+                                0
+                            )
+                        )
                         || !_conditionEvaluator.ConditionGroupPasses(
                             action.ConditionGroup,
                             context.SourceUnit,
@@ -1058,6 +1101,17 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                     {
                         continue;
                     }
+                    CommitReactionActionCooldown(
+                        activeBinding,
+                        binding,
+                        reaction,
+                        action,
+                        context.SourceUnit,
+                        Math.Max(
+                            EquipmentAbilityFactContext.FromBattleState(context.BattleState).CurrentTu,
+                            0
+                        )
+                    );
 
                     if (
                         action.Kind == ActionKindModifyAbilityState
@@ -1092,15 +1146,130 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
         return changed;
     }
 
+    // §6.2 on_unit_enter_radius：正式移动与 forced move 的 commit 路径在位置落定后调用。
+    // 只有"上一步在半径外、本步进入半径内"才构成进入事件（部署/生成无 commit 天然不
+    // 触发；已在半径内移动不重复触发）。对进入者检查全战场声明该触发的 source
+    // （radius + target_team_filter 相对 source 判定），命中后走标准 reaction 管线
+    // （cooldown gate / once_scope / 条件组 / RollGate / 动作，target = 进入者）。
+    internal int ResolveUnitEnterRadius(
+        BattleUnitState enteredUnit,
+        Vector2I previousAnchor,
+        BattleEventBatch batch
+    )
+    {
+        BattleState state = _runtime?.GetState();
+        if (
+            state == null
+            || enteredUnit == null
+            || enteredUnit.unit_id == ""
+            || enteredUnit.IsAlive() != true
+        )
+        {
+            return 0;
+        }
+        // fail-closed：进入者必须属于当前 runtime 状态（排除 preview 克隆态误触发）。
+        if (!ReferenceEquals(state.GetUnit(enteredUnit.unit_id), enteredUnit))
+        {
+            return 0;
+        }
+
+        int resolvedCount = 0;
+        foreach (BattleUnitState sourceUnit in state.GetUnitsTyped())
+        {
+            if (
+                sourceUnit == null
+                || sourceUnit.IsAlive() != true
+                || sourceUnit.unit_id == enteredUnit.unit_id
+            )
+            {
+                continue;
+            }
+            foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(sourceUnit))
+            {
+                EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
+                if (binding?.Reactions == null)
+                    continue;
+                foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
+                {
+                    StringName teamFilter = ProgressionDataUtils.to_string_name(
+                        reaction?.TargetTeamFilter ?? new StringName("")
+                    );
+                    if (
+                        reaction == null
+                        || reaction.Trigger != EquipmentAbilityTriggerKind.OnUnitEnterRadius
+                        || reaction.Timing != EquipmentAbilityTimingKind.AfterUnitEnter
+                        || reaction.Radius <= 0
+                        || (teamFilter != "enemy" && teamFilter != "ally")
+                        || !BattleTargetTeamRules.IsUnitValidForFilter(
+                            sourceUnit,
+                            enteredUnit,
+                            teamFilter
+                        )
+                        || BattleGridDistanceService.GetDistanceFromUnitToFootprintAtAnchor(
+                            sourceUnit,
+                            previousAnchor,
+                            enteredUnit.GetFootprintSize()
+                        ) <= reaction.Radius
+                        || BattleGridDistanceService.GetDistanceBetweenUnits(sourceUnit, enteredUnit)
+                            > reaction.Radius
+                        || !_conditionEvaluator.ConditionGroupPasses(
+                            reaction.ConditionGroup,
+                            sourceUnit,
+                            enteredUnit,
+                            EquipmentAbilityFactContext.FromAfterHit(
+                                new BattleEquipmentAbilityAfterHitContext
+                                {
+                                    SourceUnit = sourceUnit,
+                                    TargetUnit = enteredUnit,
+                                    BattleState = state,
+                                    AttackSucceeded = true,
+                                    EnteredUnitId = enteredUnit.unit_id,
+                                }
+                            ),
+                            activeBinding
+                        )
+                        || !RollGatePasses(
+                            reaction.RollGate,
+                            binding.BindingId,
+                            reaction.ReactionId,
+                            "",
+                            forcedRollValue: 0,
+                            result: null
+                        )
+                    )
+                    {
+                        continue;
+                    }
+                    var reactionContext = new BattleEquipmentAbilityAfterHitContext
+                    {
+                        SourceUnit = sourceUnit,
+                        TargetUnit = enteredUnit,
+                        BattleState = state,
+                        AttackSucceeded = true,
+                        Batch = batch,
+                        EnteredUnitId = enteredUnit.unit_id,
+                    };
+                    ResolveActions(
+                        activeBinding,
+                        binding,
+                        reaction,
+                        reactionContext,
+                        new BattleEquipmentAbilityAfterHitResult()
+                    );
+                    resolvedCount += 1;
+                }
+            }
+        }
+        return resolvedCount;
+    }
+
     internal bool ResolveDamageApplied(BattleEquipmentAbilityDamageAppliedContext context) =>
         ResolveFinalizedDamageReaction(
             context,
             EquipmentAbilityTriggerKind.OnDamageApplied,
             requireSourceAlive: false,
             requireTarget: true
-        );
-
-    internal bool ResolveDamageTakenFinalized(
+        );    internal bool ResolveDamageTakenFinalized(
         BattleEquipmentAbilityDamageAppliedContext context
     ) => ResolveFinalizedDamageReaction(
         context,
@@ -1193,6 +1362,14 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                         : 10000;
                     if (
                         action == null
+                        || !ReactionActionCooldownPasses(
+                            activeBinding,
+                            binding,
+                            reaction,
+                            action,
+                            context.SourceUnit,
+                            Math.Max(factContext.CurrentTu, 0)
+                        )
                         || (rawOnlyEvent
                             && !reactionReferencesRawDamage
                             && !BattleEquipmentAbilityConditionEvaluator
@@ -1220,6 +1397,17 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                     )
                     {
                         continue;
+                    }
+                    if (!context.IsPreview)
+                    {
+                        CommitReactionActionCooldown(
+                            activeBinding,
+                            binding,
+                            reaction,
+                            action,
+                            context.SourceUnit,
+                            Math.Max(factContext.CurrentTu, 0)
+                        );
                     }
 
                     if (context.IsPreview && actionPreviewProbabilityBasisPoints < 10000)
@@ -1249,7 +1437,8 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                                 action.Kind == ActionKindApplyStatus
                                 || action.Kind == ActionKindHealFromFact
                                 || action.Kind == ActionKindHeal
-                                || action.Kind == ActionKindConsumeStatusStacks;
+                                || action.Kind == ActionKindConsumeStatusStacks
+                                || action.Kind == ActionKindClearStatus;
                             context.PreviewActionSink?.Invoke(
                                 new BattleEquipmentAbilityActionPreviewResult
                                 {
@@ -1369,6 +1558,21 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                             context.Batch,
                             context.SaveContext,
                             addResult: null
+                        );
+                        changed = actionApplied || changed;
+                    }
+                    else if (
+                        action.Kind == ActionKindClearStatus
+                        && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
+                    )
+                    {
+                        actionApplied = _statusActionResolver.ResolveClearStatusAction(
+                            activeBinding,
+                            binding,
+                            clearStatusPayload,
+                            context.SourceUnit,
+                            context.TargetUnit,
+                            context.BattleState
                         );
                         changed = actionApplied || changed;
                     }
@@ -1519,6 +1723,14 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                     BattleState battleState = context.BattleState ?? _runtime?.GetState();
                     if (
                         action == null
+                        || !ReactionActionCooldownPasses(
+                            activeBinding,
+                            binding,
+                            reaction,
+                            action,
+                            context.SourceUnit,
+                            Math.Max(factContext.CurrentTu, 0)
+                        )
                         || !_conditionEvaluator.ConditionGroupPasses(
                             action.ConditionGroup,
                             context.SourceUnit,
@@ -1529,6 +1741,17 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                     )
                     {
                         continue;
+                    }
+                    if (!context.IsPreview)
+                    {
+                        CommitReactionActionCooldown(
+                            activeBinding,
+                            binding,
+                            reaction,
+                            action,
+                            context.SourceUnit,
+                            Math.Max(factContext.CurrentTu, 0)
+                        );
                     }
                     bool actionApplied = false;
                     if (
@@ -1655,6 +1878,45 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                         }
                     }
                     else if (
+                        action.Kind == ActionKindHealFromFact
+                        && action.PayloadDefinition is HealFromFactActionPayloadDefinition healFromFactPayload
+                    )
+                    {
+                        if (context.IsPreview)
+                        {
+                            context.PreviewActionSink?.Invoke(
+                                new BattleEquipmentAbilityActionPreviewResult
+                                {
+                                    BindingId = binding.BindingId,
+                                    ActionId = action.ActionId,
+                                    ActionKind = action.Kind,
+                                    TriggerProbabilityBasisPoints = 10000,
+                                    Guaranteed = true,
+                                    Applied = false,
+                                    Supported = false,
+                                    UnsupportedReason =
+                                        "granted_skill_heal_from_fact_requires_effect_outcome",
+                                }
+                            );
+                            continue;
+                        }
+                        BattleUnitState changedUnit = _directEffectActionResolver.ResolveHealFromFactAction(
+                            activeBinding,
+                            binding,
+                            healFromFactPayload,
+                            context.SourceUnit,
+                            context.TargetUnit,
+                            battleState,
+                            factContext
+                        );
+                        if (changedUnit != null)
+                        {
+                            context.Batch?.AddChangedUnitId(changedUnit.unit_id);
+                            changed = true;
+                            actionApplied = true;
+                        }
+                    }
+                    else if (
                         action.Kind == ActionKindModifyActionPoints
                         && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
                     )
@@ -1770,6 +2032,7 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                 }
             }
         }
+        _runtime?.OnEquipmentTemporalGrantedSkill(context);
         return changed;
     }
 
@@ -1845,11 +2108,31 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
         BattleEquipmentAbilityOnKillResult result
     )
     {
+        int cooldownCurrentTu = Math.Max(
+            EquipmentAbilityFactContext.FromOnKill(context).CurrentTu,
+            0
+        );
         foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
         {
+            if (action == null)
+            {
+                continue;
+            }
             if (
-                action == null
-                || !_conditionEvaluator.ConditionGroupPasses(
+                !ReactionActionCooldownPasses(
+                    activeBinding,
+                    binding,
+                    reaction,
+                    action,
+                    context.SourceUnit,
+                    cooldownCurrentTu
+                )
+            )
+            {
+                continue;
+            }
+            if (
+                !_conditionEvaluator.ConditionGroupPasses(
                     action.ConditionGroup,
                     context.SourceUnit,
                     context.DefeatedUnit,
@@ -1868,6 +2151,14 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
             {
                 continue;
             }
+            CommitReactionActionCooldown(
+                activeBinding,
+                binding,
+                reaction,
+                action,
+                context.SourceUnit,
+                cooldownCurrentTu
+            );
 
             if (
                 action.Kind == ActionKindLootQuantityMultiplier
@@ -2163,6 +2454,12 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
         );
     }
 
+    private static bool ActionConsumesOnceScopeItself(EquipmentAbilityActionDefinition action)
+    {
+        StringName kind = ProgressionDataUtils.to_string_name(action?.Kind ?? new StringName(""));
+        return kind == ActionKindAddDamageDice || kind == ActionKindApplyEdgeFeature;
+    }
+
     private void ResolveActions(
         ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
@@ -2171,11 +2468,47 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
         BattleEquipmentAbilityAfterHitResult result
     )
     {
+        int cooldownCurrentTu = Math.Max(
+            EquipmentAbilityFactContext.FromAfterHit(context).CurrentTu,
+            0
+        );
         foreach (EquipmentAbilityActionDefinition action in CollectReactionActions(binding, reaction, context, result))
         {
+            if (action == null)
+            {
+                continue;
+            }
+            // §6.1/§6.2 解析顺序：once_scope → cooldown gate → 条件组 → RollGate → 动作。
+            // add_damage_dice / apply_edge_feature 在各自的 executor 内消费 once_scope，
+            // 这里跳过以免双重消费。
             if (
-                action == null
-                || !_conditionEvaluator.ConditionGroupPasses(
+                !ActionConsumesOnceScopeItself(action)
+                && !BattleEquipmentAbilityStateResolver.TryConsumeOnceScope(
+                    activeBinding.Source,
+                    binding,
+                    reaction,
+                    action,
+                    context.SourceUnit
+                )
+            )
+            {
+                continue;
+            }
+            if (
+                !ReactionActionCooldownPasses(
+                    activeBinding,
+                    binding,
+                    reaction,
+                    action,
+                    context.SourceUnit,
+                    cooldownCurrentTu
+                )
+            )
+            {
+                continue;
+            }
+            if (
+                !_conditionEvaluator.ConditionGroupPasses(
                     action.ConditionGroup,
                     context.SourceUnit,
                     context.TargetUnit,
@@ -2199,6 +2532,14 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
             {
                 continue;
             }
+            CommitReactionActionCooldown(
+                activeBinding,
+                binding,
+                reaction,
+                action,
+                context.SourceUnit,
+                cooldownCurrentTu
+            );
 
             if (
                 action.Kind == ActionKindEquipmentDurabilityDamage
@@ -2240,6 +2581,39 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                     context?.SourceUnit,
                     context?.TargetUnit,
                     context?.BattleState
+                );
+            }
+            else if (
+                action.Kind == ActionKindHealFromFact
+                && action.PayloadDefinition is HealFromFactActionPayloadDefinition healFromFactPayload
+            )
+            {
+                BattleUnitState healedUnit = _directEffectActionResolver.ResolveHealFromFactAction(
+                    activeBinding,
+                    binding,
+                    healFromFactPayload,
+                    context.SourceUnit,
+                    context.TargetUnit,
+                    context.BattleState,
+                    EquipmentAbilityFactContext.FromAfterHit(context)
+                );
+                if (healedUnit != null)
+                    context.Batch?.AddChangedUnitId(healedUnit.unit_id);
+            }
+            else if (
+                action.Kind == ActionKindMarkTarget
+                && action.PayloadDefinition is MarkTargetActionPayloadDefinition markPayload
+            )
+            {
+                _targetMarkResolver.ResolveMarkTargetAction(
+                    activeBinding,
+                    binding,
+                    action,
+                    markPayload,
+                    context.SourceUnit,
+                    context.TargetUnit,
+                    context.BattleState,
+                    context.Batch
                 );
             }
             else if (
@@ -2632,6 +3006,7 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                 continue;
             }
 
+            ResolveRescueExtensions(candidate, context);
             ResolveFatalInterceptSuccessActions(candidate, context);
 
             attempts.Add(
@@ -2980,12 +3355,15 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
                     SaveContext = context.SaveContext,
                     IsDetachedPreview = true,
                     DetachedPreviewDepth = context.DetachedPreviewDepth,
+                    DamageTag = context.DamageTag,
+                    OriginalAnchor = context.OriginalAnchor ?? context.TargetUnit.GetAnchorCoord(),
                 };
                 PreviewFatalInterceptSuccessActions(
                     candidate,
                     successContext,
                     triggerProbabilityBasisPoints: 10000,
-                    expectedRecoveryHp
+                    expectedRecoveryHp,
+                    applyToBranchState: true
                 );
                 terminalBranches.Add(
                     new BattleFatalInterceptPreviewBranch
@@ -3058,17 +3436,33 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
             ActiveFatalInterceptCandidate candidate,
             BattleFatalInterceptContext context,
             int triggerProbabilityBasisPoints,
-            int expectedRecoveryHp
+            int expectedRecoveryHp,
+            bool applyToBranchState = false
         )
     {
         var results = new List<BattleEquipmentAbilityActionPreviewResult>();
         int probability = Math.Clamp(triggerProbabilityBasisPoints, 0, 10000);
         bool canApply =
-            context?.IsDetachedPreview == true
+            applyToBranchState
+            && context?.IsDetachedPreview == true
             && probability >= 10000
             && expectedRecoveryHp > 0;
         if (canApply)
             context.TargetUnit.SetCurrentHp(expectedRecoveryHp);
+
+        Vector2I rescueOrigin = context.OriginalAnchor ?? context.TargetUnit.GetAnchorCoord();
+        if (canApply)
+        {
+            if (candidate.Intercept.UpgradeTraitId != "" && context.TargetUnit.HasEffectiveTrait(candidate.Intercept.UpgradeTraitId))
+                TryRelocateAfterRescue(context, rescueOrigin, candidate.Intercept.UpgradedSafeTeleportRadius);
+            ResolvePostProtectionRelocations(context, rescueOrigin);
+        }
+        if (probability > 0 && candidate.Intercept.OriginBurstSkillId != "")
+        {
+            var burst = ResolveOriginBurst(candidate, context, rescueOrigin, preview: true,
+                probability, applyToDetachedState: canApply);
+            if (burst != null) results.Add(burst);
+        }
 
         var activeBinding = new ActiveEquipmentAbilityBinding(
             candidate.Source,
@@ -3172,7 +3566,7 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
         if (targetUnit == null || intercept == null)
             return 0;
         if (intercept.RecoveryKind == EquipmentFatalInterceptRecoveryKind.MaxHpPercent)
-            return ResolveMaxHpPercentRecovery(targetUnit, intercept.RecoveryPercentBasisPoints);
+            return ResolveFatalPercentRecovery(targetUnit, intercept);
         if (_forcedFatalRecoveryValuesForTests.Count > 0)
             return _forcedFatalRecoveryValuesForTests.Dequeue();
         return RollDiceExpression(intercept.RecoveryDice);
@@ -3186,7 +3580,7 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
         if (targetUnit == null || intercept == null)
             return 0;
         if (intercept.RecoveryKind == EquipmentFatalInterceptRecoveryKind.MaxHpPercent)
-            return ResolveMaxHpPercentRecovery(targetUnit, intercept.RecoveryPercentBasisPoints);
+            return ResolveFatalPercentRecovery(targetUnit, intercept);
         if (intercept.RecoveryDice == null)
             return 0;
         double total = Math.Max(intercept.RecoveryDice.FlatBonus, 0);
@@ -3200,6 +3594,17 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
             total += term.DiceCount * (term.DiceSides + 1) / 2.0;
         }
         return Math.Max((int)Math.Round(total), 0);
+    }
+
+    private static int ResolveFatalPercentRecovery(BattleUnitState targetUnit, EquipmentFatalInterceptDefinition intercept)
+    {
+        if (intercept.RecoveryMinimumHp == 0 && intercept.UpgradeTraitId == "")
+            return ResolveMaxHpPercentRecovery(targetUnit, intercept.RecoveryPercentBasisPoints);
+        int maxHp = Math.Max(targetUnit?.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0, 1);
+        int minimum = intercept.UpgradeTraitId != "" && targetUnit.HasEffectiveTrait(intercept.UpgradeTraitId)
+            ? intercept.UpgradedRecoveryMinimumHp : intercept.RecoveryMinimumHp;
+        long rounded = ((long)maxHp * Math.Clamp(intercept.RecoveryPercentBasisPoints, 0, 10000) + 5000L) / 10000L;
+        return (int)Math.Min(maxHp, Math.Max(minimum, rounded));
     }
 
     private static int ResolveMaxHpPercentRecovery(
@@ -3216,7 +3621,7 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
         return (int)Math.Clamp(recovered, 0L, maxHp);
     }
 
-    private static int EstimateRollGateSuccessBasisPoints(
+    internal static int EstimateRollGateSuccessBasisPoints(
         EquipmentRollGateDefinition rollGate
     )
     {
@@ -3388,6 +3793,67 @@ internal sealed class BattleEquipmentAbilityRuntimeService :
             }
         );
         return passed;
+    }
+
+    // §6.1 reaction TU 冷却 gate：只读。current_tu - last_triggered_tu >= cooldown_tu
+    // 才放行；从未触发（无 charge 记录）视为已冷却。preview / AI 估值必须只走这里，
+    // 不调用 Commit。
+    internal bool ReactionActionCooldownPasses(
+        ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding,
+        EquipmentAbilityReactionDefinition reaction,
+        EquipmentAbilityActionDefinition action,
+        BattleUnitState sourceUnit,
+        int currentTu
+    )
+    {
+        int cooldownTu = Math.Max(reaction?.CooldownTu ?? 0, 0);
+        if (cooldownTu <= 0)
+        {
+            return true;
+        }
+        StringName chargeKey =
+            BattleEquipmentAbilityStateResolver.BuildReactionCooldownChargeKey(
+                activeBinding.Source,
+                binding,
+                reaction,
+                action
+            );
+        return BattleEquipmentAbilityStateResolver.IsReactionCooldownElapsed(
+            sourceUnit,
+            chargeKey,
+            cooldownTu,
+            currentTu
+        );
+    }
+
+    // §6.1 成功触发时写 last_triggered_tu（battle-local per-battle charge）。
+    internal void CommitReactionActionCooldown(
+        ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding,
+        EquipmentAbilityReactionDefinition reaction,
+        EquipmentAbilityActionDefinition action,
+        BattleUnitState sourceUnit,
+        int currentTu
+    )
+    {
+        int cooldownTu = Math.Max(reaction?.CooldownTu ?? 0, 0);
+        if (cooldownTu <= 0)
+        {
+            return;
+        }
+        StringName chargeKey =
+            BattleEquipmentAbilityStateResolver.BuildReactionCooldownChargeKey(
+                activeBinding.Source,
+                binding,
+                reaction,
+                action
+            );
+        BattleEquipmentAbilityStateResolver.CommitReactionCooldown(
+            sourceUnit,
+            chargeKey,
+            currentTu
+        );
     }
 
     private int ResolveRollGateValue(int forcedRollValue, DiceExpressionDefinition dice)

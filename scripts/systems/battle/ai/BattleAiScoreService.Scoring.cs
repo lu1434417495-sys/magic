@@ -6,6 +6,7 @@ public partial class BattleAiScoreService
 {
     private sealed class DamageEstimateResult
     {
+        public BattleUnitState EquipmentMeleeSourceAfter;
         public int Damage;
         public int HpDamage;
         public int PostSaveDamage;
@@ -338,11 +339,12 @@ public partial class BattleAiScoreService
         IBattleAiScoreContext context,
         SkillDefinition skillDefinition,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
-        ScorePathStepAoeMetadata metadata
+        ScorePathStepAoeMetadata metadata,
+        BattleUnitState scoringActor = null
     )
     {
         BattleState state = ContextState(context);
-        BattleUnitState actor = ContextUnitState(context);
+        BattleUnitState actor = scoringActor ?? ContextUnitState(context);
         if (scoreInput == null || state == null || actor == null)
         {
             return;
@@ -668,7 +670,8 @@ public partial class BattleAiScoreService
                 targetUnit,
                 effectDefinition,
                 preSaveDamage,
-                skillId
+                skillId,
+                battleState
             );
             int adjustedDamage = saveEstimate?.DamageAfterSaveEstimate ?? preSaveDamage;
             total += adjustedDamage;
@@ -811,6 +814,7 @@ public partial class BattleAiScoreService
 
         return new DamageEstimateResult
         {
+            EquipmentMeleeSourceAfter = previewWorkingSet?.SourcePreview,
             Damage = totalHpDamage,
             HpDamage = totalHpDamage,
             PostSaveDamage = totalPostSaveDamage,
@@ -991,12 +995,13 @@ public partial class BattleAiScoreService
         estimate.LethalProbabilityBasisPoints = normalized.LethalProbabilityBasisPoints;
     }
 
-    private static DamageSaveEstimate BuildDamageSaveEstimate(
+    private DamageSaveEstimate BuildDamageSaveEstimate(
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition,
         int damageBeforeSave,
-        StringName skillId
+        StringName skillId,
+        BattleState battleState = null
     )
     {
         BattleSaveProbabilityResult probability =
@@ -1004,7 +1009,7 @@ public partial class BattleAiScoreService
                 sourceUnit,
                 targetUnit,
                 effectDefinition,
-                BattleSaveContext.ForSkill(skillId)
+                BuildAiSaveContext(battleState, skillId)
             );
         if (!probability.HasSave)
         {

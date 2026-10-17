@@ -57,6 +57,18 @@ internal static class BattleAttackDeliveryRules
         {
             return BattleAttackDeliveryKind.ProjectileSpell;
         }
+        if (
+            skillDefinition?.CombatProfile?.AttackDeliveryKind
+            == BattleSpellAttackDeliveryKind.RangedWeapon
+        )
+        {
+            return !source.IsValid
+                    || source.WeaponAttackRange <= 0
+                    || BattleWeaponRangeTypeNames.Parse(source.WeaponRangeType)
+                        != BattleWeaponRangeTypeKind.Ranged
+                ? BattleAttackDeliveryKind.Unknown
+                : BattleAttackDeliveryKind.RangedWeapon;
+        }
         return Resolve(
             effectiveEffectDefinitions
                 ?? skillDefinition?.CombatProfile?.EffectDefinitions

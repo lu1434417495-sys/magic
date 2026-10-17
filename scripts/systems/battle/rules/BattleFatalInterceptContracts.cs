@@ -17,6 +17,8 @@ internal sealed class BattleFatalInterceptContext
     internal BattleSaveContext SaveContext { get; init; }
     internal bool IsDetachedPreview { get; init; }
     internal int DetachedPreviewDepth { get; init; }
+    internal StringName DamageTag { get; init; } = "";
+    internal Vector2I? OriginalAnchor { get; init; }
 }
 
 internal enum BattleFatalInterceptAttemptOutcomeKind
@@ -111,4 +113,7 @@ internal interface IBattleFatalInterceptArbiter
     BattleFatalInterceptResult Resolve(BattleFatalInterceptContext context);
 
     BattleFatalInterceptPreviewResult Preview(BattleFatalInterceptContext context);
+
+    // Called for protections owned by traits/death wards as well as equipment.
+    void AfterFatalProtection(BattleFatalInterceptContext context) { }
 }

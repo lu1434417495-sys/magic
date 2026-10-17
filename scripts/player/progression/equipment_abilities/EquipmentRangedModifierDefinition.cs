@@ -1,0 +1,26 @@
+using Godot;
+
+/// <summary>Modifiers for normal commands delivered by an effective ranged weapon.</summary>
+public sealed class EquipmentRangedModifierDefinition
+{
+    public StringName ModifierId { get; init; } = "";
+    public int AttackRollBonus { get; init; } = 0;
+    public int AttackRangeBonus { get; init; } = 0;
+    public int NaturalD20CritThresholdReduction { get; init; } = 0;
+    public int MainDirectDamageMultiplierPercent { get; init; } = 100;
+    public DiceExpressionDefinition FirstHitBonusDice { get; init; } = null;
+    public StringName BonusDamageTag { get; init; } = "";
+    public int MarkDurationTu { get; init; } = 0;
+    public int MarkCooldownTu { get; init; } = 0;
+    public int MarkDamageFlatBonus { get; init; } = 0;
+    public DiceExpressionDefinition MarkBonusDice { get; init; } = null;
+    public StringName MarkDamageTag { get; init; } = "";
+    public StringName VolleyUsageKey { get; init; } = "";
+    public int VolleyUsesPerBattle { get; init; } = 0;
+    public DiceExpressionDefinition FocusDice { get; init; } = null;
+    public DiceExpressionDefinition EnhancedFocusDice { get; init; } = null;
+    public DiceExpressionDefinition ScatterDice { get; init; } = null;
+    public DiceExpressionDefinition EnhancedScatterDice { get; init; } = null;
+    public int ScatterRadius { get; init; } = 0;
+    public int ScatterAdditionalTargetLimit { get; init; } = 0;
+}

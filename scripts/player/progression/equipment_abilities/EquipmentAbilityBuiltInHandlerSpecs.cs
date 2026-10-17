@@ -241,6 +241,13 @@ internal static class EquipmentAbilityBuiltInHandlerSpecs
                         new[] { EquipmentAbilityTimingKind.AfterStatusExpired }
                     ),
                 },
+                [EquipmentAbilityTriggerKind.OnUnitEnterRadius] = new()
+                {
+                    Trigger = EquipmentAbilityTriggerKind.OnUnitEnterRadius,
+                    AllowedTimings = EquipmentAbilityReadOnlySet<EquipmentAbilityTimingKind>.From(
+                        new[] { EquipmentAbilityTimingKind.AfterUnitEnter }
+                    ),
+                },
             }
         );
     }

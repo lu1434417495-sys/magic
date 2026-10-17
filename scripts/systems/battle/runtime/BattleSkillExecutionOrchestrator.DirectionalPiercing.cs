@@ -108,6 +108,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 $"{activeUnit.display_name} 的{_format_skill_variant_label(skillDefinition, castVariantDefinition)}沿 {FormatDirection(plan.Direction)} 贯穿，完成 {plan.Targets.Count} 次独立武器攻击。"
             );
             logicalAttack.Complete();
+            if (activeUnit.EquipmentSpellCast != null) activeUnit.EquipmentSpellCast.ResolutionCompleted = true;
             return true;
         }
         catch

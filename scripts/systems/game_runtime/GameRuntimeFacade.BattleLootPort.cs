@@ -187,7 +187,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
         EquipmentInstanceState equipmentInstance
     )
     {
-        if (!IsPhoenixRebirthMember(equipmentInstance?.item_id ?? new StringName("")))
+        if (!IsRegisteredUniqueEquipmentMember(equipmentInstance?.item_id ?? new StringName("")))
             return false;
         WorldUniqueEquipmentPoolState pool =
             _world_map_data_context?.RootRuntimeData?.UniqueEquipmentPool;
@@ -195,7 +195,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
     }
 
     bool IGameRuntimeBattleLootCommitPort.IsUniqueWorldEquipmentItem(StringName itemId) =>
-        IsPhoenixRebirthMember(itemId);
+        IsRegisteredUniqueEquipmentMember(itemId);
 
     private WorldUniqueEquipmentDropTakeKind TryTakeUniqueEquipmentForRandomDrop(
         StringName requestedItemId,
@@ -205,7 +205,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
         instance = null;
         WorldUniqueEquipmentPoolState pool =
             _world_map_data_context?.RootRuntimeData?.UniqueEquipmentPool;
-        if (IsPhoenixRebirthMember(requestedItemId))
+        if (IsRegisteredUniqueEquipmentMember(requestedItemId))
         {
             return pool != null && pool.TryTakeReserveByItem(requestedItemId, out instance)
                 ? WorldUniqueEquipmentDropTakeKind.Taken
@@ -224,26 +224,22 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
             : WorldUniqueEquipmentDropTakeKind.NotSelected;
     }
 
-    private bool IsPhoenixRebirthMember(StringName itemId)
+    private bool IsRegisteredUniqueEquipmentMember(StringName itemId)
     {
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSets =
             _content_catalog?.GetGearSetDefinitionsTyped();
-        if (
-            gearSets == null
-            || !gearSets.TryGetValue(
-                WorldUniqueEquipmentPoolState.PhoenixRebirthPoolId,
-                out GearSetDefinition phoenixSet
-            )
-            || phoenixSet == null
-        )
-        {
+        if (gearSets == null)
             return false;
-        }
         StringName normalizedItemId = ProgressionDataUtils.to_string_name(itemId);
-        foreach (StringName memberItemId in phoenixSet.MemberItemIds)
+        foreach (StringName setId in GameSession.GetRegisteredWorldUniqueEquipmentSetIds())
         {
-            if (memberItemId == normalizedItemId)
-                return true;
+            if (!gearSets.TryGetValue(setId, out GearSetDefinition gearSet) || gearSet == null)
+                continue;
+            foreach (StringName memberItemId in gearSet.MemberItemIds)
+            {
+                if (memberItemId == normalizedItemId)
+                    return true;
+            }
         }
         return false;
     }

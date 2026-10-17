@@ -373,7 +373,20 @@ public sealed partial class BattleAiScoreService : IDisposable
             effectiveEffectDefinitions,
             skillDefinition
         );
-        PopulateHitMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions);
+        BattleUnitState scoringActor = ContextUnitState(context);
+        if (scoringActor != null && context?.equipment_spell_cast != null)
+        {
+            scoringActor = scoringActor.DuplicateForPreview();
+            scoringActor.EquipmentSpellCast = context.equipment_spell_cast.Clone();
+        }
+        PopulateHitMetrics(
+            scoreInput,
+            context,
+            skillDefinition,
+            effectiveEffectDefinitions,
+            scoringActor
+        );
+        PopulateEquipmentRangedDamageMetrics(scoreInput, context);
         PopulateHealingSuppressionMetrics(scoreInput, context);
         PopulateVulnerabilityMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions);
         PopulateFacingLockMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions);
@@ -402,7 +415,8 @@ public sealed partial class BattleAiScoreService : IDisposable
             context,
             skillDefinition,
             effectiveEffectDefinitions,
-            scoreMetadata.RandomChain
+            scoreMetadata.RandomChain,
+            scoringActor
         );
         PopulateSpecialProfileMetrics(scoreInput, context);
         PopulatePathStepAoeMetrics(
@@ -410,7 +424,8 @@ public sealed partial class BattleAiScoreService : IDisposable
             context,
             skillDefinition,
             effectiveEffectDefinitions,
-            scoreMetadata.PathStepAoe
+            scoreMetadata.PathStepAoe,
+            scoringActor
         );
         using (new BattleAiTraceSpan("score_input:resource_cost"))
             PopulateResourceCostMetrics(
@@ -1063,7 +1078,8 @@ public sealed partial class BattleAiScoreService : IDisposable
         IBattleAiScoreContext context,
         SkillDefinition skillDefinition,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
-        ScoreRandomChainMetadata metadata
+        ScoreRandomChainMetadata metadata,
+        BattleUnitState scoringActor = null
     )
     {
         if (
@@ -1131,7 +1147,8 @@ public sealed partial class BattleAiScoreService : IDisposable
                 candidateUnit,
                 effectDefinitions,
                 scoreInput.random_chain_max_hits_per_target,
-                skillDefinition: skillDefinition
+                skillDefinition: skillDefinition,
+                sourceUnitOverride: scoringActor
             );
         }
     }
@@ -1140,11 +1157,18 @@ public sealed partial class BattleAiScoreService : IDisposable
         BattleAiScoreInput scoreInput,
         IBattleAiScoreContext context,
         SkillDefinition skillDefinition,
-        IReadOnlyList<CombatEffectDefinition> effectDefinitions
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleUnitState scoringActor = null
     )
     {
         using BattleAiTraceSpan trace = new("_populate_hit_metrics");
-        PopulateHitMetricsImpl(scoreInput, context, skillDefinition, effectDefinitions);
+        PopulateHitMetricsImpl(
+            scoreInput,
+            context,
+            skillDefinition,
+            effectDefinitions,
+            scoringActor
+        );
     }
 
     private static void PopulateLayeredBarrierProjection(
@@ -1203,7 +1227,8 @@ public sealed partial class BattleAiScoreService : IDisposable
         BattleAiScoreInput scoreInput,
         IBattleAiScoreContext context,
         SkillDefinition skillDefinition,
-        IReadOnlyList<CombatEffectDefinition> effectDefinitions
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleUnitState scoringActor = null
     )
     {
         if (scoreInput == null)
@@ -1212,7 +1237,7 @@ public sealed partial class BattleAiScoreService : IDisposable
         }
         scoreInput.estimated_hit_rate_percent = ResolveEstimatedHitRatePercent(scoreInput.preview?.hit_preview);
         BattleState state = ContextState(context);
-        BattleUnitState actor = ContextUnitState(context);
+        BattleUnitState actor = scoringActor ?? ContextUnitState(context);
         if (state == null || actor == null)
         {
             return;
@@ -1220,6 +1245,10 @@ public sealed partial class BattleAiScoreService : IDisposable
         var candidateUnits = new List<BattleUnitState>();
         foreach (StringName targetUnitId in scoreInput.target_unit_ids)
         {
+            if (IsEquipmentRangedSupplementOnlyTarget(scoreInput.command, targetUnitId))
+            {
+                continue;
+            }
             BattleUnitState candidateUnit = GetUnit(state, targetUnitId);
             if (candidateUnit != null)
             {
@@ -1333,7 +1362,8 @@ public sealed partial class BattleAiScoreService : IDisposable
                 context,
                 targetUnit,
                 targetEffects,
-                skillDefinition: skillDefinition
+                skillDefinition: skillDefinition,
+                sourceUnitOverride: actor
             );
             directionalTargetIndex++;
         }
@@ -1362,6 +1392,41 @@ public sealed partial class BattleAiScoreService : IDisposable
                 * hitPayoffProbabilityBasisPoints
                 / 10000.0
         );
+    }
+
+    private static bool IsEquipmentRangedSupplementOnlyTarget(
+        BattleCommand command,
+        StringName targetUnitId
+    )
+    {
+        if (
+            command == null
+            || command.equipment_ranged_augment_mode
+                != BattleEquipmentRangedAugmentMode.Scatter
+            || targetUnitId == ""
+            || !ContainsUnitId(
+                command.EquipmentRangedAugmentTargetUnitIdsTyped,
+                targetUnitId
+            )
+            || command.target_unit_id == targetUnitId
+        )
+        {
+            return false;
+        }
+        return !ContainsUnitId(command.TargetUnitIdsTyped, targetUnitId);
+    }
+
+    private static bool ContainsUnitId(
+        IReadOnlyList<StringName> unitIds,
+        StringName targetUnitId
+    )
+    {
+        foreach (StringName unitId in unitIds ?? Array.Empty<StringName>())
+        {
+            if (unitId == targetUnitId)
+                return true;
+        }
+        return false;
     }
 
     private static CombatEffectDefinition FindRepeatAttackEffect(

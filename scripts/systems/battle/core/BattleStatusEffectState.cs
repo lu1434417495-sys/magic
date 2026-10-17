@@ -37,6 +37,12 @@ public class BattleStatusEffectState
         "incoming_attack_roll_disadvantage",
         "lock_crit",
         "main_skill_lock_other_debuff_count",
+        "completion_activation_key",
+        "completion_due_tu",
+        "completion_claimed",
+        "completion_heal_dice_count",
+        "completion_heal_dice_sides",
+        "completion_heal_flat_bonus",
     };
 
     private static readonly string[] FormalParamKeys =
@@ -214,6 +220,12 @@ public class BattleStatusEffectState
     public int guard_block { get; set; }
     public int range_bonus { get; set; }
     public int main_skill_lock_other_debuff_count { get; set; }
+    public string completion_activation_key { get; set; } = "";
+    public int completion_due_tu { get; set; } = -1;
+    public bool completion_claimed { get; set; }
+    public int completion_heal_dice_count { get; set; }
+    public int completion_heal_dice_sides { get; set; }
+    public int completion_heal_flat_bonus { get; set; }
     public List<StringName> save_advantage_tags { get; set; } = new();
     public List<StringName> save_disadvantage_tags { get; set; } = new();
     public List<StringName> save_immunity_tags { get; set; } = new();
@@ -587,6 +599,12 @@ public class BattleStatusEffectState
             guard_block = guard_block,
             range_bonus = range_bonus,
             main_skill_lock_other_debuff_count = main_skill_lock_other_debuff_count,
+            completion_activation_key = completion_activation_key,
+            completion_due_tu = completion_due_tu,
+            completion_claimed = completion_claimed,
+            completion_heal_dice_count = completion_heal_dice_count,
+            completion_heal_dice_sides = completion_heal_dice_sides,
+            completion_heal_flat_bonus = completion_heal_flat_bonus,
             save_advantage_tags = BuildStringNameList(save_advantage_tags),
             save_disadvantage_tags = BuildStringNameList(save_disadvantage_tags),
             save_immunity_tags = BuildStringNameList(save_immunity_tags),
@@ -696,6 +714,27 @@ public class BattleStatusEffectState
         if (main_skill_lock_other_debuff_count > 0)
         {
             payload["main_skill_lock_other_debuff_count"] = main_skill_lock_other_debuff_count;
+        }
+        if (!string.IsNullOrWhiteSpace(completion_activation_key))
+        {
+            payload["completion_activation_key"] = completion_activation_key;
+        }
+        if (completion_due_tu >= 0)
+        {
+            payload["completion_due_tu"] = completion_due_tu;
+        }
+        if (completion_claimed)
+        {
+            payload["completion_claimed"] = true;
+        }
+        if (completion_heal_dice_count > 0 || completion_heal_dice_sides > 0)
+        {
+            payload["completion_heal_dice_count"] = completion_heal_dice_count;
+            payload["completion_heal_dice_sides"] = completion_heal_dice_sides;
+        }
+        if (completion_heal_flat_bonus > 0)
+        {
+            payload["completion_heal_flat_bonus"] = completion_heal_flat_bonus;
         }
         return payload;
     }
@@ -853,7 +892,6 @@ public class BattleStatusEffectState
                     out timelineDamageFlatBonusValue
                 )
                 || timelineDamageFlatBonusValue <= 0
-                || !hasTimelineDamageDiceCount
             )
             {
                 return null;
@@ -969,6 +1007,103 @@ public class BattleStatusEffectState
             {
                 return null;
             }
+        }
+
+        string completionActivationKeyValue = "";
+        if (
+            effectDict.ContainsKey("completion_activation_key")
+            && (
+                !TryGetStringLike(
+                    effectDict,
+                    "completion_activation_key",
+                    out completionActivationKeyValue
+                )
+                || string.IsNullOrWhiteSpace(completionActivationKeyValue)
+            )
+        )
+        {
+            return null;
+        }
+        int completionDueTuValue = -1;
+        if (
+            effectDict.ContainsKey("completion_due_tu")
+            && (
+                !TryGetStrictInt(effectDict, "completion_due_tu", out completionDueTuValue)
+                || completionDueTuValue < 0
+            )
+        )
+        {
+            return null;
+        }
+        bool completionClaimedValue = false;
+        if (
+            effectDict.ContainsKey("completion_claimed")
+            && (
+                !TryReadBoolField(effectDict, "completion_claimed", out completionClaimedValue)
+                || !completionClaimedValue
+            )
+        )
+        {
+            return null;
+        }
+        int completionHealDiceCountValue = 0;
+        int completionHealDiceSidesValue = 0;
+        int completionHealFlatBonusValue = 0;
+        bool hasCompletionHealDiceCount = effectDict.ContainsKey("completion_heal_dice_count");
+        bool hasCompletionHealDiceSides = effectDict.ContainsKey("completion_heal_dice_sides");
+        if (hasCompletionHealDiceCount != hasCompletionHealDiceSides)
+            return null;
+        if (
+            hasCompletionHealDiceCount
+            && (
+                !TryGetStrictInt(
+                    effectDict,
+                    "completion_heal_dice_count",
+                    out completionHealDiceCountValue
+                )
+                || completionHealDiceCountValue <= 0
+                || !TryGetStrictInt(
+                    effectDict,
+                    "completion_heal_dice_sides",
+                    out completionHealDiceSidesValue
+                )
+                || completionHealDiceSidesValue <= 0
+            )
+        )
+        {
+            return null;
+        }
+        if (
+            effectDict.ContainsKey("completion_heal_flat_bonus")
+            && (
+                !hasCompletionHealDiceCount
+                || !TryGetStrictInt(
+                    effectDict,
+                    "completion_heal_flat_bonus",
+                    out completionHealFlatBonusValue
+                )
+                || completionHealFlatBonusValue <= 0
+            )
+        )
+        {
+            return null;
+        }
+        bool hasCompletionRuntimeState =
+            !string.IsNullOrWhiteSpace(completionActivationKeyValue)
+            || completionDueTuValue >= 0
+            || completionClaimedValue;
+        if (
+            hasCompletionRuntimeState != hasCompletionHealDiceCount
+            || (
+                hasCompletionHealDiceCount
+                && (
+                    string.IsNullOrWhiteSpace(completionActivationKeyValue)
+                    || completionDueTuValue < 0
+                )
+            )
+        )
+        {
+            return null;
         }
 
         var state = new BattleStatusEffectState
@@ -1115,6 +1250,12 @@ public class BattleStatusEffectState
                 "consume_after_normal_turn"
             ),
             main_skill_lock_other_debuff_count = mainSkillLockOtherDebuffCountValue,
+            completion_activation_key = completionActivationKeyValue,
+            completion_due_tu = completionDueTuValue,
+            completion_claimed = completionClaimedValue,
+            completion_heal_dice_count = completionHealDiceCountValue,
+            completion_heal_dice_sides = completionHealDiceSidesValue,
+            completion_heal_flat_bonus = completionHealFlatBonusValue,
         };
         state.SetParamsTyped(CopyResidualParamsPlain(parameters));
         if (sourceContributions.Count > 0)

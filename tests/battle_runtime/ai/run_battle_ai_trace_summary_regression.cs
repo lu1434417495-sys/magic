@@ -34,11 +34,29 @@ public partial class run_battle_ai_trace_summary_regression : LifecycleTestScene
             skill_variant_id = "wide",
             target_unit_id = "target",
             target_coord = new Vector2I(3, 4),
+            equipment_ranged_augment_modifier_id = "full_moon_hunt",
+            equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Scatter,
         };
         command.SetTargetUnitIds(new[] { new StringName("target"), new StringName("support") });
+        command.SetEquipmentRangedAugmentTargetUnitIds(
+            new[] { new StringName("secondary") }
+        );
         command.SetTargetCoords(new[] { new Vector2I(3, 4), new Vector2I(4, 4) });
 
-        AiCommandSummary summary = AiCommandSummary.FromCommand(command);
+        BattleCommand copiedCommand = command.Clone();
+        command.ClearEquipmentRangedAugmentTargetUnitIds();
+        _test.Eq(
+            copiedCommand.EquipmentRangedAugmentTargetUnitIdsTyped.Count,
+            1,
+            "Canonical command clone should own the ranged augment target list."
+        );
+        _test.Eq(
+            copiedCommand.equipment_ranged_augment_mode,
+            BattleEquipmentRangedAugmentMode.Scatter,
+            "Canonical command clone should preserve the ranged augment mode."
+        );
+
+        AiCommandSummary summary = AiCommandSummary.FromCommand(copiedCommand);
         command.target_unit_ids.Add("late_mutation");
         command.target_coords.Add(new Vector2I(9, 9));
 
@@ -46,6 +64,11 @@ public partial class run_battle_ai_trace_summary_regression : LifecycleTestScene
         _test.Eq(summary.UnitId, "caster", "UnitId should copy unit_id.");
         _test.Eq(summary.TargetUnitIds.Count, 2, "TargetUnitIds should be copied into a C# list.");
         _test.Eq(summary.TargetCoords.Count, 2, "TargetCoords should be copied into a C# list.");
+        _test.Eq(
+            summary.EquipmentRangedAugmentTargetUnitIds.Count,
+            1,
+            "Ranged augment target ids should be copied into a C# list."
+        );
 
         using GodotProjectionLease<GDictionary> lease = TraceDictionaryProjection.BuildLease(
             summary.ToTraceDictionary(),

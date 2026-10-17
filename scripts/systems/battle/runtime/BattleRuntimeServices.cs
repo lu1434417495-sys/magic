@@ -18,6 +18,7 @@ internal readonly struct BattleAiDecisionContextSetup
     internal readonly bool TraceEnabled;
     internal readonly ISkillCatalog SkillCatalog;
     internal readonly Func<BattleUnitState, Vector2I, int> MoveCostCallback;
+    internal readonly Func<BattleUnitState, Vector2I, Vector2I, int> MoveEdgeCostCallback;
     internal readonly Func<BattleCommand, BattlePreview> PreviewCommandCallback;
     internal readonly Func<
         BattleAiContext,
@@ -43,6 +44,34 @@ internal readonly struct BattleAiDecisionContextSetup
         SkillCastBlockReasonCallback;
 
     internal Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> ProjectedSkillTargetAllowedCallback { get; init; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        BattleEquipmentSpellOptionSnapshot
+    > EquipmentSpellOptionCallback { get; init; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        StringName,
+        BattleEquipmentSpellCast
+    > EquipmentSpellCastCallback { get; init; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        BattleUnitState,
+        IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot>
+    > EquipmentRangedAugmentOptionsCallback { get; init; }
+    internal Func<
+        BattleUnitState,
+        BattleUnitState,
+        BattleUnitState,
+        IReadOnlyCollection<StringName>,
+        int,
+        bool
+    > EquipmentRangedScatterTargetAllowedCallback { get; init; }
 
     internal BattleAiDecisionContextSetup(
         BattleState state,
@@ -57,6 +86,7 @@ internal readonly struct BattleAiDecisionContextSetup
         bool traceEnabled,
         ISkillCatalog skillCatalog,
         Func<BattleUnitState, Vector2I, int> moveCostCallback,
+        Func<BattleUnitState, Vector2I, Vector2I, int> moveEdgeCostCallback,
         Func<BattleCommand, BattlePreview> previewCommandCallback,
         Func<
             BattleAiContext,
@@ -94,6 +124,7 @@ internal readonly struct BattleAiDecisionContextSetup
         TraceEnabled = traceEnabled;
         SkillCatalog = skillCatalog;
         MoveCostCallback = moveCostCallback;
+        MoveEdgeCostCallback = moveEdgeCostCallback;
         PreviewCommandCallback = previewCommandCallback;
         SkillScoreInputCallback = skillScoreInputCallback;
         ActionScoreInputCallback = actionScoreInputCallback;
@@ -152,6 +183,34 @@ internal readonly struct BattleAiHelperBindingContext
         SkillCastBlockReasonCallback;
 
     internal Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> ProjectedSkillTargetAllowedCallback { get; init; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        BattleEquipmentSpellOptionSnapshot
+    > EquipmentSpellOptionCallback { get; init; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        StringName,
+        BattleEquipmentSpellCast
+    > EquipmentSpellCastCallback { get; init; }
+    internal Func<
+        BattleUnitState,
+        SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>,
+        BattleUnitState,
+        IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot>
+    > EquipmentRangedAugmentOptionsCallback { get; init; }
+    internal Func<
+        BattleUnitState,
+        BattleUnitState,
+        BattleUnitState,
+        IReadOnlyCollection<StringName>,
+        int,
+        bool
+    > EquipmentRangedScatterTargetAllowedCallback { get; init; }
 
     internal BattleAiHelperBindingContext(
         BattleState state,
@@ -461,11 +520,18 @@ internal sealed class BattleRuntimeServices : IDisposable
     )
     {
         aiContext.move_cost_callback = context.MoveCostCallback;
+        aiContext.move_edge_cost_callback = context.MoveEdgeCostCallback;
         aiContext.preview_command_callback = context.PreviewCommandCallback;
         aiContext.skill_score_input_callback = context.SkillScoreInputCallback;
         aiContext.action_score_input_callback = context.ActionScoreInputCallback;
         aiContext.skill_cast_block_reason_callback = context.SkillCastBlockReasonCallback;
         aiContext.projected_skill_target_allowed_callback = context.ProjectedSkillTargetAllowedCallback;
+        aiContext.equipment_spell_option_callback = context.EquipmentSpellOptionCallback;
+        aiContext.equipment_spell_cast_callback = context.EquipmentSpellCastCallback;
+        aiContext.equipment_ranged_augment_options_callback =
+            context.EquipmentRangedAugmentOptionsCallback;
+        aiContext.equipment_ranged_scatter_target_allowed_callback =
+            context.EquipmentRangedScatterTargetAllowedCallback;
     }
 
     private static void BindContextCallbacks(
@@ -474,10 +540,20 @@ internal sealed class BattleRuntimeServices : IDisposable
     )
     {
         aiContext.move_cost_callback = context.MoveCostCallback;
+        aiContext.move_edge_cost_callback = context.MoveQueryCostCallback == null
+            ? null
+            : (unitState, fromCoord, toCoord) =>
+                context.MoveQueryCostCallback(unitState?.unit_id ?? new StringName(""), fromCoord, toCoord);
         aiContext.preview_command_callback = context.PreviewCommandCallback;
         aiContext.skill_score_input_callback = context.SkillScoreInputCallback;
         aiContext.action_score_input_callback = context.ActionScoreInputCallback;
         aiContext.skill_cast_block_reason_callback = context.SkillCastBlockReasonCallback;
         aiContext.projected_skill_target_allowed_callback = context.ProjectedSkillTargetAllowedCallback;
+        aiContext.equipment_spell_option_callback = context.EquipmentSpellOptionCallback;
+        aiContext.equipment_spell_cast_callback = context.EquipmentSpellCastCallback;
+        aiContext.equipment_ranged_augment_options_callback =
+            context.EquipmentRangedAugmentOptionsCallback;
+        aiContext.equipment_ranged_scatter_target_allowed_callback =
+            context.EquipmentRangedScatterTargetAllowedCallback;
     }
 }

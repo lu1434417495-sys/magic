@@ -964,6 +964,44 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             _runtime_proxy.CommandBattleClearSkill();
     }
 
+    private void OnBattleEquipmentSpellOptionToggled(bool enabled)
+    {
+        if (_runtime != null && !_runtime_proxy.IsModalWindowOpen())
+            _runtime_proxy.CommandBattleSetEquipmentSpellOption(enabled);
+    }
+
+    private void OnBattleEquipmentDischargeToggled(bool enabled)
+    {
+        if (_runtime != null && !_runtime_proxy.IsModalWindowOpen())
+            _runtime_proxy.CommandBattleSetEquipmentDischarge(enabled);
+    }
+
+    private void OnBattleEquipmentMeleeBurstSegmentsSelected(int segments)
+    {
+        if (_runtime != null && !_runtime_proxy.IsModalWindowOpen())
+            _runtime_proxy.CommandBattleSetEquipmentMeleeBurstSegments(segments);
+    }
+
+    private void OnBattleEquipmentRangedAugmentModeSelected(int mode)
+    {
+        if (
+            _runtime != null
+            && !_runtime_proxy.IsModalWindowOpen()
+            && Enum.IsDefined(typeof(BattleEquipmentRangedAugmentMode), mode)
+        )
+        {
+            _runtime_proxy.CommandBattleSetEquipmentRangedAugmentMode(
+                (BattleEquipmentRangedAugmentMode)mode
+            );
+        }
+    }
+
+    private void OnBattleEquipmentRangedScatterConfirmed()
+    {
+        if (_runtime != null && !_runtime_proxy.IsModalWindowOpen())
+            _runtime_proxy.CommandBattleConfirmEquipmentRangedScatter();
+    }
+
     public void _on_settlement_action_requested(
         string settlement_id,
         string service_id,
@@ -1580,6 +1618,14 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         battle_map_panel.battle_resolve_pressed += _on_battle_resolve_pressed;
         battle_map_panel.battle_cycle_variant_pressed += _on_battle_cycle_variant_pressed;
         battle_map_panel.battle_clear_skill_pressed += _on_battle_clear_skill_pressed;
+        battle_map_panel.battle_equipment_spell_option_toggled += OnBattleEquipmentSpellOptionToggled;
+        battle_map_panel.battle_equipment_discharge_toggled += OnBattleEquipmentDischargeToggled;
+        battle_map_panel.battle_equipment_melee_burst_segments_selected +=
+            OnBattleEquipmentMeleeBurstSegmentsSelected;
+        battle_map_panel.battle_equipment_ranged_augment_mode_selected +=
+            OnBattleEquipmentRangedAugmentModeSelected;
+        battle_map_panel.battle_equipment_ranged_scatter_confirmed +=
+            OnBattleEquipmentRangedScatterConfirmed;
         battle_map_panel.PresentationSynchronizationRequested += OnBattlePresentationSynchronizationRequested;
     }
 
@@ -1693,6 +1739,14 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             battle_map_panel.battle_resolve_pressed -= _on_battle_resolve_pressed;
             battle_map_panel.battle_cycle_variant_pressed -= _on_battle_cycle_variant_pressed;
             battle_map_panel.battle_clear_skill_pressed -= _on_battle_clear_skill_pressed;
+            battle_map_panel.battle_equipment_spell_option_toggled -= OnBattleEquipmentSpellOptionToggled;
+            battle_map_panel.battle_equipment_discharge_toggled -= OnBattleEquipmentDischargeToggled;
+            battle_map_panel.battle_equipment_melee_burst_segments_selected -=
+                OnBattleEquipmentMeleeBurstSegmentsSelected;
+            battle_map_panel.battle_equipment_ranged_augment_mode_selected -=
+                OnBattleEquipmentRangedAugmentModeSelected;
+            battle_map_panel.battle_equipment_ranged_scatter_confirmed -=
+                OnBattleEquipmentRangedScatterConfirmed;
             battle_map_panel.PresentationSynchronizationRequested -= OnBattlePresentationSynchronizationRequested;
         }
     }

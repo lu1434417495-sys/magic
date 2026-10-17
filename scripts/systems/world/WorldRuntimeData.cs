@@ -496,6 +496,15 @@ internal sealed class WorldRuntimeData
         WorldStep = worldStep;
     }
 
+    internal bool AdvanceNextEquipmentInstanceSerial(int nextSerial)
+    {
+        if (nextSerial < 1)
+            return false;
+        if (nextSerial > NextEquipmentInstanceSerial)
+            NextEquipmentInstanceSerial = nextSerial;
+        return true;
+    }
+
     internal WorldMapSettlementStateData GetSettlementStateData(string settlementId)
     {
         if (string.IsNullOrEmpty(settlementId))

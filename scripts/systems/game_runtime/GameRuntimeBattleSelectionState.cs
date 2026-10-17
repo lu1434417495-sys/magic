@@ -6,6 +6,8 @@ public enum GameRuntimeBattleSelectionStage
     Target = 0,
     SourceRetreatDirection,
     ForcedMoveDestination,
+    EquipmentRangedAugmentAnchor,
+    EquipmentRangedScatterTargets,
 }
 
 public sealed class GameRuntimeBattleSelectionState
@@ -17,6 +19,27 @@ public sealed class GameRuntimeBattleSelectionState
     public StringName selected_skill_id { get; set; } = "";
 
     public StringName selected_skill_variant_id { get; set; } = "";
+
+    public StringName selected_equipment_spell_modifier_id { get; set; } = "";
+
+    public StringName selected_equipment_discharge_pool_id { get; set; } = "";
+
+    public StringName selected_equipment_melee_burst_modifier_id { get; set; } = "";
+
+    public int selected_equipment_melee_burst_segments { get; set; }
+
+    public StringName selected_equipment_ranged_augment_modifier_id { get; set; } = "";
+
+    public BattleEquipmentRangedAugmentMode selected_equipment_ranged_augment_mode { get; set; } =
+        BattleEquipmentRangedAugmentMode.None;
+
+    public StringName selected_equipment_ranged_augment_anchor_unit_id { get; set; } = "";
+
+    public List<StringName> selected_equipment_ranged_augment_target_unit_ids { get; } = new();
+
+    public Vector2I queued_source_retreat_direction { get; set; } = Vector2I.Zero;
+
+    public Vector2I queued_forced_move_destination_coord { get; set; } = new(-1, -1);
 
     public int selected_windup_tier { get; set; } = 1;
 
@@ -55,11 +78,54 @@ public sealed class GameRuntimeBattleSelectionState
         }
     }
 
+    public void SetEquipmentRangedAugmentTargetUnitIds(IEnumerable<StringName> targetUnitIds)
+    {
+        selected_equipment_ranged_augment_target_unit_ids.Clear();
+        if (targetUnitIds == null)
+        {
+            return;
+        }
+        foreach (StringName targetUnitId in targetUnitIds)
+        {
+            selected_equipment_ranged_augment_target_unit_ids.Add(targetUnitId);
+        }
+    }
+
+    public void ClearEquipmentRangedAugmentSelection()
+    {
+        selected_equipment_ranged_augment_modifier_id = "";
+        selected_equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.None;
+        selected_equipment_ranged_augment_anchor_unit_id = "";
+        selected_equipment_ranged_augment_target_unit_ids.Clear();
+        if (
+            selection_stage == GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor
+            || selection_stage == GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets
+        )
+        {
+            selection_stage = GameRuntimeBattleSelectionStage.Target;
+        }
+    }
+
+    public void ClearEquipmentMeleeSelection()
+    {
+        selected_equipment_discharge_pool_id = "";
+        selected_equipment_melee_burst_modifier_id = "";
+        selected_equipment_melee_burst_segments = 0;
+    }
+
     public void ClearTargets()
     {
         queued_target_coords.Clear();
 
         queued_target_unit_ids.Clear();
+
+        selected_equipment_ranged_augment_anchor_unit_id = "";
+
+        selected_equipment_ranged_augment_target_unit_ids.Clear();
+
+        queued_source_retreat_direction = Vector2I.Zero;
+
+        queued_forced_move_destination_coord = new Vector2I(-1, -1);
 
         selection_stage = GameRuntimeBattleSelectionStage.Target;
     }
@@ -71,6 +137,12 @@ public sealed class GameRuntimeBattleSelectionState
         selected_skill_id = "";
 
         selected_skill_variant_id = "";
+
+        selected_equipment_spell_modifier_id = "";
+
+        ClearEquipmentMeleeSelection();
+
+        ClearEquipmentRangedAugmentSelection();
 
         selected_windup_tier = 1;
 

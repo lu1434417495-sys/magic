@@ -309,6 +309,7 @@ internal sealed class BattleBarrierOutcomeResolver
             unitState.GetOccupiedCoordsReadViewTyped(),
             unitState.unit_id
         );
+        runtime._grid_service.NotifyUnitPositionCommitted(state, unitState);
         _AppendChangedCoords(batch, previousCoords);
         _AppendChangedUnit(batch, unitState);
         _AppendLog(

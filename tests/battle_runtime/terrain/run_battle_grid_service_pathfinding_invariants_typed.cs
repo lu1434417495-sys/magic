@@ -131,7 +131,7 @@ internal sealed class BattleGridServicePathfindingInvariantsRunner
             unit.GetAnchorCoord(),
             new Vector2I(11, 0),
             budget,
-            (candidateUnit, coord) =>
+            (candidateUnit, _, coord) =>
             {
                 providerCalls++;
                 return _grid.GetUnitMoveCost(state, candidateUnit, coord);

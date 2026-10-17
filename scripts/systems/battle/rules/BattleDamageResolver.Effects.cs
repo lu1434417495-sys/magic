@@ -681,6 +681,21 @@ public partial class BattleDamageResolver
         targetUnit.ApplyHealing(healAmount, maxHp);
     }
 
+    internal int ApplyStatusCompletionHealing(BattleUnitState targetUnit, int rolledHealing)
+    {
+        if (targetUnit?.IsAlive() != true || rolledHealing <= 0)
+            return 0;
+        int adjustedHealing = BattleStatusModifierRules.ApplyHealMultiplier(
+            targetUnit,
+            rolledHealing
+        );
+        if (adjustedHealing <= 0)
+            return 0;
+        int before = targetUnit.GetCurrentHp();
+        ApplyHealing(targetUnit, adjustedHealing);
+        return Math.Max(targetUnit.GetCurrentHp() - before, 0);
+    }
+
 
 
 

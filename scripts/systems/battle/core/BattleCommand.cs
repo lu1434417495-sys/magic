@@ -1,6 +1,13 @@
 using Godot;
 using System.Collections.Generic;
 
+public enum BattleEquipmentRangedAugmentMode
+{
+    None = 0,
+    Focus,
+    Scatter,
+}
+
 public class BattleCommand
 {
     public StringName command_type = "";
@@ -8,6 +15,14 @@ public class BattleCommand
     public StringName skill_entry_id = "";
     public StringName skill_id = "";
     public StringName skill_variant_id = "";
+    public StringName equipment_spell_modifier_id = "";
+    public StringName equipment_ranged_augment_modifier_id = "";
+    public BattleEquipmentRangedAugmentMode equipment_ranged_augment_mode =
+        BattleEquipmentRangedAugmentMode.None;
+    private readonly List<StringName> _equipmentRangedAugmentTargetUnitIds = new();
+    public StringName equipment_discharge_pool_id = "";
+    public StringName equipment_melee_burst_modifier_id = "";
+    public int equipment_melee_burst_segments;
     public int windup_tier;
     public StringName target_unit_id = "";
     public Vector2I source_retreat_direction = Vector2I.Zero;
@@ -35,6 +50,12 @@ public class BattleCommand
         set => SetTargetUnitIds(value);
     }
 
+    public StringNameList equipment_ranged_augment_target_unit_ids
+    {
+        get => new(_equipmentRangedAugmentTargetUnitIds);
+        set => SetEquipmentRangedAugmentTargetUnitIds(value);
+    }
+
     public StringNameList equipment_occupied_slot_ids
     {
         get => new(_equipmentOccupiedSlotIds);
@@ -42,6 +63,8 @@ public class BattleCommand
     }
 
     internal IReadOnlyList<StringName> EquipmentOccupiedSlotIdsTyped => _equipmentOccupiedSlotIds;
+    internal IReadOnlyList<StringName> EquipmentRangedAugmentTargetUnitIdsTyped =>
+        _equipmentRangedAugmentTargetUnitIds;
     internal IReadOnlyList<StringName> TargetUnitIdsTyped => _targetUnitIds;
     internal IReadOnlyList<Vector2I> TargetCoordsTyped => _targetCoords;
     internal BattleCommandKind CommandKind
@@ -67,6 +90,42 @@ public class BattleCommand
 
     public bool IsCancelCast() => CommandKind == BattleCommandKind.CancelCast;
 
+    internal BattleCommand Clone()
+    {
+        var result = new BattleCommand
+        {
+            command_type = command_type,
+            unit_id = unit_id,
+            skill_entry_id = skill_entry_id,
+            skill_id = skill_id,
+            skill_variant_id = skill_variant_id,
+            equipment_spell_modifier_id = equipment_spell_modifier_id,
+            equipment_ranged_augment_modifier_id = equipment_ranged_augment_modifier_id,
+            equipment_ranged_augment_mode = equipment_ranged_augment_mode,
+            equipment_discharge_pool_id = equipment_discharge_pool_id,
+            equipment_melee_burst_modifier_id = equipment_melee_burst_modifier_id,
+            equipment_melee_burst_segments = equipment_melee_burst_segments,
+            windup_tier = windup_tier,
+            target_unit_id = target_unit_id,
+            source_retreat_direction = source_retreat_direction,
+            forced_move_destination_coord = forced_move_destination_coord,
+            target_coord = target_coord,
+            Facing = Facing,
+            equipment_operation = equipment_operation,
+            equipment_slot_id = equipment_slot_id,
+            equipment_item_id = equipment_item_id,
+            equipment_instance_id = equipment_instance_id,
+            equipment_instance = equipment_instance?.DuplicateState(),
+        };
+        result.SetTargetUnitIds(_targetUnitIds);
+        result.SetEquipmentRangedAugmentTargetUnitIds(
+            _equipmentRangedAugmentTargetUnitIds
+        );
+        result.SetTargetCoords(_targetCoords);
+        result.SetEquipmentOccupiedSlotIds(_equipmentOccupiedSlotIds);
+        return result;
+    }
+
     internal void SetEquipmentOccupiedSlotIds(IEnumerable<StringName> values)
     {
         _equipmentOccupiedSlotIds.Clear();
@@ -91,6 +150,33 @@ public class BattleCommand
         {
             _targetUnitIds.Add(ProgressionDataUtils.to_string_name(value));
         }
+    }
+
+    internal void SetEquipmentRangedAugmentTargetUnitIds(IEnumerable<StringName> values)
+    {
+        _equipmentRangedAugmentTargetUnitIds.Clear();
+        if (values == null)
+        {
+            return;
+        }
+        foreach (StringName value in values)
+        {
+            _equipmentRangedAugmentTargetUnitIds.Add(
+                ProgressionDataUtils.to_string_name(value)
+            );
+        }
+    }
+
+    internal void ClearEquipmentRangedAugmentTargetUnitIds()
+    {
+        _equipmentRangedAugmentTargetUnitIds.Clear();
+    }
+
+    internal void AddEquipmentRangedAugmentTargetUnitId(StringName value)
+    {
+        _equipmentRangedAugmentTargetUnitIds.Add(
+            ProgressionDataUtils.to_string_name(value)
+        );
     }
 
     internal void ClearTargetUnitIds()

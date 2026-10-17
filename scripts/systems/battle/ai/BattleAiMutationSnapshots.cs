@@ -735,6 +735,11 @@ internal sealed class BattleUnitFieldsSnapshot
     private StringNameIntMapSnapshot _perTurnChargeLimits = new();
     private StringNameIntMapSnapshot _fumbleProtectionUsed = new();
     private bool _deathWardConsumedThisBattle;
+    private BattleEquipmentSpellCast _equipmentSpellCast;
+    private IReadOnlyDictionary<string, object> _equipmentChargeState;
+    private IReadOnlyDictionary<string, object> _equipmentTemporalState;
+    private IReadOnlyDictionary<string, object> _equipmentRangedRuntimeState;
+    private IReadOnlyDictionary<string, object> _equipmentRangedCommandState;
     private BattlePendingCastState _pendingCast;
     private bool _turnCastingExhausted;
     private int _actionProgressRateRemainder;
@@ -979,6 +984,13 @@ internal sealed class BattleUnitFieldsSnapshot
                 unit.CaptureFumbleProtectionForMutationSnapshotExact()
             );
         snapshot._deathWardConsumedThisBattle = unit.death_ward_consumed_this_battle;
+        snapshot._equipmentSpellCast = unit.EquipmentSpellCast?.Clone();
+        snapshot._equipmentChargeState = unit.EquipmentChargeState?.ToPlainSnapshot();
+        snapshot._equipmentTemporalState = unit.EquipmentTemporalState?.ToPlainSnapshot();
+        snapshot._equipmentRangedRuntimeState =
+            unit.EquipmentRangedRuntimeState?.ToPlainSnapshot();
+        snapshot._equipmentRangedCommandState =
+            unit.EquipmentRangedCommandState?.ToPlainSnapshot();
         snapshot._pendingCast =
             BattleAiMutationStableProjection.DuplicatePendingCastExact(
                 unit.pending_cast
@@ -1268,6 +1280,31 @@ internal sealed class BattleUnitFieldsSnapshot
         result.Set(
             "death_ward_consumed_this_battle",
             StableValue.FromBool(_deathWardConsumedThisBattle)
+        );
+        result.Set("equipment_spell_cast", _equipmentSpellCast == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentSpellCast.ToPlainSnapshot())));
+        result.Set(
+            "equipment_charge_state",
+            _equipmentChargeState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentChargeState))
+        );
+        result.Set(
+            "equipment_temporal_state",
+            _equipmentTemporalState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentTemporalState))
+        );
+        result.Set(
+            "equipment_ranged_runtime_state",
+            _equipmentRangedRuntimeState == null
+                ? StableValue.Nil()
+                : StableValue.FromMap(
+                    StableMap.FromTypedDictionary(_equipmentRangedRuntimeState)
+                )
+        );
+        result.Set(
+            "equipment_ranged_command_state",
+            _equipmentRangedCommandState == null
+                ? StableValue.Nil()
+                : StableValue.FromMap(
+                    StableMap.FromTypedDictionary(_equipmentRangedCommandState)
+                )
         );
         result.Set(
             "pending_cast",

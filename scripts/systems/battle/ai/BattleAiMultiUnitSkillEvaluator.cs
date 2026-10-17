@@ -191,19 +191,124 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                         castVariant
                     );
                     positionMetadata["action_label"] = optionLabel;
+                    List<CombatEffectDefinition> effectDefinitions =
+                        _helper.CollectUnitSkillEffectDefinitions(
+                            skillDefinition,
+                            castVariant,
+                            skillEntry.SkillLevel
+                        );
                     BattleAiScoreInput scoreInput = BuildSkillScoreInput(
                         action,
                         context,
                         skillDefinition,
                         command,
                         preview,
-                        _helper.CollectUnitSkillEffectDefinitions(
-                            skillDefinition,
-                            castVariant,
-                            skillEntry.SkillLevel
-                        ),
+                        effectDefinitions,
                         positionMetadata
                     );
+                    BattleEquipmentSpellOptionSnapshot equipmentSpellOption =
+                        context.QueryEquipmentSpellOption(skillDefinition, effectDefinitions);
+                    if (
+                        scoreInput != null
+                        && equipmentSpellOption.IsValid
+                        && equipmentSpellOption.Available
+                    )
+                    {
+                        command.equipment_spell_modifier_id = equipmentSpellOption.ModifierId;
+                        BattlePreview boostedPreview = context.PreviewCommand(command);
+                        BattleAiScoreInput boostedScoreInput = boostedPreview?.allowed == true
+                            ? BuildSkillScoreInput(
+                                action,
+                                context,
+                                skillDefinition,
+                                command,
+                                boostedPreview,
+                                effectDefinitions,
+                                positionMetadata
+                            )
+                            : null;
+                        if (
+                            BattleAiEquipmentSpellModifierPolicy.ShouldSpendRareUse(
+                                scoreInput,
+                                boostedScoreInput
+                            )
+                        )
+                        {
+                            preview = boostedPreview;
+                            scoreInput = boostedScoreInput;
+                            optionLabel = $"{optionLabel}（{equipmentSpellOption.DiceCount}D{equipmentSpellOption.DiceSides} 强化）";
+                            positionMetadata["action_label"] = optionLabel;
+                            TraceCountIncrement(
+                                actionTrace,
+                                "equipment_spell_modifier_selected_count",
+                                1
+                            );
+                        }
+                        else
+                        {
+                            command.equipment_spell_modifier_id = "";
+                        }
+                    }
+                    BattleAiEquipmentMeleeChoice meleeChoice =
+                        BattleAiEquipmentMeleePolicy.SelectBest(
+                            context,
+                            skillDefinition,
+                            effectDefinitions,
+                            command,
+                            preview,
+                            scoreInput,
+                            (candidateCommand, candidatePreview) =>
+                                BuildSkillScoreInput(
+                                    action,
+                                    context,
+                                    skillDefinition,
+                                    candidateCommand,
+                                    candidatePreview,
+                                    effectDefinitions,
+                                    positionMetadata
+                                )
+                        );
+                    if (meleeChoice != null)
+                    {
+                        command = meleeChoice.Command;
+                        preview = meleeChoice.Preview;
+                        scoreInput = meleeChoice.ScoreInput;
+                    }
+                    BattleAiEquipmentRangedAugmentChoice rangedChoice =
+                        BattleAiEquipmentRangedAugmentPolicy.SelectBest(
+                            context,
+                            skillDefinition,
+                            effectDefinitions,
+                            command,
+                            preview,
+                            scoreInput,
+                            (candidateCommand, candidatePreview) =>
+                                BuildSkillScoreInput(
+                                    action,
+                                    context,
+                                    skillDefinition,
+                                    candidateCommand,
+                                    candidatePreview,
+                                    effectDefinitions,
+                                    positionMetadata
+                                )
+                        );
+                    if (rangedChoice != null)
+                    {
+                        command = rangedChoice.Command;
+                        preview = rangedChoice.Preview;
+                        scoreInput = rangedChoice.ScoreInput;
+                        optionLabel = rangedChoice.Mode
+                            == BattleEquipmentRangedAugmentMode.Focus
+                            ? $"{optionLabel}（月神齐射·集火）"
+                            : $"{optionLabel}（月神齐射·散射 {command.EquipmentRangedAugmentTargetUnitIdsTyped.Count} 次目标）";
+                        positionMetadata["action_label"] = optionLabel;
+                        TraceCountIncrement(
+                            actionTrace,
+                            "equipment_ranged_augment_selected_count",
+                            1
+                        );
+                    }
                     int targetCount = preview.TargetUnitIdsTyped.Count;
 
                     if (actionTrace != null)
@@ -213,6 +318,17 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                             ["skill_id"] = skillId.ToString(),
                             ["target_count"] = targetCount,
                         };
+                        if (command.equipment_ranged_augment_modifier_id != "")
+                        {
+                            candidateExtra["equipment_ranged_augment_modifier_id"] =
+                                command.equipment_ranged_augment_modifier_id;
+                            candidateExtra["equipment_ranged_augment_mode"] =
+                                command.equipment_ranged_augment_mode.ToString();
+                            candidateExtra["equipment_ranged_augment_target_unit_ids"] =
+                                new List<StringName>(
+                                    command.EquipmentRangedAugmentTargetUnitIdsTyped
+                                );
+                        }
                         TraceOfferCandidate(
                             actionTrace,
                             EnemyAiActionHelper.BuildCandidateSummary(

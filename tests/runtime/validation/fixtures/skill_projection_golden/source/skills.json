@@ -1,0 +1,3707 @@
+{
+  "entries": [
+    {
+      "skill_id": "equipment_phoenix_rebirth_gauntlet_fire_strike",
+      "icon_id": "equipment_phoenix_rebirth_gauntlet_fire_strike",
+      "display_name": "火焰打击",
+      "description": "装备技能。消耗1 AP，以徒手攻击相邻一个敌人；命中造成1D8 physical_blunt与1D10 fire。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "phoenix_rebirth",
+        "unarmed",
+        "melee",
+        "fire",
+        "legendary"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_phoenix_rebirth_gauntlet_fire_strike",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_blunt",
+            "damage_tags": [
+              "physical_blunt"
+            ],
+            "dice_count": 1,
+            "dice_sides": 8,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "extra_damage_segments": [
+              {
+                "damage_tag": "fire",
+                "damage_tags": [
+                  "fire"
+                ],
+                "dice_count": 1,
+                "dice_sides": 10,
+                "double_dice_on_critical": true
+              }
+            ]
+          }
+        ],
+        "requires_los": true,
+        "delivery_categories": [
+          "equipment",
+          "phoenix_rebirth",
+          "unarmed",
+          "melee",
+          "fire"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_phoenix_rebirth_necklace_nirvana_fire",
+      "icon_id": "equipment_phoenix_rebirth_necklace_nirvana_fire",
+      "display_name": "涅槃之火",
+      "description": "装备技能。消耗1 AP，使自身或1格内一个友方恢复3D8 HP，并移除至多一个可驱散有害魔法；传奇或不可驱散状态不受影响。每个世界日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "phoenix_rebirth",
+        "heal",
+        "cleanse",
+        "fire",
+        "legendary"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_phoenix_rebirth_necklace_nirvana_fire",
+        "target_team_filter": "ally",
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 3,
+            "dice_sides": 8,
+            "effect_target_team_filter": "ally"
+          },
+          {
+            "effect_type": "dispel_magic",
+            "payload": {},
+            "remove_harmful": true,
+            "max_status_removed": 1,
+            "effect_categories": [
+              "antimagic"
+            ],
+            "effect_target_team_filter": "ally"
+          }
+        ],
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "phoenix_rebirth",
+          "heal",
+          "cleanse",
+          "fire"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "mage_blink",
+      "display_name": "闪现术",
+      "description": "短距离空间跃迁。只按平面距离与落点可占用性验证目标地格，高等级提升距离。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "mobility"
+      ],
+      "level_description_template": "选地格位移最多{range}格。消耗1AP/{mp}法力，冷却{cooldown}TU",
+      "level_description_configs": {
+        "0": {
+          "ap": "1",
+          "cooldown": "20",
+          "mp": "80",
+          "range": "3"
+        },
+        "1": {
+          "ap": "1",
+          "cooldown": "20",
+          "mp": "80",
+          "range": "3"
+        },
+        "2": {
+          "ap": "1",
+          "cooldown": "20",
+          "mp": "80",
+          "range": "3"
+        },
+        "3": {
+          "ap": "1",
+          "cooldown": "15",
+          "mp": "80",
+          "range": "4"
+        },
+        "4": {
+          "ap": "1",
+          "cooldown": "15",
+          "mp": "80",
+          "range": "4"
+        },
+        "5": {
+          "ap": "1",
+          "cooldown": "15",
+          "mp": "80",
+          "range": "4"
+        },
+        "6": {
+          "ap": "1",
+          "cooldown": "15",
+          "mp": "80",
+          "range": "4"
+        },
+        "7": {
+          "ap": "1",
+          "cooldown": "15",
+          "mp": "80",
+          "range": "5"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_blink",
+        "target_mode": "ground",
+        "target_team_filter": "ally",
+        "range_value": 3,
+        "mp_cost": 80,
+        "cooldown_tu": 20,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "forced_move_mode": "blink",
+            "forced_move_distance": 5
+          }
+        ],
+        "level_overrides": {
+          "3": {
+            "cooldown_tu": 15,
+            "range_value": 4
+          },
+          "5": {
+            "cooldown_tu": 15,
+            "range_value": 4
+          },
+          "7": {
+            "range_value": 5
+          }
+        },
+        "mastery_trigger_mode": "effect_applied",
+        "ai_tags": [
+          "mobility",
+          "escape"
+        ],
+        "delivery_categories": [
+          "spell",
+          "location"
+        ]
+      },
+      "icon_id": "mage_blink",
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6500,
+        9500,
+        13000
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "intelligence": 90,
+        "perception": 20,
+        "willpower": 70
+      },
+      "contingency_automation_profile": {
+        "can_be_stored_in_contingency": true,
+        "min_contingency_skill_level": 7,
+        "effect_category": "mobility",
+        "allowed_target_resolvers": [
+          "empty_cell_near_owner"
+        ]
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_chain_lightning",
+      "icon_id": "mage_chain_lightning",
+      "display_name": "链式闪击",
+      "description": "锁定射程5内一名敌人，以其为主目标释放链式雷电；即使没有可连锁目标也可以施放。雷电从每个已命中的单位继续跳向跳距内最近、尚未命中的存活单位，不分敌我且可能跳回施法者，不设目标数量上限，直到没有合法目标。单位在施法前已感电或站在湿地上时，从该单位发出的跳跃使用导电跳距；本次施法新施加的感电不会延长同一次连锁。每个目标分别进行敏捷豁免，技能成长会额外提高豁免DC；失败承受全额雷电伤害并感电，成功承受一半伤害且不感电。任一跳被魔法屏障阻挡时，剩余连锁停止。受保护的大失败额外消耗至多等于本次已支付法力的剩余法力、跳过全部效果且不返还已支付的AP、法力和冷却；保护次数耗尽后的大失败触发反噬，使每跳距离\u002B1。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "lightning",
+        "aoe",
+        "output",
+        "control"
+      ],
+      "level_description_template": "射程5，锁定1名敌人（没有可连锁目标也可施放）；雷电逐跳选择最近的未命中存活单位，不设目标数量上限，基础/导电跳距为{base_hop}/{conductive_hop}格。每个目标敏捷豁免（{save_dc_text}）：失败承受{dmg}雷电伤害并感电{shock_duration}TU，成功承受一半伤害且不感电。连锁不分敌我且可能命中施法者；屏障阻断任一跳时停止剩余连锁。{fumble_text}消耗{ap}AP/{mp}法力，冷却{cooldown}TU",
+      "level_description_configs": {
+        "0": {
+          "ap": "2",
+          "base_hop": "1",
+          "conductive_hop": "2",
+          "cooldown": "160",
+          "dmg": "4D6",
+          "fumble_text": "本等级无大失败保护；大失败触发反噬，使每跳距离\u002B1。",
+          "mp": "180",
+          "save_dc_text": "豁免DC无额外加值",
+          "shock_duration": "40"
+        },
+        "1": {
+          "ap": "2",
+          "base_hop": "1",
+          "conductive_hop": "2",
+          "cooldown": "160",
+          "dmg": "4D6",
+          "fumble_text": "本等级无大失败保护；大失败触发反噬，使每跳距离\u002B1。",
+          "mp": "180",
+          "save_dc_text": "豁免DC额外\u002B1",
+          "shock_duration": "40"
+        },
+        "2": {
+          "ap": "2",
+          "base_hop": "1",
+          "conductive_hop": "2",
+          "cooldown": "160",
+          "dmg": "4D6",
+          "fumble_text": "本等级无大失败保护；大失败触发反噬，使每跳距离\u002B1。",
+          "mp": "160",
+          "save_dc_text": "豁免DC额外\u002B1",
+          "shock_duration": "40"
+        },
+        "3": {
+          "ap": "2",
+          "base_hop": "1",
+          "conductive_hop": "2",
+          "cooldown": "160",
+          "dmg": "5D6",
+          "fumble_text": "本场有1次大失败保护：额外消耗至多等于本次已支付法力的剩余法力并跳过效果；用尽后大失败使每跳距离\u002B1。",
+          "mp": "160",
+          "save_dc_text": "豁免DC额外\u002B1",
+          "shock_duration": "60"
+        },
+        "4": {
+          "ap": "2",
+          "base_hop": "1",
+          "conductive_hop": "2",
+          "cooldown": "100",
+          "dmg": "5D6",
+          "fumble_text": "本场有1次大失败保护：额外消耗至多等于本次已支付法力的剩余法力并跳过效果；用尽后大失败使每跳距离\u002B1。",
+          "mp": "160",
+          "save_dc_text": "豁免DC额外\u002B1",
+          "shock_duration": "60"
+        },
+        "5": {
+          "ap": "2",
+          "base_hop": "1",
+          "conductive_hop": "2",
+          "cooldown": "100",
+          "dmg": "5D6",
+          "fumble_text": "本场有2次大失败保护：额外消耗至多等于本次已支付法力的剩余法力并跳过效果；用尽后大失败使每跳距离\u002B1。",
+          "mp": "160",
+          "save_dc_text": "豁免DC额外\u002B1",
+          "shock_duration": "60"
+        },
+        "6": {
+          "ap": "2",
+          "base_hop": "1",
+          "conductive_hop": "2",
+          "cooldown": "100",
+          "dmg": "5D6",
+          "fumble_text": "本场有2次大失败保护：额外消耗至多等于本次已支付法力的剩余法力并跳过效果；用尽后大失败使每跳距离\u002B1。",
+          "mp": "160",
+          "save_dc_text": "豁免DC额外\u002B2",
+          "shock_duration": "60"
+        },
+        "7": {
+          "ap": "2",
+          "base_hop": "1",
+          "conductive_hop": "2",
+          "cooldown": "100",
+          "dmg": "6D6",
+          "fumble_text": "本场有3次大失败保护：额外消耗至多等于本次已支付法力的剩余法力并跳过效果；用尽后大失败使每跳距离\u002B1。",
+          "mp": "160",
+          "save_dc_text": "豁免DC额外\u002B2",
+          "shock_duration": "80"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_chain_lightning",
+        "animation_profile_id": "chain_lightning",
+        "range_value": 5,
+        "ap_cost": 2,
+        "mp_cost": 180,
+        "cooldown_tu": 160,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "max_skill_level": 0,
+            "duration_tu": 40,
+            "payload": {},
+            "damage_tag": "lightning",
+            "dice_count": 4,
+            "dice_sides": 6,
+            "effect_target_team_filter": "any",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "agility",
+            "save_failure_status_id": "shocked",
+            "save_partial_on_success": true,
+            "save_tag": "chain_lightning"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 1,
+            "max_skill_level": 2,
+            "duration_tu": 40,
+            "payload": {},
+            "damage_tag": "lightning",
+            "dice_count": 4,
+            "dice_sides": 6,
+            "effect_target_team_filter": "any",
+            "save_dc_bonus": 1,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "agility",
+            "save_failure_status_id": "shocked",
+            "save_partial_on_success": true,
+            "save_tag": "chain_lightning"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 3,
+            "max_skill_level": 5,
+            "duration_tu": 60,
+            "payload": {},
+            "damage_tag": "lightning",
+            "dice_count": 5,
+            "dice_sides": 6,
+            "effect_target_team_filter": "any",
+            "save_dc_bonus": 1,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "agility",
+            "save_failure_status_id": "shocked",
+            "save_partial_on_success": true,
+            "save_tag": "chain_lightning"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 6,
+            "max_skill_level": 6,
+            "duration_tu": 60,
+            "payload": {},
+            "damage_tag": "lightning",
+            "dice_count": 5,
+            "dice_sides": 6,
+            "effect_target_team_filter": "any",
+            "save_dc_bonus": 2,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "agility",
+            "save_failure_status_id": "shocked",
+            "save_partial_on_success": true,
+            "save_tag": "chain_lightning"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 7,
+            "duration_tu": 80,
+            "payload": {},
+            "damage_tag": "lightning",
+            "dice_count": 6,
+            "dice_sides": 6,
+            "effect_target_team_filter": "any",
+            "save_dc_bonus": 2,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "agility",
+            "save_failure_status_id": "shocked",
+            "save_partial_on_success": true,
+            "save_tag": "chain_lightning"
+          },
+          {
+            "effect_type": "chain_damage",
+            "max_skill_level": 0,
+            "payload": {},
+            "chain_base_hop_range": 1,
+            "chain_conductive_hop_range": 2,
+            "chain_conductive_status_ids": [
+              "shocked"
+            ],
+            "chain_conductive_terrain_effect_ids": [
+              "wet"
+            ],
+            "chain_backlash_hop_range_bonus": 1,
+            "effect_target_team_filter": "any"
+          },
+          {
+            "effect_type": "chain_damage",
+            "min_skill_level": 1,
+            "max_skill_level": 4,
+            "payload": {},
+            "chain_base_hop_range": 1,
+            "chain_conductive_hop_range": 2,
+            "chain_conductive_status_ids": [
+              "shocked"
+            ],
+            "chain_conductive_terrain_effect_ids": [
+              "wet"
+            ],
+            "chain_backlash_hop_range_bonus": 1,
+            "effect_target_team_filter": "any"
+          },
+          {
+            "effect_type": "chain_damage",
+            "min_skill_level": 5,
+            "max_skill_level": 5,
+            "payload": {},
+            "chain_base_hop_range": 1,
+            "chain_conductive_hop_range": 2,
+            "chain_conductive_status_ids": [
+              "shocked"
+            ],
+            "chain_conductive_terrain_effect_ids": [
+              "wet"
+            ],
+            "chain_backlash_hop_range_bonus": 1,
+            "effect_target_team_filter": "any"
+          },
+          {
+            "effect_type": "chain_damage",
+            "min_skill_level": 6,
+            "max_skill_level": 6,
+            "payload": {},
+            "chain_base_hop_range": 1,
+            "chain_conductive_hop_range": 2,
+            "chain_conductive_status_ids": [
+              "shocked"
+            ],
+            "chain_conductive_terrain_effect_ids": [
+              "wet"
+            ],
+            "chain_backlash_hop_range_bonus": 1,
+            "effect_target_team_filter": "any"
+          },
+          {
+            "effect_type": "chain_damage",
+            "min_skill_level": 7,
+            "payload": {},
+            "chain_base_hop_range": 1,
+            "chain_conductive_hop_range": 2,
+            "chain_conductive_status_ids": [
+              "shocked"
+            ],
+            "chain_conductive_terrain_effect_ids": [
+              "wet"
+            ],
+            "chain_backlash_hop_range_bonus": 1,
+            "effect_target_team_filter": "any"
+          }
+        ],
+        "level_overrides": {
+          "2": {
+            "mp_cost": 160
+          },
+          "4": {
+            "cooldown_tu": 100
+          }
+        },
+        "spell_fate_mode": "control_roll",
+        "spell_critical_mode": "mp_refund",
+        "spell_critical_mp_refund_percent": 50,
+        "fumble_protection_curve": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "ai_tags": [
+          "chain",
+          "aoe",
+          "setup"
+        ],
+        "delivery_categories": [
+          "spell"
+        ],
+        "projectile_kind": "magical"
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6500,
+        9500,
+        13000
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "intelligence": 110,
+        "perception": 20,
+        "willpower": 50
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_color_spray",
+      "icon_id": "mage_color_spray",
+      "display_name": "七色炫光",
+      "description": "选择射程内一个可见敌人，以智力法术DC迫使其进行意志（幻术）豁免。豁免成功时承受一半心灵伤害且不受控制；豁免失败时承受全额心灵伤害，并等概率随机获得一种控制：目眩（下一次实际攻击检定受到-2，4级起为-3，随后消耗）、失衡（系统中的“踉跄”；power=1，持续期间每次自身回合开始损失1AP、攻击处于劣势且无法维持待结算施法）或感电（无法反击，4级起同时无法暴击）。失衡不在4级获得额外强化。三种结果只会出现一种，重复施加刷新同名状态而不叠层。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "illusion",
+        "output",
+        "control"
+      ],
+      "level_description_template": "选择{range}格内一个可见敌人，造成{dmg}心灵伤害；意志（幻术）豁免成功半伤且无控制，失败全伤并等概率随机施加目眩、失衡或感电，持续{duration}TU。{control}消耗{ap}AP/{mp}法力，冷却{cooldown}TU。",
+      "level_description_configs": {
+        "0": {
+          "ap": "2",
+          "control": "目眩使下一次攻击-2；失衡power=1；感电封锁反击。",
+          "cooldown": "180",
+          "dmg": "4D6",
+          "duration": "60",
+          "mp": "80",
+          "range": "3"
+        },
+        "1": {
+          "ap": "2",
+          "control": "目眩使下一次攻击-2；失衡power=1；感电封锁反击。",
+          "cooldown": "180",
+          "dmg": "5D6",
+          "duration": "60",
+          "mp": "80",
+          "range": "3"
+        },
+        "2": {
+          "ap": "2",
+          "control": "目眩使下一次攻击-2；失衡power=1；感电封锁反击。",
+          "cooldown": "180",
+          "dmg": "5D6",
+          "duration": "60",
+          "mp": "75",
+          "range": "3"
+        },
+        "3": {
+          "ap": "2",
+          "control": "目眩使下一次攻击-2；失衡power=1；感电封锁反击。",
+          "cooldown": "150",
+          "dmg": "6D6",
+          "duration": "80",
+          "mp": "75",
+          "range": "3"
+        },
+        "4": {
+          "ap": "2",
+          "control": "目眩提升为下一次攻击-3；感电同时封锁暴击；失衡维持power=1。",
+          "cooldown": "150",
+          "dmg": "6D6",
+          "duration": "80",
+          "mp": "75",
+          "range": "3"
+        },
+        "5": {
+          "ap": "2",
+          "control": "目眩使下一次攻击-3；感电封锁反击与暴击；失衡power=1。",
+          "cooldown": "150",
+          "dmg": "7D6",
+          "duration": "80",
+          "mp": "75",
+          "range": "3"
+        },
+        "6": {
+          "ap": "2",
+          "control": "目眩使下一次攻击-3；感电封锁反击与暴击；失衡power=1。",
+          "cooldown": "120",
+          "dmg": "7D6",
+          "duration": "100",
+          "mp": "70",
+          "range": "3"
+        },
+        "7": {
+          "ap": "2",
+          "control": "目眩使下一次攻击-3；感电封锁反击与暴击；失衡power=1。",
+          "cooldown": "120",
+          "dmg": "8D6",
+          "duration": "100",
+          "mp": "70",
+          "range": "4"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_color_spray",
+        "range_value": 3,
+        "ap_cost": 2,
+        "mp_cost": 80,
+        "cooldown_tu": 180,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "max_skill_level": 0,
+            "payload": {},
+            "damage_tag": "psychic",
+            "dice_count": 4,
+            "dice_sides": 6,
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "dazzled",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "目眩",
+                  "attack_roll_penalty": 2,
+                  "consume_on_next_attack_check": true,
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_dazzled",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "staggered",
+                "status_effect": {
+                  "effect_type": "status",
+                  "power": 1,
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "失衡",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "staggered",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "shocked",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "感电",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_shocked",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "lock_counterattack": true
+                }
+              }
+            ],
+            "save_partial_on_success": true,
+            "save_tag": "illusion"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 1,
+            "max_skill_level": 2,
+            "payload": {},
+            "damage_tag": "psychic",
+            "dice_count": 5,
+            "dice_sides": 6,
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "dazzled",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "目眩",
+                  "attack_roll_penalty": 2,
+                  "consume_on_next_attack_check": true,
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_dazzled",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "staggered",
+                "status_effect": {
+                  "effect_type": "status",
+                  "power": 1,
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "失衡",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "staggered",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "shocked",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "感电",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_shocked",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "lock_counterattack": true
+                }
+              }
+            ],
+            "save_partial_on_success": true,
+            "save_tag": "illusion"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 3,
+            "max_skill_level": 3,
+            "payload": {},
+            "damage_tag": "psychic",
+            "dice_count": 6,
+            "dice_sides": 6,
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "dazzled",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "目眩",
+                  "attack_roll_penalty": 2,
+                  "consume_on_next_attack_check": true,
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_dazzled",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "staggered",
+                "status_effect": {
+                  "effect_type": "status",
+                  "power": 1,
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "失衡",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "staggered",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "shocked",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "感电",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_shocked",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "lock_counterattack": true
+                }
+              }
+            ],
+            "save_partial_on_success": true,
+            "save_tag": "illusion"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 4,
+            "max_skill_level": 4,
+            "payload": {},
+            "damage_tag": "psychic",
+            "dice_count": 6,
+            "dice_sides": 6,
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "dazzled",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "目眩",
+                  "attack_roll_penalty": 3,
+                  "consume_on_next_attack_check": true,
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_dazzled",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "staggered",
+                "status_effect": {
+                  "effect_type": "status",
+                  "power": 1,
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "失衡",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "staggered",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "shocked",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "感电",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_shocked",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "lock_counterattack": true,
+                  "lock_crit": true
+                }
+              }
+            ],
+            "save_partial_on_success": true,
+            "save_tag": "illusion"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 5,
+            "max_skill_level": 5,
+            "payload": {},
+            "damage_tag": "psychic",
+            "dice_count": 7,
+            "dice_sides": 6,
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "dazzled",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "目眩",
+                  "attack_roll_penalty": 3,
+                  "consume_on_next_attack_check": true,
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_dazzled",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "staggered",
+                "status_effect": {
+                  "effect_type": "status",
+                  "power": 1,
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "失衡",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "staggered",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "shocked",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 80,
+                  "payload": {},
+                  "display_name": "感电",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_shocked",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "lock_counterattack": true,
+                  "lock_crit": true
+                }
+              }
+            ],
+            "save_partial_on_success": true,
+            "save_tag": "illusion"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 6,
+            "max_skill_level": 6,
+            "payload": {},
+            "damage_tag": "psychic",
+            "dice_count": 7,
+            "dice_sides": 6,
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "dazzled",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 100,
+                  "payload": {},
+                  "display_name": "目眩",
+                  "attack_roll_penalty": 3,
+                  "consume_on_next_attack_check": true,
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_dazzled",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "staggered",
+                "status_effect": {
+                  "effect_type": "status",
+                  "power": 1,
+                  "duration_tu": 100,
+                  "payload": {},
+                  "display_name": "失衡",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "staggered",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "shocked",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 100,
+                  "payload": {},
+                  "display_name": "感电",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_shocked",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "lock_counterattack": true,
+                  "lock_crit": true
+                }
+              }
+            ],
+            "save_partial_on_success": true,
+            "save_tag": "illusion"
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 7,
+            "payload": {},
+            "damage_tag": "psychic",
+            "dice_count": 8,
+            "dice_sides": 6,
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "dazzled",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 100,
+                  "payload": {},
+                  "display_name": "目眩",
+                  "attack_roll_penalty": 3,
+                  "consume_on_next_attack_check": true,
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_dazzled",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "staggered",
+                "status_effect": {
+                  "effect_type": "status",
+                  "power": 1,
+                  "duration_tu": 100,
+                  "payload": {},
+                  "display_name": "失衡",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "staggered",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "shocked",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 100,
+                  "payload": {},
+                  "display_name": "感电",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "color_spray_shocked",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "lock_counterattack": true,
+                  "lock_crit": true
+                }
+              }
+            ],
+            "save_partial_on_success": true,
+            "save_tag": "illusion"
+          }
+        ],
+        "level_overrides": {
+          "2": {
+            "mp_cost": 75
+          },
+          "3": {
+            "cooldown_tu": 150
+          },
+          "6": {
+            "mp_cost": 70,
+            "cooldown_tu": 120
+          },
+          "7": {
+            "range_value": 4
+          }
+        },
+        "requires_los": true,
+        "ai_tags": [
+          "single_target",
+          "damage",
+          "control",
+          "save_dependent"
+        ],
+        "delivery_categories": [
+          "spell"
+        ]
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6500,
+        9500,
+        13000
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "intelligence": 110,
+        "perception": 20,
+        "willpower": 50
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_death_reap",
+      "icon_id": "mage_death_reap",
+      "display_name": "死亡收割",
+      "description": "高耗魔单体收割技，击杀目标后返还AP与免费移动额度。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "necromancy",
+        "finisher",
+        "output",
+        "control"
+      ],
+      "level_description_template": "射程{range}，负能量伤{dmg}，击杀返AP与移动力。消耗{ap}AP/{mp}法力，冷却{cooldown}TU",
+      "level_description_configs": {
+        "0": {
+          "ap": "2",
+          "cooldown": "15",
+          "dmg": "4D6",
+          "duration": "60",
+          "hit": "\u002B0",
+          "mp": "100",
+          "range": "5"
+        },
+        "1": {
+          "ap": "2",
+          "cooldown": "15",
+          "dmg": "5D6",
+          "duration": "60",
+          "hit": "\u002B0",
+          "mp": "100",
+          "range": "5"
+        },
+        "2": {
+          "ap": "2",
+          "cooldown": "15",
+          "dmg": "5D6",
+          "duration": "60",
+          "hit": "\u002B0",
+          "mp": "100",
+          "range": "5"
+        },
+        "3": {
+          "ap": "2",
+          "cooldown": "15",
+          "dmg": "6D6",
+          "duration": "80",
+          "hit": "\u002B0",
+          "mp": "100",
+          "range": "6"
+        },
+        "4": {
+          "ap": "2",
+          "cooldown": "15",
+          "dmg": "6D6",
+          "duration": "80",
+          "hit": "\u002B0",
+          "mp": "100",
+          "range": "6"
+        },
+        "5": {
+          "ap": "2",
+          "cooldown": "10",
+          "dmg": "7D6",
+          "duration": "100",
+          "hit": "\u002B0",
+          "mp": "100",
+          "range": "6"
+        },
+        "6": {
+          "ap": "2",
+          "cooldown": "10",
+          "dmg": "7D6",
+          "duration": "100",
+          "hit": "\u002B0",
+          "mp": "100",
+          "range": "6"
+        },
+        "7": {
+          "ap": "2",
+          "cooldown": "10",
+          "dmg": "8D6",
+          "duration": "120",
+          "hit": "\u002B0",
+          "mp": "100",
+          "range": "7"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_death_reap",
+        "range_value": 5,
+        "ap_cost": 2,
+        "mp_cost": 100,
+        "cooldown_tu": 15,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "max_skill_level": 0,
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "dice_count": 4,
+            "dice_sides": 6
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 1,
+            "max_skill_level": 2,
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "dice_count": 5,
+            "dice_sides": 6
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 3,
+            "max_skill_level": 4,
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "dice_count": 6,
+            "dice_sides": 6
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 5,
+            "max_skill_level": 6,
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "dice_count": 7,
+            "dice_sides": 6
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 7,
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "dice_count": 8,
+            "dice_sides": 6
+          },
+          {
+            "effect_type": "on_kill_gain_resources",
+            "payload": {
+              "grant_scope": "current_turn",
+              "require_target_defeated_by_same_skill": true,
+              "stack_on_multiple_kills": true
+            },
+            "ap_gain": 1,
+            "free_move_points_gain": 2
+          },
+          {
+            "effect_type": "status",
+            "min_skill_level": 3,
+            "max_skill_level": 4,
+            "power": 2,
+            "duration_tu": 80,
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "status_id": "marked"
+          },
+          {
+            "effect_type": "status",
+            "min_skill_level": 5,
+            "max_skill_level": 6,
+            "power": 2,
+            "duration_tu": 100,
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "status_id": "marked"
+          },
+          {
+            "effect_type": "status",
+            "min_skill_level": 7,
+            "power": 3,
+            "duration_tu": 120,
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "status_id": "marked"
+          }
+        ],
+        "level_overrides": {
+          "3": {
+            "range_value": 6
+          },
+          "5": {
+            "cooldown_tu": 10,
+            "range_value": 6
+          },
+          "7": {
+            "range_value": 7
+          }
+        },
+        "delivery_categories": [
+          "spell"
+        ],
+        "attack_delivery_kind": "projectile_spell",
+        "projectile_kind": "magical"
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6500,
+        9500,
+        13000
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "intelligence": 110,
+        "perception": 20,
+        "willpower": 50
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_dimension_swap",
+      "display_name": "移形换位",
+      "description": "选择射程内一个你能看见的其他存活单位，与其交换位置。友军无需豁免；敌人必须进行意志豁免，失败时才会交换。双方必须都能合法占据对方原位置，且交换不能穿越阻止任一方的屏障。交换不经过中间地格，不触发路径地形效果，也不造成伤害。消耗2AP/80法力/16体力，冷却180TU。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "support",
+        "control",
+        "mobility"
+      ],
+      "level_description_template": "选择射程内一个你能看见的其他存活单位，与其交换位置。友军无需豁免；敌人必须进行意志豁免，失败时才会交换。双方必须都能合法占据对方原位置，且交换不能穿越阻止任一方的屏障。交换不经过中间地格，不触发路径地形效果，也不造成伤害。消耗{ap}AP/{mp}法力/{stamina}体力，冷却{cooldown}TU。",
+      "level_description_configs": {
+        "0": {
+          "ap": "2",
+          "cooldown": "180",
+          "mp": "80",
+          "range": "3",
+          "stamina": "16"
+        },
+        "1": {
+          "ap": "2",
+          "cooldown": "180",
+          "mp": "80",
+          "range": "3",
+          "stamina": "14"
+        },
+        "2": {
+          "ap": "2",
+          "cooldown": "180",
+          "mp": "80",
+          "range": "4",
+          "stamina": "14"
+        },
+        "3": {
+          "ap": "2",
+          "cooldown": "150",
+          "mp": "80",
+          "range": "4",
+          "stamina": "14"
+        },
+        "4": {
+          "ap": "2",
+          "cooldown": "150",
+          "mp": "70",
+          "range": "4",
+          "stamina": "14"
+        },
+        "5": {
+          "ap": "2",
+          "cooldown": "150",
+          "mp": "70",
+          "range": "5",
+          "stamina": "14"
+        },
+        "6": {
+          "ap": "2",
+          "cooldown": "150",
+          "mp": "70",
+          "range": "5",
+          "stamina": "12"
+        },
+        "7": {
+          "ap": "2",
+          "cooldown": "120",
+          "mp": "70",
+          "range": "5",
+          "stamina": "12"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_dimension_swap",
+        "target_team_filter": "any",
+        "range_pattern": "fixed",
+        "range_value": 3,
+        "ap_cost": 2,
+        "mp_cost": 80,
+        "cooldown_tu": 180,
+        "effect_defs": [
+          {
+            "effect_type": "position_swap",
+            "payload": {},
+            "effect_target_team_filter": "any",
+            "exclude_source": true,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_tag": "magic"
+          }
+        ],
+        "level_overrides": {
+          "1": {
+            "stamina_cost": 14
+          },
+          "2": {
+            "range_value": 4
+          },
+          "3": {
+            "cooldown_tu": 150
+          },
+          "4": {
+            "mp_cost": 70
+          },
+          "5": {
+            "range_value": 5
+          },
+          "6": {
+            "stamina_cost": 12
+          },
+          "7": {
+            "cooldown_tu": 120
+          }
+        },
+        "requires_los": true,
+        "stamina_cost": 16,
+        "mastery_trigger_mode": "effect_applied",
+        "mastery_base_amount": 10,
+        "delivery_categories": [
+          "spell",
+          "location"
+        ],
+        "selection_order_mode": "manual"
+      },
+      "icon_id": "mage_dimension_swap",
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        100,
+        250,
+        500,
+        800,
+        1200,
+        1700,
+        2300
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "agility": 50,
+        "intelligence": 90,
+        "willpower": 40
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_dispel_magic",
+      "icon_id": "mage_dispel_magic",
+      "display_name": "解除魔法",
+      "description": "解除一个目标身上的魔法效果：友方目标移除可驱散减益，敌方目标移除可驱散增益；也可按虹光法球规则破解紫色层。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "support",
+        "debuff",
+        "breaker",
+        "dispel"
+      ],
+      "level_description_template": "解除{count}个魔法状态。消耗{ap}AP/{mp}法力，射程{range}格，冷却{cooldown}TU",
+      "level_description_configs": {
+        "0": {
+          "ap": "2",
+          "cooldown": "10",
+          "count": "1",
+          "mp": "60",
+          "range": "6"
+        },
+        "1": {
+          "ap": "2",
+          "cooldown": "10",
+          "count": "1",
+          "mp": "60",
+          "range": "6"
+        },
+        "2": {
+          "ap": "2",
+          "cooldown": "10",
+          "count": "1",
+          "mp": "60",
+          "range": "6"
+        },
+        "3": {
+          "ap": "2",
+          "cooldown": "10",
+          "count": "2",
+          "mp": "60",
+          "range": "7"
+        },
+        "4": {
+          "ap": "2",
+          "cooldown": "10",
+          "count": "2",
+          "mp": "60",
+          "range": "7"
+        },
+        "5": {
+          "ap": "2",
+          "cooldown": "5",
+          "count": "3",
+          "mp": "60",
+          "range": "7"
+        },
+        "6": {
+          "ap": "2",
+          "cooldown": "5",
+          "count": "3",
+          "mp": "60",
+          "range": "7"
+        },
+        "7": {
+          "ap": "2",
+          "cooldown": "5",
+          "count": "4",
+          "mp": "60",
+          "range": "8"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_dispel_magic",
+        "target_team_filter": "any",
+        "range_value": 6,
+        "ap_cost": 2,
+        "mp_cost": 60,
+        "cooldown_tu": 10,
+        "effect_defs": [
+          {
+            "effect_type": "dispel_magic",
+            "max_skill_level": 0,
+            "power": 1,
+            "payload": {
+              "breaks_barrier_layer": "violet"
+            },
+            "max_status_removed": 1,
+            "effect_categories": [
+              "antimagic"
+            ],
+            "effect_target_team_filter": "any"
+          },
+          {
+            "effect_type": "dispel_magic",
+            "min_skill_level": 1,
+            "max_skill_level": 2,
+            "power": 1,
+            "payload": {
+              "breaks_barrier_layer": "violet"
+            },
+            "max_status_removed": 1,
+            "effect_categories": [
+              "antimagic"
+            ],
+            "effect_target_team_filter": "any"
+          },
+          {
+            "effect_type": "dispel_magic",
+            "min_skill_level": 3,
+            "max_skill_level": 4,
+            "power": 2,
+            "payload": {
+              "breaks_barrier_layer": "violet"
+            },
+            "max_status_removed": 2,
+            "effect_categories": [
+              "antimagic"
+            ],
+            "effect_target_team_filter": "any"
+          },
+          {
+            "effect_type": "dispel_magic",
+            "min_skill_level": 5,
+            "max_skill_level": 6,
+            "power": 3,
+            "payload": {
+              "breaks_barrier_layer": "violet"
+            },
+            "max_status_removed": 3,
+            "effect_categories": [
+              "antimagic"
+            ],
+            "effect_target_team_filter": "any"
+          },
+          {
+            "effect_type": "dispel_magic",
+            "min_skill_level": 7,
+            "power": 4,
+            "payload": {
+              "breaks_barrier_layer": "violet"
+            },
+            "max_status_removed": 4,
+            "effect_categories": [
+              "antimagic"
+            ],
+            "effect_target_team_filter": "any"
+          }
+        ],
+        "level_overrides": {
+          "3": {
+            "range_value": 7
+          },
+          "5": {
+            "cooldown_tu": 5,
+            "range_value": 7
+          },
+          "7": {
+            "range_value": 8
+          }
+        },
+        "mastery_trigger_mode": "effect_applied",
+        "ai_tags": [
+          "support",
+          "debuff",
+          "breaker",
+          "dispel"
+        ],
+        "delivery_categories": [
+          "spell",
+          "antimagic"
+        ]
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6500,
+        9500,
+        13000
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "intelligence": 100,
+        "perception": 30,
+        "willpower": 50
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_frost_bolt",
+      "icon_id": "mage_frost_bolt",
+      "display_name": "霜击术",
+      "description": "以低耗法力向射程内一名可见敌人发射霜矢，进行一次接触AC法术攻击。命中造成冰冻伤害并施加缓速，使目标移动耗费\u002B1；缓速只刷新持续时间，不叠加。选定目标后，选择一个使你远离目标的正交方向：无论攻击命中、落空或击倒目标，结算后都沿该方向直线后撤最多1格。后撤不消耗移动力，不能转弯或绕路，受阻时停在阻挡前；无法主动移动时不能使用。魔法投射物会被相应屏障阻挡。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "ice",
+        "control",
+        "mobility",
+        "output"
+      ],
+      "level_description_template": "射程{range}，进行接触AC法术攻击{hit}；命中造成{dmg}冰冻伤害并施加缓速（移动耗费\u002B1，持续{slow_duration}TU），结算后后撤最多1格。消耗1AP/{mp}法力，冷却{cooldown}TU",
+      "level_description_configs": {
+        "0": {
+          "cooldown": "180",
+          "dmg": "1D6",
+          "hit": "",
+          "mp": "25",
+          "range": "4",
+          "slow_duration": "60"
+        },
+        "1": {
+          "cooldown": "180",
+          "dmg": "1D6",
+          "hit": "，攻击检定\u002B1",
+          "mp": "25",
+          "range": "4",
+          "slow_duration": "60"
+        },
+        "2": {
+          "cooldown": "180",
+          "dmg": "1D6",
+          "hit": "，攻击检定\u002B1",
+          "mp": "20",
+          "range": "4",
+          "slow_duration": "60"
+        },
+        "3": {
+          "cooldown": "180",
+          "dmg": "2D6",
+          "hit": "，攻击检定\u002B1",
+          "mp": "20",
+          "range": "4",
+          "slow_duration": "60"
+        },
+        "4": {
+          "cooldown": "180",
+          "dmg": "2D6",
+          "hit": "，攻击检定\u002B1",
+          "mp": "20",
+          "range": "5",
+          "slow_duration": "60"
+        },
+        "5": {
+          "cooldown": "160",
+          "dmg": "2D6",
+          "hit": "，攻击检定\u002B1",
+          "mp": "20",
+          "range": "5",
+          "slow_duration": "60"
+        },
+        "6": {
+          "cooldown": "160",
+          "dmg": "2D6",
+          "hit": "，攻击检定\u002B1",
+          "mp": "20",
+          "range": "5",
+          "slow_duration": "80"
+        },
+        "7": {
+          "cooldown": "160",
+          "dmg": "3D6",
+          "hit": "，攻击检定\u002B1",
+          "mp": "20",
+          "range": "5",
+          "slow_duration": "80"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_frost_bolt",
+        "range_value": 4,
+        "mp_cost": 25,
+        "cooldown_tu": 180,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "max_skill_level": 2,
+            "payload": {},
+            "damage_tag": "freeze",
+            "dice_count": 1,
+            "dice_sides": 6
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 3,
+            "max_skill_level": 6,
+            "payload": {},
+            "damage_tag": "freeze",
+            "dice_count": 2,
+            "dice_sides": 6
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 7,
+            "payload": {},
+            "damage_tag": "freeze",
+            "dice_count": 3,
+            "dice_sides": 6
+          },
+          {
+            "effect_type": "status",
+            "max_skill_level": 5,
+            "power": 1,
+            "duration_tu": 60,
+            "payload": {},
+            "display_name": "缓速",
+            "status_id": "slow"
+          },
+          {
+            "effect_type": "status",
+            "min_skill_level": 6,
+            "power": 1,
+            "duration_tu": 80,
+            "payload": {},
+            "display_name": "缓速",
+            "status_id": "slow"
+          },
+          {
+            "effect_type": "source_retreat",
+            "payload": {},
+            "source_retreat_distance": 1
+          }
+        ],
+        "level_overrides": {
+          "1": {
+            "attack_roll_bonus": 1
+          },
+          "2": {
+            "mp_cost": 20
+          },
+          "4": {
+            "range_value": 5
+          },
+          "5": {
+            "cooldown_tu": 160
+          }
+        },
+        "requires_los": true,
+        "attack_defense_mode": "touch",
+        "ai_tags": [
+          "single_target",
+          "control"
+        ],
+        "delivery_categories": [
+          "spell"
+        ],
+        "attack_delivery_kind": "projectile_spell",
+        "projectile_kind": "magical"
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6500,
+        9500,
+        13000
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "intelligence": 110,
+        "perception": 20,
+        "willpower": 50
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_molten_burst",
+      "icon_id": "mage_molten_burst",
+      "display_name": "熔爆术",
+      "description": "对一个已有火系燃烧来源的敌人，提前结算有限次数的后续燃烧伤害。已提前结算的次数从原来源扣除，不追加基础伤害、不重新豁免；原状态层数和到期时间保持不变。优先取即将到期的来源，再按结算先后取用。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "fire",
+        "output"
+      ],
+      "level_description_template": "单个敌人，最多从{sources}个火系燃烧来源提前结算合计{ticks}次，扣除对应后续结算；射程{range}，消耗1AP/{mp}法力，冷却{cooldown}TU。无可结算燃烧时不能施放。",
+      "level_description_configs": {
+        "0": {
+          "ticks": "3",
+          "sources": "1",
+          "mp": "20",
+          "cooldown": "80",
+          "range": "4"
+        },
+        "1": {
+          "ticks": "3",
+          "sources": "1",
+          "mp": "18",
+          "cooldown": "80",
+          "range": "4"
+        },
+        "2": {
+          "ticks": "3",
+          "sources": "1",
+          "mp": "18",
+          "cooldown": "80",
+          "range": "5"
+        },
+        "3": {
+          "ticks": "4",
+          "sources": "1",
+          "mp": "18",
+          "cooldown": "80",
+          "range": "5"
+        },
+        "4": {
+          "ticks": "4",
+          "sources": "1",
+          "mp": "18",
+          "cooldown": "40",
+          "range": "5"
+        },
+        "5": {
+          "ticks": "6",
+          "sources": "2",
+          "mp": "18",
+          "cooldown": "40",
+          "range": "5"
+        },
+        "6": {
+          "ticks": "6",
+          "sources": "2",
+          "mp": "16",
+          "cooldown": "40",
+          "range": "5"
+        },
+        "7": {
+          "ticks": "8",
+          "sources": "2",
+          "mp": "16",
+          "cooldown": "40",
+          "range": "5"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_molten_burst",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "area_pattern": "single",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 20,
+        "cooldown_tu": 80,
+        "attack_resolution_mode": "direct_effect",
+        "mastery_trigger_mode": "damage_dealt",
+        "mastery_amount_mode": "per_target_rank",
+        "mastery_base_amount": 1,
+        "delivery_categories": [
+          "spell"
+        ],
+        "level_overrides": {
+          "1": {
+            "mp_cost": 18
+          },
+          "2": {
+            "range_value": 5
+          },
+          "4": {
+            "cooldown_tu": 40
+          },
+          "6": {
+            "mp_cost": 16
+          }
+        },
+        "effect_defs": [
+          {
+            "effect_type": "advance_status_ticks",
+            "min_skill_level": 0,
+            "status_id": "burning",
+            "required_target_status_id": "burning",
+            "required_target_status_min_stacks": 1,
+            "effect_target_team_filter": "enemy",
+            "payload": {
+              "max_ticks": 3,
+              "max_sources": 1,
+              "required_source_tag": "fire"
+            },
+            "max_skill_level": 2
+          },
+          {
+            "effect_type": "advance_status_ticks",
+            "min_skill_level": 3,
+            "status_id": "burning",
+            "required_target_status_id": "burning",
+            "required_target_status_min_stacks": 1,
+            "effect_target_team_filter": "enemy",
+            "payload": {
+              "max_ticks": 4,
+              "max_sources": 1,
+              "required_source_tag": "fire"
+            },
+            "max_skill_level": 4
+          },
+          {
+            "effect_type": "advance_status_ticks",
+            "min_skill_level": 5,
+            "status_id": "burning",
+            "required_target_status_id": "burning",
+            "required_target_status_min_stacks": 1,
+            "effect_target_team_filter": "enemy",
+            "payload": {
+              "max_ticks": 6,
+              "max_sources": 2,
+              "required_source_tag": "fire"
+            },
+            "max_skill_level": 6
+          },
+          {
+            "effect_type": "advance_status_ticks",
+            "min_skill_level": 7,
+            "status_id": "burning",
+            "required_target_status_id": "burning",
+            "required_target_status_min_stacks": 1,
+            "effect_target_team_filter": "enemy",
+            "payload": {
+              "max_ticks": 8,
+              "max_sources": 2,
+              "required_source_tag": "fire"
+            }
+          }
+        ]
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        60,
+        80,
+        110,
+        150,
+        200,
+        270,
+        350
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "intelligence": 110,
+        "perception": 20,
+        "willpower": 50
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_phantasmal_kill",
+      "icon_id": "mage_phantasmal_kill",
+      "display_name": "怪影杀戮",
+      "description": "在战场上投射致命幻象。指定射程内一点，以 7x7 区域影响任意阵营目标；目标进行意志幻象豁免，失败或大失败会按当前生命阈值触发处决，否则承受心灵伤害与恐惧/反应封锁/震慑等状态。友方也会被纳入区域，施放前必须确认友伤风险。",
+      "max_level": 9,
+      "tags": [
+        "mage",
+        "magic",
+        "illusion",
+        "fear",
+        "psychic",
+        "execute",
+        "output",
+        "control",
+        "ultimate"
+      ],
+      "level_description_template": "射程{range}，7x7 区域。区域内所有目标进行意志幻象豁免。\n豁免失败：当前生命值不高于50点，或不高于最大生命值的25%时，立即处决；否则受到{failure_damage}心灵伤害，并获得{failure_statuses}。\n豁免大失败：当前生命值不高于最大生命值的35%时，立即处决；否则受到{critical_failure_damage}心灵伤害，并获得{critical_failure_statuses}。\n豁免成功：仍受到{success_status}影响。\n任意阵营都会受到影响，存在{friendly_fire_risk}。消耗{ap}AP/{mp}法力/{aura}斗气，冷却{cooldown}TU",
+      "level_description_configs": {
+        "0": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "1": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "2": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "3": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "4": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "5": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "6": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "7": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "8": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        },
+        "9": {
+          "ap": "3",
+          "area": "7x7",
+          "aura": "2",
+          "cooldown": "600",
+          "critical_failure_damage": "10D6",
+          "critical_failure_statuses": "恐惧90TU与震慑30TU",
+          "failure_damage": "6D6",
+          "failure_statuses": "恐惧60TU与反应封锁30TU",
+          "friendly_fire_risk": "友伤风险",
+          "mp": "2000",
+          "range": "12",
+          "success_status": "余悸30TU"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_phantasmal_kill",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "range_value": 12,
+        "area_pattern": "square",
+        "ap_cost": 3,
+        "mp_cost": 2000,
+        "cooldown_tu": 600,
+        "effect_defs": [
+          {
+            "effect_type": "graded_save_execute",
+            "payload": {
+              "critical_failure_damage_dice_count": 10,
+              "critical_failure_damage_dice_sides": 6,
+              "critical_failure_execute_threshold_max_hp_percent": 35,
+              "critical_failure_frightened_duration_tu": 90,
+              "critical_failure_stunned_duration_tu": 30,
+              "failure_damage_dice_count": 6,
+              "failure_damage_dice_sides": 6,
+              "failure_execute_threshold_fixed": 50,
+              "failure_execute_threshold_max_hp_percent": 25,
+              "failure_frightened_duration_tu": 60,
+              "failure_reaction_lock_duration_tu": 30,
+              "profile_id": "phantasmal_kill",
+              "success_aftershock_duration_tu": 30
+            },
+            "damage_tag": "psychic",
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "effect_target_team_filter": "any",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_tag": "illusion"
+          }
+        ],
+        "area_value": 3,
+        "aura_cost": 2,
+        "ai_tags": [
+          "large_aoe",
+          "ultimate",
+          "execute",
+          "friendly_fire_risk"
+        ],
+        "delivery_categories": [
+          "spell",
+          "illusion",
+          "fear",
+          "psychic"
+        ],
+        "target_selection_mode": "single_coord"
+      },
+      "non_core_max_level": 7,
+      "mastery_curve": [
+        360,
+        900,
+        1980,
+        3600,
+        5760,
+        8600,
+        12000,
+        16000,
+        21000
+      ],
+      "growth_tier": "ultimate",
+      "attribute_growth_progress": {
+        "intelligence": 160,
+        "willpower": 80
+      },
+      "template": "growth_tier_ultimate"
+    },
+    {
+      "skill_id": "mage_prismatic_sphere",
+      "icon_id": "mage_prismatic_sphere",
+      "display_name": "虹光法球",
+      "description": "以施法者所在格为中心，创造覆盖5×5格正方形范围的固定虹光法球。施法者可自由出入，但不能隔着法球攻击或施法；其他单位穿越时依次承受七层效果。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "defense",
+        "control"
+      ],
+      "level_description_template": "创造固定虹光法球（5×5格正方形，持续{duration}TU）。消耗{ap}AP/{mp}法力，冷却{cooldown}TU。",
+      "level_description_configs": {
+        "0": {
+          "ap": "3",
+          "cooldown": "30",
+          "duration": "120",
+          "mp": "160"
+        },
+        "1": {
+          "ap": "3",
+          "cooldown": "30",
+          "duration": "120",
+          "mp": "160"
+        },
+        "2": {
+          "ap": "3",
+          "cooldown": "30",
+          "duration": "120",
+          "mp": "160"
+        },
+        "3": {
+          "ap": "3",
+          "cooldown": "30",
+          "duration": "120",
+          "mp": "160"
+        },
+        "4": {
+          "ap": "3",
+          "cooldown": "30",
+          "duration": "120",
+          "mp": "160"
+        },
+        "5": {
+          "ap": "3",
+          "cooldown": "30",
+          "duration": "120",
+          "mp": "160"
+        },
+        "6": {
+          "ap": "3",
+          "cooldown": "30",
+          "duration": "120",
+          "mp": "160"
+        },
+        "7": {
+          "ap": "3",
+          "cooldown": "30",
+          "duration": "120",
+          "mp": "160"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_prismatic_sphere",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "area_pattern": "self",
+        "ap_cost": 3,
+        "mp_cost": 160,
+        "cooldown_tu": 30,
+        "effect_defs": [
+          {
+            "effect_type": "layered_barrier",
+            "duration_tu": 120,
+            "payload": {
+              "area_pattern": "square",
+              "profile_id": "prismatic_sphere",
+              "radius_cells": 2,
+              "save_dc": 16
+            },
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_tag": "magic"
+          }
+        ],
+        "mastery_trigger_mode": "effect_applied",
+        "delivery_categories": [
+          "spell",
+          "force_effect"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6500,
+        9500,
+        13000
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "constitution": 20,
+        "intelligence": 100,
+        "willpower": 60
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "mage_rampart_raise",
+      "icon_id": "mage_rampart_raise",
+      "display_name": "升墙术",
+      "description": "升起地形屏障，提供短墙、单柱高地或双格掩体三种形态，用于切线与保护后排。",
+      "max_level": 7,
+      "tags": [
+        "mage",
+        "magic",
+        "earth",
+        "terrain"
+      ],
+      "level_description_template": "升起地形屏障，可在短墙、单柱高地或双格掩体中选择形态。消耗{ap}AP/{mp}法力，冷却{cooldown}TU",
+      "level_description_configs": {
+        "0": {
+          "ap": "2",
+          "cooldown": "15",
+          "duration": "60",
+          "hit": "\u002B0",
+          "mp": "80",
+          "range": "4"
+        },
+        "1": {
+          "ap": "2",
+          "cooldown": "15",
+          "duration": "60",
+          "hit": "\u002B0",
+          "mp": "80",
+          "range": "4"
+        },
+        "2": {
+          "ap": "2",
+          "cooldown": "15",
+          "duration": "60",
+          "hit": "\u002B0",
+          "mp": "80",
+          "range": "4"
+        },
+        "3": {
+          "ap": "2",
+          "cooldown": "15",
+          "duration": "80",
+          "hit": "\u002B0",
+          "mp": "80",
+          "range": "5"
+        },
+        "4": {
+          "ap": "2",
+          "cooldown": "15",
+          "duration": "80",
+          "hit": "\u002B0",
+          "mp": "80",
+          "range": "5"
+        },
+        "5": {
+          "ap": "2",
+          "cooldown": "10",
+          "duration": "100",
+          "hit": "\u002B0",
+          "mp": "80",
+          "range": "5"
+        },
+        "6": {
+          "ap": "2",
+          "cooldown": "10",
+          "duration": "100",
+          "hit": "\u002B0",
+          "mp": "80",
+          "range": "5"
+        },
+        "7": {
+          "ap": "2",
+          "cooldown": "10",
+          "duration": "120",
+          "hit": "\u002B0",
+          "mp": "80",
+          "range": "6"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "mage_rampart_raise",
+        "target_mode": "ground",
+        "range_value": 4,
+        "area_pattern": "line",
+        "ap_cost": 2,
+        "mp_cost": 80,
+        "cooldown_tu": 15,
+        "effect_defs": [
+          {
+            "effect_type": "height_delta",
+            "max_skill_level": 0,
+            "payload": {},
+            "height_delta": 1
+          },
+          {
+            "effect_type": "height_delta",
+            "min_skill_level": 1,
+            "max_skill_level": 2,
+            "payload": {},
+            "height_delta": 1
+          },
+          {
+            "effect_type": "height_delta",
+            "min_skill_level": 3,
+            "max_skill_level": 4,
+            "payload": {},
+            "height_delta": 2
+          },
+          {
+            "effect_type": "height_delta",
+            "min_skill_level": 5,
+            "max_skill_level": 6,
+            "payload": {},
+            "height_delta": 2
+          },
+          {
+            "effect_type": "height_delta",
+            "min_skill_level": 7,
+            "payload": {},
+            "height_delta": 3
+          }
+        ],
+        "level_overrides": {
+          "3": {
+            "range_value": 5
+          },
+          "5": {
+            "cooldown_tu": 10,
+            "range_value": 5
+          },
+          "7": {
+            "range_value": 6
+          }
+        },
+        "area_value": 1,
+        "mastery_trigger_mode": "effect_applied",
+        "delivery_categories": [
+          "spell"
+        ],
+        "cast_variants": [
+          {
+            "variant_id": "short_wall",
+            "display_name": "短墙",
+            "description": "提供短距离切线屏障。"
+          },
+          {
+            "variant_id": "pillar",
+            "display_name": "单柱高地",
+            "description": "制造单点高地支撑。"
+          },
+          {
+            "variant_id": "double_cover",
+            "display_name": "双格掩体",
+            "description": "形成双格掩体屏障。"
+          }
+        ]
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6500,
+        9500,
+        13000
+      ],
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "constitution": 50,
+        "intelligence": 100,
+        "willpower": 30
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "saint_blade_combo",
+      "display_name": "圣剑连斩",
+      "description": "连击与斗气斩的复合升级技能。当前记录循环追击与非破坏式合并语义。",
+      "max_level": 5,
+      "tags": [
+        "warrior",
+        "melee",
+        "combo",
+        "aura"
+      ],
+      "combat_profile": {
+        "skill_id": "saint_blade_combo",
+        "animation_profile_id": "saint_blade_combo",
+        "ap_cost": 2,
+        "cooldown_tu": 15,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "max_skill_level": 2,
+            "payload": {},
+            "dice_count": 1,
+            "dice_sides": 6,
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 3,
+            "max_skill_level": 4,
+            "payload": {},
+            "dice_count": 1,
+            "dice_sides": 8,
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 5,
+            "payload": {},
+            "dice_count": 1,
+            "dice_sides": 10,
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true
+          },
+          {
+            "effect_type": "repeat_attack_until_fail",
+            "payload": {
+              "follow_up_cost_multiplier": 2.0,
+              "follow_up_attack_penalty": 2,
+              "penalty_free_stages_by_level": {
+                "1": 1,
+                "3": 2,
+                "5": 3
+              },
+              "same_target_only": true,
+              "stop_on_insufficient_resource": true
+            },
+            "follow_up_damage_multiplier_percent": 200
+          }
+        ],
+        "aura_cost": 1,
+        "mastery_trigger_mode": "weapon_attack_quality"
+      },
+      "icon_id": "saint_blade_combo",
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        360,
+        900,
+        1980,
+        3600,
+        5760
+      ],
+      "unlock_mode": "composite_upgrade",
+      "knowledge_requirements": [
+        "compania_family_legacy"
+      ],
+      "skill_level_requirements": {
+        "warrior_aura_slash": 5,
+        "warrior_combo_strike": 5
+      },
+      "achievement_requirements": [
+        "six_hit_combo"
+      ],
+      "upgrade_source_skill_ids": [
+        "warrior_combo_strike",
+        "warrior_aura_slash"
+      ],
+      "core_skill_transition_mode": "replace_sources_with_result",
+      "growth_tier": "ultimate",
+      "attribute_growth_progress": {
+        "agility": 80,
+        "strength": 80,
+        "willpower": 80
+      },
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "titan_colossus_form",
+      "icon_id": "titan_colossus_form",
+      "display_name": "Titan Colossus Form",
+      "description": "Briefly manifest a larger titan body during battle, increasing body size to huge until the form expires.",
+      "learn_source": "ascension",
+      "tags": [
+        "titan",
+        "ascension",
+        "giant_form",
+        "self",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "titan_colossus_form",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "cooldown_tu": 200,
+        "effect_defs": [
+          {
+            "effect_type": "body_size_category_override",
+            "duration_tu": 80,
+            "payload": {},
+            "status_id": "titan_giant_form",
+            "body_size_category": "huge"
+          }
+        ],
+        "stamina_cost": 18,
+        "mastery_trigger_mode": "effect_applied",
+        "target_selection_mode": "self"
+      },
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "warrior_combat_recovery_heal",
+      "icon_id": "warrior_combat_recovery_heal",
+      "display_name": "战斗回复",
+      "description": "恢复自身HP。",
+      "max_level": 7,
+      "tags": [
+        "warrior",
+        "melee",
+        "recovery"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_combat_recovery_heal",
+        "range_value": 0,
+        "cooldown_tu": 100,
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "power": 2,
+            "payload": {
+              "con_mod_heal": true
+            },
+            "dice_count": 1,
+            "dice_sides": 8
+          }
+        ],
+        "level_overrides": {
+          "3": {
+            "stamina_cost": 18
+          }
+        },
+        "stamina_cost": 28
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        160,
+        400,
+        900,
+        1600,
+        2600,
+        3800,
+        5300
+      ],
+      "growth_tier": "intermediate",
+      "attribute_growth_progress": {
+        "constitution": 80,
+        "willpower": 40
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "warrior_crack_strike",
+      "icon_id": "warrior_crack_strike",
+      "display_name": "裂阶砸击",
+      "description": "猛击地面，造成伤害并改变目标格地形。",
+      "max_level": 3,
+      "tags": [
+        "warrior",
+        "melee",
+        "terrain"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_crack_strike",
+        "cooldown_tu": 80,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true
+          },
+          {
+            "effect_type": "terrain_replace_to",
+            "payload": {},
+            "terrain_replace_to": "gravel"
+          }
+        ],
+        "stamina_cost": 14,
+        "mastery_trigger_mode": "weapon_attack_quality"
+      },
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        100,
+        250,
+        550
+      ],
+      "growth_tier": "basic",
+      "attribute_growth_progress": {
+        "strength": 60
+      },
+      "template": "max_level_3"
+    },
+    {
+      "skill_id": "warrior_double_strike",
+      "icon_id": "warrior_double_strike",
+      "display_name": "双重打击",
+      "description": "连续两次近战攻击，每段独立命中检定。",
+      "max_level": 5,
+      "tags": [
+        "warrior",
+        "melee",
+        "output"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_double_strike",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "max_skill_level": 3,
+            "payload": {},
+            "dice_count": 1,
+            "dice_sides": 4,
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 4,
+            "payload": {},
+            "dice_count": 1,
+            "dice_sides": 6,
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true
+          },
+          {
+            "effect_type": "fixed_repeat_attack",
+            "payload": {},
+            "stop_on_miss": false,
+            "fixed_attack_count": 2
+          }
+        ],
+        "level_overrides": {
+          "1": {
+            "attack_roll_bonus": 1
+          },
+          "5": {
+            "stamina_cost": 20
+          }
+        },
+        "stamina_cost": 25
+      },
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        160,
+        400,
+        900,
+        1600,
+        2600
+      ],
+      "growth_tier": "basic",
+      "attribute_growth_progress": {
+        "constitution": 25,
+        "strength": 35
+      },
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "warrior_formation_eye",
+      "icon_id": "warrior_formation_eye",
+      "display_name": "阵眼加固",
+      "description": "指定一格为阵眼，友军站在其上获得防御增益。",
+      "max_level": 3,
+      "tags": [
+        "warrior",
+        "melee",
+        "terrain",
+        "team"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_formation_eye",
+        "target_mode": "ground",
+        "range_value": 3,
+        "cooldown_tu": 160,
+        "effect_defs": [
+          {
+            "effect_type": "terrain_effect",
+            "duration_tu": 80,
+            "payload": {},
+            "terrain_effect_id": "formation_eye",
+            "tick_interval_tu": 40
+          }
+        ],
+        "stamina_cost": 14,
+        "mastery_trigger_mode": "effect_applied"
+      },
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        100,
+        250,
+        550
+      ],
+      "growth_tier": "basic",
+      "attribute_growth_progress": {
+        "constitution": 20,
+        "willpower": 40
+      },
+      "template": "max_level_3"
+    },
+    {
+      "skill_id": "warrior_guard_break",
+      "icon_id": "warrior_guard_break",
+      "display_name": "摧甲击",
+      "description": "以近战武器或近战型天生武器进行一次标准武器攻击；若目标穿戴身体护甲，命中后迫使其进行力量豁免，失败则损伤护甲耐久，归零时摧毁护甲。",
+      "max_level": 5,
+      "tags": [
+        "warrior",
+        "melee",
+        "breaker"
+      ],
+      "level_description_template": "摧甲击：需要近战武器或近战型天生武器。选择武器射程内一名敌人，进行一次标准武器攻击。命中造成当前武器伤害；若目标穿戴身体护甲，则迫使其进行DC 12力量豁免，装备稀有度会提高该豁免。失败时，身体护甲损失{durability}点耐久。耐久归零时护甲被摧毁并立即失去其全部效果。暴击不会增加耐久损失。未穿戴身体护甲时耐久效果无效。攻击检定{hit}，消耗{ap} AP/{stamina}体力，冷却{cooldown} TU。",
+      "level_description_configs": {
+        "0": {
+          "ap": "1",
+          "cooldown": "60",
+          "durability": "12",
+          "hit": "\u002B0",
+          "stamina": "20"
+        },
+        "1": {
+          "ap": "1",
+          "cooldown": "60",
+          "durability": "12",
+          "hit": "\u002B1",
+          "stamina": "20"
+        },
+        "2": {
+          "ap": "1",
+          "cooldown": "60",
+          "durability": "12",
+          "hit": "\u002B1",
+          "stamina": "18"
+        },
+        "3": {
+          "ap": "1",
+          "cooldown": "60",
+          "durability": "16",
+          "hit": "\u002B1",
+          "stamina": "18"
+        },
+        "4": {
+          "ap": "1",
+          "cooldown": "50",
+          "durability": "16",
+          "hit": "\u002B1",
+          "stamina": "18"
+        },
+        "5": {
+          "ap": "1",
+          "cooldown": "50",
+          "durability": "20",
+          "hit": "\u002B2",
+          "stamina": "18"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "warrior_guard_break",
+        "range_value": 0,
+        "cooldown_tu": 60,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true,
+            "resolve_as_weapon_attack": true
+          },
+          {
+            "effect_type": "equipment_durability_damage",
+            "max_skill_level": 2,
+            "power": 12,
+            "payload": {
+              "target_slots": [
+                "body"
+              ]
+            },
+            "require_damage_applied": true,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 12,
+            "save_ability": "strength",
+            "save_tag": "equipment_disjunction"
+          },
+          {
+            "effect_type": "equipment_durability_damage",
+            "min_skill_level": 3,
+            "max_skill_level": 4,
+            "power": 16,
+            "payload": {
+              "target_slots": [
+                "body"
+              ]
+            },
+            "require_damage_applied": true,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 12,
+            "save_ability": "strength",
+            "save_tag": "equipment_disjunction"
+          },
+          {
+            "effect_type": "equipment_durability_damage",
+            "min_skill_level": 5,
+            "power": 20,
+            "payload": {
+              "target_slots": [
+                "body"
+              ]
+            },
+            "require_damage_applied": true,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 12,
+            "save_ability": "strength",
+            "save_tag": "equipment_disjunction"
+          }
+        ],
+        "level_overrides": {
+          "1": {
+            "attack_roll_bonus": 1
+          },
+          "2": {
+            "stamina_cost": 18
+          },
+          "4": {
+            "cooldown_tu": 50
+          },
+          "5": {
+            "attack_roll_bonus": 2
+          }
+        },
+        "stamina_cost": 20,
+        "mastery_trigger_mode": "damage_dealt",
+        "allows_natural_weapon": true
+      },
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        160,
+        400,
+        900,
+        1600,
+        2600
+      ],
+      "growth_tier": "intermediate",
+      "attribute_growth_progress": {
+        "perception": 60,
+        "strength": 60
+      },
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "warrior_guard_rotation",
+      "icon_id": "warrior_guard_rotation",
+      "display_name": "守备轮换",
+      "description": "为周围友军恢复体力，清除迟缓。",
+      "max_level": 3,
+      "tags": [
+        "warrior",
+        "melee",
+        "team",
+        "recovery"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_guard_rotation",
+        "target_mode": "ground",
+        "target_team_filter": "ally",
+        "range_value": 0,
+        "area_pattern": "radius",
+        "cooldown_tu": 160,
+        "effect_defs": [
+          {
+            "effect_type": "stamina_restore",
+            "payload": {},
+            "dice_count": 8,
+            "dice_sides_base": 4,
+            "dice_sides_per_constitution_mod": 2,
+            "dice_sides_per_willpower_mod": 1
+          },
+          {
+            "effect_type": "erase_status",
+            "payload": {},
+            "status_id": "slow"
+          }
+        ],
+        "area_value": 2,
+        "stamina_cost": 18,
+        "mastery_trigger_mode": "effect_applied"
+      },
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        100,
+        250,
+        550
+      ],
+      "growth_tier": "basic",
+      "attribute_growth_progress": {
+        "constitution": 30,
+        "willpower": 30
+      },
+      "template": "max_level_3"
+    },
+    {
+      "skill_id": "warrior_last_stand",
+      "display_name": "不屈",
+      "description": "死战不退的肉体极限。进入战斗时自动获得免死标记，首次 HP 降至 0 时阻止死亡并立即恢复生命。Lv5 触发时清除所有负面状态；Lv7 触发后获得持续 90 TU 的所有伤害-1 效果。",
+      "skill_type": "passive",
+      "max_level": 7,
+      "tags": [
+        "warrior",
+        "melee",
+        "survival"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_last_stand",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mastery_trigger_mode": "effect_applied",
+        "target_selection_mode": "self",
+        "passive_effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {
+              "source_skill_id": "warrior_last_stand"
+            },
+            "status_id": "death_ward",
+            "trigger_condition": "battle_start"
+          },
+          {
+            "effect_type": "heal_fatal",
+            "payload": {},
+            "trigger_condition": "on_fatal_damage",
+            "trigger_status_id": "death_ward"
+          },
+          {
+            "effect_type": "erase_status",
+            "payload": {},
+            "trigger_condition": "on_fatal_damage",
+            "trigger_status_id": "death_ward"
+          },
+          {
+            "effect_type": "cleanse_harmful",
+            "min_skill_level": 5,
+            "payload": {},
+            "trigger_condition": "on_fatal_damage",
+            "trigger_status_id": "death_ward"
+          },
+          {
+            "effect_type": "status",
+            "min_skill_level": 7,
+            "duration_tu": 90,
+            "payload": {},
+            "status_id": "last_stand_active",
+            "trigger_condition": "on_fatal_damage",
+            "trigger_status_id": "death_ward",
+            "passive_reduction": 1
+          }
+        ]
+      },
+      "icon_id": "warrior_last_stand",
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        60,
+        150,
+        350,
+        600,
+        900,
+        1200,
+        1600
+      ],
+      "skill_level_requirements": {
+        "warrior_battle_recovery": 3
+      },
+      "attribute_requirements": {
+        "constitution": 14,
+        "willpower": 14
+      },
+      "mastery_sources": [
+        "last_stand_triggered",
+        "critical_survival"
+      ],
+      "growth_tier": "intermediate",
+      "attribute_growth_progress": {
+        "constitution": 80,
+        "willpower": 40
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "warrior_over_shoulder",
+      "icon_id": "warrior_over_shoulder",
+      "display_name": "借势越肩",
+      "description": "攻击相邻敌人；命中后越过目标，落到其正后方。若落点、墙体、高差或屏障阻挡路径，则无法施放。",
+      "max_level": 5,
+      "tags": [
+        "warrior",
+        "melee",
+        "mobility"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_over_shoulder",
+        "cooldown_tu": 40,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "max_skill_level": 3,
+            "payload": {},
+            "dice_count": 1,
+            "dice_sides": 4,
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true
+          },
+          {
+            "effect_type": "damage",
+            "min_skill_level": 4,
+            "payload": {},
+            "dice_count": 1,
+            "dice_sides": 6,
+            "add_weapon_dice": true,
+            "requires_weapon": true,
+            "use_weapon_physical_damage_tag": true
+          },
+          {
+            "effect_type": "vault_behind_target",
+            "payload": {}
+          }
+        ],
+        "level_overrides": {
+          "3": {
+            "stamina_cost": 25
+          }
+        },
+        "weapon_range_policy": "configured",
+        "stamina_cost": 35
+      },
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        100,
+        250,
+        550,
+        1000,
+        1600
+      ],
+      "growth_tier": "basic",
+      "attribute_growth_progress": {
+        "agility": 40,
+        "strength": 20
+      },
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "warrior_qi_dash",
+      "icon_id": "warrior_qi_dash",
+      "display_name": "斗气冲刺",
+      "description": "沿直线冲刺，对路径上敌人造成伤害。",
+      "max_level": 3,
+      "tags": [
+        "warrior",
+        "melee",
+        "mobility",
+        "qi",
+        "aoe"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_qi_dash",
+        "target_mode": "ground",
+        "range_value": 4,
+        "cooldown_tu": 80,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "power": 8,
+            "payload": {},
+            "damage_tag": "magic"
+          },
+          {
+            "effect_type": "charge",
+            "payload": {}
+          }
+        ],
+        "attack_roll_bonus": -5,
+        "aura_cost": 20,
+        "mastery_trigger_mode": "weapon_attack_quality"
+      },
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        100,
+        250,
+        550
+      ],
+      "growth_tier": "intermediate",
+      "attribute_growth_progress": {
+        "agility": 60,
+        "strength": 60
+      },
+      "template": "max_level_3"
+    },
+    {
+      "skill_id": "warrior_rock_armor",
+      "icon_id": "warrior_rock_armor",
+      "display_name": "巨岩护甲",
+      "description": "召唤岩石护盾保护自身，但会降低移动力。",
+      "max_level": 3,
+      "tags": [
+        "warrior",
+        "melee",
+        "defense"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_rock_armor",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "cooldown_tu": 160,
+        "effect_defs": [
+          {
+            "effect_type": "shield",
+            "duration_tu": 40,
+            "payload": {},
+            "dice_count": 10,
+            "dice_sides_base": 4,
+            "dice_sides_per_constitution_mod": 1
+          },
+          {
+            "effect_type": "status",
+            "power": 1,
+            "duration_tu": 80,
+            "payload": {},
+            "status_id": "slow"
+          }
+        ],
+        "aura_cost": 25,
+        "mastery_trigger_mode": "effect_applied",
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 3,
+      "mastery_curve": [
+        100,
+        250,
+        550
+      ],
+      "growth_tier": "intermediate",
+      "attribute_growth_progress": {
+        "constitution": 120
+      },
+      "template": "max_level_3"
+    },
+    {
+      "skill_id": "warrior_toughness",
+      "icon_id": "warrior_toughness",
+      "display_name": "强健",
+      "description": "战士基础被动。纯人物生命值 \u002B20%；战斗中体力自然恢复提高 50%。装备与临时技能效果提供的生命上限不被放大。",
+      "skill_type": "passive",
+      "learn_source": "profession",
+      "tags": [
+        "warrior",
+        "passive",
+        "survival"
+      ],
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        1
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "character_hp_max_percent_bonus",
+          "value": 20,
+          "source_type": "skill",
+          "source_id": "warrior_toughness"
+        },
+        {
+          "attribute_id": "stamina_recovery_percent_bonus",
+          "value": 50,
+          "source_type": "skill",
+          "source_id": "warrior_toughness"
+        }
+      ]
+    },
+    {
+      "skill_id": "warrior_unbending_rise",
+      "icon_id": "warrior_unbending_rise",
+      "display_name": "不屈复起",
+      "description": "濒死时保留1HP并获得格挡。",
+      "skill_type": "passive",
+      "max_level": 7,
+      "tags": [
+        "warrior",
+        "melee",
+        "survival"
+      ],
+      "combat_profile": {
+        "skill_id": "warrior_unbending_rise",
+        "range_value": 0,
+        "cooldown_tu": 120,
+        "level_overrides": {
+          "3": {
+            "aura_cost": 24
+          }
+        },
+        "aura_cost": 30,
+        "passive_effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {
+              "source_skill_id": "warrior_unbending_rise"
+            },
+            "status_id": "death_ward",
+            "trigger_condition": "battle_start"
+          },
+          {
+            "effect_type": "heal_fatal",
+            "payload": {},
+            "trigger_condition": "on_fatal_damage",
+            "trigger_status_id": "death_ward"
+          },
+          {
+            "effect_type": "erase_status",
+            "payload": {},
+            "trigger_condition": "on_fatal_damage",
+            "trigger_status_id": "death_ward"
+          }
+        ]
+      },
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        160,
+        400,
+        900,
+        1600,
+        2600,
+        3800,
+        5300
+      ],
+      "growth_tier": "intermediate",
+      "attribute_growth_progress": {
+        "constitution": 80,
+        "willpower": 40
+      },
+      "template": "max_level_7"
+    },
+    {
+      "skill_id": "warrior_whirlwind_slash",
+      "display_name": "旋风斩",
+      "description": "向指定地格冲锋，每次成功前进后对周边敌人触发武器攻击。",
+      "max_level": 9,
+      "tags": [
+        "warrior",
+        "melee",
+        "aoe",
+        "mobility"
+      ],
+      "level_description_template": "冲锋距离{range_value}{{?attack_roll_bonus}}，攻击检定{attack_roll_bonus}{{/attack_roll_bonus}}，冷却{cooldown_tu}TU，消耗{ap_cost}AP/{stamina_cost}体力/{{?aura_cost}}{aura_cost}斗气{{/aura_cost}}。每进一步对周边敌人触发武器攻击。{{?stagger}}被连续命中超过3次的敌人陷入踓跄。{{/stagger}}",
+      "level_description_configs": {
+        "7": {
+          "attack_roll_bonus": ""
+        },
+        "8": {
+          "attack_roll_bonus": "\u002B1"
+        },
+        "9": {
+          "attack_roll_bonus": "\u002B1",
+          "stagger": "true"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "warrior_whirlwind_slash",
+        "target_mode": "ground",
+        "range_value": 3,
+        "cooldown_tu": 120,
+        "level_overrides": {
+          "1": {
+            "attack_roll_bonus": -3,
+            "range_value": 4
+          },
+          "2": {
+            "cooldown_tu": 110,
+            "attack_roll_bonus": -3
+          },
+          "3": {
+            "cooldown_tu": 110,
+            "attack_roll_bonus": -2,
+            "range_value": 5
+          },
+          "4": {
+            "cooldown_tu": 100,
+            "attack_roll_bonus": -2
+          },
+          "5": {
+            "cooldown_tu": 100,
+            "attack_roll_bonus": -1,
+            "range_value": 6
+          },
+          "6": {
+            "cooldown_tu": 90,
+            "attack_roll_bonus": -1
+          },
+          "7": {
+            "cooldown_tu": 90,
+            "attack_roll_bonus": 0
+          },
+          "8": {
+            "cooldown_tu": 90,
+            "attack_roll_bonus": 1
+          }
+        },
+        "stamina_cost": 60,
+        "attack_roll_bonus": -4,
+        "aura_cost": 100,
+        "mastery_trigger_mode": "weapon_attack_quality",
+        "cast_variants": [
+          {
+            "variant_id": "whirlwind_charge",
+            "display_name": "旋风斩",
+            "description": "冲锋至指定地格，并在成功前进的路径步骤上对周边敌人触发武器攻击。",
+            "effect_defs": [
+              {
+                "effect_type": "charge",
+                "payload": {}
+              },
+              {
+                "effect_type": "path_step_aoe",
+                "payload": {},
+                "damage_tag": "physical_slash",
+                "add_weapon_dice": true,
+                "requires_weapon": true,
+                "use_weapon_physical_damage_tag": true,
+                "resolve_as_weapon_attack": true,
+                "allow_repeat_hits_across_steps": true,
+                "path_step_log_label": "旋斩",
+                "repeat_hit_status_id": "staggered",
+                "repeat_hit_status_threshold": 4,
+                "repeat_hit_status_min_skill_level": 9,
+                "repeat_hit_status_duration_tu": 60,
+                "repeat_hit_status_log_template": "{target} 被{skill}连续命中 {hit_count} 次，陷入踉跄。"
+              }
+            ]
+          }
+        ]
+      },
+      "icon_id": "warrior_whirlwind_slash",
+      "non_core_max_level": 7,
+      "mastery_curve": [
+        240,
+        600,
+        1320,
+        2400,
+        3840,
+        5640,
+        7800,
+        10320,
+        13200
+      ],
+      "learn_requirements": [
+        "charge",
+        "warrior_spin_slash"
+      ],
+      "skill_level_requirements": {
+        "charge": 5,
+        "warrior_spin_slash": 5
+      },
+      "growth_tier": "advanced",
+      "attribute_growth_progress": {
+        "agility": 90,
+        "strength": 90
+      },
+      "template": "max_level_9"
+    },
+    {
+      "skill_id": "weapon_axe_executioner_judgment_resolution",
+      "icon_id": "weapon_axe_executioner_judgment_resolution",
+      "display_name": "判决结算",
+      "description": "处刑者之斧内部判决结算。",
+      "learn_source": "internal",
+      "tags": [
+        "internal",
+        "equipment",
+        "executioner",
+        "execute"
+      ],
+      "combat_profile": {
+        "skill_id": "weapon_axe_executioner_judgment_resolution",
+        "effect_defs": [
+          {
+            "effect_type": "execute",
+            "min_skill_level": 1,
+            "max_skill_level": 1,
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "threshold_max_hp_ratio_percent": 100,
+            "threshold_cap_max_hp_ratio_percent": 100,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "constitution",
+            "save_tag": "execute"
+          }
+        ],
+        "attack_resolution_mode": "direct_effect"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "weapon_axe_frostbite_icebound_path",
+      "icon_id": "weapon_axe_frostbite_icebound_path",
+      "display_name": "冰封之路",
+      "description": "装备技能。选择相邻 1 格水域，将其冻结为冰层；消耗 60 体力，冷却 120TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "frostbite",
+        "weapon",
+        "terrain",
+        "freeze"
+      ],
+      "combat_profile": {
+        "skill_id": "weapon_axe_frostbite_icebound_path",
+        "target_mode": "ground",
+        "ap_cost": 0,
+        "cooldown_tu": 120,
+        "stamina_cost": 60,
+        "mastery_trigger_mode": "effect_applied",
+        "cast_variants": [
+          {
+            "variant_id": "ice_single_water",
+            "display_name": "单格冰层",
+            "description": "将相邻 1 格水域冻结为冰层。",
+            "allowed_base_terrains": [
+              "water",
+              "shallow_water",
+              "flowing_water",
+              "deep_water"
+            ],
+            "effect_defs": [
+              {
+                "effect_type": "terrain_replace",
+                "payload": {},
+                "terrain_replace_to": "ice"
+              }
+            ]
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ],
+  "family": "skill_projection_golden_fixture",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    },
+    "max_level_7": {
+      "max_level": 7
+    },
+    "growth_tier_ultimate": {
+      "growth_tier": "ultimate"
+    },
+    "max_level_5": {
+      "max_level": 5
+    },
+    "max_level_3": {
+      "max_level": 3
+    },
+    "max_level_9": {
+      "max_level": 9
+    }
+  },
+  "domain": "skills",
+  "schema": 1
+}

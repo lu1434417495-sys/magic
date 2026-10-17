@@ -74,7 +74,8 @@ internal static class BattleAiActionEvaluatorUtilities
             {
                 if (!grid.CanUnitStepBetweenAnchors(state, actor, currentCoord, neighbor))
                     continue;
-                int nextCost = currentCost + Math.Max(context.GetMoveCost(actor, neighbor), 1);
+                int nextCost = currentCost
+                    + Math.Max(context.GetMoveCost(actor, currentCoord, neighbor), 1);
                 if (nextCost > maxMovePoints)
                     continue;
                 if (

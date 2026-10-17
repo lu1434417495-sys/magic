@@ -14,6 +14,7 @@ internal static class SkillRootCombatImportValueRules
         {
             case "non_weapon": result = BattleSpellAttackDeliveryKind.NonWeapon; return true;
             case "projectile_spell": result = BattleSpellAttackDeliveryKind.ProjectileSpell; return true;
+            case "ranged_weapon": result = BattleSpellAttackDeliveryKind.RangedWeapon; return true;
             default: result = default; return false;
         }
     }
@@ -22,6 +23,7 @@ internal static class SkillRootCombatImportValueRules
     {
         BattleSpellAttackDeliveryKind.NonWeapon => "non_weapon",
         BattleSpellAttackDeliveryKind.ProjectileSpell => "projectile_spell",
+        BattleSpellAttackDeliveryKind.RangedWeapon => "ranged_weapon",
         _ => throw Unknown(value),
     };
 
@@ -722,7 +724,7 @@ internal sealed class SkillGroundPresentationStyleSchemaValues : IContentJsonSch
 internal sealed class SkillAttackDeliveryKindSchemaValues : IContentJsonSchemaStableStringValues
 {
     public IReadOnlyList<string> Values { get; } = SkillRootCombatSchemaValues.Of(
-        "non_weapon", "projectile_spell"
+        "non_weapon", "projectile_spell", "ranged_weapon"
     );
 }
 

@@ -97,6 +97,21 @@ public sealed partial class BattleBoardController
             top.Patches.Add(new(points, uvs, Colors.White));
             grids[key].Patches.Add(new(points, uvs, Colors.White));
             PaintedSurfaceCount++;
+            if (cell.LocalIllumination.IsMoonlit)
+            {
+                int moonlightSource = _get_source_id(SOURCE_LOCAL_MOONLIGHT, cell.Coord);
+                if (moonlightSource >= 0)
+                {
+                    AddTerrainArtNode(
+                        CreateGroundTileSprite(
+                            cell.Coord,
+                            moonlightSource,
+                            depth + 2,
+                            $"LocalMoonlight_{cell.Coord.X}_{cell.Coord.Y}"
+                        )
+                    );
+                }
+            }
             int overlaySource = _get_overlay_source_id(cell);
             if (overlaySource >= 0)
                 AddTerrainArtNode(CreateGroundTileSprite(cell.Coord, overlaySource, depth + 3,

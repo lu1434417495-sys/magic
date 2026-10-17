@@ -6,6 +6,7 @@ using GArray = Godot.Collections.Array;
 
 public sealed class BattleAiScoreInput
 {
+    internal BattleUnitState EquipmentMeleeProjectionSource { get; set; }
     public BattleCommand command { get; set; }
     public StringName skill_id { get; set; } = "";
     public BattlePreview preview { get; set; }

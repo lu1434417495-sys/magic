@@ -3,4 +3,5 @@ public enum BattleSpellAttackDeliveryKind
 {
     NonWeapon = 0,
     ProjectileSpell,
+    RangedWeapon,
 }

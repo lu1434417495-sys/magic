@@ -36,6 +36,7 @@ public class BattlePreview
     private BattlePositionSwapPreviewData _positionSwapPreview;
     private BattleRangedWeaponReactionPreviewData _rangedWeaponReactionPreview;
     private BattleChainDamagePreviewData _chainDamagePreview;
+    private BattleEquipmentRangedDamagePreview _equipmentRangedDamagePreview;
 
     public bool allowed { get; set; } = false;
     public ReadOnlyCollection<string> log_lines => _logLinesView;
@@ -109,6 +110,8 @@ public class BattlePreview
         _rangedWeaponReactionPreview;
     internal BattleChainDamagePreviewData ChainDamagePreviewTyped =>
         _chainDamagePreview;
+    internal BattleEquipmentRangedDamagePreview EquipmentRangedDamagePreviewTyped =>
+        _equipmentRangedDamagePreview?.Clone();
 
     public BattlePreview()
     {
@@ -318,6 +321,11 @@ public class BattlePreview
     internal void SetDamagePreview(BattleSkillDamagePreview? value)
     {
         _damagePreview = CloneDamagePreview(value);
+    }
+
+    internal void SetEquipmentRangedDamagePreview(BattleEquipmentRangedDamagePreview value)
+    {
+        _equipmentRangedDamagePreview = value?.Clone();
     }
 
     internal void ClearDamagePreview()

@@ -100,7 +100,8 @@ public partial class BattleDamageResolver
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition,
         StringName damageTag,
-        DamageResolutionContext damageContext = null
+        DamageResolutionContext damageContext = null,
+        BattleIncomingDamageConversionRollSnapshot conversionRollSnapshot = null
     )
     {
         FixedMitigationComponent buffReduction = ResolveBuffReductionResult(targetUnit);
@@ -116,7 +117,8 @@ public partial class BattleDamageResolver
             sourceUnit,
             targetUnit,
             damageTag,
-            damageContext
+            damageContext,
+            conversionRollSnapshot
         );
         var result = new FixedMitigationResult
         {
@@ -140,7 +142,8 @@ public partial class BattleDamageResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         StringName damageTag,
-        DamageResolutionContext damageContext
+        DamageResolutionContext damageContext,
+        BattleIncomingDamageConversionRollSnapshot conversionRollSnapshot = null
     )
     {
         IBattleEquipmentDamageQuery equipmentAbilityDamageQuery =
@@ -159,6 +162,8 @@ public partial class BattleDamageResolver
             equipmentAbilityDamageQuery.CollectDamageReductions(
                 new BattleEquipmentAbilityDamageReductionContext
                 {
+                    IncomingConversionRollSnapshot = conversionRollSnapshot,
+                    IsPreview = damageContext?.IsPreview == true,
                     SourceUnit = sourceUnit,
                     TargetUnit = targetUnit,
                     BattleState = damageContext?.BattleState,
@@ -179,7 +184,9 @@ public partial class BattleDamageResolver
             total += reduction.Amount;
             sources.Add(
                 BuildFixedMitigationSource(
-                    reduction.BindingId,
+                    conversionRollSnapshot != null && !string.IsNullOrEmpty(reduction.SourceKey)
+                        ? new StringName(reduction.SourceKey)
+                        : reduction.BindingId,
                     "equipment_reduction",
                     reduction.Amount
                 )
@@ -591,7 +598,7 @@ public partial class BattleDamageResolver
             sourceUnit,
             targetUnit,
             effectDefinition,
-            resolutionContext.ToBattleSaveContext()
+            EquipmentSaveContext(resolutionContext)
         );
         if (saveResult.HasSave)
         {
@@ -689,7 +696,7 @@ public partial class BattleDamageResolver
             sourceUnit,
             targetUnit,
             effectDefinition,
-            resolutionContext.ToBattleSaveContext()
+            EquipmentSaveContext(resolutionContext)
         );
         if (saveResult.HasSave)
         {
@@ -1084,6 +1091,13 @@ public partial class BattleDamageResolver
         {
             return false;
         }
+        BattleEquipmentSpellCast spellSnapshot = ResolveEquipmentSpell(sourceUnit, context);
+        StringName spellDamageTag = statusEntry.GetSourceContributionTyped(sourceIdentity)?.DamageTag
+            ?? statusEntry.damage_tag;
+        BattleStatusSemanticTable.SynchronizeSourceContributionSpellSnapshot(
+            statusEntry, sourceIdentity,
+            spellSnapshot?.DamageBonus(spellDamageTag) ?? 0,
+            spellSnapshot?.IgnoresHalf(spellDamageTag) ?? false);
         if (
             !statusEntry.HasSourceContributionsTyped()
             && statusEntry.source_skill_id == ""
@@ -1096,7 +1110,25 @@ public partial class BattleDamageResolver
         {
             statusEntry.source_skill_level = context.SourceSkillLevel;
         }
+        if (
+            effectDefinition.Payload is StatusEffectPayloadDefinition
+            {
+                CompletionHeal: not null
+            }
+        )
+        {
+            _statusCompletionHealingService?.TryArmFromAppliedStatus(
+                statusEntry,
+                targetUnit,
+                context
+            );
+        }
         targetUnit.SetStatusEffect(statusEntry);
+        if (statusEntry.skip_turn && statusEntry.stacks > 0)
+        {
+            targetUnit.SetCurrentAp(0);
+            targetUnit.SetCurrentMovePoints(0);
+        }
         return true;
     }
 

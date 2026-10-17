@@ -51,4 +51,38 @@ internal static class BattleGridDistanceService
         return bestDistance;
     }
 
+    public static int GetDistanceFromUnitToFootprintAtAnchor(
+        BattleUnitState unit_state,
+        Vector2I target_anchor,
+        Vector2I target_footprint_size
+    )
+    {
+        if (unit_state == null)
+        {
+            return 999999;
+        }
+        int width = Math.Max(target_footprint_size.X, 1);
+        int height = Math.Max(target_footprint_size.Y, 1);
+        int bestDistance = 999999;
+        foreach (
+            Vector2I occupiedCoord in unit_state.GetOccupiedCoordsReadViewTyped()
+        )
+        {
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    bestDistance = Math.Min(
+                        bestDistance,
+                        GetDistance(
+                            occupiedCoord,
+                            target_anchor + new Vector2I(x, y)
+                        )
+                    );
+                }
+            }
+        }
+        return bestDistance;
+    }
+
 }

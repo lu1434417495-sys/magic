@@ -28,10 +28,23 @@ internal sealed class EquipmentAbilityBindingImportModel
     internal IReadOnlyList<string> required_item_tags { get; init; } = Array.Empty<string>();
     internal IReadOnlyList<string> supported_equipment_type_ids { get; init; } = Array.Empty<string>();
     internal string activation_status_id { get; init; } = "";
+    internal IReadOnlyList<EquipmentChargeProfileImportModel> charge_profiles { get; init; } = Array.Empty<EquipmentChargeProfileImportModel>();
+    internal IReadOnlyList<EquipmentMeleeBurstImportModel> melee_bursts { get; init; } = Array.Empty<EquipmentMeleeBurstImportModel>();
+    internal IReadOnlyList<EquipmentDamageResonanceImportModel> damage_resonances { get; init; } = Array.Empty<EquipmentDamageResonanceImportModel>();
+    internal IReadOnlyList<EquipmentTemporalProfileImportModel> temporal_profiles { get; init; } = Array.Empty<EquipmentTemporalProfileImportModel>();
+    internal IReadOnlyList<EquipmentExplorationModifierImportModel> exploration_modifiers { get; init; } = Array.Empty<EquipmentExplorationModifierImportModel>();
+    internal IReadOnlyList<EquipmentSaveModifierImportModel> save_modifiers { get; init; } = Array.Empty<EquipmentSaveModifierImportModel>();
     internal IReadOnlyList<EquipmentAbilityStateSchemaImportModel> state_schemas { get; init; } = Array.Empty<EquipmentAbilityStateSchemaImportModel>();
     internal IReadOnlyList<EquipmentAbilityReactionImportModel> reactions { get; init; } = Array.Empty<EquipmentAbilityReactionImportModel>();
     internal IReadOnlyList<EquipmentFatalInterceptImportModel> fatal_intercepts { get; init; } = Array.Empty<EquipmentFatalInterceptImportModel>();
     internal IReadOnlyList<EquipmentMitigationAuraImportModel> mitigation_auras { get; init; } = Array.Empty<EquipmentMitigationAuraImportModel>();
+    internal IReadOnlyList<EquipmentRescueRelocationImportModel> rescue_relocations { get; init; } = Array.Empty<EquipmentRescueRelocationImportModel>();
+    internal IReadOnlyList<EquipmentSpellModifierImportModel> spell_modifiers { get; init; } = Array.Empty<EquipmentSpellModifierImportModel>();
+    internal IReadOnlyList<EquipmentRangedModifierImportModel> ranged_modifiers { get; init; } = Array.Empty<EquipmentRangedModifierImportModel>();
+    internal IReadOnlyList<EquipmentEnvironmentalModifierImportModel> environmental_modifiers { get; init; } = Array.Empty<EquipmentEnvironmentalModifierImportModel>();
+    internal IReadOnlyList<EquipmentIncomingDamageConversionImportModel> incoming_damage_conversions { get; init; } = Array.Empty<EquipmentIncomingDamageConversionImportModel>();
+    internal IReadOnlyList<EquipmentMovementCostAuraImportModel> movement_cost_auras { get; init; } = Array.Empty<EquipmentMovementCostAuraImportModel>();
+    internal IReadOnlyList<string> ignored_terrain_move_cost_surcharges { get; init; } = Array.Empty<string>();
     internal IReadOnlyList<EquipmentMovementTrailImportModel> movement_trails { get; init; } = Array.Empty<EquipmentMovementTrailImportModel>();
     internal IReadOnlyList<EquipmentGrantedActionImportModel> granted_actions { get; init; } = Array.Empty<EquipmentGrantedActionImportModel>();
     internal IReadOnlyList<EquipmentTemporalProgressModifierImportModel> temporal_progress_modifiers { get; init; } = Array.Empty<EquipmentTemporalProgressModifierImportModel>();
@@ -47,6 +60,9 @@ internal sealed class EquipmentAbilityReactionImportModel
     internal string timing { get; init; } = "";
     internal int priority { get; init; }
     internal string once_scope { get; init; } = "";
+    internal int cooldown_tu { get; init; }
+    internal int radius { get; init; }
+    internal string target_team_filter { get; init; } = "";
     internal bool requires_player_confirmation { get; init; }
     internal EquipmentAbilityConditionGroupImportModel condition_group { get; init; } = null!;
     internal EquipmentRollGateImportModel roll_gate { get; init; } = null!;
@@ -141,6 +157,7 @@ internal sealed class AddDamageDiceActionPayloadImportModel : IEquipmentAbilityA
     internal string damage_type { get; init; } = "";
     internal string damage_type_mode { get; init; } = "explicit";
     internal bool require_weapon_damage { get; init; }
+    internal bool allow_equipment_triggered_skill { get; init; }
     internal bool subtract { get; init; }
     internal string replacement_group_id { get; init; } = "";
     internal int replacement_priority { get; init; }
@@ -173,6 +190,8 @@ internal sealed class HealActionPayloadImportModel : IEquipmentAbilityActionPayl
 {
     internal string target_selector { get; init; } = "";
     internal DiceExpressionImportModel dice { get; init; } = null!;
+    internal string attribute_modifier_id { get; init; } = "";
+    internal bool clamp_attribute_bonus_at_zero { get; init; }
 }
 
 internal sealed class HealFromFactActionPayloadImportModel : IEquipmentAbilityActionPayloadImportModel
@@ -251,6 +270,8 @@ internal sealed class ApplyStatusActionPayloadImportModel : IEquipmentAbilityAct
     internal int stack_limit { get; init; }
     internal string display_label { get; init; } = "";
     internal int attack_roll_penalty { get; init; }
+    internal int attack_roll_bonus { get; init; }
+    internal int save_bonus { get; init; }
     internal int armor_class_bonus_per_stack { get; init; }
     internal int source_bound_attack_roll_penalty { get; init; }
     internal int source_bound_attack_roll_penalty_min_stacks { get; init; } = 1;
@@ -314,6 +335,7 @@ internal sealed class MarkTargetActionPayloadImportModel : IEquipmentAbilityActi
     internal string mirror_status_stack_behavior { get; init; } = "";
     internal int mirror_status_stack_limit { get; init; }
     internal string mirror_status_display_label { get; init; } = "";
+    internal int? mirror_status_heal_multiplier_percent { get; init; }
     internal IReadOnlyList<string> clear_status_ids_on_replace { get; init; } = Array.Empty<string>();
 }
 
@@ -506,6 +528,11 @@ internal sealed class EquipmentFatalInterceptImportModel
     internal EquipmentRollGateImportModel roll_gate { get; init; } = null!;
     internal string recovery_kind { get; init; } = "";
     internal DiceExpressionImportModel recovery_dice { get; init; } = null!;
+    internal int recovery_minimum_hp { get; init; } = 0;
+    internal string upgrade_trait_id { get; init; } = "";
+    internal int upgraded_recovery_minimum_hp { get; init; } = 0;
+    internal int upgraded_safe_teleport_radius { get; init; } = 0;
+    internal string origin_burst_skill_id { get; init; } = "";
     internal int recovery_percent_basis_points { get; init; }
     internal IReadOnlyList<EquipmentAbilityActionImportModel> success_actions { get; init; } = Array.Empty<EquipmentAbilityActionImportModel>();
 }
@@ -517,6 +544,16 @@ internal sealed class EquipmentMitigationAuraImportModel
     internal string target_team_filter { get; init; } = "";
     internal string damage_tag { get; init; } = "";
     internal string mitigation_tier { get; init; } = "";
+    internal string label { get; init; } = "";
+}
+
+internal sealed class EquipmentMovementCostAuraImportModel
+{
+    internal string aura_id { get; init; } = "";
+    internal int radius { get; init; }
+    internal string target_team_filter { get; init; } = "";
+    internal int move_cost_delta { get; init; }
+    internal IReadOnlyList<string> does_not_stack_with_status_ids { get; init; } = Array.Empty<string>();
     internal string label { get; init; } = "";
 }
 

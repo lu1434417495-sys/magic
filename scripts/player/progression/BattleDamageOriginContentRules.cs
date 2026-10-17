@@ -16,6 +16,7 @@ internal enum BattleDamageOriginKind
     EquipmentBonus,
     EquipmentDirectReaction,
     EquipmentTriggeredSkill,
+    EquipmentAura,
 }
 
 public static class BattleDamageOriginContentRules
@@ -31,6 +32,7 @@ public static class BattleDamageOriginContentRules
             "self_damage" => BattleDamageOriginKind.SelfDamage,
             "equipment_bonus" => BattleDamageOriginKind.EquipmentBonus,
             "equipment_direct_reaction" => BattleDamageOriginKind.EquipmentDirectReaction,
+            "equipment_aura" => BattleDamageOriginKind.EquipmentAura,
             "equipment_triggered_skill" => BattleDamageOriginKind.EquipmentTriggeredSkill,
             _ => BattleDamageOriginKind.Unknown,
         };
@@ -49,6 +51,7 @@ public static class BattleDamageOriginContentRules
             BattleDamageOriginKind.EquipmentDirectReaction => new StringName(
                 "equipment_direct_reaction"
             ),
+            BattleDamageOriginKind.EquipmentAura => new StringName("equipment_aura"),
             BattleDamageOriginKind.EquipmentTriggeredSkill => new StringName(
                 "equipment_triggered_skill"
             ),
@@ -84,6 +87,6 @@ public static class BattleDamageOriginContentRules
 
     public static string ValidDamageOriginLabel()
     {
-        return "equipment_bonus, equipment_direct_reaction, equipment_triggered_skill, main_direct_effect, reflection, self_damage, terrain, timeline_upkeep";
+        return "equipment_aura, equipment_bonus, equipment_direct_reaction, equipment_triggered_skill, main_direct_effect, reflection, self_damage, terrain, timeline_upkeep";
     }
 }

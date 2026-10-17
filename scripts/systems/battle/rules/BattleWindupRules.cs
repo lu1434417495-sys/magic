@@ -146,6 +146,8 @@ internal static class BattleWindupRules
     {
         if (unitState == null)
             return false;
+        if (BattleStatusSemanticTable.HasSkipTurnControl(unitState))
+            return true;
         foreach (StringName statusId in InterruptingStatusIds)
         {
             if (unitState.HasStatusEffect(statusId))

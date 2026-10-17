@@ -18,6 +18,8 @@ internal sealed class BattleEquipmentAbilityAfterHitContext
     public StringName SkillId { get; init; } = "";
     public BattleDamageOriginKind DamageOriginKind { get; init; } =
         BattleDamageOriginKind.Unknown;
+    // on_unit_enter_radius 触发时暴露的进入者；其余触发保持默认空值。
+    public StringName EnteredUnitId { get; init; } = "";
 }
 
 internal sealed class BattleEquipmentAbilityAttackCheckContext
@@ -52,6 +54,8 @@ internal sealed class BattleEquipmentAbilityDamageRollModeContext
 
 internal sealed class BattleEquipmentAbilityDamageReductionContext
 {
+    public BattleIncomingDamageConversionRollSnapshot IncomingConversionRollSnapshot { get; init; }
+    public bool IsPreview { get; init; }
     public BattleUnitState SourceUnit { get; init; }
     public BattleUnitState TargetUnit { get; init; }
     public BattleState BattleState { get; init; }
@@ -69,6 +73,8 @@ internal sealed class BattleEquipmentAbilityMitigationAuraContext
 
 internal sealed class BattleEquipmentAbilityMitigationTierContext
 {
+    public BattleIncomingDamageConversionRollSnapshot IncomingConversionRollSnapshot { get; init; }
+    public bool IsPreview { get; init; }
     public BattleUnitState SourceUnit { get; init; }
     public BattleUnitState TargetUnit { get; init; }
     public BattleState BattleState { get; init; }
@@ -142,6 +148,7 @@ internal sealed class BattleEquipmentAbilityDurabilityResult
 
 internal sealed class BattleEquipmentAbilityBonusDamageDiceResult
 {
+    public string SourceKey { get; init; } = "";
     public StringName BindingId { get; init; } = "";
     public StringName ActionId { get; init; } = "";
     public StringName ReplacementGroupId { get; init; } = "";
@@ -170,6 +177,7 @@ internal sealed class BattleEquipmentAbilityCriticalHitOverrideResult
 
 internal sealed class BattleEquipmentAbilityDamageReductionResult
 {
+    public string SourceKey { get; init; } = "";
     public StringName BindingId { get; init; } = "";
     public StringName ActionId { get; init; } = "";
     public int Amount { get; init; }

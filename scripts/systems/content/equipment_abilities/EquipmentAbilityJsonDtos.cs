@@ -72,6 +72,24 @@ internal sealed class EquipmentAbilityBindingJsonDto
     [JsonRequired]
     public string ActivationStatusId { get; init; } = "";
 
+    [JsonPropertyName("charge_profiles")]
+    public IReadOnlyList<EquipmentChargeProfileJsonDto> ChargeProfiles { get; init; } = Array.Empty<EquipmentChargeProfileJsonDto>();
+
+    [JsonPropertyName("melee_bursts")]
+    public IReadOnlyList<EquipmentMeleeBurstJsonDto> MeleeBursts { get; init; } = Array.Empty<EquipmentMeleeBurstJsonDto>();
+
+    [JsonPropertyName("damage_resonances")]
+    public IReadOnlyList<EquipmentDamageResonanceJsonDto> DamageResonances { get; init; } = Array.Empty<EquipmentDamageResonanceJsonDto>();
+
+    [JsonPropertyName("temporal_profiles")]
+    public IReadOnlyList<EquipmentTemporalProfileJsonDto> TemporalProfiles { get; init; } = Array.Empty<EquipmentTemporalProfileJsonDto>();
+
+    [JsonPropertyName("exploration_modifiers")]
+    public IReadOnlyList<EquipmentExplorationModifierJsonDto> ExplorationModifiers { get; init; } = Array.Empty<EquipmentExplorationModifierJsonDto>();
+
+    [JsonPropertyName("save_modifiers")]
+    public IReadOnlyList<EquipmentSaveModifierJsonDto> SaveModifiers { get; init; } = Array.Empty<EquipmentSaveModifierJsonDto>();
+
     [JsonPropertyName("state_schemas")]
     [JsonRequired]
     public IReadOnlyList<EquipmentAbilityStateSchemaJsonDto> StateSchemas { get; init; } = Array.Empty<EquipmentAbilityStateSchemaJsonDto>();
@@ -87,6 +105,27 @@ internal sealed class EquipmentAbilityBindingJsonDto
     [JsonPropertyName("mitigation_auras")]
     [JsonRequired]
     public IReadOnlyList<EquipmentMitigationAuraJsonDto> MitigationAuras { get; init; } = Array.Empty<EquipmentMitigationAuraJsonDto>();
+
+    [JsonPropertyName("rescue_relocations")]
+    public IReadOnlyList<EquipmentRescueRelocationJsonDto> RescueRelocations { get; init; } = Array.Empty<EquipmentRescueRelocationJsonDto>();
+
+    [JsonPropertyName("spell_modifiers")]
+    public IReadOnlyList<EquipmentSpellModifierJsonDto> SpellModifiers { get; init; } = Array.Empty<EquipmentSpellModifierJsonDto>();
+
+    [JsonPropertyName("ranged_modifiers")]
+    public IReadOnlyList<EquipmentRangedModifierJsonDto> RangedModifiers { get; init; } = Array.Empty<EquipmentRangedModifierJsonDto>();
+
+    [JsonPropertyName("environmental_modifiers")]
+    public IReadOnlyList<EquipmentEnvironmentalModifierJsonDto> EnvironmentalModifiers { get; init; } = Array.Empty<EquipmentEnvironmentalModifierJsonDto>();
+
+    [JsonPropertyName("incoming_damage_conversions")]
+    public IReadOnlyList<EquipmentIncomingDamageConversionJsonDto> IncomingDamageConversions { get; init; } = Array.Empty<EquipmentIncomingDamageConversionJsonDto>();
+
+    [JsonPropertyName("movement_cost_auras")]
+    public IReadOnlyList<EquipmentMovementCostAuraJsonDto> MovementCostAuras { get; init; } = Array.Empty<EquipmentMovementCostAuraJsonDto>();
+
+    [JsonPropertyName("ignored_terrain_move_cost_surcharges")]
+    public IReadOnlyList<string> IgnoredTerrainMoveCostSurcharges { get; init; } = Array.Empty<string>();
 
     [JsonPropertyName("movement_trails")]
     [JsonRequired]
@@ -136,6 +175,15 @@ internal sealed class EquipmentAbilityReactionJsonDto
     [JsonPropertyName("once_scope")]
     [JsonRequired]
     public string OnceScope { get; init; } = "";
+
+    [JsonPropertyName("cooldown_tu")]
+    public int CooldownTu { get; init; }
+
+    [JsonPropertyName("radius")]
+    public int Radius { get; init; }
+
+    [JsonPropertyName("target_team_filter")]
+    public string TargetTeamFilter { get; init; } = "";
 
     [JsonPropertyName("requires_player_confirmation")]
     [JsonRequired]
@@ -404,6 +452,9 @@ internal sealed class AddDamageDiceActionPayloadJsonDto
     [JsonRequired]
     public bool RequireWeaponDamage { get; init; }
 
+    [JsonPropertyName("allow_equipment_triggered_skill")]
+    public bool AllowEquipmentTriggeredSkill { get; init; }
+
     [JsonPropertyName("subtract")]
     [JsonRequired]
     public bool Subtract { get; init; }
@@ -496,8 +547,13 @@ internal sealed class HealActionPayloadJsonDto
     public string TargetSelector { get; init; } = "";
 
     [JsonPropertyName("dice")]
-    [JsonRequired]
     public DiceExpressionJsonDto Dice { get; init; } = null!;
+
+    [JsonPropertyName("attribute_modifier_id")]
+    public string AttributeModifierId { get; init; } = "";
+
+    [JsonPropertyName("clamp_attribute_bonus_at_zero")]
+    public bool ClampAttributeBonusAtZero { get; init; }
 
 }
 
@@ -711,6 +767,10 @@ internal sealed class ApplyStatusActionPayloadJsonDto
     [JsonRequired]
     public int AttackRollPenalty { get; init; }
 
+    [JsonPropertyName("attack_roll_bonus")]
+    public int AttackRollBonus { get; init; }
+    [JsonPropertyName("save_bonus")]
+    public int SaveBonus { get; init; }
     [JsonPropertyName("armor_class_bonus_per_stack")]
     [JsonRequired]
     public int ArmorClassBonusPerStack { get; init; }
@@ -928,6 +988,9 @@ internal sealed class MarkTargetActionPayloadJsonDto
     [JsonPropertyName("mirror_status_display_label")]
     [JsonRequired]
     public string MirrorStatusDisplayLabel { get; init; } = "";
+
+    [JsonPropertyName("mirror_status_heal_multiplier_percent")]
+    public int? MirrorStatusHealMultiplierPercent { get; init; }
 
     [JsonPropertyName("clear_status_ids_on_replace")]
     [JsonRequired]
@@ -1521,6 +1584,16 @@ internal sealed class EquipmentFatalInterceptJsonDto
     [JsonRequired]
     public DiceExpressionJsonDto RecoveryDice { get; init; } = null!;
 
+    [JsonPropertyName("recovery_minimum_hp")]
+    public int RecoveryMinimumHp { get; init; } = 0;
+    [JsonPropertyName("upgrade_trait_id")]
+    public string UpgradeTraitId { get; init; } = "";
+    [JsonPropertyName("upgraded_recovery_minimum_hp")]
+    public int UpgradedRecoveryMinimumHp { get; init; } = 0;
+    [JsonPropertyName("upgraded_safe_teleport_radius")]
+    public int UpgradedSafeTeleportRadius { get; init; } = 0;
+    [JsonPropertyName("origin_burst_skill_id")]
+    public string OriginBurstSkillId { get; init; } = "";
     [JsonPropertyName("recovery_percent_basis_points")]
     [JsonRequired]
     public int RecoveryPercentBasisPoints { get; init; }
@@ -1558,6 +1631,34 @@ internal sealed class EquipmentMitigationAuraJsonDto
     [JsonRequired]
     public string Label { get; init; } = "";
 
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class EquipmentMovementCostAuraJsonDto
+{
+    [JsonPropertyName("aura_id")]
+    [JsonRequired]
+    public string AuraId { get; init; } = "";
+
+    [JsonPropertyName("radius")]
+    [JsonRequired]
+    public int Radius { get; init; }
+
+    [JsonPropertyName("target_team_filter")]
+    [JsonRequired]
+    public string TargetTeamFilter { get; init; } = "";
+
+    [JsonPropertyName("move_cost_delta")]
+    [JsonRequired]
+    public int MoveCostDelta { get; init; }
+
+    [JsonPropertyName("does_not_stack_with_status_ids")]
+    [JsonRequired]
+    public IReadOnlyList<string> DoesNotStackWithStatusIds { get; init; } = Array.Empty<string>();
+
+    [JsonPropertyName("label")]
+    [JsonRequired]
+    public string Label { get; init; } = "";
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -2055,6 +2156,7 @@ internal sealed class ApplyEdgeFeatureActionPayloadJsonDto
 [JsonSerializable(typeof(EquipmentRollGateJsonDto))]
 [JsonSerializable(typeof(EquipmentFatalInterceptJsonDto))]
 [JsonSerializable(typeof(EquipmentMitigationAuraJsonDto))]
+[JsonSerializable(typeof(EquipmentMovementCostAuraJsonDto))]
 [JsonSerializable(typeof(EquipmentMovementTrailJsonDto))]
 [JsonSerializable(typeof(EquipmentOutcomeTableJsonDto))]
 [JsonSerializable(typeof(EquipmentOutcomeEntryJsonDto))]

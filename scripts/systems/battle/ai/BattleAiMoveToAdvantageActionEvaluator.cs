@@ -411,7 +411,8 @@ internal sealed class BattleAiMoveToAdvantageActionEvaluator
             {
                 if (!grid.CanUnitStepBetweenAnchors(state, actor, currentCoord, neighbor))
                     continue;
-                int nextCost = currentCost + Mathf.Max(context.GetMoveCost(actor, neighbor), 1);
+                int nextCost = currentCost
+                    + Mathf.Max(context.GetMoveCost(actor, currentCoord, neighbor), 1);
                 if (nextCost > moveBudget)
                     continue;
                 if (

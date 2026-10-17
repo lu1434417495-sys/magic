@@ -100,8 +100,15 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         BattleState battleState
     )
     {
-        if (_owner.DamageResolver == null || payload?.Dice == null || sourceUnit == null)
+        if (_owner.DamageResolver == null || payload == null || sourceUnit == null)
             return null;
+        if (
+            payload.Dice == null
+            && ProgressionDataUtils.to_string_name(payload.AttributeModifierId) == ""
+        )
+        {
+            return null;
+        }
         BattleUnitState resolvedTarget = _owner.ResolveEquipmentActionTarget(
             payload.TargetSelector,
             sourceUnit,
@@ -114,7 +121,10 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         );
         if (resolvedTarget == null)
             return null;
-        IReadOnlyList<CombatEffectDefinition> effects = BuildHealEffects(payload);
+        IReadOnlyList<CombatEffectDefinition> effects = BuildHealEffects(
+            payload,
+            ResolveHealAttributeBonus(payload, sourceUnit)
+        );
         if (effects.Count == 0)
             return null;
         int previousHp = resolvedTarget.GetCurrentHp();
@@ -142,8 +152,15 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         BattleState battleState
     )
     {
-        if (payload?.Dice == null || sourceUnit == null)
+        if (payload == null || sourceUnit == null)
             return null;
+        if (
+            payload.Dice == null
+            && ProgressionDataUtils.to_string_name(payload.AttributeModifierId) == ""
+        )
+        {
+            return null;
+        }
         BattleUnitState resolvedTarget = _owner.ResolveEquipmentActionTarget(
             payload.TargetSelector,
             sourceUnit,
@@ -158,6 +175,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             return null;
 
         int expectedHeal = ExpectedDiceValue(payload.Dice);
+        expectedHeal += ResolveHealAttributeBonus(payload, sourceUnit);
         expectedHeal = BattleStatusModifierRules.ApplyHealMultiplier(
             resolvedTarget,
             expectedHeal
@@ -293,17 +311,36 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         return result;
     }
 
-    private static IReadOnlyList<CombatEffectDefinition> BuildHealEffects(
-        HealActionPayloadDefinition payload
+    // §6.3 heal 属性修正值：源单位的 attribute_modifier_id 修正值加入治疗量；
+    // clamp_attribute_bonus_at_zero 为 true 时负修正按 0 计。
+    private static int ResolveHealAttributeBonus(
+        HealActionPayloadDefinition payload,
+        BattleUnitState sourceUnit
     )
     {
-        if (payload?.Dice == null)
+        StringName attributeModifierId = ProgressionDataUtils.to_string_name(
+            payload?.AttributeModifierId ?? new StringName("")
+        );
+        if (attributeModifierId == "" || sourceUnit?.attribute_snapshot == null)
+        {
+            return 0;
+        }
+        int bonus = sourceUnit.attribute_snapshot.GetValue(attributeModifierId);
+        return payload.ClampAttributeBonusAtZero ? Math.Max(bonus, 0) : bonus;
+    }
+
+    private static IReadOnlyList<CombatEffectDefinition> BuildHealEffects(
+        HealActionPayloadDefinition payload,
+        int attributeBonus
+    )
+    {
+        if (payload == null)
             return Array.Empty<CombatEffectDefinition>();
 
         var result = new List<CombatEffectDefinition>();
         bool usedFlatBonus = false;
-        int flatBonus = Math.Max(payload.Dice.FlatBonus, 0);
-        foreach (DiceExpressionTermDefinition term in payload.Dice.Terms ?? Array.Empty<DiceExpressionTermDefinition>())
+        int flatBonus = Math.Max(payload.Dice?.FlatBonus ?? 0, 0) + attributeBonus;
+        foreach (DiceExpressionTermDefinition term in payload.Dice?.Terms ?? Array.Empty<DiceExpressionTermDefinition>())
         {
             if (term == null || term.DiceCount <= 0 || term.DiceSides <= 0)
                 continue;
@@ -454,6 +491,23 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             {
                 continue;
             }
+            int cooldownCurrentTu = Math.Max(
+                EquipmentAbilityFactContext.FromBonusDamageDice(context).CurrentTu,
+                0
+            );
+            if (
+                !_owner.ReactionActionCooldownPasses(
+                    activeBinding,
+                    binding,
+                    reaction,
+                    action,
+                    context.SourceUnit,
+                    cooldownCurrentTu
+                )
+            )
+            {
+                continue;
+            }
             AppendBonusDamageDiceResult(
                 activeBinding,
                 binding,
@@ -463,6 +517,14 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 context.TargetUnit,
                 EquipmentAbilityFactContext.FromBonusDamageDice(context),
                 result
+            );
+            _owner.CommitReactionActionCooldown(
+                activeBinding,
+                binding,
+                reaction,
+                action,
+                context.SourceUnit,
+                cooldownCurrentTu
             );
             if (!resolvedLinkedStateActions)
             {
@@ -498,6 +560,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                     factContext,
                     activeBinding
                 )
+                || (context.DamageOriginKind == BattleDamageOriginKind.EquipmentTriggeredSkill
+                    && !dicePayload.AllowEquipmentTriggeredSkill)
             )
             {
                 continue;
@@ -754,6 +818,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             emittedTerm = true;
             yield return new BattleEquipmentAbilityBonusDamageDiceResult
             {
+                SourceKey = BattleEquipmentAbilityRuntimeService.ChargeSourceKey(activeBinding),
                 BindingId = binding.BindingId,
                 ActionId = action.ActionId,
                 ReplacementGroupId = payload.ReplacementGroupId,
@@ -772,6 +837,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         {
             yield return new BattleEquipmentAbilityBonusDamageDiceResult
             {
+                SourceKey = BattleEquipmentAbilityRuntimeService.ChargeSourceKey(activeBinding),
                 BindingId = binding.BindingId,
                 ActionId = action.ActionId,
                 ReplacementGroupId = payload.ReplacementGroupId,

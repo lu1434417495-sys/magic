@@ -23,6 +23,7 @@ public enum EquipmentAbilityTriggerKind
     OnAttackCheck,
     OnTargetMarkExpired,
     OnAttackHit,
+    OnUnitEnterRadius,
 }
 
 public enum EquipmentAbilityTimingKind
@@ -37,6 +38,7 @@ public enum EquipmentAbilityTimingKind
     AfterHitReceived,
     AfterAttackCheck,
     AfterStatusExpired,
+    AfterUnitEnter,
 }
 
 public enum EquipmentGrantedActionKind
@@ -186,7 +188,7 @@ public sealed class EquipmentAbilityContentPackDefinition
         Array.Empty<EquipmentAbilityBindingDefinition>();
 }
 
-public sealed class EquipmentAbilityBindingDefinition
+public sealed record EquipmentAbilityBindingDefinition
 {
     public StringName BindingId { get; init; } = "";
     public StringName TraitId { get; init; } = "";
@@ -203,6 +205,12 @@ public sealed class EquipmentAbilityBindingDefinition
     public IReadOnlySet<StringName> SupportedEquipmentTypeIds { get; init; } =
         EquipmentAbilityReadOnlySet<StringName>.Empty;
     public StringName ActivationStatusId { get; init; } = "";
+    public IReadOnlyList<EquipmentChargeProfileDefinition> ChargeProfiles { get; init; } = Array.Empty<EquipmentChargeProfileDefinition>();
+    public IReadOnlyList<EquipmentMeleeBurstDefinition> MeleeBursts { get; init; } = Array.Empty<EquipmentMeleeBurstDefinition>();
+    public IReadOnlyList<EquipmentDamageResonanceDefinition> DamageResonances { get; init; } = Array.Empty<EquipmentDamageResonanceDefinition>();
+    public IReadOnlyList<EquipmentTemporalProfileDefinition> TemporalProfiles { get; init; } = Array.Empty<EquipmentTemporalProfileDefinition>();
+    public IReadOnlyList<EquipmentExplorationModifierDefinition> ExplorationModifiers { get; init; } = Array.Empty<EquipmentExplorationModifierDefinition>();
+    public IReadOnlyList<EquipmentSaveModifierDefinition> SaveModifiers { get; init; } = Array.Empty<EquipmentSaveModifierDefinition>();
     public IReadOnlyList<EquipmentAbilityStateSchemaDefinition> StateSchemas { get; init; } =
         Array.Empty<EquipmentAbilityStateSchemaDefinition>();
     public IReadOnlyList<EquipmentAbilityReactionDefinition> Reactions { get; init; } =
@@ -211,6 +219,17 @@ public sealed class EquipmentAbilityBindingDefinition
         Array.Empty<EquipmentFatalInterceptDefinition>();
     public IReadOnlyList<EquipmentMitigationAuraDefinition> MitigationAuras { get; init; } =
         Array.Empty<EquipmentMitigationAuraDefinition>();
+    public IReadOnlyList<EquipmentRescueRelocationDefinition> RescueRelocations { get; init; } = Array.Empty<EquipmentRescueRelocationDefinition>();
+    public IReadOnlyList<EquipmentSpellModifierDefinition> SpellModifiers { get; init; } = Array.Empty<EquipmentSpellModifierDefinition>();
+    public IReadOnlyList<EquipmentRangedModifierDefinition> RangedModifiers { get; init; } = Array.Empty<EquipmentRangedModifierDefinition>();
+    public IReadOnlyList<EquipmentEnvironmentalModifierDefinition> EnvironmentalModifiers { get; init; } =
+        Array.Empty<EquipmentEnvironmentalModifierDefinition>();
+    public IReadOnlyList<EquipmentIncomingDamageConversionDefinition> IncomingDamageConversions { get; init; } =
+        Array.Empty<EquipmentIncomingDamageConversionDefinition>();
+    public IReadOnlyList<EquipmentMovementCostAuraDefinition> MovementCostAuras { get; init; } =
+        Array.Empty<EquipmentMovementCostAuraDefinition>();
+    public IReadOnlySet<StringName> IgnoredTerrainMoveCostSurcharges { get; init; } =
+        EquipmentAbilityReadOnlySet<StringName>.Empty;
     public IReadOnlyList<EquipmentMovementTrailDefinition> MovementTrails { get; init; } =
         Array.Empty<EquipmentMovementTrailDefinition>();
     public IReadOnlyList<EquipmentGrantedActionDefinition> GrantedActions { get; init; } =
@@ -225,13 +244,16 @@ public sealed class EquipmentAbilityBindingDefinition
         Array.Empty<EquipmentWorldEffectDefinition>();
 }
 
-public sealed class EquipmentAbilityReactionDefinition
+public sealed record EquipmentAbilityReactionDefinition
 {
     public StringName ReactionId { get; init; } = "";
     public EquipmentAbilityTriggerKind Trigger { get; init; }
     public EquipmentAbilityTimingKind Timing { get; init; }
     public int Priority { get; init; }
     public StringName OnceScope { get; init; } = "";
+    public int CooldownTu { get; init; }
+    public int Radius { get; init; }
+    public StringName TargetTeamFilter { get; init; } = "";
     public bool RequiresPlayerConfirmation { get; init; }
     public EquipmentConditionGroupDefinition ConditionGroup { get; init; }
     public EquipmentRollGateDefinition RollGate { get; init; }
@@ -255,6 +277,11 @@ public sealed class EquipmentFatalInterceptDefinition
     public EquipmentFatalInterceptRecoveryKind RecoveryKind { get; init; } =
         EquipmentFatalInterceptRecoveryKind.HpDice;
     public DiceExpressionDefinition RecoveryDice { get; init; }
+    public int RecoveryMinimumHp { get; init; } = 0;
+    public StringName UpgradeTraitId { get; init; } = "";
+    public int UpgradedRecoveryMinimumHp { get; init; } = 0;
+    public int UpgradedSafeTeleportRadius { get; init; } = 0;
+    public StringName OriginBurstSkillId { get; init; } = "";
     public int RecoveryPercentBasisPoints { get; init; }
     public IReadOnlyList<EquipmentAbilityActionDefinition> SuccessActions { get; init; } =
         Array.Empty<EquipmentAbilityActionDefinition>();
@@ -267,6 +294,17 @@ public sealed class EquipmentMitigationAuraDefinition
     public StringName TargetTeamFilter { get; init; } = "";
     public StringName DamageTag { get; init; } = "";
     public StringName MitigationTier { get; init; } = "";
+    public string Label { get; init; } = "";
+}
+
+public sealed class EquipmentMovementCostAuraDefinition
+{
+    public StringName AuraId { get; init; } = "";
+    public int Radius { get; init; }
+    public StringName TargetTeamFilter { get; init; } = "";
+    public int MoveCostDelta { get; init; }
+    public IReadOnlyList<StringName> DoesNotStackWithStatusIds { get; init; } =
+        Array.Empty<StringName>();
     public string Label { get; init; } = "";
 }
 
@@ -365,6 +403,7 @@ public sealed class AddDamageDiceActionPayloadDefinition
     public StringName DamageTypeMode { get; init; } =
         EquipmentAbilityDamageTypeModeContentRules.Explicit;
     public bool RequireWeaponDamage { get; init; } = true;
+    public bool AllowEquipmentTriggeredSkill { get; init; }
     public bool Subtract { get; init; }
     public StringName ReplacementGroupId { get; init; } = "";
     public int ReplacementPriority { get; init; }
@@ -404,6 +443,8 @@ public sealed class HealActionPayloadDefinition
 {
     public StringName TargetSelector { get; init; } = "";
     public DiceExpressionDefinition Dice { get; init; }
+    public StringName AttributeModifierId { get; init; } = "";
+    public bool ClampAttributeBonusAtZero { get; init; }
 }
 
 public sealed class HealFromFactActionPayloadDefinition
@@ -515,6 +556,8 @@ public sealed class ApplyStatusActionPayloadDefinition
     public int StackLimit { get; init; }
     public string DisplayLabel { get; init; } = "";
     public int AttackRollPenalty { get; init; } = -1;
+    public int AttackRollBonus { get; init; }
+    public int SaveBonus { get; init; }
     public int ArmorClassBonusPerStack { get; init; }
     public int SourceBoundAttackRollPenalty { get; init; }
     public int SourceBoundAttackRollPenaltyMinStacks { get; init; } = 1;
@@ -655,6 +698,7 @@ public sealed class MarkTargetActionPayloadDefinition
     public StringName MirrorStatusStackBehavior { get; init; } = "";
     public int MirrorStatusStackLimit { get; init; }
     public string MirrorStatusDisplayLabel { get; init; } = "";
+    public int? MirrorStatusHealMultiplierPercent { get; init; }
     public IReadOnlyList<StringName> ClearStatusIdsOnReplace { get; init; } =
         Array.Empty<StringName>();
 }

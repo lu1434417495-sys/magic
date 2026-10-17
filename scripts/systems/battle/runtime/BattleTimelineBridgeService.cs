@@ -28,7 +28,16 @@ internal sealed class BattleTimelineBridgeService
     void IBattleTimelineRuntimePort.AppendBatchLogsToStateFrom(BattleEventBatch batch, int logStartIndex, int reportStartIndex) =>
         _runtime?._append_batch_logs_to_state_from(batch, logStartIndex, reportStartIndex);
 
+    bool IBattleTimelineRuntimePort.HasEquipmentDamageAuras() => _runtime?.HasEquipmentDamageAuras() == true;
+    void IBattleTimelineRuntimePort.ProcessTimedEquipmentEffects(BattleEventBatch batch) => _runtime?.ProcessTimedEquipmentEffects(batch);
+    void IBattleTimelineRuntimePort.OnEquipmentActivationStarted(BattleUnitState unit) => _runtime?.OnEquipmentActivationStarted(unit);
+    void IBattleTimelineRuntimePort.OnEquipmentActivationEnded(BattleUnitState unit) => _runtime?.OnEquipmentActivationEnded(unit);
+
     BattleState IBattleTimelineRuntimePort.GetBattleState() => _runtime?.GetState();
+
+    void IBattleTimelineRuntimePort.CompleteReadyEquipmentRangedCommands(
+        BattleEventBatch batch
+    ) => _runtime?._equipmentRangedRuntimeService?.CompleteReadyCommands(batch);
 
     void IBattleTimelineRuntimePort.AdvanceUnitTurnTimers(
         BattleUnitState unitState,
@@ -66,6 +75,13 @@ internal sealed class BattleTimelineBridgeService
         BattleEventBatch batch
     ) =>
         _runtime?._skill_turn_resolver?.AdvanceTimeStasisFrozenTimers(unitState, tuDelta, batch)
+        == true;
+
+    bool IBattleTimelineRuntimePort.CompleteDueStatusHealing(
+        BattleUnitState unitState,
+        BattleEventBatch batch
+    ) =>
+        _runtime?._skill_turn_resolver?.CompleteDueStatusHealing(unitState, batch)
         == true;
 
     bool IBattleTimelineRuntimePort.IsTurnAiOverrideActive(BattleUnitState unitState) =>

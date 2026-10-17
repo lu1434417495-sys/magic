@@ -6,6 +6,14 @@ internal interface IBattleSelectionSessionSurface
 {
     string GetSelectedBattleSkillName();
     string GetSelectedBattleSkillVariantName();
+    BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption();
+    void SetSelectedEquipmentSpellOptionEnabled(bool enabled);
+    BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection();
+    void SetSelectedEquipmentDischargeEnabled(bool enabled);
+    void SetSelectedEquipmentMeleeBurstSegments(int segments);
+    BattleEquipmentRangedAugmentSelectionSnapshot GetSelectedEquipmentRangedAugmentSelection();
+    void SetSelectedEquipmentRangedAugmentMode(BattleEquipmentRangedAugmentMode mode);
+    BattleRefreshMode ConfirmSelectedEquipmentRangedScatter();
     IReadOnlyList<Vector2I> GetSelectedBattleSkillTargetCoordsSnapshotPlain();
     IReadOnlyList<StringName> GetSelectedBattleSkillTargetUnitIdsSnapshotPlain();
     IReadOnlyList<Vector2I> GetSelectedBattleSkillValidTargetCoordsSnapshotPlain();

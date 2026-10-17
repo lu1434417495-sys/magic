@@ -17,7 +17,8 @@ public static class BattleDamagePreviewRangeService
     )
     {
         return BuildSkillDamagePreview(effectDefinitions, effectDefinition =>
-            BuildDamageEffectRange(sourceUnit, effectDefinition, 0)
+            BuildDamageEffectRange(sourceUnit, effectDefinition, 0),
+            sourceUnit?.EquipmentSpellCast
         );
     }
 
@@ -38,17 +39,20 @@ public static class BattleDamagePreviewRangeService
                     (int)Math.Min((long)effectDefinition.WeaponDiceMultiplier
                         + effectDefinition.BonusWeaponDiceMultiplier, int.MaxValue));
             return BuildDamageEffectRange(sourceUnit, effectDefinition, 0);
-        });
+        }, targetUnit.IsValid && sourceUnit.UnitId == targetUnit.UnitId
+            ? null : sourceUnit.UnsafeUnitForReadOnlyRules?.EquipmentSpellCast);
     }
 
     private static BattleSkillDamagePreview BuildSkillDamagePreview(
         IEnumerable<CombatEffectDefinition> effectDefinitions,
-        Func<CombatEffectDefinition, BattleDamageEffectRange> rangeBuilder
+        Func<CombatEffectDefinition, BattleDamageEffectRange> rangeBuilder,
+        BattleEquipmentSpellCast spellCast = null
     )
     {
         var damageRanges = new List<BattleDamageEffectRange>();
         int minDamage = 0;
         int maxDamage = 0;
+        bool onceBonusUsed = false;
 
         if (effectDefinitions != null)
         {
@@ -67,6 +71,7 @@ public static class BattleDamagePreviewRangeService
                 {
                     EffectIndex = effectIndex,
                 };
+                effectRange = ApplyEquipmentSpellRange(effectRange, effectDefinition, spellCast, ref onceBonusUsed);
                 damageRanges.Add(effectRange);
                 minDamage += effectRange.MinDamage;
                 maxDamage += effectRange.MaxDamage;
@@ -80,6 +85,41 @@ public static class BattleDamagePreviewRangeService
             maxDamage,
             damageRanges
         );
+    }
+
+    private static BattleDamageEffectRange ApplyEquipmentSpellRange(BattleDamageEffectRange range,
+        CombatEffectDefinition effect, BattleEquipmentSpellCast cast, ref bool onceBonusUsed)
+    {
+        if (cast?.IsSpell != true) return range;
+        int minimum = 0, maximum = 0;
+        bool consumesOnce = false;
+        foreach (var source in cast.Sources)
+        {
+            var modifier = source.Modifier;
+            if (!cast.Applies(modifier, effect.DamageTag)) continue;
+            minimum += modifier.MainDamageFlatBonus + modifier.MainDamageDiceCount;
+            maximum += modifier.MainDamageFlatBonus + modifier.MainDamageDiceCount * modifier.MainDamageDiceSides;
+            if (onceBonusUsed) continue;
+            if (cast.ReadySources.Contains(source.StateKey("followup")) && modifier.FollowupDamageDiceCount > 0)
+            {
+                minimum += modifier.FollowupDamageDiceCount;
+                maximum += modifier.FollowupDamageDiceCount * modifier.FollowupDamageDiceSides;
+                consumesOnce = true;
+            }
+            if (cast.OptionalModifierId == modifier.ModifierId && modifier.OptionalDamageDiceCount > 0)
+            {
+                minimum += modifier.OptionalDamageDiceCount;
+                maximum += modifier.OptionalDamageDiceCount * modifier.OptionalDamageDiceSides;
+                consumesOnce = true;
+            }
+        }
+        onceBonusUsed |= consumesOnce;
+        double multiplier = effect.PreResistanceDamageMultiplier * (1 + cast.DamageBonus(effect.DamageTag) / 100.0);
+        return range with
+        {
+            MinDamage = ApplyPreResistanceMultiplier(range.Power + range.SkillDiceRange.MinDamage + range.WeaponDiceRange.MinDamage + minimum, multiplier),
+            MaxDamage = ApplyPreResistanceMultiplier(range.Power + range.SkillDiceRange.MaxDamage + range.WeaponDiceRange.MaxDamage + maximum, multiplier),
+        };
     }
 
     public static string FormatDamageRangeText(BattleSkillDamagePreview preview) =>

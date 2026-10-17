@@ -27,6 +27,13 @@ internal static class BattleStatusPayloadProjector
             statusPayload.SourceBoundIncomingAttackRollBonusMinStacks,
             1
         );
+        StatusCompletionHealDefinition completionHeal = statusPayload.CompletionHeal;
+        if (completionHeal != null)
+        {
+            status.completion_heal_dice_count = Math.Max(completionHeal.DiceCount, 0);
+            status.completion_heal_dice_sides = Math.Max(completionHeal.DiceSides, 0);
+            status.completion_heal_flat_bonus = Math.Max(completionHeal.FlatBonus, 0);
+        }
         status.SetParamsTyped(ProjectResidualState(statusPayload));
     }
 

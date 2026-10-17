@@ -1183,6 +1183,12 @@ public sealed partial class GameRuntimeFacade
             : _battle_selection_state.selection_stage
                 == GameRuntimeBattleSelectionStage.ForcedMoveDestination
             ? new StringName("forced_move_destination")
+            : _battle_selection_state.selection_stage
+                == GameRuntimeBattleSelectionStage.EquipmentRangedAugmentAnchor
+            ? new StringName("equipment_ranged_augment_anchor")
+            : _battle_selection_state.selection_stage
+                == GameRuntimeBattleSelectionStage.EquipmentRangedScatterTargets
+            ? new StringName("equipment_ranged_scatter_targets")
             : new StringName("");
 
     internal void SetBattleSelectionSkillEntryId(StringName skillEntryId) =>
@@ -1364,6 +1370,31 @@ public sealed partial class GameRuntimeFacade
 
     public string GetSelectedBattleSkillVariantName() =>
         _battle_session_facade.GetSelectedBattleSkillVariantName();
+
+    public BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption() =>
+        _battle_session_facade.GetSelectedEquipmentSpellOption();
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentSpellOptionTyped(bool enabled) =>
+        _battle_session_facade.CommandBattleSetEquipmentSpellOptionTyped(enabled);
+
+    internal BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection() =>
+        _battle_session_facade.GetSelectedEquipmentMeleeSelection();
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentDischargeTyped(bool enabled) =>
+        _battle_session_facade.CommandBattleSetEquipmentDischargeTyped(enabled);
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentMeleeBurstSegmentsTyped(int segments) =>
+        _battle_session_facade.CommandBattleSetEquipmentMeleeBurstSegmentsTyped(segments);
+
+    internal BattleEquipmentRangedAugmentSelectionSnapshot GetSelectedEquipmentRangedAugmentSelection() =>
+        _battle_session_facade.GetSelectedEquipmentRangedAugmentSelection();
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentRangedAugmentModeTyped(
+        BattleEquipmentRangedAugmentMode mode
+    ) => _battle_session_facade.CommandBattleSetEquipmentRangedAugmentModeTyped(mode);
+
+    internal RuntimeCommandResult CommandBattleConfirmEquipmentRangedScatterTyped() =>
+        _battle_session_facade.CommandBattleConfirmEquipmentRangedScatterTyped();
 
     public IReadOnlyList<Vector2I> GetSelectedBattleSkillTargetCoords() =>
         _battle_session_facade.GetSelectedBattleSkillTargetCoords();

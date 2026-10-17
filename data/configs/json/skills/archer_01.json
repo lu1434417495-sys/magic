@@ -1064,6 +1064,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_execution_arrow",
         "range_value": 5,
         "ap_cost": 2,
@@ -1134,6 +1135,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_fan_volley",
         "target_mode": "ground",
         "range_value": 4,
@@ -1207,6 +1209,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_far_horizon",
         "animation_profile_id": "far_horizon",
         "range_value": 7,
@@ -1279,6 +1282,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_fearsignal_shot",
         "target_mode": "ground",
         "range_value": 5,
@@ -1809,6 +1813,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_heartseeker",
         "range_value": 5,
         "cooldown_tu": 10,
@@ -1949,6 +1954,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_hunter_feint",
         "range_value": 4,
         "cooldown_tu": 10,
@@ -2231,6 +2237,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_hunting_grid",
         "target_mode": "ground",
         "range_value": 4,
@@ -2308,6 +2315,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_killing_field",
         "target_mode": "ground",
         "range_value": 5,
@@ -2909,6 +2917,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_running_shot",
         "range_value": 4,
         "cooldown_tu": 5,
@@ -2979,6 +2988,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_shield_breaker",
         "range_value": 5,
         "cooldown_tu": 10,
@@ -3080,6 +3090,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_sidewind_slide",
         "range_value": 4,
         "cooldown_tu": 10,
@@ -3231,6 +3242,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_split_bolt",
         "target_mode": "ground",
         "range_value": 5,
@@ -3495,6 +3507,7 @@
         }
       },
       "combat_profile": {
+        "attack_delivery_kind": "ranged_weapon",
         "skill_id": "archer_tendon_splitter",
         "range_value": 5,
         "cooldown_tu": 10,

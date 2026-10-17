@@ -37,15 +37,46 @@ public readonly struct BattleSaveContext
     private readonly int[] _saveRollOverrides;
 
     public StringName SkillId { get; }
+    internal BattleState BattleState { get; }
+    internal IBattleEquipmentSaveModifierQuery EquipmentSaveModifierQuery { get; }
+    internal IBattleEquipmentSaveModifierSink EquipmentSaveModifierSink { get; }
+    internal bool IsPreview { get; }
+    internal BattleDamageOriginKind DamageOriginKind { get; }
 
     public IReadOnlyList<int> SaveRollOverrides => _saveRollOverrides ?? EmptyRollOverrides;
 
     public static BattleSaveContext Empty => default;
 
     public BattleSaveContext(StringName skillId, IReadOnlyList<int> saveRollOverrides)
+        : this(
+            skillId,
+            saveRollOverrides,
+            null,
+            null,
+            null,
+            false,
+            BattleDamageOriginKind.Unknown
+        )
+    {
+    }
+
+    private BattleSaveContext(
+        StringName skillId,
+        IReadOnlyList<int> saveRollOverrides,
+        BattleState battleState,
+        IBattleEquipmentSaveModifierQuery equipmentSaveModifierQuery,
+        IBattleEquipmentSaveModifierSink equipmentSaveModifierSink,
+        bool isPreview,
+        BattleDamageOriginKind damageOriginKind
+    )
     {
         SkillId = skillId ?? new StringName("");
         _saveRollOverrides = CopyRollOverrides(saveRollOverrides);
+        BattleState = battleState;
+        EquipmentSaveModifierQuery = equipmentSaveModifierQuery;
+        EquipmentSaveModifierSink = equipmentSaveModifierSink;
+        IsPreview = isPreview;
+        DamageOriginKind = damageOriginKind;
     }
 
     public static BattleSaveContext ForSkill(StringName skillId) =>
@@ -60,6 +91,22 @@ public readonly struct BattleSaveContext
         IReadOnlyList<int> saveRollOverrides,
         StringName skillId = default
     ) => new(skillId, saveRollOverrides);
+
+    internal BattleSaveContext WithEquipmentSaveModifierPorts(
+        BattleState battleState,
+        IBattleEquipmentSaveModifierQuery query,
+        IBattleEquipmentSaveModifierSink sink,
+        bool isPreview,
+        BattleDamageOriginKind damageOriginKind = BattleDamageOriginKind.Unknown
+    ) => new(
+        SkillId,
+        SaveRollOverrides,
+        battleState,
+        query,
+        sink,
+        isPreview,
+        damageOriginKind
+    );
 
     private static int[] CopyRollOverrides(IReadOnlyList<int> saveRollOverrides)
     {
@@ -219,6 +266,17 @@ public static class BattleSaveResolver
             return immuneResult;
         }
 
+        ApplyEquipmentSaveModifier(
+            source_unit,
+            target_unit,
+            effect_definition,
+            saveAbility,
+            saveTag,
+            context,
+            tagState,
+            commitUsage: !context.IsPreview
+        );
+
         StringName advantageState = ResolveAdvantageState(tagState);
         int naturalRoll = RollSaveDie(advantageState, context);
         int abilityValue = GetTargetAbilityValue(target_unit, saveAbility);
@@ -330,6 +388,17 @@ public static class BattleSaveResolver
             );
         }
 
+        ApplyEquipmentSaveModifier(
+            source_unit,
+            target_unit,
+            effect_definition,
+            saveAbility,
+            saveTag,
+            context,
+            tagState,
+            commitUsage: false
+        );
+
         StringName advantageState = ResolveAdvantageState(tagState);
         int saveBonus =
             GetStatusSaveBonus(target_unit, saveTag)
@@ -375,6 +444,7 @@ public static class BattleSaveResolver
             int casterDc = ResolveCasterSpellSaveDc(source_unit, effect_definition);
             return casterDc > 0
                 ? casterDc + effect_definition.SaveDcBonus + lockedSkillHitBonus
+                    + (source_unit?.EquipmentSpellCast?.SkillId == context.SkillId ? source_unit.EquipmentSpellCast.SaveBonus(effect_definition) : 0)
                 : 0;
         }
 
@@ -479,6 +549,80 @@ public static class BattleSaveResolver
             );
         }
         return state;
+    }
+
+    private static void ApplyEquipmentSaveModifier(
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        CombatEffectDefinition effectDefinition,
+        StringName saveAbility,
+        StringName saveTag,
+        BattleSaveContext saveContext,
+        BattleSaveTagState tagState,
+        bool commitUsage
+    )
+    {
+        if (tagState == null || tagState.Immune || tagState.Advantage)
+            return;
+
+        var modifierContext = new BattleEquipmentSaveModifierContext
+        {
+            SourceUnit = sourceUnit,
+            TargetUnit = targetUnit,
+            BattleState = saveContext.BattleState,
+            SkillId = saveContext.SkillId,
+            SaveAbility = saveAbility,
+            SaveTag = saveTag,
+            DamageTags = CollectEffectDamageTags(effectDefinition),
+            DamageOriginKind = saveContext.DamageOriginKind,
+            IsPreview = saveContext.IsPreview || !commitUsage,
+        };
+        BattleEquipmentSaveModifierResolution resolution =
+            BattleEquipmentSaveModifierService.Resolve(
+                modifierContext,
+                tagState.Advantage,
+                saveContext.EquipmentSaveModifierQuery,
+                saveContext.EquipmentSaveModifierSink,
+                commitUsage
+            );
+        if (!resolution.GrantsAdvantage || resolution.Candidate?.Definition == null)
+            return;
+
+        tagState.Advantage = true;
+        tagState.Sources.Add(
+            new BattleSaveSource(
+                resolution.Candidate.EquipmentInstanceId != ""
+                    ? resolution.Candidate.EquipmentInstanceId
+                    : resolution.Candidate.Definition.ModifierId,
+                "equipment_save_modifier",
+                resolution.Candidate.Definition.ModifierId,
+                AdvantageStateAdvantage
+            )
+        );
+    }
+
+    private static IReadOnlyList<StringName> CollectEffectDamageTags(
+        CombatEffectDefinition effectDefinition
+    )
+    {
+        if (effectDefinition == null)
+            return Array.Empty<StringName>();
+
+        var result = new List<StringName>();
+        AddUniqueNonEmpty(result, effectDefinition.DamageTag);
+        foreach (StringName damageTag in effectDefinition.DamageTags ?? Array.Empty<StringName>())
+            AddUniqueNonEmpty(result, damageTag);
+        return result.AsReadOnly();
+    }
+
+    private static void AddUniqueNonEmpty(List<StringName> values, StringName value)
+    {
+        if (IsEmpty(value))
+            return;
+        foreach (StringName current in values)
+            if (current == value)
+                return;
+        values.Add(value);
     }
 
     private static void ApplySaveTagValues(

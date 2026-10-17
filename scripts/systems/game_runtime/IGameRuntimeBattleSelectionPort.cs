@@ -13,7 +13,29 @@ internal interface IGameRuntimeBattleSelectionPort
     ISkillCatalog GetSkillCatalog();
     IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
         GetEquipmentAbilityBindings();
+    IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefinitions();
     int GetBattleWorldStep();
+    BattleEquipmentSpellOptionSnapshot QueryEquipmentSpellOption(
+        BattleUnitState unit,
+        SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> effects
+    );
+    IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot> QueryEquipmentRangedAugmentOptions(
+        BattleUnitState unit,
+        SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> effects,
+        BattleUnitState anchor
+    );
+    IReadOnlyList<BattleEquipmentMeleeOptionSnapshot> QueryEquipmentMeleeOptions(
+        BattleUnitState unit
+    ) => System.Array.Empty<BattleEquipmentMeleeOptionSnapshot>();
+    bool CanSelectEquipmentRangedScatterAdditionalTarget(
+        BattleUnitState source,
+        BattleUnitState anchor,
+        BattleUnitState candidate,
+        IReadOnlyCollection<StringName> selectedIds,
+        int radius
+    );
     BattlePreview PreviewBattleCommand(BattleCommand command);
     string GetBattleSkillCastBlockMessage(BattleUnitState activeUnit, StringName skillId);
     BattleRefreshMode IssueBattleCommand(BattleCommand command);
@@ -28,6 +50,26 @@ internal interface IGameRuntimeBattleSelectionPort
     void SetSelectedSkillId(StringName skillId);
     StringName GetSelectedSkillVariantId();
     void SetSelectedSkillVariantId(StringName variantId);
+    StringName GetSelectedEquipmentSpellModifierId();
+    void SetSelectedEquipmentSpellModifierId(StringName modifierId);
+    StringName GetSelectedEquipmentDischargePoolId() => new StringName("");
+    void SetSelectedEquipmentDischargePoolId(StringName poolId) { }
+    StringName GetSelectedEquipmentMeleeBurstModifierId() => new StringName("");
+    void SetSelectedEquipmentMeleeBurstModifierId(StringName modifierId) { }
+    int GetSelectedEquipmentMeleeBurstSegments() => 0;
+    void SetSelectedEquipmentMeleeBurstSegments(int segments) { }
+    StringName GetSelectedEquipmentRangedAugmentModifierId();
+    void SetSelectedEquipmentRangedAugmentModifierId(StringName modifierId);
+    BattleEquipmentRangedAugmentMode GetSelectedEquipmentRangedAugmentMode();
+    void SetSelectedEquipmentRangedAugmentMode(BattleEquipmentRangedAugmentMode mode);
+    StringName GetSelectedEquipmentRangedAugmentAnchorUnitId();
+    void SetSelectedEquipmentRangedAugmentAnchorUnitId(StringName unitId);
+    IReadOnlyList<StringName> GetSelectedEquipmentRangedAugmentTargetUnitIds();
+    void SetSelectedEquipmentRangedAugmentTargetUnitIds(IEnumerable<StringName> targetUnitIds);
+    Vector2I GetQueuedSourceRetreatDirection();
+    void SetQueuedSourceRetreatDirection(Vector2I direction);
+    Vector2I GetQueuedForcedMoveDestinationCoord();
+    void SetQueuedForcedMoveDestinationCoord(Vector2I coord);
     int GetSelectedWindupTier();
     void SetSelectedWindupTier(int tier);
     GameRuntimeBattleSelectionStage GetSelectionStage();

@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+internal sealed partial class BattleEquipmentAttackModifierResolver
+    : IBattleEquipmentMovementQuery
+{
+    public IReadOnlyList<BattleEquipmentMovementCostAuraResult> CollectMovementCostAuras(
+        BattleEquipmentMovementCostAuraContext context
+    )
+    {
+        var result = new List<BattleEquipmentMovementCostAuraResult>();
+        if (
+            _owner == null
+            || context?.BattleState == null
+            || context.TargetUnit == null
+            || !context.TargetUnit.IsAlive()
+        )
+        {
+            return result;
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (StringName sourceUnitId in context.BattleState.GetUnitIdsTyped(sorted: true))
+        {
+            BattleUnitState sourceUnit = context.BattleState.GetUnit(sourceUnitId);
+            if (sourceUnit == null || !sourceUnit.IsAlive())
+                continue;
+
+            foreach (
+                BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
+                in _owner.CollectActiveBindings(sourceUnit)
+            )
+            {
+                foreach (
+                    EquipmentMovementCostAuraDefinition aura
+                    in active.Binding?.MovementCostAuras
+                        ?? Array.Empty<EquipmentMovementCostAuraDefinition>()
+                )
+                {
+                    if (
+                        aura == null
+                        || aura.AuraId == ""
+                        || aura.MoveCostDelta <= 0
+                        || !BattleTargetTeamRules.IsUnitValidForFilter(
+                            sourceUnit,
+                            context.TargetUnit,
+                            aura.TargetTeamFilter
+                        )
+                        || BattleGridDistanceService.GetDistanceFromUnitToCoord(
+                            sourceUnit,
+                            context.TargetCell
+                        ) > aura.Radius
+                    )
+                    {
+                        continue;
+                    }
+
+                    string key = $"{sourceUnitId}\u001f{active.Binding.BindingId}\u001f{aura.AuraId}";
+                    if (!seen.Add(key))
+                        continue;
+                    result.Add(
+                        new BattleEquipmentMovementCostAuraResult
+                        {
+                            BindingId = active.Binding.BindingId,
+                            AuraId = aura.AuraId,
+                            SourceUnitId = sourceUnitId,
+                            MoveCostDelta = aura.MoveCostDelta,
+                            DoesNotStackWithStatusIds = aura.DoesNotStackWithStatusIds,
+                            Label = aura.Label,
+                        }
+                    );
+                }
+            }
+        }
+
+        result.Sort(CompareMovementCostAuraResults);
+        return result;
+    }
+
+    public IReadOnlyList<BattleEquipmentTerrainMoveCostSurchargeExemptionResult>
+        CollectTerrainMoveCostSurchargeExemptions(
+            BattleEquipmentTerrainMoveCostSurchargeContext context
+        )
+    {
+        var result = new List<BattleEquipmentTerrainMoveCostSurchargeExemptionResult>();
+        if (
+            _owner == null
+            || context?.BattleState == null
+            || context.TargetUnit == null
+            || !context.TargetUnit.IsAlive()
+        )
+        {
+            return result;
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (
+            BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
+            in _owner.CollectActiveBindings(context.TargetUnit)
+        )
+        {
+            IReadOnlySet<StringName> terrainIds = active.Binding?.IgnoredTerrainMoveCostSurcharges;
+            if (terrainIds == null || terrainIds.Count == 0)
+                continue;
+            string key = $"{context.TargetUnit.unit_id}\u001f{active.Binding.BindingId}";
+            if (!seen.Add(key))
+                continue;
+
+            var normalizedTerrainIds = new List<StringName>();
+            foreach (StringName terrainId in terrainIds)
+            {
+                StringName normalized = BattleTerrainRules.NormalizeTerrainId(terrainId);
+                if (
+                    BattleTerrainRules.IsMoveCostSurchargeExemptible(normalized)
+                    && !normalizedTerrainIds.Contains(normalized)
+                )
+                {
+                    normalizedTerrainIds.Add(normalized);
+                }
+            }
+            if (normalizedTerrainIds.Count == 0)
+                continue;
+            normalizedTerrainIds.Sort(
+                static (left, right) => string.CompareOrdinal(left.ToString(), right.ToString())
+            );
+            result.Add(
+                new BattleEquipmentTerrainMoveCostSurchargeExemptionResult
+                {
+                    BindingId = active.Binding.BindingId,
+                    SourceUnitId = context.TargetUnit.unit_id,
+                    TerrainIds = normalizedTerrainIds,
+                }
+            );
+        }
+
+        result.Sort(
+            static (left, right) =>
+                string.CompareOrdinal(left.BindingId.ToString(), right.BindingId.ToString())
+        );
+        return result;
+    }
+
+    private static int CompareMovementCostAuraResults(
+        BattleEquipmentMovementCostAuraResult left,
+        BattleEquipmentMovementCostAuraResult right
+    )
+    {
+        int sourceOrder = string.CompareOrdinal(
+            left.SourceUnitId.ToString(),
+            right.SourceUnitId.ToString()
+        );
+        if (sourceOrder != 0)
+            return sourceOrder;
+        int bindingOrder = string.CompareOrdinal(
+            left.BindingId.ToString(),
+            right.BindingId.ToString()
+        );
+        return bindingOrder != 0
+            ? bindingOrder
+            : string.CompareOrdinal(left.AuraId.ToString(), right.AuraId.ToString());
+    }
+}

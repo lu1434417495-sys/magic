@@ -18,7 +18,8 @@ public readonly record struct BattleStatusSemantic(
     string DisplayLabel,
     string TurnStartLogReasonId,
     BattleCognitionKind CognitionCeiling,
-    BattleStatusStackingScope StackingScope = BattleStatusStackingScope.Aggregate
+    BattleStatusStackingScope StackingScope = BattleStatusStackingScope.Aggregate,
+    StringName DamageTag = default
 );
 
 public static class BattleStatusSemanticTable
@@ -181,7 +182,8 @@ public static class BattleStatusSemanticTable
                 3,
                 TICK_TIMELINE_DAMAGE,
                 displayLabel: "灼烧",
-                stackingScope: CombatStatusSourceContentRules.GetStackingScope(STATUS_BURNING)
+                stackingScope: CombatStatusSourceContentRules.GetStackingScope(STATUS_BURNING),
+                damageTag: "fire"
             ),
             Harmful = true,
             DispellableHarmful = true,
@@ -374,6 +376,30 @@ public static class BattleStatusSemanticTable
         return false;
     }
 
+    internal static bool HasSkipTurnControl(BattleUnitState unitState)
+    {
+        if (unitState == null)
+            return false;
+        foreach (BattleStatusEffectState status in unitState.GetStatusEffectsTyped())
+        {
+            if (status?.skip_turn == true && status.stacks > 0)
+                return true;
+        }
+        return false;
+    }
+
+    internal static bool HasSkipTurnControl(BattleUnitReadView unitView)
+    {
+        if (!unitView.IsValid)
+            return false;
+        foreach (BattleStatusReadView status in unitView.StatusEffects())
+        {
+            if (status.SkipTurn && status.Stacks > 0)
+                return true;
+        }
+        return false;
+    }
+
     public static int GetDispelPriority(StringName statusId) =>
         GetDescriptor(statusId)?.DispelPriority ?? DEFAULT_DISPEL_PRIORITY;
 
@@ -413,7 +439,8 @@ public static class BattleStatusSemanticTable
             effectDefinition,
             sourceUnitId,
             existingEntry,
-            resolvedStatusId
+            resolvedStatusId,
+            semantic
         );
         if (semantic.StackingScope == BattleStatusStackingScope.SourceDefinition)
         {
@@ -523,6 +550,8 @@ public static class BattleStatusSemanticTable
         StringName incomingDamageTag = ProgressionDataUtils.to_string_name(
             effectDefinition.DamageTag
         );
+        if (incomingDamageTag == "")
+            incomingDamageTag = ProgressionDataUtils.to_string_name(statusEntry.damage_tag);
         if (incomingDamageTag != "")
             contribution.DamageTag = incomingDamageTag;
         statusEntry.stack_behavior =
@@ -564,6 +593,25 @@ public static class BattleStatusSemanticTable
         statusEntry.RebuildSourceContributionAggregateTyped();
     }
 
+    internal static void SynchronizeSourceContributionSpellSnapshot(
+        BattleStatusEffectState statusEntry,
+        BattleStatusSourceIdentity sourceIdentity,
+        int damagePercentBonus,
+        bool ignoreHalfResistance
+    )
+    {
+        if (statusEntry?.HasSourceContributionsTyped() != true || !sourceIdentity.IsValid)
+            return;
+        BattleStatusSourceContributionState contribution =
+            statusEntry.GetSourceContributionTyped(sourceIdentity);
+        if (contribution == null)
+            return;
+        contribution.SpellDamagePercentBonus = Math.Max(damagePercentBonus, 0);
+        contribution.SpellIgnoreHalfResistance = ignoreHalfResistance;
+        statusEntry.SetSourceContributionTyped(contribution);
+        statusEntry.RebuildSourceContributionAggregateTyped();
+    }
+
     private static BattleStatusSourceIdentity ResolveSourceIdentity(
         BattleStatusSourceIdentity sourceIdentity,
         StringName sourceUnitId,
@@ -577,7 +625,8 @@ public static class BattleStatusSemanticTable
         CombatEffectDefinition effectDefinition,
         StringName sourceUnitId,
         BattleStatusEffectState existingEntry,
-        StringName resolvedStatusId
+        StringName resolvedStatusId,
+        BattleStatusSemantic semantic
     )
     {
         var statusEntry = BattleStatusEffectState.CreateOrDuplicate(existingEntry);
@@ -668,7 +717,12 @@ public static class BattleStatusSemanticTable
         statusEntry.dispellable_magic = effectDefinition.DispellableMagic;
         statusEntry.dispellable_harmful_magic = effectDefinition.DispellableHarmfulMagic;
         statusEntry.dispellable_beneficial_magic = effectDefinition.DispellableBeneficialMagic;
-        statusEntry.damage_tag = effectDefinition.DamageTag;
+        StringName explicitDamageTag = ProgressionDataUtils.to_string_name(
+            effectDefinition.DamageTag
+        );
+        statusEntry.damage_tag = explicitDamageTag != ""
+            ? explicitDamageTag
+            : ProgressionDataUtils.to_string_name(semantic.DamageTag);
         statusEntry.damage_tags = BuildStringNameList(effectDefinition.DamageTags);
         statusEntry.damage_category = effectDefinition.DamageCategory;
         statusEntry.mitigation_tier = effectDefinition.MitigationTier;
@@ -956,7 +1010,8 @@ public static class BattleStatusSemanticTable
         string turnStartLogReasonId = "",
         BattleCognitionKind cognitionCeiling =
             BattleCognitionKind.Unknown,
-        BattleStatusStackingScope stackingScope = BattleStatusStackingScope.Aggregate
+        BattleStatusStackingScope stackingScope = BattleStatusStackingScope.Aggregate,
+        StringName damageTag = default
     ) =>
         BuildSemantic(
             STACK_REFRESH,
@@ -970,7 +1025,8 @@ public static class BattleStatusSemanticTable
             displayLabel,
             turnStartLogReasonId,
             cognitionCeiling,
-            stackingScope
+            stackingScope,
+            damageTag
         );
 
     private static BattleStatusSemantic BuildSemantic(
@@ -986,7 +1042,8 @@ public static class BattleStatusSemanticTable
         string turnStartLogReasonId = "",
         BattleCognitionKind cognitionCeiling =
             BattleCognitionKind.Unknown,
-        BattleStatusStackingScope stackingScope = BattleStatusStackingScope.Aggregate
+        BattleStatusStackingScope stackingScope = BattleStatusStackingScope.Aggregate,
+        StringName damageTag = default
     ) =>
         new(
             true,
@@ -1001,7 +1058,8 @@ public static class BattleStatusSemanticTable
             displayLabel ?? "",
             turnStartLogReasonId ?? "",
             cognitionCeiling,
-            stackingScope
+            stackingScope,
+            ProgressionDataUtils.to_string_name(damageTag)
         );
 
     private static int ResolveDurationTu(CombatEffectDefinition effectDefinition)

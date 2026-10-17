@@ -5,6 +5,9 @@ internal sealed class SkillCostTransaction
     internal StringName SkillId { get; set; } = "";
     internal int SkillLevel { get; set; } = 1;
     internal int ApCost { get; set; }
+    internal BattleEquipmentSpellCast EquipmentSpellCast { get; set; }
+    internal BattleEquipmentRangedCommandState EquipmentRangedCommandState { get; set; }
+    internal long EquipmentMeleeCommandId { get; set; }
     internal int MpCost { get; set; }
     internal int StaminaCost { get; set; }
     internal int AuraCost { get; set; }
@@ -17,6 +20,9 @@ internal sealed class SkillCostTransaction
     {
         return new SkillCostTransaction
         {
+            EquipmentSpellCast = EquipmentSpellCast?.Clone(),
+            EquipmentRangedCommandState = EquipmentRangedCommandState?.Clone(),
+            EquipmentMeleeCommandId = EquipmentMeleeCommandId,
             SkillId = SkillId,
             SkillLevel = SkillLevel,
             ApCost = ApCost,

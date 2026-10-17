@@ -41,6 +41,22 @@ internal static class BattleSkillLineOfSightRules
         return result;
     }
 
+    internal static bool HasClearLineFromCellToUnit(
+        BattleState state,
+        BattleGridService grid,
+        BattleUnitReadView source,
+        Vector2I from,
+        BattleUnitReadView target
+    )
+    {
+        if (state == null || grid == null || !source.IsValid || !target.IsValid)
+            return false;
+        foreach (Vector2I to in SortCoords(target.GetOccupiedCoords()))
+            if (TryBuildClearSegment(state, grid, source, from, to, out _))
+                return true;
+        return false;
+    }
+
     private static bool TryBuildClearSegment(
         BattleState state,
         BattleGridService grid,

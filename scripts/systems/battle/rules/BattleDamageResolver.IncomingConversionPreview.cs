@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+public partial class BattleDamageResolver
+{
+    private DamagePreviewCoreResult ResolveTimelineIncomingConversionPreview(
+        BattleDamagePreviewWorkingSet workingSet, int rawDamage, StringName damageTag,
+        DamageResolutionContext context)
+    {
+        var pending = new Stack<(BattleIncomingDamageConversionRollSnapshot Rolls, int Probability)>();
+        pending.Push((new BattleIncomingDamageConversionRollSnapshot(), 10000));
+        var cores = new List<(DamagePreviewCoreResult Core, int Probability)>();
+        var continuations = new List<BattleFatalInterceptPreviewBranch>();
+        while (pending.Count > 0)
+        {
+            var (rolls, probability) = pending.Pop();
+            if (probability <= 0) continue;
+            var branch = BattleDamagePreviewWorkingSet.CreateDetached(
+                workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState);
+            var branchContext = context.WithBattleState(branch.BattleState)
+                .WithDetachedPreviewMode().WithIncomingConversionRollSnapshot(rolls);
+            try
+            {
+                var outcome = BuildTimelineDamageOutcome(branch.TargetPreview, rawDamage, damageTag,
+                    branch.SourcePreview, branch.BattleState, branchContext);
+                DamagePreviewCoreResult core;
+                if ((outcome.IncomingConversions?.Count ?? 0) > 0)
+                    core = ResolveIncomingConversionPreview(branch, null, branchContext, outcome,
+                        DamagePreviewSaveEstimate.None(outcome.ResolvedDamage),
+                        BattleDamagePreviewRollMode.Average, BattleDamagePreviewSaveMode.Expected);
+                else
+                {
+                    int preSave = outcome.ResolvedDamage;
+                    outcome = WithPostSaveVulnerability(outcome);
+                    int shieldBefore = branch.TargetPreview.GetShieldStateTyped().CurrentHp;
+                    var damage = ApplyDamageToTargetResult(branch.TargetPreview,
+                        outcome.ToDamageApplicationInput(suppressDamageApplicationHook: true),
+                        branch.SourcePreview, branchContext);
+                    int lethal = ResolveDamagePreviewLethalProbabilityBasisPoints(branch.TargetPreview, damage);
+                    core = new DamagePreviewCoreResult(branch.SourcePreview, branch.TargetPreview,
+                        BattleDamagePreviewRollMode.Average, BattleDamagePreviewSaveMode.Expected,
+                        preSave, shieldBefore, branch.TargetPreview.GetShieldStateTyped().CurrentHp,
+                        outcome, DamagePreviewSaveEstimate.None(preSave), damage, lethal >= 10000,
+                        lethal, damage.FatalInterceptPreview?.InterceptProbabilityBasisPoints ?? 0,
+                        damage.FatalInterceptPreview?.ExpectedSurvivalHp ?? 0, false);
+                    if ((damage.FatalInterceptPreview?.ContinuationBranches?.Count ?? 0) > 0)
+                        branch.ReplaceContinuationBranches(damage.FatalInterceptPreview.ContinuationBranches);
+                }
+                cores.Add((core, probability));
+                if (branch.HasContinuationState)
+                    AppendScaledContinuationBranches(continuations, branch.ContinuationBranches, probability);
+                else
+                    continuations.Add(new BattleFatalInterceptPreviewBranch
+                    {
+                        ProbabilityBasisPoints = probability, BattleState = branch.BattleState,
+                        SourceUnit = branch.SourcePreview, TargetUnit = branch.TargetPreview,
+                    });
+            }
+            catch (BattleIncomingDamageConversionGateBranchRequest request)
+            {
+                int success = (int)((long)probability * request.SuccessBasisPoints / 10000);
+                pending.Push((rolls.Fork(request.GateKey, false), probability - success));
+                pending.Push((rolls.Fork(request.GateKey, true), success));
+            }
+        }
+        return CombineDamagePreviewCores(workingSet, cores, continuations);
+    }
+
+    private bool HasIncomingDamageConversionSource(BattleUnitState target) =>
+        (_equipment_ability_damage_query is IBattleEquipmentIncomingDamageConversionQuery query
+        && query.HasIncomingDamageConversionSource(target))
+        || (_equipment_ability_damage_query is IBattleEquipmentChargeDamagePort charge && charge.HasAbsorptionSource(target));
+
+    private DamagePreviewCoreResult ResolveIncomingConversionGateBranches(
+        BattleDamagePreviewWorkingSet workingSet, CombatEffectDefinition effect,
+        DamageResolutionContext context, BattleDamagePreviewRollMode rollMode,
+        BattleDamagePreviewSaveMode saveMode, bool conditionalBonusOnly)
+    {
+        var pending = new Stack<(BattleIncomingDamageConversionRollSnapshot Rolls, int Probability)>();
+        pending.Push((new BattleIncomingDamageConversionRollSnapshot(), 10000));
+        var cores = new List<(DamagePreviewCoreResult Core, int Probability)>();
+        var continuations = new List<BattleFatalInterceptPreviewBranch>();
+        while (pending.Count > 0)
+        {
+            var (rolls, probability) = pending.Pop();
+            if (probability <= 0) continue;
+            // Start every trial from the same immutable parent defense state.
+            // A gate request may arise after a consumable guard-ignore modifier.
+            var branch = BattleDamagePreviewWorkingSet.CreateDetached(
+                workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState);
+            try
+            {
+                var core = ResolveDamagePreviewCoreSinglePathResolved(branch, effect,
+                    (context ?? DamageResolutionContext.Empty()).WithBattleState(branch.BattleState)
+                        .WithDetachedPreviewMode().WithIncomingConversionRollSnapshot(rolls),
+                    rollMode, saveMode, conditionalBonusOnly);
+                cores.Add((core, probability));
+                if (branch.HasContinuationState)
+                    AppendScaledContinuationBranches(continuations, branch.ContinuationBranches, probability);
+                else
+                    continuations.Add(new BattleFatalInterceptPreviewBranch
+                    {
+                        ProbabilityBasisPoints = probability, BattleState = branch.BattleState,
+                        SourceUnit = branch.SourcePreview, TargetUnit = branch.TargetPreview,
+                    });
+            }
+            catch (BattleIncomingDamageConversionGateBranchRequest request)
+            {
+                int success = (int)((long)probability * request.SuccessBasisPoints / 10000);
+                pending.Push((rolls.Fork(request.GateKey, false), probability - success));
+                pending.Push((rolls.Fork(request.GateKey, true), success));
+            }
+        }
+        return CombineDamagePreviewCores(workingSet, cores, continuations);
+    }
+
+    private DamagePreviewCoreResult ResolveIncomingConversionPreview(
+        BattleDamagePreviewWorkingSet workingSet, CombatEffectDefinition effect,
+        DamageResolutionContext context, DamageOutcomeResult original,
+        DamagePreviewSaveEstimate saveEstimate, BattleDamagePreviewRollMode rollMode,
+        BattleDamagePreviewSaveMode saveMode,
+        IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls = null)
+    {
+        var cores = new List<(DamagePreviewCoreResult Core, int Probability)>();
+        var continuations = new List<BattleFatalInterceptPreviewBranch>();
+        int successProbability = saveMode == BattleDamagePreviewSaveMode.Worst
+            ? (saveEstimate.Immune ? 10000 : 0)
+            : saveEstimate.SaveSuccessProbabilityBasisPoints;
+        if (!saveEstimate.HasSave) successProbability = 0;
+        for (int saveBranch = 0; saveBranch < 2; saveBranch++)
+        {
+            bool saveSuccess = saveBranch == 1;
+            int saveProbability = saveSuccess ? successProbability : 10000 - successProbability;
+            if (saveProbability <= 0) continue;
+            var save = new BattleSaveResult(saveEstimate.HasSave, saveEstimate.Immune, saveSuccess,
+                0, 0, saveEstimate.Dc, new StringName(saveEstimate.Ability ?? ""),
+                new StringName(saveEstimate.SaveTag ?? ""), new StringName(saveEstimate.AdvantageState ?? ""),
+                saveEstimate.AbilityValue, saveEstimate.AbilityModifier, saveEstimate.Bonus, saveEstimate.Sources);
+            var plan = SelectBeneficialIncomingConversion(original, saveSuccess,
+                effect?.SavePartialOnSuccess == true && !saveEstimate.Immune);
+            int conversionProbability = plan?.Candidate.Definition.ChanceBasisPoints ?? 0;
+            // Worst preview keeps probabilistic conversion's failure branch.
+            if (saveMode == BattleDamagePreviewSaveMode.Worst && conversionProbability < 10000)
+                conversionProbability = 0;
+            int convertedProbability = (int)((long)saveProbability * conversionProbability / 10000);
+            for (int conversionBranch = 0; conversionBranch < 2; conversionBranch++)
+            {
+                bool converted = conversionBranch == 1;
+                int probability = converted ? convertedProbability : saveProbability - convertedProbability;
+                if (probability <= 0) continue;
+                var branch = BattleDamagePreviewWorkingSet.CreateDetached(
+                    workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState);
+                var branchContext = context.WithBattleState(branch.BattleState).WithDetachedPreviewMode();
+                if (converted)
+                {
+                    var usageContext = new BattleIncomingDamageConversionContext
+                    {
+                        SourceUnit = branch.SourcePreview, TargetUnit = branch.TargetPreview,
+                        BattleState = branch.BattleState, SkillId = context.SkillId,
+                        DamageTag = original.DamageTag, DamageOriginKind = context.DamageOriginKind,
+                        IsPreview = true,
+                    };
+                    converted = _equipment_ability_damage_query is IBattleEquipmentIncomingDamageConversionSink sink
+                        && sink.ApplyIncomingDamageConversionPreviewUsage(usageContext, plan.Candidate);
+                }
+                var outcome = converted
+                    ? FinalizeConvertedIncomingDamage(original, plan, save, effect)
+                    : FinalizeOriginalIncomingDamage(original, save, effect);
+                int preSave = converted ? plan.PreSaveDamage : original.ResolvedDamage;
+                int postSave = saveSuccess ? (effect?.SavePartialOnSuccess == true && !saveEstimate.Immune
+                    ? preSave / 2 : 0) : preSave;
+                var branchEstimate = saveEstimate with
+                {
+                    DamageBeforeSave = preSave,
+                    DamageAfterSave = postSave,
+                    DamageAfterSaveEstimate = postSave,
+                    DamageAfterSaveWorst = preSave,
+                };
+                int shieldBefore = branch.TargetPreview.GetShieldStateTyped().CurrentHp;
+                var damage = ApplyDamageToTargetResult(branch.TargetPreview,
+                    outcome.ToDamageApplicationInput(suppressDamageApplicationHook: true),
+                    branch.SourcePreview, branchContext);
+                damage = MergeEquipmentFollowupPreview(branch.SourcePreview,branch.TargetPreview,effect,branchContext,damage,equipmentBaseRolls,out int followupBudget);
+                outcome = outcome.WithResolvedDamage(outcome.ResolvedDamage + followupBudget);
+                branchEstimate = AddEquipmentFollowupPreviewBudget(branchEstimate,followupBudget);
+                int lethal = ResolveDamagePreviewLethalProbabilityBasisPoints(branch.TargetPreview, damage);
+                cores.Add((new DamagePreviewCoreResult(branch.SourcePreview, branch.TargetPreview,
+                    rollMode, saveMode, (converted ? plan.PreSaveDamage : original.ResolvedDamage) + followupBudget,
+                    shieldBefore, branch.TargetPreview.GetShieldStateTyped().CurrentHp,
+                    outcome, branchEstimate, damage, lethal >= 10000, lethal,
+                    damage.FatalInterceptPreview?.InterceptProbabilityBasisPoints ?? 0,
+                    damage.FatalInterceptPreview?.ExpectedSurvivalHp ?? 0, false), probability));
+                if ((damage.FatalInterceptPreview?.ContinuationBranches?.Count ?? 0) > 0)
+                    AppendScaledContinuationBranches(continuations,
+                        damage.FatalInterceptPreview.ContinuationBranches, probability);
+                else
+                    continuations.Add(new BattleFatalInterceptPreviewBranch
+                    {
+                        ProbabilityBasisPoints = probability, BattleState = branch.BattleState,
+                        SourceUnit = branch.SourcePreview, TargetUnit = branch.TargetPreview,
+                    });
+            }
+        }
+        return CombineDamagePreviewCores(workingSet, cores, continuations);
+    }
+}

@@ -23,7 +23,8 @@ public partial class BattleDamageResolver
         BattleState battleState = null,
         BattleUnitState sourceUnit = null,
         DamageResolutionContext damageContext = null,
-        CombatEffectDefinition effectDefinition = null
+        CombatEffectDefinition effectDefinition = null,
+        BattleIncomingDamageConversionRollSnapshot conversionRollSnapshot = null
     )
     {
         if (targetUnit == null)
@@ -98,7 +99,8 @@ public partial class BattleDamageResolver
             doubleSources,
             immuneSources,
             mitigationBypassDamageTags,
-            mitigationBypassTiers
+            mitigationBypassTiers,
+            conversionRollSnapshot
         );
         AppendDamageResistanceSources(
             targetUnit,
@@ -220,7 +222,8 @@ public partial class BattleDamageResolver
         List<MitigationSourceResult> doubleSources,
         List<MitigationSourceResult> immuneSources,
         IReadOnlyList<StringName> mitigationBypassDamageTags,
-        IReadOnlyList<StringName> mitigationBypassTiers
+        IReadOnlyList<StringName> mitigationBypassTiers,
+        BattleIncomingDamageConversionRollSnapshot conversionRollSnapshot = null
     )
     {
         IBattleEquipmentDamageQuery equipmentAbilityDamageQuery =
@@ -241,6 +244,8 @@ public partial class BattleDamageResolver
             equipmentAbilityDamageQuery.CollectMitigationTiers(
                 new BattleEquipmentAbilityMitigationTierContext
                 {
+                    IncomingConversionRollSnapshot = conversionRollSnapshot,
+                    IsPreview = damageContext?.IsPreview == true,
                     SourceUnit = sourceUnit,
                     TargetUnit = targetUnit,
                     BattleState = battleState,

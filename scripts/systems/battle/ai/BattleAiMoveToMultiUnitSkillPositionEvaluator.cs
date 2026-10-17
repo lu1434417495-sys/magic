@@ -300,7 +300,7 @@ internal sealed class BattleAiMoveToMultiUnitSkillPositionEvaluator
             {
                 if (!grid.CanUnitStepBetweenAnchors(state, actor, current, neighbor))
                     continue;
-                int nextCost = currentCost + context.GetMoveCost(actor, neighbor);
+                int nextCost = currentCost + context.GetMoveCost(actor, current, neighbor);
                 if (nextCost > maxMovePoints)
                     continue;
                 if (bestCosts.TryGetValue(neighbor, out int knownCost) && knownCost <= nextCost)

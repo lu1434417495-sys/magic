@@ -32,6 +32,8 @@ public partial class run_status_effect_semantics_regression : LifecycleTestScene
         TestStaggeredRefreshesWithoutStackingAndExpiresOnTuProgress();
         TestMeteorConcussedSharesStaggeredApPenaltyGroup();
         TestMeteorConcussedConsumesWithoutZeroApLog();
+        TestBurningDamageTagDefaultsAndExplicitOverride();
+        TestBurningDefaultFireTagDrivesResistanceTicks();
         TestBurningStacksAndTicksOnTimelineInterval();
         TestBurningAppliedMidTimelineAnchorsNextTickToCurrentTu();
         TestShortBurningCanExpireBeforeFirstTick();
@@ -276,6 +278,91 @@ public partial class run_status_effect_semantics_regression : LifecycleTestScene
         _test.Eq(target.GetCurrentAp(), 0, "AP 为 0 时 meteor_concussed 不应产生负 AP。");
         _test.False(target.HasStatusEffect("meteor_concussed"), "AP 为 0 时 meteor_concussed 仍应完成一次性消耗。");
         _test.Eq(batch.log_lines.Count, 0, "AP 为 0 时不应记录“少 AP”的误导日志。");
+    }
+
+    private void TestBurningDamageTagDefaultsAndExplicitOverride()
+    {
+        BattleStatusSemantic semantic = BattleStatusSemanticTable.GetSemantic("burning");
+        _test.Eq(semantic.DamageTag, new StringName("fire"),
+            "burning semantic must own its default fire damage tag.");
+
+        BattleStatusEffectState implicitFire = BattleStatusSemanticTable.MergeStatus(
+            TestSkillDefinitionProjection.BuildEffect(
+                "status",
+                statusId: "burning",
+                power: 2,
+                durationTu: 20,
+                tickIntervalTu: 10
+            ),
+            "implicit_fire_source"
+        );
+        BattleStatusSourceIdentity implicitIdentity = BattleStatusSourceIdentity.RuntimeEffect(
+            "implicit_fire_source",
+            "burning"
+        );
+        _test.Eq(implicitFire?.damage_tag ?? new StringName(""), new StringName("fire"),
+            "burning without an authored damage tag must resolve to fire.");
+        _test.Eq(
+            implicitFire?.GetSourceContributionTyped(implicitIdentity)?.DamageTag
+                ?? new StringName(""),
+            new StringName("fire"),
+            "the source contribution must receive the resolved burning fire tag."
+        );
+
+        BattleStatusEffectState explicitCold = BattleStatusSemanticTable.MergeStatus(
+            TestSkillDefinitionProjection.BuildEffect(
+                "status",
+                statusId: "burning",
+                power: 2,
+                durationTu: 20,
+                tickIntervalTu: 10,
+                damageTag: "cold"
+            ),
+            "explicit_cold_source"
+        );
+        BattleStatusSourceIdentity explicitIdentity = BattleStatusSourceIdentity.RuntimeEffect(
+            "explicit_cold_source",
+            "burning"
+        );
+        _test.Eq(explicitCold?.damage_tag ?? new StringName(""), new StringName("cold"),
+            "an explicit burning damage tag must override the semantic default.");
+        _test.Eq(
+            explicitCold?.GetSourceContributionTyped(explicitIdentity)?.DamageTag
+                ?? new StringName(""),
+            new StringName("cold"),
+            "the source contribution must preserve the explicit override."
+        );
+    }
+
+    private void TestBurningDefaultFireTagDrivesResistanceTicks()
+    {
+        BattleRuntimeModule runtime = BuildRuntime();
+        BattleState state = BuildState(new Vector2I(5, 3));
+        BattleUnitState caster = BuildUnit("burning_tag_source", new Vector2I(0, 1), 2);
+        BattleUnitState half = BuildUnit("burning_half_target", new Vector2I(2, 1), 2);
+        BattleUnitState immune = BuildUnit("burning_immune_target", new Vector2I(3, 1), 2);
+        half.faction_id = "enemy";
+        immune.faction_id = "enemy";
+        half.SetCurrentHp(20);
+        immune.SetCurrentHp(20);
+        half.SetDamageResistanceTyped("fire", "half");
+        immune.SetDamageResistanceTyped("fire", "immune");
+
+        AddUnit(runtime, state, caster);
+        AddUnit(runtime, state, half);
+        AddUnit(runtime, state, immune);
+        state.ally_unit_ids = new GStringNameArray { caster.unit_id };
+        state.enemy_unit_ids = new GStringNameArray { half.unit_id, immune.unit_id };
+        runtime.SetupStateForTests(state);
+
+        ApplyStatus(runtime, caster, half, "burning", 20, 4, 10);
+        ApplyStatus(runtime, caster, immune, "burning", 20, 4, 10);
+        AdvanceTimelineTu(runtime, state, 10);
+
+        _test.Eq(half.GetCurrentHp(), 18,
+            "implicit fire burning must be halved by fire resistance on the real timeline tick.");
+        _test.Eq(immune.GetCurrentHp(), 20,
+            "implicit fire burning must be stopped by fire immunity on the real timeline tick.");
     }
 
     private void TestBurningStacksAndTicksOnTimelineInterval()

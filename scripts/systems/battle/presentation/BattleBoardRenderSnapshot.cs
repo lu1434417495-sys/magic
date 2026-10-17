@@ -13,7 +13,8 @@ internal sealed class BattleBoardCellSnapshot
         int height,
         StringName baseTerrain,
         IEnumerable<StringName> propIds,
-        IEnumerable<StringName> terrainOverlayIds
+        IEnumerable<StringName> terrainOverlayIds,
+        BattleLocalIlluminationResult localIllumination = default
     )
     {
         Coord = coord;
@@ -23,6 +24,7 @@ internal sealed class BattleBoardCellSnapshot
         _terrainOverlayIds = new List<StringName>(
             terrainOverlayIds ?? Array.Empty<StringName>()
         ).AsReadOnly();
+        LocalIllumination = localIllumination;
     }
 
     internal Vector2I Coord { get; }
@@ -30,6 +32,7 @@ internal sealed class BattleBoardCellSnapshot
     internal StringName BaseTerrain { get; }
     internal IReadOnlyList<StringName> PropIds => _propIds;
     internal IReadOnlyList<StringName> TerrainOverlayIds => _terrainOverlayIds;
+    internal BattleLocalIlluminationResult LocalIllumination { get; }
 }
 
 internal sealed class BattleBoardEdgeSnapshot
@@ -325,12 +328,13 @@ internal sealed class BattleBoardSnapshotBuilder
         if (battleState == null)
             return null;
 
+        using var grid = new BattleGridService();
         var cells = new Dictionary<Vector2I, BattleBoardCellSnapshot>();
         foreach (BattleCellState cell in battleState.Cells())
         {
             if (cell == null)
                 continue;
-            cells[cell.coord] = BuildCell(cell);
+            cells[cell.coord] = BuildCell(battleState, grid, cell);
         }
 
         var units = new Dictionary<StringName, BattleBoardUnitSnapshot>();
@@ -425,13 +429,22 @@ internal sealed class BattleBoardSnapshotBuilder
         ) { TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState) };
     }
 
-    private static BattleBoardCellSnapshot BuildCell(BattleCellState cell) =>
+    private static BattleBoardCellSnapshot BuildCell(
+        BattleState battleState,
+        BattleGridService grid,
+        BattleCellState cell
+    ) =>
         new(
             cell.coord,
             cell.current_height,
             cell.base_terrain,
             cell.prop_ids,
-            ResolveTerrainOverlayIds(cell)
+            ResolveTerrainOverlayIds(cell),
+            BattleLocalIlluminationRules.ResolveCellMoonlight(
+                battleState,
+                grid,
+                cell.coord
+            )
         );
 
     private static BattleBoardUnitSnapshot BuildUnit(BattleUnitState unit,

@@ -64,6 +64,8 @@ internal sealed class BattleCastingTimeService
             );
         }
         int castingTimeTu = combatDefinition.GetEffectiveCastingTimeTu(skillLevel);
+        if (castingTimeTu > 0 && activeUnit.EquipmentSpellCast?.CastingReductionTu > 0)
+            castingTimeTu = Math.Max(1, castingTimeTu - activeUnit.EquipmentSpellCast.CastingReductionTu);
         if (castingTimeTu <= 0)
         {
             return false;
@@ -198,6 +200,7 @@ internal sealed class BattleCastingTimeService
         };
         pendingCast.SetTargetUnitIds(payload.TargetUnitIds);
         pendingCast.SetTargetCoords(payload.TargetCoords);
+        if (transaction != null) transaction.EquipmentMeleeCommandId = activeUnit.EquipmentChargeState.CurrentCommand?.CommandId ?? 0;
         activeUnit.SetPendingCast(pendingCast);
         activeUnit.CommitActionTakenThisTurnTyped();
         activeUnit.SetCurrentAp(0);
@@ -309,6 +312,7 @@ internal sealed class BattleCastingTimeService
         };
         pendingCast.SetTargetUnitIds(payload.TargetUnitIds);
         pendingCast.SetTargetCoords(payload.TargetCoords);
+        if (transaction != null) transaction.EquipmentMeleeCommandId = activeUnit.EquipmentChargeState.CurrentCommand?.CommandId ?? 0;
         activeUnit.SetPendingCast(pendingCast);
         runtime.FaceCommittedSkill(activeUnit, command, batch, skillDefinition, payload.CastVariantDefinition);
         activeUnit.CommitActionTakenThisTurnTyped();
@@ -355,6 +359,11 @@ internal sealed class BattleCastingTimeService
             return;
         }
         BattlePendingCastState pendingCast = unitState.ClearPendingCast();
+        unitState.EquipmentChargeState.End(pendingCast?.CostTransaction?.EquipmentMeleeCommandId ?? 0);
+        runtime._equipmentRangedRuntimeService?.CancelPendingCommand(
+            unitState,
+            pendingCast?.CostTransaction?.EquipmentRangedCommandState
+        );
         runtime._skill_turn_resolver.ConsumeTurnCooldownDelta(unitState);
         runtime._skill_turn_resolver.RefundSkillCostTransaction(
             unitState,
@@ -548,11 +557,15 @@ internal sealed class BattleCastingTimeService
             }
             runtime._skill_turn_resolver.ConsumeTurnCooldownDelta(unitState);
             unitState.ClearPendingCast();
-            bool applied = runtime._skill_orchestrator.ResolvePendingCast(
-                unitState,
-                pendingCast,
-                batch
-            );
+            bool applied;
+            try
+            {
+                applied = runtime._skill_orchestrator.ResolvePendingCast(unitState,pendingCast,batch);
+            }
+            finally
+            {
+                unitState.EquipmentChargeState.End(pendingCast.CostTransaction?.EquipmentMeleeCommandId ?? 0);
+            }
             runtime._skill_turn_resolver.StartSkillCooldownFromTransaction(
                 unitState,
                 pendingCast.CostTransaction,
@@ -761,6 +774,11 @@ internal sealed class BattleCastingTimeService
     )
     {
         unitState.ClearPendingCast();
+        unitState.EquipmentChargeState.End(pendingCast?.CostTransaction?.EquipmentMeleeCommandId ?? 0);
+        runtime._equipmentRangedRuntimeService?.CancelPendingCommand(
+            unitState,
+            pendingCast?.CostTransaction?.EquipmentRangedCommandState
+        );
         runtime._skill_turn_resolver.ConsumeTurnCooldownDelta(unitState);
         runtime._skill_turn_resolver.StartSkillCooldownFromTransaction(
             unitState,
@@ -781,6 +799,11 @@ internal sealed class BattleCastingTimeService
     )
     {
         BattlePendingCastState pendingCast = unitState.ClearPendingCast();
+        unitState.EquipmentChargeState.End(pendingCast?.CostTransaction?.EquipmentMeleeCommandId ?? 0);
+        runtime._equipmentRangedRuntimeService?.CancelPendingCommand(
+            unitState,
+            pendingCast?.CostTransaction?.EquipmentRangedCommandState
+        );
         runtime._append_changed_unit_id(batch, unitState.unit_id);
         batch?.AddLogLine(reason);
         RecordWindupLifecycle(runtime, unitState, pendingCast, batch,

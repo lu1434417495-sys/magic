@@ -182,6 +182,32 @@ internal sealed class BattleChargeResolver
             AppendChangedUnitId(chargeBatch, active_unit.unit_id);
             AppendChangedCoords(chargeBatch, previousCoords);
             AppendChangedUnitCoords(chargeBatch, active_unit);
+            if (!active_unit.IsAlive())
+            {
+                chargeBatch.AddLogLine(
+                    $"{active_unit.display_name} 已进入 ({nextAnchor.X}, {nextAnchor.Y})，但在落点反应中倒下，冲锋在已提交位置中断。"
+                );
+                stopReason = "position_reaction";
+                break;
+            }
+            if (active_unit.GetAnchorCoord() != nextAnchor)
+            {
+                Vector2I actualAnchor = active_unit.GetAnchorCoord();
+                chargeBatch.AddLogLine(
+                    $"{active_unit.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，原冲锋路径中断。"
+                );
+                stopReason = "position_reaction";
+                break;
+            }
+            Runtime.NotifyEquipmentUnitEnterRadius(active_unit, previousAnchor, chargeBatch);
+            if (!active_unit.IsAlive())
+            {
+                chargeBatch.AddLogLine(
+                    $"{active_unit.display_name} 在进入反应中倒下，冲锋在已提交位置中断。"
+                );
+                stopReason = "position_reaction";
+                break;
+            }
             Runtime.ApplyTerrainContactEffects(
                 active_unit,
                 chargeBatch,
@@ -258,15 +284,27 @@ internal sealed class BattleChargeResolver
             }
         }
 
-        Runtime.ApplyMovementTrails(
-            active_unit,
-            executedPath,
-            skillDefinition.SkillId,
-            batch
-        );
+        bool activeUnitCanResolveLandingEffects =
+            active_unit.IsAlive()
+            && !string.Equals(stopReason, "position_reaction", StringComparison.Ordinal);
+        if (activeUnitCanResolveLandingEffects)
+        {
+            Runtime.ApplyMovementTrails(
+                active_unit,
+                executedPath,
+                skillDefinition.SkillId,
+                batch
+            );
+        }
         bool commandHandled = movedSteps > 0;
         if (commandHandled)
         {
+            if (!activeUnitCanResolveLandingEffects)
+            {
+                logicalAttack.Complete();
+                pathPresentation?.Complete(stopReason);
+                return true;
+            }
             CombatEffectDefinition pathStepAoeEffect = GetChargePathStepAoeEffectDefinition(
                 castVariantDefinition,
                 skillDefinition,
@@ -1742,6 +1780,37 @@ internal sealed class BattleChargeResolver
                 AppendChangedCoords(batch, previousCoords);
                 AppendChangedUnitCoords(batch, blocker);
                 AppendChangedUnitId(batch, blocker.unit_id);
+                if (!blocker.IsAlive())
+                {
+                    batch.AddLogLine(
+                        $"{blocker.display_name} 被顶到 ({sidePush.Coord.X}, {sidePush.Coord.Y}) 后在落点反应中倒下。"
+                    );
+                    return "continue";
+                }
+                if (blocker.GetAnchorCoord() != sidePush.Coord)
+                {
+                    Vector2I actualAnchor = blocker.GetAnchorCoord();
+                    batch.AddLogLine(
+                        $"{blocker.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，侧推后续结算中断。"
+                    );
+                    return "continue";
+                }
+                Runtime.NotifyEquipmentUnitEnterRadius(blocker, blockerAnchor, batch);
+                if (!blocker.IsAlive())
+                {
+                    batch.AddLogLine(
+                        $"{blocker.display_name} 在进入反应中倒下，侧推后续结算中断。"
+                    );
+                    return "continue";
+                }
+                if (blocker.GetAnchorCoord() != sidePush.Coord)
+                {
+                    Vector2I actualAnchor = blocker.GetAnchorCoord();
+                    batch.AddLogLine(
+                        $"{blocker.display_name} 在进入反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，侧推后续结算中断。"
+                    );
+                    return "continue";
+                }
                 batch.AddLogLine(
                     $"{activeUnit.display_name} 的冲锋将 {blocker.display_name} 顶向侧面。"
                 );
@@ -1790,6 +1859,37 @@ internal sealed class BattleChargeResolver
                 AppendChangedCoords(batch, previousCoords);
                 AppendChangedUnitCoords(batch, blocker);
                 AppendChangedUnitId(batch, blocker.unit_id);
+                if (!blocker.IsAlive())
+                {
+                    batch.AddLogLine(
+                        $"{blocker.display_name} 被顶到 ({forwardCoord.X}, {forwardCoord.Y}) 后在落点反应中倒下。"
+                    );
+                    return "continue";
+                }
+                if (blocker.GetAnchorCoord() != forwardCoord)
+                {
+                    Vector2I actualAnchor = blocker.GetAnchorCoord();
+                    batch.AddLogLine(
+                        $"{blocker.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，前推后续结算中断。"
+                    );
+                    return "continue";
+                }
+                Runtime.NotifyEquipmentUnitEnterRadius(blocker, blockerAnchor, batch);
+                if (!blocker.IsAlive())
+                {
+                    batch.AddLogLine(
+                        $"{blocker.display_name} 在进入反应中倒下，前推后续结算中断。"
+                    );
+                    return "continue";
+                }
+                if (blocker.GetAnchorCoord() != forwardCoord)
+                {
+                    Vector2I actualAnchor = blocker.GetAnchorCoord();
+                    batch.AddLogLine(
+                        $"{blocker.display_name} 在进入反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，前推后续结算中断。"
+                    );
+                    return "continue";
+                }
                 batch.AddLogLine(
                     $"{activeUnit.display_name} 的冲锋将 {blocker.display_name} 向前顶开。"
                 );

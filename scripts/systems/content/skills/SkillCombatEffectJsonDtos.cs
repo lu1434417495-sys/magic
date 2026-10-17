@@ -366,6 +366,17 @@ internal sealed class StatusEffectPayloadJsonDto
 {
     [JsonPropertyName("breaks_barrier_layer")] public string BreaksBarrierLayer { get; init; } = "";
     [JsonPropertyName("source_skill_id")] public string SourceSkillId { get; init; } = "";
+    [JsonPropertyName("completion_heal")]
+    [ContentJsonSchemaDisallowExplicitNull]
+    public StatusCompletionHealJsonDto? CompletionHeal { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class StatusCompletionHealJsonDto
+{
+    [JsonPropertyName("dice_count")] public required int DiceCount { get; init; }
+    [JsonPropertyName("dice_sides")] public required int DiceSides { get; init; }
+    [JsonPropertyName("flat_bonus")] public int FlatBonus { get; init; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

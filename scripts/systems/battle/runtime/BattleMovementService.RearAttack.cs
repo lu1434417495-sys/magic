@@ -25,10 +25,23 @@ internal partial class BattleMovementService
         }
         var previousCoords = CloneCoords(source.GetOccupiedCoordsReadViewTyped());
         if (!GridService.MoveUnitForce(State, source, current.Destination)) return false;
-        landingCompleted?.Invoke();
         batch?.AddChangedUnitId(source.unit_id);
         AppendChangedCoords(batch, previousCoords);
         AppendChangedUnitCoords(batch, source);
+        if (!source.IsAlive())
+        {
+            AppendLog(batch,
+                $"{source.display_name} 已切入 ({current.Destination.X}, {current.Destination.Y})，但在落点反应中倒下，后续攻击取消；已支付费用与冷却不返还。");
+            return false;
+        }
+        if (source.GetAnchorCoord() != current.Destination)
+        {
+            Vector2I actualAnchor = source.GetAnchorCoord();
+            AppendLog(batch,
+                $"{source.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，后续攻击取消；已支付费用与冷却不返还。");
+            return false;
+        }
+        landingCompleted?.Invoke();
         string side = BattleRearAttackRules.SideLabel(BattleFacingRules.GetAttackSide(source, target));
         AppendLog(batch, $"{source.display_name} 切入目标{side} ({current.Destination.X}, {current.Destination.Y})。");
         _runtime?.EmitContingencyPositionChanged(source, current.Origin, current.Destination,

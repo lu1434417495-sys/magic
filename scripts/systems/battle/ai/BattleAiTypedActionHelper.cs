@@ -57,6 +57,20 @@ internal sealed class BattleAiTypedActionHelper
         );
         if (skillDefinition?.CombatProfile == null)
             return false;
+        // Ranged equipment passives are carried by the canonical preview even when
+        // no optional volley is selected. Compare ordinary and augmented candidates
+        // using that same projection, including multi-unit weapon-damage variants.
+        if (BattleAttackDeliveryRules.Resolve(skillDefinition, context.unit_state)
+            == BattleAttackDeliveryKind.RangedWeapon)
+            return true;
+        foreach (CombatCastVariantDefinition variant in skillDefinition.CombatProfile.CastVariants)
+        {
+            if (variant != null
+                && BattleAttackDeliveryRules.Resolve(
+                    skillDefinition, variant.EffectDefinitions, context.unit_state)
+                    == BattleAttackDeliveryKind.RangedWeapon)
+                return true;
+        }
         if (
             skillDefinition.CombatProfile.Windup != null
             || skillDefinition.CombatProfile.ApproachAttack != null

@@ -316,13 +316,30 @@ internal sealed class BattleEquipmentAreaActionResolver
         {
             return false;
         }
+        int cooldownCurrentTu = Math.Max(
+            EquipmentAbilityFactContext.FromAfterHit(context).CurrentTu,
+            0
+        );
+        if (
+            !_owner.ReactionActionCooldownPasses(
+                activeBinding,
+                binding,
+                reaction,
+                action,
+                context.SourceUnit,
+                cooldownCurrentTu
+            )
+        )
+        {
+            return false;
+        }
 
         int currentTu = Math.Max(state.timeline?.current_tu ?? 0, 0);
         BattleEdgeFeatureState featureState = BuildEdgeFeatureState(payload, stateTag);
         if (featureState == null || featureState.IsEmpty())
             return false;
 
-        return state.PutTemporaryEdgeFeature(
+        bool placed = state.PutTemporaryEdgeFeature(
             new BattleTemporaryEdgeFeatureState
             {
                 OriginCoord = originCoord,
@@ -338,6 +355,18 @@ internal sealed class BattleEquipmentAreaActionResolver
             payload.RefreshExisting,
             payload.MaxActiveEdges
         );
+        if (placed)
+        {
+            _owner.CommitReactionActionCooldown(
+                activeBinding,
+                binding,
+                reaction,
+                action,
+                context.SourceUnit,
+                cooldownCurrentTu
+            );
+        }
+        return placed;
     }
 
     private static BattleEdgeFeatureState BuildEdgeFeatureState(

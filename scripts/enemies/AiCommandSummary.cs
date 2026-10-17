@@ -4,6 +4,9 @@ using Godot;
 
 public sealed class AiCommandSummary
 {
+    public string EquipmentDischargePoolId { get; set; } = "";
+    public string EquipmentMeleeBurstModifierId { get; set; } = "";
+    public int EquipmentMeleeBurstSegments { get; set; }
     public string CommandType { get; set; } = "";
     public string UnitId { get; set; } = "";
     public string SkillId { get; set; } = "";
@@ -14,6 +17,10 @@ public sealed class AiCommandSummary
     public List<Vector2I> TargetCoords { get; } = new();
     public Vector2I SourceRetreatDirection { get; set; } = Vector2I.Zero;
     public Vector2I ForcedMoveDestinationCoord { get; set; } = new(-1, -1);
+    public string EquipmentRangedAugmentModifierId { get; set; } = "";
+    public BattleEquipmentRangedAugmentMode EquipmentRangedAugmentMode { get; set; } =
+        BattleEquipmentRangedAugmentMode.None;
+    public List<StringName> EquipmentRangedAugmentTargetUnitIds { get; } = new();
 
     public AiCommandSummary() { }
 
@@ -27,7 +34,11 @@ public sealed class AiCommandSummary
         Vector2I p_target_coord,
         IEnumerable<Vector2I> p_target_coords,
         Vector2I p_source_retreat_direction = default,
-        Vector2I p_forced_move_destination_coord = default
+        Vector2I p_forced_move_destination_coord = default,
+        string p_equipment_ranged_augment_modifier_id = "",
+        BattleEquipmentRangedAugmentMode p_equipment_ranged_augment_mode =
+            BattleEquipmentRangedAugmentMode.None,
+        IEnumerable<StringName> p_equipment_ranged_augment_target_unit_ids = null
     )
     {
         CommandType = p_command_type ?? "";
@@ -40,6 +51,12 @@ public sealed class AiCommandSummary
         AddCoords(TargetCoords, p_target_coords);
         SourceRetreatDirection = p_source_retreat_direction;
         ForcedMoveDestinationCoord = p_forced_move_destination_coord;
+        EquipmentRangedAugmentModifierId = p_equipment_ranged_augment_modifier_id ?? "";
+        EquipmentRangedAugmentMode = p_equipment_ranged_augment_mode;
+        AddStringNames(
+            EquipmentRangedAugmentTargetUnitIds,
+            p_equipment_ranged_augment_target_unit_ids
+        );
     }
 
     public static AiCommandSummary FromCommand(BattleCommand command)
@@ -65,8 +82,16 @@ public sealed class AiCommandSummary
             command.target_coord,
             targetCoords,
             command.source_retreat_direction,
-            command.forced_move_destination_coord
-        );
+            command.forced_move_destination_coord,
+            command.equipment_ranged_augment_modifier_id.ToString(),
+            command.equipment_ranged_augment_mode,
+            command.EquipmentRangedAugmentTargetUnitIdsTyped
+        )
+        {
+            EquipmentDischargePoolId = command.equipment_discharge_pool_id.ToString(),
+            EquipmentMeleeBurstModifierId = command.equipment_melee_burst_modifier_id.ToString(),
+            EquipmentMeleeBurstSegments = command.equipment_melee_burst_segments,
+        };
     }
 
     internal AiCommandSummary Clone()
@@ -81,14 +106,25 @@ public sealed class AiCommandSummary
             TargetCoord,
             TargetCoords,
             SourceRetreatDirection,
-            ForcedMoveDestinationCoord
-        );
+            ForcedMoveDestinationCoord,
+            EquipmentRangedAugmentModifierId,
+            EquipmentRangedAugmentMode,
+            EquipmentRangedAugmentTargetUnitIds
+        )
+        {
+            EquipmentDischargePoolId = EquipmentDischargePoolId,
+            EquipmentMeleeBurstModifierId = EquipmentMeleeBurstModifierId,
+            EquipmentMeleeBurstSegments = EquipmentMeleeBurstSegments,
+        };
     }
 
     internal Dictionary<string, object> ToTraceDictionary()
     {
         return new Dictionary<string, object>(StringComparer.Ordinal)
         {
+            ["equipment_discharge_pool_id"] = EquipmentDischargePoolId,
+            ["equipment_melee_burst_modifier_id"] = EquipmentMeleeBurstModifierId,
+            ["equipment_melee_burst_segments"] = EquipmentMeleeBurstSegments,
             ["command_type"] = CommandType,
             ["unit_id"] = UnitId,
             ["skill_id"] = SkillId,
@@ -99,6 +135,10 @@ public sealed class AiCommandSummary
             ["target_coords"] = new List<Vector2I>(TargetCoords),
             ["source_retreat_direction"] = SourceRetreatDirection,
             ["forced_move_destination_coord"] = ForcedMoveDestinationCoord,
+            ["equipment_ranged_augment_modifier_id"] = EquipmentRangedAugmentModifierId,
+            ["equipment_ranged_augment_mode"] = EquipmentRangedAugmentMode.ToString(),
+            ["equipment_ranged_augment_target_unit_ids"] =
+                new List<StringName>(EquipmentRangedAugmentTargetUnitIds),
         };
     }
 

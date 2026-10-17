@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-internal static class EquipmentAbilityUsageRuntime
+internal static partial class EquipmentAbilityUsageRuntime
 {
     internal static readonly StringName PerActionTurnUseExhaustedReason =
         "equipment_skill_turn_use_exhausted";
@@ -33,6 +33,11 @@ internal static class EquipmentAbilityUsageRuntime
         )
         {
             disabledReason = "equipment_skill_availability_blocked";
+            return false;
+        }
+        if (unit?.EquipmentTemporalState.HasMovePreparation(grant.SkillId) == true)
+        {
+            disabledReason = "equipment_move_preparation_pending";
             return false;
         }
         if (HasPerActionTurnUse(unit, source, grant))
@@ -159,6 +164,30 @@ internal static class EquipmentAbilityUsageRuntime
                 unit,
                 itemDefinitions
             );
+        }
+        if (
+            condition?.Kind == "has_status"
+            && condition.PayloadDefinition is HasStatusConditionPayloadDefinition statusPayload
+        )
+        {
+            StringName statusId = NormalizeStringName(statusPayload.StatusId);
+            StringName subject = NormalizeStringName(statusPayload.Subject);
+            if (subject != "" && subject != "source" && subject != "self" && subject != "holder")
+                return false;
+            return unit != null
+                && statusId != ""
+                && unit.HasStatusEffect(statusId);
+        }
+        if (condition?.Kind == "compare_fact"
+            && condition.PayloadDefinition is CompareFactConditionPayloadDefinition setPayload
+            && setPayload.Compare == "contains")
+        {
+            EquipmentAbilityFactQueryDefinition leftSet = setPayload.Left;
+            EquipmentAbilityFactQueryDefinition rightValue = setPayload.Right;
+            return leftSet?.QueryKind == "fact" && leftSet.FactId == "battle_environment_tag"
+                && rightValue?.QueryKind == "literal" && rightValue.ValueKind == "string_name"
+                && NormalizeStringName(rightValue.StringNameLiteral) != ""
+                && battleState?.GetEnvironmentSnapshot().HasGlobalTag(rightValue.StringNameLiteral) == true;
         }
         if (
             condition?.Kind == "compare_fact"
@@ -288,6 +317,28 @@ internal static class EquipmentAbilityUsageRuntime
                     ? unit.GetPerBattleChargeTyped(chargeKey, InitialStateValue(stateBinding, stateKey))
                     : unit.GetPerTurnChargeTyped(chargeKey, InitialStateValue(stateBinding, stateKey))
             );
+            return true;
+        }
+        if (query.QueryKind == "fact" && query.FactId == "status_stacks")
+        {
+            StringName subject = NormalizeStringName(query.Subject);
+            StringName statusId = NormalizeStringName(query.StatusId);
+            if (subject != "" && subject != "source" && subject != "self" && subject != "holder")
+                return false;
+            if (unit == null || statusId == "")
+                return false;
+            BattleStatusEffectState status = unit.GetStatusEffect(statusId);
+            if (query.RequireSourceUnitMatch && status?.HasSourceContributionsTyped() == true)
+            {
+                value = status.GetSourceContributionStacksForUnitTyped(unit.unit_id);
+                return true;
+            }
+            if (query.RequireSourceUnitMatch && status?.source_unit_id != unit.unit_id)
+            {
+                value = 0;
+                return true;
+            }
+            value = Math.Max(status?.stacks ?? 0, 0);
             return true;
         }
         if (query.QueryKind == "fact" && query.FactId == "source_status_total_stacks")

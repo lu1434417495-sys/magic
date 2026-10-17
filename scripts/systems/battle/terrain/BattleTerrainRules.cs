@@ -12,6 +12,7 @@ internal enum BattleTerrainKind
     FlowingWater,
     DeepWater,
     Ice,
+    Snow,
     Mud,
     Spike,
 }
@@ -25,6 +26,7 @@ public static class BattleTerrainRules
     private static readonly StringName TerrainFlowingWater = "flowing_water";
     private static readonly StringName TerrainDeepWater = "deep_water";
     private static readonly StringName TerrainIce = "ice";
+    private static readonly StringName TerrainSnow = "snow";
     private static readonly StringName TerrainMud = "mud";
     private static readonly StringName TerrainSpike = "spike";
 
@@ -43,6 +45,7 @@ public static class BattleTerrainRules
             BattleTerrainKind.FlowingWater => TerrainFlowingWater,
             BattleTerrainKind.DeepWater => TerrainDeepWater,
             BattleTerrainKind.Ice => TerrainIce,
+            BattleTerrainKind.Snow => TerrainSnow,
             BattleTerrainKind.Mud => TerrainMud,
             BattleTerrainKind.Spike => TerrainSpike,
             _ => new StringName(""),
@@ -65,6 +68,8 @@ public static class BattleTerrainRules
             return BattleTerrainKind.DeepWater;
         if (terrainId == TerrainIce)
             return BattleTerrainKind.Ice;
+        if (terrainId == TerrainSnow)
+            return BattleTerrainKind.Snow;
         if (terrainId == TerrainMud)
             return BattleTerrainKind.Mud;
         if (terrainId == TerrainSpike)
@@ -99,6 +104,7 @@ public static class BattleTerrainRules
             kind == BattleTerrainKind.Mud
             || kind == BattleTerrainKind.Spike
             || kind == BattleTerrainKind.ShallowWater
+            || kind == BattleTerrainKind.Snow
         )
         {
             return 2;
@@ -189,6 +195,50 @@ public static class BattleTerrainRules
             return HasMovementTag(movement_tags, TagAmphibious) ? 2 : 999999;
         }
         return GetBaseMoveCost(ToStringName(kind));
+    }
+
+    internal static bool IsMoveCostSurchargeExemptible(StringName terrainId)
+    {
+        BattleTerrainKind kind = ToTerrainKind(terrainId);
+        return kind == BattleTerrainKind.Ice || kind == BattleTerrainKind.Snow;
+    }
+
+    internal static int GetUnitMoveCostWithSurchargeExemptions(
+        StringName terrainId,
+        IEnumerable<StringName> movementTags,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
+    {
+        int cost = GetUnitMoveCost(terrainId, movementTags);
+        StringName normalizedTerrainId = NormalizeTerrainId(terrainId);
+        if (
+            cost > 1
+            && IsMoveCostSurchargeExemptible(normalizedTerrainId)
+            && ignoredTerrainSurchargeIds?.Contains(normalizedTerrainId) == true
+        )
+        {
+            return 1;
+        }
+        return cost;
+    }
+
+    internal static int GetUnitMoveCostWithSurchargeExemptions(
+        StringName terrainId,
+        BattleMovementTagReadView movementTags,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
+    {
+        int cost = GetUnitMoveCost(terrainId, movementTags);
+        StringName normalizedTerrainId = NormalizeTerrainId(terrainId);
+        if (
+            cost > 1
+            && IsMoveCostSurchargeExemptible(normalizedTerrainId)
+            && ignoredTerrainSurchargeIds?.Contains(normalizedTerrainId) == true
+        )
+        {
+            return 1;
+        }
+        return cost;
     }
 
     public static int GetUnitMoveCost(StringName terrain_id, IEnumerable<StringName> movement_tags)
@@ -296,6 +346,10 @@ public static class BattleTerrainRules
         if (kind == BattleTerrainKind.Ice)
         {
             return "冰层";
+        }
+        if (kind == BattleTerrainKind.Snow)
+        {
+            return "积雪";
         }
         if (kind == BattleTerrainKind.Mud)
         {

@@ -207,14 +207,16 @@ internal sealed class BattleAiDecisionBindingService
         return candidate != null && runtime.IsMovementBlocked(candidate);
     }
 
-    internal int _get_ai_move_query_cost(StringName unit_id, Vector2I _from_coord, Vector2I to_coord)
+    internal int _get_ai_move_query_cost(StringName unit_id, Vector2I from_coord, Vector2I to_coord)
     {
         IBattleAiDecisionBindingRuntimePort runtime = Runtime;
         BattleState state = runtime?.GetBattleState();
         if (state == null)
             return 1;
         state.TryGetUnitTyped(unit_id, out BattleUnitState unitState);
-        return unitState == null ? 1 : runtime.GetMoveCostForUnitTarget(unitState, to_coord);
+        return unitState == null
+            ? 1
+            : runtime.GetMoveCostForUnitStep(unitState, from_coord, to_coord);
     }
 
     internal void _prepare_ai_turn(BattleUnitState unit_state)

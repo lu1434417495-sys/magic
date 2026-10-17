@@ -776,7 +776,8 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
                 {
                     continue;
                 }
-                int nextCost = currentCost + GetMoveCost(context, actor, neighbor);
+                int nextCost = currentCost
+                    + GetMoveCost(context, actor, currentCoord, neighbor);
                 if (nextCost > maxMovePoints)
                 {
                     continue;
@@ -2010,7 +2011,7 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         for (int pathIndex = 1; pathIndex < path.Count; pathIndex++)
         {
             Vector2I nextCoord = path[pathIndex];
-            int stepCost = GetMoveCost(context, actor, nextCoord);
+            int stepCost = GetMoveCost(context, actor, path[pathIndex - 1], nextCoord);
             if (spentCost + stepCost > maxMovePoints)
             {
                 break;
@@ -2041,7 +2042,7 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         for (int pathIndex = 1; pathIndex < path.Count; pathIndex++)
         {
             Vector2I nextCoord = path[pathIndex];
-            int stepCost = GetMoveCost(context, actor, nextCoord);
+            int stepCost = GetMoveCost(context, actor, path[pathIndex - 1], nextCoord);
             if (spentCost + stepCost > maxMovePoints)
             {
                 return 0;
@@ -2126,18 +2127,22 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
     private static int GetMoveCost(
         BattleAiContext context,
         BattleUnitState unitState,
+        Vector2I fromCoord,
         Vector2I targetCoord
     )
     {
-        return context != null ? context.GetMoveCost(unitState, targetCoord) : 1;
+        return context != null
+            ? context.GetMoveCost(unitState, fromCoord, targetCoord)
+            : 1;
     }
 
-    private static System.Func<BattleUnitState, Vector2I, int> BuildMoveCostProvider(
+    private static System.Func<BattleUnitState, Vector2I, Vector2I, int> BuildMoveCostProvider(
         BattleAiContext context
     )
     {
         return context != null
-            ? (unitState, targetCoord) => context.GetMoveCost(unitState, targetCoord)
+            ? (unitState, fromCoord, targetCoord) =>
+                context.GetMoveCost(unitState, fromCoord, targetCoord)
             : null;
     }
 

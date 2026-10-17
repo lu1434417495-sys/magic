@@ -81,6 +81,13 @@ internal interface IBattleChargeRuntimePort
         BattleEventBatch batch
     );
 
+    /// §6.2 装备 on_unit_enter_radius：移动 commit 落点后对进入者触发半径进入反应。
+    void NotifyEquipmentUnitEnterRadius(
+        BattleUnitState enteredUnit,
+        Vector2I previousAnchor,
+        BattleEventBatch batch
+    );
+
     StringName ResolveEffectTargetFilter(
         SkillDefinition skillDefinition,
         CombatEffectDefinition effectDefinition

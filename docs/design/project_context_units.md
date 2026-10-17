@@ -655,6 +655,11 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 ### CU-15 战斗运行时总编排
 
+- 远程装备命令读集：`BattleEquipmentRangedRuntimeService` 与单位的 `BattleEquipmentRangedRuntimeState` / `BattleEquipmentRangedCommandState` 拥有每命令命中账本、月标、齐射预留和完成时序；pending transaction 携带命令快照，CU-16 的伤害、预览与 AI 消费 typed 补伤事实。局部月光由 CU-16 的 `BattleLocalIlluminationRules` 查询既有 timed terrain field，CU-18 的棋盘与悬停复用查询。具体合同见 `docs/design/progression/silvermoon_ranger_combat_set.md` 与 `docs/design/battle/equipment_ability_runtime.md`。
+- 装备命令预览边界：`BattleSkillExecutionOrchestrator` 在 detached 命令作用域内完成装备选择与伤害投影，`BattleCommandPreviewBridgeService` 只转发，不在作用域外再次覆盖结果；远程装备的最终范围与补伤事实由既有 ranged runtime 发布。`BattleAiTypedActionHelper` 对远程武器候选使用正式预览，保证普通候选与齐射候选按同一口径评分。CU-06 的选择预览保留已确定的原技能目标与落区，并仅在临时命令中加入悬停的齐射锚点或散射次目标。
+
+- 装备转换与状态完成读集：CU-16 的 `BattleDamageResolver.IncomingConversion*.cs` 通过独立查询/提交端口扩展父伤害包；`BattleStatusCompletionHealingService` 由本单元组装，在时间线到期、死亡及成功退出资源写回前处理一次性状态完成。`IBattleEquipmentMovementQuery` 由装备适配器注入移动服务，路径边起点费用由执行、预览与 AI 共用。字段和来源边界见 `docs/design/battle/equipment_ability_runtime.md` 与 `docs/design/progression/frost_warden_set.md`。
+
 - 路径旋斩读集：`BattleChargeResolver` 在真实推挤、进格、地形接触、逐格 AOE 与路径收尾处经 `BattlePathSweepPresentationCapture` 发布不可变 `BattlePathSweepPresentation`；`Moved` 与 `AttackExecuted` 分开记录，公共聚合作用域收拢内部反应。`BattlePathSweepPresentationRules` 按 typed 冲锋 / 武器路径攻击选择样式，CU-18 只播放事实。见 [战斗地图呈现](ui/battle_map_presentation.md)。
 
 - 重复攻击表现读集：`BattleRepeatAttackResolver` 同步结算并通过 `BattleRepeatAttackPresentationCapture` 冻结逐段接触与段后参与者状态；`BattleEventBatch` 的嵌套聚合作用域收拢子动作表现，保留规则结果、日志与 dirty facts。样式由 `BattleRepeatAttackPresentationRules` 按 typed 效果与近战武器选择，交给 CU-18 播放，详见 [战斗地图呈现](ui/battle_map_presentation.md)。
@@ -742,6 +747,8 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 屏障与装备桥接边界：`BattleEquipmentAbilityRuntimeService` 只有在本次 effect 含武器伤害、能力来源匹配当前主手、weapon projection read view 的 range type 与正式 `ItemDefinition` 都确认为 `ranged` 时，才把 `current_weapon` 的 `projectile/nonmagical_projectile` 与 `on_hit/after_hit` 的 `projected_effect_categories` 合入 `BattleBarrierService` 的 unit effect 分类；显式 `none/nonmagical/magical` 由 `BattleEffectCategoryResolver` 直接解释，不接受手写派生类别。近战武器在读取任何装备附加投射类别之前即被硬排除，非当前主手、非武器伤害与 terrain effect 也一律不继承；选中 cast variant 沿 preview、commit、ground clip、repeat attack 与 chain damage 传入同一分类链。单位技能预览对手动排序/重复目标在一次 command 内共享 detached barrier preview session，以本地破层模拟保持逐槽顺序且不写真实 store；随机链继续保留真实抽样候选池，并单独记录经屏障过滤的 impact candidates，breaker 首击被挡后的候选只有在同一随机链仍存在可达后续命中时才进入 impact 集合。AI 的 unit/multi/random-chain fast preview 只在场上存在 layered barrier 时委托 canonical `PreviewCommand`，不得在 evaluator 内复制色层或装备类别规则；候选池与候选组上限只统计 canonical preview 后仍可影响目标的候选，不能让被屏障完全阻挡的前排目标耗尽上限。
 - 适合：战斗流程、战斗结算、特殊技能流程、战斗内事务。
 - 邻接单元：CU-02、CU-10、CU-11、CU-12、CU-13、CU-14、CU-16、CU-17、CU-18、CU-20、CU-21。
+
+- 装备激活与光环协调读集：`BattleEquipmentTemporalRuntimeService` / `BattleRuntimeModule.EquipmentTemporal` 从 CU-16 的 typed 电荷/时间状态消费定义；经 timeline bridge、格位提交、装备重投影触发生命周期。领域命令规则和伤害顺序由 `BattleEquipmentMeleeCommandRules` / `BattleDamageResolver` 拥有，规格与验收见 `docs/design/progression/storm_walker_set.md`。
 
 ### CU-16 战斗状态模型、边规则、伤害、AI 规则层
 
@@ -1217,6 +1224,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 - 必带：CU-10、CU-13、CU-15、CU-16、CU-19
 - 实现必读：`docs/design/battle/equipment_ability_runtime.md`、`docs/design/battle/skill_runtime.md`
+- 法术装备修正与同次施法选用还需读取 `BattleEquipmentSpellRules`、`BattleEquipmentSpellCast`、`IBattleEquipmentSpellQuery` 和 `BattleEquipmentSpellOptionRules`；它们把来源投影连接到提交快照、规则查询、HUD/AI 选择与持续伤害来源快照。具体内容例见 `docs/design/progression/flame_mage_set.md`。
 - 按需补：CU-06、CU-11、CU-12、CU-18、CU-20、CU-21
 
 ### 只改角色成长、成就、奖励归并

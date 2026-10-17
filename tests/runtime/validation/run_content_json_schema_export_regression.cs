@@ -20,6 +20,19 @@ public partial class run_content_json_schema_export_regression : LifecycleTestSc
 
     public override void _Initialize()
     {
+        string? writeDomains = OS.GetCmdlineUserArgs().FirstOrDefault(
+            argument => argument.StartsWith("--write-domains=", StringComparison.Ordinal));
+        if (writeDomains != null)
+        {
+            foreach (string domain in writeDomains.Substring("--write-domains=".Length).Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                ContentJsonSchemaDomainRegistration registration = ContentJsonSchemaCatalog.Require(domain);
+                System.IO.File.WriteAllText(ProjectSettings.GlobalizePath(registration.TrackedSchemaPath),
+                    new ContentJsonSchemaExporter().Export(registration), StrictUtf8);
+            }
+            Quit(0);
+            return;
+        }
         try
         {
             TestGeneratedSchemaReflectsDtoMetadata();

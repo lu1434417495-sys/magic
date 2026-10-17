@@ -7,7 +7,19 @@
 
 套装是装备视图上的派生规则，不是新的持久装备类型。原装备实例、槽位、耐久、物品 ID 和价格继续由 `EquipmentState` / `EquipmentInstanceState` / `ItemDefinition` 拥有；套装只根据当前有效装备计算成员数、阈值属性和阈值 trait。
 
-当前正式内容是 `data/configs/json/gear_sets/phoenix_rebirth_set.json`。`GearSetContentJsonAuthoringDomain` 经 strict DTO、plain ImportModel 和 domain validator 导入；`GearSetDefinitionProjector` 投影只读 `GearSetDefinition`，再由 `GearSetContentRegistry`、`ContentSnapshot` 和 `GameContentCatalog` 发布。production 不保留 gear-set Resource、adapter 或路径 provenance。
+正式套装内容位于 `data/configs/json/gear_sets/*.json`。`GearSetContentJsonAuthoringDomain` 经 strict DTO、plain ImportModel 和 domain validator 导入；`GearSetDefinitionProjector` 投影只读 `GearSetDefinition`，再由 `GearSetContentRegistry`、`ContentSnapshot` 和 `GameContentCatalog` 发布。production 不保留 gear-set Resource、adapter 或路径 provenance。
+
+| 套装 | 成员/门槛 | 当前实现说明 |
+|---|---|---|
+| 凤凰重生 `phoenix_rebirth_set` | 10 件，3/5/7/10，世界唯一 | 本文下方各节 |
+| 龙鳞铠甲 `dragon_scale_set` | 4 件，2/4，世界唯一 | 落地记录见 [`dragon_scale_set_full_landing.md`](../../proposals/inventory/dragon_scale_set_full_landing.md) §15 |
+| 血骑士 `blood_knight_set` | 6 件，2/4/6，普通高级装备 | [`blood_knight_set.md`](blood_knight_set.md) |
+| 亡灵收割者 `death_reaper_set` | 8 件，2/4/6/8，锚点唯一 | [`death_reaper_set.md`](death_reaper_set.md) |
+| 灰烬之环·不灭薪火 `flame_mage_set` | 10 件，3/6/9/10，世界唯一 | [`flame_mage_set.md`](flame_mage_set.md) |
+
+> 风暴行者 `storm_walker_set`：十件、3/5/7/10、世界唯一；已接入正式内容，集成验收状态见 [专项文档](storm_walker_set.md)。
+
+阈值授予每世界日或每世界月动作时，registry 要求 usage anchor 带 `world_unique_equipment`，避免换用同款副本刷新次数；只授予每场战斗动作的套装不受此约束。
 
 ## 所有权与主链
 
@@ -19,8 +31,8 @@
 | 角色聚合 | `GearSetEvaluationService`、`CharacterTraitService`、`CharacterManagementModule` | 按当前装备视图计算阈值，合并属性与有效 trait |
 | 战斗投影 | `BattleUnitFactory`、`BattleEquipmentAbilityProjectionService` | 将阈值 trait 投影为 `PlayerPersistentGearSetThreshold` 能力来源 |
 | 展示 | `GameRuntimeCharacterInfoBuilder`、`PartyManagementWindow` | 复用同一套装摘要投影，在战斗人物信息和战外人物管理装备页显示成员数与全部阈值状态 |
-| 世界唯一实例 | `WorldRuntimeData`、`WorldUniqueEquipmentPoolState`、`GameSession` | 仅在新档初始化凤凰十件原始实例，并持久化 reserve/shop location |
-| 获取转移 | `SettlementShopService`、`GameRuntimeFacade.BattleLootPort` | 在商店刷新、买卖和随机装备掉落中转移既有实例，不重新生成凤凰成员 |
+| 世界唯一实例 | `WorldRuntimeData`、`WorldUniqueEquipmentPoolState`、`GameSession` | 仅在新档按注册套装目录初始化原始实例，并持久化 reserve/shop location |
+| 获取转移 | `SettlementShopService`、`GameRuntimeFacade.BattleLootPort` | 在商店刷新、买卖和随机装备掉落中转移既有实例，不重新生成唯一成员 |
 
 ```text
 gear-set JSON
@@ -108,6 +120,8 @@ gear-set JSON
 旧存档缺少可选 `unique_equipment_pool` 字段时仍按原形加载，且不会回填凤凰套装。读取存档时只校验该字段自身的当前结构，不扫描玩家仓库、角色装备或其他存档位置，也不做全局去重；玩家手工修改存档制造出的额外凤凰实例允许保留，不属于系统唯一生成保证。
 
 ## 代表性回归
+
+银月游侠·满月狩猎的十成员、2/3/6/9/10 阈值、齐射选择、每日技能及获取保存范围见 [银月战斗套装](silvermoon_ranger_combat_set.md)。其命令次数和月标属于 typed 战斗态；每日技能沿实际装备实例保存，不依赖套装阈值锚点重置。
 
 - `tests/equipment/run_gear_set_evaluation_regression.cs`
 - `tests/battle_runtime/runtime/run_phoenix_rebirth_set_regression.cs`

@@ -390,6 +390,7 @@ internal sealed class BattleUnitFactory
         if (us == null)
             return;
         _apply_member_weapon_projection(us, us.source_member_id, us.GetEquipmentView());
+        _runtime?._equipmentRangedRuntimeService?.ReconcileActiveSources(us);
     }
 
     internal IReadOnlyList<StringName> RefreshEquipmentProjection(BattleUnitState us)
@@ -472,6 +473,7 @@ internal sealed class BattleUnitFactory
         _ensure_basic_attack_skill(us);
         _sync_passive_battle_statuses(us, prog, ms);
         _sync_trait_passive_projection(us);
+        _runtime.ReconcileEquipmentTemporalState();
         us.ClampCurrentMovePointsToCapacity();
         return changedUnitIds;
     }
@@ -558,6 +560,7 @@ internal sealed class BattleUnitFactory
                 : unit.GetCurrentAura()
         );
         unit.SetActionThresholdTyped(_resolve_action_threshold_from_snapshot(snapshot));
+        _runtime.ReconcileEquipmentTemporalState();
         return changedUnitIds;
     }
 

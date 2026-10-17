@@ -40,17 +40,37 @@ internal sealed class BattleEquipmentTargetMarkResolver
         EquipmentAbilityActionDefinition action,
         MarkTargetActionPayloadDefinition payload,
         BattleEquipmentAbilityGrantedSkillUsedContext context
+    ) => ResolveMarkTargetAction(
+        activeBinding,
+        binding,
+        action,
+        payload,
+        context?.SourceUnit,
+        context?.TargetUnit,
+        context?.BattleState,
+        context?.Batch
+    );
+
+    internal bool ResolveMarkTargetAction(
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding,
+        EquipmentAbilityActionDefinition action,
+        MarkTargetActionPayloadDefinition payload,
+        BattleUnitState sourceUnit,
+        BattleUnitState contextTargetUnit,
+        BattleState contextBattleState,
+        BattleEventBatch batch
     )
     {
-        BattleState battleState = context?.BattleState ?? _runtime?.GetState();
+        BattleState battleState = contextBattleState ?? _runtime?.GetState();
         BattleUnitState targetUnit = BattleEquipmentAbilityRuntimeService.ResolveSubject(
             payload?.TargetSelector ?? "",
-            context?.SourceUnit,
-            context?.TargetUnit
+            sourceUnit,
+            contextTargetUnit
         );
         if (
             battleState == null
-            || context?.SourceUnit == null
+            || sourceUnit == null
             || targetUnit == null
             || binding == null
             || payload == null
@@ -62,7 +82,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
 
         BattleEquipmentTargetMarkState nextMark = new()
         {
-            SourceUnitId = context.SourceUnit.unit_id,
+            SourceUnitId = sourceUnit.unit_id,
             TargetUnitId = targetUnit.unit_id,
             SourceEquipmentInstanceId = activeBinding.Source?.SourceEquipmentInstanceId ?? "",
             BindingId = binding.BindingId,
@@ -100,13 +120,13 @@ internal sealed class BattleEquipmentTargetMarkResolver
                     replaced,
                     binding
                 );
-                context.Batch?.AddChangedUnitId(previousTarget.unit_id);
+                batch?.AddChangedUnitId(previousTarget.unit_id);
             }
         }
 
         if (ApplyMirrorStatus(battleState, targetUnit, payload))
         {
-            context.Batch?.AddChangedUnitId(targetUnit.unit_id);
+            batch?.AddChangedUnitId(targetUnit.unit_id);
         }
         return changed;
     }
@@ -210,6 +230,8 @@ internal sealed class BattleEquipmentTargetMarkResolver
                 : -1;
         status.stack_behavior = stackBehavior;
         status.stack_limit = stackLimit;
+        // §6.5 竞争胜出的 mark payload 携带的治疗倍率写入 mirror status；null = 不修改。
+        status.heal_multiplier_percent = selectedPayload.MirrorStatusHealMultiplierPercent;
         if (!string.IsNullOrWhiteSpace(selectedPayload.MirrorStatusDisplayLabel))
             status.display_label = selectedPayload.MirrorStatusDisplayLabel;
         targetUnit.SetStatusEffect(status);
@@ -506,10 +528,22 @@ internal sealed class BattleEquipmentTargetMarkResolver
         BattleEquipmentAbilityTargetMarkExpiredContext context
     )
     {
+        int cooldownCurrentTu = Math.Max(
+            EquipmentAbilityFactContext.FromTargetMarkExpired(context).CurrentTu,
+            0
+        );
         foreach (EquipmentAbilityActionDefinition action in reaction?.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
         {
             if (
                 action == null
+                || !_owner.ReactionActionCooldownPasses(
+                    activeBinding,
+                    binding,
+                    reaction,
+                    action,
+                    context.SourceUnit,
+                    cooldownCurrentTu
+                )
                 || !_conditionEvaluator.ConditionGroupPasses(
                     action.ConditionGroup,
                     context.SourceUnit,
@@ -529,6 +563,14 @@ internal sealed class BattleEquipmentTargetMarkResolver
             {
                 continue;
             }
+            _owner.CommitReactionActionCooldown(
+                activeBinding,
+                binding,
+                reaction,
+                action,
+                context.SourceUnit,
+                cooldownCurrentTu
+            );
             if (
                 action.Kind == BattleEquipmentAbilityRuntimeService.ActionKindTriggerSkill
                 && action.PayloadDefinition is TriggerSkillActionPayloadDefinition triggerSkillPayload

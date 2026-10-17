@@ -53,11 +53,15 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
             production.HasErrors,
             $"production equipment ability JSON imports cleanly: {Format(production.Diagnostics)}"
         );
-        _test.Eq(production.Entries.Count, 56, "production JSON contains all 56 packs");
+        _test.Eq(
+            production.Entries.Count,
+            AuthoredPackCount(),
+            "production JSON import keeps every authored pack"
+        );
         _test.Eq(
             production.Entries.Sum(entry => entry.Import.bindings.Count),
-            173,
-            "production JSON contains all 173 bindings"
+            AuthoredBindingCount(),
+            "production JSON import keeps every authored binding"
         );
 
     }
@@ -78,10 +82,10 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
             roundTrip.HasErrors,
             $"canonical JSON round-trip is clean: {Format(roundTrip.Diagnostics)}"
         );
-        _test.Eq(roundTrip.Entries.Count, 56, "canonical round-trip retains all packs");
+        _test.Eq(roundTrip.Entries.Count, production.Entries.Count, "canonical round-trip retains all packs");
         _test.Eq(
             roundTrip.Entries.Sum(entry => entry.Import.bindings.Count),
-            173,
+            production.Entries.Sum(entry => entry.Import.bindings.Count),
             "canonical round-trip retains all bindings"
         );
         _test.Eq(
@@ -244,9 +248,18 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
         ApplicationLifetimeCoordinator coordinator =
             Root.GetNode<ApplicationLifetimeCoordinator>("ApplicationLifetimeCoordinator");
         ContentSnapshot snapshot = coordinator.ContentHost.GetSnapshot();
-        _test.Eq(snapshot.EquipmentAbilityPacks.Count, 56, "production snapshot publishes 56 JSON packs");
-        _test.Eq(snapshot.EquipmentAbilityBindings.Count, 173, "production snapshot publishes 173 JSON bindings");
+        _test.Eq(snapshot.EquipmentAbilityPacks.Count, AuthoredPackCount(), "production snapshot publishes every authored pack");
+        _test.Eq(snapshot.EquipmentAbilityBindings.Count, AuthoredBindingCount(), "production snapshot publishes every authored binding");
     }
+
+    private static int AuthoredPackCount() =>
+        ContentJsonSourceEntryCounter.CountEntries(EquipmentAbilityContentJsonAuthoringDomain.ProductionDirectory);
+
+    private static int AuthoredBindingCount() =>
+        ContentJsonSourceEntryCounter.CountNestedArrayItems(
+            EquipmentAbilityContentJsonAuthoringDomain.ProductionDirectory,
+            "bindings"
+        );
 
     private void AssertDefinitionsDropResourceProvenance()
     {

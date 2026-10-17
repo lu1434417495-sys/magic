@@ -85,6 +85,16 @@ public partial class run_full_combat_effect_import_contract_regression
         ContentImportStageResult<SkillImportModel> statusDefaults = Parse("status_defaults", Effect("status", "{}"));
         if (statusDefaults.HasValue && statusDefaults.Value.CombatProfile!.EffectDefs[0].Payload is StatusEffectPayloadImportModel status)
             _test.Eq(status.SourceSkillId.Value, "", "parsed status source ID default should stay empty");
+        ContentImportStageResult<SkillImportModel> statusCompletion = Parse(
+            "status_completion",
+            Effect("status", "{\"completion_heal\":{\"dice_count\":2,\"dice_sides\":8}}")
+        );
+        if (statusCompletion.HasValue && statusCompletion.Value.CombatProfile!.EffectDefs[0].Payload is StatusEffectPayloadImportModel completionStatus)
+        {
+            _test.Eq(completionStatus.CompletionHeal?.DiceCount ?? 0, 2, "status completion dice count should normalize exactly");
+            _test.Eq(completionStatus.CompletionHeal?.DiceSides ?? 0, 8, "status completion dice sides should normalize exactly");
+            _test.Eq(completionStatus.CompletionHeal?.FlatBonus ?? -1, 0, "status completion flat bonus should retain its current-schema default");
+        }
         ContentImportStageResult<SkillImportModel> healDefaults = Parse("heal_defaults", Effect("heal", "{}"));
         if (healDefaults.HasValue && healDefaults.Value.CombatProfile!.EffectDefs[0].Payload is HealEffectPayloadImportModel heal)
             _test.False(heal.ConModHeal, "parsed heal con-mod default should stay false");
@@ -250,6 +260,13 @@ public partial class run_full_combat_effect_import_contract_regression
         {
             Field("breaks_barrier_layer", typeof(string)),
             Field("source_skill_id", typeof(string)),
+            Field("completion_heal", typeof(StatusCompletionHealJsonDto)),
+        });
+        AssertPayloadContract(typeof(StatusCompletionHealJsonDto), new[]
+        {
+            Field("dice_count", typeof(int), required: true),
+            Field("dice_sides", typeof(int), required: true),
+            Field("flat_bonus", typeof(int)),
         });
         AssertPayloadContract(typeof(HealEffectPayloadJsonDto), new[]
         {
@@ -316,6 +333,7 @@ public partial class run_full_combat_effect_import_contract_regression
         _test.False(repeatDefaults.StopOnInsufficientResource, "repeat stop default should remain false");
         _test.False(new HealEffectPayloadJsonDto().ConModHeal, "heal payload default should remain false");
         _test.Eq(new StatusEffectPayloadJsonDto().SourceSkillId, "", "status source ID default should remain empty");
+        _test.Eq(new StatusCompletionHealJsonDto { DiceCount = 2, DiceSides = 8 }.FlatBonus, 0, "completion-heal flat bonus default should remain zero");
         _test.Eq(new DispelMagicEffectPayloadJsonDto().BreaksBarrierLayer, "", "dispel layer default should remain empty");
         _test.Eq(new OnKillGainResourcesEffectPayloadJsonDto().GrantScope, "", "on-kill grant scope default should remain empty");
     }

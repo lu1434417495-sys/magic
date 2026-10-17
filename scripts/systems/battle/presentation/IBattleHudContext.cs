@@ -20,6 +20,20 @@ internal interface IBattleHudContext
     );
     string GetBattleSkillCastBlockMessage(BattleUnitState activeUnit, StringName skillId);
 
+    int GetEquipmentSpellCastingReductionTu(
+        BattleUnitState unit,
+        SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> effects
+    ) => 0;
+
+    IReadOnlyList<BattleEquipmentRangedMarkView> CollectEquipmentRangedMarksForTarget(
+        BattleUnitState target
+    ) => System.Array.Empty<BattleEquipmentRangedMarkView>();
+
+    IReadOnlyList<BattleEquipmentMeleeOptionSnapshot> QueryEquipmentMeleeOptions(
+        BattleUnitState unit
+    ) => System.Array.Empty<BattleEquipmentMeleeOptionSnapshot>();
+
     // Gear-set summary projection over the unit's battle-local equipment view. Default
     // implementations keep pre-battle/session contexts empty.
     GearSetEvaluationSnapshot EvaluateUnitGearSets(BattleUnitState unit) =>

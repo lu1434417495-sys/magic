@@ -15,6 +15,7 @@ public class BattleTerrainEffectState
         "render_overlay_id",
         "overlay_priority",
         "display_name",
+        "effect_tags",
         "accuracy_modifier_spec",
         "does_not_stack_with_status_id",
         "does_not_stack_with_status_ids",
@@ -138,6 +139,7 @@ public class BattleTerrainEffectState
     public StringName render_overlay_id { get; set; } = "";
     public int overlay_priority { get; set; }
     public string display_name { get; set; } = "";
+    public List<StringName> effect_tags { get; set; } = new();
     public BattleAttackRollModifierSpec accuracy_modifier_spec { get; set; }
     public StringName does_not_stack_with_status_id { get; set; } = "";
     public List<StringName> does_not_stack_with_status_ids { get; set; } = new();
@@ -334,6 +336,7 @@ public class BattleTerrainEffectState
             render_overlay_id = GetStringName(typedData, "render_overlay_id"),
             overlay_priority = GetInt(typedData, "overlay_priority"),
             display_name = GetString(parameters, "display_name"),
+            effect_tags = ReadStringNameList(parameters, "effect_tags"),
             accuracy_modifier_spec = ParseAccuracyModifierSpec(parameters),
             does_not_stack_with_status_id = GetStringName(
                 parameters,
@@ -459,6 +462,9 @@ public class BattleTerrainEffectState
             render_overlay_id = render_overlay_id,
             overlay_priority = overlay_priority,
             display_name = display_name,
+            effect_tags = effect_tags == null
+                ? null
+                : new List<StringName>(effect_tags),
             accuracy_modifier_spec = accuracy_modifier_spec?.Clone(),
             does_not_stack_with_status_id = does_not_stack_with_status_id,
             does_not_stack_with_status_ids = does_not_stack_with_status_ids == null
@@ -557,6 +563,13 @@ public class BattleTerrainEffectState
         if (!string.IsNullOrEmpty(display_name))
         {
             projected["display_name"] = display_name;
+        }
+        if (effect_tags != null && effect_tags.Count > 0)
+        {
+            var effectTags = new List<object>();
+            foreach (StringName effectTag in effect_tags)
+                effectTags.Add(effectTag.ToString());
+            projected["effect_tags"] = effectTags;
         }
         if (accuracy_modifier_spec != null)
         {

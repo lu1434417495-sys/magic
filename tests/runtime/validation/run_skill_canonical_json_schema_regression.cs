@@ -1020,7 +1020,7 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
                     AssertWireInventory((ContentCanonicalJsonObjectSchema<AdvanceStatusTicksEffectPayloadImportModel>)objectSchema, typeof(AdvanceStatusTicksEffectPayloadJsonDto), 3, "advance status ticks payload");
                     break;
                 case CombatEffectPayloadShape.Status:
-                    AssertWireInventory((ContentCanonicalJsonObjectSchema<StatusEffectPayloadImportModel>)objectSchema, typeof(StatusEffectPayloadJsonDto), 2, "status effect payload");
+                    AssertWireInventory((ContentCanonicalJsonObjectSchema<StatusEffectPayloadImportModel>)objectSchema, typeof(StatusEffectPayloadJsonDto), 3, "status effect payload");
                     break;
                 case CombatEffectPayloadShape.Heal:
                     AssertWireInventory((ContentCanonicalJsonObjectSchema<HealEffectPayloadImportModel>)objectSchema, typeof(HealEffectPayloadJsonDto), 1, "heal effect payload");

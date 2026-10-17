@@ -275,13 +275,19 @@ internal static class EquipmentAbilityPayloadValidators
     {
         bool hasDiceTerm = payload.dice != null && payload.dice.terms.Count > 0;
         bool hasFlatBonus = payload.dice != null && payload.dice.flat_bonus > 0;
-        if (payload.target_selector == "" || payload.dice == null || (!hasDiceTerm && !hasFlatBonus))
+        bool hasAttributeModifier =
+            ProgressionDataUtils.to_string_name(payload.attribute_modifier_id) != "";
+        if (
+            payload.target_selector == ""
+            || (payload.dice == null && !hasAttributeModifier)
+            || (payload.dice != null && !hasDiceTerm && !hasFlatBonus && !hasAttributeModifier)
+        )
         {
             EquipmentAbilityContentRegistry.AddError(
                 errors,
                 "EQA_ACTION_REQUIRED_FIELD_MISSING",
                 path,
-                "heal requires target_selector and dice terms or positive flat_bonus"
+                "heal requires target_selector and dice terms, positive flat_bonus, or attribute_modifier_id"
             );
         }
         if (payload.dice != null)
@@ -840,6 +846,8 @@ internal static class EquipmentAbilityPayloadValidators
                 "apply_status heal_multiplier_percent must be between 0 and 100"
             );
         }
+        if (payload.attack_roll_bonus < 0 || payload.save_bonus < 0)
+            EquipmentAbilityContentRegistry.AddError(errors,"EQA_STATUS_BONUS_INVALID",path,"Status bonuses must be nonnegative.");
         if (payload.armor_class_bonus_per_stack < 0)
         {
             EquipmentAbilityContentRegistry.AddError(
@@ -1024,6 +1032,28 @@ internal static class EquipmentAbilityPayloadValidators
                 "mirror_status_",
                 errors
             );
+        }
+        if (payload.mirror_status_heal_multiplier_percent.HasValue)
+        {
+            int multiplierPercent = payload.mirror_status_heal_multiplier_percent.Value;
+            if (multiplierPercent < 0 || multiplierPercent > 100)
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_MARK_MIRROR_HEAL_MULTIPLIER_INVALID",
+                    $"{path}.payload.mirror_status_heal_multiplier_percent",
+                    "mark_target mirror_status_heal_multiplier_percent must be between 0 and 100"
+                );
+            }
+            if (payload.mirror_status_id == "")
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_ACTION_REQUIRED_FIELD_MISSING",
+                    $"{path}.payload.mirror_status_id",
+                    "mark_target mirror_status_heal_multiplier_percent requires mirror_status_id"
+                );
+            }
         }
         foreach (string statusId in payload.clear_status_ids_on_replace ?? Array.Empty<string>())
         {

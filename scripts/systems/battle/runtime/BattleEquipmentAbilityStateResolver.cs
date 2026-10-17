@@ -273,6 +273,83 @@ internal sealed class BattleEquipmentAbilityStateResolver
         );
     }
 
+    // §6.1 reaction TU 冷却：与 once_scope 同一身份模型（unit source, binding, reaction,
+    // action），值 = last_triggered_tu，挂在 source unit 的 battle-local per-battle
+    // charge map 上，随 DuplicateState / AI mutation-exact 一起复制。
+    internal static StringName BuildReactionCooldownChargeKey(
+        BattleEquipmentAbilitySourceReadView source,
+        EquipmentAbilityBindingDefinition binding,
+        EquipmentAbilityReactionDefinition reaction,
+        EquipmentAbilityActionDefinition action
+    )
+    {
+        StringName ownerSourceKey = source?.EffectiveInstanceKey ?? new StringName("");
+        StringName sourceInstanceId = source?.SourceEquipmentInstanceId ?? new StringName("");
+        if (ownerSourceKey == "")
+        {
+            ownerSourceKey = source?.EquipmentDefId ?? new StringName("");
+        }
+        if (ownerSourceKey == "" && sourceInstanceId == "")
+        {
+            return "";
+        }
+        StringName bindingId = ProgressionDataUtils.to_string_name(binding?.BindingId ?? new StringName(""));
+        StringName reactionId = ProgressionDataUtils.to_string_name(reaction?.ReactionId ?? new StringName(""));
+        StringName actionId = ProgressionDataUtils.to_string_name(action?.ActionId ?? new StringName(""));
+        if (bindingId == "" || actionId == "")
+        {
+            return "";
+        }
+        return new StringName(
+            string.Join(
+                "|",
+                "equipment_ability",
+                "cooldown",
+                ownerSourceKey.ToString(),
+                sourceInstanceId.ToString(),
+                bindingId.ToString(),
+                reactionId.ToString(),
+                actionId.ToString()
+            )
+        );
+    }
+
+    internal static bool IsReactionCooldownElapsed(
+        BattleUnitState owner,
+        StringName chargeKey,
+        int cooldownTu,
+        int currentTu
+    )
+    {
+        if (cooldownTu <= 0)
+        {
+            return true;
+        }
+        if (owner == null || chargeKey == "")
+        {
+            return false;
+        }
+        if (!owner.HasPerBattleChargeTyped(chargeKey))
+        {
+            return true;
+        }
+        return Math.Max(currentTu, 0) - owner.GetPerBattleChargeTyped(chargeKey, 0)
+            >= cooldownTu;
+    }
+
+    internal static void CommitReactionCooldown(
+        BattleUnitState owner,
+        StringName chargeKey,
+        int currentTu
+    )
+    {
+        if (owner == null || chargeKey == "")
+        {
+            return;
+        }
+        owner.SetPerBattleChargeTyped(chargeKey, Math.Max(currentTu, 0));
+    }
+
     internal static StringName BuildBindingStateChargeKey(
         BattleEquipmentAbilitySourceReadView source,
         EquipmentAbilityBindingDefinition binding,

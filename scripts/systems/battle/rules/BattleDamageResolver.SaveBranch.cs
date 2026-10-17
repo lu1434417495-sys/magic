@@ -7,12 +7,14 @@ using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 
 public partial class BattleDamageResolver
 {
-    private static DamageOutcomeResult WithSaveResult(
+    private DamageOutcomeResult WithSaveResult(
         DamageOutcomeResult damageOutcome,
         BattleSaveResult saveResult,
         CombatEffectDefinition effectDefinition
     )
     {
+        if ((damageOutcome.IncomingConversions?.Count ?? 0) > 0)
+            return ResolveIncomingConversionAfterSave(damageOutcome, saveResult, effectDefinition);
         DamageEventResult @event = damageOutcome.Event;
         int resolvedDamage = ApplySaveResultToDamageEvent(
             ref @event,
@@ -151,6 +153,30 @@ public partial class BattleDamageResolver
         }
         multiplier *= GetLowLuckBloodDebtMultiplier(targetUnit);
         multiplier *= GetSourceOutgoingDamageMultiplier(sourceUnit);
+        multiplier *= GetTargetIncomingDamageMultiplier(targetUnit);
+        multiplier *= GetTargetDamageMultiplierRuleMultiplier(targetUnit, effectDefinition);
+        return Math.Max(multiplier, 0.0);
+    }
+
+    private double BuildOffenseMultiplier(
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        CombatEffectDefinition effectDefinition,
+        DamageResolutionContext context
+    )
+    {
+        if (
+            context?.DamageMultiplierPolicy
+            != BattleDamageMultiplierPolicy.FixedEquipmentSupplement
+        )
+        {
+            return BuildOffenseMultiplier(sourceUnit, targetUnit, effectDefinition);
+        }
+
+        double multiplier = 1.0;
+        if (targetUnit != null && targetUnit.HasStatusEffect(StatusMarked))
+            multiplier *= 1.10;
+        multiplier *= GetLowLuckBloodDebtMultiplier(targetUnit);
         multiplier *= GetTargetIncomingDamageMultiplier(targetUnit);
         multiplier *= GetTargetDamageMultiplierRuleMultiplier(targetUnit, effectDefinition);
         return Math.Max(multiplier, 0.0);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -14,11 +15,15 @@ internal sealed class EquipmentAttackDefenseAdjustment
 
     internal bool LockAgilityBonus { get; private set; }
     internal bool LockDodgeBonus { get; private set; }
+    internal int ArmorClassBonus { get; private set; }
+    internal int NaturalD20CritThresholdReduction { get; private set; }
     internal IReadOnlyList<StringName> IgnoredAcComponents => _ignoredAcComponents;
 
     internal bool IsEmpty =>
         !LockAgilityBonus
         && !LockDodgeBonus
+        && ArmorClassBonus == 0
+        && NaturalD20CritThresholdReduction == 0
         && _ignoredAcComponents.Count == 0
         && _componentMultipliers.Count == 0;
 
@@ -59,6 +64,19 @@ internal sealed class EquipmentAttackDefenseAdjustment
     internal void AddLockAgilityBonus()
     {
         LockAgilityBonus = true;
+    }
+
+    internal void AddArmorClassBonus(int bonus)
+    {
+        ArmorClassBonus = checked(ArmorClassBonus + Math.Max(bonus, 0));
+    }
+
+    internal void AddNaturalD20CritThresholdReduction(int reduction)
+    {
+        NaturalD20CritThresholdReduction = Math.Max(
+            NaturalD20CritThresholdReduction,
+            Math.Max(reduction, 0)
+        );
     }
 
     internal bool ShouldIgnoreAcComponent(StringName componentId)

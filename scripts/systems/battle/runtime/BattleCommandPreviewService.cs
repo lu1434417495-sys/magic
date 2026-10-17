@@ -28,6 +28,12 @@ internal sealed class BattleCommandPreviewService
         var preview = new BattlePreview();
         if (!CanPreviewCommand(command))
             return preview;
+        if (!command.IsSkill() && (command.equipment_discharge_pool_id != ""
+            || command.equipment_melee_burst_modifier_id != "" || command.equipment_melee_burst_segments != 0))
+        {
+            preview.AddLogLine("装备近战附伤选项只适用于近战攻击技能。");
+            return preview;
+        }
         if (Runtime.GetBattleState().ModalStateKind != BattleModalStateKind.None)
         {
             preview.AddLogLine(_get_battle_interaction_block_message());

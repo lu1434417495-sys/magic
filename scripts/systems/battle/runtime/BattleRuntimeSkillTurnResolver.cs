@@ -303,6 +303,11 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             skillDefinition,
             skillLevel
         );
+        var spellSource = active_unit.UnsafeUnitForReadOnlyRules;
+        var spell = spellSource?.EquipmentSpellCast;
+        if (spell == null || spell.SkillId != skillDefinition.SkillId)
+            spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
+        costs = costs with { MpCost = spell.MpCost(costs.MpCost) };
         int cooldown = active_unit.GetCooldown(skillDefinition.SkillId);
         if (cooldown > 0)
         {
@@ -686,6 +691,8 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         {
             return false;
         }
+        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?._state?.GetEnvironmentSnapshot()?.WorldStep ?? -1))
+            return false;
         active_unit.SetCurrentAp(active_unit.GetCurrentAp() - costs.ApCost);
         active_unit.SetCurrentMp(active_unit.GetCurrentMp() - costs.MpCost);
         active_unit.SetCurrentStamina(active_unit.GetCurrentStamina() - costs.StaminaCost);
@@ -779,9 +786,12 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         {
             return false;
         }
+        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?._state?.GetEnvironmentSnapshot()?.WorldStep ?? -1))
+            return false;
         active_unit.SetCurrentMp(active_unit.GetCurrentMp() - costs.MpCost);
         active_unit.SetCurrentStamina(active_unit.GetCurrentStamina() - totalStaminaCost);
         active_unit.SetCurrentAura(active_unit.GetCurrentAura() - costs.AuraCost);
+        transaction.EquipmentSpellCast = active_unit.EquipmentSpellCast?.Clone();
         return true;
     }
 
@@ -875,7 +885,14 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         }
         foreach (BattleStatusEffectState statusEntry in unit_state.GetStatusEffectsTyped())
         {
-            if (statusEntry != null && BattleStatusSemanticTable.BlocksPendingCast(statusEntry.status_id))
+            if (
+                statusEntry != null
+                && statusEntry.stacks > 0
+                && (
+                    statusEntry.skip_turn
+                    || BattleStatusSemanticTable.BlocksPendingCast(statusEntry.status_id)
+                )
+            )
             {
                 return true;
             }
@@ -1105,6 +1122,11 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             ResolveSkillRuleLevel(active_unit, skillDefinition),
             targetSlotCount
         );
+        BattleUnitState spellSource = active_unit;
+        var spell = spellSource?.EquipmentSpellCast;
+        if (spell == null || spell.SkillId != skillDefinition?.SkillId)
+            spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
+        costs = costs with { MpCost = spell.MpCost(costs.MpCost) };
         CombatDirectionalPiercingDefinition piercing =
             skillDefinition?.CombatProfile?.DirectionalPiercing;
         if (active_unit == null || piercing == null)
@@ -1137,6 +1159,11 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             ResolveSkillRuleLevel(active_unit, skillDefinition),
             targetSlotCount
         );
+        BattleUnitState spellSource = active_unit.UnsafeUnitForReadOnlyRules;
+        var spell = spellSource?.EquipmentSpellCast;
+        if (spell == null || spell.SkillId != skillDefinition?.SkillId)
+            spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
+        costs = costs with { MpCost = spell.MpCost(costs.MpCost) };
         CombatDirectionalPiercingDefinition piercing =
             skillDefinition?.CombatProfile?.DirectionalPiercing;
         if (!active_unit.IsValid || piercing == null)
@@ -1891,6 +1918,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                         contribution,
                         RollStatusTimelineDamageDie
                     );
+                rawTickDamage = contribution.ApplySpellDamageBonus(rawTickDamage);
                 int previousHp = targetUnit.GetCurrentHp();
                 int previousShieldHp = targetUnit.GetShieldStateTyped().CurrentHp;
                 BattleUnitState sourceUnit = null;
@@ -1911,10 +1939,11 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                         != DamageTagKind.Unknown
                     )
                     {
-                        damageResolver.ApplyTaggedDirectDamageToTargetTyped(
+                        damageResolver.ApplyFrozenStatusSpellDamageToTargetTyped(
                             targetUnit,
                             rawTickDamage,
                             contribution.DamageTag,
+                            contribution.SpellIgnoreHalfResistance,
                             sourceUnit,
                             state,
                             BattleDamageOriginKind.TimelineUpkeep
@@ -2121,6 +2150,28 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             batch,
             _runtime != null ? this : null
         );
+
+    internal bool CompleteDueStatusHealing(
+        BattleUnitState unitState,
+        BattleEventBatch batch
+    )
+    {
+        BattleRuntimeModule runtime = _runtime;
+        BattleStatusCompletionHealingService completionService =
+            runtime?._statusCompletionHealingService;
+        int currentTu = runtime?._state?.timeline?.current_tu ?? -1;
+        if (unitState == null || completionService == null || currentTu < 0)
+            return false;
+
+        bool changed = false;
+        foreach (BattleStatusEffectState status in unitState.GetStatusEffectsTyped())
+        {
+            BattleStatusCompletionHealingResult result =
+                completionService.CompleteIfDue(unitState, status, currentTu, batch);
+            changed |= result.Completed;
+        }
+        return changed;
+    }
 
     bool IBattleStatusDurationRuntimeHooks.AdvanceTargetMarkDurations(
         BattleUnitState unit,

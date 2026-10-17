@@ -1,6 +1,7 @@
 using static BattleSkillTargetPlanRules;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDictionary = Godot.Collections.Dictionary;
@@ -62,7 +63,120 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleUnitReadView active_unit,
         BattleCommand command,
         BattlePreview preview
-    ) => _skillPreviewService._preview_skill_command(active_unit, command, preview);
+    )
+    {
+        BattleUnitState detached = active_unit.UnsafeUnitForReadOnlyRules?.DuplicateForPreview();
+        bool hasMeleeOptions = command.equipment_discharge_pool_id != ""
+            || command.equipment_melee_burst_modifier_id != ""
+            || command.equipment_melee_burst_segments != 0;
+        if (hasMeleeOptions
+            && Runtime.GetEquipmentAbilityRuntimeService().BeginMeleeCommand(
+                detached, command, Runtime._state, out StringName reason) == 0)
+        {
+            preview.AddLogLine($"装备附伤选项不可用：{reason}。");
+            return;
+        }
+        SkillDefinition skill = Runtime?.GetSkillDefinitionTyped(command?.skill_id ?? new StringName(""));
+        BattleSkillResolutionPolicy policy = skill == null ? null : Runtime?._skill_resolution_rules?.BuildSkillResolutionPolicy(
+            skill, detached, command?.skill_variant_id ?? new StringName(""),
+            _normalize_target_unit_ids(command, skill.CombatProfile.AllowRepeatTarget));
+        using EquipmentSpellScope scope = BeginEquipmentSpell(detached, command, skill, policy);
+        using EquipmentRangedCommandScope rangedScope = BeginEquipmentRangedCommand(
+            detached,
+            command,
+            skill,
+            policy?.EffectDefinitions,
+            null,
+            preview: true
+        );
+        if (!rangedScope.Allowed)
+        {
+            preview.AddLogLine("本次远程装备强化选择无效或次数已耗尽。");
+            return;
+        }
+        if (!BattleEquipmentSpellRules.OptionalAvailable(detached?.EquipmentSpellCast, detached,
+            RtState()?.GetEnvironmentSnapshot()?.WorldStep ?? -1))
+        {
+            preview.AddLogLine("本次法术强化不可用或每日次数已用尽。");
+            return;
+        }
+        _skillPreviewService._preview_skill_command(detached, command, preview);
+        // Damage projection belongs to the command scope: spell options and prepared
+        // bonuses must remain frozen until every projection has finished. The generic
+        // projection includes the frozen ranged main multiplier but not its post-hit
+        // supplements; ApplyPreview appends those once, after this base projection.
+        if (preview.allowed)
+        {
+            bool hasEquipmentDamage = hasMeleeOptions
+                || Runtime.GetEquipmentAbilityRuntimeService().CollectActiveBindings(detached)
+                    .Any(active => active.Binding.DamageResonances.Count > 0
+                        || active.Binding.Reactions.Any(reaction => reaction.Actions.Any(action =>
+                            action.PayloadDefinition is AddDamageDiceActionPayloadDefinition dice
+                                && !dice.Subtract)));
+            if (hasEquipmentDamage)
+                ProjectEquipmentDamageRange(detached, command, policy?.EffectDefinitions, preview);
+        }
+        Runtime?._equipmentRangedRuntimeService?.ApplyPreview(
+            detached,
+            policy?.EffectDefinitions,
+            preview
+        );
+    }
+
+    private void ProjectEquipmentDamageRange(
+        BattleUnitState actor,
+        BattleCommand command,
+        IReadOnlyList<CombatEffectDefinition> commandEffects,
+        BattlePreview preview
+    )
+    {
+        IReadOnlyList<CombatEffectDefinition> effects = commandEffects
+            ?? Array.Empty<CombatEffectDefinition>();
+        CombatEffectDefinition repeat = effects.FirstOrDefault(effect =>
+            effect.EffectKind is BattleEffectKind.RepeatAttackUntilFail
+                or BattleEffectKind.FixedRepeatAttack);
+        if (repeat != null)
+            effects = BattleRepeatAttackEffectRules.BuildPreviewEffects(
+                effects, repeat, BattleRepeatAttackResolver.resolve_repeat_attack_preview_stage_count(
+                    actor, Runtime.GetSkillDefinitionTyped(command.skill_id), repeat));
+        if (!effects.Any(effect => effect.EffectKind == BattleEffectKind.Damage))
+            return;
+
+        int Estimate(BattleDamagePreviewRollMode mode)
+        {
+            var detached = BattleDetachedPreviewState.Create(Runtime._state, actor);
+            BattleUnitState source = detached.GetUnit(actor.unit_id);
+            int total = 0;
+            foreach (StringName id in preview.TargetUnitIdsTyped)
+            {
+                BattleUnitState target = detached.GetUnit(id);
+                if (target?.IsAlive() != true)
+                    continue;
+                var working = BattleDamagePreviewWorkingSet.FromDetachedState(
+                    source, target, detached.State);
+                var context = DamageResolutionContext.Create(
+                        false, true, true, skillId: command.skill_id)
+                    .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
+                    .WithDetachedPreviewMode();
+                foreach (CombatEffectDefinition effect in effects)
+                {
+                    if (effect.EffectKind != BattleEffectKind.Damage)
+                        continue;
+                    if (!working.TargetPreview.IsAlive() || !working.SourcePreview.IsAlive())
+                        break;
+                    total += Runtime.GetDamageResolver().PreviewDamageEffectOnWorkingSetTyped(
+                        working, effect, context, mode).HpDamage;
+                }
+                source = working.SourcePreview;
+            }
+            return total;
+        }
+
+        int minimum = Estimate(BattleDamagePreviewRollMode.Minimum);
+        int maximum = Estimate(BattleDamagePreviewRollMode.Maximum);
+        preview.SetDamagePreview(new BattleSkillDamagePreview(
+            true, minimum, Math.Max(minimum, maximum), Array.Empty<BattleDamageEffectRange>()));
+    }
 
     internal void AppendDamageResultLogLines(
         BattleEventBatch batch,
@@ -645,6 +759,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 command != null ? command.skill_variant_id : new StringName(""),
                 _normalize_target_unit_ids(command, allowRepeat)
             );
+        using EquipmentSpellScope equipmentSpellScope = BeginEquipmentSpell(active_unit, command, skillDefinition, policy);
+        if (!BattleEquipmentSpellRules.OptionalAvailable(active_unit.EquipmentSpellCast, active_unit, RtState()?.GetEnvironmentSnapshot()?.WorldStep ?? -1))
+        {
+            batch?.AddLogLine("本次法术强化不可用或每日次数已用尽。");
+            return;
+        }
         bool routesToUnitTargeting = policy?.RoutesToUnitTargeting == true;
         string optionBlockReason = policy?.OptionErrorMessage ?? "技能或目标无效。";
         if (!string.IsNullOrEmpty(optionBlockReason))
@@ -663,6 +783,20 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             return;
         }
 
+        using EquipmentRangedCommandScope equipmentRangedScope =
+            BeginEquipmentRangedCommand(
+                active_unit,
+                command,
+                skillDefinition,
+                policy?.EffectDefinitions,
+                batch
+            );
+        if (!equipmentRangedScope.Allowed)
+        {
+            batch?.AddLogLine("本次远程装备强化选择无效或次数已耗尽。");
+            return;
+        }
+
         if (
             Runtime?._casting_time_service.TryHandleCastingSkillStart(
                 active_unit,
@@ -675,6 +809,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             ) == true
         )
         {
+            equipmentRangedScope.TransferToPending(active_unit.pending_cast?.CostTransaction);
             Runtime?._skill_mastery_service.Clear();
             return;
         }
@@ -698,6 +833,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 policy?.EffectDefinitions,
                 batch
             );
+            CompleteEquipmentSpell(active_unit);
             if (definitionApplied || IsEquipmentSkillCommand(command))
             {
                 CommitEquipmentSkillUsageIfNeeded(
@@ -741,6 +877,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             );
             if (meteorApplied)
             {
+                if (active_unit.EquipmentSpellCast != null) active_unit.EquipmentSpellCast.ResolutionCompleted = true;
+                CompleteEquipmentSpell(active_unit);
                 CommitEquipmentSkillUsageIfNeeded(active_unit, command, batch);
                 if (ShouldGrantSkillMasteryForCommand(command, active_unit, skillDefinition))
                 {
@@ -765,6 +903,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 ) == true
             )
             {
+                equipmentRangedScope.TransferToPending(active_unit.pending_cast?.CostTransaction);
                 Runtime?._skill_mastery_service.Clear();
                 return;
             }
@@ -795,6 +934,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                         policy.GroundCastVariantDefinition,
                         batch
                     );
+            CompleteEquipmentSpell(active_unit);
             if (definitionApplied || IsEquipmentSkillCommand(command))
             {
                 CommitEquipmentSkillUsageIfNeeded(
@@ -1193,6 +1333,18 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             return false;
         }
         SkillDefinition skillDefinition = Runtime.GetSkillDefinitionTyped(pending_cast.SkillId);
+        using EquipmentRangedCommandScope equipmentRangedScope =
+            ResumeEquipmentRangedCommand(active_unit, pending_cast.CostTransaction, batch);
+        using EquipmentSpellScope equipmentSpellScope = new(active_unit, pending_cast.CostTransaction?.EquipmentSpellCast?.Clone());
+        // Completion is scheduled by the timeline, but the damage still belongs to the
+        // command that paid for this cast. Keep the frozen command origin inside this
+        // scope so status ticks and other timeline work remain excluded.
+        BattleEquipmentSpellCast resumedSpell = active_unit.EquipmentSpellCast;
+        using IDisposable resumedEffectOrigin = resumedSpell?.IsEquipmentTriggered == true
+            ? Runtime.EffectExecutionContext.Push(BattleEffectOrigin.EquipmentAbility())
+            : resumedSpell?.IsSpell == true || pending_cast.CostTransaction?.EquipmentMeleeCommandId is > 0
+                ? Runtime.EffectExecutionContext.Push(BattleEffectOrigin.PlayerCommand())
+                : null;
         using BattleWindupPresentationCapture windupPresentation =
             BattleWindupPresentationCapture.Begin(Runtime.GetState(), skillDefinition, active_unit, pending_cast, batch);
         if (pending_cast.IsWindup)
@@ -1278,6 +1430,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 _grant_skill_mastery_if_needed(active_unit, skillDefinition, batch);
             }
             Runtime._skill_mastery_service.Clear();
+            CompleteEquipmentSpell(active_unit);
             return definitionApplied;
         }
         if (
@@ -1299,6 +1452,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 _grant_skill_mastery_if_needed(active_unit, skillDefinition, batch);
             }
             Runtime._skill_mastery_service.Clear();
+            CompleteEquipmentSpell(active_unit);
             return definitionApplied;
         }
 
@@ -1412,6 +1566,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             }
         }
         logicalAttack.Complete();
+        if (activeUnit.EquipmentSpellCast != null) activeUnit.EquipmentSpellCast.ResolutionCompleted = true;
         return applied;
         }
         catch
@@ -1512,6 +1667,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 $"{activeUnit.display_name} 使用 {_format_skill_variant_label(skillDefinition, castVariantDefinition)}，影响了 {barrierClip.VisibleEffectCoords.Count} 个地格、{unitResult.AffectedUnitCount} 个单位。"
             );
         }
+        if (activeUnit.EquipmentSpellCast != null) activeUnit.EquipmentSpellCast.ResolutionCompleted = true;
         return applied;
     }
 
@@ -1879,6 +2035,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 spellControlContext
             );
             logicalAttack.Complete();
+            if (active_unit.EquipmentSpellCast != null) active_unit.EquipmentSpellCast.ResolutionCompleted = true;
             return randomChainApplied;
         }
         bool applied = false;
@@ -1952,6 +2109,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             applied = true;
         }
         logicalAttack.Complete();
+        if (active_unit.EquipmentSpellCast != null) active_unit.EquipmentSpellCast.ResolutionCompleted = true;
         return applied;
         }
         catch
@@ -2118,6 +2276,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 $"{active_unit.display_name} 使用 {_format_skill_variant_label(skillDefinition, castVariantDefinition)}，影响了 {barrierClip.VisibleEffectCoords.Count} 个地格、{unitResult.AffectedUnitCount} 个单位。"
             );
         }
+        if (active_unit.EquipmentSpellCast != null) active_unit.EquipmentSpellCast.ResolutionCompleted = true;
         return applied;
     }
 
@@ -2206,7 +2365,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 SkillId = skillDefinition?.SkillId ?? new StringName(""),
                 EventBatch = batch,
                 ForceHitAllowCrit = forceHitAllowCrit,
-                DamageOriginKind = BattleDamageOriginKind.MainDirectEffect,
+                DamageOriginKind = active_unit?.EquipmentSpellCast?.IsEquipmentTriggered == true
+                    ? BattleDamageOriginKind.EquipmentTriggeredSkill : BattleDamageOriginKind.MainDirectEffect,
                 Action = actionContext,
             };
             if (forceHitNoCrit)
@@ -2252,7 +2412,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                     )
                     .WithDamageOriginKind(
                         BattleDamageOriginContentRules.ResolveProducerOrigin(
-                            BattleDamageOriginKind.MainDirectEffect,
+                            active_unit?.EquipmentSpellCast?.IsEquipmentTriggered == true
+                                ? BattleDamageOriginKind.EquipmentTriggeredSkill : BattleDamageOriginKind.MainDirectEffect,
                             active_unit,
                             target_unit
                         )

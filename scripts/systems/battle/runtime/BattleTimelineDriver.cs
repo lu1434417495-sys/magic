@@ -61,6 +61,14 @@ internal sealed class BattleTimelineDriver
                     int reportCountBeforeDrain =
                         batch.ReportEntriesTyped.Count;
                     boundary.Complete();
+                    using (
+                        BattleReactionBoundaryScope completionBoundary =
+                            runtime.BeginReactionBoundary(batch)
+                    )
+                    {
+                        runtime.CompleteReadyEquipmentRangedCommands(batch);
+                        completionBoundary.Complete();
+                    }
                     runtime.AppendBatchLogsToStateFrom(
                         batch,
                         logCountBeforeDrain,
@@ -156,6 +164,11 @@ internal sealed class BattleTimelineDriver
             == true;
     }
 
+    private bool _CompleteDueStatusHealing(
+        BattleUnitState unitState,
+        BattleEventBatch batch
+    ) => _ResolveRuntime()?.CompleteDueStatusHealing(unitState, batch) == true;
+
     private void _PrepareAiTurn(BattleUnitState unitState)
     {
         var runtime = _ResolveRuntime();
@@ -215,6 +228,13 @@ internal sealed class BattleTimelineDriver
             );
             return;
         }
+        // Equipment aura contacts use exact TU boundaries even with a coarse configured tick.
+        if (tuDelta > BattleTimeRules.TuGranularity && runtime?.HasEquipmentDamageAuras() == true)
+        {
+            for (int elapsed = 0; elapsed < tuDelta; elapsed += BattleTimeRules.TuGranularity)
+                ApplyTimelineStep(batch, BattleTimeRules.TuGranularity);
+            return;
+        }
         HashSet<StringName> stasisUnitIdsAtStepStart =
             tuDelta > 0 ? CollectTimeStasisUnitIds() : new HashSet<StringName>();
         HashSet<StringName> progressFrozenUnitIdsAtStepStart =
@@ -238,6 +258,7 @@ internal sealed class BattleTimelineDriver
         {
             ResolveTimelineStatusPhase(batch, tuDelta);
         }
+        runtime?.ProcessTimedEquipmentEffects(batch);
         state.RemoveExpiredTemporaryEdgeFeatures();
         runtime?.ProcessDueDelayedAreaEffects(batch);
         runtime?.ProcessTimedTerrainEffects(batch);
@@ -328,10 +349,14 @@ internal sealed class BattleTimelineDriver
                     ) == true
                 )
                     _AppendChangedUnitId(batch, unitState.unit_id);
+                if (_CompleteDueStatusHealing(unitState, batch))
+                    _AppendChangedUnitId(batch, unitState.unit_id);
                 continue;
             }
             var statusTickResult = _ApplyUnitStatusPeriodicTicks(unitState, tuDelta, batch);
             if (statusTickResult.Changed)
+                _AppendChangedUnitId(batch, unitState.unit_id);
+            if (_CompleteDueStatusHealing(unitState, batch))
                 _AppendChangedUnitId(batch, unitState.unit_id);
             if (!unitState.IsAlive())
             {
@@ -574,6 +599,7 @@ internal sealed class BattleTimelineDriver
         {
             _AppendChangedUnitId(batch, activeUnit.unit_id);
         }
+        runtime?.OnEquipmentActivationEnded(activeUnit);
         activeUnit?.ClearCastingTurnFlags();
         state.PhaseKind = BattlePhaseKind.TimelineRunning;
         state.active_unit_id = "";
@@ -600,6 +626,7 @@ internal sealed class BattleTimelineDriver
             unitState.ResetTurnStateForTurnStartTyped();
             state.BeginTerrainMoveActivation(nextUnitId);
             unitState.ResetPerTurnCharges();
+            runtime?.OnEquipmentActivationStarted(unitState);
             TraitDispatchResult traitTurnStartResult =
                 runtime?.DispatchTraitTurnStart(unitState) ?? default;
             if (traitTurnStartResult.Changed)
@@ -627,6 +654,7 @@ internal sealed class BattleTimelineDriver
                         recordEnemyDefeatedAchievement: defeatSourceUnit != null
                     )
                 );
+                runtime?.OnEquipmentActivationEnded(unitState);
                 state.PhaseKind = BattlePhaseKind.TimelineRunning;
                 state.active_unit_id = "";
                 batch.phase_changed = true;
@@ -639,6 +667,7 @@ internal sealed class BattleTimelineDriver
                 ?? BattleTurnControlStatusResult.Empty();
             if (controlStatusResult.SkipTurn)
             {
+                runtime?.OnEquipmentActivationEnded(unitState);
                 state.PhaseKind = BattlePhaseKind.TimelineRunning;
                 state.active_unit_id = "";
                 batch.phase_changed = true;

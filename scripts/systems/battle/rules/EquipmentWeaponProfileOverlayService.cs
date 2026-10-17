@@ -31,7 +31,8 @@ internal static class EquipmentWeaponProfileOverlayService
         if (unit == null || baseProjection == null || baseProjection.IsEmpty())
             return baseProjection;
         List<OverlayEntry> entries = CollectEntries(unit, bindingIndex);
-        if (entries.Count == 0)
+        int rangedAttackRangeBonus = CollectRangedAttackRangeBonus(unit, bindingIndex);
+        if (entries.Count == 0 && rangedAttackRangeBonus <= 0)
             return baseProjection;
         entries.Sort(CompareEntries);
 
@@ -40,6 +41,14 @@ internal static class EquipmentWeaponProfileOverlayService
         int minRange = 0;
         int maxRange = 0;
         bool anyApplied = false;
+        if (
+            rangedAttackRangeBonus > 0
+            && baseProjection.weapon_range_type == new StringName("ranged")
+        )
+        {
+            rangeDelta = rangedAttackRangeBonus;
+            anyApplied = true;
+        }
         foreach (OverlayEntry entry in entries)
         {
             EquipmentWeaponProfileOverlayDefinition overlay = entry.Overlay;
@@ -81,6 +90,29 @@ internal static class EquipmentWeaponProfileOverlayService
             range = Math.Min(range, maxRange);
         working.weapon_attack_range = range;
         return working;
+    }
+
+    private static int CollectRangedAttackRangeBonus(
+        BattleUnitState unit,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex
+    )
+    {
+        int result = 0;
+        if (unit == null || bindingIndex == null)
+            return result;
+        foreach (BattleEquipmentAbilitySourceReadView source in unit.GetEquipmentAbilitySourcesReadViewTyped())
+        {
+            if (source?.AbilityIds == null)
+                continue;
+            foreach (StringName abilityId in source.AbilityIds)
+            {
+                if (!bindingIndex.TryGetValue(abilityId, out EquipmentAbilityBindingDefinition binding))
+                    continue;
+                foreach (EquipmentRangedModifierDefinition modifier in binding?.RangedModifiers ?? Array.Empty<EquipmentRangedModifierDefinition>())
+                    result = Math.Max(result, modifier?.AttackRangeBonus ?? 0);
+            }
+        }
+        return result;
     }
 
     private static List<OverlayEntry> CollectEntries(

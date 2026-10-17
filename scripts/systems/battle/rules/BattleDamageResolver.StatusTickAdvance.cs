@@ -33,7 +33,6 @@ public partial class BattleDamageResolver
         int rawTotal = 0;
         // It remains timeline damage: no second save, spell critical or caster
         // offense/weapon bonus. The action's damage and kill credit belongs to caster.
-        var tickContext = context.WithDamageOriginKind(BattleDamageOriginKind.TimelineUpkeep);
         foreach (var step in BuildStatusTickAdvancePlanTyped(target, effect, context.BattleState))
         {
             if (!target.IsAlive())
@@ -46,7 +45,16 @@ public partial class BattleDamageResolver
                 ? RollDicePool(step.DiceCount, step.DiceSides, step.FlatDamage,
                     "advanced_status_tick", context.DamageRollMode).TotalWithBonus
                 : step.FlatDamage;
+            raw = BattleStatusSourceContributionState.ApplySpellDamageBonus(
+                raw,
+                step.SpellDamagePercentBonus
+            );
             rawTotal += raw;
+            var tickContext = context.WithDamageOriginKind(BattleDamageOriginKind.TimelineUpkeep)
+                .WithFrozenStatusSpellModifier(
+                    step.SpellDamagePercentBonus,
+                    step.SpellIgnoreHalfResistance
+                );
             var input = BuildTimelineDamageInput(target, raw, step.DamageTag,
                 caster, context.BattleState, tickContext);
             results.Add(ApplyDamageToTargetResult(target, input, caster, tickContext));
@@ -94,12 +102,37 @@ public partial class BattleDamageResolver
                 }
                 reached = true;
                 var context = DamageResolutionContext.Empty().WithBattleState(branch.BattleState)
-                    .WithDamageOriginKind(BattleDamageOriginKind.TimelineUpkeep).WithDetachedPreviewMode();
+                    .WithDamageOriginKind(BattleDamageOriginKind.TimelineUpkeep)
+                    .WithFrozenStatusSpellModifier(
+                        step.SpellDamagePercentBonus,
+                        step.SpellIgnoreHalfResistance
+                    )
+                    .WithDetachedPreviewMode();
                 int raw = rollMode == BattleStatusTickAdvancePreviewMode.Minimum ? step.DiceCount + step.FlatDamage
                     : step.DiceCount > 0 ? RollDicePool(step.DiceCount, step.DiceSides, step.FlatDamage,
                         "advanced_status_tick", rollMode == BattleStatusTickAdvancePreviewMode.Maximum ? new StringName("maximum") : new StringName("average")).TotalWithBonus
                     : step.FlatDamage;
+                raw = BattleStatusSourceContributionState.ApplySpellDamageBonus(
+                    raw,
+                    step.SpellDamagePercentBonus
+                );
                 int hpBefore = target.GetCurrentHp();
+                var tickWorkingSet = BattleDamagePreviewWorkingSet.FromDetachedState(
+                    branch.SourceUnit, target, branch.BattleState);
+                if (HasIncomingDamageConversionSource(tickWorkingSet.TargetPreview))
+                {
+                    var core = ResolveTimelineIncomingConversionPreview(tickWorkingSet, raw, step.DamageTag, context);
+                    rawTotal += (long)raw * probability;
+                    incomingTotal += (long)core.DamageOutcome.ResolvedDamage * probability;
+                    shieldTotal += (long)core.DamageResult.ShieldAbsorbed * probability;
+                    var scaled = new List<BattleFatalInterceptPreviewBranch>();
+                    AppendScaledContinuationBranches(scaled, tickWorkingSet.ContinuationBranches, probability);
+                    nextBranches.AddRange(scaled);
+                    foreach (var continuation in scaled)
+                        hpTotal += (long)Math.Max(hpBefore - Math.Max(continuation.TargetUnit.GetCurrentHp(), 0), 0)
+                            * continuation.ProbabilityBasisPoints;
+                    continue;
+                }
                 var input = BuildTimelineDamageInput(target, raw, step.DamageTag, branch.SourceUnit, branch.BattleState, context);
                 var applied = ApplyDamageToTargetResult(target, input, branch.SourceUnit, context);
                 rawTotal += (long)raw * probability;
@@ -131,4 +164,35 @@ public partial class BattleDamageResolver
             (int)(hpTotal / 10000), (int)(shieldTotal / 10000),
             branches.Length > 0 && branches.All(b => b.TargetUnit?.IsAlive() == false));
     }
+
+    internal int ApplyFrozenStatusSpellDamageToTargetTyped(
+        BattleUnitState targetUnit,
+        int rawDamage,
+        StringName damageTag,
+        bool ignoreHalfResistance,
+        BattleUnitState sourceUnit = null,
+        BattleState battleState = null,
+        BattleDamageOriginKind damageOriginKind = BattleDamageOriginKind.TimelineUpkeep
+    )
+    {
+        if (DamageTagContentRules.ToDamageTagKind(damageTag) == DamageTagKind.Unknown)
+            return 0;
+        var context = DamageResolutionContext.Empty().WithBattleState(battleState)
+            .WithDamageOriginKind(damageOriginKind)
+            .WithFrozenStatusSpellModifier(0, ignoreHalfResistance);
+        return ApplyDamageToTargetResult(
+            targetUnit,
+            BuildTimelineDamageInput(
+                targetUnit,
+                rawDamage,
+                damageTag,
+                sourceUnit,
+                battleState,
+                context
+            ),
+            sourceUnit,
+            context
+        ).Damage;
+    }
+
 }

@@ -355,7 +355,29 @@ internal static partial class SkillJsonImportParser
     private static StatusEffectPayloadImportModel? NormalizeStatusPayload(JsonContentEntryContext context, JsonElement element, string pointer, List<ContentJsonDiagnostic> diagnostics)
     {
         StatusEffectPayloadJsonDto? dto = ParsePayload(context, element, pointer, SkillJsonImportSerializerContext.Default.StatusEffectPayloadJsonDto, diagnostics);
-        return dto == null ? null : new(Name(dto.BreaksBarrierLayer, context, $"{pointer}/breaks_barrier_layer", diagnostics), Name(dto.SourceSkillId, context, $"{pointer}/source_skill_id", diagnostics));
+        if (dto == null)
+            return null;
+        StatusCompletionHealImportModel? completionHeal = dto.CompletionHeal == null
+            ? null
+            : new StatusCompletionHealImportModel(
+                dto.CompletionHeal.DiceCount,
+                dto.CompletionHeal.DiceSides,
+                dto.CompletionHeal.FlatBonus
+            );
+        if (completionHeal != null)
+        {
+            if (completionHeal.DiceCount <= 0)
+                diagnostics.Add(Diagnostic(SkillJsonImportRules.InvalidEffectPayload, "Status completion heal dice_count must be positive.", context, $"{pointer}/completion_heal/dice_count"));
+            if (completionHeal.DiceSides <= 0)
+                diagnostics.Add(Diagnostic(SkillJsonImportRules.InvalidEffectPayload, "Status completion heal dice_sides must be positive.", context, $"{pointer}/completion_heal/dice_sides"));
+            if (completionHeal.FlatBonus < 0)
+                diagnostics.Add(Diagnostic(SkillJsonImportRules.InvalidEffectPayload, "Status completion heal flat_bonus cannot be negative.", context, $"{pointer}/completion_heal/flat_bonus"));
+        }
+        return new(
+            Name(dto.BreaksBarrierLayer, context, $"{pointer}/breaks_barrier_layer", diagnostics),
+            Name(dto.SourceSkillId, context, $"{pointer}/source_skill_id", diagnostics),
+            completionHeal
+        );
     }
 
     private static HealEffectPayloadImportModel? NormalizeHealPayload(JsonContentEntryContext context, JsonElement element, string pointer, List<ContentJsonDiagnostic> diagnostics)

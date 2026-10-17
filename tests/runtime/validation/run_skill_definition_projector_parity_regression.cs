@@ -5,7 +5,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Godot;
@@ -13,11 +12,18 @@ using Godot;
 public partial class run_skill_definition_projector_parity_regression
     : LifecycleTestSceneTree
 {
-    // 2026-09-21: current catalog snapshot after removing mage_prismatic_barrier.
-    // Before/after projection rows differ only by that removed skill; domain
-    // validation and production projection parity are checked independently below.
-    private const string ExpectedDefinitionGoldenSha256 =
-        "D91CAC0B83A7614838003ECA4E3FF5664D24A85310E29A743E056016FD3B2AED";
+    // Production content is checked for loss-free import/projection only; its
+    // totals are derived from the source files instead of being pinned. Projector
+    // behaviour is pinned field-by-field on a frozen fixture subset instead of a
+    // whole-catalog hash, so adding or editing production skills never needs a
+    // golden update. Set MAGIC_WRITE_SKILL_PROJECTION_GOLDEN=1 to rewrite the
+    // fixture golden after an intentional projector change; that run always fails.
+    private const string ProductionSkillDirectory = "res://data/configs/json/skills";
+    private const string FixtureSourceDirectory =
+        "res://tests/runtime/validation/fixtures/skill_projection_golden/source";
+    private const string FixtureGoldenPath =
+        "res://tests/runtime/validation/fixtures/skill_projection_golden/expected_definitions.json";
+    private const string WriteGoldenEnvironmentVariable = "MAGIC_WRITE_SKILL_PROJECTION_GOLDEN";
     private readonly TestHarness _test = new();
 
     public override void _Initialize() => RunAfterProcessStartup(Run);
@@ -27,11 +33,10 @@ public partial class run_skill_definition_projector_parity_regression
         try
         {
             var validator = new SkillImportModelValidator();
-            var goldenRows = new List<string>();
             var observedPayloadKinds = new HashSet<CombatEffectPayloadKind>();
             ContentImportBatch<SkillImportModel> batch =
                 SkillContentJsonAuthoringDomain.CreateImportDescriptor(
-                    "res://data/configs/json/skills",
+                    ProductionSkillDirectory,
                     new GodotContentJsonSourceReader()
                 ).Import();
             _test.False(batch.HasErrors, $"skill JSON catalog should import: {FormatDiagnostics(batch.Diagnostics)}");
@@ -48,7 +53,6 @@ public partial class run_skill_definition_projector_parity_regression
 
                 SkillDefinition jsonDefinition = SkillDefinitionProjector.Project(import);
                 AssertTypedPayloadGraph(skillId, jsonDefinition, observedPayloadKinds);
-                goldenRows.Add($"{skillId}\t{Serialize(ToCanonicalValue(jsonDefinition))}");
             }
             foreach (CombatEffectPayloadKind payloadKind in Enum.GetValues<CombatEffectPayloadKind>())
             {
@@ -57,21 +61,13 @@ public partial class run_skill_definition_projector_parity_regression
                     $"production skill catalog should exercise typed payload kind {payloadKind}"
                 );
             }
-            TestProductionProjectionPaths();
             _test.Eq(
-                goldenRows.Count,
-                705,
-                "definition projection golden must include every current skill"
+                batch.Entries.Count,
+                ContentJsonSourceEntryCounter.CountEntries(ProductionSkillDirectory),
+                "skill JSON import must keep every authored source entry"
             );
-            goldenRows.Sort(StringComparer.Ordinal);
-            string goldenSha256 = Convert.ToHexString(
-                SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", goldenRows)))
-            );
-            _test.Eq(
-                goldenSha256,
-                ExpectedDefinitionGoldenSha256,
-                "stage-2 full-domain skill Definition SHA256 golden"
-            );
+            TestProductionProjectionPaths(batch.Entries.Count);
+            TestFixtureProjectionGolden();
         }
         catch (Exception exception)
         {
@@ -158,11 +154,16 @@ public partial class run_skill_definition_projector_parity_regression
             _ => effect.Payload is EmptyCombatEffectPayloadDefinition,
         };
 
-    private void TestProductionProjectionPaths()
+    private void TestProductionProjectionPaths(int importedSkillCount)
     {
         using var registry = new SkillContentRegistry();
         IReadOnlyDictionary<StringName, SkillDefinition> snapshotDefinitions =
             registry.GetSkillDefinitionsTyped();
+        _test.Eq(
+            snapshotDefinitions.Count,
+            importedSkillCount,
+            "skill snapshot publication must expose every imported skill"
+        );
         using var validationRegistry = new ProgressionContentRegistry(loadDefaultContent: false);
         validationRegistry.ReplaceDefinitionsForValidation(
             new ProgressionDefinitionSources { SkillDefinitions = snapshotDefinitions }
@@ -196,6 +197,147 @@ public partial class run_skill_definition_projector_parity_regression
                     + (difference == null ? "" : $": {difference}")
             );
         }
+    }
+
+    private void TestFixtureProjectionGolden()
+    {
+        ContentImportBatch<SkillImportModel> fixtureBatch =
+            SkillContentJsonAuthoringDomain.CreateImportDescriptor(
+                FixtureSourceDirectory,
+                new GodotContentJsonSourceReader()
+            ).Import();
+        _test.False(
+            fixtureBatch.HasErrors,
+            $"frozen projector fixture should import: {FormatDiagnostics(fixtureBatch.Diagnostics)}"
+        );
+        var actual = new SortedDictionary<string, object?>(StringComparer.Ordinal);
+        var fixturePayloadKinds = new HashSet<CombatEffectPayloadKind>();
+        foreach (ContentImportEntry<SkillImportModel> entry in fixtureBatch.Entries)
+        {
+            SkillDefinition definition = SkillDefinitionProjector.Project(entry.Import);
+            AssertTypedPayloadGraph(entry.Import.SkillId.Value, definition, fixturePayloadKinds);
+            actual[entry.Import.SkillId.Value] = PruneDefaults(ToCanonicalValue(definition));
+        }
+        string actualJson = JsonSerializer.Serialize(
+            actual,
+            new JsonSerializerOptions { WriteIndented = true }
+        ).Replace("\r\n", "\n") + "\n";
+
+        if (System.Environment.GetEnvironmentVariable(WriteGoldenEnvironmentVariable) == "1")
+        {
+            System.IO.File.WriteAllText(
+                ProjectSettings.GlobalizePath(FixtureGoldenPath),
+                HalveIndentation(actualJson),
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
+            );
+            _test.Fail(
+                $"{WriteGoldenEnvironmentVariable}=1 rewrote {FixtureGoldenPath}; review the diff and rerun without it."
+            );
+            return;
+        }
+
+        object? expectedValue = ParseCanonicalJson(ReadUtf8(FixtureGoldenPath));
+        object? actualValue = ParseCanonicalJson(actualJson);
+        if (
+            expectedValue is not IReadOnlyDictionary<string, object?> expectedSkills
+            || actualValue is not IReadOnlyDictionary<string, object?> actualSkills
+        )
+        {
+            _test.Fail("projector fixture golden must be a JSON object keyed by skill id");
+            return;
+        }
+        _test.Eq(
+            string.Join(",", actualSkills.Keys),
+            string.Join(",", expectedSkills.Keys),
+            "projector fixture golden must cover exactly the frozen fixture skills"
+        );
+        foreach ((string skillId, object? expectedDefinition) in expectedSkills)
+        {
+            if (!actualSkills.TryGetValue(skillId, out object? actualDefinition))
+                continue;
+            string? difference = FindFirstDifference(expectedDefinition, actualDefinition, "");
+            _test.True(
+                difference == null,
+                $"projector output for fixture skill {skillId} changed"
+                    + (difference == null ? "" : $": {difference}")
+            );
+        }
+    }
+
+    // Drops default-valued members so the golden only lists authored state; a
+    // member that moves to or from its default still shows up as missing/unexpected.
+    private static object? PruneDefaults(object? value)
+    {
+        if (value is IReadOnlyDictionary<string, object?> map)
+        {
+            var result = new SortedDictionary<string, object?>(StringComparer.Ordinal);
+            foreach ((string key, object? member) in map)
+            {
+                object? pruned = PruneDefaults(member);
+                if (!IsDefaultValue(pruned))
+                    result[key] = pruned;
+            }
+            return result;
+        }
+        if (value is IReadOnlyList<object?> list)
+            return list.Select(PruneDefaults).ToList();
+        return value;
+    }
+
+    private static bool IsDefaultValue(object? value) => value switch
+    {
+        null => true,
+        string text => text.Length == 0 || text == "None" || text == "Unknown",
+        bool flag => !flag,
+        int number => number == 0,
+        long number => number == 0,
+        float number => number == 0f,
+        double number => number == 0d,
+        decimal number => number == 0m,
+        IReadOnlyDictionary<string, object?> map => map.Count == 0,
+        IReadOnlyList<object?> list => list.Count == 0,
+        _ => false,
+    };
+
+    private static string HalveIndentation(string json) => string.Join(
+        "\n",
+        json.Split('\n').Select(line =>
+        {
+            int indent = line.Length - line.TrimStart(' ').Length;
+            return new string(' ', indent / 2) + line.TrimStart(' ');
+        })
+    );
+
+    private static object? ParseCanonicalJson(string json)
+    {
+        using JsonDocument document = JsonDocument.Parse(json);
+        return FromJsonElement(document.RootElement);
+    }
+
+    private static object? FromJsonElement(JsonElement element) => element.ValueKind switch
+    {
+        JsonValueKind.Object => new SortedDictionary<string, object?>(
+            element.EnumerateObject().ToDictionary(
+                property => property.Name,
+                property => FromJsonElement(property.Value),
+                StringComparer.Ordinal
+            ),
+            StringComparer.Ordinal
+        ),
+        JsonValueKind.Array => element.EnumerateArray().Select(FromJsonElement).ToList(),
+        JsonValueKind.String => element.GetString(),
+        JsonValueKind.Number => element.GetRawText(),
+        JsonValueKind.True => true,
+        JsonValueKind.False => false,
+        _ => null,
+    };
+
+    private static string ReadUtf8(string path)
+    {
+        using FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+        if (file == null)
+            throw new InvalidOperationException($"Could not open projector fixture golden {path}.");
+        return file.GetAsText(skipCr: false);
     }
 
     private static string? FindFirstDifference(

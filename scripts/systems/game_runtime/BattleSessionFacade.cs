@@ -56,6 +56,75 @@ public sealed class BattleSessionFacade : IDisposable
         return battleSelection.GetSelectedBattleSkillVariantName();
     }
 
+    internal BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption() =>
+        GetBattleSelection()?.GetSelectedEquipmentSpellOption()
+        ?? BattleEquipmentSpellOptionSnapshot.None;
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentSpellOptionTyped(bool enabled)
+    {
+        if (!IsBattleReady() || !IsBattleActive())
+            return RuntimeUnavailableTypedResult();
+        IBattleSelectionSessionSurface selection = GetBattleSelection();
+        if (selection == null)
+            return RuntimeUnavailableTypedResult();
+        selection.SetSelectedEquipmentSpellOptionEnabled(enabled);
+        return CommandOkTyped("", BattleRefreshMode.Overlay);
+    }
+
+    internal BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection() =>
+        GetBattleSelection()?.GetSelectedEquipmentMeleeSelection()
+        ?? BattleEquipmentMeleeSelectionSnapshot.Empty;
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentDischargeTyped(bool enabled)
+    {
+        if (!IsBattleReady() || !IsBattleActive())
+            return RuntimeUnavailableTypedResult();
+        IBattleSelectionSessionSurface selection = GetBattleSelection();
+        if (selection == null)
+            return RuntimeUnavailableTypedResult();
+        selection.SetSelectedEquipmentDischargeEnabled(enabled);
+        return CommandOkTyped("", BattleRefreshMode.Overlay);
+    }
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentMeleeBurstSegmentsTyped(int segments)
+    {
+        if (!IsBattleReady() || !IsBattleActive())
+            return RuntimeUnavailableTypedResult();
+        IBattleSelectionSessionSurface selection = GetBattleSelection();
+        if (selection == null)
+            return RuntimeUnavailableTypedResult();
+        selection.SetSelectedEquipmentMeleeBurstSegments(segments);
+        return CommandOkTyped("", BattleRefreshMode.Overlay);
+    }
+
+    internal BattleEquipmentRangedAugmentSelectionSnapshot GetSelectedEquipmentRangedAugmentSelection() =>
+        GetBattleSelection()?.GetSelectedEquipmentRangedAugmentSelection()
+        ?? BattleEquipmentRangedAugmentSelectionSnapshot.Empty;
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentRangedAugmentModeTyped(
+        BattleEquipmentRangedAugmentMode mode
+    )
+    {
+        if (!IsBattleReady() || !IsBattleActive())
+            return RuntimeUnavailableTypedResult();
+        IBattleSelectionSessionSurface selection = GetBattleSelection();
+        if (selection == null)
+            return RuntimeUnavailableTypedResult();
+        selection.SetSelectedEquipmentRangedAugmentMode(mode);
+        return CommandOkTyped("", BattleRefreshMode.Overlay);
+    }
+
+    internal RuntimeCommandResult CommandBattleConfirmEquipmentRangedScatterTyped()
+    {
+        if (!IsBattleReady() || !IsBattleActive())
+            return RuntimeUnavailableTypedResult();
+        IBattleSelectionSessionSurface selection = GetBattleSelection();
+        if (selection == null)
+            return RuntimeUnavailableTypedResult();
+        BattleRefreshMode refreshMode = selection.ConfirmSelectedEquipmentRangedScatter();
+        return CommandOkTyped("", refreshMode);
+    }
+
     public IReadOnlyList<Vector2I> GetSelectedBattleSkillTargetCoords()
     {
         if (IsBattleInteractionBlocked())

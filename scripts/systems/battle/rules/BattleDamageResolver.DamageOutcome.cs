@@ -20,7 +20,8 @@ public partial class BattleDamageResolver
         double ShieldAbsorptionPercent,
         int MinHpAfterDamage,
         bool LowLuckBlackStarWedgeTriggered,
-        DamageDiceEventSnapshot DamageDiceEvent
+        DamageDiceEventSnapshot DamageDiceEvent,
+        IReadOnlyList<IncomingConversionPlan> IncomingConversions = null
     )
     {
         public DamageOutcomeResult WithResolvedDamage(int resolvedDamage)
@@ -54,7 +55,8 @@ public partial class BattleDamageResolver
         DicePoolRollResult Roll,
         bool Subtract,
         IReadOnlyList<StringName> MitigationBypassDamageTags,
-        IReadOnlyList<StringName> MitigationBypassTiers
+        IReadOnlyList<StringName> MitigationBypassTiers,
+        string SourceKey = ""
     );
 
     private static DicePoolRollResult FindEquipmentAbilityBonusDamageRoll(
@@ -158,10 +160,11 @@ public partial class BattleDamageResolver
         );
         bool criticalHit = damageContext.CriticalHit;
         bool bonusConditionMet = HasBonusCondition(effectDefinition, sourceUnit, targetUnit);
-        DicePoolRollResult bonusDamageRoll =
+        DicePoolRollResult nativeBonusDamageRoll =
             bonusConditionMet && !effectDefinition.BonusDamageSeparateEvent
             ? RollBonusDamageDice(effectDefinition, true, "bonus_damage_dice", rollMode)
             : DicePoolRollResult.Empty;
+        DicePoolRollResult bonusDamageRoll = nativeBonusDamageRoll;
         SourceBoundWeaponBonusDamageRoll sourceBoundWeaponBonusRoll =
             RollSourceBoundWeaponBonusDamageDice(
                 sourceUnit,
@@ -197,10 +200,12 @@ public partial class BattleDamageResolver
                 rollMode
             )
         );
-        bonusDamageRoll = CombineDicePoolRolls(
-            bonusDamageRoll,
-            FindEquipmentAbilityBonusDamageRoll(equipmentBonusRolls, damageTag)
-        );
+        bool sequentialEquipment = damageContext.DamageOriginKind == BattleDamageOriginKind.MainDirectEffect
+            && _equipment_ability_damage_query is IBattleEquipmentChargeDamagePort chargePort
+            && chargePort.HasSequentialDamageSource(sourceUnit);
+        if (!sequentialEquipment)
+            bonusDamageRoll = CombineDicePoolRolls(bonusDamageRoll,
+                FindEquipmentAbilityBonusDamageRoll(equipmentBonusRolls, damageTag));
         DicePoolRollResult equipmentDamagePenaltyRoll =
             FindEquipmentAbilityBonusDamageRoll(
                 equipmentBonusRolls,
@@ -208,9 +213,7 @@ public partial class BattleDamageResolver
                 subtract: true
             );
         extraEquipmentBonusRolls = FindExtraEquipmentAbilityBonusDamageRolls(
-            equipmentBonusRolls,
-            damageTag
-        );
+            equipmentBonusRolls, sequentialEquipment ? new StringName("") : damageTag);
         DicePoolRollResult criticalDamageRoll =
             criticalHit && damageRoll.HasDice
                 ? RollDamageDice(
@@ -261,6 +264,8 @@ public partial class BattleDamageResolver
             rollMode
         );
 
+        BattleEquipmentSpellCast spellCast = ResolveEquipmentSpell(sourceUnit, damageContext);
+        DicePoolRollResult spellBonus = RollEquipmentSpellMainBonus(spellCast, targetUnit, damageTag, damageContext, rollMode, out int spellFlat);
         int baseDamage =
             Math.Max(effectDefinition?.Power ?? 0, 0)
             + weaponRoll.TotalWithBonus
@@ -271,13 +276,42 @@ public partial class BattleDamageResolver
             + criticalBonusDamageRoll.Total
             + traitExtraWeaponRoll.Total
             + consumedStackRoll.Total
-            - equipmentDamagePenaltyRoll.TotalWithBonus;
+            - equipmentDamagePenaltyRoll.TotalWithBonus
+            + spellBonus.TotalWithBonus + spellFlat;
+        int nativeBaseDamage =
+            Math.Max(effectDefinition?.Power ?? 0, 0)
+            + weaponRoll.TotalWithBonus
+            + damageRoll.TotalWithBonus
+            + nativeBonusDamageRoll.TotalWithBonus
+            + criticalWeaponRoll.Total
+            + criticalDamageRoll.Total
+            + criticalBonusDamageRoll.Total
+            + traitExtraWeaponRoll.Total
+            + consumedStackRoll.Total;
+        int equipmentBaseDamage = baseDamage - nativeBaseDamage;
         double offenseMultiplier = BuildOffenseMultiplier(
             sourceUnit,
             targetUnit,
-            effectDefinition
+            effectDefinition,
+            damageContext
         );
-        int rolledDamage = Math.Max(RoundToInt(baseDamage * offenseMultiplier), 0);
+        offenseMultiplier *= 1.0 + (spellCast?.DamageBonus(damageTag) ?? 0) / 100.0;
+        int rangedMultiplierPercent =
+            _equipmentRangedRuntime?.ResolveMainDirectDamageMultiplierPercent(
+                sourceUnit,
+                targetUnit,
+                damageContext
+            ) ?? 100;
+        double rangedMultiplier = Math.Max(rangedMultiplierPercent, 100) / 100.0;
+        int rolledDamage = Math.Max(
+            RoundToInt(
+                (nativeBaseDamage * rangedMultiplier + equipmentBaseDamage)
+                * offenseMultiplier
+            ),
+            0
+        );
+        var conversionRolls = CreateIncomingConversionRollSnapshot(
+            sourceUnit, targetUnit, damageContext, damageTag, rolledDamage);
         MitigationTierResolution mitigationTierResult = ResolveMitigationTierResult(
             targetUnit,
             damageTag,
@@ -286,9 +320,15 @@ public partial class BattleDamageResolver
             damageContext?.BattleState,
             sourceUnit,
             damageContext,
-            effectDefinition
+            effectDefinition,
+            conversionRolls
         );
         StringName mitigationTier = mitigationTierResult.Tier;
+        if (mitigationTier == MitigationTierHalf && spellCast?.IgnoresHalf(damageTag) == true)
+        {
+            mitigationTier = MitigationTierNormal;
+            mitigationTierResult = mitigationTierResult with { Tier = MitigationTierNormal };
+        }
         int tierAdjustedDamage = rolledDamage;
         if (mitigationTier == MitigationTierImmune)
         {
@@ -304,13 +344,19 @@ public partial class BattleDamageResolver
             targetUnit,
             effectDefinition,
             damageTag,
-            damageContext
+            damageContext,
+            conversionRolls
         );
+        FixedMitigationResult conversionMitigation = CopyConversionMitigation(mitigation);
+        int conversionGuardIgnoreBudget = HasStatusEffect(targetUnit, StatusBlackStarBrandEliteGuardWindow)
+            ? BlackStarBrandGuardIgnoreFlat : 0;
         ApplyBlackStarBrandGuardIgnore(mitigation, targetUnit);
         bool lowLuckBlackStarWedgeTriggered = ApplyLowLuckBlackStarWedgeGuardIgnore(
             mitigation,
             sourceUnit
         );
+        conversionMitigation.GuardIgnoreApplied = conversionGuardIgnoreBudget
+            + (lowLuckBlackStarWedgeTriggered ? LowLuckRelicRules.BlackStarWedgeGuardIgnoreFlat : 0);
         TrimFixedMitigationSources(mitigation);
         int buffReduction = mitigation.BuffReduction;
         int stanceReduction = mitigation.StanceReduction;
@@ -343,7 +389,7 @@ public partial class BattleDamageResolver
             AddWeaponDice = ShouldAddWeaponDice(effectDefinition),
             DamageDice = damageRoll.ToDamageDiceRollDetail(),
             BonusConditionMet = bonusConditionMet,
-            BonusDamageDice = bonusDamageRoll.ToDamageDiceRollDetail(),
+            BonusDamageDice = CombineDicePoolRolls(bonusDamageRoll, spellBonus).ToDamageDiceRollDetail(),
             WeaponDamageDice = weaponRoll.ToDamageDiceRollDetail(),
             CriticalExtraDamageDice = criticalDamageRoll.ToDamageDiceRollDetail(),
             CriticalExtraBonusDamageDice = criticalBonusDamageRoll.ToDamageDiceRollDetail(),
@@ -394,7 +440,9 @@ public partial class BattleDamageResolver
             100.0,
             0,
             lowLuckBlackStarWedgeTriggered,
-            damageDiceEventFlags.Snapshot
+            damageDiceEventFlags.Snapshot,
+            BuildIncomingConversionPlans(sourceUnit, targetUnit, effectDefinition, damageContext,
+                damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls)
         );
     }
 
@@ -460,8 +508,18 @@ public partial class BattleDamageResolver
             + damageRoll.TotalWithBonus
             + criticalDamageRoll.Total;
         double offenseMultiplier =
-            BuildOffenseMultiplier(sourceUnit, targetUnit, effectDefinition)
-            * Math.Max(segment.PreResistanceDamageMultiplier, 0.0);
+            BuildOffenseMultiplier(sourceUnit, targetUnit, effectDefinition, damageContext)
+            * Math.Max(segment.PreResistanceDamageMultiplier, 0.0)
+            * Math.Max(
+                _equipmentRangedRuntime?.ResolveMainDirectDamageMultiplierPercent(
+                    sourceUnit,
+                    targetUnit,
+                    damageContext
+                ) ?? 100,
+                100
+            ) / 100.0;
+        BattleEquipmentSpellCast spellCast = ResolveEquipmentSpell(sourceUnit, damageContext);
+        offenseMultiplier *= 1.0 + (spellCast?.DamageBonus(damageTag) ?? 0) / 100.0;
         int rolledDamage = Math.Max(RoundToInt(baseDamage * offenseMultiplier), 0);
         IReadOnlyList<StringName> mitigationBypassDamageTags =
             segment.MitigationBypassDamageTags != null
@@ -473,6 +531,8 @@ public partial class BattleDamageResolver
             && segment.MitigationBypassTiers.Count > 0
                 ? segment.MitigationBypassTiers
                 : effectDefinition?.MitigationBypassTiers;
+        var conversionRolls = CreateIncomingConversionRollSnapshot(
+            sourceUnit, targetUnit, damageContext, damageTag, rolledDamage);
         MitigationTierResolution mitigationTierResult = ResolveMitigationTierResult(
             targetUnit,
             damageTag,
@@ -481,9 +541,15 @@ public partial class BattleDamageResolver
             damageContext?.BattleState,
             sourceUnit,
             damageContext,
-            effectDefinition
+            effectDefinition,
+            conversionRolls
         );
         StringName mitigationTier = mitigationTierResult.Tier;
+        if (mitigationTier == MitigationTierHalf && spellCast?.IgnoresHalf(damageTag) == true)
+        {
+            mitigationTier = MitigationTierNormal;
+            mitigationTierResult = mitigationTierResult with { Tier = MitigationTierNormal };
+        }
         int tierAdjustedDamage = rolledDamage;
         if (mitigationTier == MitigationTierImmune)
         {
@@ -499,13 +565,19 @@ public partial class BattleDamageResolver
             targetUnit,
             effectDefinition,
             damageTag,
-            damageContext
+            damageContext,
+            conversionRolls
         );
+        FixedMitigationResult conversionMitigation = CopyConversionMitigation(mitigation);
+        int conversionGuardIgnoreBudget = HasStatusEffect(targetUnit, StatusBlackStarBrandEliteGuardWindow)
+            ? BlackStarBrandGuardIgnoreFlat : 0;
         ApplyBlackStarBrandGuardIgnore(mitigation, targetUnit);
         bool lowLuckBlackStarWedgeTriggered = ApplyLowLuckBlackStarWedgeGuardIgnore(
             mitigation,
             sourceUnit
         );
+        conversionMitigation.GuardIgnoreApplied = conversionGuardIgnoreBudget
+            + (lowLuckBlackStarWedgeTriggered ? LowLuckRelicRules.BlackStarWedgeGuardIgnoreFlat : 0);
         TrimFixedMitigationSources(mitigation);
         int resolvedDamage = Math.Max(
             tierAdjustedDamage - mitigation.Total,
@@ -573,7 +645,10 @@ public partial class BattleDamageResolver
             100.0,
             0,
             lowLuckBlackStarWedgeTriggered,
-            damageDiceEventFlags.Snapshot
+            damageDiceEventFlags.Snapshot,
+            BuildIncomingConversionPlans(sourceUnit, targetUnit, effectDefinition, damageContext,
+                damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls,
+                mitigationBypassDamageTags, mitigationBypassTiers)
         );
     }
 
@@ -677,6 +752,8 @@ public partial class BattleDamageResolver
             effectDefinition
         );
         int rolledDamage = Math.Max(RoundToInt(baseDamage * offenseMultiplier), 0);
+        var conversionRolls = CreateIncomingConversionRollSnapshot(
+            sourceUnit, targetUnit, damageContext, damageTag, rolledDamage);
         MitigationTierResolution mitigationTierResult = ResolveMitigationTierResult(
             targetUnit,
             damageTag,
@@ -685,7 +762,8 @@ public partial class BattleDamageResolver
             damageContext?.BattleState,
             sourceUnit,
             damageContext,
-            effectDefinition
+            effectDefinition,
+            conversionRolls
         );
         StringName mitigationTier = mitigationTierResult.Tier;
         int tierAdjustedDamage = rolledDamage;
@@ -699,13 +777,19 @@ public partial class BattleDamageResolver
             targetUnit,
             effectDefinition,
             damageTag,
-            damageContext
+            damageContext,
+            conversionRolls
         );
+        FixedMitigationResult conversionMitigation = CopyConversionMitigation(mitigation);
+        int conversionGuardIgnoreBudget = HasStatusEffect(targetUnit, StatusBlackStarBrandEliteGuardWindow)
+            ? BlackStarBrandGuardIgnoreFlat : 0;
         ApplyBlackStarBrandGuardIgnore(mitigation, targetUnit);
         bool lowLuckBlackStarWedgeTriggered = ApplyLowLuckBlackStarWedgeGuardIgnore(
             mitigation,
             sourceUnit
         );
+        conversionMitigation.GuardIgnoreApplied = conversionGuardIgnoreBudget
+            + (lowLuckBlackStarWedgeTriggered ? LowLuckRelicRules.BlackStarWedgeGuardIgnoreFlat : 0);
         TrimFixedMitigationSources(mitigation);
         int resolvedDamage = Math.Max(
             tierAdjustedDamage - mitigation.Total,
@@ -782,7 +866,9 @@ public partial class BattleDamageResolver
             100.0,
             0,
             lowLuckBlackStarWedgeTriggered,
-            diceSnapshot
+            diceSnapshot,
+            BuildIncomingConversionPlans(sourceUnit, targetUnit, effectDefinition, damageContext,
+                damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls)
         );
         return true;
     }
@@ -815,6 +901,8 @@ public partial class BattleDamageResolver
             effectDefinition
         );
         int rolledDamage = Math.Max(RoundToInt(baseDamage * offenseMultiplier), 0);
+        var conversionRolls = CreateIncomingConversionRollSnapshot(
+            sourceUnit, targetUnit, bonusDamageContext, damageTag, rolledDamage);
         MitigationTierResolution mitigationTierResult = ResolveMitigationTierResult(
             targetUnit,
             damageTag,
@@ -823,7 +911,8 @@ public partial class BattleDamageResolver
             bonusDamageContext.BattleState,
             sourceUnit,
             bonusDamageContext,
-            effectDefinition
+            effectDefinition,
+            conversionRolls
         );
         StringName mitigationTier = mitigationTierResult.Tier;
         int tierAdjustedDamage = rolledDamage;
@@ -841,13 +930,19 @@ public partial class BattleDamageResolver
             targetUnit,
             effectDefinition,
             damageTag,
-            damageContext
+            damageContext,
+            conversionRolls
         );
+        FixedMitigationResult conversionMitigation = CopyConversionMitigation(mitigation);
+        int conversionGuardIgnoreBudget = HasStatusEffect(targetUnit, StatusBlackStarBrandEliteGuardWindow)
+            ? BlackStarBrandGuardIgnoreFlat : 0;
         ApplyBlackStarBrandGuardIgnore(mitigation, targetUnit);
         bool lowLuckBlackStarWedgeTriggered = ApplyLowLuckBlackStarWedgeGuardIgnore(
             mitigation,
             sourceUnit
         );
+        conversionMitigation.GuardIgnoreApplied = conversionGuardIgnoreBudget
+            + (lowLuckBlackStarWedgeTriggered ? LowLuckRelicRules.BlackStarWedgeGuardIgnoreFlat : 0);
         TrimFixedMitigationSources(mitigation);
         int fixedMitigationTotal = mitigation.Total;
         int resolvedDamage = Math.Max(
@@ -918,7 +1013,10 @@ public partial class BattleDamageResolver
             100.0,
             0,
             lowLuckBlackStarWedgeTriggered,
-            damageDiceEventFlags.Snapshot
+            damageDiceEventFlags.Snapshot,
+            BuildIncomingConversionPlans(sourceUnit, targetUnit, effectDefinition, bonusDamageContext,
+                damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls,
+                taggedRoll.MitigationBypassDamageTags, taggedRoll.MitigationBypassTiers)
         );
     }
 }

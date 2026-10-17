@@ -28,6 +28,21 @@ public partial class BattleMapPanel : Control
     public delegate void battle_clear_skill_pressedEventHandler();
 
     [Signal]
+    public delegate void battle_equipment_spell_option_toggledEventHandler(bool enabled);
+
+    [Signal]
+    public delegate void battle_equipment_discharge_toggledEventHandler(bool enabled);
+
+    [Signal]
+    public delegate void battle_equipment_melee_burst_segments_selectedEventHandler(int segments);
+
+    [Signal]
+    public delegate void battle_equipment_ranged_augment_mode_selectedEventHandler(int mode);
+
+    [Signal]
+    public delegate void battle_equipment_ranged_scatter_confirmedEventHandler();
+
+    [Signal]
     public delegate void battle_equipment_equip_requestedEventHandler(
         StringName slot_id,
         StringName item_id,
@@ -141,6 +156,23 @@ public partial class BattleMapPanel : Control
     public PanelContainer skill_panel;
     public HBoxContainer skill_header;
     public Label skill_subtitle_label;
+    private CheckButton _equipment_spell_option_toggle;
+    private VBoxContainer _equipment_melee_option_row;
+    private Label _equipment_melee_status_label;
+    private CheckButton _equipment_discharge_toggle;
+    private Label _equipment_melee_burst_label;
+    private OptionButton _equipment_melee_burst_selector;
+    private BattleHudEquipmentMeleeStatusSnapshot _equipment_melee_status =
+        BattleHudEquipmentMeleeStatusSnapshot.Hidden;
+    private bool _applying_equipment_melee_selection;
+    private VBoxContainer _equipment_ranged_augment_row;
+    private Label _equipment_ranged_augment_summary;
+    private Button _equipment_ranged_augment_off_button;
+    private Button _equipment_ranged_augment_focus_button;
+    private Button _equipment_ranged_augment_scatter_button;
+    private Button _equipment_ranged_augment_confirm_button;
+    private bool _show_equipment_spell_option;
+    private bool _show_equipment_ranged_augment;
     public HFlowContainer fate_badge_row;
     public GridContainer skill_grid;
     public BattleHoverPreviewOverlay hover_overlay;
@@ -211,6 +243,65 @@ public partial class BattleMapPanel : Control
         skill_panel = GetNode<PanelContainer>("%SkillPanel");
         skill_header = GetNode<HBoxContainer>("%SkillHeader");
         skill_subtitle_label = GetNode<Label>("%SkillSubtitleLabel");
+        _equipment_spell_option_toggle = GetNode<CheckButton>("%EquipmentSpellOptionToggle");
+        _equipment_spell_option_toggle.Toggled += enabled =>
+            EmitSignal(SignalName.battle_equipment_spell_option_toggled, enabled);
+        _equipment_melee_option_row = GetNode<VBoxContainer>("%EquipmentMeleeOptionRow");
+        _equipment_melee_status_label = GetNode<Label>("%EquipmentMeleeStatusLabel");
+        _equipment_discharge_toggle = GetNode<CheckButton>("%EquipmentDischargeToggle");
+        _equipment_melee_burst_label = GetNode<Label>("%EquipmentMeleeBurstLabel");
+        _equipment_melee_burst_selector = GetNode<OptionButton>("%EquipmentMeleeBurstSelector");
+        _equipment_discharge_toggle.Toggled += enabled =>
+            EmitSignal(SignalName.battle_equipment_discharge_toggled, enabled);
+        _equipment_melee_burst_selector.Clear();
+        _equipment_melee_burst_selector.AddItem("不发动", 0);
+        for (int segments = 1; segments <= 3; segments++)
+            _equipment_melee_burst_selector.AddItem($"{segments} 段", segments);
+        _equipment_melee_burst_selector.ItemSelected += index =>
+        {
+            if (!_applying_equipment_melee_selection)
+            {
+                EmitSignal(
+                    SignalName.battle_equipment_melee_burst_segments_selected,
+                    _equipment_melee_burst_selector.GetItemId((int)index)
+                );
+            }
+        };
+        _equipment_ranged_augment_row = GetNode<VBoxContainer>(
+            "%EquipmentRangedAugmentRow"
+        );
+        _equipment_ranged_augment_summary = GetNode<Label>(
+            "%EquipmentRangedAugmentSummary"
+        );
+        _equipment_ranged_augment_off_button = GetNode<Button>(
+            "%EquipmentRangedAugmentOffButton"
+        );
+        _equipment_ranged_augment_focus_button = GetNode<Button>(
+            "%EquipmentRangedAugmentFocusButton"
+        );
+        _equipment_ranged_augment_scatter_button = GetNode<Button>(
+            "%EquipmentRangedAugmentScatterButton"
+        );
+        _equipment_ranged_augment_confirm_button = GetNode<Button>(
+            "%EquipmentRangedAugmentConfirmButton"
+        );
+        _equipment_ranged_augment_off_button.Pressed += () =>
+            EmitSignal(
+                SignalName.battle_equipment_ranged_augment_mode_selected,
+                (int)BattleEquipmentRangedAugmentMode.None
+            );
+        _equipment_ranged_augment_focus_button.Pressed += () =>
+            EmitSignal(
+                SignalName.battle_equipment_ranged_augment_mode_selected,
+                (int)BattleEquipmentRangedAugmentMode.Focus
+            );
+        _equipment_ranged_augment_scatter_button.Pressed += () =>
+            EmitSignal(
+                SignalName.battle_equipment_ranged_augment_mode_selected,
+                (int)BattleEquipmentRangedAugmentMode.Scatter
+            );
+        _equipment_ranged_augment_confirm_button.Pressed += () =>
+            EmitSignal(SignalName.battle_equipment_ranged_scatter_confirmed);
         fate_badge_row = GetNode<HFlowContainer>("%FateBadgeRow");
         skill_grid = GetNode<GridContainer>("%SkillGrid");
         skill_grid.Resized += _update_skill_grid_columns;
@@ -1272,6 +1363,13 @@ public partial class BattleMapPanel : Control
             skillWidth = Mathf.Min(slotCount, maxColumns) * stride + padding;
             if (_command_dock_row?.Visible == true)
                 skillWidth = Mathf.Max(skillWidth, _command_dock_row.GetCombinedMinimumSize().X + 20.0f);
+            if (skill_header?.Visible == true)
+                skillWidth = Mathf.Max(skillWidth, skill_header.GetCombinedMinimumSize().X + 20.0f);
+            if (_equipment_ranged_augment_row?.Visible == true)
+                skillWidth = Mathf.Max(
+                    skillWidth,
+                    _equipment_ranged_augment_row.GetCombinedMinimumSize().X + 20.0f
+                );
         }
         float width = Mathf.Min(availableWidth,
             unitWidth + (skillWidth > 0 ? skillWidth + 12.0f : 0.0f));
@@ -1427,6 +1525,7 @@ public partial class BattleMapPanel : Control
     private void _set_placeholder_state()
     {
         _battleEquipmentSnapshot = null;
+        _equipment_melee_status = BattleHudEquipmentMeleeStatusSnapshot.Hidden;
         _battleEquipmentBackpackEntriesByIndex.Clear();
         _battle_equipment_feedback_text = "";
         _selected_backpack_instance_id = "";
@@ -1462,6 +1561,10 @@ public partial class BattleMapPanel : Control
         _rebuild_skill_grid(Array.Empty<BattleHudSkillSlotSnapshot>());
         _rebuild_timeline_row(Array.Empty<BattleHudQueueEntrySnapshot>());
         _apply_command_dock(BattleHudSnapshot.Empty);
+        ApplyEquipmentMeleeSelection(
+            BattleEquipmentMeleeSelectionSnapshot.Empty,
+            BattleHudEquipmentMeleeStatusSnapshot.Hidden
+        );
         _refresh_battle_equipment_ui();
     }
 
@@ -1473,6 +1576,7 @@ public partial class BattleMapPanel : Control
             return;
         }
         _battleEquipmentSnapshot = snapshot.EquipmentPanel;
+        _equipment_melee_status = snapshot.EquipmentMeleeStatus;
         header_title_label.Text = string.IsNullOrEmpty(snapshot.HeaderTitle)
             ? "遭遇战"
             : snapshot.HeaderTitle;
@@ -1497,6 +1601,9 @@ public partial class BattleMapPanel : Control
         _rebuild_skill_grid(snapshot.SkillSlots, snapshot.EquipmentPanel.ActiveUnitId);
         skill_subtitle_label.Text = snapshot.SkillSubtitle;
         skill_subtitle_label.TooltipText = snapshot.SelectedSkillPreviewTooltipText;
+        _refresh_equipment_spell_option();
+        _refresh_equipment_melee_selection();
+        _refresh_equipment_ranged_augment();
         skill_panel.TooltipText = string.Join("\n", new[]
         {
             snapshot.SkillSubtitle,
@@ -1507,6 +1614,130 @@ public partial class BattleMapPanel : Control
         _rebuild_fate_badges(snapshot.SelectedSkillFateBadges);
         _apply_command_dock(snapshot);
         _refresh_battle_equipment_ui();
+    }
+
+    private void _refresh_equipment_spell_option()
+    {
+        if (_equipment_spell_option_toggle == null)
+            return;
+        BattleEquipmentSpellOptionSnapshot option =
+            _runtime_proxy?.GetSelectedEquipmentSpellOption()
+            ?? BattleEquipmentSpellOptionSnapshot.None;
+        ApplyEquipmentSpellOption(option);
+    }
+
+    internal void ApplyEquipmentSpellOptionForTest(BattleEquipmentSpellOptionSnapshot option) =>
+        ApplyEquipmentSpellOption(option);
+
+    private void ApplyEquipmentSpellOption(BattleEquipmentSpellOptionSnapshot option)
+    {
+        if (_equipment_spell_option_toggle == null)
+            return;
+        option ??= BattleEquipmentSpellOptionSnapshot.None;
+        _equipment_spell_option_toggle.SetPressedNoSignal(
+            option.Selected && option.Available
+        );
+        _equipment_spell_option_toggle.Text = option.IsValid ? option.Label : "燃烧戒指强化";
+        _equipment_spell_option_toggle.TooltipText = option.TooltipText;
+        _show_equipment_spell_option = option.IsValid && option.Available;
+        _equipment_spell_option_toggle.Visible = _show_equipment_spell_option;
+        _equipment_spell_option_toggle.Disabled = !option.Available;
+        UpdateSkillHeaderVisibility();
+        _update_hud_layout();
+    }
+
+    private void _refresh_equipment_ranged_augment()
+    {
+        if (_equipment_ranged_augment_row == null)
+            return;
+        ApplyEquipmentRangedAugmentSelection(
+            _runtime_proxy?.GetSelectedEquipmentRangedAugmentSelection()
+            ?? BattleEquipmentRangedAugmentSelectionSnapshot.Empty
+        );
+    }
+
+    internal void ApplyEquipmentRangedAugmentSelectionForTest(
+        BattleEquipmentRangedAugmentSelectionSnapshot selection
+    ) => ApplyEquipmentRangedAugmentSelection(selection);
+
+    private void ApplyEquipmentRangedAugmentSelection(
+        BattleEquipmentRangedAugmentSelectionSnapshot selection
+    )
+    {
+        selection ??= BattleEquipmentRangedAugmentSelectionSnapshot.Empty;
+        BattleEquipmentRangedAugmentOptionSnapshot option = selection.Option;
+        _show_equipment_ranged_augment = selection.IsValid && option != null;
+        _equipment_ranged_augment_row.Visible = _show_equipment_ranged_augment;
+        if (!_show_equipment_ranged_augment)
+        {
+            UpdateSkillHeaderVisibility();
+            _update_hud_layout();
+            return;
+        }
+
+        string firstHitDice = FormatDice(option.FirstHitBonusDice);
+        string focusDice = FormatDice(option.CurrentFocusDice);
+        string scatterDice = FormatDice(option.CurrentScatterDice);
+        int bonusPercent = Math.Max(option.MainDirectDamageMultiplierPercent - 100, 0);
+        int additionalTargetLimit = Math.Min(
+            Math.Max(option.AdditionalTargetLimit, 0),
+            2
+        );
+        _equipment_ranged_augment_summary.Text =
+            $"+{bonusPercent}% · 月辉 {firstHitDice} · 剩余 {option.RemainingUses}/战 · {(option.Enhanced ? "强化" : "白天")}";
+        _equipment_ranged_augment_summary.TooltipText =
+            $"满月狩猎：远程直伤 +{bonusPercent}%，月辉 {firstHitDice}，齐射剩余 {option.RemainingUses}/战。\n"
+            + $"集火：{focusDice} 光耀；散射：锚点与至多 {additionalTargetLimit} 名次目标各 {scatterDice} 光耀（半径 {option.ScatterRadius} 格）。"
+            + (option.Enhanced ? "当前夜间或月光强化已生效。" : "当前使用白天档位。")
+            + (string.IsNullOrEmpty(option.UnavailableReason)
+                ? ""
+                : $"\n{option.UnavailableReason}");
+
+        bool available = option.Available;
+        _equipment_ranged_augment_off_button.Text =
+            selection.SelectedMode == BattleEquipmentRangedAugmentMode.None
+                ? "[当前] 不发动"
+                : "不发动";
+        _equipment_ranged_augment_focus_button.Text =
+            (selection.SelectedMode == BattleEquipmentRangedAugmentMode.Focus
+                ? "[当前] "
+                : "") + $"集火 {focusDice}";
+        _equipment_ranged_augment_scatter_button.Text =
+            (selection.SelectedMode == BattleEquipmentRangedAugmentMode.Scatter
+                ? "[当前] "
+                : "") + $"散射 {scatterDice}/目标";
+        _equipment_ranged_augment_focus_button.Disabled = !available;
+        _equipment_ranged_augment_scatter_button.Disabled = !available;
+        _equipment_ranged_augment_confirm_button.Visible =
+            selection.SelectedMode == BattleEquipmentRangedAugmentMode.Scatter
+            && selection.AnchorUnitId != "";
+        _equipment_ranged_augment_confirm_button.Disabled = !selection.CanConfirmScatter;
+        _equipment_ranged_augment_confirm_button.Text =
+            $"确认散射 ({selection.AdditionalTargetUnitIds.Count}/{additionalTargetLimit})";
+        UpdateSkillHeaderVisibility();
+        _update_hud_layout();
+    }
+
+    private void UpdateSkillHeaderVisibility()
+    {
+        if (skill_header != null)
+            skill_header.Visible =
+                _show_equipment_spell_option || _show_equipment_ranged_augment;
+    }
+
+    private static string FormatDice(DiceExpressionDefinition dice)
+    {
+        if (dice == null || dice.Terms == null || dice.Terms.Count == 0)
+            return "0";
+        var parts = new List<string>();
+        foreach (DiceExpressionTermDefinition term in dice.Terms)
+        {
+            if (term != null && term.DiceCount > 0 && term.DiceSides > 0)
+                parts.Add($"{term.DiceCount}D{term.DiceSides}");
+        }
+        if (dice.FlatBonus > 0)
+            parts.Add($"+{dice.FlatBonus}");
+        return parts.Count == 0 ? "0" : string.Join("", parts);
     }
 
     // Region A — resolve button in the TopBar right cell; regions B/C — the command

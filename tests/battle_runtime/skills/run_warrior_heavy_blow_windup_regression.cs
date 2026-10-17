@@ -1449,6 +1449,49 @@ public partial class run_warrior_heavy_blow_windup_regression : LifecycleTestSce
 
         public IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
             GetEquipmentAbilityBindings() => EmptyBindings;
+        public IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefinitions() =>
+            new Dictionary<StringName, ItemDefinition>();
+
+        public BattleEquipmentSpellOptionSnapshot QueryEquipmentSpellOption(
+            BattleUnitState unit,
+            SkillDefinition skill,
+            IReadOnlyList<CombatEffectDefinition> effects
+        ) => BattleEquipmentSpellOptionSnapshot.None;
+
+        public StringName GetSelectedEquipmentSpellModifierId() => "";
+
+        public void SetSelectedEquipmentSpellModifierId(StringName modifierId) { }
+
+        public IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot>
+            QueryEquipmentRangedAugmentOptions(
+                BattleUnitState unit,
+                SkillDefinition skill,
+                IReadOnlyList<CombatEffectDefinition> effects,
+                BattleUnitState anchor
+            ) => Array.Empty<BattleEquipmentRangedAugmentOptionSnapshot>();
+
+        public bool CanSelectEquipmentRangedScatterAdditionalTarget(
+            BattleUnitState source,
+            BattleUnitState anchor,
+            BattleUnitState candidate,
+            IReadOnlyCollection<StringName> selectedIds,
+            int radius
+        ) => false;
+
+        public StringName GetSelectedEquipmentRangedAugmentModifierId() => "";
+        public void SetSelectedEquipmentRangedAugmentModifierId(StringName modifierId) { }
+        public BattleEquipmentRangedAugmentMode GetSelectedEquipmentRangedAugmentMode() =>
+            BattleEquipmentRangedAugmentMode.None;
+        public void SetSelectedEquipmentRangedAugmentMode(BattleEquipmentRangedAugmentMode mode) { }
+        public StringName GetSelectedEquipmentRangedAugmentAnchorUnitId() => "";
+        public void SetSelectedEquipmentRangedAugmentAnchorUnitId(StringName unitId) { }
+        public IReadOnlyList<StringName> GetSelectedEquipmentRangedAugmentTargetUnitIds() =>
+            Array.Empty<StringName>();
+        public void SetSelectedEquipmentRangedAugmentTargetUnitIds(IEnumerable<StringName> targetUnitIds) { }
+        public Vector2I GetQueuedSourceRetreatDirection() => Vector2I.Zero;
+        public void SetQueuedSourceRetreatDirection(Vector2I direction) { }
+        public Vector2I GetQueuedForcedMoveDestinationCoord() => new(-1, -1);
+        public void SetQueuedForcedMoveDestinationCoord(Vector2I coord) { }
 
         public int GetBattleWorldStep() => 0;
 

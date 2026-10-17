@@ -238,6 +238,7 @@ public class BattleSpecialSkillResolver
         var seenForcedMoveEffects = new HashSet<long>();
         bool positionSwapHandled = false;
         bool applied = false;
+        bool forcedMovePositionReactionInterrupted = false;
         int maxMovedSteps = 0;
         var statusEffectIds = new List<StringName>();
         var logLines = new List<string>();
@@ -293,18 +294,25 @@ public class BattleSpecialSkillResolver
             }
             if (effectKind == BattleEffectKind.VaultBehindTarget)
             {
-                if (
+                Vector2I vaultOrigin = active_unit.GetAnchorCoord();
+                bool vaultApplied =
                     attackSucceeded
                     && ApplyVaultBehindTargetEffect(
                         active_unit,
                         target_unit,
                         batch
-                    )
+                    );
+                if (
+                    vaultApplied
                 )
                 {
                     applied = true;
                     maxMovedSteps = Math.Max(maxMovedSteps, 2);
                 }
+                if (!active_unit.IsAlive())
+                    break;
+                if (!vaultApplied && active_unit.GetAnchorCoord() != vaultOrigin)
+                    break;
                 continue;
             }
             if (effectKind == BattleEffectKind.PositionSwap)
@@ -402,14 +410,26 @@ public class BattleSpecialSkillResolver
                 forced_move_context,
                 BattleSaveContext.ForSkill(skillDefinition.SkillId)
             );
-            if (movedSteps > 0)
+            bool interruptedByPositionReaction = movedSteps < 0;
+            forcedMovePositionReactionInterrupted |= interruptedByPositionReaction;
+            int committedSteps = Math.Abs(movedSteps);
+            if (committedSteps > 0)
             {
                 applied = true;
-                maxMovedSteps = Math.Max(maxMovedSteps, movedSteps);
+                maxMovedSteps = Math.Max(maxMovedSteps, committedSteps);
             }
+            if (
+                interruptedByPositionReaction
+                || (target_unit ?? active_unit)?.IsAlive() != true
+            )
+                break;
         }
 
-        if (maxMovedSteps > 0)
+        if (
+            maxMovedSteps > 0
+            && !forcedMovePositionReactionInterrupted
+            && (target_unit ?? active_unit)?.IsAlive() == true
+        )
         {
             var forcedMoveFollowUpEffects = new List<CombatEffectDefinition>();
             foreach (CombatEffectDefinition effectDefinition in runtimeEffectDefinitions)
@@ -502,12 +522,40 @@ public class BattleSpecialSkillResolver
         var previousCoords = DuplicateVector2IArray(
             activeUnit.GetOccupiedCoordsReadViewTyped()
         );
+        Vector2I vaultPreviousAnchor = activeUnit.GetAnchorCoord();
         if (!gridService.MoveUnit(state, activeUnit, plan.Destination))
             return false;
 
         AppendChangedCoords(batch, previousCoords);
         AppendChangedUnitCoords(batch, activeUnit);
         AppendChangedUnitId(batch, activeUnit.unit_id);
+        if (!activeUnit.IsAlive())
+        {
+            batch?.AddLogLine(
+                $"{activeUnit.display_name} 已落到 ({plan.Destination.X}, {plan.Destination.Y})，但在落点反应中倒下，后续翻越效果中断。"
+            );
+            return true;
+        }
+        if (activeUnit.GetAnchorCoord() != plan.Destination)
+        {
+            Vector2I actualAnchor = activeUnit.GetAnchorCoord();
+            batch?.AddLogLine(
+                $"{activeUnit.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，后续翻越效果中断。"
+            );
+            return false;
+        }
+        _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+            activeUnit,
+            vaultPreviousAnchor,
+            batch
+        );
+        if (!activeUnit.IsAlive())
+        {
+            batch?.AddLogLine(
+                $"{activeUnit.display_name} 在进入反应中倒下，后续翻越效果中断。"
+            );
+            return true;
+        }
         batch?.AddLogLine(
             $"{activeUnit.display_name} 借势越过 {targetUnit.display_name}，落到其身后。"
         );
@@ -528,9 +576,35 @@ public class BattleSpecialSkillResolver
         {
             return BattleSpecialSkillResult.Empty();
         }
+        Vector2I expectedActiveDestination = target_unit.GetAnchorCoord();
         if (!SwapUnitPositions(active_unit, target_unit, batch))
         {
             return BattleSpecialSkillResult.Empty();
+        }
+        if (!active_unit.IsAlive())
+        {
+            return new BattleSpecialSkillResult(
+                true,
+                0,
+                Array.Empty<StringName>(),
+                new[]
+                {
+                    $"{active_unit.display_name} 已完成位置交换，但在落点反应中倒下，marked 不再施加。"
+                }
+            );
+        }
+        if (active_unit.GetAnchorCoord() != expectedActiveDestination)
+        {
+            Vector2I actualAnchor = active_unit.GetAnchorCoord();
+            return new BattleSpecialSkillResult(
+                true,
+                0,
+                Array.Empty<StringName>(),
+                new[]
+                {
+                    $"{active_unit.display_name} 已完成位置交换，但在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，marked 不再施加。"
+                }
+            );
         }
         SetRuntimeDebuffStatusEffect(
             active_unit,
@@ -591,8 +665,9 @@ public class BattleSpecialSkillResolver
             gridService.SetOccupantsTyped(state, secondPreviousCoords, second_unit.unit_id);
             return false;
         }
-        gridService.PlaceUnit(state, first_unit, secondCoord, true);
-        gridService.PlaceUnit(state, second_unit, firstCoord, true);
+        gridService.PlaceUnit(state, first_unit, secondCoord, true, notifyPosition: false);
+        gridService.PlaceUnit(state, second_unit, firstCoord, true, notifyPosition: false);
+        gridService.NotifyUnitPositionCommitted(state, first_unit);
         AppendChangedCoords(batch, firstPreviousCoords);
         AppendChangedCoords(batch, secondPreviousCoords);
         AppendChangedUnitCoords(batch, first_unit);
@@ -1136,6 +1211,7 @@ public class BattleSpecialSkillResolver
             var previousCoords = DuplicateVector2IArray(
                 unitState.GetOccupiedCoordsReadViewTyped()
             );
+            Vector2I stepPreviousAnchor = unitState.GetAnchorCoord();
             if (!gridService.MoveUnit(state, unitState, nextCoord))
             {
                 break;
@@ -1144,6 +1220,33 @@ public class BattleSpecialSkillResolver
             AppendChangedCoords(eventBatch, previousCoords);
             AppendChangedUnitCoords(eventBatch, unitState);
             AppendChangedUnitId(eventBatch, unitState.unit_id);
+            if (!unitState.IsAlive())
+            {
+                eventBatch?.AddLogLine(
+                    $"{unitState.display_name} 已进入 ({nextCoord.X}, {nextCoord.Y})，但在落点反应中倒下，强制位移在已提交位置中断。"
+                );
+                break;
+            }
+            if (unitState.GetAnchorCoord() != nextCoord)
+            {
+                Vector2I actualAnchor = unitState.GetAnchorCoord();
+                eventBatch?.AddLogLine(
+                    $"{unitState.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，原强制位移路径中断。"
+                );
+                return -movedSteps;
+            }
+            _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+                unitState,
+                stepPreviousAnchor,
+                eventBatch
+            );
+            if (!unitState.IsAlive())
+            {
+                eventBatch?.AddLogLine(
+                    $"{unitState.display_name} 在进入反应中倒下，强制位移在已提交位置中断。"
+                );
+                break;
+            }
             _runtime._terrain_effect_system?.ApplyContactEffectsForUnit(
                 unitState,
                 saveContext,
@@ -1217,6 +1320,33 @@ public class BattleSpecialSkillResolver
         AppendChangedCoords(eventBatch, previousCoords);
         AppendChangedUnitCoords(eventBatch, targetUnit);
         AppendChangedUnitId(eventBatch, targetUnit.unit_id);
+        if (!targetUnit.IsAlive())
+        {
+            eventBatch?.AddLogLine(
+                $"{targetUnit.display_name} 已被牵引至 ({plan.DestinationCoord.X}, {plan.DestinationCoord.Y})，但在落点反应中倒下，后续落地效果中断。"
+            );
+            return plan.Distance;
+        }
+        if (targetUnit.GetAnchorCoord() != plan.DestinationCoord)
+        {
+            Vector2I actualAnchor = targetUnit.GetAnchorCoord();
+            eventBatch?.AddLogLine(
+                $"{targetUnit.display_name} 在落点反应中转移至 ({actualAnchor.X}, {actualAnchor.Y})，牵引后续落地效果中断。"
+            );
+            return -plan.Distance;
+        }
+        _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+            targetUnit,
+            previousAnchor,
+            eventBatch
+        );
+        if (!targetUnit.IsAlive())
+        {
+            eventBatch?.AddLogLine(
+                $"{targetUnit.display_name} 在进入反应中倒下，牵引落地效果中断。"
+            );
+            return plan.Distance;
+        }
         var processedTerrainContactKeys = new HashSet<string>();
         _runtime._terrain_effect_system?.ApplyContactEffectsForUnit(
             targetUnit,

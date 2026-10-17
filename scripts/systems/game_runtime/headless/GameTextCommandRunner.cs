@@ -719,7 +719,7 @@ public sealed class GameTextCommandRunner : IDisposable
         if (tokens.Count < 2)
             return Result(
                 false,
-                "用法: battle start/confirm/tick/skill/option/move/equip/unequip/wait/cancel-cast/inspect/finish ..."
+                "用法: battle start/confirm/tick/skill/option/spell-option/move/equip/unequip/wait/cancel-cast/inspect/finish ..."
             );
 
         switch (tokens[1])
@@ -763,6 +763,16 @@ public sealed class GameTextCommandRunner : IDisposable
                     return Result(false, "用法: battle option <next|prev>", RuntimeCommandCode.InvalidArgument);
                 return ResultFromRuntimeOutcome(
                     runtime.CommandBattleCycleVariantTyped(tokens[2] == "next" ? 1 : -1)
+                );
+            case "spell-option":
+                if (tokens.Count != 3 || (tokens[2] != "on" && tokens[2] != "off"))
+                    return Result(
+                        false,
+                        "用法: battle spell-option <on|off>",
+                        RuntimeCommandCode.InvalidArgument
+                    );
+                return ResultFromRuntimeOutcome(
+                    runtime.CommandBattleSetEquipmentSpellOptionTyped(tokens[2] == "on")
                 );
             case "move":
                 if (tokens.Count == 3)

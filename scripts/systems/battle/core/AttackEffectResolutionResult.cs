@@ -156,6 +156,13 @@ public struct AttackEffectResolutionResult
 
 public struct DamageEventResult
 {
+    public long ParentDamagePackageId;
+    public string EquipmentSourceKey;
+    public bool IsEquipmentFollowup;
+    public int EquipmentAbsorbedHpDamage;
+    public StringName ConvertedDamageTag;
+    public int OriginalTypeResolvedDamage;
+    public int ConvertedTypeResolvedDamage;
     internal BattleDamageBonusConditionKind BonusConditionKind;
     public StringName DamageTag;
     public int Damage;
@@ -752,6 +759,13 @@ internal static class AttackEffectResolutionResultReader
     {
         GDictionary payload = new()
         {
+            ["converted_damage_tag"] = value.ConvertedDamageTag ?? new StringName(""),
+            ["original_type_resolved_damage"] = value.OriginalTypeResolvedDamage,
+            ["converted_type_resolved_damage"] = value.ConvertedTypeResolvedDamage,
+            ["equipment_absorbed_hp_damage"] = value.EquipmentAbsorbedHpDamage,
+            ["parent_damage_package_id"] = value.ParentDamagePackageId,
+            ["equipment_source_key"] = value.EquipmentSourceKey ?? "",
+            ["equipment_followup"] = value.IsEquipmentFollowup,
             ["damage_tag"] = (value.DamageTag ?? new StringName("")).ToString(),
             ["damage"] = value.Damage,
             ["hp_damage"] = value.HpDamage,
@@ -1148,6 +1162,13 @@ internal static class AttackEffectResolutionResultReader
         );
         return new DamageEventResult
         {
+            ConvertedDamageTag = PayloadReader.ReadStringName(evt,"converted_damage_tag"),
+            OriginalTypeResolvedDamage = evt.ContainsKey("original_type_resolved_damage") ? evt["original_type_resolved_damage"].AsInt32() : 0,
+            ConvertedTypeResolvedDamage = evt.ContainsKey("converted_type_resolved_damage") ? evt["converted_type_resolved_damage"].AsInt32() : 0,
+            EquipmentAbsorbedHpDamage = evt.ContainsKey("equipment_absorbed_hp_damage") ? evt["equipment_absorbed_hp_damage"].AsInt32() : 0,
+            ParentDamagePackageId = evt.ContainsKey("parent_damage_package_id") ? evt["parent_damage_package_id"].AsInt64() : 0,
+            EquipmentSourceKey = PayloadReader.ReadString(evt, "equipment_source_key", ""),
+            IsEquipmentFollowup = ReadExactBooleanField(evt,"equipment_followup",false),
             DamageTag = PayloadReader.ReadStringName(evt, "damage_tag"),
             Damage = PayloadReader.ReadInt(evt, "damage", 0),
             HpDamage = PayloadReader.ReadInt(

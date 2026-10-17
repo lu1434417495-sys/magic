@@ -7,7 +7,47 @@
 
 本文记录当前已经落地的装备能力内容 ABI、内容快照、战斗投影、技能入口和 typed action 执行链。原始 V1/V2/V3 方案仍在 [`../../proposals/battle/equipment_ability/`](../../proposals/battle/equipment_ability/)；其中未实现机制不属于当前能力。
 
+## 2026-10-15 通用扩展
+
+- `spell_modifiers` 经严格 DTO/import/immutable definition 进入 `BattleEquipmentSpellRules`。普通主动法术在提交时冻结 `BattleEquipmentSpellCast`，成本、命中、动态豁免、逐段伤害和完成后的准备/返还共用该快照；`IBattleEquipmentSpellQuery` 为规则层提供只读查询。持续伤害把倍率与减半穿透冻结到各自 status source contribution，装备内部技能不继承普通法术加成。具体满套数值见 [`../progression/flame_mage_set.md`](../progression/flame_mage_set.md)。
+- 可选同次施法附伤由 `BattleEquipmentSpellOptionRules` 查询，HUD 选择与 AI 候选携带同一个 command modifier id；最终提交复核真实装备日账本。准备状态由有效来源持有，换装/失效清除；已提交读条保存冻结快照。每战退款配额不随卸装重置。
+- 普通致死候选支持最低恢复生命、有效 trait 升级、安全传送与原点内部爆发；`BattleSafeRescueRelocationRules` 复用正式占格/屏障/危险地形/近战威胁判断。`rescue_relocations` 只在已有保护救活后尝试，实际移动才消费次数；预览在 detached continuation 上处理，原始装备账本与棋盘不变。
+- `OnDamageTakenFinalized` 的 `hp_damage` 是致死恢复前的实际生命损失，`is_opposing_faction` 区分外部敌方来源。该入口支持 `clear_status`，让准备型伤害转治疗在取整为零时仍消费一次准备。
+- `incoming_damage_conversions` 由 binding DTO/import 投影为不可变定义。`IBattleEquipmentIncomingDamageConversionQuery` 提供候选，独立 sink 只提交实际选中来源的概率和次数。`BattleDamageResolver.IncomingConversion` 保持父段一次固定减伤预算、一次豁免和一次护盾/HP/致死提交；不同伤害类型分别计算抗性与豁免后的弱点。无严格减伤收益时不消耗次数，预览按概率分支并保留 detached usage，不推进正式 RNG。
+- `movement_cost_auras` 与 `ignored_terrain_move_cost_surcharges` 通过 `IBattleEquipmentMovementQuery` 注入移动服务。光环从来源的占格到路径边起点计算距离；离开范围的第一步仍支付领域加耗，下一步恢复。声明同类的状态与领域取最大值；冰雪豁免只取消指定地形的额外费用。死亡、来源失效、换装和状态变化立即反映在查询及 AI 移动缓存键中。
+- `weapon_profile_kind` 与 `weapon_item_tags` 读取实际武器投影及其物品定义；不从名称推断材质。`skill_id` 在装备授予技能使用事实中记录实际提交的技能，用于一个 binding 内多个授予入口的条件区分。
+- 装备授予技能的 availability 支持 `has_status`，以当前 source/self/holder 的 typed 状态判定；正式提交会重新构造可用入口，形态失效、次数耗尽或来源卸下后，旧入口不能绕过检查。
+- 技能状态 payload 的 `completion_heal` 由 `BattleStatusCompletionHealingService` 拥有完成事务；状态记录激活键、绝对到期 TU、完成标记和治疗骰。自然到期与成功战斗退出共用一次领取，死亡取消，已触发的独立保护不随卸装消失。`skip_turn` 进入时清空 AP/移动，并接入移动、指令和读条控制。
+
+具体霜冻守望者内容、验证证据及仍未接入的探索系统见 [`../progression/frost_warden_set.md`](../progression/frost_warden_set.md)。
+
+## 2026-10-15 反应动作补齐
+
+- 命中后反应（`on_hit`、`on_attack_hit`、`on_hit_received` 共用的动作执行器）现在执行 `heal_from_fact` 与 `mark_target`；此前两者会被静默跳过。`heal_from_fact` 读取该次命中的 `hp_damage` 事实；`mark_target` 经 `BattleEquipmentTargetMarkResolver` 不依赖授予技能上下文的入口提交。
+- 装备授予技能结算后的反应执行 `heal_from_fact`，读取正式技能结果事实；预览报告 `granted_skill_heal_from_fact_requires_effect_outcome`，不结算。
+- 授予技能 availability 支持 `status_stacks`（source/self/holder）。
+- 内容 validator 仍不检查“某 action 在某 trigger 下是否有 runtime handler”；新增内容必须用行为回归证明每个动作确实执行。血骑士内容与回归见 [`../progression/blood_knight_set.md`](../progression/blood_knight_set.md)。
+
+## 2026-10-17 反应冷却、半径进入与治疗/标记字段扩展
+
+四个通用 ABI 随亡灵收割者套落地（内容与回归见 [`../progression/death_reaper_set.md`](../progression/death_reaper_set.md)）：
+
+- reaction `cooldown_tu`（int，0 = 无冷却，默认）：DTO `EquipmentAbilityJsonDtos.cs:179`，validator 要求非负（`EquipmentAbilityBindingValidator.cs:549`）。冷却键为 `(owner source key, source instance, binding id, reaction id, action id)`（`BattleEquipmentAbilityStateResolver.cs:279`），值 `last_triggered_tu` 记录在 source unit 的 battle-local per-battle charge map 上，随 `DuplicateState` / AI mutation-exact 投影一起复制，不进世界存档。resolver 顺序 `once_scope → cooldown_tu → 条件组 → RollGate → 动作`；gate `BattleEquipmentAbilityRuntimeService.cs:3800` 只读，`current_tu - last_triggered_tu >= cooldown_tu` 放行并在成功触发时提交（`:3830`），preview 与 AI 估值走同一只读 gate、绝不写冷却。
+- trigger `on_unit_enter_radius` + timing `after_unit_enter`（`EquipmentAbilityClosedVocabulary.cs:13,19`），reaction 级 `radius`（int 格）与 `target_team_filter`（`enemy | ally`）字段（`EquipmentAbilityJsonDtos.cs:182-186`；validator 要求 `radius > 0` 且 filter 合法，`EquipmentAbilityBindingValidator.cs:599`）。运行时 `BattleEquipmentAbilityRuntimeService.ResolveUnitEnterRadius`（`:1154`）实现跨越语义：仅"上一步锚点在半径外、本步落点在半径内"构成进入事件；部署/生成无位置 commit，不触发；已在半径内移动不重复触发。正式移动逐步提交后调用（`BattleMovementService.cs:1198`），forced move（含 airborne pull）落点提交同样调用（`BattleSpecialSkillResolver.cs:1238,1338`）。对进入者检查全战场声明该触发的 source，条件/动作的 target 寻址可经 fact `entered_unit_id` 指向进入者；频控由 reaction `cooldown_tu` 承担。
+- heal 动作 `attribute_modifier_id` + `clamp_attribute_bonus_at_zero`（`EquipmentAbilityJsonDtos.cs:552-556`）：源单位该属性快照修正值加入治疗量，clamp 为 true 时负修正按 0 计；validator 要求 `dice` 与 `attribute_modifier_id` 至少其一（`EquipmentAbilityPayloadValidators.cs:270`）。读取点 `BattleEquipmentDirectEffectActionResolver.cs:316`。
+- mark 动作 `mirror_status_heal_multiplier_percent`（int 0..100，必须伴随 `mirror_status_id` 声明，`EquipmentAbilityJsonDtos.cs:992-993`）：`RefreshTargetMarkMirrorStatus` 构造 mirror status 时写入 `status.heal_multiplier_percent`（`BattleEquipmentTargetMarkResolver.cs:168,234`），消费走既有 `BattleStatusModifierRules.ApplyHealMultiplier` MIN 管道（技能与装备治疗共用）；多 mark 竞争沿用"剩余 TU 最长者胜出"，不回改竞争语义。
+- `EquipmentAbilityBindingDefinition` / `EquipmentAbilityReactionDefinition` 为 sealed record（值相等语义，`EquipmentAbilityRuntimeDefinitions.cs:191,247`）；`BattleUnitState.RemoveStatusEffect` 为状态移除透传入口（`BattleUnitState.cs:1750`）。
+
 ## 当前所有权
+
+### 2026-10-16 充能、时限与探索扩展
+
+- `charge_profiles`、`melee_bursts`、`damage_resonances`、`temporal_profiles`、`save_modifiers`、`exploration_modifiers` 经 strict JSON/import/immutable definition 接入真实消费者。`BattleEquipmentChargeState` 与 `BattleEquipmentTemporalState` 是单位战斗状态 owner；克隆、plain 诊断和 AI mutation snapshot 同时包含它们，战斗退出清空，实例日次数仍由原装备 usage 账本保存。
+- `BattleEquipmentMeleeCommandRules` 和 `BattleEquipmentMeleeOptionRules` 同时约束 HUD、预览、AI 与最终提交。放电及有限附伤选择写入 command；预留随 cost transaction 保留到延迟施法完成或中断，未提交的段不消费次数。原生主段及同步反应结束后依次提交放电、基础附伤、有限附伤和一次父包共鸣，每包重新检查目标及来源，不把新增骰变成可递归主段。
+- 雷伤吸收在抗性、豁免与父护盾之后执行；转换伤害保留原类型/转换类型两份已结算预算，原类型优先占用父护盾。吸收和受击充能只看原生合格类型的 HP 份额，不吞掉同包其他伤害。预览分支使用 detached owner，不推进真实 RNG 或账本。
+- `BattleEquipmentTemporalRuntimeService` 协调开战进度、下次激活移动准备、分组移动容量、来源绑定状态与逐目标光环时钟。时限使用绝对 TU；状态须匹配单位、binding、有效实例键与来源类型。死亡、卸装、到期撤销对应贡献；原子换位完成后才通知光环，普通/强制实际落点均接入格位提交入口。光环复用伤害、视线和屏障规则。
+- 装备授予技能 availability 支持正式战斗环境 tag 的 `compare_fact.contains`；豁免 modifier 经共享 query/sink 分离无副作用预测与实际日用消费。状态攻击/豁免加值由既有命中与豁免 owner 消费。
+- 世界天气由 `WorldWeatherScheduleService` 产生，正式开战冻结同一环境；通用检定由 `AbilityCheckService` 与 `EquipmentExplorationModifierResolver` 消费装备投影。详见 [风暴行者套装](../progression/storm_walker_set.md) 与 [世界天气和检定](../world/world_weather_and_ability_checks.md)。
 
 | 层 | 当前 owner | 职责 |
 |---|---|---|
@@ -16,7 +56,7 @@
 | 共享属性契约 | `AttributeContentRules` | 定义五种 AC component 的 typed kind、稳定 id、只读顺序和 membership，供 authoring 校验与 attribute/world/battle 共同消费 |
 | 进程内容 | `ContentSnapshotBuilder`、`ContentSnapshot`、`GameContentCatalog` | 发布 binding/pack definition 索引，session 与 battle 只借用 |
 | 战斗投影 | `BattleEquipmentAbilityProjectionService`、`BattleUnitEquipmentAbilityProjectionState`、`BattleUnitFactory`、`EncounterRosterBuilder` | 纯计算玩家/敌方 sources、temporal modifiers 与 cognition ceiling modifiers，并由 battle-unit owner 原子安装不可变读视图 |
-| 技能入口 | `BattleSkillAvailabilityService`、`BattleSkillEntryIds` | 将装备授予技能与已学技能合成为稳定、带来源的 battle entry |
+| 技能入口 | `BattleSkillAvailabilityService`、`BattleSkillEntryIds` | 将装备授予技能与已学技能合成为稳定、带来源的 battle entry；手动选择、选择同步、HUD 技能槽、preview/commit 与 AI 均以同一份 item definitions 构造，并消费 entry 的 `IsSelectable`。HUD 仅在普通施法检查允许时以 `技能入口当前不可用。` 禁用槽位，普通原因优先 |
 | 执行与 usage | `BattleEquipmentAbilityRuntimeService`、`BattleEquipmentAttackModifierResolver`、`EquipmentAbilityUsageRuntime` | 按 trigger/condition/fact 执行 typed action，收集只读 aura/附伤规则，提供 fatal-intercept 仲裁，并提交 per-battle/per-world usage 与 battle state/event batch |
 | 附伤互斥 | `BattleEquipmentAbilityBonusDamageReplacementRules` | 以 action bundle 为单位仲裁同一 replacement group，并在 query/after-hit 两条结果链保持一致 |
 | 移动足迹 | `BattleMovementService`、`BattleChargeResolver`、`BattleTerrainEffectSystem`、`BattleBoardRenderProfile` | 在正式移动/冲锋提交后按离开格生成同源时限地形，由 canonical contact-damage 链结算，并把已登记的 `render_overlay_id` 投影为对应高度的棋盘 overlay source |
@@ -43,7 +83,7 @@ equipment ability JSON
 
 - 临时召唤期限由 `BattleTimelineDriver` 在 TU 推进和 Control 区间计分后，经 `IBattleTimelineRuntimePort` / `BattleTimelineBridgeService` 调用 `BattleEquipmentAbilityRuntimeService.RemoveExpiredSummonedUnits`，再由召唤 resolver 复用正式移除入口。到期先于状态周期、地形、读条完成和 ready 激活；静滞不延长绝对 TU 期限，turn-end 不再兼任清理。变化与日志进入当前 batch，自然到期不授予击杀或掉落。
 
-- Binding、reaction、condition、fact query、action payload 和 state schema 都在加载期转为 typed definition；30 个有效 handler kind（3 condition + 27 action）、35 个 fact ID、10 个 trigger 与 10 个 timing 由共享 closed vocabulary/spec 驱动。未知、ghost 或 consumer 不支持的 handler 必须在 import/registry 阶段拒绝，运行时不做字符串 fallback。
+- Binding、reaction、condition、fact query、action payload 和 state schema 都在加载期转为 typed definition；30 个有效 handler kind（3 condition + 27 action）、40 个 fact ID、12 个 trigger 与 11 个 timing 由共享 closed vocabulary/spec 驱动（含 2026-10-17 新增的 `on_unit_enter_radius` / `after_unit_enter` / `entered_unit_id`）。未知、ghost 或 consumer 不支持的 handler 必须在 import/registry 阶段拒绝，运行时不做字符串 fallback。
 - 旧 equipment `.tres`、authoring Resource C#、TRES adapter/converter、loader constructor、ResourcePath provenance 与 Resource→Definition 兼容桥均已删除。runtime 只保留 immutable definitions、handler metadata/spec 和 battle consumers。
 - `EquipmentAbilityContentValidationContext` 的 trait、skill、外部 status 三个 open-content catalog 都是必填合同；`null` 表示生产构建缺失依赖并返回 `EQA_VALIDATION_CONTEXT_INCOMPLETE`，非 null 空集合表示目录权威为空，不能用于关闭校验。damage tag 与 equipment slot 属于 closed domain，分别直接调用 `DamageTagContentRules` 与 `EquipmentRules`，不在 context 里复制可选白名单。
 - Status 采用声明/引用两阶段校验。外部声明来自 `StatusContentRules` 的系统状态、技能 effect 和 trait passive status；battle 的 `BattleStatusSemanticTable` 消费系统状态声明并附加运行时语义，不反向拥有内容 ID。装备 pack 内的 `apply_status`（包括 fatal-intercept `success_actions`）、下一回合 AP 归零标记、target mark 镜像状态和区域接触状态先由 `EquipmentAbilityStatusDeclarationCatalog` 汇总，随后 `activation_status_id` 与所有 condition/fact/clear/consume 等引用再统一做 membership 校验。因此 pack 顺序不影响合法引用，未声明拼写不能进入 process snapshot。
@@ -70,10 +110,22 @@ equipment ability JSON
 - Preview 与 commit 共用只读规则收集；`BattleDetachedPreviewState` 深复制当前装备/致死规则需要的 units、cells、temporary edge、environment 与 world step，并由显式 required source/target clone 覆盖同 ID 的通用副本。objective、barrier、target mark、backpack/report 等尚未进入该 detached owner，因此新增依赖这些事实的预览规则前必须先扩展 clone 合同。装备授予技能在基础 canonical `PreviewCommand` 通过后，于新的 detached state 复用正式 `ResolveGrantedSkillUsed` 后置动作，向预览公开 reaction action summaries 与 `source_preview_after`，但不提交 usage 或真实 store；该来源快照不合并基础技能自身造成的 HP/status 变化，后者仍由基础 skill preview 字段单独表达。AI mutation guard 通过共同 owner 的 raw exact snapshot 保留 owner 缺失、三个组件各自的 null/empty、null entry、嵌套字段 null 和原始顺序，并输出 `equipment_ability_sources` / `temporal_progress_modifiers` / `cognition_ceiling_modifiers` 三个 stable key；它必须检测装备能力来源、认知上限、状态、mark、召唤、cells、environment、world step 和相关计数的非法变化并立即失败，不承担状态回滚。
 - Continuation branch 只在全部 unit detached plain snapshot、全部 per-battle charge 与 world step 的 future-observable signature 一致时合并并累加概率；finalized reaction 中 branch-local 确定的 `modify_ability_state` 会写入 branch，从而阻止后续伤害段重复触发一次性能力。当前 frontier 没有硬上限；本地 roll gate 处于 `(0,10000)` 的 finalized 状态动作只生成条件摘要，不再把其状态分裂继续传给后续段。正式凤凰内容的 finalized 动作本地概率均为 `10000`，因此本套的连续伤害预览走精确分支；新增本地概率状态动作或大量 fatal 来源前必须先补 bounded/truncated 合同。
 
+## 远程命令补伤与环境修正
+
+`ranged_modifiers` 经严格 JSON 导入 `EquipmentRangedModifierDefinition`，覆盖远程命中、武器射程、自然 d20 暴击阈值、原生主直接伤害倍率、每命令每目标补伤、后置月标和可选有限齐射。`BattleEquipmentRangedRuntimeService` 由 `BattleRuntimeModule` 装配，单位拥有 typed 命令账本与战斗来源状态；pending cost transaction 携带冻结的命令与实际武器来源。命令阶段结束先 drain 既有反应，随后建立新月标并执行齐射；补伤不递归产生本机制。
+
+`environmental_modifiers` 通过 `BattleEquipmentEnvironmentalModifierResolver` 提供森林与月光条件 AC，同 replacement group 取最高；`BattleLocalIlluminationRules` 从既有 timed terrain field 读取局部月光，独立于全局 `night`。板面与悬停共用这个查询。`AddDamageDiceActionPayloadDefinition.AllowEquipmentTriggeredSkill` 默认 false，仅显式授权的动作可为装备授予技能增加伤害骰；银月吊坠用此字段强化斗篷技能，其他装备附伤保持原边界。
+
+具体生产内容、数值、未落地的世界能力与测试边界见 [银月战斗套装](../progression/silvermoon_ranger_combat_set.md)。
+
 ## 代表性回归
 
 - `tests/progression/schema/run_equipment_ability_content_registry_regression.cs`
 - `tests/runtime/validation/run_equipment_ability_json_content_regression.cs`
+- `tests/battle_runtime/runtime/run_equipment_reaction_cooldown_regression.cs`
+- `tests/battle_runtime/runtime/run_equipment_unit_enter_radius_regression.cs`
+- `tests/battle_runtime/runtime/run_equipment_heal_attribute_modifier_regression.cs`
+- `tests/battle_runtime/runtime/run_mark_mirror_status_heal_multiplier_regression.cs`
 - `tests/battle_runtime/rules/run_equipment_durability_selected_target_regression.cs`
 - `tests/battle_runtime/rules/run_attack_policy_parity_regression.cs`
 - `tests/battle_runtime/rules/run_damage_context_typed_regression.cs`
@@ -92,6 +144,7 @@ equipment ability JSON
 - `tests/battle_runtime/runtime/run_equipment_ability_preview_integrity_regression.cs`
 - `tests/battle_runtime/runtime/run_phoenix_rebirth_set_regression.cs`
 - `tests/battle_runtime/ai/run_battle_ai_equipment_granted_skill_regression.cs`
+- `tests/runtime/facade/run_equipment_granted_skill_selection_regression.cs`
 - `tests/battle_runtime/runtime/run_gorgon_crossbow_weapon_ability_regression.cs`
 - `tests/battle_runtime/runtime/run_scorpion_bow_weapon_ability_regression.cs`
 - `tests/battle_runtime/runtime/run_ravenplume_weapon_ability_regression.cs`

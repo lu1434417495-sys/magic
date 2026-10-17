@@ -1259,6 +1259,55 @@ internal sealed class BattleMovementQueryService : IDisposable
                 }
             }
 
+            // Movement auras depend on every source's life, footprint position and active
+            // equipment projection. These facts do not all increment MovementGeometryRevision,
+            // so they must participate in the cost signature to prevent workspace reuse after
+            // death, unequip or a source refresh.
+            foreach (StringName sourceUnitId in _state.GetUnitIdsTyped(sorted: true))
+            {
+                BattleUnitState sourceUnit = GetStateUnit(sourceUnitId);
+                hash = MixHash(hash, HashStringName(sourceUnitId));
+                if (sourceUnit == null)
+                    continue;
+                hash = MixHash(hash, sourceUnit.IsAlive() ? 1 : 0);
+                Vector2I sourceCoord = sourceUnit.GetAnchorCoord();
+                hash = MixHash(hash, sourceCoord.X);
+                hash = MixHash(hash, sourceCoord.Y);
+                Vector2I footprintSize = sourceUnit.GetFootprintSize();
+                hash = MixHash(hash, footprintSize.X);
+                hash = MixHash(hash, footprintSize.Y);
+                foreach (StringName sourceStatusId in sourceUnit.GetSortedStatusEffectIdsTyped())
+                {
+                    BattleStatusEffectState sourceStatus = sourceUnit.GetStatusEffect(sourceStatusId);
+                    hash = MixHash(hash, HashStringName(sourceStatusId));
+                    hash = MixHash(hash, sourceStatus?.power ?? 0);
+                    hash = MixHash(hash, sourceStatus?.stacks ?? 0);
+                    hash = MixHash(hash, sourceStatus?.duration ?? 0);
+                }
+                BattleEquipmentAbilitySourceListReadView sources =
+                    sourceUnit.GetEquipmentAbilitySourcesReadViewTyped();
+                hash = MixHash(hash, sources.IsPresent ? 1 : 0);
+                hash = MixHash(hash, sources.Count);
+                foreach (BattleEquipmentAbilitySourceReadView source in sources)
+                {
+                    if (source == null)
+                    {
+                        hash = MixHash(hash, 0);
+                        continue;
+                    }
+                    hash = MixHash(hash, HashStringName(source.EffectiveInstanceKey));
+                    hash = MixHash(hash, HashStringName(source.EquipmentDefId));
+                    hash = MixHash(hash, HashStringName(source.SourceEquipmentInstanceId));
+                    hash = MixHash(hash, (int)source.SourceKind);
+                    hash = MixHash(hash, source.AbilityIds?.Count ?? -1);
+                    if (source.AbilityIds != null)
+                    {
+                        foreach (StringName abilityId in source.AbilityIds)
+                            hash = MixHash(hash, HashStringName(abilityId));
+                    }
+                }
+            }
+
             var cellCoords = new List<Vector2I>();
             if (_state != null)
             {

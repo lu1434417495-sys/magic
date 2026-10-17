@@ -36,6 +36,8 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
         _limits = limits;
     }
 
+    internal BattleEventBatch CurrentRootBatch => _rootBatch;
+
     internal bool HasActiveBoundary => _boundaries.Count > 0;
 
     internal void BindDrainOwner(

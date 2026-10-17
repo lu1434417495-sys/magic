@@ -100,6 +100,8 @@ internal sealed class BattleSkillAccessResult
 
 internal sealed class BattleSkillAvailabilityService
 {
+    internal const string SkillEntryDisabledMessage = "技能入口当前不可用。";
+
     private static readonly IReadOnlyDictionary<StringName, SkillDefinition> EmptySkillDefinitions =
         new ReadOnlyDictionary<StringName, SkillDefinition>(
             new Dictionary<StringName, SkillDefinition>()
@@ -290,7 +292,7 @@ internal sealed class BattleSkillAvailabilityService
         {
             return BattleSkillAccessResult.Deny(
                 IsEmpty(entry.DisabledReason) ? "skill_entry_disabled" : entry.DisabledReason,
-                "技能入口当前不可用。"
+                SkillEntryDisabledMessage
             );
         }
         return BattleSkillAccessResult.Allow(entry);

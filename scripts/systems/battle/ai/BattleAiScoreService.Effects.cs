@@ -11,6 +11,7 @@ public partial class BattleAiScoreService
 {
     private sealed class TargetEffectMetrics
     {
+        public BattleUnitState EquipmentMeleeSourceAfter;
         public bool IsEmpty = true;
         public int Damage;
         public int RetimedDamage;
@@ -615,7 +616,8 @@ public partial class BattleAiScoreService
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
         int hitCount = 1,
         bool isChainTarget = false,
-        SkillDefinition skillDefinition = null
+        SkillDefinition skillDefinition = null,
+        BattleUnitState sourceUnitOverride = null
     )
     {
         using BattleAiTraceSpan trace = new("_populate_target_effect_metrics");
@@ -626,8 +628,163 @@ public partial class BattleAiScoreService
             effectDefinitions,
             hitCount,
             isChainTarget,
-            skillDefinition
+            skillDefinition,
+            sourceUnitOverride
         );
+    }
+
+    private void PopulateEquipmentRangedDamageMetrics(
+        BattleAiScoreInput scoreInput,
+        IBattleAiScoreContext context
+    )
+    {
+        BattleEquipmentRangedDamagePreview rangedPreview =
+            scoreInput?.preview?.EquipmentRangedDamagePreviewTyped;
+        BattleState state = ContextState(context);
+        BattleUnitState actor = ContextUnitState(context);
+        if (
+            rangedPreview == null
+            || state == null
+            || actor == null
+            || rangedPreview.Targets == null
+        )
+        {
+            return;
+        }
+
+        int payoffProbabilityBasisPoints = ResolveHitPayoffProbabilityBasisPoints(
+            scoreInput.preview?.hit_preview,
+            scoreInput.estimated_hit_rate_percent
+        );
+        foreach (BattleEquipmentRangedTargetDamagePreview targetPreview in rangedPreview.Targets)
+        {
+            int incrementalDamage = Math.Max(
+                targetPreview?.IncrementalExpectedHpDamage ?? 0,
+                0
+            );
+            if (
+                targetPreview == null
+                || targetPreview.TargetUnitId == ""
+                || incrementalDamage <= 0
+            )
+            {
+                continue;
+            }
+            BattleUnitState targetUnit = GetUnit(state, targetPreview.TargetUnitId);
+            if (targetUnit == null)
+                continue;
+
+            bool wasPlannedTarget = ContainsUnitId(
+                scoreInput.target_unit_ids,
+                targetUnit.unit_id
+            );
+            int existingDamage = SumExpectedHpDamage(
+                scoreInput.damage_estimates_by_target_id,
+                targetUnit.unit_id
+            );
+            AppendDamageEstimatesForTarget(
+                scoreInput,
+                targetUnit,
+                new[]
+                {
+                    new DamageEstimateBreakdown
+                    {
+                        HpDamage = incrementalDamage,
+                        Damage = incrementalDamage,
+                        PostSaveDamage = incrementalDamage,
+                        IncomingBudgetDamage = incrementalDamage,
+                        StableLethal =
+                            existingDamage + targetPreview.IncrementalMinimumHpDamage
+                            >= Math.Max(targetUnit.GetCurrentHp(), 1),
+                    },
+                }
+            );
+            scoreInput.estimated_damage += incrementalDamage;
+            scoreInput.estimated_post_save_damage += incrementalDamage;
+
+            int payoffBefore = scoreInput.hit_payoff_score;
+            int effectiveTargetsBefore = scoreInput.effective_target_count;
+            if (targetUnit.faction_id == actor.faction_id)
+            {
+                scoreInput.estimated_ally_damage += incrementalDamage;
+                if (!wasPlannedTarget)
+                    scoreInput.ally_target_count += 1;
+                PopulateAllyTargetPayoff(
+                    scoreInput,
+                    targetUnit,
+                    incrementalDamage,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    existingDamage + incrementalDamage
+                        >= Math.Max(targetUnit.GetCurrentHp(), 1)
+                            ? 10000
+                            : 0
+                );
+            }
+            else
+            {
+                scoreInput.estimated_enemy_damage += incrementalDamage;
+                if (!wasPlannedTarget)
+                    scoreInput.enemy_target_count += 1;
+                bool alreadyLethal = ContainsUnitId(
+                    scoreInput.estimated_lethal_target_ids,
+                    targetUnit.unit_id
+                );
+                PopulateEnemyTargetPayoff(
+                    scoreInput,
+                    context,
+                    targetUnit,
+                    incrementalDamage,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    alreadyLethal
+                        ? 0
+                        : existingDamage + incrementalDamage
+                            >= Math.Max(targetUnit.GetCurrentHp(), 1)
+                                ? 10000
+                                : 0
+                );
+            }
+            if (wasPlannedTarget)
+                scoreInput.effective_target_count = effectiveTargetsBefore;
+            scoreInput.hit_payoff_score = payoffBefore + RoundToInt(
+                (scoreInput.hit_payoff_score - payoffBefore)
+                    * (double)payoffProbabilityBasisPoints
+                    / 10000.0
+            );
+            if (!wasPlannedTarget)
+                scoreInput.target_unit_ids.Add(targetUnit.unit_id);
+        }
+        scoreInput.target_count = scoreInput.target_unit_ids.Count;
+    }
+
+    private static int SumExpectedHpDamage(
+        IReadOnlyDictionary<StringName, List<DamageEstimateBreakdown>> estimatesByTargetId,
+        StringName targetUnitId
+    )
+    {
+        if (
+            estimatesByTargetId == null
+            || !estimatesByTargetId.TryGetValue(targetUnitId, out List<DamageEstimateBreakdown> estimates)
+            || estimates == null
+        )
+        {
+            return 0;
+        }
+        int result = 0;
+        foreach (DamageEstimateBreakdown estimate in estimates)
+            result = checked(result + Math.Max(estimate?.HpDamage ?? 0, 0));
+        return result;
     }
 
     private void PopulateTargetEffectMetricsImpl(
@@ -637,10 +794,11 @@ public partial class BattleAiScoreService
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
         int hitCount = 1,
         bool isChainTarget = false,
-        SkillDefinition skillDefinition = null
+        SkillDefinition skillDefinition = null,
+        BattleUnitState sourceUnitOverride = null
     )
     {
-        BattleUnitState actor = ContextUnitState(context);
+        BattleUnitState actor = sourceUnitOverride ?? ContextUnitState(context);
         if (scoreInput == null || actor == null || targetUnit == null || hitCount <= 0)
         {
             return;
@@ -650,6 +808,18 @@ public partial class BattleAiScoreService
             && scoreInput.preview?.allowed == true
             && scoreInput.preview.resolved_anchor_coord != new Vector2I(-1, -1))
             actor = BattleRearAttackRules.ProjectSource(actor, scoreInput.preview.resolved_anchor_coord);
+        if (scoreInput.command != null && (scoreInput.command.equipment_discharge_pool_id != ""
+            || scoreInput.command.equipment_melee_burst_segments > 0))
+        {
+            if (scoreInput.EquipmentMeleeProjectionSource == null)
+            {
+                actor = actor.DuplicateForPreview();
+                BattleEquipmentMeleeCommandRules.BeginProjectedMeleeCommand(actor,scoreInput.command,
+                    ContextState(context),context.equipment_ability_bindings,out _,effectDefinitions);
+                scoreInput.EquipmentMeleeProjectionSource = actor;
+            }
+            else actor = scoreInput.EquipmentMeleeProjectionSource;
+        }
         TargetEffectMetrics targetMetrics = BuildTargetEffectMetrics(
             context,
             skillDefinition,
@@ -658,6 +828,8 @@ public partial class BattleAiScoreService
             effectDefinitions,
             hitCount
         );
+        if (scoreInput.EquipmentMeleeProjectionSource != null && targetMetrics.EquipmentMeleeSourceAfter != null)
+            scoreInput.EquipmentMeleeProjectionSource = targetMetrics.EquipmentMeleeSourceAfter;
         if (targetMetrics.IsEmpty)
         {
             return;
@@ -861,7 +1033,7 @@ public partial class BattleAiScoreService
     {
         using BattleAiTraceSpan trace = new("_build_target_effect_metrics");
         TargetEffectMetrics result;
-        if (_decisionScopeActive)
+        if (_decisionScopeActive && sourceUnit?.EquipmentChargeState.CurrentCommand == null)
         {
             TargetEffectMetricsCacheKey cacheKey = BuildTargetEffectMetricsCacheKey(
                 context,
@@ -914,7 +1086,10 @@ public partial class BattleAiScoreService
             ProgressionDataUtils.to_string_name(targetUnit?.unit_id ?? ""),
             Math.Max(hitCount, 1),
             BuildCombatEffectSignature(effectDefinitions),
-            BuildUnitEffectSignature(sourceUnit),
+            HashCode.Combine(
+                BuildUnitEffectSignature(sourceUnit),
+                BuildEquipmentSpellCastSignature(sourceUnit?.EquipmentSpellCast)
+            ),
             HashCode.Combine(BuildUnitEffectSignature(targetUnit),
                 targetUnit == null ? 0 : ResolveThreatReadyInTu(ContextState(context), targetUnit))
         );
@@ -1040,6 +1215,42 @@ public partial class BattleAiScoreService
             hash = hash * 31 + BuildStringNameArraySignature(
                 saveModifiers.ImmunityTags
             );
+            return hash;
+        }
+    }
+
+    private static int BuildEquipmentSpellCastSignature(BattleEquipmentSpellCast cast)
+    {
+        if (cast == null)
+            return 0;
+        unchecked
+        {
+            int hash = 17;
+            hash = hash * 31 + cast.SkillId.GetHashCode();
+            hash = hash * 31 + (cast.IsSpell ? 1 : 0);
+            hash = hash * 31 + (cast.IsDirectSpell ? 1 : 0);
+            hash = hash * 31 + cast.OptionalModifierId.GetHashCode();
+            hash = hash * 31 + BuildStringNameArraySignature(cast.DirectTags);
+            hash = hash * 31 + BuildStringNameArraySignature(cast.ReadySources);
+            hash = hash * 31 + BuildStringNameArraySignature(cast.BonusTargets);
+            foreach (BattleEquipmentSpellSource source in cast.Sources)
+            {
+                EquipmentSpellModifierDefinition modifier = source.Modifier;
+                hash = hash * 31 + source.BindingId.GetHashCode();
+                hash = hash * 31 + source.InstanceId.GetHashCode();
+                hash = hash * 31 + source.EffectiveInstanceKey.GetHashCode();
+                hash = hash * 31 + (modifier?.ModifierId.GetHashCode() ?? 0);
+                hash = hash * 31 + (modifier?.DamageTag.GetHashCode() ?? 0);
+                hash = hash * 31 + (modifier?.DamagePercentBonus ?? 0);
+                hash = hash * 31 + (modifier?.MainDamageFlatBonus ?? 0);
+                hash = hash * 31 + (modifier?.MainDamageDiceCount ?? 0);
+                hash = hash * 31 + (modifier?.MainDamageDiceSides ?? 0);
+                hash = hash * 31 + (modifier?.FollowupDamageDiceCount ?? 0);
+                hash = hash * 31 + (modifier?.FollowupDamageDiceSides ?? 0);
+                hash = hash * 31 + (modifier?.OptionalDamageDiceCount ?? 0);
+                hash = hash * 31 + (modifier?.OptionalDamageDiceSides ?? 0);
+                hash = hash * 31 + (modifier?.IgnoreHalfResistance == true ? 1 : 0);
+            }
             return hash;
         }
     }
@@ -1205,7 +1416,11 @@ public partial class BattleAiScoreService
                     && BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
                         sourceUnit,
                         targetUnit,
-                        effectDefinition
+                        effectDefinition,
+                        BuildAiSaveContext(
+                            ContextState(context),
+                            ResolveSkillId(skillDefinition)
+                        )
                     ).FailureProbabilityBasisPoints > 0
                     && WouldAddSourceScopedStatusContribution(
                         skillDefinition,
@@ -1226,7 +1441,8 @@ public partial class BattleAiScoreService
                     sourceUnit,
                     targetUnit,
                     effectDefinition,
-                    hitCount
+                    hitCount,
+                    ContextState(context)
                 );
                 if (!executeMetrics.IsEmpty)
                 {
@@ -1240,7 +1456,8 @@ public partial class BattleAiScoreService
                     sourceUnit,
                     targetUnit,
                     effectDefinition,
-                    hitCount
+                    hitCount,
+                    ContextState(context)
                 );
                 if (!executeMetrics.IsEmpty)
                 {
@@ -1327,7 +1544,10 @@ public partial class BattleAiScoreService
                             sourceUnit,
                             targetUnit,
                             effectDefinition,
-                            BattleSaveContext.ForSkill(ResolveSkillId(skillDefinition))
+                            BuildAiSaveContext(
+                                ContextState(context),
+                                ResolveSkillId(skillDefinition)
+                            )
                         );
                     if (saveProbability.HasSave)
                     {
@@ -1477,6 +1697,7 @@ public partial class BattleAiScoreService
                 ResolveSkillId(skillDefinition),
                 ContextState(context)
             );
+            metrics.EquipmentMeleeSourceAfter = estimateResult.EquipmentMeleeSourceAfter;
             int damage = estimateResult.Damage;
             metrics.Damage += damage;
             metrics.PostSaveDamage += estimateResult.PostSaveDamage;
@@ -1503,7 +1724,14 @@ public partial class BattleAiScoreService
                     if (damageEffect.SkipTurn && targetUnit.GetStatusEffectsTyped().Any(s => s.skip_turn && s.stacks > 0
                         && (s.duration < 0 || s.duration >= damageEffect.DurationTu))) marginal = 0;
                     var probability = BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
-                        sourceUnit, targetUnit, damageEffect, BattleSaveContext.ForSkill(ResolveSkillId(skillDefinition)));
+                        sourceUnit,
+                        targetUnit,
+                        damageEffect,
+                        BuildAiSaveContext(
+                            ContextState(context),
+                            ResolveSkillId(skillDefinition)
+                        )
+                    );
                     if (probability.HasSave)
                         metrics.HarmfulControlProbabilityBasisPoints = (int)Math.Clamp(
                             (long)metrics.HarmfulControlProbabilityBasisPoints
@@ -1516,7 +1744,10 @@ public partial class BattleAiScoreService
                         sourceUnit,
                         targetUnit,
                         damageEffect,
-                        BattleSaveContext.ForSkill(ResolveSkillId(skillDefinition))
+                        BuildAiSaveContext(
+                            ContextState(context),
+                            ResolveSkillId(skillDefinition)
+                        )
                     );
                 if (!controlProbability.HasSave)
                     continue;
@@ -1737,7 +1968,8 @@ public partial class BattleAiScoreService
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition,
-        int hitCount
+        int hitCount,
+        BattleState battleState
     )
     {
         var empty = new TargetEffectMetrics { IsEmpty = true, IsExecute = true };
@@ -1770,7 +2002,8 @@ public partial class BattleAiScoreService
             targetUnit,
             effectDefinition,
             plan.FatalDamage,
-            skillId
+            skillId,
+            battleState
         );
         int saveFailureBps = saveEstimate?.HasSave == true
             ? Mathf.Clamp(saveEstimate.SaveFailureProbabilityBasisPoints, 0, 10000)
@@ -1818,7 +2051,8 @@ public partial class BattleAiScoreService
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition,
-        int hitCount
+        int hitCount,
+        BattleState battleState
     )
     {
         var empty = new TargetEffectMetrics { IsEmpty = true, IsExecute = true };
@@ -1843,7 +2077,7 @@ public partial class BattleAiScoreService
         }
 
         StringName skillId = ResolveSkillId(skillDefinition);
-        BattleSaveContext saveContext = BattleSaveContext.ForSkill(skillId);
+        BattleSaveContext saveContext = BuildAiSaveContext(battleState, skillId);
         BattleGradedSaveGradeDistribution distribution =
             PhantasmalKillExecutionRules.EstimateGradeDistribution(
                 sourceUnit,
@@ -1905,7 +2139,8 @@ public partial class BattleAiScoreService
             failureDamage,
             criticalFailureDamage,
             expectedDamage,
-            distribution
+            distribution,
+            battleState
         );
         var saveEstimates = new List<DamageSaveEstimate>();
         if (saveEstimate != null)
@@ -1941,7 +2176,7 @@ public partial class BattleAiScoreService
         };
     }
 
-    private static DamageSaveEstimate BuildGradedSaveExecuteEstimate(
+    private DamageSaveEstimate BuildGradedSaveExecuteEstimate(
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition,
@@ -1949,7 +2184,8 @@ public partial class BattleAiScoreService
         int failureDamage,
         int criticalFailureDamage,
         int expectedDamage,
-        BattleGradedSaveGradeDistribution distribution
+        BattleGradedSaveGradeDistribution distribution,
+        BattleState battleState
     )
     {
         BattleSaveProbabilityResult probability =
@@ -1957,7 +2193,7 @@ public partial class BattleAiScoreService
                 sourceUnit,
                 targetUnit,
                 effectDefinition,
-                BattleSaveContext.ForSkill(skillId)
+                BuildAiSaveContext(battleState, skillId)
             );
         if (!probability.HasSave)
         {

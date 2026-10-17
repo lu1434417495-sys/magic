@@ -979,6 +979,10 @@ public sealed class GameRuntimeSnapshotBuilder
             ["selected_skill_variant_id"] = _runtime
                 .GetSelectedBattleSkillVariantId()
                 .ToString(),
+            ["selected_equipment_spell_modifier_id"] =
+                _runtime.GetSelectedEquipmentSpellOption().Selected
+                    ? _runtime.GetSelectedEquipmentSpellOption().ModifierId.ToString()
+                    : "",
             ["selected_target_coords"] = CoordEnumerableToDictArray(selectedTargetCoords),
             ["selected_target_unit_ids"] = StringNameArrayToStringArray(
                 selectedTargetUnitIds
@@ -1123,6 +1127,7 @@ public sealed class GameRuntimeSnapshotBuilder
             ["started_coord"] = CoordToDict(pendingCast.StartedCoord),
             ["started_tu"] = pendingCast.StartedTu,
             ["base_casting_time_tu"] = pendingCast.BaseCastingTimeTu,
+            ["equipment_spell_cast"] = pendingCast.CostTransaction?.EquipmentSpellCast?.ToPlainSnapshot() ?? new PlainDictionary(StringComparer.Ordinal),
             ["remaining_cast_progress"] = remainingProgress,
             ["remaining_cast_tu"] = remainingTu,
             ["target_unit_ids"] = StringNameArrayToStringArray(pendingCast.TargetUnitIds),

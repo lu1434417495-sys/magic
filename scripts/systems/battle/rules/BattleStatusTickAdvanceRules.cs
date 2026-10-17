@@ -10,7 +10,9 @@ internal sealed record BattleStatusTickAdvanceStep(
     int DiceCount,
     int DiceSides,
     int FlatDamage,
-    StringName DamageTag
+    StringName DamageTag,
+    int SpellDamagePercentBonus,
+    bool SpellIgnoreHalfResistance
 );
 
 internal static class BattleStatusTickAdvanceRules
@@ -50,7 +52,9 @@ internal static class BattleStatusTickAdvanceRules
                     hasDice ? source.TimelineDamageDiceCount : 0,
                     hasDice ? source.TimelineDamageDiceSides : 0,
                     hasDice ? Math.Max(source.TimelineDamageFlatBonus, 0) : Math.Max(Math.Max(source.Power, source.Stacks), 1),
-                    source.DamageTag));
+                    source.DamageTag,
+                    source.SpellDamagePercentBonus,
+                    source.SpellIgnoreHalfResistance));
             }
         }
         return steps.OrderBy(s => s.DueTu)

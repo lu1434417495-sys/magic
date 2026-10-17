@@ -233,6 +233,17 @@ internal sealed class WorldMapRuntimeProxy
         return _runtime?.GetSelectedBattleSkillVariantId() ?? new StringName("");
     }
 
+    internal BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption() =>
+        _runtime?.GetSelectedEquipmentSpellOption() ?? BattleEquipmentSpellOptionSnapshot.None;
+
+    internal BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection() =>
+        _runtime?.GetSelectedEquipmentMeleeSelection()
+        ?? BattleEquipmentMeleeSelectionSnapshot.Empty;
+
+    internal BattleEquipmentRangedAugmentSelectionSnapshot GetSelectedEquipmentRangedAugmentSelection() =>
+        _runtime?.GetSelectedEquipmentRangedAugmentSelection()
+        ?? BattleEquipmentRangedAugmentSelectionSnapshot.Empty;
+
     public System.Collections.Generic.IReadOnlyList<Vector2I> GetSelectedBattleSkillTargetCoords()
     {
         return _runtime?.GetSelectedBattleSkillTargetCoords() ?? System.Array.Empty<Vector2I>();
@@ -592,6 +603,28 @@ internal sealed class WorldMapRuntimeProxy
     {
         return RunRuntimeCommand(() => _runtime.CommandBattleClearSkillTyped());
     }
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentSpellOption(bool enabled) =>
+        RunRuntimeCommand(() => _runtime.CommandBattleSetEquipmentSpellOptionTyped(enabled));
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentDischarge(bool enabled) =>
+        RunRuntimeCommand(() => _runtime.CommandBattleSetEquipmentDischargeTyped(enabled));
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentMeleeBurstSegments(int segments) =>
+        RunRuntimeCommand(
+            () => _runtime.CommandBattleSetEquipmentMeleeBurstSegmentsTyped(segments)
+        );
+
+    internal RuntimeCommandResult CommandBattleSetEquipmentRangedAugmentMode(
+        BattleEquipmentRangedAugmentMode mode
+    ) => RunRuntimeCommand(
+        () => _runtime.CommandBattleSetEquipmentRangedAugmentModeTyped(mode)
+    );
+
+    internal RuntimeCommandResult CommandBattleConfirmEquipmentRangedScatter() =>
+        RunRuntimeCommand(
+            () => _runtime.CommandBattleConfirmEquipmentRangedScatterTyped()
+        );
 
     internal RuntimeCommandResult CommandBattleMoveTo(Vector2I targetCoord)
     {

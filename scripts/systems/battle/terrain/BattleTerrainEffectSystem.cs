@@ -60,12 +60,38 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
 
     public BattleTerrainMoveCostResult GetMoveCostResultForUnitTarget(BattleUnitState unitState, Vector2I targetCoord)
     {
+        return GetMoveCostResultForUnitTarget(unitState, targetCoord, null);
+    }
+
+    internal BattleTerrainMoveCostResult GetMoveCostResultForUnitTarget(
+        BattleUnitState unitState,
+        Vector2I targetCoord,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
+    {
         var runtime = _ResolveRuntime();
-        return GetMoveCostResultForUnitTarget(runtime?.GetState(), runtime?.GetGridService(), unitState, targetCoord);
+        return GetMoveCostResultForUnitTarget(
+            runtime?.GetState(),
+            runtime?.GetGridService(),
+            unitState,
+            targetCoord,
+            ignoredTerrainSurchargeIds
+        );
     }
 
     internal static BattleTerrainMoveCostResult GetMoveCostResultForUnitTarget(
         BattleState state, BattleGridService gridService, BattleUnitState unitState, Vector2I targetCoord)
+    {
+        return GetMoveCostResultForUnitTarget(state, gridService, unitState, targetCoord, null);
+    }
+
+    internal static BattleTerrainMoveCostResult GetMoveCostResultForUnitTarget(
+        BattleState state,
+        BattleGridService gridService,
+        BattleUnitState unitState,
+        Vector2I targetCoord,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
     {
         if (state == null || gridService == null || unitState == null)
             return BattleTerrainMoveCostResult.None;
@@ -82,7 +108,9 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
             foreach (var effectState in cell.timed_terrain_effects)
             {
                 int moveCostDelta = _GetTimedTerrainMoveCostDelta(effectState);
-                if (moveCostDelta <= 0 || !effectState.IsActiveAt(state.timeline?.current_tu ?? 0)
+                if (moveCostDelta <= 0
+                    || IsIgnoredTerrainMoveCostEffect(effectState, ignoredTerrainSurchargeIds)
+                    || !effectState.IsActiveAt(state.timeline?.current_tu ?? 0)
                     || (effectState.terrain_requires_ground_contact && unitState.HasMovementTag(new StringName("fly"))))
                     continue;
 
@@ -117,12 +145,38 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
 
     public BattleTerrainMoveCostResult GetMoveCostResultForUnitTarget(BattleUnitReadView unitView, Vector2I targetCoord)
     {
+        return GetMoveCostResultForUnitTarget(unitView, targetCoord, null);
+    }
+
+    internal BattleTerrainMoveCostResult GetMoveCostResultForUnitTarget(
+        BattleUnitReadView unitView,
+        Vector2I targetCoord,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
+    {
         var runtime = _ResolveRuntime();
-        return GetMoveCostResultForUnitTarget(runtime?.GetState(), runtime?.GetGridService(), unitView, targetCoord);
+        return GetMoveCostResultForUnitTarget(
+            runtime?.GetState(),
+            runtime?.GetGridService(),
+            unitView,
+            targetCoord,
+            ignoredTerrainSurchargeIds
+        );
     }
 
     internal static BattleTerrainMoveCostResult GetMoveCostResultForUnitTarget(
         BattleState state, BattleGridService gridService, BattleUnitReadView unitView, Vector2I targetCoord)
+    {
+        return GetMoveCostResultForUnitTarget(state, gridService, unitView, targetCoord, null);
+    }
+
+    internal static BattleTerrainMoveCostResult GetMoveCostResultForUnitTarget(
+        BattleState state,
+        BattleGridService gridService,
+        BattleUnitReadView unitView,
+        Vector2I targetCoord,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
     {
         if (state == null || gridService == null || !unitView.IsValid)
             return BattleTerrainMoveCostResult.None;
@@ -139,7 +193,9 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
             foreach (var effectState in cell.timed_terrain_effects)
             {
                 int moveCostDelta = _GetTimedTerrainMoveCostDelta(effectState);
-                if (moveCostDelta <= 0 || !effectState.IsActiveAt(state.timeline?.current_tu ?? 0)
+                if (moveCostDelta <= 0
+                    || IsIgnoredTerrainMoveCostEffect(effectState, ignoredTerrainSurchargeIds)
+                    || !effectState.IsActiveAt(state.timeline?.current_tu ?? 0)
                     || (effectState.terrain_requires_ground_contact && unitView.HasMovementTag(new StringName("fly"))))
                     continue;
 
@@ -167,6 +223,18 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
             }
         }
         return BattleTerrainMoveCostResult.FromEffect(maxDelta, winner);
+    }
+
+    private static bool IsIgnoredTerrainMoveCostEffect(
+        BattleTerrainEffectState effectState,
+        IReadOnlySet<StringName> ignoredTerrainSurchargeIds
+    )
+    {
+        if (effectState == null || ignoredTerrainSurchargeIds == null)
+            return false;
+        StringName terrainId = BattleTerrainRules.NormalizeTerrainId(effectState.effect_id);
+        return BattleTerrainRules.IsMoveCostSurchargeExemptible(terrainId)
+            && ignoredTerrainSurchargeIds.Contains(terrainId);
     }
 
     public bool UpsertTimedTerrainEffectFromDefinition(
@@ -1194,6 +1262,7 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
         effectState.render_overlay_id = effectDefinition.RenderOverlayId;
         effectState.overlay_priority = effectDefinition.OverlayPriority;
         effectState.display_name = effectDefinition.DisplayName;
+        effectState.effect_tags = BuildStringNameList(effectDefinition.EffectTags);
         effectState.accuracy_modifier_spec = effectDefinition.AccuracyModifierSpec?.Clone();
         effectState.does_not_stack_with_status_id = effectDefinition.DoesNotStackWithStatusId;
         effectState.does_not_stack_with_status_ids = BuildStringNameList(

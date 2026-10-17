@@ -52,6 +52,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
     private static readonly StringName FactDamageOriginKind = "damage_origin_kind";
     private static readonly StringName FactIsEquipmentGenerated = "is_equipment_generated";
     private static readonly StringName FactIsSelfDamage = "is_self_damage";
+    private static readonly StringName FactIsOpposingFaction = "is_opposing_faction";
     private static readonly StringName FactSkillDamagedTargetCount =
         "skill_damaged_target_count";
     private static readonly StringName FactSkillKilledTargetCount =
@@ -87,6 +88,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         "source_status_total_stacks";
     private static readonly StringName FactUnitDistance = "unit_distance";
     private static readonly StringName FactWeaponRangeType = "weapon_range_type";
+    private static readonly StringName FactEnteredUnitId = "entered_unit_id";
     private static readonly StringName QueryKindFact = "fact";
     private static readonly StringName QueryKindLiteral = "literal";
 
@@ -431,6 +433,17 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         if (query.FactId == FactIsSelfDamage)
         {
             value = factContext.IsSelfDamage ? 1 : 0;
+            return true;
+        }
+        if (query.FactId == FactIsOpposingFaction)
+        {
+            value = sourceUnit != null
+                && targetUnit != null
+                && sourceUnit.faction_id != ""
+                && targetUnit.faction_id != ""
+                && sourceUnit.faction_id != targetUnit.faction_id
+                    ? 1
+                    : 0;
             return true;
         }
         if (query.FactId == FactSkillDamagedTargetCount)
@@ -809,6 +822,17 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 ? subject.GetCreatureTypeTagsReadViewTyped().Tags
                 : Array.Empty<StringName>();
         }
+        if (query.FactId == "weapon_item_tags")
+        {
+            BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
+            if (subject == null)
+                return Array.Empty<StringName>();
+            BattleWeaponProjectionValues weapon = subject.GetWeaponProjectionReadViewTyped().Values;
+            if (weapon.ProfileKind != "equipped" || weapon.ItemId == "")
+                return Array.Empty<StringName>();
+            return _runtime?.GetItemDefIndexTyped()?.TryGetValue(weapon.ItemId, out ItemDefinition item) == true
+                ? item.Tags : Array.Empty<StringName>();
+        }
         if (query.FactId == FactBattleEnvironmentTag)
         {
             return factContext.BattleState?.GetEnvironmentSnapshot()?.GlobalEnvironmentTags
@@ -849,6 +873,15 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             BattleWeaponProjectionValues weaponProjection =
                 subject.GetWeaponProjectionReadViewTyped().Values;
             return ProgressionDataUtils.to_string_name(weaponProjection.RangeType);
+        }
+        if (query.QueryKind == QueryKindFact && query.FactId == FactEnteredUnitId)
+        {
+            return factContext.EnteredUnitId;
+        }
+        if (query.QueryKind == QueryKindFact && query.FactId == "weapon_profile_kind")
+        {
+            BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
+            return subject?.GetWeaponProjectionReadViewTyped().Values.ProfileKind ?? new StringName("");
         }
         IReadOnlyList<StringName> values = ResolveFactStringNameSet(
             query,

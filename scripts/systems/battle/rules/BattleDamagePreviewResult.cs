@@ -170,6 +170,14 @@ internal static class BattleDamagePreviewBranchSignature
         {
             AppendText(builder, unit.unit_id.ToString());
             AppendValue(builder, unit.BuildPlainSnapshotDetached());
+            AppendValue(builder, unit.EquipmentSpellCast?.ToPlainSnapshot());
+            AppendValue(builder, unit.pending_cast?.CostTransaction?.EquipmentSpellCast?.ToPlainSnapshot());
+            AppendValue(builder, unit.EquipmentRangedRuntimeState?.ToPlainSnapshot());
+            AppendValue(builder, unit.EquipmentRangedCommandState?.ToPlainSnapshot());
+            AppendValue(
+                builder,
+                unit.pending_cast?.CostTransaction?.EquipmentRangedCommandState?.ToPlainSnapshot()
+            );
             var charges = new List<KeyValuePair<StringName, int>>(
                 unit.GetPerBattleChargesTyped()
             );

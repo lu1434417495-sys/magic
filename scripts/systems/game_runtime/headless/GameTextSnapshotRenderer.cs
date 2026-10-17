@@ -732,6 +732,7 @@ public static class GameTextSnapshotRenderer
             $"selected_skill_entry_id={GetString(battle, "selected_skill_entry_id")}",
             $"selected_skill_id={GetString(battle, "selected_skill_id")}",
             $"selected_skill_variant_id={GetString(battle, "selected_skill_variant_id")}",
+            $"selected_equipment_spell_modifier_id={GetString(battle, "selected_equipment_spell_modifier_id")}",
             $"selected_target_coords={FormatCoordArray(GetArray(battle, "selected_target_coords"))}",
             $"selected_target_unit_ids={FormatArray(GetArray(battle, "selected_target_unit_ids"))}",
             $"selected_target_unit_count={GetInt(battle, "selected_target_unit_count")}",

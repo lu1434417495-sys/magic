@@ -29531,7 +29531,8 @@
           "type": "string",
           "enum": [
             "non_weapon",
-            "projectile_spell"
+            "projectile_spell",
+            "ranged_weapon"
           ]
         },
         "attack_resolution_mode": {
@@ -30063,7 +30064,8 @@
           "type": "string",
           "enum": [
             "non_weapon",
-            "projectile_spell"
+            "projectile_spell",
+            "ranged_weapon"
           ]
         },
         "attack_resolution_mode": {
@@ -31924,12 +31926,34 @@
         }
       }
     },
+    "StatusCompletionHealJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dice_count": {
+          "type": "integer"
+        },
+        "dice_sides": {
+          "type": "integer"
+        },
+        "flat_bonus": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dice_count",
+        "dice_sides"
+      ]
+    },
     "StatusEffectPayloadJsonDto": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "breaks_barrier_layer": {
           "type": "string"
+        },
+        "completion_heal": {
+          "$ref": "#/$defs/StatusCompletionHealJsonDto"
         },
         "source_skill_id": {
           "type": "string"

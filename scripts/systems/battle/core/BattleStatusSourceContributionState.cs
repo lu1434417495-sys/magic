@@ -107,6 +107,8 @@ internal sealed class BattleStatusSourceContributionState
         "timeline_damage_dice_sides",
         "timeline_damage_flat_bonus",
         "damage_tag",
+        "spell_damage_percent_bonus",
+        "spell_ignore_half_resistance",
     };
 
     internal BattleStatusSourceIdentity Identity { get; set; }
@@ -119,8 +121,28 @@ internal sealed class BattleStatusSourceContributionState
     internal int TimelineDamageDiceSides { get; set; }
     internal int TimelineDamageFlatBonus { get; set; }
     internal StringName DamageTag { get; set; } = "";
+    internal int SpellDamagePercentBonus { get; set; }
+    internal bool SpellIgnoreHalfResistance { get; set; }
 
     internal bool IsValid => Identity.IsValid && Stacks > 0;
+
+    internal int ApplySpellDamageBonus(int damage) =>
+        ApplySpellDamageBonus(damage, SpellDamagePercentBonus);
+
+    internal static int ApplySpellDamageBonus(int damage, int percentBonus)
+    {
+        int normalizedDamage = Math.Max(damage, 0);
+        int normalizedBonus = Math.Max(percentBonus, 0);
+        return normalizedDamage <= 0 || normalizedBonus <= 0
+            ? normalizedDamage
+            : Math.Max(
+                (int)Math.Round(
+                    normalizedDamage * (100.0 + normalizedBonus) / 100.0,
+                    MidpointRounding.AwayFromZero
+                ),
+                0
+            );
+    }
 
     internal BattleStatusSourceContributionState Duplicate() =>
         new()
@@ -135,6 +157,8 @@ internal sealed class BattleStatusSourceContributionState
             TimelineDamageDiceSides = TimelineDamageDiceSides,
             TimelineDamageFlatBonus = TimelineDamageFlatBonus,
             DamageTag = DamageTag,
+            SpellDamagePercentBonus = SpellDamagePercentBonus,
+            SpellIgnoreHalfResistance = SpellIgnoreHalfResistance,
         };
 
     internal Dictionary<string, object> BuildSnapshotPlain() =>
@@ -152,6 +176,8 @@ internal sealed class BattleStatusSourceContributionState
             ["timeline_damage_dice_sides"] = Math.Max(TimelineDamageDiceSides, 0),
             ["timeline_damage_flat_bonus"] = Math.Max(TimelineDamageFlatBonus, 0),
             ["damage_tag"] = DamageTag.ToString(),
+            ["spell_damage_percent_bonus"] = Math.Max(SpellDamagePercentBonus, 0),
+            ["spell_ignore_half_resistance"] = SpellIgnoreHalfResistance,
         };
 
     internal static bool TryFromDictionary(
@@ -185,6 +211,8 @@ internal sealed class BattleStatusSourceContributionState
             || !TryReadInt(payload, "timeline_damage_dice_sides", out int diceSides)
             || !TryReadInt(payload, "timeline_damage_flat_bonus", out int flatBonus)
             || !TryReadStringName(payload, "damage_tag", out StringName damageTag)
+            || !TryReadInt(payload, "spell_damage_percent_bonus", out int spellDamagePercentBonus)
+            || !TryReadBool(payload, "spell_ignore_half_resistance", out bool spellIgnoreHalfResistance)
         )
         {
             return false;
@@ -201,6 +229,7 @@ internal sealed class BattleStatusSourceContributionState
             || diceCount < 0
             || diceSides < 0
             || flatBonus < 0
+            || spellDamagePercentBonus < 0
             || (diceCount == 0) != (diceSides == 0)
             || (nextTickAtTu > 0 && tickIntervalTu <= 0)
         )
@@ -219,6 +248,8 @@ internal sealed class BattleStatusSourceContributionState
             TimelineDamageDiceSides = diceSides,
             TimelineDamageFlatBonus = flatBonus,
             DamageTag = damageTag,
+            SpellDamagePercentBonus = spellDamagePercentBonus,
+            SpellIgnoreHalfResistance = spellIgnoreHalfResistance,
         };
         return true;
     }
@@ -245,6 +276,15 @@ internal sealed class BattleStatusSourceContributionState
         if (!payload.ContainsKey(key) || payload[key].VariantType != Variant.Type.Int)
             return false;
         value = payload[key].AsInt32();
+        return true;
+    }
+
+    private static bool TryReadBool(GDictionary payload, string key, out bool value)
+    {
+        value = false;
+        if (!payload.ContainsKey(key) || payload[key].VariantType != Variant.Type.Bool)
+            return false;
+        value = payload[key].AsBool();
         return true;
     }
 }

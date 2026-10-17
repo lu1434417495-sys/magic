@@ -19,6 +19,7 @@ public partial class run_damage_application_projection_regression : LifecycleTes
             TestStateMayHaveChangedRecomputesProjectionAfterHookSideEffects();
             TestPreviewAndSuppressedInputsDoNotInvokeHook();
             TestDeathPreventionAndMinHpSemanticsRemainUnchanged();
+            TestOptionalEquipmentTraceDefaults();
         }
         catch (Exception ex)
         {
@@ -26,6 +27,22 @@ public partial class run_damage_application_projection_regression : LifecycleTes
         }
 
         RequestTestExit(_test.Finish("Damage application projection regression"));
+    }
+
+    private void TestOptionalEquipmentTraceDefaults()
+    {
+        using var payload = new GDictionary { ["damage_tag"] = "fire", ["damage"] = 7 };
+        DamageEventResult direct = AttackEffectResolutionResultReader.ReadDamageEventPayload(payload);
+        _test.Eq(direct.EquipmentSourceKey, "", "Direct damage without equipment trace has an empty source key.");
+        _test.Eq(direct.ParentDamagePackageId, 0L, "Direct damage without equipment trace has no parent package.");
+        _test.False(direct.IsEquipmentFollowup, "Direct damage without equipment trace remains a native event.");
+        _test.Eq(direct.HpDamage, 7, "Optional equipment trace cannot disrupt direct damage decoding.");
+        payload["equipment_source_key"] = "";
+        _test.Eq(AttackEffectResolutionResultReader.ReadDamageEventPayload(payload).EquipmentSourceKey, "",
+            "Explicit empty equipment source key also remains safe.");
+        payload["equipment_source_key"] = "instance:test::binding:test";
+        _test.Eq(AttackEffectResolutionResultReader.ReadDamageEventPayload(payload).EquipmentSourceKey,
+            "instance:test::binding:test", "Present equipment source key retains its full provenance.");
     }
 
     private void TestNullHookPreservesLegacyShieldAndHpApplication()

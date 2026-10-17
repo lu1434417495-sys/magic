@@ -14,6 +14,8 @@ internal readonly record struct BattleHeightDeltaResult(
 
 public sealed class BattleGridService : IDisposable
 {
+    internal Action<BattleState, BattleUnitState> UnitPositionCommitted { get; set; }
+    internal void NotifyUnitPositionCommitted(BattleState state, BattleUnitState unit) => UnitPositionCommitted?.Invoke(state, unit);
     private static readonly StringName JumpStrengthAttribute = "strength";
     private const int MinRuntimeHeight = BattleCellState.MinRuntimeHeight;
     private const int MaxRuntimeHeight = BattleCellState.MaxRuntimeHeight;
@@ -1181,7 +1183,7 @@ public sealed class BattleGridService : IDisposable
         Vector2I from_coord,
         Vector2I to_coord,
         int max_move_points,
-        Func<BattleUnitState, Vector2I, int> move_cost_provider
+        Func<BattleUnitState, Vector2I, Vector2I, int> move_cost_provider
     )
     {
         return ResolveUnitMovePathTypedCore(
@@ -1200,7 +1202,7 @@ public sealed class BattleGridService : IDisposable
         Vector2I from_coord,
         Vector2I to_coord,
         int max_move_points,
-        Func<BattleUnitReadView, Vector2I, int> move_cost_provider
+        Func<BattleUnitReadView, Vector2I, Vector2I, int> move_cost_provider
     )
     {
         return ResolveUnitMovePathTypedCore(
@@ -1219,7 +1221,7 @@ public sealed class BattleGridService : IDisposable
         Vector2I from_coord,
         Vector2I to_coord,
         int max_move_points,
-        Func<BattleUnitReadView, Vector2I, int> move_cost_provider
+        Func<BattleUnitReadView, Vector2I, Vector2I, int> move_cost_provider
     )
     {
         if (state == null)
@@ -1285,7 +1287,7 @@ public sealed class BattleGridService : IDisposable
                 int stepCost = GetUnitMoveCost(state, unitView, neighborCoord);
                 if (move_cost_provider != null)
                 {
-                    stepCost = move_cost_provider.Invoke(unitView, neighborCoord);
+                    stepCost = move_cost_provider.Invoke(unitView, currentCoord, neighborCoord);
                 }
                 int nextCost = currentCost + stepCost;
                 if (
@@ -1364,7 +1366,7 @@ public sealed class BattleGridService : IDisposable
         Vector2I from_coord,
         Vector2I to_coord,
         int max_move_points,
-        Func<BattleUnitState, Vector2I, int> move_cost_provider
+        Func<BattleUnitState, Vector2I, Vector2I, int> move_cost_provider
     )
     {
         if (state == null)
@@ -1430,7 +1432,7 @@ public sealed class BattleGridService : IDisposable
                 int stepCost = GetUnitMoveCost(state, unit_state, neighborCoord);
                 if (move_cost_provider != null)
                 {
-                    stepCost = move_cost_provider.Invoke(unit_state, neighborCoord);
+                    stepCost = move_cost_provider.Invoke(unit_state, currentCoord, neighborCoord);
                 }
                 int nextCost = currentCost + stepCost;
                 if (
@@ -1607,7 +1609,7 @@ public sealed class BattleGridService : IDisposable
         BattleUnitState unit_state,
         Vector2I from_coord,
         int max_path_cost,
-        Func<BattleUnitState, Vector2I, int> move_cost_provider
+        Func<BattleUnitState, Vector2I, Vector2I, int> move_cost_provider
     )
     {
         return BuildUnitMovePathTreeCore(
@@ -1624,7 +1626,7 @@ public sealed class BattleGridService : IDisposable
         BattleUnitState unit_state,
         Vector2I from_coord,
         int max_path_cost,
-        Func<BattleUnitState, Vector2I, int> move_cost_provider
+        Func<BattleUnitState, Vector2I, Vector2I, int> move_cost_provider
     )
     {
         if (state == null || unit_state == null || !IsInside(state, from_coord))
@@ -1663,7 +1665,7 @@ public sealed class BattleGridService : IDisposable
                 int stepCost = GetUnitMoveCost(state, unit_state, neighborCoord);
                 if (move_cost_provider != null)
                 {
-                    stepCost = move_cost_provider.Invoke(unit_state, neighborCoord);
+                    stepCost = move_cost_provider.Invoke(unit_state, currentCoord, neighborCoord);
                 }
                 int nextCost = currentCost + stepCost;
                 if (nextCost > sanitizedMaxPathCost)
@@ -1949,7 +1951,8 @@ public sealed class BattleGridService : IDisposable
         BattleState state,
         BattleUnitState unit_state,
         Vector2I target_coord,
-        bool ignore_height = false
+        bool ignore_height = false,
+        bool notifyPosition = true
     )
     {
         if (state == null || unit_state == null)
@@ -1974,6 +1977,7 @@ public sealed class BattleGridService : IDisposable
             mark_revision: false
         );
         state.MarkMovementGeometryChanged();
+        if (notifyPosition) NotifyUnitPositionCommitted(state, unit_state);
         return true;
     }
 

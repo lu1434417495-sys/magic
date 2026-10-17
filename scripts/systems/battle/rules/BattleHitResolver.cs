@@ -434,6 +434,14 @@ public class BattleHitResolver : IDisposable
             + situationalAttackPenalty;
         int hitRatePercent = _compute_hit_rate_percent(requiredRoll);
         int displayRequiredRoll = _get_display_required_roll(requiredRoll);
+        int critThreshold = Math.Clamp(
+            FateAttackFormula.CalcCritThreshold(
+                _get_hidden_luck_at_birth(active_unit),
+                _get_faith_luck_bonus(active_unit)
+            ) - (defense_adjustment?.NaturalD20CritThresholdReduction ?? 0),
+            2,
+            NATURAL_HIT_ROLL
+        );
         string facingText = facingPenalty > 0
             ? $"；{(attackSide == BattleAttackSide.Rear ? "背击" : "侧击")} AC -{facingPenalty}" : "";
         return new AttackCheckInput(
@@ -453,6 +461,7 @@ public class BattleHitResolver : IDisposable
             successRatePercent: hitRatePercent,
             naturalOneAutoMiss: true,
             naturalTwentyAutoHit: true,
+            critThreshold: critThreshold,
             previewText: $"{hitRatePercent}%（{_format_required_roll_text(requiredRoll)}{facingText}）"
         );
     }
@@ -480,6 +489,10 @@ public class BattleHitResolver : IDisposable
             target_unit,
             AttributeService.ToStringName(AttributeIdKind.ArmorClass),
             0
+        );
+        targetArmorClass = (int)Math.Min(
+            (long)targetArmorClass + (defense_adjustment?.ArmorClassBonus ?? 0),
+            int.MaxValue
         );
         targetArmorClass -= GetArmorBreakPenalty(target_unit);
         targetArmorClass = _apply_attack_defense_adjustment(
@@ -901,10 +914,12 @@ public class BattleHitResolver : IDisposable
             CritLocked = critLocked,
             CritGateDie = critGateDie,
             FumbleLowEnd = FateAttackFormula.CalcFumbleLowEnd(effectiveLuck),
-            CritThreshold = FateAttackFormula.CalcCritThreshold(
-                hiddenLuckAtBirth,
-                faithLuckBonus
-            ),
+            CritThreshold = attack_check.CritThreshold > 0
+                ? attack_check.CritThreshold
+                : FateAttackFormula.CalcCritThreshold(
+                    hiddenLuckAtBirth,
+                    faithLuckBonus
+                ),
             RequiredRoll = requiredRoll,
             DisplayRequiredRoll =
                 attack_check.DisplayRequiredRoll != 0
@@ -1584,10 +1599,12 @@ public class BattleHitResolver : IDisposable
             UnitBaseAttributes.EffectiveLuckMax
         );
         int critGateDie = FateAttackFormula.CalcCritGateDieSize(effectiveLuck, isDisadvantage);
-        int critThreshold = FateAttackFormula.CalcCritThreshold(
-            hiddenLuckAtBirth,
-            faithLuckBonus
-        );
+        int critThreshold = attack_check.CritThreshold > 0
+            ? attack_check.CritThreshold
+            : FateAttackFormula.CalcCritThreshold(
+                hiddenLuckAtBirth,
+                faithLuckBonus
+            );
         int fumbleLowEnd = FateAttackFormula.CalcFumbleLowEnd(effectiveLuck);
         bool critLocked = BattleFateAttackRules.IsAttackCritLocked(active_unit);
         int successRatePercent = _compute_fate_attack_success_rate_percent(
