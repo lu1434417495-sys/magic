@@ -143,18 +143,19 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 2 暗影刺客（`shadow_assassin_set`）
 
-- **拓扑：节奏/诡术 `2/3/6/9/10`。** 低档建立潜行和走位，真正“无形”留到满套；AC6 的低防底盘允许条件爆发，但不允许脱离隐匿条件常驻生效。
+- **v2已落地，2026-10-18。** 世界唯一传奇十件套 **无声之刃·第二十七次寂静** 已按 `2/3/6/9/10` 拓扑进入生产内容；保留十个批准ID、槽位和116000总基础价格。当前字段、typed owner、保存边界与回归入口见[当前实现](../../design/progression/shadow_assassin_set.md)，设计推导与成长算例保留在[专项详细设计](../../proposals/inventory/shadow_assassin_set_detailed_design.md)。
 
 | 阈值 | 准确 set-bonus layer |
 |---:|---|
-| 2 | `check(stealth,+2)`；dim/dark 环境再 +1，使用 `shadow_stealth_bonus` 最高档，不与同类单件值相加。 |
-| 3 | 每个自身行动第一次从敌人威胁边缘移出时，可忽略 1 次 opportunity attack；120 TU 冷却。 |
-| 6 | hidden/invisible 时，每个 attack command 的第一个 qualifying melee primary direct segment 额外 +1D6 negative_energy；效果提交后解除由该来源提供的 hidden。 |
-| 9 | 击杀敌人后，若当前位置具备正式 cover 或 dim/dark，可立即进入 hidden；`shadow_reentry` 120 TU 冷却，不能在无掩体明处凭空隐身。 |
-| 10 | **无形刺客**：主动 2 AP，每场战斗 1 次，180 TU；移动可穿过单位占用格但不得结束于非法格，不触发 opportunity attack；隐匿首段骰替换为 +2D6 negative_energy，击杀可按 9 件规则重新 hidden。 |
+| 2 | **夜刃誓约**：`agility +2`（属性值）；独立 `shadow_set_stealth_bonus +2`，与单件隐匿最高档相加。 |
+| 3 | **掠影步**：1 AP、0 MP，向曼哈顿4格内、完整占地可观察的合法空位安全传送，60 TU冷却且每正常行动最多一次；不穿墙、不自动攻击。 |
+| 6 | **无声处刑**：每正常行动一次，主动近战的首个合格命中主直接段附加 `N D6 + A` negative_energy；条件为未被察觉的hidden、正式invisible或真实背面。人物总等级1–4/5–10/11–16/17–20时N=2/3/4/5，20以上封顶；A=max(当前敏捷调整值,0)。替换皮甲1D6，不随暴击翻倍。 |
+| 9 | **收刀入影**：0 AP、0 MP，120 TU冷却，获得60 TU魔法隐形；不依赖环境、击杀或藏锋检定。 |
+| 10 | **第二十七次寂静**：1 AP、每战一次、240 TU；立即影遁60 TU，背刺升级为 `(N+1)D6 + 2A`，掠影步降0 AP但保留原冷却/每行动限额；普通逐格移动可穿单位且不能停在占用格。每正常行动首次背刺造成敌方实际HP损失、根命令及原有反应排空后，影遁60 TU。 |
 
-- **单件交互**：所有“隐匿/隐形首击”伤害进入 `shadow_hidden_opener_die`，只取最高骰；单件击杀隐藏与 9/10 件共享 `shadow_reentry` 冷却，不生成两次隐藏。单件主动隐形仍保留自己的 usage，但同一时刻只保留剩余 TU 最长的 hidden/invisible 状态。
-- **Typed owner / gap**：light/cover/hidden facts、weapon range type、damage origin、kill reaction、movement edge/OA 和 form status；当前均无完整 set source 贯通。
+- **单件交互**：单件隐匿在 `shadow_stealth_bonus` 内取最高；套装+2独立相加，满套亮处+5、暗处+7，不含敏捷。皮甲/六件/十件在 `shadow_hidden_opener_die` 内按100/200/300择一完整包；只有皮甲时按每条合格主动近战命令一次，六件与十件改为每正常行动一次，高档消费后本行动不回落皮甲再触发。软靴免借机保留，不重复计作新套装收益。影遁共享效果组、刷新至当前TU+60不叠时长；十件不刷新九件120 TU冷却，形态启停/换装也不刷新行动额度。
+- **反制与信息**：主动攻击/进攻性施法先冻结资格再揭示；相邻1格且有LOS的敌人自动定位，可锁定但攻击劣势；6格1 AP搜索检定成功可定位，定位不等于移除隐形。范围真实HP伤害和驱散可揭示。普通hidden与invisible分别拥有语义，不能互为别名；本套不额外授予隐形进攻命中加值。
+- **Typed owner**：局部光照、hidden/invisible与观察投影、人物等级成长附伤、accepted正常行动额度、根命令后置、影步条件AP、移动借机、穿单位和来源绑定形态已贯通正式战斗owner。0 AP主动只在本人正常可操作阶段提交；根命令自动影遁可在最后AP用完后、行动结束前执行。
 
 ### Set 3 霜冻守望者（`frost_warden_set`）
 
@@ -286,6 +287,8 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 - **Typed owner / gap**：P0 member identity、night、roll transaction、lethal ordering、calendar/month usage、intent preview、AI。身份未解决前状态一律 `blocked-planned`。
 
 ### Set 12 毒蛇之吻（`vipers_kiss_set`）
+
+> 2026-10-18：以下为已被加强版替代的历史重设方案。正式套装名为「蛇母遗赠·万毒归一」；当前效果及落地边界见[实现文档](../../design/progression/vipers_kiss_set.md)，不能与下表旧数值叠加。
 
 - **拓扑：稳步循环 `2/4/6/8/10`。** 先防毒、再施毒、利用 poisoned、展开毒雾，最终让毒伤反转；骰数、aura 半径和转化率全部使用最高档替换。
 
@@ -694,7 +697,7 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ## Claim status
 
-- `GS01-34-MEMBERS`：mixed；Set 4 已按显式 10-member 清单注册，Set 29 已按批准的 6-member 例外注册；Set 11 因跨套 ID/tag 冲突为 blocked，其余清单仍需未来 registry/resource 校验落地。
-- `GS01-34-TOPOLOGY`：mixed；Set 4 已有正式 `3/6/9/10` JSON，Set 29 已有正式 `2/4/6` JSON，其他条目仍是主题驱动的 planned content redesign。
-- `GS01-34-RUNTIME`：mixed；Set 4 与 Set 29 已接入各自的正式 typed owner，其余条目不能从这些实现推断为已落地。
+- `GS01-34-MEMBERS`：mixed；Set 2与Set 4已按显式10-member清单注册，Set 29已按批准的6-member例外注册；Set 11因跨套ID/tag冲突为blocked，其余清单仍需未来registry/resource校验落地。
+- `GS01-34-TOPOLOGY`：mixed；Set 2已有正式`2/3/6/9/10` JSON，Set 4已有正式`3/6/9/10` JSON，Set 29已有正式`2/4/6` JSON，其他条目仍是主题驱动的planned content redesign。
+- `GS01-34-RUNTIME`：mixed；Set 2、Set 4与Set 29已接入各自的正式typed owner，其余条目不能从这些实现推断为已落地。
 - `GS01-34-BALANCE`：document-calibrated；已按冻结十件总价/静态底盘保守、标准或补强分档，但尚未通过正式同级战斗模拟。

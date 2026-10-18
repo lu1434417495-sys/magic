@@ -16,6 +16,10 @@
 | 血骑士 `blood_knight_set` | 6 件，2/4/6，普通高级装备 | [`blood_knight_set.md`](blood_knight_set.md) |
 | 亡灵收割者 `death_reaper_set` | 8 件，2/4/6/8，锚点唯一 | [`death_reaper_set.md`](death_reaper_set.md) |
 | 灰烬之环·不灭薪火 `flame_mage_set` | 10 件，3/6/9/10，世界唯一 | [`flame_mage_set.md`](flame_mage_set.md) |
+| 无声之刃·第二十七次寂静 `shadow_assassin_set` | 10 件，2/3/6/9/10，世界唯一 | [`shadow_assassin_set.md`](shadow_assassin_set.md)，2026-10-18接入 |
+| 晨曦之手·最后的黎明 `dawn_paladin_set` | 10 件，2/5/8/10，世界唯一 | [`dawn_paladin_set.md`](dawn_paladin_set.md)，2026-10-18接入 |
+| 蛇母遗赠·万毒归一 `vipers_kiss_set` | 10 件，2/4/6/8/10，世界唯一 | [`vipers_kiss_set.md`](vipers_kiss_set.md)，加强版战斗内容与验证边界 |
+| 铁誓军团·最后一道城墙 `iron_bulwark_set` | 10 件，4/6/8/10，世界唯一 | [`iron_bulwark_set.md`](iron_bulwark_set.md)，2026-10-18已落地，19个专项及相关runner与两项原生呈现通过 |
 
 > 风暴行者 `storm_walker_set`：十件、3/5/7/10、世界唯一；已接入正式内容，集成验收状态见 [专项文档](storm_walker_set.md)。
 
@@ -118,6 +122,14 @@ gear-set JSON
 随机装备在战斗层只冻结 `item_id / quantity / drop_luck` typed request，不预生成实例；`GameRuntimeBattleLootCommitService` 在同时拥有 world-pool checkpoint、仓库容量和失败回滚的事务边界选择唯一原实例或调用普通装备生成器。商店刷新和普通随机装备掉落的凤凰注入概率当前均为 `5%`；若随机掉落明确请求凤凰成员，则只从 reserve 取对应原实例，池中不存在时不会回退到普通装备生成器复制一件。
 
 旧存档缺少可选 `unique_equipment_pool` 字段时仍按原形加载，且不会回填凤凰套装。读取存档时只校验该字段自身的当前结构，不扫描玩家仓库、角色装备或其他存档位置，也不做全局去重；玩家手工修改存档制造出的额外凤凰实例允许保留，不属于系统唯一生成保证。
+
+## 随机获取与战斗次数（2026-10-19）
+
+- 新世界唯一池按注册套装的正式成员定义与 `world_unique_equipment` tag 收集实例，不要求每套恰好十件。九套十件签名套之外纳入龙鳞四件、亡灵收割者长袍一件；当前共 95 件。沿用随机商店与装备掉落转移，不设置角色等级门槛，也不向既有世界补发实例。
+- 血骑士六件、亡灵收割者其余七件进入城市市场与大拍卖行的随机货池。亡灵套仅长袍唯一：其余成员不能因套装已注册而被唯一掉落分支拦截。
+- 装备授予技能和致死拦截的每战限次由 `BattleState` 的实例账本拥有，跨角色转移不恢复次数；分离预览复制该账本。月/日额度继续随装备实例持久化。
+- 战斗 HUD 与角色信息的套装动作摘要读取同一战场账本，消耗后递减，耗尽时显示不可用；非战斗摘要描述下一场的完整额度。摘要的可用性描述次数，不替代正式技能的目标与状态校验。
+- 对应回归：`run_gear_set_battle_usage_summary_regression.cs`、`run_high_tier_set_acquisition_regression.cs`，以及下列各套装运行时回归。
 
 ## 代表性回归
 

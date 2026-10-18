@@ -229,7 +229,7 @@ attribute_modifiers = [
 
 **套装主题**：屠龙者公会「龙血誓言」历代精英的战利品熔铸而成。每一代屠龙者都会将猎获的龙鳞贡献给公会，由大师铁匠锻造成装备。集齐四件时，穿戴者获得「龙血沸腾」——对龙类敌人伤害提升，且免疫对应龙种的吐息伤害。
 
-> **实现口径**：主题句中的“免疫吐息”以 `set_bonus_design.md` 的详细规则“dragon breath 获得 `half` mitigation tier”为准。本文旧片段中的 `resistance_fire/cold/lightning +15/+5` 与当前抗性 schema 冲突，数值直接废止，不换算为百分比或固定 DR；正式内容按“抗性 = `half`、免疫 = `immune`、弱点 = `double`”写入 trait `damage_resistance_entries`，其中 `cold` 归一化为 `freeze`。四件基础属性、每件“特殊效果（设计预留）”以及 2/4 件套效果均属于完整交付范围；相同的 `half` 不重复乘算。龙鳞套只在角色 10 级以后进入获取区间，具体是 10–12、15–17 还是 18–20 级档由正式获取内容冻结。字段归一化、叠加规则和缺失接口见 [龙鳞铠甲套装完整落地方案](../../proposals/inventory/dragon_scale_set_full_landing.md)。
+> **实现口径**：主题句中的“免疫吐息”以 `set_bonus_design.md` 的详细规则“dragon breath 获得 `half` mitigation tier”为准。本文旧片段中的 `resistance_fire/cold/lightning +15/+5` 与当前抗性 schema 冲突，数值直接废止，不换算为百分比或固定 DR；正式内容按“抗性 = `half`、免疫 = `immune`、弱点 = `double`”写入 trait `damage_resistance_entries`，其中 `cold` 归一化为 `freeze`。四件基础属性、每件“特殊效果（设计预留）”以及 2/4 件套效果均属于完整交付范围；相同的 `half` 不重复乘算。2026-10-19 确认龙鳞套随机获取、不控制等级，四件接入新世界唯一装备池。字段归一化、叠加规则和缺失接口见 [龙鳞铠甲套装完整落地方案](../../proposals/inventory/dragon_scale_set_full_landing.md)。
 
 **历史渊源**：龙血誓言的创始人「第一屠龙者」西格德，原本是一位被龙焰烧毁家园的孤儿。他在废墟中捡到了一片龙鳞，发现龙焰无法烧毁龙鳞本身——"如果龙的武器无法伤害龙，那就用龙来对抗龙。"
 
@@ -337,6 +337,8 @@ attribute_modifiers = [
 ---
 
 ## 套装九：铁壁要塞（Iron Bulwark）
+
+> **实现状态（2026-10-18）**：Set 9 已按“铁誓军团·最后一道城墙”方案落地，19个独立专项及相关runner通过严格生命周期验收，两项Vulkan原生呈现检查通过。当前数值和行为以[铁壁要塞当前实现](../../design/progression/iron_bulwark_set.md)为准；本节旧字段和长描述保留为作者来源记录。军旗旧稿的“站起检定优势”因没有正式消费入口而暂缓，不能视为已实现。
 
 > *"最好的攻击是坚不可摧的防守。让敌人在你的盾墙上撞碎自己。"*
 
