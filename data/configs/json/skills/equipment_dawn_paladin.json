@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_dawn_paladin",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_dawn_paladin_dread",
+      "icon_id": "mage_sunflare_bomb",
+      "display_name": "黎明威压",
+      "description": "2 AP，每世界日一次。自身 6 格内至多 4 名邪魔或亡灵敌人进行意志豁免：失败承受 3D8 光耀伤害并恐惧 60 TU，成功承受一半伤害。没有合法目标时不消耗行动力与次数；恐惧免疫不免疫光耀伤害。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "dawn_paladin_set",
+        "gear_set",
+        "damage",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_dawn_paladin_dread",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 6,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "duration_tu": 60,
+            "payload": {},
+            "damage_tag": "radiant",
+            "damage_tags": [
+              "radiant"
+            ],
+            "dice_count": 3,
+            "dice_sides": 8,
+            "effect_target_team_filter": "enemy",
+            "save_dc_bonus": 2,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "willpower",
+            "save_ability": "willpower",
+            "save_failure_status_id": "frightened",
+            "save_partial_on_success": true,
+            "save_tag": "magic"
+          }
+        ],
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "dawn_paladin_set",
+          "gear_set",
+          "damage",
+          "control"
+        ],
+        "required_target_creature_type_tags": [
+          "fiend",
+          "undead"
+        ],
+        "target_selection_mode": "nearby_units",
+        "min_target_count": 1,
+        "max_target_count": 4,
+        "allow_repeat_target": false,
+        "selection_order_mode": "stable"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_dawn_paladin_avatar",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "晨光化身",
+      "description": "2 AP，每世界日一次。进入晨光化身 300 TU，并为 3 格内至多 4 名存活友方授予临时生命。化身期间强化反邪攻击、团队豁免与自身光耀伤害。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "dawn_paladin_set",
+        "gear_set",
+        "buff"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_dawn_paladin_avatar",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "dawn_paladin_set",
+          "gear_set",
+          "buff"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

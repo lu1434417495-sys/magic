@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "dawn_paladin_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "dawn_paladin_set",
+      "display_name": "晨曦之手·最后的黎明",
+      "description": "十件世界唯一传奇装备，套装阈值为2/5/8/10件。",
+      "member_item_ids": [
+        "armor_dawn_paladin_helm",
+        "armor_dawn_paladin_body",
+        "armor_dawn_paladin_hands",
+        "armor_dawn_paladin_feet",
+        "acc_dawn_paladin_cloak_1",
+        "acc_dawn_paladin_necklace_1",
+        "acc_dawn_paladin_ring_1_1",
+        "acc_dawn_paladin_ring_2_1",
+        "acc_dawn_paladin_trinket_1",
+        "acc_dawn_paladin_badge_1"
+      ],
+      "usage_anchor_item_id": "armor_dawn_paladin_helm",
+      "thresholds": [
+        {
+          "threshold_id": "dawns_whisper",
+          "required_piece_count": 2,
+          "display_name": "黎明的低语",
+          "description": "六类属性豁免+1，最大MP+10%。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [
+            {"attribute_id":"mp_max","mode":"percent","value":10,"value_per_rank":0}
+          ],
+          "granted_trait_ids": ["gear_set.dawn_paladin.2.dawns_whisper"]
+        },
+        {
+          "threshold_id": "dawn_watch",
+          "required_piece_count": 5,
+          "display_name": "黎明守望",
+          "description": "2格动态光环：自身与存活友方对恐惧/魅惑豁免+2，对恶魔/亡灵攻击检定+1。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.dawn_paladin.5.dawn_watch"]
+        },
+        {
+          "threshold_id": "martyr_rescue",
+          "required_piece_count": 8,
+          "display_name": "殉道救援",
+          "description": "每场战斗一次：自身或2格内友方受到敌方伤害后，生命值从至少40%跌至40%以下且仍存活，为2格内至多4名存活友方各提供40至120点临时生命，持续180 TU。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.dawn_paladin.8.martyr_rescue"]
+        },
+        {
+          "threshold_id": "eternal_oath",
+          "required_piece_count": 10,
+          "display_name": "永明誓约／晨光化身",
+          "description": "2格内友方攻击与全部豁免+1。每日一次可用2 AP开启晨光化身，持续300 TU：3格内友方对恶魔/亡灵攻击+2、全部豁免+2；自身光耀附伤提升为2D8，对恶魔/亡灵为3D8。启动时为3格内至多4名友方各提供60至160点临时生命。同组光环与附伤取最高。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.dawn_paladin.10.eternal_oath"]
+        }
+      ]
+    }
+  ]
+}

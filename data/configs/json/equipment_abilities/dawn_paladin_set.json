@@ -1,0 +1,1401 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "dawn_paladin_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment.dawn_paladin_set",
+      "schema_version": 1,
+      "load_order": 80,
+      "dependencies": [],
+      "bindings": [
+        {
+          "binding_id": "dawn_paladin_helm_fiend_attack",
+          "trait_id": "equipment.dawn_paladin.helm",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "dawn.helm.attack",
+              "replacement_group_id": "dawn_attack_blessing",
+              "radius": 0,
+              "attack_bonus": 1,
+              "save_bonus": 0,
+              "self_only": true,
+              "attack_target_creature_tags": [
+                "fiend",
+                "undead"
+              ]
+            },
+            {
+              "aura_id": "dawn.helm.dawn_attack",
+              "replacement_group_id": "dawn_attack_blessing",
+              "radius": 0,
+              "attack_bonus": 2,
+              "save_bonus": 0,
+              "self_only": true,
+              "attack_target_creature_tags": [
+                "fiend",
+                "undead"
+              ],
+              "environment_tag": "dawn"
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_body_martyr_light",
+          "trait_id": "equipment.dawn_paladin.body",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "temporary_hit_points": [
+            {
+              "profile_id": "dawn.body.rescue",
+              "trigger": "damage_threshold",
+              "radius": 2,
+              "max_targets": 4,
+              "threshold_percent": 25,
+              "trigger_self_only": true,
+              "target_max_hp_percent": 12,
+              "attribute_modifier_id": "willpower_modifier",
+              "attribute_multiplier": 2,
+              "attribute_maximum": 8,
+              "minimum": 25,
+              "maximum": 80,
+              "duration_tu": 180,
+              "replacement_group_id": "dawn_martyr_rescue",
+              "priority": 100,
+              "granted_action_id": "",
+              "usage_key": "dawn.body.rescue",
+              "usage_period": "per_world_day",
+              "max_uses": 1,
+              "per_battle_scope_id": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_hands_radiant_strike",
+          "trait_id": "equipment.dawn_paladin.hands",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.dawn.hands",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.dawn.is_opposing_faction.true",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": true,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.dawn.hands",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": false,
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "subtract": false,
+                    "replacement_group_id": "dawn_radiant_damage",
+                    "replacement_priority": 10,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "melee_only": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "dawn_paladin_feet_charge_extension",
+          "trait_id": "equipment.dawn_paladin.feet",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "charge_range_bonus": 2
+        },
+        {
+          "binding_id": "dawn_paladin_feet_charge_radiance",
+          "trait_id": "equipment.dawn_paladin.feet",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.dawn.feet",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.dawn.is_opposing_faction.true",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": true,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.dawn.feet",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": false,
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "subtract": false,
+                    "replacement_group_id": "dawn_radiant_damage",
+                    "replacement_priority": 20,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "melee_only": true,
+                    "require_charge_opportunity": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "dawn_paladin_ring_1_fiend_radiance",
+          "trait_id": "equipment.dawn_paladin.ring_1",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.dawn.ring1",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.dawn.is_opposing_faction.true",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": true,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": [
+                  {
+                    "mode": "any",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.dawn.creature_type_tags.fiend",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "fiend"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.dawn.creature_type_tags.undead",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "undead"
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  }
+                ]
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.dawn.ring1",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": false,
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "subtract": false,
+                    "replacement_group_id": "dawn_radiant_damage",
+                    "replacement_priority": 20,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "dawn_paladin_ring_2_save_reroll",
+          "trait_id": "equipment.dawn_paladin.ring_2",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "save_modifiers": [
+            {
+              "modifier_id": "dawn.ring2.reroll",
+              "required_damage_tags": [],
+              "source_team_filter": "any",
+              "grant_advantage": false,
+              "reroll_on_failure": true,
+              "priority": 100,
+              "usage_period": "per_battle",
+              "max_uses": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_trinket_checks",
+          "trait_id": "equipment.dawn_paladin.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "dawn.trinket.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": "dawn_paladin_persuasion"
+            },
+            {
+              "modifier_id": "dawn.trinket.religion",
+              "kind": "ability_check_bonus",
+              "check_kind": "religion",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_trinket_dawn_blessing",
+          "trait_id": "equipment.dawn_paladin.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "dawn.trinket.attack",
+              "replacement_group_id": "dawn_attack_blessing",
+              "radius": 3,
+              "attack_bonus": 1,
+              "save_bonus": 0,
+              "environment_tag": "dawn"
+            },
+            {
+              "aura_id": "dawn.trinket.save",
+              "replacement_group_id": "dawn_save_blessing",
+              "radius": 3,
+              "attack_bonus": 0,
+              "save_bonus": 1,
+              "environment_tag": "dawn"
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_trinket_dread",
+          "trait_id": "equipment.dawn_paladin.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.dawn_paladin.dread",
+              "granted_kind": "skill",
+              "skill_id": "equipment_dawn_paladin_dread",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "dawn_paladin_badge_checks",
+          "trait_id": "equipment.dawn_paladin.badge",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "dawn.badge.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": "dawn_paladin_persuasion"
+            },
+            {
+              "modifier_id": "dawn.badge.intimidation",
+              "kind": "ability_check_bonus",
+              "check_kind": "intimidation",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_5_watch_aura",
+          "trait_id": "gear_set.dawn_paladin.5.dawn_watch",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "dawn.watch.attack",
+              "replacement_group_id": "dawn_attack_blessing",
+              "radius": 2,
+              "attack_bonus": 1,
+              "save_bonus": 0,
+              "attack_target_creature_tags": [
+                "fiend",
+                "undead"
+              ]
+            },
+            {
+              "aura_id": "dawn.watch.save",
+              "replacement_group_id": "dawn_save_blessing",
+              "radius": 2,
+              "attack_bonus": 0,
+              "save_bonus": 2,
+              "save_tags": [
+                "frightened",
+                "charm",
+                "dragon_frightful_presence"
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_8_martyr_rescue",
+          "trait_id": "gear_set.dawn_paladin.8.martyr_rescue",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "temporary_hit_points": [
+            {
+              "profile_id": "dawn.eight.rescue",
+              "trigger": "damage_threshold",
+              "radius": 2,
+              "max_targets": 4,
+              "threshold_percent": 40,
+              "trigger_self_only": false,
+              "target_max_hp_percent": 20,
+              "attribute_modifier_id": "willpower_modifier",
+              "attribute_multiplier": 3,
+              "attribute_maximum": 8,
+              "minimum": 40,
+              "maximum": 120,
+              "duration_tu": 180,
+              "replacement_group_id": "dawn_martyr_rescue",
+              "priority": 200,
+              "granted_action_id": "",
+              "usage_key": "dawn.eight.rescue",
+              "usage_period": "per_battle",
+              "max_uses": 1,
+              "per_battle_scope_id": "dawn_paladin_set"
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_10_eternal_oath",
+          "trait_id": "gear_set.dawn_paladin.10.eternal_oath",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "dawn.eternal.attack",
+              "replacement_group_id": "dawn_attack_blessing",
+              "radius": 2,
+              "attack_bonus": 1,
+              "save_bonus": 0
+            },
+            {
+              "aura_id": "dawn.eternal.save",
+              "replacement_group_id": "dawn_save_blessing",
+              "radius": 2,
+              "attack_bonus": 0,
+              "save_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "dawn_paladin_10_sun_avatar",
+          "trait_id": "gear_set.dawn_paladin.10.eternal_oath",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.dawn.avatar.activate",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.dawn.avatar.activate",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "dawn_paladin_avatar",
+                    "duration_turns": 0,
+                    "duration_tu": 300,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "晨光化身",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 0,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "undispellable": true,
+                    "dispellable_magic": false,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": false,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "",
+                    "save_tag": "",
+                    "apply_on_save_failure": false,
+                    "remove_on_source_deactivated": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.dawn.avatar.normal",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.dawn.is_opposing_faction.true",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": true,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.dawn.avatar",
+                    "kind": "has_status",
+                    "payload": {
+                      "subject": "source",
+                      "status_id": "dawn_paladin_avatar",
+                      "require_source_binding_match": true
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.dawn.avatar.normal",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 8,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": false,
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "subtract": false,
+                    "replacement_group_id": "dawn_radiant_damage",
+                    "replacement_priority": 30,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.dawn.avatar.fiend",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.dawn.is_opposing_faction.true",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": true,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.dawn.avatar",
+                    "kind": "has_status",
+                    "payload": {
+                      "subject": "source",
+                      "status_id": "dawn_paladin_avatar",
+                      "require_source_binding_match": true
+                    }
+                  }
+                ],
+                "groups": [
+                  {
+                    "mode": "any",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.dawn.creature_type_tags.fiend",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "fiend"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.dawn.creature_type_tags.undead",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name_set",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": ""
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "fact_id": "",
+                            "subject": "",
+                            "binding_id": "",
+                            "state_key": "",
+                            "status_id": "",
+                            "require_source_unit_match": false,
+                            "attribute_id": "",
+                            "aggregation": "",
+                            "value_kind": "string_name",
+                            "bool_literal": false,
+                            "int_literal": 0,
+                            "float_literal": 0,
+                            "string_name_literal": "undead"
+                          }
+                        }
+                      }
+                    ],
+                    "groups": []
+                  }
+                ]
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.dawn.avatar.fiend",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 3,
+                          "dice_sides": 8,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": false,
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "subtract": false,
+                    "replacement_group_id": "dawn_radiant_damage",
+                    "replacement_priority": 40,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": []
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.dawn_paladin.avatar",
+              "granted_kind": "skill",
+              "skill_id": "equipment_dawn_paladin_avatar",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "dawn.avatar.attack",
+              "replacement_group_id": "dawn_attack_blessing",
+              "radius": 3,
+              "attack_bonus": 2,
+              "save_bonus": 0,
+              "attack_target_creature_tags": [
+                "fiend",
+                "undead"
+              ],
+              "required_status_id": "dawn_paladin_avatar"
+            },
+            {
+              "aura_id": "dawn.avatar.save",
+              "replacement_group_id": "dawn_save_blessing",
+              "radius": 3,
+              "attack_bonus": 0,
+              "save_bonus": 2,
+              "required_status_id": "dawn_paladin_avatar"
+            }
+          ],
+          "temporary_hit_points": [
+            {
+              "profile_id": "dawn.avatar.protection",
+              "trigger": "granted_action",
+              "radius": 3,
+              "max_targets": 4,
+              "threshold_percent": 0,
+              "trigger_self_only": false,
+              "target_max_hp_percent": 30,
+              "attribute_modifier_id": "willpower_modifier",
+              "attribute_multiplier": 4,
+              "attribute_maximum": 8,
+              "minimum": 60,
+              "maximum": 160,
+              "duration_tu": 300,
+              "replacement_group_id": "dawn_martyr_rescue",
+              "priority": 100,
+              "granted_action_id": "grant.dawn_paladin.avatar",
+              "usage_key": "",
+              "usage_period": "",
+              "max_uses": 0,
+              "per_battle_scope_id": ""
+            }
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "dawn.avatar.lifetime",
+              "required_status_id": "dawn_paladin_avatar",
+              "initial_action_progress": 0,
+              "refill_charge_pool_id": "",
+              "refill_on_skill_id": "",
+              "prepared_move_skill_id": "",
+              "prepared_move_bonus": 0,
+              "movement_capacity_bonus": 0,
+              "environment_tag": "",
+              "replacement_group_id": "",
+              "damage_aura_radius": 0,
+              "damage_aura_dice_count": 0,
+              "damage_aura_dice_sides": 0,
+              "damage_aura_tag": "",
+              "damage_aura_interval_tu": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
