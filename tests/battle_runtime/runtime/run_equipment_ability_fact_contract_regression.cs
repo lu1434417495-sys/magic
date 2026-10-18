@@ -27,7 +27,10 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         try
         {
             TestEmptyGroupsAndModes();
+            TestEvaluationReadOrder();
+            TestSharedComparisonAndArithmetic();
             TestSharedFactNormalValues();
+            TestMissingAttributeSnapshotDivergence();
             TestLaterActionsReadCurrentState();
         }
         catch (Exception exception)
@@ -79,6 +82,174 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             true,
             "negate(all[真] 含 any[假]) 最后取反"
         );
+    }
+
+    // EA-F03 (stage 1 read order): the shared condition walk reads every leaf in authored
+    // order, conditions before child groups, without short-circuiting, under both mode
+    // policies. Outer leaves are F and an unreadable leaf (false until stage 3b adds U);
+    // the any child holds P and another unreadable leaf. An unknown mode under the reaction
+    // policy fails before reading any leaf.
+    private void TestEvaluationReadOrder()
+    {
+        CompareFactConditionPayloadDefinition outerFail = new();
+        CompareFactConditionPayloadDefinition outerMissing = new();
+        CompareFactConditionPayloadDefinition childPass = new();
+        CompareFactConditionPayloadDefinition childMissing = new();
+        var leafResults = new Dictionary<CompareFactConditionPayloadDefinition, (int Index, bool Passed)>
+        {
+            [outerFail] = (0, false),
+            [outerMissing] = (1, false),
+            [childPass] = (2, true),
+            [childMissing] = (3, false),
+        };
+        EquipmentConditionGroupDefinition child = new()
+        {
+            Mode = "any",
+            Conditions = new[] { RecordedLeaf(childPass), RecordedLeaf(childMissing) },
+        };
+
+        foreach (
+            EquipmentConditionUnknownModePolicy policy in new[]
+            {
+                EquipmentConditionUnknownModePolicy.FailGroup,
+                EquipmentConditionUnknownModePolicy.CombineAsAll,
+            }
+        )
+        {
+            foreach ((string mode, bool expected) in new[] { ("all", false), ("any", true) })
+            {
+                EquipmentConditionGroupDefinition outer = new()
+                {
+                    Mode = mode,
+                    Conditions = new[] { RecordedLeaf(outerFail), RecordedLeaf(outerMissing) },
+                    Groups = new[] { child },
+                };
+                var leaf = new RecordingLeafEvaluator(leafResults, new List<int>());
+                bool passed = EquipmentAbilityConditionRules.GroupPasses(outer, policy, ref leaf);
+                _test.Eq(passed, expected, $"{policy} 外层 {mode}：结果。");
+                _test.Eq(
+                    string.Join(",", leaf.ReadOrder),
+                    "0,1,2,3",
+                    $"{policy} 外层 {mode}：完整按序读取，先 conditions 后子组。"
+                );
+            }
+        }
+
+        EquipmentConditionGroupDefinition unknownMode = new()
+        {
+            Mode = "xor",
+            Conditions = new[] { RecordedLeaf(childPass) },
+        };
+        var reactionLeaf = new RecordingLeafEvaluator(leafResults, new List<int>());
+        _test.False(
+            EquipmentAbilityConditionRules.GroupPasses(
+                unknownMode,
+                EquipmentConditionUnknownModePolicy.FailGroup,
+                ref reactionLeaf
+            ),
+            "B† reaction 策略下未知 mode 失败。"
+        );
+        _test.Eq(reactionLeaf.ReadOrder.Count, 0, "B† reaction 策略下未知 mode 不读取叶子。");
+        var availabilityLeaf = new RecordingLeafEvaluator(leafResults, new List<int>());
+        _test.True(
+            EquipmentAbilityConditionRules.GroupPasses(
+                unknownMode,
+                EquipmentConditionUnknownModePolicy.CombineAsAll,
+                ref availabilityLeaf
+            ),
+            "B† availability/overlay 策略下未知 mode 按 all 组合。"
+        );
+        _test.Eq(string.Join(",", availabilityLeaf.ReadOrder), "2", "按 all 组合时读取叶子。");
+    }
+
+    // Shared comparison and arithmetic owned by EquipmentAbilityConditionRules; the
+    // production HP and state values are covered through both evaluators in EA-F04.
+    private void TestSharedComparisonAndArithmetic()
+    {
+        foreach ((string compare, bool expected) in new[]
+        {
+            ("lte", true), ("lt", false), ("gte", true), ("gt", false), ("eq", true), ("ne", false), ("", false),
+        })
+        {
+            _test.Eq(
+                EquipmentAbilityConditionRules.CompareInt(5, compare, 5),
+                expected,
+                $"CompareInt 5 {compare} 5。"
+            );
+        }
+        _test.True(EquipmentAbilityConditionRules.CompareInt(4, "lt", 5), "CompareInt 4 lt 5。");
+        _test.True(EquipmentAbilityConditionRules.CompareInt(6, "gt", 5), "CompareInt 6 gt 5。");
+
+        StringName[] tags = { "ash", "night" };
+        _test.True(EquipmentAbilityConditionRules.SetContains(tags, "night"), "contains 命中。");
+        _test.False(EquipmentAbilityConditionRules.SetContains(tags, "dawn"), "contains 未命中。");
+        _test.False(EquipmentAbilityConditionRules.SetContains(tags, ""), "contains 空值失败。");
+        _test.False(EquipmentAbilityConditionRules.SetContains(null, "ash"), "contains 缺集合失败。");
+        _test.True(EquipmentAbilityConditionRules.StringNamesEqual("melee", "melee"), "eq 相同名。");
+        _test.False(EquipmentAbilityConditionRules.StringNamesEqual("", ""), "eq 两侧空值失败。");
+
+        _test.Eq(EquipmentAbilityConditionRules.HpPercentBp(5, 0), 10000, "max HP 下界 1 后钳制到 10000。");
+        _test.Eq(EquipmentAbilityConditionRules.HpPercentBp(-5, 100), 0, "负 HP 钳制到 0。");
+
+        _test.Eq(AggregateFact("", 0, 7), 7, "空 aggregation 保留原值。");
+        _test.Eq(AggregateFact("value", 0, 7), 7, "value 保留原值。");
+        _test.Eq(AggregateFact("floor_div", 2, 7), 3, "floor_div 2 向下取整。");
+        _test.Eq(AggregateFact("floor_div", 0, 7), 7, "floor_div 除数下界 1。");
+        _test.Eq(AggregateFact("value", 0, -4), 0, "负原值读作 0。");
+        _test.Eq(
+            AggregateFact("value", 0, (long)int.MaxValue + 9),
+            int.MaxValue,
+            "超出 int 时钳制到 int.MaxValue。"
+        );
+    }
+
+    private static int AggregateFact(string aggregation, int intLiteral, long rawValue) =>
+        EquipmentAbilityConditionRules.ApplyFactIntAggregation(
+            new EquipmentAbilityFactQueryDefinition
+            {
+                QueryKind = "fact",
+                FactId = "equipment_ability_state",
+                Aggregation = aggregation,
+                IntLiteral = intLiteral,
+            },
+            rawValue
+        );
+
+    private static EquipmentAbilityConditionDefinition RecordedLeaf(
+        CompareFactConditionPayloadDefinition payload
+    ) =>
+        new()
+        {
+            ConditionId = "condition.recorded",
+            Kind = "compare_fact",
+            PayloadDefinition = payload,
+        };
+
+    private readonly struct RecordingLeafEvaluator : IEquipmentConditionLeafEvaluator
+    {
+        private readonly Dictionary<CompareFactConditionPayloadDefinition, (int Index, bool Passed)> _results;
+
+        internal RecordingLeafEvaluator(
+            Dictionary<CompareFactConditionPayloadDefinition, (int Index, bool Passed)> results,
+            List<int> readOrder
+        )
+        {
+            _results = results;
+            ReadOrder = readOrder;
+        }
+
+        internal List<int> ReadOrder { get; }
+
+        public bool CompareFact(CompareFactConditionPayloadDefinition payload)
+        {
+            (int index, bool passed) = _results[payload];
+            ReadOrder.Add(index);
+            return passed;
+        }
+
+        public bool HasStatus(HasStatusConditionPayloadDefinition payload) => false;
+
+        public bool HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) => false;
     }
 
     // EA-F04: the shared facts read the same normal values in reactions, granted availability
@@ -212,6 +383,20 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             "battle_environment_tag [night] contains ash",
             fixture => fixture.SetEnvironmentTags("night"),
             expectedMitigation: false
+        );
+    }
+
+    // B† (stage 1 keeps, stage 3b replaces with Unavailable on both sides): without an
+    // attribute snapshot the reaction reads max HP as 1, so HP 100 clamps to 10000bp,
+    // while granted availability fails the same condition.
+    private void TestMissingAttributeSnapshotDivergence()
+    {
+        AssertBoth(
+            Group("all", false, Compare(IntFact("hp_percent_bp"), "eq", 10000)),
+            true,
+            false,
+            "B† hp_percent_bp 无属性快照：reaction 按 max=1 钳制为 10000，availability 失败",
+            fixture => fixture.Holder.attribute_snapshot = null
         );
     }
 

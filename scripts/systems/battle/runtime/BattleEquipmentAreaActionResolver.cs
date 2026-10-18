@@ -134,7 +134,7 @@ internal sealed class BattleEquipmentAreaActionResolver
             return true;
         if (payload?.NaturalOneAutoFailure == true && naturalRoll == 1)
             return false;
-        return BattleEquipmentAbilityRuntimeService.CompareInt(total, payload?.CheckCompare ?? "", payload?.CheckThreshold ?? 0);
+        return EquipmentAbilityConditionRules.CompareInt(total, payload?.CheckCompare ?? "", payload?.CheckThreshold ?? 0);
     }
 
     private static bool CellHasActiveTerrainEffect(

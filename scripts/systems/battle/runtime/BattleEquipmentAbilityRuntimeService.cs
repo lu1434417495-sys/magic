@@ -1313,7 +1313,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     ? EstimateRollGateSuccessBasisPoints(reaction?.RollGate)
                     : 10000;
                 bool reactionReferencesRawDamage =
-                    BattleEquipmentAbilityConditionEvaluator.ConditionGroupReferencesFact(
+                    EquipmentAbilityConditionRules.GroupReferencesFact(
                         reaction?.ConditionGroup,
                         BattleEquipmentAbilityConditionEvaluator.FactRawDamage
                     );
@@ -1372,8 +1372,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                         )
                         || (rawOnlyEvent
                             && !reactionReferencesRawDamage
-                            && !BattleEquipmentAbilityConditionEvaluator
-                                .ConditionGroupReferencesFact(
+                            && !EquipmentAbilityConditionRules
+                                .GroupReferencesFact(
                                     action.ConditionGroup,
                                     BattleEquipmentAbilityConditionEvaluator.FactRawDamage
                                 ))
@@ -1665,7 +1665,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         )
         {
             if (
-                BattleEquipmentAbilityConditionEvaluator.ConditionGroupReferencesFact(
+                EquipmentAbilityConditionRules.GroupReferencesFact(
                     action?.ConditionGroup,
                     factId
                 )
@@ -2936,7 +2936,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             if (intercept.RollGate != null)
             {
                 rolledValue = ResolveRollGateValue(0, intercept.RollGate.Roll);
-                rollPassed = CompareInt(
+                rollPassed = EquipmentAbilityConditionRules.CompareInt(
                     rolledValue,
                     intercept.RollGate.Compare,
                     intercept.RollGate.Threshold
@@ -3684,7 +3684,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         double successProbability = 0.0;
         for (int value = 0; value <= currentMaximum; value++)
         {
-            if (CompareInt(value, rollGate.Compare, rollGate.Threshold))
+            if (EquipmentAbilityConditionRules.CompareInt(value, rollGate.Compare, rollGate.Threshold))
                 successProbability += distribution[value];
         }
         return Math.Clamp((int)Math.Round(successProbability * 10000.0), 0, 10000);
@@ -3779,7 +3779,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         if (rollGate == null)
             return true;
         int rolledValue = ResolveRollGateValue(forcedRollValue, rollGate.Roll);
-        bool passed = CompareInt(rolledValue, rollGate.Compare, rollGate.Threshold);
+        bool passed = EquipmentAbilityConditionRules.CompareInt(
+            rolledValue,
+            rollGate.Compare,
+            rollGate.Threshold
+        );
         result?.AddRoll(
             new BattleEquipmentAbilityRollResult
             {
@@ -3889,19 +3893,6 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         if (label.Length > 0)
             return label;
         return binding?.BindingId.ToString() ?? "";
-    }
-
-    internal static bool CompareInt(int value, StringName compare, int threshold)
-    {
-        return ProgressionDataUtils.to_string_name(compare).ToString() switch
-        {
-            "lte" => value <= threshold,
-            "lt" => value < threshold,
-            "gte" => value >= threshold,
-            "gt" => value > threshold,
-            "eq" => value == threshold,
-            _ => false,
-        };
     }
 
     internal static BattleUnitState ResolveSubject(

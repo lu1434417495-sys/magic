@@ -238,9 +238,9 @@ internal static class EquipmentWeaponProfileOverlayService
 
     /// <summary>
     /// Projection-safe condition evaluation: only has_equipment_tag conditions
-    /// against the source unit's own equipment view are allowed. The content
-    /// validator rejects every other condition kind in overlay condition
-    /// groups, so anything else fails closed here.
+    /// against the source unit's own equipment view are supported. Content
+    /// validation currently applies only the generic condition checks to overlay
+    /// groups, so every other leaf fails closed here.
     /// </summary>
     private static bool OverlayConditionsPass(
         EquipmentConditionGroupDefinition group,
@@ -248,51 +248,34 @@ internal static class EquipmentWeaponProfileOverlayService
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
     )
     {
-        if (group == null)
-            return true;
-        bool anyMode = group.Mode == "any";
-        bool sawAny = false;
-        bool passed = !anyMode;
-        foreach (
-            EquipmentAbilityConditionDefinition condition in group.Conditions
-                ?? Array.Empty<EquipmentAbilityConditionDefinition>()
-        )
-        {
-            sawAny = true;
-            bool conditionPassed = OverlayConditionPasses(
-                condition,
-                unit,
-                itemDefinitions
-            );
-            passed = anyMode ? passed || conditionPassed : passed && conditionPassed;
-        }
-        foreach (
-            EquipmentConditionGroupDefinition child in group.Groups
-                ?? Array.Empty<EquipmentConditionGroupDefinition>()
-        )
-        {
-            sawAny = true;
-            bool childPassed = OverlayConditionsPass(child, unit, itemDefinitions);
-            passed = anyMode ? passed || childPassed : passed && childPassed;
-        }
-        if (!sawAny)
-            passed = true;
-        return group.Negate ? !passed : passed;
+        OverlayLeafEvaluator leaf = new(unit, itemDefinitions);
+        return EquipmentAbilityConditionRules.GroupPasses(
+            group,
+            EquipmentConditionUnknownModePolicy.CombineAsAll,
+            ref leaf
+        );
     }
 
-    private static bool OverlayConditionPasses(
-        EquipmentAbilityConditionDefinition condition,
-        BattleUnitState unit,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
-    )
+    private readonly struct OverlayLeafEvaluator : IEquipmentConditionLeafEvaluator
     {
-        if (
-            condition?.Kind == "has_equipment_tag"
-            && condition.PayloadDefinition
-                is HasEquipmentTagConditionPayloadDefinition payload
+        private readonly BattleUnitState _unit;
+        private readonly IReadOnlyDictionary<StringName, ItemDefinition> _itemDefinitions;
+
+        internal OverlayLeafEvaluator(
+            BattleUnitState unit,
+            IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
         )
-            return HasEquipmentTagPasses(payload, unit, itemDefinitions);
-        return false;
+        {
+            _unit = unit;
+            _itemDefinitions = itemDefinitions;
+        }
+
+        public bool HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
+            HasEquipmentTagPasses(payload, _unit, _itemDefinitions);
+
+        public bool HasStatus(HasStatusConditionPayloadDefinition payload) => false;
+
+        public bool CompareFact(CompareFactConditionPayloadDefinition payload) => false;
     }
 
     private static bool HasEquipmentTagPasses(

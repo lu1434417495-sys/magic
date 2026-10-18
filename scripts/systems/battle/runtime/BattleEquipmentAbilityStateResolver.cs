@@ -85,7 +85,9 @@ internal sealed class BattleEquipmentAbilityStateResolver
             stateBinding,
             chargeKey,
             stateKey,
-            ClampFactInt(ResolveNextAbilityStateValue(current, operation, payload.IntDelta))
+            EquipmentAbilityConditionRules.ClampFactInt(
+                ResolveNextAbilityStateValue(current, operation, payload.IntDelta)
+            )
         );
         SyncDerivedAbilityStates(
             activeBinding,
@@ -171,7 +173,7 @@ internal sealed class BattleEquipmentAbilityStateResolver
             stateBinding,
             syncChargeKey,
             syncStateKey,
-            ClampFactInt(syncValue)
+            EquipmentAbilityConditionRules.ClampFactInt(syncValue)
         );
     }
 
@@ -502,9 +504,6 @@ internal sealed class BattleEquipmentAbilityStateResolver
             }
         );
     }
-
-    internal static int ClampFactInt(long value) =>
-        value > int.MaxValue ? int.MaxValue : (int)Math.Max(value, 0L);
 
     internal static int GetAbilityStateValue(
         BattleUnitState owner,

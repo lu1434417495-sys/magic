@@ -34,9 +34,6 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         _abilityStateResolver = null;
     }
 
-    private static readonly StringName ConditionKindCompareFact = "compare_fact";
-    private static readonly StringName ConditionKindHasStatus = "has_status";
-    private static readonly StringName ConditionKindHasEquipmentTag = "has_equipment_tag";
     private static readonly StringName FactCreatureTypeTags = "creature_type_tags";
     private static readonly StringName FactBattleEnvironmentTag = "battle_environment_tag";
     private static readonly StringName FactHpPercentBp = "hp_percent_bp";
@@ -92,25 +89,6 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
     private static readonly StringName QueryKindFact = "fact";
     private static readonly StringName QueryKindLiteral = "literal";
 
-    private static int ApplyFactIntAggregation(
-        EquipmentAbilityFactQueryDefinition query,
-        long rawValue
-    )
-    {
-        long normalizedValue = Math.Max(rawValue, 0L);
-        StringName aggregation = ProgressionDataUtils.to_string_name(
-            query?.Aggregation ?? new StringName("")
-        );
-        if (aggregation == "" || aggregation == "value")
-            return BattleEquipmentAbilityStateResolver.ClampFactInt(normalizedValue);
-        if (aggregation == "floor_div")
-        {
-            int divisor = Math.Max(query?.IntLiteral ?? 0, 1);
-            return BattleEquipmentAbilityStateResolver.ClampFactInt(normalizedValue / divisor);
-        }
-        return BattleEquipmentAbilityStateResolver.ClampFactInt(normalizedValue);
-    }
-
     internal bool ConditionGroupPasses(
         EquipmentConditionGroupDefinition group,
         BattleUnitState sourceUnit,
@@ -119,130 +97,52 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding = default
     )
     {
-        if (group == null)
-            return true;
-        if (group.Mode != "" && group.Mode != "all" && group.Mode != "any")
-            return false;
-        bool anyMode = group.Mode == "any";
-        bool sawAny = false;
-        bool passed = anyMode ? false : true;
-
-        foreach (EquipmentAbilityConditionDefinition condition in group.Conditions ?? Array.Empty<EquipmentAbilityConditionDefinition>())
-        {
-            sawAny = true;
-            bool conditionPassed = ConditionPasses(
-                condition,
-                sourceUnit,
-                targetUnit,
-                factContext,
-                activeBinding
-            );
-            if (anyMode)
-            {
-                passed = passed || conditionPassed;
-            }
-            else
-            {
-                passed = passed && conditionPassed;
-            }
-        }
-        foreach (EquipmentConditionGroupDefinition child in group.Groups ?? Array.Empty<EquipmentConditionGroupDefinition>())
-        {
-            sawAny = true;
-            bool childPassed = ConditionGroupPasses(
-                child,
-                sourceUnit,
-                targetUnit,
-                factContext,
-                activeBinding
-            );
-            if (anyMode)
-            {
-                passed = passed || childPassed;
-            }
-            else
-            {
-                passed = passed && childPassed;
-            }
-        }
-        if (!sawAny)
-            passed = true;
-        return group.Negate ? !passed : passed;
+        ReactionLeafEvaluator leaf = new(this, sourceUnit, targetUnit, factContext, activeBinding);
+        return EquipmentAbilityConditionRules.GroupPasses(
+            group,
+            EquipmentConditionUnknownModePolicy.FailGroup,
+            ref leaf
+        );
     }
 
-    internal static bool ConditionGroupReferencesFact(
-        EquipmentConditionGroupDefinition group,
-        StringName factId
-    )
+    /// <summary>Reaction-domain leaves: event facts, live battle reads and both event roles.</summary>
+    private readonly struct ReactionLeafEvaluator : IEquipmentConditionLeafEvaluator
     {
-        factId = ProgressionDataUtils.to_string_name(factId);
-        if (group == null || factId == "")
-            return false;
-        foreach (
-            EquipmentAbilityConditionDefinition condition
-            in group.Conditions ?? Array.Empty<EquipmentAbilityConditionDefinition>()
-        )
-        {
-            if (
-                condition?.Kind == ConditionKindCompareFact
-                && condition.PayloadDefinition
-                    is CompareFactConditionPayloadDefinition comparePayload
-                && (comparePayload.Left?.FactId == factId
-                    || comparePayload.Right?.FactId == factId)
-            )
-            {
-                return true;
-            }
-        }
-        foreach (
-            EquipmentConditionGroupDefinition child
-            in group.Groups ?? Array.Empty<EquipmentConditionGroupDefinition>()
-        )
-        {
-            if (ConditionGroupReferencesFact(child, factId))
-                return true;
-        }
-        return false;
-    }
+        private readonly BattleEquipmentAbilityConditionEvaluator _evaluator;
+        private readonly BattleUnitState _sourceUnit;
+        private readonly BattleUnitState _targetUnit;
+        private readonly EquipmentAbilityFactContext _factContext;
+        private readonly BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding _activeBinding;
 
-    private bool ConditionPasses(
-        EquipmentAbilityConditionDefinition condition,
-        BattleUnitState sourceUnit,
-        BattleUnitState targetUnit,
-        EquipmentAbilityFactContext factContext,
-        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
-    )
-    {
-        if (condition == null)
-            return false;
-        if (
-            condition.Kind == ConditionKindHasEquipmentTag
-            && condition.PayloadDefinition is HasEquipmentTagConditionPayloadDefinition equipmentPayload
+        internal ReactionLeafEvaluator(
+            BattleEquipmentAbilityConditionEvaluator evaluator,
+            BattleUnitState sourceUnit,
+            BattleUnitState targetUnit,
+            EquipmentAbilityFactContext factContext,
+            BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
         )
         {
-            return HasEquipmentTagConditionPasses(equipmentPayload, sourceUnit, targetUnit);
+            _evaluator = evaluator;
+            _sourceUnit = sourceUnit;
+            _targetUnit = targetUnit;
+            _factContext = factContext;
+            _activeBinding = activeBinding;
         }
-        if (
-            condition.Kind == ConditionKindHasStatus
-            && condition.PayloadDefinition is HasStatusConditionPayloadDefinition statusPayload
-        )
-        {
-            return HasStatusConditionPasses(statusPayload, sourceUnit, targetUnit);
-        }
-        if (
-            condition.Kind == ConditionKindCompareFact
-            && condition.PayloadDefinition is CompareFactConditionPayloadDefinition comparePayload
-        )
-        {
-            return CompareFactConditionPasses(
-                comparePayload,
-                sourceUnit,
-                targetUnit,
-                factContext,
-                activeBinding
+
+        public bool CompareFact(CompareFactConditionPayloadDefinition payload) =>
+            _evaluator.CompareFactConditionPasses(
+                payload,
+                _sourceUnit,
+                _targetUnit,
+                _factContext,
+                _activeBinding
             );
-        }
-        return false;
+
+        public bool HasStatus(HasStatusConditionPayloadDefinition payload) =>
+            HasStatusConditionPasses(payload, _sourceUnit, _targetUnit);
+
+        public bool HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
+            _evaluator.HasEquipmentTagConditionPasses(payload, _sourceUnit, _targetUnit);
     }
 
     private static bool HasStatusConditionPasses(
@@ -306,19 +206,14 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 targetUnit,
                 factContext
             );
-            if (rightValue == "" || leftSet == null)
-                return false;
-            foreach (StringName value in leftSet)
-                if (value == rightValue)
-                    return true;
-            return false;
+            return EquipmentAbilityConditionRules.SetContains(leftSet, rightValue);
         }
         if (
             TryResolveFactInt(payload.Left, sourceUnit, targetUnit, factContext, activeBinding, out int leftInt)
             && TryResolveFactInt(payload.Right, sourceUnit, targetUnit, factContext, activeBinding, out int rightInt)
         )
         {
-            return BattleEquipmentAbilityRuntimeService.CompareInt(leftInt, payload.Compare, rightInt);
+            return EquipmentAbilityConditionRules.CompareInt(leftInt, payload.Compare, rightInt);
         }
         if (payload.Compare == "eq")
         {
@@ -334,7 +229,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 targetUnit,
                 factContext
             );
-            return leftValue != "" && rightValue != "" && leftValue == rightValue;
+            return EquipmentAbilityConditionRules.StringNamesEqual(leftValue, rightValue);
         }
         return false;
     }
@@ -507,7 +402,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 );
                 if (instance == null)
                     return false;
-                value = ApplyFactIntAggregation(
+                value = EquipmentAbilityConditionRules.ApplyFactIntAggregation(
                     query,
                     BattleEquipmentAbilityStateResolver.GetPersistentCounterValue(instance, stateBinding, stateKey, 0)
                 );
@@ -520,7 +415,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             );
             if (chargeKey == "")
                 return false;
-            value = ApplyFactIntAggregation(
+            value = EquipmentAbilityConditionRules.ApplyFactIntAggregation(
                 query,
                 BattleEquipmentAbilityStateResolver.GetAbilityStateValue(owner, stateBinding, chargeKey, stateKey, 0)
             );
@@ -721,8 +616,11 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
         if (subject == null)
             return false;
-        int maxHp = Math.Max(subject.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0, 1);
-        value = Math.Clamp(subject.GetCurrentHp() * 10000 / maxHp, 0, 10000);
+        // A missing attribute snapshot still reads with max HP 1 here; availability fails instead.
+        value = EquipmentAbilityConditionRules.HpPercentBp(
+            subject.GetCurrentHp(),
+            subject.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0
+        );
         return true;
     }
 

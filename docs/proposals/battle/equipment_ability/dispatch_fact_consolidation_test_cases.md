@@ -1,6 +1,6 @@
 # 装备能力收敛测试用例设计
 
-日期：2026-10-17。状态：测试设计；阶段 0a 用例与阶段 0b 用例（S05 除外）已编写并执行，见末尾状态表。
+日期：2026-10-17，2026-10-18 补阶段 1 状态。状态：测试设计；阶段 0a 用例与阶段 0b 用例（S05 除外）已编写并执行，阶段 1 的读取顺序与共享算术用例已编写并执行，见末尾状态表。
 
 对应[收敛方案](dispatch_fact_consolidation.md)与[独立审查 R1–R10](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)。本设计以当前工作区的源码、现有 runner 和 fixture 为依据；现有源码仍包含未提交修改。下文的“旧实现预期”均为静态推断，不能当作本轮测试结果。
 
@@ -311,8 +311,21 @@ G02按主方案验证单文件原子替换，不增加跨文件事务要求。�
 | D08（含 B†） | PASS | dispatch runner。25% 恢复后 HP=25；`source` 状态只落在受救者身上。B†：success action 带永假 condition 和 D100≤1 gate 仍执行，队列首值 100 保留给探针 |
 | D10 | PASS（偏差） | dispatch runner。用合成 binding 代替 Mountainbreaker 正式内容：通用 gate 取 7，地形检定取能力检定队列 19+4=23 并放置 1 个破碎地形；百分比恢复先赢且不取恢复骰，下一次骰子恢复仍取到 3。同 seed 对照（`TestPreviewBeforeCommitKeepsFormalRngSequence`，seed 4242，不注入任何 forced 队列）：两个独立 fixture 在建好后才设 seed。实验组先对持有者做两次 `PreviewDamageEffectTyped`：非致死伤害下 finalized gate 投影为 5000bp 的条件动作，致死伤害下投影出 2 个 fatal 候选。之后两组执行相同的正式入口：命中 gate、地形检定、百分比恢复、骰子恢复，最后取一次 `RandiRange` 探针。两组结果串一致。偏差：preview 走 dispatch fixture 的 `FixedRollDamageResolver`，未经 `PreviewCommand`。变异检查：preview 后多取一次 RNG 时该断言失败 |
 | D12 | PASS | dispatch runner。并行的 `run_equipment_unit_enter_radius_regression.cs` 已覆盖进入、team filter、cooldown 与 once_scope，但没有 `entered_unit_id` 条件、`deal_damage(target)` 和 detached clone 门禁，本 runner 补这三项。用真实 `IssueCommand(Move)`：匹配的进入者 HP 10→9 且出现在 changed unit 中，不匹配者不受伤；detached clone 调用入口返回 0 |
-| D07、D09、D11、F03 及其余阶段 1–4 用例 | 未到阶段 | — |
+| D07、D09、D11、F03 及其余阶段 1–4 用例 | 未到阶段 | F03 的阶段 1 部分已于 2026-10-18 执行，见下节 |
 
 观察项（未验证，留待阶段 2）：命中链 `deal_damage` 的 handler 本身不写 changed unit，直接调用 `MoveUnitAlongValidatedPathTyped` 时移动服务也不写；经 `IssueCommand(Move)` 时由命令层标记移动者。进入半径反应伤害的若不是移动者（例如 selector 为 `source`），该单位是否进入 changed unit 尚未验证。共享 runner 收敛 changed unit 写入时须先确认这一点。
+
+### 2026-10-18 阶段 1 状态
+
+源码范围：HEAD `3c6c208` 加共享工作区未提交修改，含并行的 Dawn Paladin / Iron Bulwark 工作。阶段 1 收尾时 service 4,148 行（SHA-256 前缀 `6ba6b4dc482a`），evaluator 849 行（`0f9a8b9feb16`），usage 1,032 行（`aeb8485c58b5`），新增 `EquipmentAbilityConditionRules.cs` 229 行（`0e09460f6261`）。首次 `dotnet build magic.csproj` 只因并行工作新写的 `run_iron_bulwark_active_skills_regression.cs` 引用其尚未创建的类型而失败（CS0103，本批文件无诊断）；对方补齐后重建 0 警告 0 错误，无 `MAGICARCH` 诊断。随后逐个执行 `godot --headless --path . --script <runner>`，下列 runner 均退出 0，lifecycle `failures=0`。批次途中并行工作于 05:26:45 重建了 `magic.dll`，因此后段 runner 跑在包含其后续修改的程序集上；两次构建中的阶段 1 源码相同。
+
+| 用例 | 状态 | runner / 偏差 |
+|---|---|---|
+| F03（阶段 1 读取顺序部分） | PASS | fact runner `TestEvaluationReadOrder`，直接经 `EquipmentAbilityConditionRules.GroupPasses` 与记录型叶子求值：`FailGroup`/`CombineAsAll` 两种策略下，外层 all 结果为 false、any 结果为 true，四项均按 0、1、2、3 读取。U 在阶段 3b 前以 false 表示；三态诊断部分未到阶段 |
+| F02 未知 mode 的 B†（规则层） | PASS | 同方法：`FailGroup` 遇 `xor` 失败且不读叶子，`CombineAsAll` 按 all 读取并通过。生产两侧的 bool 结果仍由 `TestEmptyGroupsAndModes` 锁定 |
+| 共享比较与算术 | PASS | `TestSharedComparisonAndArithmetic`：比较闭集及未知运算符、`contains`/`eq` 空值、HP 的 max 下界与上下钳制、aggregation 的 value/floor_div/除数下界/负值/超出 int |
+| F05 子例：缺属性快照（B†） | PASS | `TestMissingAttributeSnapshotDivergence`：HP 100 无快照时 reaction 读 10000bp 而通过，availability 失败。阶段 3b 改为两侧 Unavailable |
+| 回归对照 | PASS | fact、dispatch、nested-kill、granted-skill selection、weapon profile overlay、conditional mitigation tier、Phoenix、Lunareclipse、Starfell、Ravenplume、Smith's Regret、Eternity Edge、fatal intercept runtime、preview integrity、attack-hit reaction、AI granted skill、content registry，共 17 个 runner |
+| F06 显式 TU 优先级 | 未实现 | 旧 reaction 的事件 TU 在构造 `EquipmentAbilityFactContext` 时取自同一 `BattleState`，无法独立注入“事件 41 / battle 37”两个值；阶段 1 也未改动 TU 获取分支。随阶段 3b 的 typed fact 入口编写 |
 
 本设计不默认要求 BattleSim、性能基准、完整 routine suite、原生 UI 点击或视觉验收。真实 selection/runtime 测试证明声明的调用链，不能替代生产主场景输入 E2E；focused PASS 也不是行/分支覆盖率。

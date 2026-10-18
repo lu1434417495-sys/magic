@@ -1,6 +1,6 @@
 # 装备能力分派与事实求值收敛方案
 
-日期：2026-10-17。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 已实施；阶段 0a 测试设计中的基线用例均已编写并通过（见测试设计末尾状态表），方案 0a 行所列的容器扫描与全部 kind/fact 读取点清单见[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）；P1、P2 已并入正文。以上均未提交。阶段 1 起开工前仍须处理 P5（并发编辑）。
+日期：2026-10-17，2026-10-18 补阶段 1 记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取已实施，见下文“阶段 1 实施记录”；其中 core 事件事实与类型化 kind/fact 合同按该记录顺延。阶段 2 起开工前仍须处理 P5（并发编辑）。
 
 本版吸收[独立审查报告](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)的 R1–R10 和五组验收补充。审查报告保留为修订前版本的证据，报告中的方案行号不适用于本版。下文明确区分当前行为、等价迁移约束和计划中的语义修复；修改本文不表示已实施任何代码变更。
 
@@ -24,7 +24,7 @@
 | P2 | 共享 runner 的门禁序列缺项。当前命中链的实际顺序是 once_scope → reaction cooldown → condition → RollGate → 动作；once_scope 在 condition 之前消费，condition 失败也已消耗；`add_damage_dice`、`apply_edge_feature` 在各自 executor 内消费 once_scope。cooldown 在 AttackCheck、TurnEnd、伤害完成、授予技能、击杀与命中各链都有独立 check，并在 condition 与 RollGate 均通过后、handler 之前 commit。reaction 还新增了 `cooldown_tu`、`once_scope`、`radius`、`target_team_filter`、`requires_player_confirmation`（V1 由 validator 拒绝）、`projected_effect_categories`（query 侧消费）。上文的 runner 图、阶段合同和支持矩阵都未列出这些项，测试设计 D04/D08 还显式把 cooldown 置 0，没有任何基线保护其时序 | 0a、2、3a | 已并入正文“门禁序列合同（P2）”逐链表；同时记录两处 executor 约定不一致（B†）。0a 基线见测试设计 EA-D13 |
 | P3 | 测试设计 EA-S03 的 HUD oracle 错误。HUD 技能槽 `DisabledReason` 由 `BattleSkillTooltipPanel` 原样显示给玩家，与普通施法阻止原因同为玩家文案；填入 `equipment_skill_availability_blocked` 会把内部码暴露给玩家，与“不改变 HUD 玩家文案”矛盾 | 0b | 已按实施修正：HUD 槽显示既有的 `技能入口当前不可用。`（与 preview/commit 同源常量 `BattleSkillAvailabilityService.SkillEntryDisabledMessage`），内部码保留在 `BattleAvailableSkillEntry.DisabledReason` |
 | P4 | CI 验收不可执行。仓库无 git remote，`.github/workflows/ci.yml` 的新 job 不会运行 | 4 | 验收以本地命令为准；CI job 可保留为配置，但不能作为完成证据 |
-| P5 | 并发编辑。service、evaluator、DTO/ImportModel/mapper/projection/validator 于当日 11:34 被并行工作批量修改，装备内容到 12:53 仍在写入。阶段 1/2/4 会大面积改写这些文件 | 1、2、3a、4 | 开工前与并行工作确认冻结窗口或合并顺序；每阶段开工时重新记录 revision/dirty 范围 |
+| P5 | 并发编辑。service、evaluator、DTO/ImportModel/mapper/projection/validator 于当日 11:34 被并行工作批量修改，装备内容到 12:53 仍在写入。阶段 1/2/4 会大面积改写这些文件 | 1、2、3a、4 | 开工前与并行工作确认冻结窗口或合并顺序；每阶段开工时重新记录 revision/dirty 范围。2026-10-18 阶段 1 期间，并行的 Iron Bulwark 工作仍在新增 service 的 `.Defense` partial、validator/projection 的 Defense partial、内容 DTO/mapper 与 schema，并在验证批次中途重建程序集；阶段 1 只改了对方未在改的条件求值段落，阶段 2/3a/4 仍须等冻结窗口 |
 
 复核同时确认：当前生产内容不触发 3a 拟收紧的任何规则（无非空 `world_effects`、fatal success 无 condition/gate、授予技能 reaction 无 gate/outcome、AttackCheck/TurnEnd 无 outcome），收紧不会误拒现有内容。阶段 4 的 `BeforeTargets=CoreCompile` 检查也会作用于 Godot 编辑器触发的 C# 构建（不属于 `DesignTimeBuild`），Python 将成为编辑器构建的前置依赖，须作为显式决定写入工具说明。
 
@@ -34,6 +34,18 @@
 - `SelectBattleSkillSlotTyped` 在普通施法阻止检查之后拒绝 `IsSelectable=false` 的 entry；已选技能的再次点击仍按原逻辑取消选择。`SyncSelectedBattleSkillState` 在 entry 变为不可选时清除选择。
 - `BattleHudAdapter.BuildSkillSlots` 仅在普通施法检查允许时用 entry 可用性禁用槽位，普通原因优先。
 - 回归：[`run_equipment_granted_skill_selection_regression.cs`](../../../../tests/runtime/facade/run_equipment_granted_skill_selection_regression.cs) 经真实 selection、HUD、preview 与 commit 覆盖 S01、S02、S03、S04（凤凰与生命重燃）、S06（以生产的生命重燃 HP≤50% 条件代替合成 grant）。S05 的 AI 新 fixture 未编写，既有 `run_battle_ai_equipment_granted_skill_regression.cs` 通过。
+
+### 阶段 1 实施记录（2026-10-18）
+
+起点为 HEAD `3c6c208` 加共享工作区未提交修改。当时并行的 Dawn Paladin / Iron Bulwark 工作仍在写 service、evaluator、内容 DTO/mapper/projection/validator 与 schema；本批只改下列文件，service 与 evaluator 中对方的 hunk 原样保留。
+
+- 新增 [`EquipmentAbilityConditionRules`](../../../../scripts/systems/battle/rules/EquipmentAbilityConditionRules.cs)（`battle/rules`，只依赖 Definition 与 `ProgressionDataUtils`）。它拥有条件树遍历（先 conditions 后子组、不短路、空组为真后再 negate），按 kind 与 payload 类型分派到 `IEquipmentConditionLeafEvaluator` 的 `CompareFact`、`HasStatus`、`HasEquipmentTag` 三个叶子入口，以及 `GroupReferencesFact`、`CompareInt`、`SetContains`、`StringNamesEqual`、`HpPercentBp`、`ApplyFactIntAggregation`、`ClampFactInt`。
+- 未知非空 mode 的旧差异以 `EquipmentConditionUnknownModePolicy` 显式表达：reaction 用 `FailGroup`（不读叶子、不应用 negate，直接失败）；availability 与 overlay 用 `CombineAsAll`。阶段 3a 发布拒绝未知 mode 后删除该枚举。
+- 三个求值域各用一个只读 struct 实现叶子入口并以 `ref` 传入，避免每次求值分配：reaction 的 `ReactionLeafEvaluator`、availability 的 `AvailabilityLeafEvaluator`、overlay 的 `OverlayLeafEvaluator`（`compare_fact`/`has_status` 直接失败）。overlay 原注释称内容校验会拒绝其他叶子，与 validator 实际只做通用条件校验不符，已改正。
+- 删除的重复实现：service 的 `CompareInt`（service 内 roll gate、fatal gate、gate 概率估算三处，以及 evaluator 与 area 检定的调用改用 rules）、evaluator 的 `ConditionGroupReferencesFact`、`ApplyFactIntAggregation` 与三个条件 kind 常量、availability 的 `CompareInt`/`ApplyFactIntAggregation`/`ClampFactInt`、state resolver 的 `ClampFactInt`。
+- fact 获取分支全部留在两侧 adapter，没有统一计数算法。HP 只共享算式：reaction 在缺属性快照时仍以 max HP 1 计算，availability 仍失败；两侧都继续用 int 乘法。`contains` 只有 reaction 读取任意集合，availability 仍只接受 `battle_environment_tag` 与字符串字面量。
+- 顺延项。`battle/core/EquipmentAbilityEventFacts`：阶段 1 没有 rules 读取事件值，提前拆出 `EquipmentAbilityFactContext` 要改写 hub 中 12 个工厂方法，而该文件正被并行修改；改在阶段 3b 首个共享 fact owner（`current_tu` 的事件优先级）需要事件值时引入。类型化 `EquipmentAbilityActionKind/FactKind` 与 P1 的 `symbolOverrides`：它们在投影边界改变 `Definition.Kind` 的类型，涉及的 RuntimeDefinitions/DefinitionProjection 正被并行修改，留到 P5 冻结窗口内与阶段 2 一起做。
+- 测试：fact runner 新增 `TestEvaluationReadOrder`（EA-F03 的阶段 1 读取顺序部分：两种 mode 策略下外层 all/any 均按 0、1、2、3 完整读取；`FailGroup` 遇未知 mode 不读叶子）、`TestSharedComparisonAndArithmetic`（比较闭集、`contains`/`eq` 空值、HP 下界与钳制、aggregation）、`TestMissingAttributeSnapshotDivergence`（B†：缺属性快照时 reaction 为 10000bp、availability 失败，阶段 3b 改为两侧 Unavailable）。验证结果见测试设计状态表。
 
 ## 事实核查
 
