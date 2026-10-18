@@ -746,64 +746,37 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
     internal BattleEquipmentAbilityAfterHitResult ResolveAfterHit(
         BattleEquipmentAbilityAfterHitContext context
-    )
-    {
-        var result = new BattleEquipmentAbilityAfterHitResult();
-        if (
-            context == null
-            || context.SourceUnit == null
-            || context.TargetUnit == null
-            || !context.AttackSucceeded
-        )
-        {
-            return result;
-        }
-
-        foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(context.SourceUnit))
-        {
-            EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
-            if (binding?.Reactions == null)
-                continue;
-            foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
-            {
-                if (
-                    reaction == null
-                    || reaction.Trigger != EquipmentAbilityTriggerKind.OnHit
-                    || reaction.Timing != EquipmentAbilityTimingKind.AfterHit
-                    || !_conditionEvaluator.ConditionGroupPasses(
-                        reaction.ConditionGroup,
-                        context.SourceUnit,
-                        context.TargetUnit,
-                        EquipmentAbilityFactContext.FromAfterHit(context),
-                        activeBinding
-                    )
-                )
-                {
-                    continue;
-                }
-                if (
-                    !RollGatePasses(
-                        reaction.RollGate,
-                        binding.BindingId,
-                        reaction.ReactionId,
-                        "",
-                        context.ForcedRollValue,
-                        result
-                    )
-                )
-                {
-                    continue;
-                }
-                ResolveActions(activeBinding, binding, reaction, context, result);
-            }
-        }
-        return result;
-    }
+    ) =>
+        ResolveHitReaction(
+            context,
+            EquipmentAbilityTriggerKind.OnHit,
+            EquipmentAbilityTimingKind.AfterHit
+        );
 
     // §8.6：通用 attack-hit reaction。真实攻击检定成功后由 canonical resolver 每目标
     // 调用一次，不要求 weapon damage；旧 on_hit 仍保持 weapon-hit 语义。
     internal BattleEquipmentAbilityAfterHitResult ResolveAttackHit(
         BattleEquipmentAbilityAfterHitContext context
+    ) =>
+        ResolveHitReaction(
+            context,
+            EquipmentAbilityTriggerKind.OnAttackHit,
+            EquipmentAbilityTimingKind.AfterHit
+        );
+
+    internal BattleEquipmentAbilityAfterHitResult ResolveHitReceived(
+        BattleEquipmentAbilityAfterHitContext context
+    ) =>
+        ResolveHitReaction(
+            context,
+            EquipmentAbilityTriggerKind.OnHitReceived,
+            EquipmentAbilityTimingKind.AfterHitReceived
+        );
+
+    private BattleEquipmentAbilityAfterHitResult ResolveHitReaction(
+        BattleEquipmentAbilityAfterHitContext context,
+        EquipmentAbilityTriggerKind trigger,
+        EquipmentAbilityTimingKind timing
     )
     {
         var result = new BattleEquipmentAbilityAfterHitResult();
@@ -816,47 +789,28 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         {
             return result;
         }
-
-        foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(context.SourceUnit))
-        {
-            EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
-            if (binding?.Reactions == null)
-                continue;
-            foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
-            {
-                if (
-                    reaction == null
-                    || reaction.Trigger != EquipmentAbilityTriggerKind.OnAttackHit
-                    || reaction.Timing != EquipmentAbilityTimingKind.AfterHit
-                    || !_conditionEvaluator.ConditionGroupPasses(
-                        reaction.ConditionGroup,
-                        context.SourceUnit,
-                        context.TargetUnit,
-                        EquipmentAbilityFactContext.FromAfterHit(context),
-                        activeBinding
-                    )
-                )
-                {
-                    continue;
-                }
-                if (
-                    !RollGatePasses(
-                        reaction.RollGate,
-                        binding.BindingId,
-                        reaction.ReactionId,
-                        "",
-                        context.ForcedRollValue,
-                        result
-                    )
-                )
-                {
-                    continue;
-                }
-                ResolveActions(activeBinding, binding, reaction, context, result);
-            }
-        }
+        var phase = new HitPhase(this, context, result);
+        RunReactions(BuildHitReactionEvent(context, trigger, timing, result), ref phase);
         return result;
     }
+
+    private static EquipmentReactionEvent BuildHitReactionEvent(
+        BattleEquipmentAbilityAfterHitContext context,
+        EquipmentAbilityTriggerKind trigger,
+        EquipmentAbilityTimingKind timing,
+        BattleEquipmentAbilityAfterHitResult result
+    ) =>
+        new()
+        {
+            Trigger = trigger,
+            Timing = timing,
+            GatePolicy = EquipmentReactionGatePolicy.Hit,
+            Owner = context.SourceUnit,
+            EventTarget = context.TargetUnit,
+            Facts = EquipmentAbilityFactContext.FromAfterHit(context),
+            ForcedRollValue = context.ForcedRollValue,
+            RollRecord = result,
+        };
 
     internal bool ResolveAttackCheck(BattleEquipmentAbilityAttackCheckContext context)
     {
@@ -864,167 +818,25 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         {
             return false;
         }
-
-        bool changed = false;
-        EquipmentAbilityFactContext factContext =
-            EquipmentAbilityFactContext.FromAttackCheck(context);
-        foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(context.SourceUnit))
-        {
-            EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
-            if (binding?.Reactions == null)
-                continue;
-            foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
+        var phase = new AbilityStatePhase(
+            this,
+            context.SourceUnit,
+            context.TargetUnit,
+            context.BattleState
+        );
+        RunReactions(
+            new EquipmentReactionEvent
             {
-                if (
-                    reaction == null
-                    || reaction.Trigger != EquipmentAbilityTriggerKind.OnAttackCheck
-                    || reaction.Timing != EquipmentAbilityTimingKind.AfterAttackCheck
-                    || !_conditionEvaluator.ConditionGroupPasses(
-                        reaction.ConditionGroup,
-                        context.SourceUnit,
-                        context.TargetUnit,
-                        factContext,
-                        activeBinding
-                    )
-                    || !RollGatePasses(
-                        reaction.RollGate,
-                        binding.BindingId,
-                        reaction.ReactionId,
-                        "",
-                        forcedRollValue: 0,
-                        result: null
-                    )
-                )
-                {
-                    continue;
-                }
-
-                foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
-                {
-                    if (
-                        action == null
-                        || !ReactionActionCooldownPasses(
-                            activeBinding,
-                            binding,
-                            reaction,
-                            action,
-                            context.SourceUnit,
-                            Math.Max(factContext.CurrentTu, 0)
-                        )
-                        || !_conditionEvaluator.ConditionGroupPasses(
-                            action.ConditionGroup,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            factContext,
-                            activeBinding
-                        )
-                        || !RollGatePasses(
-                            action.RollGate,
-                            binding.BindingId,
-                            reaction.ReactionId,
-                            action.ActionId,
-                            forcedRollValue: 0,
-                            result: null
-                        )
-                    )
-                    {
-                        continue;
-                    }
-                    CommitReactionActionCooldown(
-                        activeBinding,
-                        binding,
-                        reaction,
-                        action,
-                        context.SourceUnit,
-                        Math.Max(factContext.CurrentTu, 0)
-                    );
-                    if (
-                        action.Kind == ActionKindModifyAbilityState
-                        && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-                    )
-                    {
-                        _abilityStateResolver.ResolveModifyAbilityStateAction(
-                            activeBinding,
-                            binding,
-                            statePayload,
-                            context.SourceUnit,
-                            context.TargetUnit
-                        );
-                        changed = true;
-                    }
-                    else if (
-                        action.Kind == ActionKindConsumeStatusStacks
-                        && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-                    )
-                    {
-                        List<StringName> consumedUnitIds = _statusActionResolver.ResolveConsumeStatusStacksAction(
-                            consumeStacksPayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            context.BattleState
-                        );
-                        changed = (consumedUnitIds != null && consumedUnitIds.Count > 0) || changed;
-                    }
-                }
-            }
-        }
-        return changed;
-    }
-
-    internal BattleEquipmentAbilityAfterHitResult ResolveHitReceived(
-        BattleEquipmentAbilityAfterHitContext context
-    )
-    {
-        var result = new BattleEquipmentAbilityAfterHitResult();
-        if (
-            context == null
-            || context.SourceUnit == null
-            || context.TargetUnit == null
-            || !context.AttackSucceeded
-        )
-        {
-            return result;
-        }
-
-        foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(context.SourceUnit))
-        {
-            EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
-            if (binding?.Reactions == null)
-                continue;
-            foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
-            {
-                if (
-                    reaction == null
-                    || reaction.Trigger != EquipmentAbilityTriggerKind.OnHitReceived
-                    || reaction.Timing != EquipmentAbilityTimingKind.AfterHitReceived
-                    || !_conditionEvaluator.ConditionGroupPasses(
-                        reaction.ConditionGroup,
-                        context.SourceUnit,
-                        context.TargetUnit,
-                        EquipmentAbilityFactContext.FromAfterHit(context),
-                        activeBinding
-                    )
-                )
-                {
-                    continue;
-                }
-                if (
-                    !RollGatePasses(
-                        reaction.RollGate,
-                        binding.BindingId,
-                        reaction.ReactionId,
-                        "",
-                        context.ForcedRollValue,
-                        result
-                    )
-                )
-                {
-                    continue;
-                }
-                ResolveActions(activeBinding, binding, reaction, context, result);
-            }
-        }
-        return result;
+                Trigger = EquipmentAbilityTriggerKind.OnAttackCheck,
+                Timing = EquipmentAbilityTimingKind.AfterAttackCheck,
+                GatePolicy = EquipmentReactionGatePolicy.Checked,
+                Owner = context.SourceUnit,
+                EventTarget = context.TargetUnit,
+                Facts = EquipmentAbilityFactContext.FromAttackCheck(context),
+            },
+            ref phase
+        );
+        return phase.Changed;
     }
 
     internal void RemoveExpiredSummonedUnits(BattleEventBatch batch) =>
@@ -1032,118 +844,22 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
     internal bool ResolveTurnEnd(BattleEquipmentAbilityTurnEndContext context)
     {
-        bool changed = false;
         if (context == null || context.SourceUnit == null)
-            return changed;
-
-        foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(context.SourceUnit))
-        {
-            EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
-            if (binding?.Reactions == null)
-                continue;
-            foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
+            return false;
+        var phase = new AbilityStatePhase(this, context.SourceUnit, null, context.BattleState);
+        RunReactions(
+            new EquipmentReactionEvent
             {
-                if (
-                    reaction == null
-                    || reaction.Trigger != EquipmentAbilityTriggerKind.OnTurnEnd
-                    || reaction.Timing != EquipmentAbilityTimingKind.AfterTurn
-                    || !_conditionEvaluator.ConditionGroupPasses(
-                        reaction.ConditionGroup,
-                        context.SourceUnit,
-                        null,
-                        EquipmentAbilityFactContext.FromBattleState(context.BattleState),
-                        activeBinding
-                    )
-                    || !RollGatePasses(
-                        reaction.RollGate,
-                        binding.BindingId,
-                        reaction.ReactionId,
-                        "",
-                        forcedRollValue: 0,
-                        result: null
-                    )
-                )
-                {
-                    continue;
-                }
-
-                foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
-                {
-                    if (
-                        action == null
-                        || !ReactionActionCooldownPasses(
-                            activeBinding,
-                            binding,
-                            reaction,
-                            action,
-                            context.SourceUnit,
-                            Math.Max(
-                                EquipmentAbilityFactContext.FromBattleState(context.BattleState).CurrentTu,
-                                0
-                            )
-                        )
-                        || !_conditionEvaluator.ConditionGroupPasses(
-                            action.ConditionGroup,
-                            context.SourceUnit,
-                            null,
-                            EquipmentAbilityFactContext.FromBattleState(context.BattleState),
-                            activeBinding
-                        )
-                        || !RollGatePasses(
-                            action.RollGate,
-                            binding.BindingId,
-                            reaction.ReactionId,
-                            action.ActionId,
-                            forcedRollValue: 0,
-                            result: null
-                        )
-                    )
-                    {
-                        continue;
-                    }
-                    CommitReactionActionCooldown(
-                        activeBinding,
-                        binding,
-                        reaction,
-                        action,
-                        context.SourceUnit,
-                        Math.Max(
-                            EquipmentAbilityFactContext.FromBattleState(context.BattleState).CurrentTu,
-                            0
-                        )
-                    );
-
-                    if (
-                        action.Kind == ActionKindModifyAbilityState
-                        && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-                    )
-                    {
-                        _abilityStateResolver.ResolveModifyAbilityStateAction(
-                            activeBinding,
-                            binding,
-                            statePayload,
-                            context.SourceUnit,
-                            null
-                        );
-                        changed = true;
-                    }
-                    else if (
-                        action.Kind == ActionKindConsumeStatusStacks
-                        && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-                    )
-                    {
-                        List<StringName> consumedUnitIds = _statusActionResolver.ResolveConsumeStatusStacksAction(
-                            consumeStacksPayload,
-                            context.SourceUnit,
-                            null,
-                            context.BattleState
-                        );
-                        changed = (consumedUnitIds != null && consumedUnitIds.Count > 0) || changed;
-                    }
-                }
-            }
-        }
-        return changed;
+                Trigger = EquipmentAbilityTriggerKind.OnTurnEnd,
+                Timing = EquipmentAbilityTimingKind.AfterTurn,
+                GatePolicy = EquipmentReactionGatePolicy.Checked,
+                Owner = context.SourceUnit,
+                EventTarget = null,
+                Facts = EquipmentAbilityFactContext.FromBattleState(context.BattleState),
+            },
+            ref phase
+        );
+        return phase.Changed;
     }
 
     // §6.2 on_unit_enter_radius：正式移动与 forced move 的 commit 路径在位置落定后调用。
@@ -1184,81 +900,26 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             {
                 continue;
             }
-            foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(sourceUnit))
+            var reactionContext = new BattleEquipmentAbilityAfterHitContext
             {
-                EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
-                if (binding?.Reactions == null)
-                    continue;
-                foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
-                {
-                    StringName teamFilter = ProgressionDataUtils.to_string_name(
-                        reaction?.TargetTeamFilter ?? new StringName("")
-                    );
-                    if (
-                        reaction == null
-                        || reaction.Trigger != EquipmentAbilityTriggerKind.OnUnitEnterRadius
-                        || reaction.Timing != EquipmentAbilityTimingKind.AfterUnitEnter
-                        || reaction.Radius <= 0
-                        || (teamFilter != "enemy" && teamFilter != "ally")
-                        || !BattleTargetTeamRules.IsUnitValidForFilter(
-                            sourceUnit,
-                            enteredUnit,
-                            teamFilter
-                        )
-                        || BattleGridDistanceService.GetDistanceFromUnitToFootprintAtAnchor(
-                            sourceUnit,
-                            previousAnchor,
-                            enteredUnit.GetFootprintSize()
-                        ) <= reaction.Radius
-                        || BattleGridDistanceService.GetDistanceBetweenUnits(sourceUnit, enteredUnit)
-                            > reaction.Radius
-                        || !_conditionEvaluator.ConditionGroupPasses(
-                            reaction.ConditionGroup,
-                            sourceUnit,
-                            enteredUnit,
-                            EquipmentAbilityFactContext.FromAfterHit(
-                                new BattleEquipmentAbilityAfterHitContext
-                                {
-                                    SourceUnit = sourceUnit,
-                                    TargetUnit = enteredUnit,
-                                    BattleState = state,
-                                    AttackSucceeded = true,
-                                    EnteredUnitId = enteredUnit.unit_id,
-                                }
-                            ),
-                            activeBinding
-                        )
-                        || !RollGatePasses(
-                            reaction.RollGate,
-                            binding.BindingId,
-                            reaction.ReactionId,
-                            "",
-                            forcedRollValue: 0,
-                            result: null
-                        )
-                    )
-                    {
-                        continue;
-                    }
-                    var reactionContext = new BattleEquipmentAbilityAfterHitContext
-                    {
-                        SourceUnit = sourceUnit,
-                        TargetUnit = enteredUnit,
-                        BattleState = state,
-                        AttackSucceeded = true,
-                        Batch = batch,
-                        EnteredUnitId = enteredUnit.unit_id,
-                    };
-                    ResolveActions(
-                        activeBinding,
-                        binding,
-                        reaction,
-                        reactionContext,
-                        new BattleEquipmentAbilityAfterHitResult()
-                    );
-                    resolvedCount += 1;
-                }
-            }
+                SourceUnit = sourceUnit,
+                TargetUnit = enteredUnit,
+                BattleState = state,
+                AttackSucceeded = true,
+                Batch = batch,
+                EnteredUnitId = enteredUnit.unit_id,
+            };
+            var result = new BattleEquipmentAbilityAfterHitResult();
+            var phase = new UnitEnterRadiusPhase(this, reactionContext, result, previousAnchor);
+            resolvedCount += RunReactions(
+                BuildHitReactionEvent(
+                    reactionContext,
+                    EquipmentAbilityTriggerKind.OnUnitEnterRadius,
+                    EquipmentAbilityTimingKind.AfterUnitEnter,
+                    result
+                ),
+                ref phase
+            );
         }
         return resolvedCount;
     }
@@ -1298,383 +959,24 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             return false;
         }
 
-        bool changed = false;
         EquipmentAbilityFactContext factContext =
             EquipmentAbilityFactContext.FromDamageApplied(context);
-        foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(context.SourceUnit))
-        {
-            EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
-            if (binding?.Reactions == null)
-                continue;
-            foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
+        var phase = new FinalizedDamagePhase(this, context, factContext);
+        RunReactions(
+            new EquipmentReactionEvent
             {
-                bool rawOnlyEvent = context.HpDamage <= 0 && context.RawDamage > 0;
-                int reactionPreviewProbabilityBasisPoints = context.IsPreview
-                    ? EstimateRollGateSuccessBasisPoints(reaction?.RollGate)
-                    : 10000;
-                bool reactionReferencesRawDamage =
-                    EquipmentAbilityConditionRules.GroupReferencesFact(
-                        reaction?.ConditionGroup,
-                        BattleEquipmentAbilityConditionEvaluator.FactRawDamage
-                    );
-                if (
-                    reaction == null
-                    || reaction.Trigger != trigger
-                    || reaction.Timing != EquipmentAbilityTimingKind.AfterDamage
-                    || (rawOnlyEvent
-                        && !reactionReferencesRawDamage
-                        && !ReactionActionsReferenceFact(
-                            reaction,
-                            BattleEquipmentAbilityConditionEvaluator.FactRawDamage
-                        ))
-                    || !_conditionEvaluator.ConditionGroupPasses(
-                        reaction.ConditionGroup,
-                        context.SourceUnit,
-                        context.TargetUnit,
-                        factContext,
-                        activeBinding
-                    )
-                    || (context.IsPreview
-                        ? reactionPreviewProbabilityBasisPoints <= 0
-                        : !RollGatePasses(
-                            reaction.RollGate,
-                            binding.BindingId,
-                            reaction.ReactionId,
-                            "",
-                            forcedRollValue: 0,
-                            result: null
-                        ))
-                )
-                {
-                    continue;
-                }
-
-                foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
-                {
-                    int actionPreviewProbabilityBasisPoints = context.IsPreview
-                        ? (int)Math.Clamp(
-                            (long)reactionPreviewProbabilityBasisPoints
-                                * EstimateRollGateSuccessBasisPoints(action?.RollGate)
-                                / 10000L,
-                            0L,
-                            10000L
-                        )
-                        : 10000;
-                    if (
-                        action == null
-                        || !ReactionActionCooldownPasses(
-                            activeBinding,
-                            binding,
-                            reaction,
-                            action,
-                            context.SourceUnit,
-                            Math.Max(factContext.CurrentTu, 0)
-                        )
-                        || (rawOnlyEvent
-                            && !reactionReferencesRawDamage
-                            && !EquipmentAbilityConditionRules
-                                .GroupReferencesFact(
-                                    action.ConditionGroup,
-                                    BattleEquipmentAbilityConditionEvaluator.FactRawDamage
-                                ))
-                        || !_conditionEvaluator.ConditionGroupPasses(
-                            action.ConditionGroup,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            factContext,
-                            activeBinding
-                        )
-                        || (context.IsPreview
-                            ? actionPreviewProbabilityBasisPoints <= 0
-                            : !RollGatePasses(
-                                action.RollGate,
-                                binding.BindingId,
-                                reaction.ReactionId,
-                                action.ActionId,
-                                forcedRollValue: 0,
-                                result: null
-                            ))
-                    )
-                    {
-                        continue;
-                    }
-                    if (!context.IsPreview)
-                    {
-                        CommitReactionActionCooldown(
-                            activeBinding,
-                            binding,
-                            reaction,
-                            action,
-                            context.SourceUnit,
-                            Math.Max(factContext.CurrentTu, 0)
-                        );
-                    }
-
-                    if (context.IsPreview && actionPreviewProbabilityBasisPoints < 10000)
-                    {
-                        if (
-                            action.Kind == ActionKindTriggerSkill
-                            && action.PayloadDefinition
-                                is TriggerSkillActionPayloadDefinition conditionalSkillPayload
-                        )
-                        {
-                            context.PreviewActionSink?.Invoke(
-                                _skillTriggerActionResolver.PreviewTriggerSkillAction(
-                                    activeBinding,
-                                    binding,
-                                    action,
-                                    conditionalSkillPayload,
-                                    context.SourceUnit,
-                                    context.TargetUnit,
-                                    context.BattleState,
-                                    actionPreviewProbabilityBasisPoints
-                                )
-                            );
-                        }
-                        else
-                        {
-                            bool supportedConditionalAction =
-                                action.Kind == ActionKindApplyStatus
-                                || action.Kind == ActionKindHealFromFact
-                                || action.Kind == ActionKindHeal
-                                || action.Kind == ActionKindConsumeStatusStacks
-                                || action.Kind == ActionKindClearStatus;
-                            context.PreviewActionSink?.Invoke(
-                                new BattleEquipmentAbilityActionPreviewResult
-                                {
-                                    BindingId = binding.BindingId,
-                                    ActionId = action.ActionId,
-                                    ActionKind = action.Kind,
-                                    TriggerProbabilityBasisPoints =
-                                        actionPreviewProbabilityBasisPoints,
-                                    Guaranteed = false,
-                                    Applied = false,
-                                    Conditional = true,
-                                    Supported = supportedConditionalAction,
-                                    UnsupportedReason = supportedConditionalAction
-                                        ? ""
-                                        : action.Kind == ActionKindModifyAbilityState
-                                            ? "finalized_modify_ability_state_preview_not_projected"
-                                            : "finalized_action_kind_preview_not_supported",
-                                }
-                            );
-                        }
-                        continue;
-                    }
-
-                    bool actionApplied = false;
-                    if (
-                        action.Kind == ActionKindModifyAbilityState
-                        && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-                    )
-                    {
-                        if (context.IsPreview && !context.IsBranchLocalProjection)
-                        {
-                            context.PreviewActionSink?.Invoke(
-                                new BattleEquipmentAbilityActionPreviewResult
-                                {
-                                    BindingId = binding.BindingId,
-                                    ActionId = action.ActionId,
-                                    ActionKind = action.Kind,
-                                    TriggerProbabilityBasisPoints =
-                                        actionPreviewProbabilityBasisPoints,
-                                    Guaranteed = actionPreviewProbabilityBasisPoints >= 10000,
-                                    Applied = false,
-                                    Supported = false,
-                                    UnsupportedReason =
-                                        "finalized_modify_ability_state_preview_not_projected",
-                                }
-                            );
-                            continue;
-                        }
-                        _abilityStateResolver.ResolveModifyAbilityStateAction(
-                            activeBinding,
-                            binding,
-                            statePayload,
-                            context.SourceUnit,
-                            context.TargetUnit
-                        );
-                        changed = true;
-                        actionApplied = true;
-                    }
-                    else if (
-                        action.Kind == ActionKindApplyStatus
-                        && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
-                    )
-                    {
-                        foreach (
-                            BattleUnitState actionTarget in ResolveApplyStatusTargets(
-                                statusPayload.TargetSelector,
-                                context.SourceUnit,
-                                context.TargetUnit,
-                                context.BattleState
-                            )
-                        )
-                        {
-                            _statusActionResolver.ResolveApplyStatusAction(
-                                activeBinding.Source,
-                                binding,
-                                action,
-                                statusPayload,
-                                context.SourceUnit,
-                                actionTarget,
-                                context.SaveContext,
-                                null
-                            );
-                            actionApplied = true;
-                        }
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindTriggerSkill
-                        && action.PayloadDefinition
-                            is TriggerSkillActionPayloadDefinition triggerSkillPayload
-                    )
-                    {
-                        if (context.IsPreview)
-                        {
-                            context.PreviewActionSink?.Invoke(
-                                _skillTriggerActionResolver.PreviewTriggerSkillAction(
-                                    activeBinding,
-                                    binding,
-                                    action,
-                                    triggerSkillPayload,
-                                    context.SourceUnit,
-                                    context.TargetUnit,
-                                    context.BattleState,
-                                    actionPreviewProbabilityBasisPoints
-                                )
-                            );
-                            continue;
-                        }
-                        actionApplied = _skillTriggerActionResolver.ResolveTriggerSkillAction(
-                            activeBinding,
-                            binding,
-                            action,
-                            triggerSkillPayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            context.BattleState,
-                            context.Batch,
-                            context.SaveContext,
-                            addResult: null
-                        );
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindClearStatus
-                        && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
-                    )
-                    {
-                        actionApplied = _statusActionResolver.ResolveClearStatusAction(
-                            activeBinding,
-                            binding,
-                            clearStatusPayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            context.BattleState
-                        );
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindHealFromFact
-                        && action.PayloadDefinition is HealFromFactActionPayloadDefinition healFromFactPayload
-                    )
-                    {
-                        BattleUnitState changedUnit = _directEffectActionResolver.ResolveHealFromFactAction(
-                            activeBinding,
-                            binding,
-                            healFromFactPayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            context.BattleState,
-                            factContext
-                        );
-                        actionApplied = changedUnit != null;
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindHeal
-                        && action.PayloadDefinition is HealActionPayloadDefinition healPayload
-                    )
-                    {
-                        BattleUnitState changedUnit = context.IsPreview
-                            ? _directEffectActionResolver.ResolveExpectedHealAction(
-                                activeBinding,
-                                binding,
-                                healPayload,
-                                context.SourceUnit,
-                                context.TargetUnit,
-                                context.BattleState
-                            )
-                            : _directEffectActionResolver.ResolveHealAction(
-                                activeBinding,
-                                binding,
-                                healPayload,
-                                context.SourceUnit,
-                                context.TargetUnit,
-                                context.BattleState
-                            );
-                        actionApplied = changedUnit != null;
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindConsumeStatusStacks
-                        && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-                    )
-                    {
-                        List<StringName> consumedUnitIds = _statusActionResolver.ResolveConsumeStatusStacksAction(
-                            consumeStacksPayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            context.BattleState
-                        );
-                        actionApplied = consumedUnitIds != null && consumedUnitIds.Count > 0;
-                        changed = actionApplied || changed;
-                    }
-                    if (context.IsPreview)
-                    {
-                        context.PreviewActionSink?.Invoke(
-                            new BattleEquipmentAbilityActionPreviewResult
-                            {
-                                BindingId = binding.BindingId,
-                                ActionId = action.ActionId,
-                                ActionKind = action.Kind,
-                                TriggerProbabilityBasisPoints =
-                                    actionPreviewProbabilityBasisPoints,
-                                Guaranteed = actionPreviewProbabilityBasisPoints >= 10000,
-                                Applied = actionApplied,
-                                Supported = true,
-                            }
-                        );
-                    }
-                }
-            }
-        }
-        return changed;
-    }
-
-    private static bool ReactionActionsReferenceFact(
-        EquipmentAbilityReactionDefinition reaction,
-        StringName factId
-    )
-    {
-        foreach (
-            EquipmentAbilityActionDefinition action
-            in reaction?.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>()
-        )
-        {
-            if (
-                EquipmentAbilityConditionRules.GroupReferencesFact(
-                    action?.ConditionGroup,
-                    factId
-                )
-            )
-            {
-                return true;
-            }
-        }
-        return false;
+                Trigger = trigger,
+                Timing = EquipmentAbilityTimingKind.AfterDamage,
+                GatePolicy = EquipmentReactionGatePolicy.FinalizedDamage,
+                Owner = context.SourceUnit,
+                EventTarget = context.TargetUnit,
+                Facts = factContext,
+                IsPreview = context.IsPreview,
+                RawDamageOnly = context.HpDamage <= 0 && context.RawDamage > 0,
+            },
+            ref phase
+        );
+        return phase.Changed;
     }
 
     internal bool ResolveGrantedSkillUsed(BattleEquipmentAbilityGrantedSkillUsedContext context)
@@ -1689,9 +991,19 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             return false;
         }
 
-        bool changed = false;
         EquipmentAbilityFactContext factContext =
             EquipmentAbilityFactContext.FromGrantedSkillUsed(context);
+        var phase = new GrantedSkillPhase(this, context, factContext);
+        var reactionEvent = new EquipmentReactionEvent
+        {
+            Trigger = EquipmentAbilityTriggerKind.OnGrantedSkillUsed,
+            Timing = EquipmentAbilityTimingKind.AfterSkill,
+            GatePolicy = EquipmentReactionGatePolicy.GrantedSkill,
+            Owner = context.SourceUnit,
+            EventTarget = context.TargetUnit,
+            Facts = factContext,
+            IsPreview = context.IsPreview,
+        };
         foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(context.SourceUnit))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
@@ -1699,341 +1011,10 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                 continue;
             if (!BindingHasGrantedAction(binding, context.GrantedActionId, context.SkillId))
                 continue;
-
-            foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
-            {
-                if (
-                    reaction == null
-                    || reaction.Trigger != EquipmentAbilityTriggerKind.OnGrantedSkillUsed
-                    || reaction.Timing != EquipmentAbilityTimingKind.AfterSkill
-                    || !_conditionEvaluator.ConditionGroupPasses(
-                        reaction.ConditionGroup,
-                        context.SourceUnit,
-                        context.TargetUnit,
-                        factContext,
-                        activeBinding
-                    )
-                )
-                {
-                    continue;
-                }
-
-                foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
-                {
-                    BattleState battleState = context.BattleState ?? _runtime?.GetState();
-                    if (
-                        action == null
-                        || !ReactionActionCooldownPasses(
-                            activeBinding,
-                            binding,
-                            reaction,
-                            action,
-                            context.SourceUnit,
-                            Math.Max(factContext.CurrentTu, 0)
-                        )
-                        || !_conditionEvaluator.ConditionGroupPasses(
-                            action.ConditionGroup,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            factContext,
-                            activeBinding
-                        )
-                    )
-                    {
-                        continue;
-                    }
-                    if (!context.IsPreview)
-                    {
-                        CommitReactionActionCooldown(
-                            activeBinding,
-                            binding,
-                            reaction,
-                            action,
-                            context.SourceUnit,
-                            Math.Max(factContext.CurrentTu, 0)
-                        );
-                    }
-                    bool actionApplied = false;
-                    if (
-                        action.Kind == ActionKindModifyAbilityState
-                        && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-                    )
-                    {
-                        _abilityStateResolver.ResolveModifyAbilityStateAction(
-                            activeBinding,
-                            binding,
-                            statePayload,
-                            context.SourceUnit,
-                            context.TargetUnit
-                        );
-                        changed = true;
-                        actionApplied = true;
-                    }
-                    else if (
-                        action.Kind == ActionKindMarkTarget
-                        && action.PayloadDefinition is MarkTargetActionPayloadDefinition markPayload
-                    )
-                    {
-                        actionApplied = _targetMarkResolver.ResolveMarkTargetAction(
-                                activeBinding,
-                                binding,
-                                action,
-                                markPayload,
-                                context
-                            );
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindSummonUnits
-                        && action.PayloadDefinition is SummonUnitsActionPayloadDefinition summonPayload
-                    )
-                    {
-                        actionApplied = _summonResolver.ResolveSummonUnitsAction(
-                                activeBinding,
-                                binding,
-                                action,
-                                summonPayload,
-                                context
-                            );
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindConsumeSummonedUnits
-                        && action.PayloadDefinition is ConsumeSummonedUnitsActionPayloadDefinition consumePayload
-                    )
-                    {
-                        actionApplied = _summonResolver.ResolveConsumeSummonedUnitsAction(
-                                activeBinding,
-                                binding,
-                                consumePayload,
-                                context
-                            );
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindDealDamage
-                        && action.PayloadDefinition is DealDamageActionPayloadDefinition dealDamagePayload
-                    )
-                    {
-                        if (context.IsPreview)
-                        {
-                            context.PreviewActionSink?.Invoke(
-                                new BattleEquipmentAbilityActionPreviewResult
-                                {
-                                    BindingId = binding.BindingId,
-                                    ActionId = action.ActionId,
-                                    ActionKind = action.Kind,
-                                    TriggerProbabilityBasisPoints = 10000,
-                                    Guaranteed = true,
-                                    Applied = false,
-                                    Supported = false,
-                                    UnsupportedReason =
-                                        "granted_skill_deal_damage_requires_effect_preview",
-                                }
-                            );
-                            continue;
-                        }
-                        BattleUnitState changedUnit = _directEffectActionResolver.ResolveDealDamageAction(
-                            activeBinding,
-                            binding,
-                            dealDamagePayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            battleState
-                        );
-                        if (changedUnit != null)
-                        {
-                            context.Batch?.AddChangedUnitId(changedUnit.unit_id);
-                            changed = true;
-                            actionApplied = true;
-                        }
-                    }
-                    else if (
-                        action.Kind == ActionKindHeal
-                        && action.PayloadDefinition is HealActionPayloadDefinition healPayload
-                    )
-                    {
-                        BattleUnitState changedUnit = context.IsPreview
-                            ? _directEffectActionResolver.ResolveExpectedHealAction(
-                                activeBinding,
-                                binding,
-                                healPayload,
-                                context.SourceUnit,
-                                context.TargetUnit,
-                                battleState
-                            )
-                            : _directEffectActionResolver.ResolveHealAction(
-                                activeBinding,
-                                binding,
-                                healPayload,
-                                context.SourceUnit,
-                                context.TargetUnit,
-                                battleState
-                            );
-                        if (changedUnit != null)
-                        {
-                            context.Batch?.AddChangedUnitId(changedUnit.unit_id);
-                            changed = true;
-                            actionApplied = true;
-                        }
-                    }
-                    else if (
-                        action.Kind == ActionKindHealFromFact
-                        && action.PayloadDefinition is HealFromFactActionPayloadDefinition healFromFactPayload
-                    )
-                    {
-                        if (context.IsPreview)
-                        {
-                            context.PreviewActionSink?.Invoke(
-                                new BattleEquipmentAbilityActionPreviewResult
-                                {
-                                    BindingId = binding.BindingId,
-                                    ActionId = action.ActionId,
-                                    ActionKind = action.Kind,
-                                    TriggerProbabilityBasisPoints = 10000,
-                                    Guaranteed = true,
-                                    Applied = false,
-                                    Supported = false,
-                                    UnsupportedReason =
-                                        "granted_skill_heal_from_fact_requires_effect_outcome",
-                                }
-                            );
-                            continue;
-                        }
-                        BattleUnitState changedUnit = _directEffectActionResolver.ResolveHealFromFactAction(
-                            activeBinding,
-                            binding,
-                            healFromFactPayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            battleState,
-                            factContext
-                        );
-                        if (changedUnit != null)
-                        {
-                            context.Batch?.AddChangedUnitId(changedUnit.unit_id);
-                            changed = true;
-                            actionApplied = true;
-                        }
-                    }
-                    else if (
-                        action.Kind == ActionKindModifyActionPoints
-                        && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
-                    )
-                    {
-                        BattleUnitState changedUnit = _directEffectActionResolver.ResolveModifyActionPointsAction(
-                            activeBinding,
-                            binding,
-                            action,
-                            actionPointsPayload,
-                            context.SourceUnit,
-                            context.TargetUnit
-                        );
-                        if (changedUnit != null)
-                        {
-                            context.Batch?.AddChangedUnitId(changedUnit.unit_id);
-                            changed = true;
-                            actionApplied = true;
-                        }
-                    }
-                    else if (
-                        action.Kind == ActionKindClearStatus
-                        && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
-                    )
-                    {
-                        BattleUnitState changedUnit = ResolveEquipmentActionTarget(
-                            clearStatusPayload.TargetSelector,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            activeBinding,
-                            binding,
-                            clearStatusPayload.MarkBindingId,
-                            clearStatusPayload.MarkStateKey,
-                            battleState
-                        );
-                        bool cleared = _statusActionResolver.ResolveClearStatusAction(
-                            activeBinding,
-                            binding,
-                            clearStatusPayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            battleState
-                        );
-                        if (cleared)
-                        {
-                            context.Batch?.AddChangedUnitId(changedUnit?.unit_id ?? "");
-                            changed = true;
-                            actionApplied = true;
-                        }
-                    }
-                    else if (
-                        action.Kind == ActionKindApplyStatus
-                        && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
-                    )
-                    {
-                        foreach (
-                            BattleUnitState actionTarget in ResolveApplyStatusTargets(
-                                statusPayload.TargetSelector,
-                                context.SourceUnit,
-                                context.TargetUnit,
-                                battleState
-                            )
-                        )
-                        {
-                            _statusActionResolver.ResolveApplyStatusAction(
-                                activeBinding.Source,
-                                binding,
-                                action,
-                                statusPayload,
-                                context.SourceUnit,
-                                actionTarget,
-                                BattleSaveContext.Empty,
-                                null
-                            );
-                            context.Batch?.AddChangedUnitId(actionTarget?.unit_id ?? "");
-                            actionApplied = true;
-                        }
-                        changed = actionApplied || changed;
-                    }
-                    else if (
-                        action.Kind == ActionKindConsumeStatusStacks
-                        && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-                    )
-                    {
-                        List<StringName> consumedUnitIds = _statusActionResolver.ResolveConsumeStatusStacksAction(
-                            consumeStacksPayload,
-                            context.SourceUnit,
-                            context.TargetUnit,
-                            battleState
-                        );
-                        if (consumedUnitIds != null && consumedUnitIds.Count > 0)
-                        {
-                            foreach (StringName consumedUnitId in consumedUnitIds)
-                                context.Batch?.AddChangedUnitId(consumedUnitId);
-                            changed = true;
-                            actionApplied = true;
-                        }
-                    }
-                    if (context.IsPreview)
-                    {
-                        context.PreviewActionSink?.Invoke(
-                            new BattleEquipmentAbilityActionPreviewResult
-                            {
-                                BindingId = binding.BindingId,
-                                ActionId = action.ActionId,
-                                ActionKind = action.Kind,
-                                TriggerProbabilityBasisPoints = 10000,
-                                Guaranteed = true,
-                                Applied = actionApplied,
-                                Supported = true,
-                            }
-                        );
-                    }
-                }
-            }
+            RunBindingReactions(activeBinding, reactionEvent, ref phase);
         }
         _runtime?.OnEquipmentTemporalGrantedSkill(context);
-        return changed;
+        return phase.Changed;
     }
 
     private static bool BindingHasGrantedAction(
@@ -2064,218 +1045,20 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         if (context == null || context.SourceUnit == null || context.DefeatedUnit == null)
             return result;
 
-        foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(context.SourceUnit))
-        {
-            EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
-            if (binding?.Reactions == null)
-                continue;
-            foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
+        var phase = new OnKillPhase(this, context, result);
+        RunReactions(
+            new EquipmentReactionEvent
             {
-                if (
-                    reaction == null
-                    || reaction.Trigger != EquipmentAbilityTriggerKind.OnKill
-                    || reaction.Timing != EquipmentAbilityTimingKind.AfterKill
-                    || !_conditionEvaluator.ConditionGroupPasses(
-                        reaction.ConditionGroup,
-                        context.SourceUnit,
-                        context.DefeatedUnit,
-                        EquipmentAbilityFactContext.FromOnKill(context),
-                        activeBinding
-                    )
-                    || !RollGatePasses(
-                        reaction.RollGate,
-                        binding.BindingId,
-                        reaction.ReactionId,
-                        "",
-                        forcedRollValue: 0,
-                        result: null
-                    )
-                )
-                {
-                    continue;
-                }
-                ResolveOnKillActions(activeBinding, binding, reaction, context, result);
-            }
-        }
-        return result;
-    }
-
-    private void ResolveOnKillActions(
-        ActiveEquipmentAbilityBinding activeBinding,
-        EquipmentAbilityBindingDefinition binding,
-        EquipmentAbilityReactionDefinition reaction,
-        BattleEquipmentAbilityOnKillContext context,
-        BattleEquipmentAbilityOnKillResult result
-    )
-    {
-        int cooldownCurrentTu = Math.Max(
-            EquipmentAbilityFactContext.FromOnKill(context).CurrentTu,
-            0
+                Trigger = EquipmentAbilityTriggerKind.OnKill,
+                Timing = EquipmentAbilityTimingKind.AfterKill,
+                GatePolicy = EquipmentReactionGatePolicy.Checked,
+                Owner = context.SourceUnit,
+                EventTarget = context.DefeatedUnit,
+                Facts = EquipmentAbilityFactContext.FromOnKill(context),
+            },
+            ref phase
         );
-        foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
-        {
-            if (action == null)
-            {
-                continue;
-            }
-            if (
-                !ReactionActionCooldownPasses(
-                    activeBinding,
-                    binding,
-                    reaction,
-                    action,
-                    context.SourceUnit,
-                    cooldownCurrentTu
-                )
-            )
-            {
-                continue;
-            }
-            if (
-                !_conditionEvaluator.ConditionGroupPasses(
-                    action.ConditionGroup,
-                    context.SourceUnit,
-                    context.DefeatedUnit,
-                    EquipmentAbilityFactContext.FromOnKill(context),
-                    activeBinding
-                )
-                || !RollGatePasses(
-                    action.RollGate,
-                    binding.BindingId,
-                    reaction.ReactionId,
-                    action.ActionId,
-                    forcedRollValue: 0,
-                    result: null
-                )
-            )
-            {
-                continue;
-            }
-            CommitReactionActionCooldown(
-                activeBinding,
-                binding,
-                reaction,
-                action,
-                context.SourceUnit,
-                cooldownCurrentTu
-            );
-
-            if (
-                action.Kind == ActionKindLootQuantityMultiplier
-                && action.PayloadDefinition is LootQuantityMultiplierActionPayloadDefinition lootPayload
-            )
-            {
-                result.AddLootMultiplier(
-                    new BattleEquipmentAbilityLootQuantityMultiplierResult
-                    {
-                        BindingId = binding.BindingId,
-                        ActionId = action.ActionId,
-                        Payload = lootPayload,
-                    }
-                );
-            }
-            else if (
-                action.Kind == ActionKindApplyStatus
-                && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
-            )
-            {
-                _statusActionResolver.ResolveApplyStatusAction(activeBinding.Source, binding, action, statusPayload, context, result);
-            }
-            else if (
-                action.Kind == ActionKindScheduleAreaEffect
-                && action.PayloadDefinition is ScheduleAreaEffectActionPayloadDefinition areaPayload
-            )
-            {
-                _areaActionResolver.ResolveScheduleAreaEffectAction(binding, action, areaPayload, context);
-            }
-            else if (
-                action.Kind == ActionKindSummonUnits
-                && action.PayloadDefinition is SummonUnitsActionPayloadDefinition summonPayload
-            )
-            {
-                _summonResolver.ResolveSummonUnitsAction(
-                    activeBinding,
-                    binding,
-                    action,
-                    summonPayload,
-                    context,
-                    result
-                );
-            }
-            else if (
-                action.Kind == ActionKindImmediateWeaponAttack
-                && action.PayloadDefinition is ImmediateWeaponAttackActionPayloadDefinition attackPayload
-            )
-            {
-                ResolveImmediateWeaponAttackAction(
-                    activeBinding,
-                    binding,
-                    action,
-                    attackPayload,
-                    context,
-                    result
-                );
-            }
-            else if (
-                action.Kind == ActionKindTriggerSkill
-                && action.PayloadDefinition is TriggerSkillActionPayloadDefinition triggerSkillPayload
-            )
-            {
-                _skillTriggerActionResolver.ResolveTriggerSkillAction(
-                    activeBinding,
-                    binding,
-                    action,
-                    triggerSkillPayload,
-                    context.SourceUnit,
-                    context.DefeatedUnit,
-                    context.BattleState,
-                    context.Batch,
-                    context.SaveContext,
-                    triggeredResult => result?.AddTriggeredSkillResult(triggeredResult)
-                );
-            }
-            else if (
-                action.Kind == ActionKindModifyActionPoints
-                && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
-            )
-            {
-                BattleUnitState changedUnit = _directEffectActionResolver.ResolveModifyActionPointsAction(
-                    activeBinding,
-                    binding,
-                    action,
-                    actionPointsPayload,
-                    context.SourceUnit,
-                    context.DefeatedUnit
-                );
-                if (changedUnit != null)
-                    context.Batch?.AddChangedUnitId(changedUnit.unit_id);
-            }
-            else if (
-                action.Kind == ActionKindModifyAbilityState
-                && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-            )
-            {
-                _abilityStateResolver.ResolveModifyAbilityStateAction(
-                    activeBinding,
-                    binding,
-                    statePayload,
-                    context.SourceUnit,
-                    context.DefeatedUnit
-                );
-            }
-            else if (
-                action.Kind == ActionKindConsumeStatusStacks
-                && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-            )
-            {
-                _statusActionResolver.ResolveConsumeStatusStacksAction(
-                    consumeStacksPayload,
-                    context.SourceUnit,
-                    context.DefeatedUnit,
-                    context.BattleState
-                );
-            }
-        }
+        return result;
     }
 
     private void ResolveImmediateWeaponAttackAction(
@@ -2452,342 +1235,6 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             candidate,
             ProgressionDataUtils.to_string_name(targetTeamFilter)
         );
-    }
-
-    private static bool ActionConsumesOnceScopeItself(EquipmentAbilityActionDefinition action)
-    {
-        StringName kind = ProgressionDataUtils.to_string_name(action?.Kind ?? new StringName(""));
-        return kind == ActionKindAddDamageDice || kind == ActionKindApplyEdgeFeature;
-    }
-
-    private void ResolveActions(
-        ActiveEquipmentAbilityBinding activeBinding,
-        EquipmentAbilityBindingDefinition binding,
-        EquipmentAbilityReactionDefinition reaction,
-        BattleEquipmentAbilityAfterHitContext context,
-        BattleEquipmentAbilityAfterHitResult result
-    )
-    {
-        int cooldownCurrentTu = Math.Max(
-            EquipmentAbilityFactContext.FromAfterHit(context).CurrentTu,
-            0
-        );
-        foreach (EquipmentAbilityActionDefinition action in CollectReactionActions(binding, reaction, context, result))
-        {
-            if (action == null)
-            {
-                continue;
-            }
-            // §6.1/§6.2 解析顺序：once_scope → cooldown gate → 条件组 → RollGate → 动作。
-            // add_damage_dice / apply_edge_feature 在各自的 executor 内消费 once_scope，
-            // 这里跳过以免双重消费。
-            if (
-                !ActionConsumesOnceScopeItself(action)
-                && !BattleEquipmentAbilityStateResolver.TryConsumeOnceScope(
-                    activeBinding.Source,
-                    binding,
-                    reaction,
-                    action,
-                    context.SourceUnit
-                )
-            )
-            {
-                continue;
-            }
-            if (
-                !ReactionActionCooldownPasses(
-                    activeBinding,
-                    binding,
-                    reaction,
-                    action,
-                    context.SourceUnit,
-                    cooldownCurrentTu
-                )
-            )
-            {
-                continue;
-            }
-            if (
-                !_conditionEvaluator.ConditionGroupPasses(
-                    action.ConditionGroup,
-                    context.SourceUnit,
-                    context.TargetUnit,
-                    EquipmentAbilityFactContext.FromAfterHit(context),
-                    activeBinding
-                )
-            )
-            {
-                continue;
-            }
-            if (
-                !RollGatePasses(
-                    action.RollGate,
-                    binding.BindingId,
-                    reaction.ReactionId,
-                    action.ActionId,
-                    context.ForcedRollValue,
-                    result
-                )
-            )
-            {
-                continue;
-            }
-            CommitReactionActionCooldown(
-                activeBinding,
-                binding,
-                reaction,
-                action,
-                context.SourceUnit,
-                cooldownCurrentTu
-            );
-
-            if (
-                action.Kind == ActionKindEquipmentDurabilityDamage
-                && action.PayloadDefinition is EquipmentDurabilityDamageActionPayloadDefinition durabilityPayload
-            )
-            {
-                _directEffectActionResolver.ResolveEquipmentDurabilityAction(binding, action, durabilityPayload, context, result);
-            }
-            else if (
-                context.ApplyDamageDiceActions
-                &&
-                action.Kind == ActionKindAddDamageDice
-                && action.PayloadDefinition is AddDamageDiceActionPayloadDefinition dicePayload
-            )
-            {
-                _directEffectActionResolver.ResolveAddDamageDiceAction(activeBinding, binding, action, dicePayload, context, result);
-            }
-            else if (
-                action.Kind == ActionKindDealDamage
-                && action.PayloadDefinition is DealDamageActionPayloadDefinition dealDamagePayload
-            )
-            {
-                _directEffectActionResolver.ResolveDealDamageAction(
-                    activeBinding,
-                    binding,
-                    dealDamagePayload,
-                    context
-                );
-            }
-            else if (
-                action.Kind == ActionKindHeal
-                && action.PayloadDefinition is HealActionPayloadDefinition healPayload
-            )
-            {
-                _directEffectActionResolver.ResolveHealAction(
-                    activeBinding,
-                    binding,
-                    healPayload,
-                    context?.SourceUnit,
-                    context?.TargetUnit,
-                    context?.BattleState
-                );
-            }
-            else if (
-                action.Kind == ActionKindHealFromFact
-                && action.PayloadDefinition is HealFromFactActionPayloadDefinition healFromFactPayload
-            )
-            {
-                BattleUnitState healedUnit = _directEffectActionResolver.ResolveHealFromFactAction(
-                    activeBinding,
-                    binding,
-                    healFromFactPayload,
-                    context.SourceUnit,
-                    context.TargetUnit,
-                    context.BattleState,
-                    EquipmentAbilityFactContext.FromAfterHit(context)
-                );
-                if (healedUnit != null)
-                    context.Batch?.AddChangedUnitId(healedUnit.unit_id);
-            }
-            else if (
-                action.Kind == ActionKindMarkTarget
-                && action.PayloadDefinition is MarkTargetActionPayloadDefinition markPayload
-            )
-            {
-                _targetMarkResolver.ResolveMarkTargetAction(
-                    activeBinding,
-                    binding,
-                    action,
-                    markPayload,
-                    context.SourceUnit,
-                    context.TargetUnit,
-                    context.BattleState,
-                    context.Batch
-                );
-            }
-            else if (
-                action.Kind == ActionKindApplyStatus
-                && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
-            )
-            {
-                _statusActionResolver.ResolveApplyStatusAction(activeBinding.Source, binding, action, statusPayload, context, result);
-            }
-            else if (
-                action.Kind == ActionKindTriggerSkill
-                && action.PayloadDefinition is TriggerSkillActionPayloadDefinition triggerSkillPayload
-            )
-            {
-                _skillTriggerActionResolver.ResolveTriggerSkillAction(
-                    activeBinding,
-                    binding,
-                    action,
-                    triggerSkillPayload,
-                    context.SourceUnit,
-                    context.TargetUnit,
-                    context.BattleState,
-                    context.Batch,
-                    context.SaveContext,
-                    triggeredResult => result?.AddTriggeredSkillResult(triggeredResult)
-                );
-            }
-            else if (
-                action.Kind == ActionKindApplyBattleTerrainEffectAfterCheck
-                && action.PayloadDefinition is ApplyBattleTerrainEffectAfterCheckActionPayloadDefinition terrainPayload
-            )
-            {
-                _areaActionResolver.ResolveApplyBattleTerrainEffectAfterCheckAction(
-                    binding,
-                    reaction,
-                    action,
-                    terrainPayload,
-                    context,
-                    result
-                );
-            }
-            else if (
-                action.Kind == ActionKindApplyEdgeFeature
-                && action.PayloadDefinition is ApplyEdgeFeatureActionPayloadDefinition edgePayload
-            )
-            {
-                _areaActionResolver.ResolveApplyEdgeFeatureAction(
-                    activeBinding,
-                    binding,
-                    reaction,
-                    action,
-                    edgePayload,
-                    context
-                );
-            }
-            else if (
-                action.Kind == ActionKindModifyAbilityState
-                && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-            )
-            {
-                _abilityStateResolver.ResolveModifyAbilityStateAction(
-                    activeBinding,
-                    binding,
-                    statePayload,
-                    context.SourceUnit,
-                    context.TargetUnit
-                );
-            }
-            else if (
-                action.Kind == ActionKindModifyActionPoints
-                && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
-            )
-            {
-                _directEffectActionResolver.ResolveModifyActionPointsAction(
-                    activeBinding,
-                    binding,
-                    action,
-                    actionPointsPayload,
-                    context.SourceUnit,
-                    context.TargetUnit
-                );
-            }
-            else if (
-                action.Kind == ActionKindClearStatus
-                && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
-            )
-            {
-                _statusActionResolver.ResolveClearStatusAction(
-                    activeBinding,
-                    binding,
-                    clearStatusPayload,
-                    context.SourceUnit,
-                    context.TargetUnit,
-                    context.BattleState
-                );
-            }
-            else if (
-                action.Kind == ActionKindConsumeStatusStacks
-                && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-            )
-            {
-                _statusActionResolver.ResolveConsumeStatusStacksAction(
-                    consumeStacksPayload,
-                    context.SourceUnit,
-                    context.TargetUnit,
-                    context.BattleState
-                );
-            }
-        }
-    }
-
-    private IReadOnlyList<EquipmentAbilityActionDefinition> CollectReactionActions(
-        EquipmentAbilityBindingDefinition binding,
-        EquipmentAbilityReactionDefinition reaction,
-        BattleEquipmentAbilityAfterHitContext context,
-        BattleEquipmentAbilityAfterHitResult result
-    )
-    {
-        var actions = new List<EquipmentAbilityActionDefinition>();
-        foreach (EquipmentAbilityActionDefinition action in reaction?.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
-        {
-            if (action != null)
-                actions.Add(action);
-        }
-        foreach (EquipmentAbilityActionDefinition action in SelectOutcomeTableActions(
-            binding,
-            reaction,
-            context,
-            result
-        ))
-        {
-            if (action != null)
-                actions.Add(action);
-        }
-        return actions;
-    }
-
-    private IReadOnlyList<EquipmentAbilityActionDefinition> SelectOutcomeTableActions(
-        EquipmentAbilityBindingDefinition binding,
-        EquipmentAbilityReactionDefinition reaction,
-        BattleEquipmentAbilityAfterHitContext context,
-        BattleEquipmentAbilityAfterHitResult result
-    )
-    {
-        EquipmentOutcomeTableDefinition table = reaction?.OutcomeTable;
-        if (table?.Roll == null || table.Entries == null || table.Entries.Count == 0)
-            return Array.Empty<EquipmentAbilityActionDefinition>();
-        int rolledValue = ResolveRollGateValue(0, table.Roll);
-        EquipmentOutcomeEntryDefinition matchedEntry = null;
-        foreach (EquipmentOutcomeEntryDefinition entry in table.Entries)
-        {
-            if (entry == null)
-                continue;
-            int minRoll = Math.Min(entry.MinRoll, entry.MaxRoll);
-            int maxRoll = Math.Max(entry.MinRoll, entry.MaxRoll);
-            if (rolledValue >= minRoll && rolledValue <= maxRoll)
-            {
-                matchedEntry = entry;
-                break;
-            }
-        }
-        result?.AddRoll(
-            new BattleEquipmentAbilityRollResult
-            {
-                BindingId = binding?.BindingId ?? "",
-                ReactionId = reaction?.ReactionId ?? "",
-                ActionId = table.TableId,
-                RolledValue = rolledValue,
-                Compare = "range",
-                Threshold = 0,
-                Passed = matchedEntry != null,
-            }
-        );
-        return matchedEntry?.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>();
     }
 
     internal BattleUnitState ResolveEquipmentActionTarget(
