@@ -1,6 +1,6 @@
 # 装备能力收敛测试用例设计
 
-日期：2026-10-17，2026-10-18 补阶段 1 状态。状态：测试设计；阶段 0a 用例与阶段 0b 用例（S05 除外）已编写并执行，阶段 1 的读取顺序与共享算术用例已编写并执行，见末尾状态表。
+日期：2026-10-17，2026-10-18 补阶段 1、2 状态。状态：测试设计；阶段 0a 用例与阶段 0b 用例（S05 除外）已编写并执行，阶段 1 的读取顺序与共享算术用例、阶段 2 的 D13 修正反例已编写并执行，见末尾状态表。
 
 对应[收敛方案](dispatch_fact_consolidation.md)与[独立审查 R1–R10](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)。本设计以当前工作区的源码、现有 runner 和 fixture 为依据；现有源码仍包含未提交修改。下文的“旧实现预期”均为静态推断，不能当作本轮测试结果。
 
@@ -327,5 +327,20 @@ G02按主方案验证单文件原子替换，不增加跨文件事务要求。�
 | F05 子例：缺属性快照（B†） | PASS | `TestMissingAttributeSnapshotDivergence`：HP 100 无快照时 reaction 读 10000bp 而通过，availability 失败。阶段 3b 改为两侧 Unavailable |
 | 回归对照 | PASS | fact、dispatch、nested-kill、granted-skill selection、weapon profile overlay、conditional mitigation tier、Phoenix、Lunareclipse、Starfell、Ravenplume、Smith's Regret、Eternity Edge、fatal intercept runtime、preview integrity、attack-hit reaction、AI granted skill、content registry，共 17 个 runner |
 | F06 显式 TU 优先级 | 未实现 | 旧 reaction 的事件 TU 在构造 `EquipmentAbilityFactContext` 时取自同一 `BattleState`，无法独立注入“事件 41 / battle 37”两个值；阶段 1 也未改动 TU 获取分支。随阶段 3b 的 typed fact 入口编写 |
+
+### 2026-10-18 阶段 2 状态
+
+源码范围：阶段 1 收尾工作区（service `6ba6b4dc482a`）加共享 runner/phases 两个 partial；收尾时 service 2,595 行（`a35f47c3ad8d`），runner `b0443471e58b`，phases `e938f861b405`，direct-effect resolver `3004444bfd76`，dispatch runner `adb0f94a41ab`。并行 Iron Bulwark 工作 18:46 恢复写入，并于 18:57:15 在共享工作区重建了 `magic.dll`。
+
+1. 共享工作区 `dotnet build magic.csproj` 0 警告 0 错误，无 `MAGICARCH`。随后执行 `python tests/run_regression_suite.py --pattern tests/battle_runtime --jobs 8 --test-timeout-seconds 300`（未含 executor 修正批），408 个 runner 全部完成，393 通过、15 失败。因程序集中途被重建，约第 280 个之后的 runner 跑在包含并行后续修改的程序集上；两次构建中的本批源码相同。
+2. 归因：19:07:37 将工作区快照到工作区外的临时目录，复制两份。A 保留阶段 2，B 只把 service 换回按 HEAD 加已知 hunk 重建、哈希核对为 `6ba6b4dc482a` 的阶段 1 版本并删除两个 partial；两份均从空 `obj` 全量构建通过。15 个失败在 A、B 中以相同断言数与消息失败，均与阶段 2 无关：AI advantage 生存走位、AI/战斗 projection lease 的 key 顺序与 golden（新增 `equipment_defense_state`、`temporary_hp_absorbed`、`defender_critical_downgrade_*`）、动画预览时长、移动光环/后撤射击/绊索箭/死亡收割/地面场支付的移动力、战斗面板滚动、豁免 resolver 空引用、`equipment_damage_recovery`、凤凰套装附伤互斥、棱彩法球、stage6 遭遇条目数 14≠11。
+3. executor 修正批（D13 两处原 B†）：A 中先只放入新测试、不放修正，dispatch runner 恰好失败于两个反例（附伤第二次命中仍产生 1 个骰项；cooldown>0 时地形边 `edges=0`），其余断言通过；放入修正后 dispatch、fact、nested-kill、unit-enter-radius、threadweaver、void axe 六个 runner 通过。
+4. A（最终代码）另跑 `tests/runtime/facade`、`tests/equipment`、`tests/progression`（`--jobs 8`）：facade 19/20、equipment 8/13、progression 107/111。equipment 的 5 个（唯一套装数 7、武器新增 `metal` tag）与 progression 的 4 个种族 identity 空引用在 B 中同样失败；facade 的 `run_silvermoon_daily_usage_persistence_regression.cs` 只在并行负载下清理隔离存档目录失败（Godot error 31），在 A、B 中单独重跑均通过。
+
+| 用例 | 状态 | runner / 偏差 |
+|---|---|---|
+| D01–D06、D08、D10、D12、D13（其余子例）、F02、F04、F09 | PASS | 阶段 2 等价迁移后，dispatch、fact、nested-kill runner 在 A 中通过 |
+| D13 附伤 once_scope、地形边 cooldown | PASS（新反例） | `TestCommitLaneBonusDiceConsumesOnceScope`、`TestEdgeFeatureCooldownPlacesOncePerWindow` 取代原 B† 断言；旧实现失败、修正后通过 |
+| D07、D09、D11 | 未实现 | 阶段 2 未补写；行为由现有 runner 间接覆盖，仍待单独用例 |
 
 本设计不默认要求 BattleSim、性能基准、完整 routine suite、原生 UI 点击或视觉验收。真实 selection/runtime 测试证明声明的调用链，不能替代生产主场景输入 E2E；focused PASS 也不是行/分支覆盖率。

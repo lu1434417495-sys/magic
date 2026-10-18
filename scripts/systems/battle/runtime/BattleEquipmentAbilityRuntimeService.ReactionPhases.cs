@@ -238,7 +238,15 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             && action.PayloadDefinition is AddDamageDiceActionPayloadDefinition dicePayload
         )
         {
-            _directEffectActionResolver.ResolveAddDamageDiceAction(activeBinding, binding, action, dicePayload, context, result);
+            _directEffectActionResolver.ResolveAddDamageDiceAction(
+                activeBinding,
+                binding,
+                reaction,
+                action,
+                dicePayload,
+                context,
+                result
+            );
         }
         else if (
             action.Kind == ActionKindDealDamage

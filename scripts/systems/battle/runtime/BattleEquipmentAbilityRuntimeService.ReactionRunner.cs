@@ -17,7 +17,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         /// condition → RollGate with the event's forced value, recorded. The outcome
         /// table is drawn before the first action. Action: once_scope consume (skipped
         /// for kinds whose executor consumes it) → cooldown check → condition →
-        /// RollGate → cooldown commit.
+        /// RollGate → cooldown commit (apply_edge_feature commits after placement).
         /// </summary>
         Hit,
         /// <summary>
@@ -303,7 +303,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 {
                     return false;
                 }
-                CommitReactionActionCooldown(activeBinding, binding, reaction, action, owner, cooldownTu);
+                if (!ActionCommitsCooldownItself(action))
+                    CommitReactionActionCooldown(activeBinding, binding, reaction, action, owner, cooldownTu);
                 return true;
             case EquipmentReactionGatePolicy.Checked:
                 if (
@@ -394,6 +395,14 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         StringName kind = ProgressionDataUtils.to_string_name(action?.Kind ?? new StringName(""));
         return kind == ActionKindAddDamageDice || kind == ActionKindApplyEdgeFeature;
     }
+
+    /// <summary>
+    /// apply_edge_feature re-checks cooldown after its placement checks and commits it
+    /// only once the edge is placed; committing here first would block its own placement.
+    /// </summary>
+    private static bool ActionCommitsCooldownItself(EquipmentAbilityActionDefinition action) =>
+        ProgressionDataUtils.to_string_name(action?.Kind ?? new StringName(""))
+            == ActionKindApplyEdgeFeature;
 
     private static bool ReactionActionsReferenceFact(
         EquipmentAbilityReactionDefinition reaction,

@@ -1,6 +1,6 @@
 # 装备能力分派与事实求值收敛方案
 
-日期：2026-10-17，2026-10-18 补阶段 1 记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取已实施，见下文“阶段 1 实施记录”；其中 core 事件事实与类型化 kind/fact 合同按该记录顺延。阶段 2 起开工前仍须处理 P5（并发编辑）。
+日期：2026-10-17，2026-10-18 补阶段 1 记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取与阶段 2 的动作分派收敛（含两处 executor B† 的独立修正批）已实施，见下文“阶段 1 实施记录”“阶段 2 实施记录”；core 事件事实与类型化 kind/fact 合同按阶段 1 记录顺延。阶段 3a 起开工前仍须处理 P5（并发编辑）。
 
 本版吸收[独立审查报告](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)的 R1–R10 和五组验收补充。审查报告保留为修订前版本的证据，报告中的方案行号不适用于本版。下文明确区分当前行为、等价迁移约束和计划中的语义修复；修改本文不表示已实施任何代码变更。
 
@@ -24,7 +24,7 @@
 | P2 | 共享 runner 的门禁序列缺项。当前命中链的实际顺序是 once_scope → reaction cooldown → condition → RollGate → 动作；once_scope 在 condition 之前消费，condition 失败也已消耗；`add_damage_dice`、`apply_edge_feature` 在各自 executor 内消费 once_scope。cooldown 在 AttackCheck、TurnEnd、伤害完成、授予技能、击杀与命中各链都有独立 check，并在 condition 与 RollGate 均通过后、handler 之前 commit。reaction 还新增了 `cooldown_tu`、`once_scope`、`radius`、`target_team_filter`、`requires_player_confirmation`（V1 由 validator 拒绝）、`projected_effect_categories`（query 侧消费）。上文的 runner 图、阶段合同和支持矩阵都未列出这些项，测试设计 D04/D08 还显式把 cooldown 置 0，没有任何基线保护其时序 | 0a、2、3a | 已并入正文“门禁序列合同（P2）”逐链表；同时记录两处 executor 约定不一致（B†）。0a 基线见测试设计 EA-D13 |
 | P3 | 测试设计 EA-S03 的 HUD oracle 错误。HUD 技能槽 `DisabledReason` 由 `BattleSkillTooltipPanel` 原样显示给玩家，与普通施法阻止原因同为玩家文案；填入 `equipment_skill_availability_blocked` 会把内部码暴露给玩家，与“不改变 HUD 玩家文案”矛盾 | 0b | 已按实施修正：HUD 槽显示既有的 `技能入口当前不可用。`（与 preview/commit 同源常量 `BattleSkillAvailabilityService.SkillEntryDisabledMessage`），内部码保留在 `BattleAvailableSkillEntry.DisabledReason` |
 | P4 | CI 验收不可执行。仓库无 git remote，`.github/workflows/ci.yml` 的新 job 不会运行 | 4 | 验收以本地命令为准；CI job 可保留为配置，但不能作为完成证据 |
-| P5 | 并发编辑。service、evaluator、DTO/ImportModel/mapper/projection/validator 于当日 11:34 被并行工作批量修改，装备内容到 12:53 仍在写入。阶段 1/2/4 会大面积改写这些文件 | 1、2、3a、4 | 开工前与并行工作确认冻结窗口或合并顺序；每阶段开工时重新记录 revision/dirty 范围。2026-10-18 阶段 1 期间，并行的 Iron Bulwark 工作仍在新增 service 的 `.Defense` partial、validator/projection 的 Defense partial、内容 DTO/mapper 与 schema，并在验证批次中途重建程序集；阶段 1 只改了对方未在改的条件求值段落，阶段 2/3a/4 仍须等冻结窗口 |
+| P5 | 并发编辑。service、evaluator、DTO/ImportModel/mapper/projection/validator 于当日 11:34 被并行工作批量修改，装备内容到 12:53 仍在写入。阶段 1/2/4 会大面积改写这些文件 | 1、2、3a、4 | 开工前与并行工作确认冻结窗口或合并顺序；每阶段开工时重新记录 revision/dirty 范围。2026-10-18 阶段 1 期间，并行的 Iron Bulwark 工作仍在新增 service 的 `.Defense` partial、validator/projection 的 Defense partial、内容 DTO/mapper 与 schema，并在验证批次中途重建程序集；阶段 1 只改了对方未在改的条件求值段落。阶段 2 经确认在共享工作区实施，对方 18:46 恢复写入后，归因与修正批验证改在工作区外的隔离副本中进行；阶段 3a/4 仍须等冻结窗口 |
 
 复核同时确认：当前生产内容不触发 3a 拟收紧的任何规则（无非空 `world_effects`、fatal success 无 condition/gate、授予技能 reaction 无 gate/outcome、AttackCheck/TurnEnd 无 outcome），收紧不会误拒现有内容。阶段 4 的 `BeforeTargets=CoreCompile` 检查也会作用于 Godot 编辑器触发的 C# 构建（不属于 `DesignTimeBuild`），Python 将成为编辑器构建的前置依赖，须作为显式决定写入工具说明。
 
@@ -45,7 +45,18 @@
 - 删除的重复实现：service 的 `CompareInt`（service 内 roll gate、fatal gate、gate 概率估算三处，以及 evaluator 与 area 检定的调用改用 rules）、evaluator 的 `ConditionGroupReferencesFact`、`ApplyFactIntAggregation` 与三个条件 kind 常量、availability 的 `CompareInt`/`ApplyFactIntAggregation`/`ClampFactInt`、state resolver 的 `ClampFactInt`。
 - fact 获取分支全部留在两侧 adapter，没有统一计数算法。HP 只共享算式：reaction 在缺属性快照时仍以 max HP 1 计算，availability 仍失败；两侧都继续用 int 乘法。`contains` 只有 reaction 读取任意集合，availability 仍只接受 `battle_environment_tag` 与字符串字面量。
 - 顺延项。`battle/core/EquipmentAbilityEventFacts`：阶段 1 没有 rules 读取事件值，提前拆出 `EquipmentAbilityFactContext` 要改写 hub 中 12 个工厂方法，而该文件正被并行修改；改在阶段 3b 首个共享 fact owner（`current_tu` 的事件优先级）需要事件值时引入。类型化 `EquipmentAbilityActionKind/FactKind` 与 P1 的 `symbolOverrides`：它们在投影边界改变 `Definition.Kind` 的类型，涉及的 RuntimeDefinitions/DefinitionProjection 正被并行修改，留到 P5 冻结窗口内与阶段 2 一起做。
-- 测试：fact runner 新增 `TestEvaluationReadOrder`（EA-F03 的阶段 1 读取顺序部分：两种 mode 策略下外层 all/any 均按 0、1、2、3 完整读取；`FailGroup` 遇未知 mode 不读叶子）、`TestSharedComparisonAndArithmetic`（比较闭集、`contains`/`eq` 空值、HP 下界与钳制、aggregation）、`TestMissingAttributeSnapshotDivergence`（B†：缺属性快照时 reaction 为 10000bp、availability 失败，阶段 3b 改为两侧 Unavailable）。验证结果见测试设计状态表。
+- 测试（阶段 1）：fact runner 新增 `TestEvaluationReadOrder`（EA-F03 的阶段 1 读取顺序部分：两种 mode 策略下外层 all/any 均按 0、1、2、3 完整读取；`FailGroup` 遇未知 mode 不读叶子）、`TestSharedComparisonAndArithmetic`（比较闭集、`contains`/`eq` 空值、HP 下界与钳制、aggregation）、`TestMissingAttributeSnapshotDivergence`（B†：缺属性快照时 reaction 为 10000bp、availability 失败，阶段 3b 改为两侧 Unavailable）。验证结果见测试设计状态表。
+
+### 阶段 2 实施记录（2026-10-18）
+
+起点为阶段 1 收尾后的工作区（service 4,148 行，SHA-256 前缀 `6ba6b4dc482a`）。并行的 Iron Bulwark 工作 06:04 起停写，18:46 恢复，其后改 AI 评分、伤害/豁免 resolver 与防御预览，未改本批文件；本批未触及其任何 hunk。
+
+- 新增 service partial [`ReactionRunner`](../../../../scripts/systems/battle/runtime/BattleEquipmentAbilityRuntimeService.ReactionRunner.cs)：`RunReactions`/`RunBindingReactions` 沿用 `CollectActiveBindings` 的候选与排序，按 authored 顺序遍历 reaction，再按封闭的 `EquipmentReactionGatePolicy`（`Hit`、`Checked`、`FinalizedDamage`、`GrantedSkill`）执行“门禁序列合同（P2）”逐链表的 reaction 层与 action 层顺序、once_scope 消费点、cooldown check/commit 时点、RollGate 的 forced 值与记录 sink、preview 概率估算和 raw-only 过滤；`Hit` 在第一个 action 前抽 outcome table。事件以只读 struct `EquipmentReactionEvent` 携带 owner/event target/事实/门禁输入，各链 adapter 以 `ref` 传入的 struct 实现 `IEquipmentReactionPhase`，不分配、不装箱。
+- 新增 [`ReactionPhases`](../../../../scripts/systems/battle/runtime/BattleEquipmentAbilityRuntimeService.ReactionPhases.cs)：各链的 kind 分派原样迁入，`AbilityStatePhase`（AttackCheck 与 TurnEnd 共用，保留 no-op `modify_ability_state` 报 changed、空消费不报 changed）、`HitPhase` 与 `UnitEnterRadiusPhase`（共用命中分派，后者以 `AcceptsReaction` 承担 radius/team/越界判定）、`OnKillPhase`、`FinalizedDamagePhase`、`GrantedSkillPhase`。返回值、changed unit 写入、preview sink 与 unsupported reason 不变。授予技能入口自行过滤 binding 后逐个调用 `RunBindingReactions`；fatal success 与 mark 到期保留专用 adapter。
+- 主 service 由 4,148 行降至 2,595 行（runner 与 phases 两个 partial 另计）；删除 `ResolveActions`、`ResolveOnKillActions` 及六条链各自的遍历与门禁代码。
+- 等价性依据：各链事件 context 均为 init-only，事实上下文只读 `timeline.current_tu`，而 TU 只由 `BattleTimelineDriver` 推进，故事件内一次构造与原先逐 reaction/action 重建等值；进入半径链原先每个被接受的 reaction 新建一个丢弃的 hit result，现为每个来源单位一个，handler 只向其追加、不回读，不可观察。
+- 独立修正批（原 D13 两处 B†，配旧实现失败的反例）：`Hit` 策略不再在 `apply_edge_feature` 的 handler 之前提交 cooldown，由 executor 在落点检查、once_scope 消费与 cooldown 复查之后、放置成功时提交（`ActionCommitsCooldownItself`）；`ResolveAddDamageDiceAction` 新增 reaction 参数，在提交路径于条件与 RollGate 之后消费 once_scope，与伤害 query lane 一致。两处未统一顺序，各 executor 保留各自时点。
+- 验证见测试设计“2026-10-18 阶段 2 状态”。
 
 ## 事实核查
 
@@ -250,7 +261,7 @@ reaction 上的其余字段归属如下：`radius` 与 `target_team_filter` 只�
 - `apply_edge_feature` 配置 `cooldown_tu > 0` 时，外层在调用 executor 前已在同一 TU commit 了 cooldown，executor 的第二次 check 必然失败，地形边永远不会放置。
 - `add_damage_dice` 走提交路径时（`ApplyDamageDiceActions=true`，例如进入半径 context），外层跳过 once_scope，`ResolveAddDamageDiceAction` 也不消费，结果 `once_scope=turn` 不生效。
 
-生产内容目前不触发这两种组合：`void.boundary_cut` 只用 once_scope 不用 cooldown，带 once_scope 的附伤都走伤害 query lane。修复属于阶段 2 的独立修正批，需配旧实现失败的反例；不能借共享 runner 的重排顺带改变，也不能让共享 runner 统一这两处的顺序。
+生产内容目前不触发这两种组合：`void.boundary_cut` 只用 once_scope 不用 cooldown，带 once_scope 的附伤都走伤害 query lane。修复属于阶段 2 的独立修正批，需配旧实现失败的反例；不能借共享 runner 的重排顺带改变，也不能让共享 runner 统一这两处的顺序。（2026-10-18 已按此修正，见“阶段 2 实施记录”。）
 
 handler 拿到的是明确的 ability owner、event target、来源 binding/instance、事件事实与所需窄接口；不得把来源/目标重新猜一遍。区分能力拥有者和原始伤害攻击者，避免受击/fatal 上下文反转。每种 payload 保留强类型处理入口；统一入口可用 typed adapter，不用 `Dictionary<string, object>` 或运行时反射。
 

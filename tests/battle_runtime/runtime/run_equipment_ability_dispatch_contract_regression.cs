@@ -34,8 +34,8 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
             TestCooldownCommitsOnlyAfterConditionPassesOnEveryChain();
             TestHitChainCooldownNotCommittedWhenGateFails();
             TestGrantedSkillPreviewDoesNotCommitCooldown();
-            TestCommitLaneBonusDiceDoesNotConsumeOnceScope();
-            TestEdgeFeatureCooldownBlocksItsOwnPlacement();
+            TestCommitLaneBonusDiceConsumesOnceScope();
+            TestEdgeFeatureCooldownPlacesOncePerWindow();
             TestTurnEndRunsBeforeNormalStatusConsumption();
             TestFatalSuccessUsesRescuedOwnerAndIgnoresActionGates();
             TestGateRecoveryAndAbilityCheckQueuesStayIndependent();
@@ -565,9 +565,10 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
         );
     }
 
-    // EA-D13 B†: on the commit lane (ApplyDamageDiceActions=true) add_damage_dice skips
-    // once_scope in the outer chain and the executor does not consume it either.
-    private void TestCommitLaneBonusDiceDoesNotConsumeOnceScope()
+    // EA-D13 (stage 2 fix of the former B†): on the commit lane (ApplyDamageDiceActions=true)
+    // the hit chain leaves once_scope to the add_damage_dice executor, which now consumes it,
+    // so a second hit in the same turn adds no dice. The old executor never consumed it.
+    private void TestCommitLaneBonusDiceConsumesOnceScope()
     {
         EquipmentAbilityBindingDefinition binding = SingleReactionBinding(
             "binding.dispatch.commit_dice",
@@ -587,15 +588,16 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
         int first = fixture.AfterHit().BonusDamageDice.Count;
         int second = fixture.AfterHit().BonusDamageDice.Count;
         _test.True(
-            first == 1 && second == 1,
-            $"B† 提交路径的附伤当前不消费 once_scope，同一回合两次都产生骰项。 first={first} second={second}"
+            first == 1 && second == 0,
+            $"提交路径的附伤应由 executor 消费 once_scope，同一回合第二次命中不再产生骰项。 first={first} second={second}"
         );
     }
 
-    // EA-D13 B†: with cooldown_tu > 0 the hit chain commits cooldown before calling the
-    // apply_edge_feature executor, whose own cooldown check then fails in the same TU, so the
-    // edge is never placed. The cooldown-free control proves the grid fixture can place it.
-    private void TestEdgeFeatureCooldownBlocksItsOwnPlacement()
+    // EA-D13 (stage 2 fix of the former B†): with cooldown_tu > 0 the hit chain no longer
+    // commits cooldown before the apply_edge_feature executor; the executor commits it after
+    // placing the edge. Previously the outer commit made the executor's own check fail, so
+    // the edge was never placed. The cooldown-free control proves the grid fixture can place it.
+    private void TestEdgeFeatureCooldownPlacesOncePerWindow()
     {
         using (DispatchFixture control = DispatchFixture.Create(EdgeFeatureBinding(cooldownTu: 0)))
         {
@@ -612,17 +614,26 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
         fixture.SetBattleTu(10);
         fixture.AfterHit();
         _test.True(
-            fixture.TemporaryEdgeCount() == 0
-                && !fixture.HasRiftEdgeBetweenHolderAndTarget()
+            fixture.TemporaryEdgeCount() == 1
+                && fixture.HasRiftEdgeBetweenHolderAndTarget()
                 && fixture.CooldownCharge(binding) == 10,
-            $"B† cooldown>0 时外层先在同一 TU 提交 cooldown，executor 再检查必然失败，地形边未放置。 edges={fixture.TemporaryEdgeCount()} cooldown={fixture.CooldownCharge(binding)}"
+            $"cooldown>0 时首次命中应放置地形边，并在放置后提交 cooldown。 edges={fixture.TemporaryEdgeCount()} cooldown={fixture.CooldownCharge(binding)}"
+        );
+
+        fixture.SetBattleTu(10 + CooldownTu - 1);
+        fixture.AfterHit();
+        _test.Eq(
+            fixture.CooldownCharge(binding),
+            10,
+            "cooldown 窗口内再次命中应被拒绝，不重新放置也不刷新 cooldown。"
         );
 
         fixture.SetBattleTu(10 + CooldownTu);
         fixture.AfterHit();
         _test.True(
-            fixture.TemporaryEdgeCount() == 0 && fixture.CooldownCharge(binding) == 10 + CooldownTu,
-            $"B† cooldown 到期后再次命中仍是先提交再失败，地形边永远不会放置。 edges={fixture.TemporaryEdgeCount()} cooldown={fixture.CooldownCharge(binding)}"
+            fixture.HasRiftEdgeBetweenHolderAndTarget()
+                && fixture.CooldownCharge(binding) == 10 + CooldownTu,
+            $"cooldown 到期后再次命中应重新放置并在放置后提交。 edges={fixture.TemporaryEdgeCount()} cooldown={fixture.CooldownCharge(binding)}"
         );
     }
 

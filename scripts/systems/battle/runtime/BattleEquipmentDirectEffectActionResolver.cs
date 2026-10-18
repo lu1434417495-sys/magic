@@ -701,6 +701,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
     internal void ResolveAddDamageDiceAction(
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
+        EquipmentAbilityReactionDefinition reaction,
         EquipmentAbilityActionDefinition action,
         AddDamageDiceActionPayloadDefinition payload,
         BattleEquipmentAbilityAfterHitContext context,
@@ -709,6 +710,20 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
     {
         if (payload?.Dice == null)
             return;
+        // Commit lane: the hit chain leaves once_scope to this executor, which consumes it
+        // after the chain's condition and gate, as the damage query lane does.
+        if (
+            !BattleEquipmentAbilityStateResolver.TryConsumeOnceScope(
+                activeBinding.Source,
+                binding,
+                reaction,
+                action,
+                context?.SourceUnit
+            )
+        )
+        {
+            return;
+        }
         AppendBonusDamageDiceResult(
             activeBinding,
             binding,
