@@ -37,7 +37,7 @@
     {
       "trait_id": "equipment.frost_warden.body",
       "display_name": "火焰中和",
-      "description": "50% 概率将火焰伤害的一半转为寒冷；仅降低伤害时触发。",
+      "description": "寒冷伤害减半；50% 概率将火焰伤害的一半转为寒冷；仅降低伤害时触发。",
       "categories": [
         "equipment_ability"
       ],

@@ -53,7 +53,7 @@
     {
       "item_id": "armor_frost_warden_body",
       "display_name": "霜冻守望者链甲",
-      "description": "永冻堡守望者的传奇装备。50% 概率将火焰伤害的一半转为寒冷；仅降低伤害时触发。",
+      "description": "永冻堡守望者的传奇装备。寒冷伤害减半；50% 概率将火焰伤害的一半转为寒冷；仅降低伤害时触发。",
       "icon_asset_id": "",
       "is_stackable": false,
       "base_price": 30000,

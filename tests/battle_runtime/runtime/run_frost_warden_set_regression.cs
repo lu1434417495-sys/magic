@@ -45,6 +45,7 @@ public partial class run_frost_warden_set_regression : LifecycleTestSceneTree
         {
             TestContentContracts();
             TestPieceCountThresholds();
+            TestThreePieceColdSaveAndTerrainBoundary();
             TestDamageReplacementProgression();
             TestHandWeaponMaterialConditions();
             TestSevenPieceFireConversion();
@@ -155,6 +156,78 @@ public partial class run_frost_warden_set_regression : LifecycleTestSceneTree
         }
     }
 
+    private void TestThreePieceColdSaveAndTerrainBoundary()
+    {
+        using FrostFixture fixture = FrostFixture.Build();
+        // Use members without their own cold mitigation or snow-cost exemption so the
+        // assertions isolate the three-piece threshold rather than a fixed item trait.
+        BattleUnitState holder = fixture.BuildSetUnit("cold_guard_runtime", new[] { 5, 7, 9 });
+        PrimeMelee(holder, hp: 100, maxHp: 100);
+        BattleUnitState enemy = BuildEnemy("cold_guard_enemy", new Vector2I(5, 3));
+        BattleState state = fixture.SetupBattle("frost_cold_guard_runtime", holder, enemy);
+        Vector2I snowCoord = new(3, 4);
+        fixture.Runtime.GetGridService().SetBaseTerrain(state, snowCoord, "snow");
+
+        CombatEffectDefinition cold = TestSkillDefinitionProjection.BuildEffect(
+            "damage",
+            damageTag: "freeze",
+            power: 40
+        );
+        CombatEffectDefinition saveProbe = TestSkillDefinitionProjection.BuildEffect(
+            "damage",
+            damageTag: "poison",
+            saveDc: 30,
+            saveAbility: "constitution",
+            saveTag: "poison"
+        );
+        DamageResolutionContext context = DamageResolutionContext
+            .Create(false, true, false, skillId: "test_frost_cold_guard")
+            .WithBattleState(state)
+            .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect);
+        int saveBonusWithSet = BattleSaveResolver.ResolveSaveResult(
+            enemy,
+            holder,
+            saveProbe,
+            BattleSaveContext.WithSaveRollOverride(10)
+        ).Bonus;
+        fixture.Resolver.ResolveEffects(enemy, holder, new[] { cold }, context);
+        _test.Eq(holder.GetCurrentHp(), 80,
+            "三件套应在正式伤害结算中把40点寒冷伤害减半。 ");
+        _test.Eq(
+            fixture.Runtime._movement_service.GetMoveCostForUnitStep(
+                holder,
+                holder.GetAnchorCoord(),
+                snowCoord
+            ),
+            1,
+            "三件套应在正式移动费用查询中忽略 snow 加耗。"
+        );
+
+        holder.GetEquipmentView().PopEquippedInstance(Members[9].SlotId);
+        fixture.Runtime._unit_factory.RefreshEquipmentProjection(holder);
+        PrimeMelee(holder, hp: 100, maxHp: 100);
+        int saveBonusWithoutSet = BattleSaveResolver.ResolveSaveResult(
+            enemy,
+            holder,
+            saveProbe,
+            BattleSaveContext.WithSaveRollOverride(10)
+        ).Bonus;
+        fixture.Resolver.ResolveEffects(enemy, holder, new[] { cold }, context);
+        _test.Eq(holder.GetCurrentHp(), 60,
+            "降到两件后正式寒冷伤害应恢复为40点。 ");
+        _test.Eq(saveBonusWithSet - saveBonusWithoutSet, 2,
+            "三件套体质豁免加值应只在门槛激活时进入正式 save resolver。 ");
+        _test.Eq(
+            fixture.Runtime._movement_service.GetMoveCostForUnitStep(
+                holder,
+                holder.GetAnchorCoord(),
+                snowCoord
+            ),
+            2,
+            "降到两件后 snow 地形应恢复基础加耗。"
+        );
+    }
+
     private void TestDamageReplacementProgression()
     {
         using FrostFixture fixture = FrostFixture.Build();
@@ -238,6 +311,28 @@ public partial class run_frost_warden_set_regression : LifecycleTestSceneTree
         fixture.Resolver.ResolveEffects(enemy, holder, new[] { fire }, context);
         _test.Eq(holder.GetCurrentHp(), 30, "戒指同日第二次不得再次转换，伤害应为40。");
 
+        var writebackPort = new CaptureWritebackPort();
+        using var writeback = new GameRuntimeBattleWritebackService();
+        writeback.Setup(writebackPort);
+        GameRuntimeBattleWritebackService.BattleLocalWritebackResult writebackResult =
+            writeback.CommitBattleLocalViewsToPartyStateTyped(state, fixture.PartyState);
+        _test.True(writebackResult.Ok,
+            $"寒冰戒指日次数应通过正式战斗写回：{writebackResult.ErrorCode}");
+        EquipmentInstanceState writtenRing = writebackPort.CandidateParty
+            ?.GetMemberState("hero")
+            ?.equipment_state
+            ?.GetEquippedInstance("ring_1");
+        _test.Eq(
+            EquipmentAbilityUsageRuntime.GetUsedCount(
+                writtenRing,
+                "frost_warden_daily_conversion",
+                EquipmentAbilityUsagePeriodKind.PerWorldDay,
+                WorldTimeSystem.StepToDay(27)
+            ),
+            1,
+            "正式写回后的戒指实例应保留当天一次转换用量。"
+        );
+
         BattleUnitState seven = fixture.BuildSetUnit("set_priority", Enumerable.Range(0, 7));
         PrimeMelee(seven, hp: 100, maxHp: 100);
         state = fixture.SetupBattle("frost_set_conversion_priority", seven, enemy);
@@ -248,7 +343,7 @@ public partial class run_frost_warden_set_regression : LifecycleTestSceneTree
         foreach (int index in new[] { 0, 1, 2, 3, 5 })
             seven.GetEquipmentView().PopEquippedInstance(Members[index].SlotId);
         fixture.Runtime._unit_factory.RefreshEquipmentProjection(seven);
-        seven.SetCurrentHp(100);
+        PrimeMelee(seven, hp: 100, maxHp: 100);
         fixture.Resolver.ResolveEffects(enemy, seven, new[] { fire }, context);
         _test.Eq(seven.GetCurrentHp(), 70, "七件来源胜出时不得偷耗戒指次数；拆到戒指+斗篷后仍应首次转换为30伤害。");
     }
@@ -591,6 +686,19 @@ public partial class run_frost_warden_set_regression : LifecycleTestSceneTree
         state.active_unit_id = unit.unit_id;
     }
 
+    private sealed class CaptureWritebackPort : IGameRuntimeBattleWritebackPort
+    {
+        internal PartyState CandidateParty { get; private set; }
+
+        public void ApplyBattleLocalPartyState(PartyState candidateParty) =>
+            CandidateParty = candidateParty;
+
+        public void ReportBattleLocalWritebackInvariantFailure(
+            string statusMessage,
+            string contextJson
+        ) { }
+    }
+
     private sealed class FrostFixture : IDisposable
     {
         private readonly CharacterManagementModule _characterManagement;
@@ -621,6 +729,7 @@ public partial class run_frost_warden_set_regression : LifecycleTestSceneTree
         internal IReadOnlyDictionary<StringName, SkillDefinition> Skills { get; }
         internal IReadOnlyDictionary<StringName, GearSetDefinition> GearSets { get; }
         internal IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> Bindings { get; }
+        internal PartyState PartyState => _partyState;
 
         internal static FrostFixture Build(IEnumerable<int> damageRolls = null)
         {

@@ -26,6 +26,24 @@ public partial class run_frost_warden_content_regression : LifecycleTestSceneTre
             _test.Eq(members.Sum(item => item.BasePrice), 121000, "Preserve total base price");
             _test.Eq(members.Sum(item => item.SellPrice), 60500, "Preserve total sell price");
             _test.True(members.All(item => item.TraitRollGroups.Count == 0 && item.MaxStack == 1), "Fixed unique equipment has no random traits or stacking");
+            ItemDefinition body = members.Single(item => item.ItemId == "armor_frost_warden_body");
+            _test.True(
+                body.Description.Contains("寒冷伤害减半", StringComparison.Ordinal),
+                "Frost Warden mail item text states its fixed cold resistance"
+            );
+            using var traits = new TraitContentRegistry();
+            var traitErrors = traits.Validate();
+            _test.Eq(traitErrors.Count, 0, "Trait production registry: " + string.Join(" | ", traitErrors));
+            TraitDefinition bodyTrait = traits.GetTraitDefsTyped()["equipment.frost_warden.body"];
+            _test.True(
+                bodyTrait.Description.Contains("寒冷伤害减半", StringComparison.Ordinal),
+                "Frost Warden mail trait text states its fixed cold resistance"
+            );
+            _test.True(
+                bodyTrait.DamageResistanceEntries.Any(entry =>
+                    entry.DamageTag == "freeze" && entry.MitigationTier == "half"),
+                "Frost Warden mail retains the accepted freeze half trait"
+            );
         }
         catch (Exception exception) { _test.Fail(exception.ToString()); }
         RequestTestExit(_test.Finish("Frost Warden production content regression"));
