@@ -1,0 +1,433 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_shadow_assassin",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_shadow_hide",
+      "icon_id": "warrior_shadow_hide_stance",
+      "display_name": "藏锋",
+      "description": "装备技能。消耗1 AP，在掩体、暗光、黑暗或浓烟中尝试隐匿120 TU；每次正常行动至多尝试一次，失败也消耗本次机会。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "stealth",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_shadow_hide",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "stealth",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_shadow_step",
+      "icon_id": "weapon_axe_lunareclipse_eclipse_shadowstep",
+      "display_name": "掠影步",
+      "description": "套装技能。消耗1 AP，闪现至曼哈顿4格内可见合法空位，冷却60 TU且每次正常行动至多一次；第二十七次寂静形态中改为0 AP。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "gear_set",
+        "mobility",
+        "stealth"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_shadow_step",
+        "target_mode": "ground",
+        "target_team_filter": "ally",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "cooldown_tu": 60,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "forced_move_mode": "blink",
+            "forced_move_distance": 4
+          }
+        ],
+        "requires_los": true,
+        "mastery_trigger_mode": "effect_applied",
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "gear_set",
+          "mobility"
+        ],
+        "target_selection_mode": "single_coord"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_shadow_veil",
+      "icon_id": "mage_blur",
+      "display_name": "收刀入影",
+      "description": "套装技能。0 AP，冷却120 TU，立即获得60 TU魔法隐形；已有本组隐形时不可重复施放。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "gear_set",
+        "invisibility",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_shadow_veil",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "cooldown_tu": 120,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "gear_set",
+          "invisibility",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_shadow_assassin_form",
+      "icon_id": "warrior_hundred_shadow_final_dance",
+      "display_name": "第二十七次寂静",
+      "description": "套装技能。每战一次，消耗1 AP进入240 TU形态并影遁60 TU；背刺在人物1/5/11/17级起为3/4/5/6D6负能量并加两倍非负敏捷调整值。掠影步降为0 AP；普通移动可穿过单位但不能停在占用格。每次正常行动首次背刺造成HP损失且根命令结束后再影遁60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "gear_set",
+        "buff",
+        "invisibility",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "gear_set_shadow_assassin_form",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "gear_set",
+          "buff",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_shadow_silence_field",
+      "icon_id": "mage_silence_orb",
+      "display_name": "寂静领域",
+      "description": "装备技能。消耗1 AP，开启随自身移动的1格消音领域180 TU；领域内所有单位不产生脚步、呼吸和普通武器声线索。每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "stealth",
+        "silence",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_shadow_silence_field",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "stealth",
+          "silence",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_shadow_silent_step",
+      "icon_id": "warrior_shadow_rope_step",
+      "display_name": "寂静行凶",
+      "description": "装备技能。消耗1 AP，压制自身脚步、呼吸和普通武器声线索，效果在下一次正常行动结束后消失。每日三次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "stealth",
+        "silence",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_shadow_silent_step",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "stealth",
+          "silence",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_shadow_presence_veil",
+      "icon_id": "mage_blur",
+      "display_name": "存在稀释",
+      "description": "装备技能。消耗1 AP，持续180 TU；6格内观察者针对自己的感知检定与被动感知-3。每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "stealth",
+        "obscurity",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_shadow_presence_veil",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "stealth",
+          "obscurity",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_shadow_poison_needle",
+      "icon_id": "mage_generated_force_needle",
+      "display_name": "毒针",
+      "description": "暗影之匣工具。消耗1 AP，对4格内一个敌人进行敏捷远程攻击；命中造成2D6毒素伤害，目标体质豁免失败则中毒180 TU。与钢丝、烟雾弹共用每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "ranged",
+        "poison",
+        "damage",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_shadow_poison_needle",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "poison",
+            "effect_categories": ["poison"],
+            "damage_tags": [
+              "poison"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy"
+          },
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "poisoned",
+            "duration_tu": 180,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "agility",
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true
+          }
+        ],
+        "requires_los": true,
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "ranged",
+          "poison",
+          "damage",
+          "control"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_shadow_garrote",
+      "icon_id": "warrior_shadow_chain",
+      "display_name": "钢丝",
+      "description": "暗影之匣工具。消耗2 AP，仅可对1格内未察觉自己且当前HP严格低于20%的敌人进行敏捷近战攻击；命中后尝试普通致死。与毒针、烟雾弹共用每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "melee",
+        "execute"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_shadow_garrote",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "execute",
+            "payload": {},
+            "damage_tag": "physical_slash",
+            "threshold_max_hp_ratio_percent": 20,
+            "threshold_cap_max_hp_ratio_percent": 20,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "trigger_event": "attack_hit",
+            "save_dc_mode": "static",
+            "save_dc": 0
+          }
+        ],
+        "requires_los": true,
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "melee",
+          "execute"
+        ],
+        "target_selection_mode": "single_unit",
+        "min_target_count": 1,
+        "max_target_count": 1,
+        "allow_repeat_target": false,
+        "area_pattern": "single",
+        "area_value": 0
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_shadow_smoke_bomb",
+      "icon_id": "mage_grave_mist",
+      "display_name": "烟雾弹",
+      "description": "暗影之匣工具。消耗1 AP，在4格内合法地面格制造半径3格浓烟60 TU。与毒针、钢丝共用每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "shadow_assassin_set",
+        "smoke",
+        "stealth",
+        "area"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_shadow_smoke_bomb",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "range_value": 4,
+        "area_pattern": "radius",
+        "area_value": 3,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "shadow_assassin_set",
+          "smoke",
+          "stealth",
+          "area"
+        ],
+        "target_selection_mode": "single_coord"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}
