@@ -62,7 +62,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     internal void _preview_skill_command(
         BattleUnitReadView active_unit,
         BattleCommand command,
-        BattlePreview preview
+        BattlePreview preview,
+        BattleAvailableSkillEntry skillEntry = null
     )
     {
         BattleUnitState detached = active_unit.UnsafeUnitForReadOnlyRules?.DuplicateForPreview();
@@ -100,7 +101,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             preview.AddLogLine("本次法术强化不可用或每日次数已用尽。");
             return;
         }
-        _skillPreviewService._preview_skill_command(detached, command, preview);
+        _skillPreviewService._preview_skill_command(detached, command, preview, skillEntry);
         // Damage projection belongs to the command scope: spell options and prepared
         // bonuses must remain frozen until every projection has finished. The generic
         // projection includes the frozen ranged main multiplier but not its post-hit
@@ -113,8 +114,15 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                         || active.Binding.Reactions.Any(reaction => reaction.Actions.Any(action =>
                             action.PayloadDefinition is AddDamageDiceActionPayloadDefinition dice
                                 && !dice.Subtract)));
-            if (hasEquipmentDamage)
+            bool defenseProjected = (
+                    BattleEquipmentDefenseCommandPreviewRules.HasRelevantDefense(Runtime._state)
+                    || Runtime.GetDamageResolver().RequiresCommandScopedPreview(detached)
+                    || Runtime.GetDamageResolver().HasImmunityRecoveryPreview(Runtime._state)
+                )
+                && ProjectDefenseDamageRange(detached, command, policy?.EffectDefinitions, preview);
+            if (!defenseProjected && hasEquipmentDamage)
                 ProjectEquipmentDamageRange(detached, command, policy?.EffectDefinitions, preview);
+            ProjectStealthBenefits(detached, skill, policy?.EffectDefinitions, preview);
         }
         Runtime?._equipmentRangedRuntimeService?.ApplyPreview(
             detached,
@@ -146,6 +154,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         {
             var detached = BattleDetachedPreviewState.Create(Runtime._state, actor);
             BattleUnitState source = detached.GetUnit(actor.unit_id);
+            var ambushAction = BuildAmbushPreviewAction(source, command, effects);
             int total = 0;
             foreach (StringName id in preview.TargetUnitIdsTyped)
             {
@@ -157,6 +166,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 var context = DamageResolutionContext.Create(
                         false, true, true, skillId: command.skill_id)
                     .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
+                    .WithBattleState(detached.State).WithAttackCheck().WithAttackAction(ambushAction)
                     .WithDetachedPreviewMode();
                 foreach (CombatEffectDefinition effect in effects)
                 {
@@ -264,7 +274,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleEventBatch batch,
         string skill_subject,
         CombatCastVariantDefinition castVariantDefinition = null,
-        BattleChainPresentationCapture chainPresentation = null
+        BattleChainPresentationCapture chainPresentation = null,
+        BattleAttackActionContext actionContext = null
     ) =>
         _chainDamageService._apply_chain_damage_effects(
             source_unit,
@@ -275,7 +286,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             batch,
             skill_subject,
             castVariantDefinition,
-            chainPresentation
+            chainPresentation,
+            actionContext
         );
 
     // ============================================================
@@ -819,7 +831,19 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             == new StringName("meteor_swarm");
         bool routesToGroundTargeting = !routesToUnitTargeting
             && policy?.GroundCastVariantDefinition != null;
-        if (CanHandleUnitSkillCommandFromDefinitions(skillDefinition, policy))
+        bool isGrantedActionOnlyEquipmentSkill =
+            IsGrantedActionOnlyEquipmentSkillCommand(
+                active_unit,
+                command,
+                policy
+            );
+        if (
+            CanHandleUnitSkillCommandFromDefinitions(
+                skillDefinition,
+                policy,
+                isGrantedActionOnlyEquipmentSkill
+            )
+        )
         {
             _record_skill_attempt(active_unit, command?.skill_id ?? new StringName(""));
             Runtime?._skill_mastery_service.Clear();
@@ -831,7 +855,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 skillDefinition,
                 policy?.UnitExecutionCastVariantDefinition,
                 policy?.EffectDefinitions,
-                batch
+                batch,
+                isGrantedActionOnlyEquipmentSkill
             );
             CompleteEquipmentSpell(active_unit);
             if (definitionApplied || IsEquipmentSkillCommand(command))
@@ -964,6 +989,46 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         return skillEntryId.ToString().StartsWith("equipment_skill:", StringComparison.Ordinal);
     }
 
+    private bool IsGrantedActionOnlyEquipmentSkillCommand(
+        BattleUnitState unit,
+        BattleCommand command,
+        BattleSkillResolutionPolicy policy
+    )
+    {
+        BattleRuntimeModule runtime = Runtime;
+        if (
+            runtime == null
+            || unit == null
+            || command == null
+            || policy?.RoutesToUnitTargeting != true
+            || (policy.EffectDefinitions?.Count ?? 0) != 0
+        )
+        {
+            return false;
+        }
+
+        BattleSkillAccessResult accessResult = CreateSkillAvailabilityService()
+            .ValidateSkillEntryAccess(
+                new BattleSkillAvailabilityQuery
+                {
+                    User = unit,
+                    Consumer = BattleSkillAvailabilityConsumer.PreviewExecution,
+                    IncludeKnownSkills = false,
+                    IncludeEquipmentSkills = true,
+                    WorldStep = runtime.GetBattleWorldStep(),
+                    BattleState = runtime._state,
+                },
+                command.skill_entry_id,
+                command.skill_id
+            );
+        BattleAvailableSkillEntry entry = accessResult.Entry;
+        return accessResult.Allowed
+            && entry != null
+            && entry.EntryRef.SourceKind == BattleSkillEntrySourceKind.EquipmentSkill
+            && entry.EquipmentBindingId != ""
+            && entry.EquipmentGrantedActionId != "";
+    }
+
     internal bool CommitEquipmentSkillUsageIfNeeded(
         BattleUnitState unit,
         BattleCommand command,
@@ -994,8 +1059,10 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         bool committed = EquipmentAbilityUsageRuntime.TryCommitUsage(
             unit,
             accessResult.Entry,
-            runtime.GetBattleWorldStep()
+            runtime.GetBattleWorldStep(),
+            runtime._state
         );
+        bool stealthApplied = runtime.ApplyEquipmentStealthSkill(unit, command, batch);
         bool triggered = runtime._equipment_ability_runtime_service?.ResolveGrantedSkillUsed(
             new BattleEquipmentAbilityGrantedSkillUsedContext
             {
@@ -1010,9 +1077,9 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 SkillOutcome = skillOutcome ?? BattleEquipmentSkillUseOutcome.Empty,
             }
         ) == true;
-        if (committed || triggered)
+        if (committed || triggered || stealthApplied)
             batch?.AddChangedUnitId(unit.unit_id);
-        return committed || triggered;
+        return committed || triggered || stealthApplied;
     }
 
     private static BattleUnitState ResolveCommandPrimaryTargetUnit(
@@ -1333,6 +1400,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             return false;
         }
         SkillDefinition skillDefinition = Runtime.GetSkillDefinitionTyped(pending_cast.SkillId);
+        Runtime._attackActionCoordinator.CurrentRootDamageState?.RegisterAmbushPlan(active_unit.unit_id,
+            pending_cast.CostTransaction?.AmbushPlan);
         using EquipmentRangedCommandScope equipmentRangedScope =
             ResumeEquipmentRangedCommand(active_unit, pending_cast.CostTransaction, batch);
         using EquipmentSpellScope equipmentSpellScope = new(active_unit, pending_cast.CostTransaction?.EquipmentSpellCast?.Clone());
@@ -1343,6 +1412,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         using IDisposable resumedEffectOrigin = resumedSpell?.IsEquipmentTriggered == true
             ? Runtime.EffectExecutionContext.Push(BattleEffectOrigin.EquipmentAbility())
             : resumedSpell?.IsSpell == true || pending_cast.CostTransaction?.EquipmentMeleeCommandId is > 0
+                || pending_cast.CostTransaction?.AmbushPlan != null
                 ? Runtime.EffectExecutionContext.Push(BattleEffectOrigin.PlayerCommand())
                 : null;
         using BattleWindupPresentationCapture windupPresentation =
@@ -1513,6 +1583,9 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             targetPlan,
             candidateUnits
         );
+        using BattleEquipmentDefenseEvent defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, state, activeUnit,
+            plannedTargets.Where(t => CollectPlannedEffectsForTarget(effectDefinitions, targetPlan, t.unit_id)
+                .Any(e => e.EffectKind == BattleEffectKind.Damage)), Runtime?.GetGridService());
         bool applied = false;
         foreach (BattleUnitState targetUnit in plannedTargets)
         {
@@ -1776,7 +1849,9 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             driftContext
         );
         MeteorSwarmTargetPlan plan = meteorResolver.BuildTargetPlanTyped(context);
-        MeteorSwarmCommitResult result = meteorResolver.ResolveTyped(plan);
+        using var logicalAttack = Runtime.BeginLogicalAttack(BattleAttackDeliveryKind.NonWeapon);
+        MeteorSwarmCommitResult result = meteorResolver.ResolveTyped(plan, logicalAttack.Context);
+        logicalAttack.Complete();
         return outcomeCommitter.CommitMeteorSwarmResult(result, batch);
     }
 
@@ -1809,7 +1884,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         SkillDefinition skillDefinition,
         CombatCastVariantDefinition castVariantDefinition,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
-        BattleEventBatch batch
+        BattleEventBatch batch,
+        bool allowGrantedActionOnly = false
     )
     {
         if (BattleSequentialLineHitRules.IsSequentialLineHitSkill(skillDefinition))
@@ -1862,11 +1938,15 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             ?? CollectUnitSkillEffectDefinitions(skillDefinition, castVariantDefinition, active_unit);
         CombatEffectDefinition sourceRetreatEffect =
             BattleSourceRetreatRules.FindEffect(resolvedEffectDefinitions);
-        if (
-            !CanApplyUnitSkillOrRepeatResultFromDefinitions(resolvedEffectDefinitions)
-        )
+        if (!CanApplyUnitSkillOrRepeatResultFromDefinitions(resolvedEffectDefinitions))
         {
-            return false;
+            return allowGrantedActionOnly
+                && _consume_skill_costs(
+                    active_unit,
+                    skillDefinition,
+                    castVariantDefinition,
+                    batch
+                );
         }
         if (sourceRetreatEffect != null && isRandomChain)
         {
@@ -2038,6 +2118,9 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             if (active_unit.EquipmentSpellCast != null) active_unit.EquipmentSpellCast.ResolutionCompleted = true;
             return randomChainApplied;
         }
+        using BattleEquipmentDefenseEvent defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, RtState(), active_unit,
+            plannedTargets.Where(t => CollectPlannedEffectsForTarget(resolvedEffectDefinitions, targetPlan, t.unit_id)
+                .Any(e => e.EffectKind == BattleEffectKind.Damage)), Runtime?.GetGridService());
         bool applied = false;
         foreach (BattleUnitState targetUnit in plannedTargets)
         {
@@ -2351,6 +2434,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                     forceHitNoCrit,
                     runtimeEffectDefinitions
                 );
+            if (policyContext != null)
+                policyContext.attack_action = actionContext;
             AttackCheckInput attackCheck =
                 attackPolicy != null
                     ? attackPolicy.BuildAttackCheck(policyContext, flatAttackBonus, 0)
@@ -2401,6 +2486,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 DamageResolutionContext
                     .ForSkill(skillDefinition?.SkillId ?? new StringName(""))
                     .WithBattleState(RtState())
+                    .WithAttackAction(actionContext)
                     .WithSourceSkillLevel(
                         Math.Max(
                             _get_unit_skill_level(
@@ -2886,7 +2972,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             batch,
             skillSubject,
             castVariantDefinition,
-            chainPresentation
+            chainPresentation,
+            actionContext
         );
         foreach (string customLine in effectResolution.CustomLogLines)
         {
@@ -3036,12 +3123,13 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         foreach (DispelEventResult dispelEvent in result.DispelEvents ?? Array.Empty<DispelEventResult>())
         {
             IReadOnlyList<StringName> removedIds = dispelEvent.RemovedStatusIds;
-            if (removedIds == null || removedIds.Count == 0)
+            if ((removedIds == null || removedIds.Count == 0) && !dispelEvent.RemovedInvisibility)
             {
                 continue;
             }
             var labels = new List<string>();
-            foreach (StringName statusId in removedIds)
+            if (dispelEvent.RemovedInvisibility) labels.Add("魔法隐形");
+            foreach (StringName statusId in removedIds ?? Array.Empty<StringName>())
             {
                 if (!StringNameIsEmpty(statusId))
                 {

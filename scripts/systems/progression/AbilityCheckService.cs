@@ -11,6 +11,10 @@ public enum AbilityCheckKind
     Nature,
     Intimidation,
     Persuasion,
+    Religion,
+    Athletics,
+    Stealth,
+    SleightOfHand,
 }
 
 public interface IAbilityCheckD20Roller
@@ -31,6 +35,7 @@ public sealed class AbilityCheckEquipmentBonus
     public AbilityCheckKind CheckKind { get; init; }
     public int Bonus { get; init; }
     public StringName EnvironmentTag { get; init; } = "";
+    public StringName ReplacementGroupId { get; init; } = "";
 }
 
 public sealed class AbilityCheckResult
@@ -66,6 +71,10 @@ public static class AbilityCheckService
     private static readonly StringName Nature = "nature";
     private static readonly StringName Intimidation = "intimidation";
     private static readonly StringName Persuasion = "persuasion";
+    private static readonly StringName Religion = "religion";
+    private static readonly StringName Athletics = "athletics";
+    private static readonly StringName Stealth = "stealth";
+    private static readonly StringName SleightOfHand = "sleight_of_hand";
 
     public static AbilityCheckResult Resolve(
         AbilityCheckKind kind,
@@ -85,22 +94,11 @@ public static class AbilityCheckService
 
         int naturalRoll = Math.Clamp((roller ?? new TrueRandomAbilityCheckD20Roller()).RollD20(), 1, 20);
         int attributeModifier = attributes.GetValue(modifierId);
+        IReadOnlyList<AbilityCheckEquipmentBonus> applied = GetAppliedEquipmentBonuses(
+            kind, equipmentBonuses, environmentTags);
         int equipmentBonus = 0;
-        var applied = new List<AbilityCheckEquipmentBonus>();
-        foreach (AbilityCheckEquipmentBonus bonus in equipmentBonuses ?? Array.Empty<AbilityCheckEquipmentBonus>())
-        {
-            if (bonus == null || bonus.CheckKind != kind || bonus.Bonus == 0)
-                continue;
-            if (
-                bonus.EnvironmentTag != ""
-                && !ContainsEnvironmentTag(environmentTags, bonus.EnvironmentTag)
-            )
-            {
-                continue;
-            }
+        foreach (AbilityCheckEquipmentBonus bonus in applied)
             equipmentBonus += bonus.Bonus;
-            applied.Add(bonus);
-        }
         int total = naturalRoll + attributeModifier + equipmentBonus;
         return new AbilityCheckResult
         {
@@ -113,8 +111,86 @@ public static class AbilityCheckService
             Total = total,
             DifficultyClass = difficultyClass,
             Success = total >= difficultyClass,
-            AppliedEquipmentBonuses = applied.AsReadOnly(),
+            AppliedEquipmentBonuses = applied,
         };
+    }
+
+    public static IReadOnlyList<AbilityCheckEquipmentBonus> GetAppliedEquipmentBonuses(
+        AbilityCheckKind kind,
+        IEnumerable<AbilityCheckEquipmentBonus> equipmentBonuses,
+        IReadOnlyCollection<StringName> environmentTags)
+    {
+        var applicable = new List<AbilityCheckEquipmentBonus>();
+        foreach (AbilityCheckEquipmentBonus bonus in equipmentBonuses ?? Array.Empty<AbilityCheckEquipmentBonus>())
+        {
+            if (bonus == null || bonus.CheckKind != kind || bonus.Bonus == 0)
+                continue;
+            if (
+                bonus.EnvironmentTag != ""
+                && !ContainsEnvironmentTag(environmentTags, bonus.EnvironmentTag)
+            )
+            {
+                continue;
+            }
+            applicable.Add(bonus);
+        }
+        return SelectApplicableBonuses(applicable).AsReadOnly();
+    }
+
+    private static List<AbilityCheckEquipmentBonus> SelectApplicableBonuses(
+        IReadOnlyList<AbilityCheckEquipmentBonus> applicable
+    )
+    {
+        var selected = new List<AbilityCheckEquipmentBonus>();
+        var grouped = new Dictionary<StringName, AbilityCheckEquipmentBonus>();
+        foreach (AbilityCheckEquipmentBonus bonus in applicable)
+        {
+            if (bonus.ReplacementGroupId == "")
+            {
+                selected.Add(bonus);
+                continue;
+            }
+            if (!grouped.TryGetValue(bonus.ReplacementGroupId, out AbilityCheckEquipmentBonus current)
+                || CompareReplacementCandidate(bonus, current) > 0)
+                grouped[bonus.ReplacementGroupId] = bonus;
+        }
+        selected.AddRange(grouped.Values);
+        selected.Sort(CompareAppliedBonuses);
+        return selected;
+    }
+
+    private static int CompareReplacementCandidate(
+        AbilityCheckEquipmentBonus left,
+        AbilityCheckEquipmentBonus right
+    )
+    {
+        int bonus = left.Bonus.CompareTo(right.Bonus);
+        if (bonus != 0)
+            return bonus;
+        int binding = -string.CompareOrdinal(left.BindingId.ToString(), right.BindingId.ToString());
+        if (binding != 0)
+            return binding;
+        int modifier = -string.CompareOrdinal(left.ModifierId.ToString(), right.ModifierId.ToString());
+        return modifier != 0
+            ? modifier
+            : -string.CompareOrdinal(left.SourceEquipmentInstanceId.ToString(), right.SourceEquipmentInstanceId.ToString());
+    }
+
+    private static int CompareAppliedBonuses(
+        AbilityCheckEquipmentBonus left,
+        AbilityCheckEquipmentBonus right
+    )
+    {
+        int kind = left.CheckKind.CompareTo(right.CheckKind);
+        if (kind != 0)
+            return kind;
+        int binding = string.CompareOrdinal(left.BindingId.ToString(), right.BindingId.ToString());
+        if (binding != 0)
+            return binding;
+        int modifier = string.CompareOrdinal(left.ModifierId.ToString(), right.ModifierId.ToString());
+        return modifier != 0
+            ? modifier
+            : string.CompareOrdinal(left.SourceEquipmentInstanceId.ToString(), right.SourceEquipmentInstanceId.ToString());
     }
 
     public static AbilityCheckKind Parse(StringName value)
@@ -132,6 +208,14 @@ public static class AbilityCheckService
             return AbilityCheckKind.Intimidation;
         if (normalized == Persuasion)
             return AbilityCheckKind.Persuasion;
+        if (normalized == Religion)
+            return AbilityCheckKind.Religion;
+        if (normalized == Athletics)
+            return AbilityCheckKind.Athletics;
+        if (normalized == Stealth)
+            return AbilityCheckKind.Stealth;
+        if (normalized == SleightOfHand)
+            return AbilityCheckKind.SleightOfHand;
         return AbilityCheckKind.Unknown;
     }
 
@@ -144,6 +228,10 @@ public static class AbilityCheckService
             AbilityCheckKind.Nature => Nature,
             AbilityCheckKind.Intimidation => Intimidation,
             AbilityCheckKind.Persuasion => Persuasion,
+            AbilityCheckKind.Religion => Religion,
+            AbilityCheckKind.Athletics => Athletics,
+            AbilityCheckKind.Stealth => Stealth,
+            AbilityCheckKind.SleightOfHand => SleightOfHand,
             _ => "",
         };
 
@@ -156,6 +244,10 @@ public static class AbilityCheckService
             AbilityCheckKind.Nature => "自然检定",
             AbilityCheckKind.Intimidation => "威吓检定",
             AbilityCheckKind.Persuasion => "说服检定",
+            AbilityCheckKind.Religion => "宗教检定",
+            AbilityCheckKind.Athletics => "运动检定",
+            AbilityCheckKind.Stealth => "隐匿检定",
+            AbilityCheckKind.SleightOfHand => "巧手检定",
             _ => "未知检定",
         };
 
@@ -168,6 +260,10 @@ public static class AbilityCheckService
             AbilityCheckKind.Nature => AttributeService.WILLPOWER_MODIFIER,
             AbilityCheckKind.Intimidation => AttributeService.WILLPOWER_MODIFIER,
             AbilityCheckKind.Persuasion => AttributeService.WILLPOWER_MODIFIER,
+            AbilityCheckKind.Religion => AttributeService.WILLPOWER_MODIFIER,
+            AbilityCheckKind.Athletics => AttributeService.STRENGTH_MODIFIER,
+            AbilityCheckKind.Stealth => AttributeService.AGILITY_MODIFIER,
+            AbilityCheckKind.SleightOfHand => AttributeService.AGILITY_MODIFIER,
             _ => "",
         };
 

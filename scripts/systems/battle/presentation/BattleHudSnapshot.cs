@@ -80,6 +80,7 @@ internal sealed class BattlePresentationPayload : IBattlePresentationSnapshotVal
                 ["base_hit_rate_percent"] = preview.BaseHitRatePercent,
                 ["force_hit_no_crit"] = preview.ForceHitNoCrit,
                 ["force_critical_on_hit"] = preview.ForceCriticalOnHit,
+                ["defender_critical_downgrade_basis_points"] = preview.DefenderCriticalDowngradeBasisPoints,
                 ["crit_locked"] = preview.CritLocked,
                 ["stage_hit_rates"] = stageHitRates,
                 ["stage_success_rates"] = stageSuccessRates,

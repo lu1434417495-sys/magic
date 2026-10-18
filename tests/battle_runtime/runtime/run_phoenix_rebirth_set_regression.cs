@@ -39,6 +39,8 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
         "equipment_phoenix_rebirth_rebirth_ring_life_rekindle";
     private static readonly StringName RebirthRingGrantId =
         "grant.phoenix_rebirth.rebirth_ring.life_rekindle";
+    private static readonly StringName CrownBindingId = "binding.phoenix_rebirth.crown.nirvana";
+    private static readonly StringName CloakBindingId = "binding.phoenix_rebirth.cloak.fatal_ember";
     private static readonly StringName EmberStatusId = "phoenix_form_ember";
     private static readonly StringName GoldenStatusId = "phoenix_form_golden";
     private static readonly StringName BlessingStatusId = "phoenix_blessing";
@@ -77,6 +79,7 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
             TestSolarRebirthExecutesRealAreaEffectsAndConsumesDailyUse();
             TestPowerWordKillCanOnlyBeRecoveredByTenPieceEgg();
             TestPhoenixEggUsesMonthlyFatalInterceptAndExecutesSuccessActions();
+            TestPerBattleFatalUsageFollowsInstanceAcrossFormalTransfer();
             TestBadgeBlessingPersistsAfterSourceRemovalAndConsumesDailyUse();
             TestPhoenixBonusDamageSourcesUseExclusivePriorityFallback();
         }
@@ -422,7 +425,7 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
             new StringName("half"),
             "降为6件后应回落到头冠单件的fire half。"
         );
-        holder.SetCurrentHp(100);
+        PrimeUnit(holder, hp: 100, maxHp: 100, ap: 3, new Vector2I(3, 3));
         fixture.Runtime
             .GetDamageResolver()
             .ApplyTaggedDirectDamageToTargetTyped(holder, 20, "fire", enemy, state);
@@ -464,6 +467,7 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
             damageTag: "physical_blunt"
         );
         BattleUnitState previewHolder = holder.DuplicateForPreview();
+        var previewActions = new List<BattleEquipmentAbilityActionPreviewResult>();
         fixture.Runtime.GetEquipmentAbilityRuntimeService().ResolveDamageTakenFinalized(
             new BattleEquipmentAbilityDamageAppliedContext
             {
@@ -472,10 +476,20 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
                 BattleState = state,
                 HpDamage = 5,
                 IsPreview = true,
+                IsBranchLocalProjection = true,
+                PreviewActionSink = previewActions.Add,
             }
         );
-        _test.Eq(previewHolder.GetCurrentHp(), 29, "50%减疗下，预览应把2D8期望治疗9缩放为4。");
-        _test.True(previewHolder.HasStatusEffect(EmberStatusId), "预览副本应展示余烬形态。");
+        _test.Eq(previewHolder.GetCurrentHp(), 29, "分支预览副本应展示50%减疗后的4点期望治疗。");
+        _test.True(previewHolder.HasStatusEffect(EmberStatusId), "分支预览副本应展示余烬形态。");
+        _test.True(
+            HasPreviewAction(previewActions, EmberBindingId, "heal"),
+            "余烬展翼预览应通过typed sink公开治疗动作。"
+        );
+        _test.True(
+            HasPreviewAction(previewActions, EmberBindingId, "apply_status"),
+            "余烬展翼预览应通过typed sink公开形态状态动作。"
+        );
         _test.Eq(holder.GetCurrentHp(), 25, "预览不得修改正式单位生命。");
         _test.False(holder.HasStatusEffect(EmberStatusId), "预览不得把余烬形态写回正式单位。");
 
@@ -701,6 +715,109 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
         _test.Eq(egg.ability_usage_periods[1].PeriodIndex, 1, "世界步450应属于世界月1。" );
     }
 
+    private void TestPerBattleFatalUsageFollowsInstanceAcrossFormalTransfer()
+    {
+        AssertPerBattleFatalUsageFollowsInstanceAcrossFormalTransfer(
+            "armor_phoenix_rebirth_head",
+            "head",
+            CrownBindingId,
+            "凤凰头冠"
+        );
+        AssertPerBattleFatalUsageFollowsInstanceAcrossFormalTransfer(
+            "acc_phoenix_rebirth_cloak",
+            "cloak",
+            CloakBindingId,
+            "烈焰披风"
+        );
+    }
+
+    private void AssertPerBattleFatalUsageFollowsInstanceAcrossFormalTransfer(
+        StringName itemId,
+        StringName slotId,
+        StringName bindingId,
+        string label
+    )
+    {
+        using PhoenixFixture fixture = PhoenixFixture.Build(Array.Empty<int>());
+        (BattleUnitState holder, BattleUnitState recipient) = fixture.BuildTransferPair(
+            itemId,
+            slotId,
+            $"fatal_transfer_{slotId}"
+        );
+        PrimeUnit(holder, hp: 1, maxHp: 100, ap: 3, new Vector2I(1, 1));
+        PrimeUnit(recipient, hp: 1, maxHp: 100, ap: 3, new Vector2I(1, 3));
+        BattleUnitState enemy = BuildUnit(
+            $"fatal_transfer_enemy_{slotId}",
+            "enemy",
+            hp: 100,
+            maxHp: 100,
+            new Vector2I(2, 1)
+        );
+        BattleState state = fixture.SetupBattle(
+            $"phoenix_fatal_transfer_{slotId}",
+            new[] { holder, recipient },
+            new[] { enemy },
+            worldStep: 0
+        );
+        BattleEquipmentAbilityRuntimeService service =
+            fixture.Runtime.GetEquipmentAbilityRuntimeService();
+        service.ConfigureRollGateValuesForTests(new[] { 100 });
+        BattleFatalInterceptResult first = service.ResolveFatalIntercept(
+            BuildFatalContext(holder, enemy, state, worldStep: 0)
+        );
+        _test.False(first.Intercepted, $"{label}首次固定失败的致死尝试不应拦截死亡。" );
+        _test.True(
+            HasAttemptOutcome(first, bindingId, BattleFatalInterceptAttemptOutcomeKind.RollFailed),
+            $"{label}首次固定失败应记录RollFailed并消费实例本场次数。"
+        );
+        _test.Eq(state.CaptureEquipmentPeriodUses().Count, 1, $"{label}首次尝试应写入战斗装备实例账本。" );
+
+        StringName instanceId = holder.GetEquipmentView().GetEquippedInstanceId(slotId);
+        BattleCommand unequip = BuildUnequipCommand(holder.unit_id, slotId, instanceId);
+        BattleCommand equip = BuildEquipCommand(recipient.unit_id, slotId, instanceId, itemId);
+        BattleEventBatch unequipBatch = null;
+        BattleEventBatch equipBatch = null;
+        try
+        {
+            ForceUnitActing(state, holder);
+            unequipBatch = fixture.Runtime.IssueCommand(unequip);
+            _test.True(
+                holder.GetEquipmentView().GetEquippedInstance(slotId) == null,
+                $"{label}应通过正式ChangeEquipment卸入战斗背包。"
+            );
+
+            ForceUnitActing(state, recipient);
+            equipBatch = fixture.Runtime.IssueCommand(equip);
+            _test.Eq(
+                recipient.GetEquipmentView().GetEquippedInstanceId(slotId),
+                instanceId,
+                $"{label}应通过正式ChangeEquipment把同一物理实例交给第二名持有者。"
+            );
+        }
+        finally
+        {
+            equipBatch?.Dispose();
+            unequipBatch?.Dispose();
+            BattleTestFixture.DisposeBattleCommand(equip);
+            BattleTestFixture.DisposeBattleCommand(unequip);
+        }
+
+        service.ConfigureRollGateValuesForTests(new[] { 1 });
+        BattleFatalInterceptResult transferred = service.ResolveFatalIntercept(
+            BuildFatalContext(recipient, enemy, state, worldStep: 0)
+        );
+        _test.False(transferred.Intercepted, $"{label}同一实例转交后不得重置本场致死尝试。" );
+        _test.True(
+            HasAttemptOutcome(
+                transferred,
+                bindingId,
+                BattleFatalInterceptAttemptOutcomeKind.Unavailable
+            ),
+            $"{label}转交后的第二名持有者应看到该物理实例次数已耗尽。"
+        );
+        _test.Eq(state.CaptureEquipmentPeriodUses().Count, 1, $"{label}转交不得创建第二份持有者次数账本。" );
+    }
+
     private static CombatEffectDefinition BuildPowerWordKillEffect() =>
         TestSkillDefinitionProjection.BuildEffect(
             "execute",
@@ -733,6 +850,38 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
         }
         return false;
     }
+
+    private static BattleCommand BuildUnequipCommand(
+        StringName unitId,
+        StringName slotId,
+        StringName instanceId
+    ) =>
+        new()
+        {
+            command_type = BattleTypedNames.ToStringName(BattleCommandKind.ChangeEquipment),
+            unit_id = unitId,
+            target_unit_id = unitId,
+            equipment_operation = BattleTypedNames.ToStringName(BattleEquipmentOperationKind.Unequip),
+            equipment_slot_id = slotId,
+            equipment_instance_id = instanceId,
+        };
+
+    private static BattleCommand BuildEquipCommand(
+        StringName unitId,
+        StringName slotId,
+        StringName instanceId,
+        StringName itemId
+    ) =>
+        new()
+        {
+            command_type = BattleTypedNames.ToStringName(BattleCommandKind.ChangeEquipment),
+            unit_id = unitId,
+            target_unit_id = unitId,
+            equipment_operation = BattleTypedNames.ToStringName(BattleEquipmentOperationKind.Equip),
+            equipment_slot_id = slotId,
+            equipment_item_id = itemId,
+            equipment_instance_id = instanceId,
+        };
 
     private void TestBadgeBlessingPersistsAfterSourceRemovalAndConsumesDailyUse()
     {
@@ -864,7 +1013,12 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
             GoldenStatusId,
         })
         {
-            holder.SetStatusEffect(new BattleStatusEffectState { status_id = statusId, duration = 120 });
+            holder.SetStatusEffect(new BattleStatusEffectState
+            {
+                status_id = statusId,
+                stacks = 1,
+                duration = 120,
+            });
         }
 
         AssertPhoenixAppendWinner(fixture, holder, enemy, state, SolarBindingId, 1, 10, 400, "金焰");
@@ -882,7 +1036,12 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
             GoldenStatusId,
         })
         {
-            holder.SetStatusEffect(new BattleStatusEffectState { status_id = statusId, duration = 120 });
+            holder.SetStatusEffect(new BattleStatusEffectState
+            {
+                status_id = statusId,
+                stacks = 1,
+                duration = 120,
+            });
         }
         enemy.SetCurrentHp(100);
         enemy.attribute_snapshot.SetValue(AttributeService.ARMOR_CLASS, 10);
@@ -1123,6 +1282,23 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
         return false;
     }
 
+    private static bool HasPreviewAction(
+        IEnumerable<BattleEquipmentAbilityActionPreviewResult> actions,
+        StringName bindingId,
+        string actionKind
+    )
+    {
+        foreach (
+            BattleEquipmentAbilityActionPreviewResult action
+            in actions ?? Array.Empty<BattleEquipmentAbilityActionPreviewResult>()
+        )
+        {
+            if (action?.BindingId == bindingId && action.ActionKind == actionKind)
+                return true;
+        }
+        return false;
+    }
+
     private static void PrimeUnit(
         BattleUnitState unit,
         int hp,
@@ -1267,6 +1443,51 @@ public partial class run_phoenix_rebirth_set_regression : LifecycleTestSceneTree
                 throw new InvalidOperationException("Phoenix fixture must build exactly one ally.");
             units[0].faction_id = "ally";
             return units[0];
+        }
+
+        internal (BattleUnitState Holder, BattleUnitState Recipient) BuildTransferPair(
+            StringName itemId,
+            StringName slotId,
+            string label
+        )
+        {
+            PartyMemberState holderMember = _partyState.GetMemberState("hero");
+            holderMember.progression.unit_base_attributes.custom_stats["storage_space"] = 1;
+            holderMember.equipment_state = new EquipmentState();
+            holderMember.equipment_state.SetEquippedEntry(
+                slotId,
+                itemId,
+                new[] { slotId },
+                EquipmentInstanceState.CreateInstance(itemId, $"eq_{label}_{itemId}")
+            );
+            var recipientMember = new PartyMemberState
+            {
+                member_id = "transfer_recipient",
+                display_name = "Transfer Recipient",
+                progression = new UnitProgress
+                {
+                    unit_id = "transfer_recipient",
+                    display_name = "Transfer Recipient",
+                },
+                equipment_state = new EquipmentState(),
+            };
+            _partyState.SetMemberState(recipientMember);
+            _partyState.active_member_ids.Add(recipientMember.member_id);
+
+            BattleUnitState holder = null;
+            BattleUnitState recipient = null;
+            foreach (BattleUnitState unit in Runtime._unit_factory.BuildAllyUnits(_partyState, null))
+            {
+                if (unit?.source_member_id == holderMember.member_id)
+                    holder = unit;
+                else if (unit?.source_member_id == recipientMember.member_id)
+                    recipient = unit;
+            }
+            if (holder == null || recipient == null)
+                throw new InvalidOperationException("Phoenix transfer fixture must build both holders.");
+            holder.faction_id = "ally";
+            recipient.faction_id = "ally";
+            return (holder, recipient);
         }
 
         internal BattleState SetupBattle(

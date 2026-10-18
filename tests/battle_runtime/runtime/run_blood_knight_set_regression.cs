@@ -413,12 +413,138 @@ public partial class run_blood_knight_set_regression : LifecycleTestSceneTree
         _test.True(entry?.IsSelectable == true, "血吸应可用。");
         if (entry == null)
             return;
+
+        living.ReplaceShieldStateTyped(
+            20,
+            20,
+            100,
+            "blood_siphon_preview_shield",
+            living.unit_id,
+            "test"
+        );
+        BattlePreview shieldPreview = fixture.Runtime.PreviewCommand(
+            WeaponAbilityCommandTestSupport.BuildUnitSkillCommand(holder, living, entry, SiphonSkillId)
+        );
+        _test.False(
+            shieldPreview?.EquipmentAbilityPreviewTyped.Actions
+                .SelectMany(action => action.HealingGrants)
+                .Any() == true,
+            "血吸伤害被护盾完全吸收时不得显示自疗。"
+        );
+        _test.Eq(holder.GetCurrentHp(), 50, "护盾分支预览不得治疗正式施法者。");
+        _test.Eq(living.GetCurrentHp(), 300, "护盾分支预览不得伤害正式目标。");
+        _test.Eq(living.GetShieldStateTyped().CurrentHp, 20, "护盾分支预览不得消耗正式护盾。");
+        living.ReplaceShieldStateTyped(0, 0, -1, "", "", "");
+
+        living.SetDamageResistanceTyped("negative_energy", "immune");
+        BattlePreview immunePreview = fixture.Runtime.PreviewCommand(
+            WeaponAbilityCommandTestSupport.BuildUnitSkillCommand(holder, living, entry, SiphonSkillId)
+        );
+        _test.False(
+            immunePreview?.EquipmentAbilityPreviewTyped.Actions
+                .SelectMany(action => action.HealingGrants)
+                .Any() == true,
+            "血吸目标免疫 negative_energy 时不得显示自疗。"
+        );
+        _test.Eq(holder.GetCurrentHp(), 50, "免疫分支预览不得治疗正式施法者。");
+        _test.Eq(living.GetCurrentHp(), 300, "免疫分支预览不得伤害正式目标。");
+        living.ResetDamageResistancesTyped();
+
+        living.SetCurrentHp(3);
+        BattlePreview overkillPreview = fixture.Runtime.PreviewCommand(
+            WeaponAbilityCommandTestSupport.BuildUnitSkillCommand(holder, living, entry, SiphonSkillId)
+        );
+        BattleEquipmentHealingGrantPreview overkillHealing = overkillPreview
+            ?.EquipmentAbilityPreviewTyped.Actions
+            .SelectMany(action => action.HealingGrants)
+            .SingleOrDefault(grant => grant.TargetUnitId == holder.unit_id);
+        _test.Eq(overkillHealing?.ExpectedAmount ?? -1, 3, "血吸过量伤害只能按目标剩余3 HP显示自疗。");
+        _test.Eq(
+            overkillPreview?.EquipmentAbilityPreviewTyped.SourceUnitAfter?.GetCurrentHp() ?? -1,
+            53,
+            "血吸过量伤害应只把3点实际 HP 损失结算到预览副本。"
+        );
+        _test.Eq(holder.GetCurrentHp(), 50, "过量伤害分支预览不得治疗正式施法者。");
+        _test.Eq(living.GetCurrentHp(), 3, "过量伤害分支预览不得击杀正式目标。");
+        living.SetCurrentHp(300);
+
         BattlePreview preview = fixture.Runtime.PreviewCommand(
             WeaponAbilityCommandTestSupport.BuildUnitSkillCommand(holder, living, entry, SiphonSkillId)
         );
         _test.True(preview?.allowed == true, $"血吸预览应允许。logs={JoinLogs(preview)}");
+        BattleEquipmentHealingGrantPreview previewHealing = preview?.EquipmentAbilityPreviewTyped
+            .Actions.SelectMany(action => action.HealingGrants)
+            .SingleOrDefault(grant => grant.TargetUnitId == holder.unit_id);
+        _test.Eq(preview?.DamagePreviewTyped?.MinDamage ?? -1, 2, "血吸预览应保留2D6最低伤害。");
+        _test.Eq(preview?.DamagePreviewTyped?.MaxDamage ?? -1, 12, "血吸预览应保留2D6最高伤害。");
+        _test.Eq(previewHealing?.ExpectedAmount ?? -1, 7, "血吸应按正式伤害预览的2D6期望值显示7点自疗。");
+        _test.Eq(
+            preview?.EquipmentAbilityPreviewTyped.SourceUnitAfter?.GetCurrentHp() ?? -1,
+            57,
+            "血吸装备反应预览副本应结算7点自疗。"
+        );
         _test.Eq(holder.GetCurrentHp(), 50, "预览不得结算吸血。");
         _test.Eq(living.GetCurrentHp(), 300, "预览不得伤害目标。");
+
+        BattleDetachedPreviewState zeroDamageState = BattleDetachedPreviewState.Create(state, holder);
+        var zeroDamageActions = new List<BattleEquipmentAbilityActionPreviewResult>();
+        fixture.Runtime.GetEquipmentAbilityRuntimeService().ResolveGrantedSkillUsed(
+            new BattleEquipmentAbilityGrantedSkillUsedContext
+            {
+                SourceUnit = zeroDamageState.GetUnit(holder.unit_id),
+                TargetUnit = zeroDamageState.GetUnit(living.unit_id),
+                BattleState = zeroDamageState.State,
+                BindingId = entry.EquipmentBindingId,
+                GrantedActionId = entry.EquipmentGrantedActionId,
+                SkillId = SiphonSkillId,
+                SkillEntryId = entry.EntryRef.SkillEntryId,
+                SkillOutcome = BattleEquipmentSkillUseOutcome.Empty,
+                IsPreview = true,
+                IsDetachedPreview = true,
+                PreviewActionSink = zeroDamageActions.Add,
+            }
+        );
+        _test.False(
+            zeroDamageActions.SelectMany(action => action.HealingGrants).Any(),
+            "血吸伤害结果为0时不得生成自疗预览。"
+        );
+        _test.Eq(holder.GetCurrentHp(), 50, "0伤害反应预览也不得修改正式战斗单位。");
+
+        BattleDetachedPreviewState unsupportedState = BattleDetachedPreviewState.Create(state, holder);
+        var unsupportedActions = new List<BattleEquipmentAbilityActionPreviewResult>();
+        fixture.Runtime.GetEquipmentAbilityRuntimeService().ResolveGrantedSkillUsed(
+            new BattleEquipmentAbilityGrantedSkillUsedContext
+            {
+                SourceUnit = unsupportedState.GetUnit(holder.unit_id),
+                TargetUnit = unsupportedState.GetUnit(living.unit_id),
+                BattleState = unsupportedState.State,
+                BindingId = entry.EquipmentBindingId,
+                GrantedActionId = entry.EquipmentGrantedActionId,
+                SkillId = SiphonSkillId,
+                SkillEntryId = entry.EntryRef.SkillEntryId,
+                SkillOutcome = new BattleEquipmentSkillUseOutcome { HpDamageDealt = 12 },
+                PreviewSkillOutcomeSupported = false,
+                PreviewSkillOutcomeUnsupportedReason =
+                    "granted_skill_outcome_preview_requires_single_target_direct_effect",
+                IsPreview = true,
+                IsDetachedPreview = true,
+                PreviewActionSink = unsupportedActions.Add,
+            }
+        );
+        BattleEquipmentAbilityActionPreviewResult unsupportedHeal = unsupportedActions
+            .SingleOrDefault(action => action.ActionKind == new StringName("heal_from_fact"));
+        _test.True(unsupportedHeal != null, "不支持的伤害形状仍应返回吸血动作预览结果。");
+        _test.False(unsupportedHeal?.Supported == true, "不支持的伤害形状不得伪造吸血预览。");
+        _test.Eq(
+            unsupportedHeal?.UnsupportedReason ?? "",
+            "granted_skill_outcome_preview_requires_single_target_direct_effect",
+            "不支持的伤害形状应保留 typed reason。"
+        );
+        _test.False(
+            unsupportedHeal?.HealingGrants.Any() == true,
+            "不支持的伤害形状不得生成治疗授予。"
+        );
+        _test.Eq(holder.GetCurrentHp(), 50, "不支持分支预览不得修改正式战斗单位。");
 
         IssueSkill(fixture, holder, living, entry, SiphonSkillId, state);
         _test.Eq(living.GetCurrentHp(), 288, "血吸应造成 2D6（固定骰 12）。");

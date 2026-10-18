@@ -99,19 +99,35 @@ internal sealed partial class EquipmentAbilityBindingValidator
         }
 
         ValidateSourceKinds(binding, errors);
+        if (binding.charge_range_bonus < 0 || binding.charge_range_bonus > 20)
+        {
+            EquipmentAbilityContentRegistry.AddError(
+                errors,
+                "EQA_CHARGE_RANGE_BONUS_INVALID",
+                $"{path}.charge_range_bonus",
+                "charge_range_bonus must be between 0 and 20"
+            );
+        }
         ValidateRequiredEffectiveTraits(binding, context, errors);
         ValidateActivationSource(binding, context, errors);
         HashSet<StringName> declaredStateKeys = ValidateStateSchemas(binding, errors);
         ValidateReactions(binding, context, declaredStateKeys, errors);
         ValidateFatalIntercepts(binding, context, declaredStateKeys, errors);
         ValidateMitigationAuras(binding, errors);
+        ValidateCheckAuras(binding, context, errors);
+        ValidateTemporaryHitPoints(binding, errors);
+        ValidateDefenseProfiles(binding, context, errors);
         ValidateRescueRelocations(binding, errors);
         ValidateFatalRescueExtensions(binding, context, errors);
         ValidateSpellModifiers(binding, errors);
         ValidateRangedModifiers(binding, errors);
         ValidateEnvironmentalModifiers(binding, errors);
         ValidateIncomingDamageConversions(binding, errors);
+        ValidateMovingAreas(binding, context, errors);
+        ValidateImmunityRecoveries(binding, context, errors);
+        ValidateRetaliations(binding, context, errors);
         ValidateChargeProfiles(binding, errors);
+        ValidateStealthProfiles(binding, context, errors);
         ValidateMovementCostAuras(binding, context, errors);
         ValidateIgnoredTerrainMoveCostSurcharges(binding, errors);
         ValidateMovementTrails(binding, context, errors);
@@ -546,6 +562,10 @@ internal sealed partial class EquipmentAbilityBindingValidator
             }
             if (triggerParsed && timingParsed)
                 ValidateTriggerTiming(trigger, timing, path, errors);
+            if (reaction.once_scope == "root_command"
+                && trigger != EquipmentAbilityTriggerKind.OnQualifiedCommandDamage)
+                EquipmentAbilityContentRegistry.AddError(errors, "EQA_ROOT_COMMAND_SCOPE_UNSUPPORTED",
+                    $"{path}.once_scope", "root_command requires on_qualified_command_damage facts");
             if (reaction.cooldown_tu < 0)
             {
                 EquipmentAbilityContentRegistry.AddError(
@@ -577,6 +597,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
             foreach (EquipmentAbilityActionImportModel action in reaction.actions)
             {
                 ValidateAction(action, path, context, declaredStateKeys, trigger, errors);
+                EquipmentAbilityAmbushValidator.ValidateReaction(reaction, action, path, errors);
             }
             ValidateOutcomeTable(
                 reaction.outcome_table,
@@ -806,6 +827,18 @@ internal sealed partial class EquipmentAbilityBindingValidator
                     $"{conditionPath}.payload.status_id",
                     errors
                 );
+                if (
+                    statusPayload.require_source_binding_match
+                    && !string.Equals(statusPayload.subject, "source", StringComparison.Ordinal)
+                )
+                {
+                    EquipmentAbilityContentRegistry.AddError(
+                        errors,
+                        "EQA_HAS_STATUS_SOURCE_BINDING_SUBJECT_INVALID",
+                        $"{conditionPath}.payload.subject",
+                        "source-owned has_status conditions require subject=source"
+                    );
+                }
             }
             else if (condition.payload is CompareFactConditionPayloadImportModel comparePayload)
             {
@@ -904,6 +937,12 @@ internal sealed partial class EquipmentAbilityBindingValidator
                 EquipmentAbilityPayloadValidators.ValidateHealFromFactPayload(payload, context, path, errors);
                 break;
             case AttackRollBonusActionPayloadImportModel payload:
+                if (payload.required_target_status_at_command_start != "")
+                    ValidateStatusReference(payload.required_target_status_at_command_start, context,
+                        $"{path}.payload.required_target_status_at_command_start", errors);
+                if (payload.required_target_status_at_command_start != "" && !payload.require_active_command)
+                    EquipmentAbilityContentRegistry.AddError(errors, "EQA_COMMAND_STATUS_GATE_INVALID", path,
+                        "command-start status requires active command");
                 EquipmentAbilityPayloadValidators.ValidateAttackRollBonusPayload(payload, path, errors);
                 break;
             case AttackRollAdvantageActionPayloadImportModel payload:
@@ -956,6 +995,9 @@ internal sealed partial class EquipmentAbilityBindingValidator
                 break;
             case SummonUnitsActionPayloadImportModel payload:
                 EquipmentAbilityPayloadValidators.ValidateSummonUnitsPayload(payload, context, path, errors);
+                break;
+            case CommandSummonedUnitsActionPayloadImportModel payload:
+                EquipmentAbilityCommandSummonedUnitsValidator.Validate(payload, path, errors);
                 break;
             case ConsumeSummonedUnitsActionPayloadImportModel payload:
                 EquipmentAbilityPayloadValidators.ValidateConsumeSummonedUnitsPayload(payload, path, errors);
@@ -1611,6 +1653,9 @@ internal sealed partial class EquipmentAbilityBindingValidator
     {
         string path = EquipmentAbilityContentRegistry.BindingPath(binding);
         var seen = new HashSet<StringName>();
+        var usageGroups = new Dictionary<string, (EquipmentAbilityUsagePeriodKind Period, int Maximum)>(
+            StringComparer.Ordinal
+        );
         foreach (EquipmentGrantedActionImportModel grant in binding.granted_actions)
         {
             if (grant == null)
@@ -1680,6 +1725,39 @@ internal sealed partial class EquipmentAbilityBindingValidator
                     $"{grantPath}.max_uses_per_period",
                     "max_uses_per_period requires usage_period_kind"
                 );
+            }
+            bool hasUsageGroup = !string.IsNullOrEmpty(grant.usage_group_id);
+            if (
+                (hasUsageGroup && string.IsNullOrWhiteSpace(grant.usage_group_id))
+                || (hasUsageGroup && !EquipmentAbilityUsagePeriodKinds.IsLimited(usagePeriodKind))
+            )
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_GRANTED_USAGE_GROUP_INVALID",
+                    $"{grantPath}.usage_group_id",
+                    "usage_group_id must be non-blank and requires a limited usage_period_kind"
+                );
+            }
+            else if (hasUsageGroup)
+            {
+                var contract = (usagePeriodKind, grant.max_uses_per_period);
+                if (
+                    usageGroups.TryGetValue(grant.usage_group_id, out var existing)
+                    && existing != contract
+                )
+                {
+                    EquipmentAbilityContentRegistry.AddError(
+                        errors,
+                        "EQA_GRANTED_USAGE_GROUP_CONTRACT_MISMATCH",
+                        $"{grantPath}.usage_group_id",
+                        "grants sharing usage_group_id must use the same period and maximum"
+                    );
+                }
+                else
+                {
+                    usageGroups[grant.usage_group_id] = contract;
+                }
             }
             ValidateConditionGroup(
                 grant.availability_conditions,

@@ -24,6 +24,7 @@ internal interface IBattleTimelineRuntimePort
     bool HasEquipmentDamageAuras() => false;
     void ProcessTimedEquipmentEffects(BattleEventBatch batch) { }
     void OnEquipmentActivationStarted(BattleUnitState unit) { }
+    void OnEquipmentActivationAccepted(BattleUnitState unit) { }
     void OnEquipmentActivationEnded(BattleUnitState unit) { }
 
     // --- 回合与状态推进 ---

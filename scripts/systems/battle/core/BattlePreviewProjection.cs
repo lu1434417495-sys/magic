@@ -64,6 +64,11 @@ internal static class BattlePreviewProjection
         preview ??= new BattlePreview();
 
         target["allowed"] = preview.allowed;
+        target["stealth_probability_basis_points"] = preview.StealthBenefit.ProbabilityBasisPoints;
+        target["stealth_duration_tu"] = preview.StealthBenefit.DurationTu;
+        target["stealth_is_invisibility"] = preview.StealthBenefit.IsInvisibility;
+        target["ambush_completion_invisibility_probability_basis_points"] = preview.AmbushCompletionBenefit.ProbabilityBasisPoints;
+        target["ambush_completion_invisibility_duration_tu"] = preview.AmbushCompletionBenefit.DurationTu;
         target["log_lines"] = WriteArray(
             lease,
             preview.LogLinesTyped,
@@ -462,6 +467,7 @@ internal static class BattlePreviewProjection
         result["base_hit_rate_percent"] = preview.BaseHitRatePercent;
         result["force_hit_no_crit"] = preview.ForceHitNoCrit;
         result["force_critical_on_hit"] = preview.ForceCriticalOnHit;
+        result["defender_critical_downgrade_basis_points"] = preview.DefenderCriticalDowngradeBasisPoints;
         result["crit_locked"] = preview.CritLocked;
         result["stage_hit_rates"] = WriteStageValues(
             lease,
@@ -530,6 +536,7 @@ internal static class BattlePreviewProjection
         result["uses_fate_attack"] = preview.UsesFateAttack;
         result["force_hit_no_crit"] = preview.ForceHitNoCrit;
         result["force_critical_on_hit"] = preview.ForceCriticalOnHit;
+        result["defender_critical_downgrade_basis_points"] = preview.DefenderCriticalDowngradeBasisPoints;
         result["is_disadvantage"] = preview.IsDisadvantage;
         result["effective_luck"] = preview.EffectiveLuck;
         result["crit_gate_die"] = preview.CritGateDie;

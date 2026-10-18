@@ -14,6 +14,7 @@ internal enum BattleWeaponAttackOutcomeKind
     StandardWeaponSkillAttack,
     Counterattack,
     EquipmentReaction,
+    OpportunityAttack,
 }
 
 internal abstract class BattleWeaponAttackOutcomeRequest

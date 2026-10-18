@@ -360,7 +360,7 @@ public partial class run_shieldbreaker_guard_breaker_regression : LifecycleTestS
             foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
             {
                 if (
-                    action?.Kind == "attack_roll_bonus"
+                    action?.Kind == EquipmentAbilityActionKind.AttackRollBonus
                     && action.PayloadDefinition is AttackRollBonusActionPayloadDefinition payload
                     && payload.Bonus == bonus
                 )
@@ -381,7 +381,7 @@ public partial class run_shieldbreaker_guard_breaker_regression : LifecycleTestS
             foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
             {
                 if (
-                    action?.Kind == "equipment_durability_damage"
+                    action?.Kind == EquipmentAbilityActionKind.EquipmentDurabilityDamage
                     && action.PayloadDefinition is EquipmentDurabilityDamageActionPayloadDefinition payload
                 )
                 {

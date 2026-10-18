@@ -17,6 +17,7 @@ internal sealed class BattleAiDecisionEngine
     private readonly BattleAiRetreatActionEvaluator _retreat = new();
     private readonly BattleAiWaitActionEvaluator _wait = new();
     private readonly BattleAiObjectiveActionEvaluator _objective = new();
+    private readonly BattleAiObservationActionEvaluator _observation = new();
 
     internal BattleAiDecision ChooseCommandImpl(
         BattleAiContext context,
@@ -42,6 +43,13 @@ internal sealed class BattleAiDecisionEngine
         {
             AttachPatchAndMark(context, objectiveDecision);
             return objectiveDecision;
+        }
+
+        BattleAiDecision observationDecision = _observation.Evaluate(context);
+        if (observationDecision != null)
+        {
+            AttachPatchAndMark(context, observationDecision);
+            return observationDecision;
         }
 
         StringName unitBrainId = unitState.ai_brain_id;

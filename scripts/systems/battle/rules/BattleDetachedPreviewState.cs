@@ -30,6 +30,9 @@ internal sealed class BattleDetachedPreviewState
             detached.attack_roll_nonce = sourceState.attack_roll_nonce;
             detached.terrain_field_creation_sequence = sourceState.terrain_field_creation_sequence;
             detached.CopyTerrainMasteryStateFrom(sourceState);
+            detached.CopyEquipmentPeriodUsesFrom(sourceState);
+            detached.CopyEquipmentMovingAreaStateFrom(sourceState);
+            detached.CopyEquipmentRetaliationStateFrom(sourceState);
             detached.phase = sourceState.phase;
             detached.map_size = sourceState.map_size;
             detached.world_coord = sourceState.world_coord;

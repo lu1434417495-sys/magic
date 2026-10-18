@@ -6,12 +6,15 @@ public partial class BattleAiScoreService
 {
     private sealed class DamageEstimateResult
     {
+        public int EquipmentHarmfulStatusProbabilityBasisPoints;
+        public int EquipmentRecoveryHealing;
         public BattleUnitState EquipmentMeleeSourceAfter;
         public int Damage;
         public int HpDamage;
         public int PostSaveDamage;
         public int IncomingBudgetDamage;
         public int ShieldAbsorbed;
+        public int TemporaryHpAbsorbed;
         public bool ShieldBroken;
         public bool StableLethal;
         public int LethalProbabilityBasisPoints;
@@ -25,11 +28,14 @@ public partial class BattleAiScoreService
         {
             return new DamageEstimateResult
             {
+                EquipmentHarmfulStatusProbabilityBasisPoints = EquipmentHarmfulStatusProbabilityBasisPoints,
+                EquipmentRecoveryHealing = EquipmentRecoveryHealing,
                 Damage = Damage,
                 HpDamage = HpDamage,
                 PostSaveDamage = PostSaveDamage,
                 IncomingBudgetDamage = IncomingBudgetDamage,
                 ShieldAbsorbed = ShieldAbsorbed,
+                TemporaryHpAbsorbed = TemporaryHpAbsorbed,
                 ShieldBroken = ShieldBroken,
                 StableLethal = StableLethal,
                 LethalProbabilityBasisPoints = LethalProbabilityBasisPoints,
@@ -397,7 +403,8 @@ public partial class BattleAiScoreService
                 state
             );
             int estimatedDamage = estimateResult.Damage;
-            int estimatedShieldAbsorbed = estimateResult.ShieldAbsorbed;
+            int estimatedShieldAbsorbed =
+                estimateResult.ShieldAbsorbed + estimateResult.TemporaryHpAbsorbed;
             AppendSaveEstimatesForTarget(scoreInput, targetUnit, estimateResult.SaveEstimates);
             AppendDamageEstimatesForTarget(scoreInput, targetUnit, estimateResult.DamageEstimates);
             scoreInput.estimated_damage += estimatedDamage;
@@ -710,6 +717,296 @@ public partial class BattleAiScoreService
         };
     }
 
+    private BattleEquipmentDefenseCommandProjection BuildEquipmentDefenseCommandProjection(
+        BattleAiScoreInput scoreInput,
+        IBattleAiScoreContext context,
+        SkillDefinition skillDefinition,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        IReadOnlyList<BattleUnitState> plannedTargets,
+        BattleUnitState sourceUnit,
+        int repeatAttackStageCount,
+        bool resolveHitProbabilities = false
+    )
+    {
+        BattleState state = ContextState(context);
+        BattleGridService grid = ContextGridService(context);
+        if (
+            _damageResolver == null
+            || state == null
+            || grid == null
+            || sourceUnit == null
+            || skillDefinition == null
+            || plannedTargets == null
+            || plannedTargets.Count == 0
+            || skillDefinition.CombatProfile?.TargetSelectionModeKind
+                == BattleTargetSelectionMode.RandomChain
+            || (!_damageResolver.RequiresCommandScopedPreview(sourceUnit)
+                && !_damageResolver.HasImmunityRecoveryPreview(state)
+                && !BattleEquipmentDefenseCommandPreviewRules.HasRelevantDefense(state))
+        )
+        {
+            return null;
+        }
+
+        bool hasDamage = false;
+        foreach (
+            CombatEffectDefinition effectDefinition in effectDefinitions
+                ?? Array.Empty<CombatEffectDefinition>()
+        )
+        {
+            if (effectDefinition?.EffectKind == BattleEffectKind.Damage)
+            {
+                hasDamage = true;
+                break;
+            }
+        }
+        if (!hasDamage)
+        {
+            return null;
+        }
+
+        var targetIds = new List<StringName>(plannedTargets.Count);
+        foreach (BattleUnitState target in plannedTargets)
+        {
+            if (target != null && target.unit_id != "")
+            {
+                targetIds.Add(target.unit_id);
+            }
+        }
+        if (targetIds.Count == 0)
+        {
+            return null;
+        }
+
+        if (!_damageResolver.RequiresCommandScopedPreview(sourceUnit)
+            && !_damageResolver.HasImmunityRecoveryPreview(state, targetIds)
+            && !BattleEquipmentDefenseCommandPreviewRules.HasRelevantDefense(state, targetIds)) return null;
+        var plannedEffects = new Dictionary<StringName, IReadOnlyList<CombatEffectDefinition>>();
+        for (int index = 0; index < plannedTargets.Count; index++)
+        {
+            IReadOnlyList<CombatEffectDefinition> targetEffects = null;
+            var profile = skillDefinition.CombatProfile;
+            int level = GetContextSkillLevel(context, skillDefinition.SkillId);
+            if (profile.SequentialLineHit != null)
+                targetEffects = BuildSequentialLineHitExpectedEffects(effectDefinitions, index, scoreInput.preview?.hit_preview);
+            else if (profile.LineThroughAttack != null)
+                targetEffects = BuildLineThroughAttackExpectedEffects(effectDefinitions, profile.LineThroughAttack,
+                    level, index, plannedTargets.Count, scoreInput.preview?.hit_preview);
+            else if (profile.DirectionalPiercing != null)
+                targetEffects = BattleDirectionalPiercingRules.BuildDirectionalPiercingEffects(effectDefinitions,
+                    profile.DirectionalPiercing.GetBaseDamagePercent(level) / 100.0
+                        * BattleDirectionalPiercingRules.GetExpectedDecayMultiplier(profile.DirectionalPiercing,
+                            index, scoreInput.estimated_hit_rate_percent));
+            if (targetEffects != null) plannedEffects[plannedTargets[index].unit_id] = targetEffects;
+        }
+        BattleEquipmentDefenseCommandProjection projection =
+            BattleEquipmentDefenseCommandPreviewRules.ResolveExpected(
+                state,
+                sourceUnit,
+                skillDefinition,
+                effectDefinitions ?? Array.Empty<CombatEffectDefinition>(),
+                targetIds,
+                _damageResolver,
+                grid,
+                repeatStages: Math.Max(repeatAttackStageCount, 1),
+                hasAttackCheck: scoreInput?.preview?.hit_preview != null,
+                plannedEffects: plannedEffects,
+                hitProbabilities: resolveHitProbabilities ? scoreInput?.preview?.hit_preview : null
+            );
+        if (_damageResolver.RequiresCommandScopedPreview(sourceUnit)) return projection;
+        foreach (
+            BattleEquipmentDefenseUnitProjection unitProjection in
+                projection?.Units?.Values
+                    ?? Array.Empty<BattleEquipmentDefenseUnitProjection>()
+        )
+        {
+            if (
+                unitProjection != null
+                && (
+                    unitProjection.DefenseReduction > 0
+                    || unitProjection.CancelledHits > 0
+                    || unitProjection.RedirectedHpDamage > 0
+                    || unitProjection.RecoveryHealing > 0
+                )
+            )
+            {
+                return projection;
+            }
+        }
+        return null;
+    }
+
+    private static BattleEquipmentDefenseUnitProjection GetEquipmentDefenseUnitProjection(
+        BattleEquipmentDefenseCommandProjection commandProjection,
+        StringName unitId
+    )
+    {
+        return commandProjection?.Units != null
+            && commandProjection.Units.TryGetValue(
+                ProgressionDataUtils.to_string_name(unitId),
+                out BattleEquipmentDefenseUnitProjection unitProjection
+            )
+            ? unitProjection
+            : null;
+    }
+
+    private static DamageEstimateResult BuildEquipmentDefenseDirectDamageEstimate(
+        BattleEquipmentDefenseUnitProjection projection
+    )
+    {
+        int rawHpDamage = Math.Max(projection?.DirectHpDamage ?? 0, 0);
+        int recoveryAppliedToDirect = Math.Min(
+            rawHpDamage,
+            Math.Max(projection?.RecoveryHealing ?? 0, 0)
+        );
+        int hpDamage = rawHpDamage - recoveryAppliedToDirect;
+        int lethalProbability = projection?.LethalProbabilityBasisPoints ?? 0;
+        bool stableLethal = rawHpDamage > 0 && lethalProbability >= 10000;
+        var breakdown = new DamageEstimateBreakdown
+        {
+            HpDamage = hpDamage,
+            Damage = hpDamage,
+            PostSaveDamage = hpDamage,
+            IncomingBudgetDamage = rawHpDamage,
+            StableLethal = stableLethal,
+            LethalProbabilityBasisPoints = lethalProbability,
+        };
+        return new DamageEstimateResult
+        {
+            EquipmentRecoveryHealing = Math.Max((projection?.RecoveryHealing ?? 0) - rawHpDamage - (projection?.RedirectedHpDamage ?? 0), 0),
+            Damage = hpDamage,
+            HpDamage = hpDamage,
+            PostSaveDamage = hpDamage,
+            IncomingBudgetDamage = rawHpDamage,
+            StableLethal = stableLethal,
+            LethalProbabilityBasisPoints = lethalProbability,
+            ExpectedSurvivalHp = Math.Max(projection?.HpAfter ?? 0, 0),
+            HasTypedLethalPreview = true,
+            DamageEstimates = new List<DamageEstimateBreakdown> { breakdown },
+        };
+    }
+
+    private void PopulateEquipmentDefenseRedirectMetrics(
+        BattleAiScoreInput scoreInput,
+        IBattleAiScoreContext context,
+        BattleUnitState actor,
+        BattleEquipmentDefenseCommandProjection commandProjection,
+        IReadOnlyList<BattleUnitState> plannedTargets
+    )
+    {
+        BattleState state = ContextState(context);
+        if (
+            scoreInput == null
+            || actor == null
+            || state == null
+            || commandProjection?.Units == null
+        )
+        {
+            return;
+        }
+
+        foreach (
+            KeyValuePair<StringName, BattleEquipmentDefenseUnitProjection> entry
+                in commandProjection.Units
+        )
+        {
+            BattleEquipmentDefenseUnitProjection projection = entry.Value;
+            int rawRedirectedDamage = Math.Max(projection?.RedirectedHpDamage ?? 0, 0);
+            int recoveryAfterDirect = Math.Max(
+                (projection?.RecoveryHealing ?? 0) - (projection?.DirectHpDamage ?? 0),
+                0
+            );
+            int redirectedDamage = Math.Max(rawRedirectedDamage - recoveryAfterDirect, 0);
+            if (redirectedDamage <= 0)
+            {
+                continue;
+            }
+            BattleUnitState targetUnit = GetUnit(state, entry.Key);
+            if (targetUnit == null)
+            {
+                continue;
+            }
+
+            int lethalProbability = projection.LethalProbabilityBasisPoints;
+            bool stableLethal = lethalProbability >= 10000;
+            AppendDamageEstimatesForTarget(
+                scoreInput,
+                targetUnit,
+                new[]
+                {
+                    new DamageEstimateBreakdown
+                    {
+                        HpDamage = redirectedDamage,
+                        Damage = redirectedDamage,
+                        PostSaveDamage = redirectedDamage,
+                        IncomingBudgetDamage = rawRedirectedDamage,
+                        StableLethal = stableLethal,
+                        LethalProbabilityBasisPoints = lethalProbability,
+                    },
+                }
+            );
+            scoreInput.estimated_damage += redirectedDamage;
+            scoreInput.estimated_post_save_damage += redirectedDamage;
+
+            bool wasPlannedTarget = false;
+            foreach (BattleUnitState plannedTarget in plannedTargets)
+            {
+                if (plannedTarget?.unit_id == targetUnit.unit_id)
+                {
+                    wasPlannedTarget = true;
+                    break;
+                }
+            }
+
+            if (targetUnit.faction_id == actor.faction_id)
+            {
+                scoreInput.estimated_ally_damage += redirectedDamage;
+                if (!wasPlannedTarget)
+                {
+                    scoreInput.ally_target_count += 1;
+                }
+                PopulateAllyTargetPayoff(
+                    scoreInput,
+                    targetUnit,
+                    redirectedDamage,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    lethalProbability
+                );
+                continue;
+            }
+
+            scoreInput.estimated_enemy_damage += redirectedDamage;
+            if (!wasPlannedTarget)
+            {
+                scoreInput.enemy_target_count += 1;
+            }
+            bool alreadyLethal = ContainsUnitId(
+                scoreInput.estimated_lethal_target_ids,
+                targetUnit.unit_id
+            );
+            PopulateEnemyTargetPayoff(
+                scoreInput,
+                context,
+                targetUnit,
+                redirectedDamage,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                alreadyLethal ? 0 : lethalProbability
+            );
+        }
+    }
+
     private DamageEstimateResult EstimateDamageForTargetWithPreviewEffect(
         BattleUnitState sourceUnit,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
@@ -719,9 +1016,12 @@ public partial class BattleAiScoreService
     )
     {
         int totalHpDamage = 0;
+        int equipmentHarmfulStatusProbability = 0;
+        int equipmentRecoveryHealing = 0;
         int totalPostSaveDamage = 0;
         int totalIncomingBudgetDamage = 0;
         int totalShieldAbsorbed = 0;
+        int totalTemporaryHpAbsorbed = 0;
         bool shieldBroken = false;
         bool stableLethal = false;
         int lethalProbabilityBasisPoints = 0;
@@ -780,6 +1080,7 @@ public partial class BattleAiScoreService
                 );
                 DamageEstimateResult normalized = NormalizeDamageScorePreview(
                     effectPreview,
+                    targetUnit,
                     out DamageSaveEstimate primarySaveEstimate
                 );
                 ApplyBranchLethalEstimate(
@@ -790,9 +1091,12 @@ public partial class BattleAiScoreService
                 );
 
                 totalHpDamage += normalized.Damage;
+                equipmentHarmfulStatusProbability += normalized.EquipmentHarmfulStatusProbabilityBasisPoints;
+                equipmentRecoveryHealing += normalized.EquipmentRecoveryHealing;
                 totalPostSaveDamage += normalized.PostSaveDamage;
                 totalIncomingBudgetDamage += normalized.IncomingBudgetDamage;
                 totalShieldAbsorbed += normalized.ShieldAbsorbed;
+                totalTemporaryHpAbsorbed += normalized.TemporaryHpAbsorbed;
                 shieldBroken = shieldBroken || normalized.ShieldBroken;
                 stableLethal = stableLethal || normalized.StableLethal;
                 lethalProbabilityBasisPoints = Math.Max(
@@ -815,11 +1119,14 @@ public partial class BattleAiScoreService
         return new DamageEstimateResult
         {
             EquipmentMeleeSourceAfter = previewWorkingSet?.SourcePreview,
+            EquipmentHarmfulStatusProbabilityBasisPoints = equipmentHarmfulStatusProbability,
+            EquipmentRecoveryHealing = equipmentRecoveryHealing,
             Damage = totalHpDamage,
             HpDamage = totalHpDamage,
             PostSaveDamage = totalPostSaveDamage,
             IncomingBudgetDamage = totalIncomingBudgetDamage,
             ShieldAbsorbed = totalShieldAbsorbed,
+            TemporaryHpAbsorbed = totalTemporaryHpAbsorbed,
             ShieldBroken = shieldBroken,
             StableLethal = stableLethal,
             LethalProbabilityBasisPoints = lethalProbabilityBasisPoints,
@@ -881,6 +1188,7 @@ public partial class BattleAiScoreService
 
     private static DamageEstimateResult NormalizeDamageScorePreview(
         BattleDamagePreviewScoreResult preview,
+        BattleUnitState target,
         out DamageSaveEstimate primarySaveEstimate
     )
     {
@@ -908,11 +1216,14 @@ public partial class BattleAiScoreService
         };
         return new DamageEstimateResult
         {
-            Damage = preview.HpDamage,
-            HpDamage = preview.HpDamage,
+            EquipmentHarmfulStatusProbabilityBasisPoints = EstimateEquipmentStatusBenefit(preview, target),
+            EquipmentRecoveryHealing = Math.Max(EstimateEquipmentRecoveryHealing(preview, target) - preview.HpDamage, 0),
+            Damage = Math.Max(preview.HpDamage - EstimateEquipmentRecoveryHealing(preview, target), 0),
+            HpDamage = Math.Max(preview.HpDamage - EstimateEquipmentRecoveryHealing(preview, target), 0),
             PostSaveDamage = preview.PostSaveDamage,
             IncomingBudgetDamage = preview.IncomingBudgetDamage,
             ShieldAbsorbed = preview.ShieldAbsorbed,
+            TemporaryHpAbsorbed = preview.TemporaryHpAbsorbed,
             ShieldBroken = preview.ShieldBroken,
             StableLethal = preview.StableLethal,
             LethalProbabilityBasisPoints = preview.LethalProbabilityBasisPoints,
@@ -923,6 +1234,26 @@ public partial class BattleAiScoreService
             SaveEstimates = saveEstimates,
             DamageEstimates = new List<DamageEstimateBreakdown> { damageEstimate },
         };
+    }
+
+    private static int EstimateEquipmentRecoveryHealing(BattleDamagePreviewScoreResult preview, BattleUnitState target)
+    {
+        int amount = 0;
+        foreach (var action in preview.EquipmentActionPreviews)
+            foreach (var healing in action.HealingGrants)
+                if (healing.TargetUnitId == target?.unit_id) amount += healing.ExpectedAmount;
+        return amount;
+    }
+
+    private static int EstimateEquipmentStatusBenefit(BattleDamagePreviewScoreResult preview, BattleUnitState target)
+    {
+        int probability = 0;
+        foreach (var action in preview.EquipmentActionPreviews)
+            foreach (var status in action.StatusApplications)
+                if (status.TargetUnitId == target?.unit_id && BattleStatusSemanticTable.IsHarmfulStatus(status.StatusId)
+                    && target.GetStatusEffect(status.StatusId) == null)
+                    probability = (int)Math.Min((long)probability + status.ApplicationProbabilityBasisPoints, int.MaxValue);
+        return probability;
     }
 
     private static void ApplyBranchLethalEstimate(

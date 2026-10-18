@@ -506,6 +506,7 @@ public partial class BattleDamageResolver
                 mitigationTier
             ),
             MitigationSources = mitigationTierResult.Sources,
+            ImmunityRecoveryTiers = mitigationTierResult.ImmunityRecoveryTiers,
             BaseDamage = baseDamage,
             CriticalHit = false,
             AddWeaponDice = false,
@@ -1026,15 +1027,20 @@ public partial class BattleDamageResolver
         DamageApplicationInput damageInput,
         int hpDamage,
         int shieldAbsorbed,
-        bool shieldBroken
+        bool shieldBroken,
+        int temporaryHpAbsorbed = 0
     )
     {
         DamageEventResult result = damageInput.Event;
         result.Damage = hpDamage;
         result.HpDamage = hpDamage;
         result.ShieldAbsorbed = shieldAbsorbed;
+        result.TemporaryHpAbsorbed = temporaryHpAbsorbed;
         result.ShieldBroken = shieldBroken;
-        result.FullyAbsorbedByShield = hpDamage <= 0 && shieldAbsorbed > 0;
+        result.FullyAbsorbedByShield =
+            hpDamage <= 0
+            && shieldAbsorbed > 0
+            && temporaryHpAbsorbed <= 0;
         result.ShieldAbsorptionPercent = damageInput.ShieldAbsorptionPercent;
         result.BypassShield = damageInput.BypassShield;
         result.BypassDeathPrevention = damageInput.BypassDeathPrevention;
@@ -1045,6 +1051,7 @@ public partial class BattleDamageResolver
             hpDamage,
             hpDamage,
             shieldAbsorbed,
+            temporaryHpAbsorbed,
             shieldBroken,
             damageInput.LowLuckBlackStarWedgeTriggered,
             damageInput.DamageDiceEvent
@@ -1062,6 +1069,7 @@ public partial class BattleDamageResolver
                 Damage = damageResult.Damage,
                 HpDamage = damageResult.HpDamage,
                 ShieldAbsorbed = damageResult.ShieldAbsorbed,
+                TemporaryHpAbsorbed = damageResult.TemporaryHpAbsorbed,
                 ShieldBroken = damageResult.ShieldBroken,
                 DamageEvents = new[] { damageResult.Event },
                 ExecuteStage = -1,

@@ -46,6 +46,7 @@ internal static class EquipmentAbilityPayloadKindCatalog
             Spec<ClearStatusActionPayloadJsonDto, ClearStatusActionPayloadImportModel>("clear_status"),
             Spec<TriggerSkillActionPayloadJsonDto, TriggerSkillActionPayloadImportModel>("trigger_skill"),
             Spec<SummonUnitsActionPayloadJsonDto, SummonUnitsActionPayloadImportModel>("summon_units"),
+            Spec<CommandSummonedUnitsActionPayloadJsonDto, CommandSummonedUnitsActionPayloadImportModel>("command_summoned_units"),
             Spec<ConsumeSummonedUnitsActionPayloadJsonDto, ConsumeSummonedUnitsActionPayloadImportModel>("consume_summoned_units"),
             Spec<ConsumeStatusStacksActionPayloadJsonDto, ConsumeStatusStacksActionPayloadImportModel>("consume_status_stacks"),
             Spec<SummonedUnitAttackRollModifierActionPayloadJsonDto, SummonedUnitAttackRollModifierActionPayloadImportModel>("summoned_unit_attack_roll_modifier"),

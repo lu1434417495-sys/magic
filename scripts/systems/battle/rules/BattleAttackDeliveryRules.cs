@@ -50,6 +50,8 @@ internal static class BattleAttackDeliveryRules
         BattleUnitReadView source
     )
     {
+        if (skillDefinition?.CombatProfile?.AttackDeliveryKind == BattleSpellAttackDeliveryKind.MeleeWeapon)
+            return BattleAttackDeliveryKind.MeleeWeapon;
         if (
             skillDefinition?.CombatProfile?.AttackDeliveryKind
             == BattleSpellAttackDeliveryKind.ProjectileSpell

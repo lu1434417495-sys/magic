@@ -411,6 +411,9 @@ internal partial class BattleMovementService
             return Array.Empty<Vector2I>();
         }
 
+        var observed = BattleObservationRules.CreateObservedPreviewState(state, gridService, unit_state);
+        unit_state = observed.GetUnit(unit_state.unit_id);
+        state = observed.State;
         Vector2I origin = unit_state.GetAnchorCoord();
         int maxMovePoints = GetAvailableMovePoints(unit_state);
         var bestCoordCosts = new Dictionary<Vector2I, int>
@@ -464,7 +467,9 @@ internal partial class BattleMovementService
         }
 
         bestCoordCosts.Remove(origin);
-        var coords = new List<Vector2I>(bestCoordCosts.Keys);
+        var coords = new List<Vector2I>();
+        foreach (Vector2I candidate in bestCoordCosts.Keys)
+            if (gridService.CanPlaceUnit(state, unit_state, candidate, ignore_height: true)) coords.Add(candidate);
         coords.Sort(CompareCoordsYThenX);
         return coords;
     }
@@ -745,9 +750,11 @@ internal partial class BattleMovementService
         TraceEnter(TraceMovePathGridResolve);
         try
         {
+            BattleDetachedPreviewState observed = BattleObservationRules.CreateObservedPreviewState(state, gridService, active_unit);
+            BattleUnitState planningUnit = observed.GetUnit(active_unit.unit_id);
             moveResult = gridService.ResolveUnitMovePathTyped(
-                state,
-                active_unit,
+                observed.State,
+                planningUnit,
                 active_unit.GetAnchorCoord(),
                 target_coord,
                 availableMovePoints,
@@ -1078,6 +1085,8 @@ internal partial class BattleMovementService
             return result;
         }
 
+        using var unitTransit = new BattleGridService.UnitTransitScope(gridService, state, active_unit,
+            BattleEquipmentStealthRules.IgnoreUnitObstacles(active_unit));
         var processedTerrainContactKeys = new HashSet<string>();
         BattleTerrainMovementContactResult startingContact = TerrainEffectSystem
             ?.ResolveMovementContactForUnit(
@@ -1098,13 +1107,19 @@ internal partial class BattleMovementService
         for (int pathIndex = 1; pathIndex < path.Count; pathIndex++)
         {
             Vector2I nextCoord = path[pathIndex];
+            if ((!unitTransit.Enabled || pathIndex == path.Count - 1)
+                && RevealMovementCollision(active_unit, nextCoord, batch))
+            {
+                result.MovementAttemptCommitted = true;
+                return result;
+            }
             if (
-                !CanUnitStepBetweenAnchors(
+                !gridService.CanUnitStepBetweenAnchors(
                     state,
-                    gridService,
                     active_unit,
                     active_unit.GetAnchorCoord(),
-                    nextCoord
+                    nextCoord,
+                    unitTransit.Enabled
                 )
             )
             {
@@ -1112,6 +1127,11 @@ internal partial class BattleMovementService
                 return result;
             }
 
+            if (!ResolveOpportunityAttacksBeforeStep(active_unit, nextCoord, batch))
+            {
+                result.MovementAttemptCommitted = true;
+                return result;
+            }
             BattleBarrierInteractionResult barrierResult = new(false, false);
             BattleLayeredBarrierService layeredBarrierService = LayeredBarrierService;
             if (layeredBarrierService != null)
@@ -1164,11 +1184,12 @@ internal partial class BattleMovementService
             var payment = new BattleVoluntaryMoveStepPaymentFact(active_unit.unit_id,
                 captureVoluntaryPayments ? state.GetTerrainMoveActivationSequence(active_unit.unit_id) : 0,
                 active_unit.GetAnchorCoord(), nextCoord, stepCost, terrainCost);
-            if (!gridService.MoveUnit(state, active_unit, nextCoord))
+            if (!unitTransit.Move(nextCoord, mustLand: pathIndex == path.Count - 1))
             {
                 AppendLog(batch, $"{active_unit.display_name} 的移动路径第 {pathIndex} 步执行失败。");
                 return result;
             }
+            _runtime?.Concealment.OnPositionChanged(active_unit, true);
             result.VerifiedMoveCost += stepCost;
             if (captureVoluntaryPayments) result.VerifiedStepPayments.Add(payment);
             result.Executed = true;

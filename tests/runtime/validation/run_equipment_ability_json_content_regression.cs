@@ -101,12 +101,12 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
     private void AssertPayloadKindAndSchemaCoverage()
     {
         _test.Eq(EquipmentAbilityPayloadKindCatalog.Conditions.Count, 3, "three condition kinds are closed");
-        _test.Eq(EquipmentAbilityPayloadKindCatalog.Actions.Count, 27, "27 executable action kinds remain after ghost removal");
+        _test.Eq(EquipmentAbilityPayloadKindCatalog.Actions.Count, 28, "28 executable action kinds remain after command summon landing");
         _test.Eq(
             EquipmentAbilityPayloadKindCatalog.Conditions.Count
                 + EquipmentAbilityPayloadKindCatalog.Actions.Count,
-            30,
-            "schema covers 30 valid payload kinds after removing grant_skill"
+            31,
+            "schema covers 31 valid payload kinds after removing grant_skill"
         );
 
         using var registry = new EquipmentAbilityContentRegistry();
@@ -115,7 +115,7 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
         IReadOnlyDictionary<StringName, EquipmentAbilityHandlerSpec> actionHandlers =
             registry.GetActionHandlerSpecsTyped();
         _test.Eq(conditionHandlers.Count, 3, "every condition kind has a runtime handler");
-        _test.Eq(actionHandlers.Count, 27, "every action kind has a runtime handler");
+        _test.Eq(actionHandlers.Count, 28, "every action kind has a runtime handler");
         _test.False(actionHandlers.ContainsKey("grant_skill"), "grant_skill is absent from runtime handlers");
 
         foreach ((string kind, EquipmentAbilityPayloadKindSpec spec) in EquipmentAbilityPayloadKindCatalog.Conditions)

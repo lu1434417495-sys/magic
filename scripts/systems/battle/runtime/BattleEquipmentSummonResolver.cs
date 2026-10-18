@@ -60,7 +60,7 @@ internal sealed class BattleEquipmentSummonResolver
                             reaction.ConditionGroup,
                             owner,
                             attacker,
-                            EquipmentAbilityFactContext.FromBattleState(state),
+                            EquipmentAbilityFactContext.FromAttackCheck(context, state),
                             activeBinding
                         )
                     )
@@ -71,14 +71,14 @@ internal sealed class BattleEquipmentSummonResolver
                     {
                         if (
                             action == null
-                            || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindSummonedUnitAttackRollModifier
+                            || action.Kind != EquipmentAbilityActionKind.SummonedUnitAttackRollModifier
                             || action.PayloadDefinition is not SummonedUnitAttackRollModifierActionPayloadDefinition payload
                             || !SummonedUnitModifierSelectorMatches(payload.TargetSelector)
                             || !_conditionEvaluator.ConditionGroupPasses(
                                 action.ConditionGroup,
                                 owner,
                                 attacker,
-                                EquipmentAbilityFactContext.FromBattleState(state),
+                                EquipmentAbilityFactContext.FromAttackCheck(context, state),
                                 activeBinding
                             )
                         )
@@ -184,45 +184,28 @@ internal sealed class BattleEquipmentSummonResolver
         if (capacity <= 0)
             return;
 
-        int requested = Math.Max(BattleEquipmentAbilityRuntimeService.RollDiceExpression(payload.CountDice), 0);
+        int requested = Math.Max(
+            BattleEquipmentAbilityRuntimeService.RollDiceExpression(payload.CountDice),
+            0
+        );
         int toCreate = Math.Min(requested, capacity);
         if (toCreate <= 0)
             return;
 
-        int created = 0;
-        foreach (Vector2I coord in CollectSummonSpawnCoords(state, anchorUnit, payload.SpawnRadius))
-        {
-            if (created >= toCreate)
-                break;
-            BattleUnitState summoned = BuildSummonedUnit(
-                state,
-                context.SourceUnit,
-                activeBinding.Source,
-                binding,
-                payload,
-                coord
-            );
-            if (summoned == null)
-                continue;
-            BattleReactionBudgetRules.InitializeUnitForAdmission(
-                state,
-                summoned
-            );
-            state.SetUnit(summoned);
-            if (!_runtime._grid_service.PlaceUnit(state, summoned, coord, true))
-            {
-                state.RemoveUnit(summoned.unit_id);
-                continue;
-            }
-            AddSummonedUnitToFactionList(state, context.SourceUnit, summoned);
-            context.Batch?.AddChangedUnitId(summoned.unit_id);
-            foreach (Vector2I occupiedCoord in summoned.GetOccupiedCoordsTyped())
-                context.Batch?.AddChangedCoord(occupiedCoord);
-            created++;
-        }
+        IReadOnlyList<BattleUnitState> createdUnits = TryCreateSummonedUnitsAtomically(
+            state,
+            context.SourceUnit,
+            activeBinding.Source,
+            binding,
+            payload,
+            anchorUnit,
+            toCreate
+        );
+        int created = createdUnits.Count;
 
         if (created > 0)
         {
+            AppendSummonChanges(context.Batch, createdUnits);
             result?.AddSummonResult(
                 new BattleEquipmentAbilitySummonResult
                 {
@@ -272,48 +255,121 @@ internal sealed class BattleEquipmentSummonResolver
         if (capacity <= 0)
             return false;
 
-        int requested = Math.Max(BattleEquipmentAbilityRuntimeService.RollDiceExpression(payload.CountDice), 0);
+        int requested = context.IsPreview
+            ? EstimateDiceExpression(payload.CountDice)
+            : Math.Max(
+                BattleEquipmentAbilityRuntimeService.RollDiceExpression(payload.CountDice),
+                0
+            );
         int toCreate = Math.Min(requested, capacity);
         if (toCreate <= 0)
             return false;
 
-        int created = 0;
-        foreach (Vector2I coord in CollectSummonSpawnCoords(state, anchorUnit, payload.SpawnRadius))
-        {
-            if (created >= toCreate)
-                break;
-            BattleUnitState summoned = BuildSummonedUnit(
-                state,
-                context.SourceUnit,
-                activeBinding.Source,
-                binding,
-                payload,
-                coord
-            );
-            if (summoned == null)
-                continue;
-            BattleReactionBudgetRules.InitializeUnitForAdmission(
-                state,
-                summoned
-            );
-            state.SetUnit(summoned);
-            if (!_runtime._grid_service.PlaceUnit(state, summoned, coord, true))
-            {
-                state.RemoveUnit(summoned.unit_id);
-                continue;
-            }
-            AddSummonedUnitToFactionList(state, context.SourceUnit, summoned);
-            context.Batch?.AddChangedUnitId(summoned.unit_id);
-            foreach (Vector2I occupiedCoord in summoned.GetOccupiedCoordsTyped())
-                context.Batch?.AddChangedCoord(occupiedCoord);
-            created++;
-        }
+        IReadOnlyList<BattleUnitState> createdUnits = TryCreateSummonedUnitsAtomically(
+            state,
+            context.SourceUnit,
+            activeBinding.Source,
+            binding,
+            payload,
+            anchorUnit,
+            toCreate
+        );
+        int created = createdUnits.Count;
 
         if (created <= 0)
             return false;
 
+        AppendSummonChanges(context.Batch, createdUnits);
         context.Batch?.AddLogLine(
             $"{context.SourceUnit.display_name} 触发 {BattleEquipmentAbilityRuntimeService.ResolveActionLabel(binding, action?.ActionId.ToString() ?? "")}。"
+        );
+        return true;
+    }
+
+    private static int EstimateDiceExpression(DiceExpressionDefinition dice)
+    {
+        if (dice == null)
+            return 0;
+        StringName policy = ProgressionDataUtils.to_string_name(dice.PreviewPolicy);
+        long doubledTotal = Math.Max(dice.FlatBonus, 0) * 2L;
+        foreach (
+            DiceExpressionTermDefinition term
+            in dice.Terms ?? Array.Empty<DiceExpressionTermDefinition>()
+        )
+        {
+            if (term == null || term.DiceCount <= 0 || term.DiceSides <= 0)
+                continue;
+            long faceValue = policy == "maximum"
+                ? term.DiceSides * 2L
+                : policy == "minimum"
+                    ? 2L
+                    : term.DiceSides + 1L;
+            doubledTotal += (long)term.DiceCount * faceValue;
+        }
+        return (int)Math.Min(Math.Max((doubledTotal + 1L) / 2L, 0L), int.MaxValue);
+    }
+
+    internal bool ResolveCommandSummonedUnitsAction(
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding,
+        CommandSummonedUnitsActionPayloadDefinition payload,
+        BattleEquipmentAbilityGrantedSkillUsedContext context
+    )
+    {
+        BattleState state = context?.BattleState ?? _runtime?.GetState();
+        BattleUnitState sourceUnit = context?.SourceUnit;
+        BattleUnitState targetUnit = context?.TargetUnit;
+        if (
+            state == null
+            || sourceUnit == null
+            || targetUnit == null
+            || payload == null
+            || payload.SourceBindingId == ""
+            || payload.StateKey == ""
+            || !targetUnit.IsAlive()
+            || !BattleTargetTeamRules.IsUnitValidForFilter(
+                sourceUnit,
+                targetUnit,
+                BattleTypedNames.TargetFilterEnemy
+            )
+            || BattleGridDistanceService.GetDistanceBetweenUnits(sourceUnit, targetUnit)
+                > Math.Max(payload.MaximumTargetRange, 0)
+            || !BattleObservationRules.CanTarget(
+                state,
+                _runtime?._grid_service,
+                sourceUnit,
+                targetUnit
+            )
+            || (
+                payload.RequiresSourceLos
+                && !BattleSkillLineOfSightRules.HasClearTargetLine(
+                    state,
+                    _runtime?._grid_service,
+                    sourceUnit,
+                    targetUnit
+                )
+            )
+        )
+        {
+            return false;
+        }
+
+        List<BattleUnitState> summons = CollectLivingSummonedUnits(
+            state,
+            sourceUnit,
+            activeBinding.Source,
+            payload.SourceBindingId,
+            payload.StateKey
+        );
+        if (summons.Count == 0)
+            return false;
+        foreach (BattleUnitState summon in summons)
+        {
+            summon.ai_blackboard.summon_command_target_unit_id = targetUnit.unit_id;
+            context.Batch?.AddChangedUnitId(summon.unit_id);
+        }
+        context.Batch?.AddLogLine(
+            $"{sourceUnit.display_name} 命令召唤物优先攻击 {targetUnit.display_name}。"
         );
         return true;
     }
@@ -373,16 +429,43 @@ internal sealed class BattleEquipmentSummonResolver
                 unit == null
                 || !unit.IsAlive()
                 || blackboard?.summoned != true
-                || blackboard.summon_expires_at_tu < 0
-                || currentTu < blackboard.summon_expires_at_tu
             )
             {
                 continue;
             }
-            RemoveSummonedUnit(state, unit, batch, "召唤单位持续时间结束。");
+            bool sourceValid = HasValidSummonSource(state, blackboard);
+            bool expired = blackboard.summon_expires_at_tu >= 0
+                && currentTu >= blackboard.summon_expires_at_tu;
+            if (sourceValid && !expired)
+                continue;
+            RemoveSummonedUnit(
+                state,
+                unit,
+                batch,
+                sourceValid ? "召唤单位持续时间结束。" : "召唤来源失效，召唤单位消散。"
+            );
             changed = true;
         }
         return changed;
+    }
+
+    private bool HasValidSummonSource(BattleState state, BattleAiBlackboard blackboard)
+    {
+        if (state == null || blackboard == null
+            || blackboard.summon_source_unit_id == ""
+            || !state.TryGetUnitTyped(blackboard.summon_source_unit_id, out BattleUnitState sourceUnit)
+            || sourceUnit?.IsAlive() != true)
+            return false;
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
+            in _runtime?.GetEquipmentAbilityRuntimeService()?.CollectActiveBindings(sourceUnit)
+                ?? Array.Empty<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>())
+        {
+            if (active.Binding.BindingId == blackboard.summon_binding_id
+                && active.Source.SourceEquipmentInstanceId
+                    == blackboard.summon_source_equipment_instance_id)
+                return true;
+        }
+        return false;
     }
 
     private void RemoveSummonedUnit(
@@ -407,6 +490,115 @@ internal sealed class BattleEquipmentSummonResolver
             batch?.AddChangedCoord(coord);
         if (!string.IsNullOrEmpty(logLine))
             batch?.AddLogLine(logLine);
+    }
+
+    private IReadOnlyList<BattleUnitState> TryCreateSummonedUnitsAtomically(
+        BattleState state,
+        BattleUnitState sourceUnit,
+        BattleEquipmentAbilitySourceReadView source,
+        EquipmentAbilityBindingDefinition binding,
+        SummonUnitsActionPayloadDefinition payload,
+        BattleUnitState anchorUnit,
+        int count
+    )
+    {
+        if (
+            state == null
+            || sourceUnit == null
+            || binding == null
+            || payload == null
+            || anchorUnit == null
+            || count <= 0
+        )
+        {
+            return Array.Empty<BattleUnitState>();
+        }
+
+        var spawnCoords = new List<Vector2I>();
+        foreach (Vector2I coord in CollectSummonSpawnCoords(state, anchorUnit, payload.SpawnRadius))
+        {
+            BattleUnitState probe = BuildSummonedUnit(
+                state,
+                sourceUnit,
+                source,
+                binding,
+                payload,
+                coord
+            );
+            if (
+                probe != null
+                && _runtime._grid_service.CanPlaceUnit(state, probe, coord, true)
+            )
+            {
+                spawnCoords.Add(coord);
+                if (spawnCoords.Count >= count)
+                    break;
+            }
+        }
+        if (spawnCoords.Count < count)
+            return Array.Empty<BattleUnitState>();
+
+        var created = new List<BattleUnitState>(count);
+        foreach (Vector2I coord in spawnCoords)
+        {
+            BattleUnitState summoned = BuildSummonedUnit(
+                state,
+                sourceUnit,
+                source,
+                binding,
+                payload,
+                coord
+            );
+            if (summoned == null)
+            {
+                RollBackCreatedSummons(state, created);
+                return Array.Empty<BattleUnitState>();
+            }
+            BattleReactionBudgetRules.InitializeUnitForAdmission(state, summoned);
+            state.SetUnit(summoned);
+            if (!_runtime._grid_service.PlaceUnit(state, summoned, coord, true))
+            {
+                state.RemoveUnit(summoned.unit_id);
+                RollBackCreatedSummons(state, created);
+                return Array.Empty<BattleUnitState>();
+            }
+            AddSummonedUnitToFactionList(state, sourceUnit, summoned);
+            created.Add(summoned);
+        }
+        return created.AsReadOnly();
+    }
+
+    private void RollBackCreatedSummons(
+        BattleState state,
+        IReadOnlyList<BattleUnitState> summons
+    )
+    {
+        foreach (BattleUnitState summon in summons ?? Array.Empty<BattleUnitState>())
+        {
+            if (summon == null)
+                continue;
+            _runtime?._grid_service.ClearUnitOccupancy(state, summon);
+            state?.ally_unit_ids.Remove(summon.unit_id);
+            state?.enemy_unit_ids.Remove(summon.unit_id);
+            state?.RemoveUnit(summon.unit_id);
+        }
+    }
+
+    private static void AppendSummonChanges(
+        BattleEventBatch batch,
+        IReadOnlyList<BattleUnitState> summons
+    )
+    {
+        if (batch == null)
+            return;
+        foreach (BattleUnitState summon in summons ?? Array.Empty<BattleUnitState>())
+        {
+            if (summon == null)
+                continue;
+            batch.AddChangedUnitId(summon.unit_id);
+            foreach (Vector2I occupiedCoord in summon.GetOccupiedCoordsTyped())
+                batch.AddChangedCoord(occupiedCoord);
+        }
     }
 
     private BattleUnitState BuildSummonedUnit(
@@ -648,7 +840,7 @@ internal sealed class BattleEquipmentSummonResolver
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
             if (
-                !SummonedUnitMatches(
+                !EquipmentAbilitySharedFacts.SummonedUnitMatches(
                     unit,
                     sourceUnit.unit_id,
                     sourceEquipmentInstanceId,
@@ -670,33 +862,6 @@ internal sealed class BattleEquipmentSummonResolver
             result.Add(unit);
         }
         return result;
-    }
-
-    private bool SummonedUnitMatches(
-        BattleUnitState unit,
-        StringName sourceUnitId,
-        StringName sourceEquipmentInstanceId,
-        StringName bindingId,
-        StringName stateKey
-    )
-    {
-        BattleAiBlackboard blackboard = unit?.ai_blackboard;
-        if (unit == null || !unit.IsAlive() || blackboard?.summoned != true)
-            return false;
-        if (sourceUnitId != "" && blackboard.summon_source_unit_id != sourceUnitId)
-            return false;
-        if (
-            sourceEquipmentInstanceId != ""
-            && blackboard.summon_source_equipment_instance_id != sourceEquipmentInstanceId
-        )
-        {
-            return false;
-        }
-        if (bindingId != "" && blackboard.summon_binding_id != bindingId)
-            return false;
-        if (stateKey != "" && blackboard.summon_state_key != stateKey)
-            return false;
-        return true;
     }
 
     private int DistanceBetweenUnits(BattleUnitState first, BattleUnitState second)

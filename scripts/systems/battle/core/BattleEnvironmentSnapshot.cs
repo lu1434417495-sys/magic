@@ -55,6 +55,7 @@ public sealed class BattleEnvironmentSnapshot
         {
             tags.Add(NightTag);
         }
+        if (WorldTimeSystem.IsDawnStep(worldStep)) tags.Add("dawn");
         return new BattleEnvironmentSnapshot(tags, worldStep);
     }
 

@@ -35,7 +35,8 @@ internal sealed class BattleEquipmentDurabilityResolver
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition,
         StringName skillId = default,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null,
+        BattleSaveContext saveContext = default
     )
     {
         if (
@@ -54,6 +55,7 @@ internal sealed class BattleEquipmentDurabilityResolver
             );
         BattleDamageResolver.EquipmentDurabilitySelectionResult selection =
             SelectEquipmentForDurabilityDamage(query);
+        BattleSaveContext resolvedSaveContext = ResolvePreviewSaveContext(skillId, saveContext);
         if (selection.Candidates.Count == 0 || selection.TotalWeight <= 0)
         {
             return new BattleEquipmentDurabilityPreviewData
@@ -85,7 +87,7 @@ internal sealed class BattleEquipmentDurabilityResolver
                     sourceUnit,
                     targetUnit,
                     effectDefinition,
-                    BattleSaveContext.ForSkill(skillId),
+                    resolvedSaveContext,
                     rarityBonus
                 );
             int failureBasisPoints = Math.Clamp(
@@ -136,7 +138,7 @@ internal sealed class BattleEquipmentDurabilityResolver
                 sourceUnit,
                 targetUnit,
                 effectDefinition,
-                BattleSaveContext.ForSkill(skillId),
+                resolvedSaveContext,
                 primaryRarityBonus
             );
         int primaryLoss = Math.Min(
@@ -189,7 +191,8 @@ internal sealed class BattleEquipmentDurabilityResolver
         CombatEffectDefinition effectDefinition,
         DamageResolutionContext damageContext,
         int totalDamage,
-        int totalShieldAbsorbed
+        int totalShieldAbsorbed,
+        BattleSaveContext saveContext = default
     )
     {
         if (targetUnit == null || effectDefinition == null)
@@ -232,13 +235,15 @@ internal sealed class BattleEquipmentDurabilityResolver
                 TotalShieldAbsorbed = totalShieldAbsorbed,
                 SourceKey = effectDefinition.EffectType,
                 ActionId = effectDefinition.EffectType,
-            }
+            },
+            saveContext
         );
         return BuildEquipmentDurabilityDamageEffectResult(commitResult);
     }
 
     internal EquipmentDurabilityCommitResult ApplyEquipmentDurabilityDamageToSelection(
-        EquipmentDurabilityCommitRequest request
+        EquipmentDurabilityCommitRequest request,
+        BattleSaveContext saveContext = default
     )
     {
         if (request == null || request.EffectDefinition == null || request.TargetEquipment == null)
@@ -268,7 +273,12 @@ internal sealed class BattleEquipmentDurabilityResolver
         {
             return EquipmentDurabilityCommitResult.NoOp(noOpReason);
         }
-        return ApplyEquipmentDurabilityDamageToSelection(request, selection, resolvedContext);
+        return ApplyEquipmentDurabilityDamageToSelection(
+            request,
+            selection,
+            resolvedContext,
+            saveContext
+        );
     }
 
     internal EquipmentDurabilityCommitResult ApplyEquipmentDurabilityDamageToSelection(
@@ -377,7 +387,8 @@ internal sealed class BattleEquipmentDurabilityResolver
     private EquipmentDurabilityCommitResult ApplyEquipmentDurabilityDamageToSelection(
         EquipmentDurabilityCommitRequest request,
         BattleDamageResolver.EquipmentDurabilitySelection selection,
-        DamageResolutionContext resolvedContext
+        DamageResolutionContext resolvedContext,
+        BattleSaveContext saveContext
     )
     {
         BattleUnitState targetUnit = request.TargetUnit;
@@ -398,7 +409,7 @@ internal sealed class BattleEquipmentDurabilityResolver
             request.SourceUnit,
             targetUnit,
             request.EffectDefinition,
-            resolvedContext,
+            ResolveExecutionSaveContext(resolvedContext, saveContext),
             rarity
         );
         StringName resolvedSlotId = selection.SlotId == "" ? entrySlotId : selection.SlotId;
@@ -493,46 +504,41 @@ internal sealed class BattleEquipmentDurabilityResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition,
-        DamageResolutionContext damageContext,
+        BattleSaveContext saveContext,
         int rarity
     )
     {
+        int rarityBonus = EquipmentDurabilityRules.GetDisjunctionSaveBonusForRarity(rarity);
         BattleSaveResult baseSaveResult = BattleSaveResolver.ResolveSaveResult(
             sourceUnit,
             targetUnit,
             effectDefinition,
-            (damageContext ?? DamageResolutionContext.Empty()).ToBattleSaveContext()
+            saveContext,
+            rarityBonus
         );
         SaveResolutionResult saveResult = BattleDamageResolver.SaveResolutionFromBattleSave(baseSaveResult);
-        int rarityBonus = EquipmentDurabilityRules.GetDisjunctionSaveBonusForRarity(rarity);
         saveResult.EquipmentRarityBonus = rarityBonus;
+        saveResult.StatusSaveBonus = baseSaveResult.Bonus - rarityBonus;
         if (!baseSaveResult.HasSave)
         {
             return new EquipmentDurabilitySaveResolution(saveResult, false, false);
         }
-        saveResult.StatusSaveBonus = baseSaveResult.Bonus;
-        saveResult.Bonus = baseSaveResult.Bonus + rarityBonus;
-        if (baseSaveResult.Immune)
-        {
-            saveResult.Success = true;
-            return new EquipmentDurabilitySaveResolution(saveResult, true, true);
-        }
-        int naturalRoll = baseSaveResult.NaturalRoll;
-        int rollTotal = baseSaveResult.RollTotal + rarityBonus;
-        saveResult.RollTotal = rollTotal;
-        saveResult.Total = rollTotal;
-        bool success = rollTotal >= baseSaveResult.Dc;
-        if (naturalRoll <= 1)
-        {
-            success = false;
-        }
-        else if (naturalRoll >= 20)
-        {
-            success = true;
-        }
-        saveResult.Success = success;
-        return new EquipmentDurabilitySaveResolution(saveResult, true, success);
+        return new EquipmentDurabilitySaveResolution(saveResult, true, baseSaveResult.Success);
     }
+
+    private static BattleSaveContext ResolvePreviewSaveContext(
+        StringName skillId,
+        BattleSaveContext saveContext
+    ) => saveContext.BattleState != null || saveContext.EquipmentSaveModifierQuery != null
+        ? saveContext
+        : BattleSaveContext.ForSkill(skillId);
+
+    private static BattleSaveContext ResolveExecutionSaveContext(
+        DamageResolutionContext damageContext,
+        BattleSaveContext saveContext
+    ) => saveContext.BattleState != null || saveContext.EquipmentSaveModifierQuery != null
+        ? saveContext
+        : (damageContext ?? DamageResolutionContext.Empty()).ToBattleSaveContext();
 
     private static BattleDamageResolver.EquipmentDurabilitySelectionQuery BuildEquipmentDurabilitySelectionQueryFromEffect(
         BattleUnitState targetUnit,

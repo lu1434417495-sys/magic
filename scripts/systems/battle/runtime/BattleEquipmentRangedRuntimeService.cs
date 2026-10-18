@@ -126,6 +126,12 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             || selectedIds?.Contains(candidate.unit_id) == true
             || _runtime?._state == null
             || _runtime._grid_service == null
+            || !BattleObservationRules.CanTarget(
+                _runtime._state,
+                _runtime._grid_service,
+                source,
+                candidate
+            )
         )
         {
             return false;
@@ -847,6 +853,12 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     {
         if (
             !IsLegalEnemy(source, target)
+            || !BattleObservationRules.CanTarget(
+                _runtime?._state,
+                _runtime?._grid_service,
+                source,
+                target
+            )
             || result.Exists(value => value.unit_id == target.unit_id)
             || BattleGridDistanceService.GetDistanceFromUnitToCoord(
                 target,
@@ -1273,6 +1285,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         parent.Damage += Math.Max(child.Damage, 0);
         parent.HpDamage += Math.Max(child.HpDamage, 0);
         parent.ShieldAbsorbed += Math.Max(child.ShieldAbsorbed, 0);
+        parent.TemporaryHpAbsorbed += Math.Max(child.TemporaryHpAbsorbed, 0);
         parent.ShieldBroken |= child.ShieldBroken;
         parent.HasDamageEvent |= child.HasDamageEvent;
         parent.AnyImmune |= child.AnyImmune;

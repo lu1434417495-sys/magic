@@ -458,7 +458,8 @@ public sealed class BattleSkillResolutionRules : IDisposable
         {
             if (
                 effectDefinition == null
-                || effectDefinition.EffectKind != BattleEffectKind.Damage
+                || (effectDefinition.EffectKind != BattleEffectKind.Damage
+                    && !(effectDefinition.EffectKind == BattleEffectKind.Execute && effectDefinition.ResolveAsWeaponAttack))
             )
             {
                 continue;
@@ -526,7 +527,8 @@ public sealed class BattleSkillResolutionRules : IDisposable
         {
             if (
                 effectDefinition == null
-                || effectDefinition.EffectKind != BattleEffectKind.Damage
+                || (effectDefinition.EffectKind != BattleEffectKind.Damage
+                    && !(effectDefinition.EffectKind == BattleEffectKind.Execute && effectDefinition.ResolveAsWeaponAttack))
             )
             {
                 continue;

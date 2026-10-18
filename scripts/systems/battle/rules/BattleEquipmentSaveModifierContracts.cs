@@ -40,8 +40,9 @@ internal interface IBattleEquipmentSaveModifierSink
 
 internal readonly record struct BattleEquipmentSaveModifierResolution(
     bool GrantsAdvantage,
+    bool RerollsFailure,
     BattleEquipmentSaveModifierCandidate Candidate
 )
 {
-    internal static BattleEquipmentSaveModifierResolution None => new(false, null);
+    internal static BattleEquipmentSaveModifierResolution None => new(false, false, null);
 }

@@ -38,6 +38,7 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
             TestProductionThresholdsAndStormGrantEntries();
             TestAvatarAndTailwindCommandsUseProductionProfiles();
             TestAvatarSourceLossCleansOnlyAvatarContributions();
+            TestProductionThreeSegmentDischargeBurstAndWriteback();
             TestCallLightningSuccessAndFailureBranches();
             TestStormBottleAffectsEveryTeamAndSelf();
             TestProductionDailyUsageSurvivesSaveRoundTripAndReequip();
@@ -231,6 +232,133 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
         _test.Eq(holder.EquipmentTemporalState.Auras.Count, 0, "跌出十件门槛应立即清除光环目标时钟。");
         _test.Eq(holder.EquipmentChargeState.Available("storm_charge"), 1, "来源移除只能清除化身补入token并保留七件开战原始token。");
         _test.Eq(holder.GetMovePointCapacity(), 9, "来源移除后应只保留静态4与雷暴同组3。");
+    }
+
+    private void TestProductionThreeSegmentDischargeBurstAndWriteback()
+    {
+        const int worldStep = 27;
+        StringName skillId = "warrior_chain_slashes";
+        using StormFixture fixture = StormFixture.Build(
+            saveRoll: 20,
+            damageRolls: Enumerable.Repeat(6, 64).ToArray()
+        );
+        BattleUnitState holder = fixture.BuildSetUnit(
+            "three_segment_runtime",
+            Enumerable.Range(0, 10)
+        );
+        PrimeUnit(holder, new Vector2I(3, 3));
+        holder.ApplyWeaponProjectionTyped(new WeaponProjection
+        {
+            weapon_profile_kind = "equipped",
+            weapon_item_id = "storm_three_segment_test_blade",
+            weapon_instance_id = "storm_three_segment_test_blade",
+            weapon_profile_type_id = "test_blade",
+            weapon_range_type = "melee",
+            weapon_family = "sword",
+            weapon_current_grip = "one_handed",
+            weapon_attack_range = 1,
+            weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 6 },
+            weapon_two_handed_dice = new WeaponDice(),
+            weapon_physical_damage_tag = "physical_slash",
+        });
+        holder.attribute_snapshot.SetValue(AttributeService.STAMINA_MAX, 100);
+        holder.SetCurrentStamina(100);
+        holder.AddKnownActiveSkill(skillId);
+        holder.SetKnownSkillLevelTyped(skillId, 0, preserveZero: true);
+        BattleUnitState enemy = BuildUnit(
+            "three_segment_enemy",
+            "enemy",
+            new Vector2I(4, 3)
+        );
+        enemy.attribute_snapshot.SetValue(AttributeService.ARMOR_CLASS, 1);
+        BattleState state = fixture.SetupBattle(
+            "storm_three_segment_runtime",
+            holder,
+            enemy,
+            storm: true
+        );
+        ForceUnitActing(state, holder);
+        fixture.Runtime.ConfigureHitResolverForTests(new FixedHitResolver(10));
+
+        IReadOnlyList<BattleEquipmentMeleeOptionSnapshot> options =
+            BattleEquipmentMeleeOptionRules.Query(holder, state, fixture.Bindings);
+        BattleEquipmentMeleeOptionSnapshot discharge = options.Single(
+            option => option.PoolId == "storm_charge"
+        );
+        BattleEquipmentMeleeOptionSnapshot burst = options.Single(
+            option => option.BurstModifierId == "storm_walker_thunder_ring_burst"
+        );
+        _test.Eq(discharge.AvailableCharges, 1,
+            "七件来源应为三段命令提供一层可用放电。 ");
+        _test.Eq(burst.BurstRemaining, 3,
+            "雷霆戒指当日应允许预留三段。 ");
+
+        var command = new BattleCommand
+        {
+            CommandKind = BattleCommandKind.Skill,
+            unit_id = holder.unit_id,
+            skill_entry_id = BattleSkillEntryIds.KnownSkill(skillId),
+            skill_id = skillId,
+            target_unit_id = enemy.unit_id,
+            target_coord = enemy.GetAnchorCoord(),
+            equipment_discharge_pool_id = discharge.PoolId,
+            equipment_melee_burst_modifier_id = burst.BurstModifierId,
+            equipment_melee_burst_segments = 3,
+        };
+        command.AddTargetUnitId(enemy.unit_id);
+        BattlePreview preview = fixture.Runtime.PreviewCommand(command);
+        _test.True(preview?.allowed == true,
+            $"生产三连斩应允许同时选择一层放电和三段戒指：{JoinLogs(preview)}");
+        _test.Eq(holder.EquipmentChargeState.Available("storm_charge"), 1,
+            "preview 不得消费 live 放电层数。 ");
+        BattleRuntimeModule.DisposeBattlePreview(preview);
+
+        int hpBefore = enemy.GetCurrentHp();
+        BattleEventBatch batch = fixture.Runtime.IssueCommand(command);
+        _test.True(batch != null && enemy.GetCurrentHp() < hpBefore,
+            $"生产三段命令应完成实际伤害结算。logs={JoinLogs(batch)}");
+        _test.Eq(holder.GetStatusEffect("melee_combo_stack")?.stacks ?? 0, 3,
+            "正式三连斩应实际完成三个命中段。 ");
+        _test.Eq(holder.EquipmentChargeState.Available("storm_charge"), 0,
+            "三段命令只能消费一层共享放电。 ");
+
+        EquipmentMeleeBurstDefinition ring = fixture.Bindings[
+            "binding.equipment.storm_walker.ring_1"
+        ].MeleeBursts.Single();
+        EquipmentInstanceState liveRing = holder.GetEquipmentView()
+            .GetEquippedInstance("ring_1");
+        _test.Eq(
+            EquipmentAbilityUsageRuntime.GetUsedCount(
+                liveRing,
+                ring.UsageKey,
+                ring.UsagePeriod,
+                WorldTimeSystem.StepToDay(worldStep)
+            ),
+            3,
+            "三个已提交主段应精确消费戒指三个日用段数。"
+        );
+
+        var writebackPort = new CaptureWritebackPort();
+        using var writeback = new GameRuntimeBattleWritebackService();
+        writeback.Setup(writebackPort);
+        GameRuntimeBattleWritebackService.BattleLocalWritebackResult writebackResult =
+            writeback.CommitBattleLocalViewsToPartyStateTyped(state, fixture.PartyState);
+        _test.True(writebackResult.Ok,
+            $"雷霆戒指日次数应通过正式战斗写回：{writebackResult.ErrorCode}");
+        EquipmentInstanceState writtenRing = writebackPort.CandidateParty
+            ?.GetMemberState("hero")
+            ?.equipment_state
+            ?.GetEquippedInstance("ring_1");
+        _test.Eq(
+            EquipmentAbilityUsageRuntime.GetUsedCount(
+                writtenRing,
+                ring.UsageKey,
+                ring.UsagePeriod,
+                WorldTimeSystem.StepToDay(worldStep)
+            ),
+            3,
+            "正式写回后的戒指实例应保留三段日用消费。"
+        );
     }
 
     private void TestCallLightningSuccessAndFailureBranches()
@@ -489,6 +617,22 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
     private static string JoinLogs(BattleEventBatch batch) =>
         string.Join(" | ", batch?.LogLinesTyped ?? Array.Empty<string>());
 
+    private static string JoinLogs(BattlePreview preview) =>
+        string.Join(" | ", preview?.LogLinesTyped ?? Array.Empty<string>());
+
+    private sealed class CaptureWritebackPort : IGameRuntimeBattleWritebackPort
+    {
+        internal PartyState CandidateParty { get; private set; }
+
+        public void ApplyBattleLocalPartyState(PartyState candidateParty) =>
+            CandidateParty = candidateParty;
+
+        public void ReportBattleLocalWritebackInvariantFailure(
+            string statusMessage,
+            string contextJson
+        ) { }
+    }
+
     private sealed class StormFixture : IDisposable
     {
         private readonly CharacterManagementModule _characters;
@@ -516,6 +660,7 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
         internal IReadOnlyDictionary<StringName, SkillDefinition> Skills { get; }
         internal IReadOnlyDictionary<StringName, GearSetDefinition> GearSets { get; }
         internal IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> Bindings { get; }
+        internal PartyState PartyState => _party;
 
         internal static StormFixture Build(int saveRoll, IEnumerable<int> damageRolls = null)
         {

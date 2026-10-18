@@ -11,6 +11,7 @@ public partial class run_battle_report_formatter_contract_regression : Lifecycle
         {
             TestTypedAttackMetadataBuildsReportEntry();
             TestTypedDamageResultBuildsLogLines();
+            TestRerolledSaveLogsBothTotalsAndAdoptedOutcome();
             TestMeteorSummaryProjectionStillFormatsEntry();
 
             RequestTestExit(_test.Finish("Battle report formatter contract regression"));
@@ -124,6 +125,43 @@ public partial class run_battle_report_formatter_contract_regression : Lifecycle
             summary,
             "陨星雨覆盖 9 格，波及 2 个单位，造成 42 点总伤害；留下陨坑 3 格、碎石 2 格、尘土 1 格。",
             "meteor summary 应准确投影目标数、总伤害与每类 terrain 统计。"
+        );
+    }
+
+    private void TestRerolledSaveLogsBothTotalsAndAdoptedOutcome()
+    {
+        var formatter = new BattleReportFormatter();
+        using var batch = new BattleEventBatch();
+        var result = new AttackEffectResolutionResult
+        {
+            Applied = true,
+            HasDamageEvent = false,
+            SaveResults = new[]
+            {
+                new SaveResolutionResult
+                {
+                    HasSave = true,
+                    Success = false,
+                    RollTotal = 6,
+                    Degree = "critical_failure",
+                    WasRerolled = true,
+                    InitialRollTotal = 10,
+                    InitialDegree = "failure",
+                },
+            },
+        };
+
+        formatter.AppendDamageResultLogLines(batch, "施术者", "目标", result);
+
+        _test.Eq(
+            batch.log_lines.Count,
+            1,
+            "无伤害状态豁免发生重掷时也应生成一条重掷日志。"
+        );
+        _test.Eq(
+            batch.log_lines[0],
+            "目标 豁免重掷：初次总值 10（失败）；第二次总值 6（大失败），采用第二次结果。",
+            "重掷日志应同时显示初次与第二次总值，并明确采用第二次结果。"
         );
     }
 

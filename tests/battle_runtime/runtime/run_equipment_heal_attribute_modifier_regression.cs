@@ -473,7 +473,7 @@ public partial class run_equipment_heal_attribute_modifier_regression : Lifecycl
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.heal_attribute",
-                                Kind = "heal",
+                                Kind = EquipmentAbilityActionKind.Heal,
                                 PayloadDefinition = BuildHealPayload(includeDice, clampAtZero),
                             },
                         },
@@ -488,7 +488,7 @@ public partial class run_equipment_heal_attribute_modifier_regression : Lifecycl
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.heal_attribute_granted",
-                                Kind = "heal",
+                                Kind = EquipmentAbilityActionKind.Heal,
                                 PayloadDefinition = BuildHealPayload(includeDice, clampAtZero),
                             },
                         },

@@ -32,8 +32,63 @@ public partial class run_battle_unit_state_owner_api_regression : LifecycleTestS
         TestShieldOwnerApiKeepsAtomicState();
         TestEquipmentAbilityProjectionOwnerKeepsAtomicState();
         TestWeaponProjectionOwnerKeepsAtomicState();
+        TestConcealmentAndAmbushOwnersCloneIndependently();
 
         RequestTestExit(_test.Finish("Battle unit state owner API regression"));
+    }
+
+    private void TestConcealmentAndAmbushOwnersCloneIndependently()
+    {
+        BattleUnitState unit = BuildUnit();
+        _test.True(unit.ConcealmentState != null && unit.EquipmentStealthState != null && unit.AmbushUsage != null,
+            "新单位应有独立的隐匿、装备潜行和背刺使用状态 owner。");
+        unit.ConcealmentState.CurrentTu = 30;
+        unit.ConcealmentState.Invisible = new BattleConcealmentSource { SourceKey = "veil", ExpiresAtTu = 90 };
+        unit.ConcealmentState.ForFaction("enemy").SearchLocatedUntilTu = 80;
+        unit.ConcealmentState.SmokeFields.Add(new BattleConcealmentField
+        {
+            SourceKey = "smoke", ExpiresAtTu = 150, Cells = new List<Vector2I> { new(2, 3) },
+        });
+        unit.ConcealmentState.SoundSuppressions.Add(new BattleConcealmentSource { SourceKey = "silence", Power = 3 });
+        unit.EquipmentStealthState.UsedActionGroups.Add("hide");
+        unit.EquipmentStealthState.EffectGroups["veil"] = "source";
+        _test.True(unit.EquipmentStealthState.TryConsumeOpportunity(), "机会攻击配额首次消耗应成功。");
+        unit.AmbushUsage.BeginAcceptedAction();
+        _test.True(unit.AmbushUsage.TryConsume("ambush"), "背刺组首次消耗应成功。");
+
+        BattleUnitState clone = unit.clone();
+        _test.False(ReferenceEquals(unit.ConcealmentState, clone.ConcealmentState), "隐匿 owner 不共享。");
+        _test.False(ReferenceEquals(unit.EquipmentStealthState, clone.EquipmentStealthState), "装备潜行 owner 不共享。");
+        _test.False(ReferenceEquals(unit.AmbushUsage, clone.AmbushUsage), "背刺使用 owner 不共享。");
+        _test.Eq(clone.ConcealmentState.Invisible.ExpiresAtTu, 90, "clone 应保留隐形截止 TU。");
+        _test.Eq(clone.ConcealmentState.ForFaction("enemy").SearchLocatedUntilTu, 80, "clone 应保留阵营定位截止 TU。");
+        _test.True(clone.AmbushUsage.IsConsumed("ambush"), "clone 应保留当前行动的已消耗背刺组。");
+        _test.False(clone.EquipmentStealthState.OpportunityAvailable, "clone 应保留已消耗机会攻击配额。");
+        clone.ConcealmentState.Invisible.ExpiresAtTu = 40;
+        clone.ConcealmentState.ForFaction("enemy").SearchLocatedUntilTu = 0;
+        clone.ConcealmentState.SmokeFields[0].Cells.Clear();
+        clone.ConcealmentState.SoundSuppressions[0].Power = 0;
+        clone.EquipmentStealthState.BeginAcceptedAction();
+        clone.EquipmentStealthState.EffectGroups.Clear();
+        clone.AmbushUsage.BeginAcceptedAction();
+        _test.Eq(unit.ConcealmentState.Invisible.ExpiresAtTu, 90, "clone 不能修改原隐形来源。");
+        _test.Eq(unit.ConcealmentState.ForFaction("enemy").SearchLocatedUntilTu, 80, "clone 不能清掉原阵营定位。");
+        _test.Eq(unit.ConcealmentState.SmokeFields[0].Cells.Count, 1, "clone 不能修改原烟雾格列表。");
+        _test.Eq(unit.ConcealmentState.SoundSuppressions[0].Power, 3, "clone 不能修改原消音来源。");
+        _test.True(unit.EquipmentStealthState.UsedActionGroups.Contains("hide")
+            && unit.EquipmentStealthState.EffectGroups.ContainsKey("veil")
+            && !unit.EquipmentStealthState.OpportunityAvailable, "clone 的新行动不能重置原装备潜行状态。");
+        _test.True(unit.AmbushUsage.IsConsumed("ambush"), "clone 的新行动不能清掉原背刺配额。");
+        _test.Eq(unit.AmbushUsage.AcceptedActionSerial, 1L, "clone 的新行动不能推进原行动序号。");
+
+        Dictionary<string, object> detached = BattleUnitStatePlainSnapshot.Build(unit);
+        var concealment = (Dictionary<string, object>)detached["concealment_state"];
+        ((Dictionary<string, object>)concealment["invisible"])["expires_at_tu"] = 0;
+        var stealth = (Dictionary<string, object>)detached["equipment_stealth_state"];
+        ((Dictionary<string, object>)stealth["effect_groups"]).Clear();
+        _test.Eq(unit.ConcealmentState.Invisible.ExpiresAtTu, 90, "detached 图不能修改隐形 owner。");
+        _test.True(unit.EquipmentStealthState.EffectGroups.ContainsKey("veil"), "detached 图不能修改装备效果组。");
+        _test.True(detached["ambush_usage"] is IReadOnlyList<string>, "detached 应以 plain tokens 投影背刺配额与行动序号。");
     }
 
     private void TestHpApiSynchronizesAliveState()

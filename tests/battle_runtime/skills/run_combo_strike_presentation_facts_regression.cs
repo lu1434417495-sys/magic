@@ -273,7 +273,7 @@ public partial class run_combo_strike_presentation_facts_regression : LifecycleT
                     {
                         new EquipmentAbilityActionDefinition
                         {
-                            ActionId = "combo_retaliation_trigger", Kind = "trigger_skill",
+                            ActionId = "combo_retaliation_trigger", Kind = EquipmentAbilityActionKind.TriggerSkill,
                             PayloadDefinition = new TriggerSkillActionPayloadDefinition
                                 { SkillId = triggeredId, SkillLevel = 1, TargetSelector = "target" },
                         },

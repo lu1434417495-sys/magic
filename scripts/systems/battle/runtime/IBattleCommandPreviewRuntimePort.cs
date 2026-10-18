@@ -27,6 +27,7 @@ internal interface IBattleCommandPreviewRuntimePort
     bool IsMovementBlocked(BattleUnitReadView activeUnit);
 
     BattleMovePathResult ResolveMovePathResult(BattleUnitReadView activeUnit, Vector2I targetCoord);
+    IReadOnlyList<string> DescribeOpportunityAttacks(BattleUnitReadView activeUnit, IReadOnlyList<Vector2I> path);
 
     IReadOnlyList<Vector2I> GetUnitFootprintCoords(
         BattleUnitReadView activeUnit,
@@ -36,6 +37,14 @@ internal interface IBattleCommandPreviewRuntimePort
     void PreviewSkillCommand(
         BattleUnitReadView activeUnit,
         BattleCommand command,
+        BattlePreview preview,
+        BattleAvailableSkillEntry skillEntry
+    );
+
+    BattleEquipmentSkillUseOutcomePreview PreviewEquipmentGrantedSkillOutcome(
+        BattleCommand command,
+        BattleAvailableSkillEntry skillEntry,
+        BattleDetachedPreviewState detachedState,
         BattlePreview preview
     );
 
@@ -51,4 +60,14 @@ internal interface IBattleCommandPreviewRuntimePort
         BattleCommand command,
         BattlePreview preview
     );
+}
+
+internal sealed record BattleEquipmentSkillUseOutcomePreview(
+    bool Supported,
+    string UnsupportedReason,
+    BattleEquipmentSkillUseOutcome Outcome
+)
+{
+    internal static BattleEquipmentSkillUseOutcomePreview Unsupported(string reason) =>
+        new(false, reason ?? "", BattleEquipmentSkillUseOutcome.Empty);
 }

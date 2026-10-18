@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
@@ -117,6 +119,8 @@ internal sealed class EquipmentExplorationModifierJsonDto
     public int Bonus { get; init; }
     [JsonPropertyName("environment_tag")]
     public string EnvironmentTag { get; init; } = "";
+    [JsonPropertyName("replacement_group_id")]
+    public string ReplacementGroupId { get; init; } = "";
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -130,6 +134,10 @@ internal sealed class EquipmentSaveModifierJsonDto
     public string SourceTeamFilter { get; init; } = "";
     [JsonPropertyName("grant_advantage")]
     public bool GrantAdvantage { get; init; }
+    [JsonPropertyName("reroll_on_failure")]
+    public bool RerollOnFailure { get; init; }
+    [JsonPropertyName("priority")]
+    public int Priority { get; init; }
     [JsonPropertyName("usage_period")]
     public string UsagePeriod { get; init; } = "";
     [JsonPropertyName("max_uses")]

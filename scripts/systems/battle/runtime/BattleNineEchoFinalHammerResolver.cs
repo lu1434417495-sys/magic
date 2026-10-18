@@ -189,6 +189,7 @@ internal sealed class BattleNineEchoFinalHammerResolver
 
     private static bool HasKnockdownImmunity(BattleUnitState targetUnit)
     {
+        if (BattleEquipmentDefenseRules.ProneImmune(targetUnit)) return true;
         foreach (
             BattleStatusEffectState status in
                 targetUnit?.GetStatusEffectsTyped()

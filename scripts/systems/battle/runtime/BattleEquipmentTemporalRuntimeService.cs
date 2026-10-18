@@ -7,6 +7,7 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
 {
     private BattleRuntimeModule _runtime;
     private BattleEquipmentAbilityRuntimeService _equipment;
+    private BattleEquipmentMovingAreaRuntimeService _movingAreas;
     private bool _processingAuras;
     private bool _pendingAuraScan;
 
@@ -14,6 +15,7 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
     {
         _runtime = runtime;
         _equipment = equipment;
+        _movingAreas = new BattleEquipmentMovingAreaRuntimeService(runtime, equipment);
     }
 
     internal void Initialize(BattleState state)
@@ -33,6 +35,7 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
     internal void Reconcile(BattleState state)
     {
         if (state == null || _equipment == null) return;
+        _movingAreas?.Reconcile(state);
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
             if (unit == null) continue;
@@ -87,14 +90,21 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
             foreach (int value in groups.Values) capacity += value;
             foreach (PreparedEquipmentMove move in temporal.Moves.Values)
                 if (move.Active) capacity += move.Bonus;
-            temporal.CapacityBonus = capacity;
-            unit.ClampCurrentMovePointsToCapacity();
+            temporal.CapacityBonus = checked(capacity + temporal.MovingAreaCapacityDelta);
+            bool hasGrantedOverCapacityMovement =
+                unit.GetCurrentMovePoints() > unit.GetMovePointCapacity()
+                && unit.CanUseLockedMovePointsThisTurnTyped();
+            if (!hasGrantedOverCapacityMovement)
+                unit.ClampCurrentMovePointsToCapacity();
         }
     }
 
     internal void OnGrantedSkill(BattleEquipmentAbilityGrantedSkillUsedContext context)
     {
-        if (context?.SourceUnit == null) return;
+        if (
+            context?.SourceUnit == null
+            || (context.IsPreview && !context.IsDetachedPreview)
+        ) return;
         foreach (var entry in Profiles(context.SourceUnit, context.BattleState, requireStatus: false))
         {
             if (entry.Binding.BindingId != context.BindingId) continue;
@@ -106,6 +116,8 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
                 && (entry.Profile.RequiredStatusId == "" || HasOwnedStatus(context.SourceUnit, entry)))
                 _equipment.RefillCharges(context.SourceUnit, entry.Profile.RefillChargePoolId, entry.ChargeSourceKey);
         }
+        Reconcile(context.BattleState);
+        _movingAreas?.OnGrantedSkill(context);
         Reconcile(context.BattleState);
         if (context.IsPreview) PreviewGrantedAuras(context);
         else ProcessAuras(context.BattleState, context.Batch);
@@ -174,6 +186,8 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
     internal bool HasActiveAuras(BattleState state)
     {
         if (state == null) return false;
+        if (_movingAreas?.HasActiveAreas(state) == true)
+            return true;
         foreach (BattleUnitState unit in state.GetUnitsTyped())
             if (unit?.EquipmentTemporalState.Auras.Count > 0) return true;
         return false;
@@ -182,6 +196,7 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
     internal void ProcessAuras(BattleState state, BattleEventBatch batch)
     {
         if (state == null || batch == null || _runtime == null) return;
+        _movingAreas?.ProcessContacts(state, batch);
         if (_processingAuras)
         {
             _pendingAuraScan = true;
@@ -291,6 +306,12 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
         else status.RebuildSourceContributionAggregateTyped();
     }
 
-    public void Dispose() { _runtime = null; _equipment = null; }
+    public void Dispose()
+    {
+        _movingAreas?.Dispose();
+        _movingAreas = null;
+        _runtime = null;
+        _equipment = null;
+    }
     private sealed record TemporalEntry(string Key, EquipmentAbilityBindingDefinition Binding, EquipmentTemporalProfileDefinition Profile, string ChargeSourceKey, string EffectiveKey, EquipmentAbilitySourceKind SourceKind);
 }

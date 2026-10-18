@@ -8,6 +8,7 @@ internal sealed class SkillCostTransaction
     internal BattleEquipmentSpellCast EquipmentSpellCast { get; set; }
     internal BattleEquipmentRangedCommandState EquipmentRangedCommandState { get; set; }
     internal long EquipmentMeleeCommandId { get; set; }
+    internal BattleAmbushCommandPlan AmbushPlan { get; set; }
     internal int MpCost { get; set; }
     internal int StaminaCost { get; set; }
     internal int AuraCost { get; set; }
@@ -23,6 +24,7 @@ internal sealed class SkillCostTransaction
             EquipmentSpellCast = EquipmentSpellCast?.Clone(),
             EquipmentRangedCommandState = EquipmentRangedCommandState?.Clone(),
             EquipmentMeleeCommandId = EquipmentMeleeCommandId,
+            AmbushPlan = AmbushPlan?.Clone(),
             SkillId = SkillId,
             SkillLevel = SkillLevel,
             ApCost = ApCost,

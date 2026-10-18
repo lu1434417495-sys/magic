@@ -42,7 +42,8 @@ internal static class BattleWindPushRules
         CombatEffectDefinition effectDefinition,
         IReadOnlyList<StringName> targetUnitIds,
         Vector2I rawDirection,
-        StringName skillId
+        StringName skillId,
+        BattleSaveContext saveContext = default
     )
     {
         Vector2I direction = NormalizeAxisDirection(rawDirection);
@@ -110,7 +111,9 @@ internal static class BattleWindPushRules
                     sourceUnit,
                     targetUnit,
                     effectDefinition,
-                    BattleSaveContext.ForSkill(skillId)
+                    saveContext.BattleState != null || saveContext.EquipmentSaveModifierQuery != null
+                        ? saveContext
+                        : BattleSaveContext.ForSkill(skillId)
                 );
             int failureProbabilityBasisPoints = saveProbability.HasSave
                 ? saveProbability.FailureProbabilityBasisPoints
@@ -246,6 +249,7 @@ internal static class BattleWindPushRules
         {
             return false;
         }
+        if (BattleEquipmentDefenseRules.ForcedMoveImmune(targetUnit)) return true;
         foreach (BattleStatusEffectState status in targetUnit.GetStatusEffectsTyped())
         {
             if (

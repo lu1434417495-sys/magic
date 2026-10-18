@@ -208,7 +208,11 @@ internal static class SkillDefinitionProjector
             staminaCostPerTargetSlot: source.StaminaCostPerTargetSlot,
             excludedTargetCreatureTypeTags: Names(
                 source.ExcludedTargetCreatureTypeTags
-            )
+            ),
+            requiredTargetCreatureTypeTags: Names(
+                source.RequiredTargetCreatureTypeTags
+            ),
+            requireApplicableRecoveryTarget: source.RequireApplicableRecoveryTarget
         );
     }
 
@@ -415,6 +419,9 @@ internal static class SkillDefinitionProjector
                 source.MitigationBypassTiers,
                 SkillCombatEffectValueRules.GetWireValue
             ),
+            mitigationBypassRequiredTraitId: Name(
+                source.MitigationBypassRequiredTraitId
+            ),
             extraDamageSegments: ProjectDamageSegments(source.ExtraDamageSegments),
             targetDamageMultiplierRules: ProjectTargetDamageMultiplierRules(
                 source.TargetDamageMultiplierRules
@@ -475,6 +482,8 @@ internal static class SkillDefinitionProjector
             grappleMaxHeightGain: source.GrappleMaxHeightGain,
             healToHpPercentFloor: source.HealToHpPercentFloor,
             healMissingHpPercent: source.HealMissingHpPercent,
+            healMaxHpPercent: source.HealMaxHpPercent,
+            selfSaveBeforeTimelineTick: source.SelfSaveBeforeTimelineTick,
             maxAffectedTargets: source.MaxAffectedTargets,
             excludeSource: source.ExcludeSource,
             targetOrder: NullableName(
@@ -503,6 +512,9 @@ internal static class SkillDefinitionProjector
             saveFailureStatusOutcomes: ProjectWeightedOutcomes(
                 source.SaveFailureStatusOutcomes
             ),
+            additionalStatusApplications: ProjectAdditionalStatusApplications(
+                source.AdditionalStatusApplications
+            ),
             chainDamage: HasChainDamageFields(source)
                 ? new CombatChainDamageDefinition(
                     source.ChainBaseHopRange,
@@ -518,6 +530,14 @@ internal static class SkillDefinitionProjector
             lockFacing: source.LockFacing,
             consumeAfterNormalTurn: source.ConsumeAfterNormalTurn,
             statusReapplicationPolicy: source.StatusReapplicationPolicy,
+            requiredActualHpLossDamageTag: NullableName(
+                source.RequiredActualHpLossDamageTag,
+                SkillRootCombatImportValueRules.GetWireValue
+            ),
+            dispelRequiredSaveTag: NullableName(
+                source.DispelRequiredSaveTag,
+                SkillCombatEffectValueRules.GetWireValue
+            ),
             breakOnPositiveDamage: source.BreakOnPositiveDamage,
             onRemovedStatusId: Name(source.OnRemovedStatusId),
             onRemovedStatusSaveImmunityTags: Names(
@@ -853,6 +873,14 @@ internal static class SkillDefinitionProjector
             Name(value.OutcomeId),
             value.Weight,
             ProjectEffect(value.StatusEffect)
+        )).ToArray();
+
+    private static IReadOnlyList<CombatAdditionalStatusApplicationDefinition>
+        ProjectAdditionalStatusApplications(
+            IReadOnlyList<CombatAdditionalStatusApplicationImportModel> values
+        ) => values.Select(value => new CombatAdditionalStatusApplicationDefinition(
+            Name(value.StatusId),
+            value.DurationTu
         )).ToArray();
 
     private static IReadOnlyList<StringName> Names(

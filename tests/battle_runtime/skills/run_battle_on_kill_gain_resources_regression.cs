@@ -32,20 +32,28 @@ public partial class run_battle_on_kill_gain_resources_regression : LifecycleTes
         BattleUnitState target = BuildUnit(
             "death_reap_target",
             "enemy",
-            new Vector2I(1, 0),
+            new Vector2I(0, 1),
             currentHp: 5,
             currentAp: 1,
             currentMovePoints: 1,
             currentMp: 0
         );
+        // Keep the battle active after the kill so the awarded movement can be
+        // consumed by a subsequent real command rather than a finished battle.
+        BattleUnitState remainingEnemy = BuildUnit(
+            "death_reap_remaining_enemy", "enemy", new Vector2I(3, 3),
+            currentHp: 100, currentAp: 1, currentMovePoints: 1, currentMp: 0
+        );
 
         BattleCommand command = null;
+        BattleCommand moveCommand = null;
         BattleEventBatch batch = null;
+        BattleEventBatch moveBatch = null;
         using BattleTestFixture fixture = BattleTestFixture.CreateFlatBattle(
             "death_reap_typed_definition",
-            new Vector2I(4, 2),
+            new Vector2I(4, 4),
             new[] { caster },
-            new[] { target }
+            new[] { target, remainingEnemy }
         );
 
         try
@@ -104,10 +112,36 @@ public partial class run_battle_on_kill_gain_resources_regression : LifecycleTes
                 batch != null && batch.ContainsChangedUnitId(caster.unit_id),
                 $"死亡收割返还资源应标记施法者为 changed unit。logs={issueLogs}"
             );
+
+            moveCommand = new BattleCommand
+            {
+                command_type = BattleTypedNames.ToStringName(BattleCommandKind.Move),
+                unit_id = caster.unit_id,
+                target_coord = new Vector2I(3, 0),
+            };
+            BattlePreview movePreview = fixture.Runtime.PreviewCommand(moveCommand);
+            _test.True(
+                movePreview?.allowed == true,
+                $"死亡收割奖励后的3格正式移动 preview 应允许。logs={JoinLogs(movePreview?.LogLinesTyped)}"
+            );
+            moveBatch = fixture.Runtime.IssueCommand(moveCommand);
+            string moveLogs = JoinLogs(moveBatch?.LogLinesTyped);
+            _test.Eq(
+                caster.GetAnchorCoord(),
+                new Vector2I(3, 0),
+                $"死亡收割奖励的超基础容量移动力应支持下一条正式 Move 走满3格。logs={moveLogs}"
+            );
+            _test.Eq(
+                caster.GetCurrentMovePoints(),
+                0,
+                $"3格正式 Move 应完整消费1点原有移动力与2点奖励移动力。logs={moveLogs}"
+            );
         }
         finally
         {
+            moveBatch?.Dispose();
             batch?.Dispose();
+            BattleTestFixture.DisposeBattleCommand(moveCommand);
             BattleTestFixture.DisposeBattleCommand(command);
         }
     }

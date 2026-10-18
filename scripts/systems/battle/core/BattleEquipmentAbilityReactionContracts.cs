@@ -9,6 +9,9 @@ internal sealed class BattleEquipmentAbilityAfterHitContext
     public BattleState BattleState { get; init; }
     public bool AttackSucceeded { get; init; }
     public bool CriticalHit { get; init; }
+    public BattleAttackActionContext AttackAction { get; init; }
+    public BattleAttackDeliveryKind DeliveryKind { get; init; }
+    public string ChargeOpportunitySourceKey { get; init; } = "";
     public bool ApplyDamageDiceActions { get; init; } = true;
     public int ForcedRollValue { get; init; }
     public int WeaponHpDamage { get; init; }
@@ -92,6 +95,8 @@ internal sealed class BattleEquipmentAbilityMitigationTierContext
 // provenance，不作为跨段去重键。
 internal sealed class BattleEquipmentAbilityDirectDamageContext
 {
+    public bool IsPreview { get; init; }
+    public BattleRootDamageCommandState DamageCommandState { get; init; }
     public BattleUnitState SourceUnit { get; init; }
     public BattleUnitState TargetUnit { get; init; }
     public BattleState BattleState { get; init; }
@@ -108,10 +113,18 @@ internal sealed class BattleEquipmentAbilityDirectDamageContext
     public bool HasAttackCheck { get; init; }
     public bool AttackSucceeded { get; init; }
     public bool CriticalHit { get; init; }
+    public BattleAttackActionContext AttackAction { get; init; }
+    public BattleAttackDeliveryKind DeliveryKind { get; init; }
+    public string ChargeOpportunitySourceKey { get; init; } = "";
 }
 
 internal sealed class BattleEquipmentAbilityDamageAppliedContext
 {
+    public BattleAttackActionContext AttackAction { get; init; }
+    public BattleDamageOriginKind DamageOriginKind { get; init; }
+    public int OriginalTypeHpDamage { get; init; }
+    public StringName DamageSourceGroup { get; init; } = "";
+    public bool PacketCompleted { get; init; }
     public BattleUnitState SourceUnit { get; init; }
     public BattleUnitState TargetUnit { get; init; }
     public BattleState BattleState { get; init; }
@@ -148,11 +161,15 @@ internal sealed class BattleEquipmentAbilityDurabilityResult
 
 internal sealed class BattleEquipmentAbilityBonusDamageDiceResult
 {
+    public StringName DamageSourceGroup { get; init; } = "";
     public string SourceKey { get; init; } = "";
     public StringName BindingId { get; init; } = "";
     public StringName ActionId { get; init; } = "";
     public StringName ReplacementGroupId { get; init; } = "";
     public int ReplacementPriority { get; init; }
+    public bool OncePerCommandTarget { get; init; }
+    public BattleAmbushCandidate AmbushCandidate { get; init; }
+    public bool RequiresChargeOpportunity { get; init; }
     public int DiceCount { get; init; }
     public int DiceSides { get; init; }
     public int FlatBonus { get; init; }

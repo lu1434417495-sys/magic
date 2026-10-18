@@ -14,7 +14,9 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
     public override void _Initialize()
     {
         TestValidRoundtripPreservesCurrentPayload();
+        TestCharacterLevelIsRequiredSharedState();
         TestCanonicalDetachedSharedProjectionContract();
+        TestEquipmentDefenseDetachedCloneIsolation();
         TestProjectionGraphsAreDeeplyIsolated();
         TestDetachedExtensionsAffectPreviewBranchSignature();
         TestCombatResourceStrictLoadAndClonePreserveRaw();
@@ -366,10 +368,26 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         Dictionary<string, object> detached =
             BattleUnitStatePlainSnapshot.Build(unit);
 
-        _test.Eq(canonical.Count, 74, "canonical unit payload 应继续包含 74 个 Shared 字段。");
-        _test.Eq(detached.Count, 76, "detached unit snapshot 应包含 74 个 Shared 与两个扩展字段。");
+        _test.Eq(canonical.Count, 75, "canonical unit payload 应包含 75 个 Shared 字段。");
+        _test.Eq(detached.Count, 82, "detached unit snapshot 应包含 75 个 Shared 与七个扩展字段。");
+
+        var extensionKeys = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "equipment_charge_state", "equipment_temporal_state", "equipment_defense_state",
+            "concealment_state", "equipment_stealth_state", "ambush_usage", "pending_ambush_plan",
+        };
 
         var detachedKeys = new List<string>(detached.Keys);
+        _test.Eq(
+            string.Join(",", detachedKeys.GetRange(0, 10)),
+            "equipment_charge_state,equipment_temporal_state,equipment_defense_state,unit_id,concealment_state,character_level,equipment_stealth_state,ambush_usage,pending_ambush_plan,source_member_id",
+            "detached 扩展与 Shared 字段应保持当前声明顺序，不能假设扩展全部位于前缀。"
+        );
+        foreach (string key in extensionKeys)
+        {
+            _test.True(detached.ContainsKey(key), $"detached 应包含 {key}。");
+            _test.False(canonical.ContainsKey(key), $"canonical 不应包含 {key}。");
+        }
         _test.Eq(
             detachedKeys[0],
             "equipment_charge_state",
@@ -380,6 +398,11 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             "equipment_temporal_state",
             "detached snapshot 第二项应为 equipment temporal 扩展。"
         );
+        _test.Eq(
+            detachedKeys[2],
+            "equipment_defense_state",
+            "detached snapshot 第三项应为 equipment defense 扩展。"
+        );
         _test.False(
             canonical.ContainsKey("equipment_charge_state"),
             "canonical payload 不应包含 detached charge 扩展。"
@@ -388,12 +411,17 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             canonical.ContainsKey("equipment_temporal_state"),
             "canonical payload 不应包含 detached temporal 扩展。"
         );
+        _test.False(
+            canonical.ContainsKey("equipment_defense_state"),
+            "canonical payload 不应包含 battle-only detached defense 扩展。"
+        );
 
         var sharedDetached = new Dictionary<string, object>(StringComparer.Ordinal);
-        for (int index = 2; index < detachedKeys.Count; index++)
+        for (int index = 0; index < detachedKeys.Count; index++)
         {
             string key = detachedKeys[index];
-            sharedDetached.Add(key, detached[key]);
+            if (!extensionKeys.Contains(key))
+                sharedDetached.Add(key, detached[key]);
         }
         var canonicalKeys = new List<string>();
         foreach (Variant key in canonical.Keys)
@@ -437,13 +465,7 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             "display_name=null 的 detached snapshot 应保留空串策略。"
         );
 
-        foreach (
-            string extensionKey in new[]
-            {
-                "equipment_charge_state",
-                "equipment_temporal_state",
-            }
-        )
+        foreach (string extensionKey in extensionKeys)
         {
             GDictionary payload = Payload();
             payload[extensionKey] = "detached-only";
@@ -452,6 +474,139 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
                 $"strict canonical reader 应拒绝 detached-only 字段 {extensionKey}。"
             );
         }
+    }
+
+    private void TestCharacterLevelIsRequiredSharedState()
+    {
+        BattleUnitState unit = BuildMinimalUnit();
+        unit.CharacterLevel = 17;
+        GDictionary payload = Project(unit);
+        _test.Eq(payload["character_level"].VariantType, Variant.Type.Int, "角色等级应投影为整数。");
+        _test.Eq(payload["character_level"].AsInt32(), 17, "canonical 应保留显式角色等级。");
+        _test.Eq((int)BattleUnitStatePlainSnapshot.Build(unit)["character_level"], 17, "detached 应保留角色等级。");
+        _test.Eq(BattleUnitState.FromDictionary(payload)?.CharacterLevel ?? -1, 17, "角色等级应 roundtrip。");
+        BattleUnitState cloned = unit.clone();
+        _test.Eq(cloned.CharacterLevel, 17, "clone 应保留角色等级。");
+        cloned.CharacterLevel = 20;
+        _test.Eq(unit.CharacterLevel, 17, "clone 的角色等级写入不能修改原单位。");
+
+        GDictionary missing = Project(unit);
+        missing.Remove("character_level");
+        AssertRejected(missing, "canonical reader 必须拒绝缺少 character_level，不能静默默认。");
+        GDictionary wrongType = Project(unit);
+        wrongType["character_level"] = "17";
+        AssertRejected(wrongType, "character_level 不接受数字字符串。");
+
+        unit.ConcealmentState = null;
+        unit.EquipmentStealthState = null;
+        unit.AmbushUsage = null;
+        Dictionary<string, object> absentOwners = BattleUnitStatePlainSnapshot.Build(unit);
+        foreach (string key in new[] { "concealment_state", "equipment_stealth_state", "ambush_usage", "pending_ambush_plan" })
+            _test.True(absentOwners.ContainsKey(key) && absentOwners[key] == null, $"缺失 owner 的 {key} 应保留显式 null。");
+    }
+
+    private void TestEquipmentDefenseDetachedCloneIsolation()
+    {
+        BattleUnitState unit = BuildMinimalUnit();
+        BattleEquipmentDefenseState defense = unit.EquipmentDefenseState;
+        defense.PositionChanged();
+        defense.ActivationAccepted();
+        defense.ActivationEnded();
+        _test.True(defense.Stationary, "未移动完成 activation 后应进入驻足状态。");
+        defense.Preparations.Add(
+            "guard",
+            new BattleEquipmentDefensePreparation("prepare_guard", "ally")
+        );
+        defense.CooldownUntilTu.Add("guard_cooldown", 180);
+        defense.FormExpiresAtTu.Add("fortress_form", 300);
+        defense.TimedGrants.Add(
+            "shield_wall",
+            new BattleEquipmentTimedDefenseGrant(
+                "bulwark_aura_ac",
+                300,
+                1,
+                0,
+                0,
+                true,
+                false,
+                true,
+                "shield_wall_status"
+            )
+        );
+
+        GDictionary canonical = Project(unit);
+        Dictionary<string, object> detached = BattleUnitStatePlainSnapshot.Build(unit);
+        _test.False(
+            canonical.ContainsKey("equipment_defense_state"),
+            "equipment defense 战斗状态不得进入 canonical 存档 payload。"
+        );
+        _test.True(
+            detached.ContainsKey("equipment_defense_state"),
+            "equipment defense 战斗状态应进入 detached preview snapshot。"
+        );
+
+        BattleUnitState cloned = unit.clone();
+        _test.True(cloned != null, "含 equipment defense 状态的 unit 应可 clone。");
+        if (cloned == null)
+            return;
+
+        BattleEquipmentDefenseState clonedDefense = cloned.EquipmentDefenseState;
+        _test.False(
+            ReferenceEquals(clonedDefense, defense),
+            "clone 不应共享 equipment defense owner。"
+        );
+        _test.Eq(
+            clonedDefense.Preparations["guard"].TargetUnitId,
+            new StringName("ally"),
+            "clone 应保留防守准备目标。"
+        );
+        _test.Eq(
+            clonedDefense.CooldownUntilTu["guard_cooldown"],
+            180,
+            "clone 应保留防守 cooldown 计时。"
+        );
+        _test.Eq(
+            clonedDefense.FormExpiresAtTu["fortress_form"],
+            300,
+            "clone 应保留防守 form 计时。"
+        );
+        _test.Eq(
+            clonedDefense.TimedGrants["shield_wall"].ExpiresAtTu,
+            300,
+            "clone 应保留临时防守授予计时。"
+        );
+        _test.True(clonedDefense.Stationary, "clone 应保留驻足状态。");
+
+        clonedDefense.Preparations["guard"] =
+            new BattleEquipmentDefensePreparation("clone_guard", "clone_ally");
+        clonedDefense.CooldownUntilTu["guard_cooldown"] = 1;
+        clonedDefense.FormExpiresAtTu["fortress_form"] = 2;
+        clonedDefense.TimedGrants["shield_wall"] =
+            clonedDefense.TimedGrants["shield_wall"] with { ExpiresAtTu = 3 };
+        clonedDefense.PositionChanged();
+
+        _test.Eq(
+            defense.Preparations["guard"].TargetUnitId,
+            new StringName("ally"),
+            "修改 clone 的防守准备不得回写原 unit。"
+        );
+        _test.Eq(
+            defense.CooldownUntilTu["guard_cooldown"],
+            180,
+            "修改 clone 的 cooldown 计时不得回写原 unit。"
+        );
+        _test.Eq(
+            defense.FormExpiresAtTu["fortress_form"],
+            300,
+            "修改 clone 的 form 计时不得回写原 unit。"
+        );
+        _test.Eq(
+            defense.TimedGrants["shield_wall"].ExpiresAtTu,
+            300,
+            "修改 clone 的临时防守计时不得回写原 unit。"
+        );
+        _test.True(defense.Stationary, "clone 移动不得打破原 unit 的驻足状态。");
+        _test.False(clonedDefense.Stationary, "clone 移动应独立打破其驻足状态。");
     }
 
     private void TestProjectionGraphsAreDeeplyIsolated()
@@ -580,6 +735,18 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         _test.True(
             temporalSignature != chargeSignature,
             "charge 与 temporal 的独立状态变化不应折叠成同一 signature。"
+        );
+
+        BattleUnitState defenseChanged = baselineUnit.clone();
+        defenseChanged.EquipmentDefenseState.CooldownUntilTu["signature_guard"] = 120;
+        string defenseSignature = PreviewBranchSignature(defenseChanged);
+        _test.True(
+            defenseSignature != baseline,
+            "仅修改 equipment defense detached 扩展也应改变 preview branch signature。"
+        );
+        _test.True(
+            defenseSignature != chargeSignature && defenseSignature != temporalSignature,
+            "defense 的独立状态变化不应与其他 detached 扩展折叠成同一 signature。"
         );
     }
 
@@ -1361,6 +1528,18 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         };
         pendingCast.SetTargetUnitIds(new[] { new StringName("target_a") });
         pendingCast.SetTargetCoords(new[] { new Vector2I(3, 4) });
+        var ambushCandidate = new BattleAmbushCandidate(
+            "source", "binding", "reaction", "action", "ambush", 1, 1, 6, 0,
+            "piercing", Array.Empty<StringName>(), Array.Empty<StringName>(), Array.Empty<StringName>(),
+            new EquipmentAbilityAmbushDefinition
+            {
+                CompletionInvisibilityDurationTu = 60,
+                CompletionEffectGroupId = "completion",
+            });
+        pendingCast.CostTransaction.AmbushPlan = new BattleAmbushCommandPlan(
+            new Dictionary<StringName, bool> { ["enemy"] = true }, true, new[] { ambushCandidate });
+        _test.True(pendingCast.CostTransaction.AmbushPlan.TryReserve(unit, "target_a", 42, 0, ambushCandidate),
+            "fixture 应在 pending cast 中保存已经保留的背刺计划。");
         unit.SetPendingCast(pendingCast);
         unit.MarkActionTakenThisTurnTyped();
         unit.MarkMovedThisTurnTyped();
@@ -1369,6 +1548,12 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
 
         GDictionary payload = Project(unit);
         _test.True(!payload.ContainsKey("pending_cast"), "pending_cast 是 runtime-only 字段，不应进入 unit payload。");
+        _test.False(payload.ContainsKey("pending_ambush_plan"), "pending ambush 不应进入 canonical payload。");
+        var detachedPlan = (Dictionary<string, object>)BattleUnitStatePlainSnapshot.Build(unit)["pending_ambush_plan"];
+        _test.True(detachedPlan != null, "detached 应投影 pending ambush 计划。");
+        _test.Eq(((string[])detachedPlan["reservations"]).Length, 1, "detached 应保留 pending ambush 的 reservation。");
+        ((Dictionary<string, object>)detachedPlan["unseen_by_faction"])["enemy"] = false;
+        _test.True(unit.pending_cast.CostTransaction.AmbushPlan.WasUnseenBy("enemy"), "detached 计划图不能回写冻结资格。");
         _test.True(
             payload["has_taken_action_this_turn"].AsBool(),
             "已有 has_taken_action_this_turn 扁平字段应继续进入 unit payload。"
@@ -1419,6 +1604,13 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         _test.Eq(cloned?.pending_cast?.SkillId.ToString() ?? "", "slow_bolt", "clone 应保留 pending cast skill id。");
         _test.Eq(cloned?.pending_cast?.TargetUnitIds.Count ?? -1, 1, "clone 应保留 pending cast 目标。");
         _test.Eq(cloned?.pending_cast?.CostTransaction?.MpCost ?? -1, 10, "clone 应保留 pending cast 成本事务。");
+        BattleAmbushCommandPlan originalPlan = unit.pending_cast.CostTransaction.AmbushPlan;
+        BattleAmbushCommandPlan clonedPlan = cloned.pending_cast.CostTransaction.AmbushPlan;
+        _test.False(ReferenceEquals(originalPlan, clonedPlan), "pending ambush clone 应有独立 owner。");
+        _test.True(clonedPlan.WasUnseenBy("enemy") && clonedPlan.IsReserved("ambush"), "clone 应保留冻结资格和 reservation。");
+        clonedPlan.ObserveHpDamage("target_a", 42, 0, 1);
+        _test.Eq(clonedPlan.CompletionRequests().Count, 1, "clone 应独立记录造成 HP 损失后的完成请求。");
+        _test.Eq(originalPlan.CompletionRequests().Count, 0, "clone 的伤害完成标记不能污染原计划。");
 
         cloned?.pending_cast?.RemoveTargetUnitId("target_a");
         if (cloned?.pending_cast?.CostTransaction != null)

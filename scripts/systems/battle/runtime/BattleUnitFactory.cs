@@ -72,6 +72,7 @@ internal sealed class BattleUnitFactory
         public int DodgeBonus { get; }
         public int DeflectionBonus { get; }
         public int SpellProficiencyBonus { get; }
+        public int CharacterLevel { get; }
         public int ActionThreshold { get; }
         public EnemyWeaponDefaults Weapon { get; }
 
@@ -88,6 +89,7 @@ internal sealed class BattleUnitFactory
             DodgeBonus = ReadInt(context, "default_enemy_dodge_bonus", 0);
             DeflectionBonus = ReadInt(context, "default_enemy_deflection_bonus", 0);
             int characterLevel = ReadInt(context, "default_enemy_character_level", 0);
+            CharacterLevel = characterLevel;
             SpellProficiencyBonus = context != null
                 && context.ContainsKey("default_enemy_spell_proficiency_bonus")
                 ? ReadInt(context, "default_enemy_spell_proficiency_bonus", 0)
@@ -337,6 +339,7 @@ internal sealed class BattleUnitFactory
             ) ?? new AttributeSnapshot();
         _apply_member_identity_projection(us, ms);
         us.attribute_snapshot = snap;
+        us.CharacterLevel = ms.progression.character_level;
         _apply_member_effective_trait_projection(us, us.source_member_id, ev);
         _apply_player_equipment_ability_projection(us);
         RefreshWeaponProjection(us);
@@ -429,6 +432,7 @@ internal sealed class BattleUnitFactory
             us.GetEffectiveTraitsReadViewTyped();
         us.attribute_snapshot = snap;
         _apply_member_effective_trait_projection(us, us.source_member_id, us.GetEquipmentView());
+        us.CharacterLevel = ms.progression.character_level;
         _apply_player_equipment_ability_projection(us);
         IReadOnlyList<StringName> changedUnitIds = _runtime
             .GetEquipmentAbilityRuntimeService()
@@ -508,6 +512,7 @@ internal sealed class BattleUnitFactory
             _runtime.GetItemDefIndexTyped()
         );
         unit.attribute_snapshot = snapshot;
+        unit.CharacterLevel = template.CreatureLevel;
         BattleEquipmentAbilityProjectionResult equipmentAbilityProjection =
             BattleEquipmentAbilityProjectionService.ProjectEnemyBattleOnly(
                 unit,
@@ -735,6 +740,7 @@ internal sealed class BattleUnitFactory
         var us = new BattleUnitState();
         us.unit_id = (string)mid != "" ? mid : $"ally_{idx + 1}";
         us.source_member_id = mid;
+        us.CharacterLevel = ms?.progression?.character_level ?? 0;
         us.display_name =
             ms != null && !string.IsNullOrEmpty(ms.display_name)
                 ? ms.display_name
@@ -807,6 +813,7 @@ internal sealed class BattleUnitFactory
     {
         EnemyUnitDefaults defaults = new(ctx);
         var us = new BattleUnitState();
+        us.CharacterLevel = defaults.CharacterLevel;
         var aid = enc != null ? (string)enc.entity_id : "wild";
         us.unit_id = $"{aid}_{(idx + 1):D2}";
         us.source_member_id = "";

@@ -91,6 +91,17 @@ internal static partial class SkillCanonicalJsonSchema
                     )
                 )
             );
+        ContentCanonicalJsonValueSchema<CombatAdditionalStatusApplicationImportModel> additionalStatusApplication =
+            ContentCanonicalJsonValue.Object(
+                new ContentCanonicalJsonObjectSchema<CombatAdditionalStatusApplicationImportModel>(
+                    ContentCanonicalJsonProperty<CombatAdditionalStatusApplicationImportModel>.Required(
+                        "status_id", static x => x.StatusId, StringName
+                    ),
+                    OInt<CombatAdditionalStatusApplicationImportModel>(
+                        "duration_tu", static x => x.DurationTu
+                    )
+                )
+            );
 
         ContentCanonicalJsonValueSchema<EffectPayloadProjection> payload =
             BuildPayloadSchema();
@@ -112,6 +123,8 @@ internal static partial class SkillCanonicalJsonSchema
             OEnum<CombatEffectImportModel, CombatEffectLifetimeImportKind>("lifetime_policy", static x => x.LifetimePolicy, CombatEffectLifetimeImportKind.Timed, SkillCombatEffectValueRules.GetWireValue),
             OInt<CombatEffectImportModel>("heal_to_hp_percent_floor", static x => x.HealToHpPercentFloor),
             OInt<CombatEffectImportModel>("heal_missing_hp_percent", static x => x.HealMissingHpPercent),
+            OInt<CombatEffectImportModel>("heal_max_hp_percent", static x => x.HealMaxHpPercent),
+            OBool<CombatEffectImportModel>("self_save_before_timeline_tick", static x => x.SelfSaveBeforeTimelineTick),
             OInt<CombatEffectImportModel>("move_cost_delta", static x => x.MoveCostDelta),
             OName<CombatEffectImportModel>("render_overlay_id", static x => x.RenderOverlayId),
             OInt<CombatEffectImportModel>("overlay_priority", static x => x.OverlayPriority),
@@ -132,6 +145,7 @@ internal static partial class SkillCanonicalJsonSchema
             OptionalList<CombatEffectImportModel, DamageTagImportKind>("damage_tags", static x => x.DamageTags, ContentCanonicalJsonValue.StableBusinessString<DamageTagImportKind>(SkillRootCombatImportValueRules.GetWireValue)),
             OptionalList<CombatEffectImportModel, DamageTagImportKind>("mitigation_bypass_damage_tags", static x => x.MitigationBypassDamageTags, ContentCanonicalJsonValue.StableBusinessString<DamageTagImportKind>(SkillRootCombatImportValueRules.GetWireValue)),
             OptionalList<CombatEffectImportModel, DamageMitigationTierImportKind>("mitigation_bypass_tiers", static x => x.MitigationBypassTiers, ContentCanonicalJsonValue.StableBusinessString<DamageMitigationTierImportKind>(SkillCombatEffectValueRules.GetWireValue)),
+            OName<CombatEffectImportModel>("mitigation_bypass_required_trait_id", static x => x.MitigationBypassRequiredTraitId),
             ONEnum<CombatEffectImportModel, DamageCategoryImportKind>("damage_category", static x => x.DamageCategory, SkillCombatEffectValueRules.GetWireValue),
             OName<CombatEffectImportModel>("dr_bypass_tag", static x => x.DrBypassTag),
             OInt<CombatEffectImportModel>("hp_ratio_threshold_percent", static x => x.HpRatioThresholdPercent),
@@ -182,6 +196,8 @@ internal static partial class SkillCanonicalJsonSchema
             OBool<CombatEffectImportModel>("remove_beneficial", static x => x.RemoveBeneficial),
             OBool<CombatEffectImportModel>("remove_beneficial_from_enemies", static x => x.RemoveBeneficialFromEnemies, true),
             OBool<CombatEffectImportModel>("require_damage_applied", static x => x.RequireDamageApplied),
+            ONEnum<CombatEffectImportModel, DamageTagImportKind>("required_actual_hp_loss_damage_tag", static x => x.RequiredActualHpLossDamageTag, SkillRootCombatImportValueRules.GetWireValue),
+            ONEnum<CombatEffectImportModel, CombatSaveTagImportKind>("dispel_required_save_tag", static x => x.DispelRequiredSaveTag, SkillCombatEffectValueRules.GetWireValue),
             OInt<CombatEffectImportModel>("max_status_removed", static x => x.MaxStatusRemoved),
             OInt<CombatEffectImportModel>("min_hp_after_damage", static x => x.MinHpAfterDamage, 1),
             OInt<CombatEffectImportModel>("death_prevention_priority", static x => x.DeathPreventionPriority),
@@ -255,6 +271,7 @@ internal static partial class SkillCanonicalJsonSchema
             ONEnum<CombatEffectImportModel, CombatSaveAbilityImportKind>("save_ability", static x => x.SaveAbility, SkillRootCombatImportValueRules.GetWireValue),
             OName<CombatEffectImportModel>("save_failure_status_id", static x => x.SaveFailureStatusId),
             OptionalList<CombatEffectImportModel, CombatWeightedStatusOutcomeImportModel>("save_failure_status_outcomes", static x => x.SaveFailureStatusOutcomes, weightedOutcome),
+            OptionalList<CombatEffectImportModel, CombatAdditionalStatusApplicationImportModel>("additional_status_applications", static x => x.AdditionalStatusApplications, additionalStatusApplication),
             OBool<CombatEffectImportModel>("save_partial_on_success", static x => x.SavePartialOnSuccess),
             ONEnum<CombatEffectImportModel, CombatSaveTagImportKind>("save_tag", static x => x.SaveTag, SkillCombatEffectValueRules.GetWireValue),
             OName<CombatEffectImportModel>("consumed_status_id", static x => x.ConsumedStatusId),

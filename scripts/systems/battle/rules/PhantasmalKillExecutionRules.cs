@@ -250,11 +250,33 @@ internal static class PhantasmalKillExecutionRules
         IReadOnlyList<int> rollOverrides = context.SaveRollOverrides;
         if (rollOverrides.Count > 0)
         {
-            AddSelectedRoll(
-                counts,
-                SelectSaveRoll(probability.AdvantageState, rollOverrides),
-                probability
+            int initialRoll = SelectSaveRoll(
+                probability.AdvantageState,
+                rollOverrides,
+                offset: 0
             );
+            GradedSaveExecutionGrade initialGrade = ResolveNaturalRollGrade(initialRoll, probability);
+            if (
+                probability.RerollAvailable
+                && initialGrade is GradedSaveExecutionGrade.Failure
+                    or GradedSaveExecutionGrade.CriticalFailure
+            )
+            {
+                counts.Add(
+                    ResolveNaturalRollGrade(
+                        SelectSaveRoll(
+                            probability.AdvantageState,
+                            rollOverrides,
+                            RollCountForAdvantageState(probability.AdvantageState)
+                        ),
+                        probability
+                    )
+                );
+            }
+            else
+            {
+                counts.Add(initialGrade);
+            }
             return BuildDistribution(counts, totalCount: 1);
         }
 
@@ -267,7 +289,11 @@ internal static class PhantasmalKillExecutionRules
                     AddSelectedRoll(counts, Math.Max(firstRoll, secondRoll), probability);
                 }
             }
-            return BuildDistribution(counts, D20Sides * D20Sides);
+            return BuildRerollDistributionIfAvailable(
+                counts,
+                D20Sides * D20Sides,
+                probability.RerollAvailable
+            );
         }
 
         if (probability.AdvantageState == AdvantageStateDisadvantage)
@@ -279,14 +305,22 @@ internal static class PhantasmalKillExecutionRules
                     AddSelectedRoll(counts, Math.Min(firstRoll, secondRoll), probability);
                 }
             }
-            return BuildDistribution(counts, D20Sides * D20Sides);
+            return BuildRerollDistributionIfAvailable(
+                counts,
+                D20Sides * D20Sides,
+                probability.RerollAvailable
+            );
         }
 
         for (int naturalRoll = 1; naturalRoll <= D20Sides; naturalRoll++)
         {
             AddSelectedRoll(counts, naturalRoll, probability);
         }
-        return BuildDistribution(counts, D20Sides);
+        return BuildRerollDistributionIfAvailable(
+            counts,
+            D20Sides,
+            probability.RerollAvailable
+        );
     }
 
     private static int ResolvePercentThreshold(int targetMaxHp, int percent)
@@ -339,27 +373,68 @@ internal static class PhantasmalKillExecutionRules
         );
     }
 
-    private static int SelectSaveRoll(StringName advantageState, IReadOnlyList<int> rolls)
+    private static int SelectSaveRoll(
+        StringName advantageState,
+        IReadOnlyList<int> rolls,
+        int offset
+    )
     {
-        if (rolls == null || rolls.Count <= 0)
+        if (rolls == null || rolls.Count <= offset)
         {
             return 1;
         }
-        if (advantageState == AdvantageStateAdvantage && rolls.Count >= 2)
+        if (advantageState == AdvantageStateAdvantage && rolls.Count >= offset + 2)
         {
             return Math.Max(
-                Math.Clamp(rolls[0], 1, D20Sides),
-                Math.Clamp(rolls[1], 1, D20Sides)
+                Math.Clamp(rolls[offset], 1, D20Sides),
+                Math.Clamp(rolls[offset + 1], 1, D20Sides)
             );
         }
-        if (advantageState == AdvantageStateDisadvantage && rolls.Count >= 2)
+        if (advantageState == AdvantageStateDisadvantage && rolls.Count >= offset + 2)
         {
             return Math.Min(
-                Math.Clamp(rolls[0], 1, D20Sides),
-                Math.Clamp(rolls[1], 1, D20Sides)
+                Math.Clamp(rolls[offset], 1, D20Sides),
+                Math.Clamp(rolls[offset + 1], 1, D20Sides)
             );
         }
-        return Math.Clamp(rolls[0], 1, D20Sides);
+        return Math.Clamp(rolls[offset], 1, D20Sides);
+    }
+
+    private static int RollCountForAdvantageState(StringName advantageState) =>
+        advantageState == AdvantageStateAdvantage
+        || advantageState == AdvantageStateDisadvantage
+            ? 2
+            : 1;
+
+    private static BattleGradedSaveGradeDistribution BuildRerollDistributionIfAvailable(
+        GradeCountAccumulator counts,
+        int singleAttemptCount,
+        bool rerollAvailable
+    )
+    {
+        if (!rerollAvailable)
+            return BuildDistribution(counts, singleAttemptCount);
+
+        int failedInitialCount = counts.Failure + counts.CriticalFailure;
+        var finalCounts = new GradeCountAccumulator();
+        finalCounts.AddCount(
+            GradedSaveExecutionGrade.CriticalSuccess,
+            counts.CriticalSuccess * singleAttemptCount
+                + failedInitialCount * counts.CriticalSuccess
+        );
+        finalCounts.AddCount(
+            GradedSaveExecutionGrade.Success,
+            counts.Success * singleAttemptCount + failedInitialCount * counts.Success
+        );
+        finalCounts.AddCount(
+            GradedSaveExecutionGrade.Failure,
+            failedInitialCount * counts.Failure
+        );
+        finalCounts.AddCount(
+            GradedSaveExecutionGrade.CriticalFailure,
+            failedInitialCount * counts.CriticalFailure
+        );
+        return BuildDistribution(finalCounts, singleAttemptCount * singleAttemptCount);
     }
 
     private static BattleGradedSaveGradeDistribution BuildDistribution(
@@ -415,6 +490,29 @@ internal static class PhantasmalKillExecutionRules
                     break;
                 default:
                     Failure++;
+                    break;
+            }
+        }
+
+        public void AddCount(GradedSaveExecutionGrade grade, int count)
+        {
+            int normalized = Math.Max(count, 0);
+            switch (grade)
+            {
+                case GradedSaveExecutionGrade.Immune:
+                    Immune += normalized;
+                    break;
+                case GradedSaveExecutionGrade.CriticalSuccess:
+                    CriticalSuccess += normalized;
+                    break;
+                case GradedSaveExecutionGrade.Success:
+                    Success += normalized;
+                    break;
+                case GradedSaveExecutionGrade.CriticalFailure:
+                    CriticalFailure += normalized;
+                    break;
+                default:
+                    Failure += normalized;
                     break;
             }
         }

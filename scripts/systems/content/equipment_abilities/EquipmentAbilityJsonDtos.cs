@@ -32,6 +32,12 @@ internal sealed class EquipmentAbilityContentPackJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class EquipmentAbilityBindingJsonDto
 {
+    [JsonPropertyName("retaliations")]
+    public IReadOnlyList<EquipmentRetaliationJsonDto> Retaliations { get; init; } = Array.Empty<EquipmentRetaliationJsonDto>();
+    [JsonPropertyName("immunity_recoveries")]
+    public IReadOnlyList<EquipmentImmunityRecoveryJsonDto> ImmunityRecoveries { get; init; } = Array.Empty<EquipmentImmunityRecoveryJsonDto>();
+    [JsonPropertyName("moving_areas")]
+    public IReadOnlyList<EquipmentMovingAreaJsonDto> MovingAreas { get; init; } = Array.Empty<EquipmentMovingAreaJsonDto>();
     [JsonPropertyName("binding_id")]
     [JsonRequired]
     public string BindingId { get; init; } = "";
@@ -72,6 +78,9 @@ internal sealed class EquipmentAbilityBindingJsonDto
     [JsonRequired]
     public string ActivationStatusId { get; init; } = "";
 
+    [JsonPropertyName("charge_range_bonus")]
+    public int ChargeRangeBonus { get; init; }
+
     [JsonPropertyName("charge_profiles")]
     public IReadOnlyList<EquipmentChargeProfileJsonDto> ChargeProfiles { get; init; } = Array.Empty<EquipmentChargeProfileJsonDto>();
 
@@ -81,6 +90,8 @@ internal sealed class EquipmentAbilityBindingJsonDto
     [JsonPropertyName("damage_resonances")]
     public IReadOnlyList<EquipmentDamageResonanceJsonDto> DamageResonances { get; init; } = Array.Empty<EquipmentDamageResonanceJsonDto>();
 
+    [JsonPropertyName("stealth_profiles")]
+    public IReadOnlyList<EquipmentStealthProfileJsonDto> StealthProfiles { get; init; } = Array.Empty<EquipmentStealthProfileJsonDto>();
     [JsonPropertyName("temporal_profiles")]
     public IReadOnlyList<EquipmentTemporalProfileJsonDto> TemporalProfiles { get; init; } = Array.Empty<EquipmentTemporalProfileJsonDto>();
 
@@ -89,6 +100,15 @@ internal sealed class EquipmentAbilityBindingJsonDto
 
     [JsonPropertyName("save_modifiers")]
     public IReadOnlyList<EquipmentSaveModifierJsonDto> SaveModifiers { get; init; } = Array.Empty<EquipmentSaveModifierJsonDto>();
+
+    [JsonPropertyName("check_auras")]
+    public IReadOnlyList<EquipmentCheckAuraJsonDto> CheckAuras { get; init; } = Array.Empty<EquipmentCheckAuraJsonDto>();
+
+    [JsonPropertyName("temporary_hit_points")]
+    public IReadOnlyList<EquipmentTemporaryHitPointJsonDto> TemporaryHitPoints { get; init; } = Array.Empty<EquipmentTemporaryHitPointJsonDto>();
+
+    [JsonPropertyName("defense_profiles")]
+    public IReadOnlyList<EquipmentDefenseProfileJsonDto> DefenseProfiles { get; init; } = Array.Empty<EquipmentDefenseProfileJsonDto>();
 
     [JsonPropertyName("state_schemas")]
     [JsonRequired]
@@ -260,6 +280,9 @@ internal sealed class HasStatusConditionPayloadJsonDto
     [JsonPropertyName("status_id")]
     [JsonRequired]
     public string StatusId { get; init; } = "";
+
+    [JsonPropertyName("require_source_binding_match")]
+    public bool RequireSourceBindingMatch { get; init; }
 
 }
 
@@ -433,6 +456,17 @@ internal sealed class EquipmentAbilityActionJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class AddDamageDiceActionPayloadJsonDto
 {
+    [JsonPropertyName("required_target_status_at_command_start")]
+    public string RequiredTargetStatusAtCommandStart { get; set; } = "";
+    [JsonPropertyName("require_active_command")]
+    public bool RequireActiveCommand { get; init; }
+    [JsonPropertyName("damage_source_group")]
+    public string DamageSourceGroup { get; init; } = "";
+
+    [JsonPropertyName("ambush")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EquipmentAbilityAmbushJsonDto? Ambush { get; init; }
+
     [JsonPropertyName("target_selector")]
     [JsonRequired]
     public string TargetSelector { get; init; } = "";
@@ -454,6 +488,15 @@ internal sealed class AddDamageDiceActionPayloadJsonDto
 
     [JsonPropertyName("allow_equipment_triggered_skill")]
     public bool AllowEquipmentTriggeredSkill { get; init; }
+
+    [JsonPropertyName("once_per_command_target")]
+    public bool OncePerCommandTarget { get; init; }
+
+    [JsonPropertyName("melee_only")]
+    public bool MeleeOnly { get; init; }
+
+    [JsonPropertyName("require_charge_opportunity")]
+    public bool RequireChargeOpportunity { get; init; }
 
     [JsonPropertyName("subtract")]
     [JsonRequired]
@@ -560,6 +603,13 @@ internal sealed class HealActionPayloadJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class HealFromFactActionPayloadJsonDto
 {
+    [JsonPropertyName("cap_kind")]
+    public string CapKind { get; init; } = "fixed_amount";
+    [JsonPropertyName("max_hp_percent_basis_points")]
+    public int MaxHpPercentBasisPoints { get; init; }
+    [JsonPropertyName("minimum_cap")]
+    public int MinimumCap { get; init; }
+
     [JsonPropertyName("target_selector")]
     [JsonRequired]
     public string TargetSelector { get; init; } = "";
@@ -581,6 +631,13 @@ internal sealed class HealFromFactActionPayloadJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class AttackRollBonusActionPayloadJsonDto
 {
+    [JsonPropertyName("required_target_status_at_command_start")]
+    public string RequiredTargetStatusAtCommandStart { get; set; } = "";
+    [JsonPropertyName("require_active_command")]
+    public bool RequireActiveCommand { get; init; }
+    [JsonPropertyName("melee_only")]
+    public bool MeleeOnly { get; init; }
+
     [JsonPropertyName("target_selector")]
     [JsonRequired]
     public string TargetSelector { get; init; } = "";
@@ -731,6 +788,13 @@ internal sealed class LootQuantityMultiplierActionPayloadJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class ApplyStatusActionPayloadJsonDto
 {
+    [JsonPropertyName("save_dc_mode")]
+    public string SaveDcMode { get; set; } = "static";
+    [JsonPropertyName("save_dc_source_ability")]
+    public string SaveDcSourceAbility { get; set; } = "";
+    [JsonPropertyName("save_dc_bonus")]
+    public int SaveDcBonus { get; init; }
+
     [JsonPropertyName("target_selector")]
     [JsonRequired]
     public string TargetSelector { get; init; } = "";
@@ -1816,6 +1880,9 @@ internal sealed class EquipmentGrantedActionJsonDto
     [JsonRequired]
     public int MaxUsesPerPeriod { get; init; }
 
+    [JsonPropertyName("usage_group_id")]
+    public string UsageGroupId { get; init; } = "";
+
     [JsonPropertyName("display_category")]
     [JsonRequired]
     public string DisplayCategory { get; init; } = "";
@@ -2113,6 +2180,19 @@ internal sealed class ApplyEdgeFeatureActionPayloadJsonDto
 )]
 [JsonSerializable(typeof(EquipmentAbilityContentPackJsonDto))]
 [JsonSerializable(typeof(EquipmentAbilityBindingJsonDto))]
+[JsonSerializable(typeof(EquipmentDefenseProfileJsonDto))]
+[JsonSerializable(typeof(EquipmentAdjacentArmorClassDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentStationaryDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentControlImmunityDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentControlSaveBonusDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentCriticalDowngradeDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentPreparedGuardDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentFortressFormDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentCoverInterceptionDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentDamageRedirectDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentTemporaryAllyDefenseJsonDto))]
+[JsonSerializable(typeof(EquipmentTemporaryAllyRallyJsonDto))]
+[JsonSerializable(typeof(EquipmentLowHpRecoveryDefenseJsonDto))]
 [JsonSerializable(typeof(EquipmentAbilityReactionJsonDto))]
 [JsonSerializable(typeof(EquipmentAbilityConditionGroupJsonDto))]
 [JsonSerializable(typeof(EquipmentAbilityConditionJsonDto))]
@@ -2142,6 +2222,7 @@ internal sealed class ApplyEdgeFeatureActionPayloadJsonDto
 [JsonSerializable(typeof(ClearStatusActionPayloadJsonDto))]
 [JsonSerializable(typeof(TriggerSkillActionPayloadJsonDto))]
 [JsonSerializable(typeof(SummonUnitsActionPayloadJsonDto))]
+[JsonSerializable(typeof(CommandSummonedUnitsActionPayloadJsonDto))]
 [JsonSerializable(typeof(ConsumeSummonedUnitsActionPayloadJsonDto))]
 [JsonSerializable(typeof(ConsumeStatusStacksActionPayloadJsonDto))]
 [JsonSerializable(typeof(SummonedUnitAttackRollModifierActionPayloadJsonDto))]

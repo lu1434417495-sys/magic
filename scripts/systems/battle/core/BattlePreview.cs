@@ -5,6 +5,8 @@ using System.Collections.ObjectModel;
 
 public class BattlePreview
 {
+    internal BattleStealthBenefitPreview StealthBenefit { get; set; }
+    internal BattleStealthBenefitPreview AmbushCompletionBenefit { get; set; }
     private readonly List<string> _logLines = new();
     private readonly List<StringName> _targetUnitIds = new();
     private readonly List<Vector2I> _targetCoords = new();

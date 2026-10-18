@@ -427,7 +427,7 @@ public partial class run_equipment_finalized_damage_status_ac_regression
                         new EquipmentAbilityActionDefinition
                         {
                             ActionId = "action.test.add_burning_armor",
-                            Kind = "apply_status",
+                            Kind = EquipmentAbilityActionKind.ApplyStatus,
                             PayloadDefinition = new ApplyStatusActionPayloadDefinition
                             {
                                 TargetSelector = "source",
@@ -452,7 +452,7 @@ public partial class run_equipment_finalized_damage_status_ac_regression
                         new EquipmentAbilityActionDefinition
                         {
                             ActionId = "action.test.no_raw_sentinel",
-                            Kind = "apply_status",
+                            Kind = EquipmentAbilityActionKind.ApplyStatus,
                             PayloadDefinition = new ApplyStatusActionPayloadDefinition
                             {
                                 TargetSelector = "source",
@@ -475,7 +475,7 @@ public partial class run_equipment_finalized_damage_status_ac_regression
                         new EquipmentAbilityActionDefinition
                         {
                             ActionId = "action.test.low_hp_fire_burst",
-                            Kind = "trigger_skill",
+                            Kind = EquipmentAbilityActionKind.TriggerSkill,
                             PayloadDefinition = new TriggerSkillActionPayloadDefinition
                             {
                                 SkillId = TriggeredSkillId,
@@ -525,13 +525,13 @@ public partial class run_equipment_finalized_damage_status_ac_regression
     ) => new()
     {
         ConditionId = $"condition.test.{factId}.{compare}.{value}",
-        Kind = "compare_fact",
+        Kind = EquipmentAbilityConditionKind.CompareFact,
         PayloadDefinition = new CompareFactConditionPayloadDefinition
         {
             Left = new EquipmentAbilityFactQueryDefinition
             {
                 QueryKind = "fact",
-                FactId = factId,
+                FactId = ParseTestFact(factId),
                 Subject = subject,
             },
             Compare = compare,
@@ -550,13 +550,13 @@ public partial class run_equipment_finalized_damage_status_ac_regression
     ) => new()
     {
         ConditionId = $"condition.test.{factId}.{compare}.{value}",
-        Kind = "compare_fact",
+        Kind = EquipmentAbilityConditionKind.CompareFact,
         PayloadDefinition = new CompareFactConditionPayloadDefinition
         {
             Left = new EquipmentAbilityFactQueryDefinition
             {
                 QueryKind = "fact",
-                FactId = factId,
+                FactId = ParseTestFact(factId),
             },
             Compare = compare,
             Right = new EquipmentAbilityFactQueryDefinition
@@ -688,4 +688,9 @@ public partial class run_equipment_finalized_damage_status_ac_regression
             BattleTestFixture.DisposeBattleFixture(Runtime, State);
         }
     }
+
+    private static EquipmentAbilityFactKind ParseTestFact(string factId) =>
+        EquipmentAbilityKindWire.TryParseFact(factId, out EquipmentAbilityFactKind fact)
+            ? fact
+            : throw new ArgumentException($"Unknown fact '{factId}'.");
 }

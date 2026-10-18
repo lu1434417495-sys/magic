@@ -255,11 +255,23 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             candidate.Profile.SaveAbility,
             candidate.Profile.SaveTag
         );
+        saveContext = Runtime
+            ?.GetDamageResolver()
+            ?.AttachEquipmentSaveModifierPorts(
+                saveContext,
+                Runtime?._state,
+                isPreview: false
+            ) ?? saveContext;
         BattleSaveResult saveResult = BattleSaveResolver.ResolveSaveResult(
             candidate.Reactor,
             caster,
             saveEffect,
             saveContext
+        );
+        Runtime?._report_formatter?.AppendSaveRerollLogLine(
+            batch,
+            ReactionDisplayName(caster),
+            saveResult
         );
         if (saveResult.Success)
         {

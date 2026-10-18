@@ -1,14 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
-// Stage 0a fact baselines for docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md.
+// Fact and condition contracts of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md.
 // Every condition is evaluated through both production evaluators: the reaction path
 // (BattleEquipmentAbilityConditionEvaluator via ResolveAfterHit) and granted availability
 // (EquipmentAbilityUsageRuntime.IsAvailableForGrant). EA-F04 additionally reads the same
 // condition through the damage query lane (DamageQuery.CollectMitigationTiers), where the
-// holder is the damage target. Cases marked B† lock a current divergence that stage 3
-// replaces with a publish rejection.
+// holder is the damage target. Stage 3b cases live in two partials, named outside the
+// run_*.cs runner glob: EquipmentAbilityFactContractStage3bSemantics.cs uses only the bool
+// entry points (its cases failed on the pre-3b evaluators) and
+// EquipmentAbilityFactContractStage3bTyped.cs reads Pass/Fail/Unavailable.
 public partial class run_equipment_ability_fact_contract_regression : LifecycleTestSceneTree
 {
     private const string BindingId = "binding.fact_contract";
@@ -27,11 +30,15 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         try
         {
             TestEmptyGroupsAndModes();
-            TestEvaluationReadOrder();
+            TestEvaluationAndDiagnosticOrder();
+            TestTriStateTruthTable();
             TestSharedComparisonAndArithmetic();
             TestSharedFactNormalValues();
-            TestMissingAttributeSnapshotDivergence();
             TestLaterActionsReadCurrentState();
+            RunStage3bSemanticsCases();
+            RunStage3bTypedCases();
+            TestBoolLiteralReadsItsBoolField();
+            TestAttackCheckSkillIdentity();
         }
         catch (Exception exception)
         {
@@ -42,7 +49,9 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
     }
 
     // EA-F02: null and empty groups pass, empty negate fails, all/any combine non-empty
-    // leaves; an unknown mode fails in reactions but is treated as all by availability (B†).
+    // leaves. An unknown mode (publishing rejects it; only programmatic definitions reach
+    // the runtime) is Unavailable in both domains; before stage 3b availability combined it
+    // as all.
     private void TestEmptyGroupsAndModes()
     {
         AssertBoth(null, true, true, "null group");
@@ -56,8 +65,8 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         AssertBoth(
             Group("xor", false, TrueLeaf()),
             false,
-            true,
-            "B† 未知 mode=xor：reaction 失败，availability 按 all 处理"
+            false,
+            "未知 mode=xor：两侧均 Unavailable 并阻止"
         );
         AssertBoth(
             new EquipmentConditionGroupDefinition
@@ -84,83 +93,169 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         );
     }
 
-    // EA-F03 (stage 1 read order): the shared condition walk reads every leaf in authored
-    // order, conditions before child groups, without short-circuiting, under both mode
-    // policies. Outer leaves are F and an unreadable leaf (false until stage 3b adds U);
-    // the any child holds P and another unreadable leaf. An unknown mode under the reaction
-    // policy fails before reading any leaf.
-    private void TestEvaluationReadOrder()
+    // EA-F03: the shared condition walk reads every leaf in authored order, conditions
+    // before child groups, without short-circuiting even once the result is decided. Outer
+    // leaves are a deciding value and U(missing-a); the any child holds another value and
+    // U(missing-b). Diagnostics keep authored order; an Unavailable result takes the first
+    // unreadable input as its primary reason. An unknown mode still reads its leaves.
+    private void TestEvaluationAndDiagnosticOrder()
     {
-        CompareFactConditionPayloadDefinition outerFail = new();
+        CompareFactConditionPayloadDefinition outerDecided = new();
         CompareFactConditionPayloadDefinition outerMissing = new();
-        CompareFactConditionPayloadDefinition childPass = new();
+        CompareFactConditionPayloadDefinition childDecided = new();
         CompareFactConditionPayloadDefinition childMissing = new();
-        var leafResults = new Dictionary<CompareFactConditionPayloadDefinition, (int Index, bool Passed)>
-        {
-            [outerFail] = (0, false),
-            [outerMissing] = (1, false),
-            [childPass] = (2, true),
-            [childMissing] = (3, false),
-        };
-        EquipmentConditionGroupDefinition child = new()
-        {
-            Mode = "any",
-            Conditions = new[] { RecordedLeaf(childPass), RecordedLeaf(childMissing) },
-        };
 
         foreach (
-            EquipmentConditionUnknownModePolicy policy in new[]
+            (string mode, EquipmentConditionResult outerLeaf, EquipmentConditionResult childLeaf, EquipmentConditionOutcome expected, string label) in new[]
             {
-                EquipmentConditionUnknownModePolicy.FailGroup,
-                EquipmentConditionUnknownModePolicy.CombineAsAll,
+                ("all", EquipmentConditionResult.Fail, EquipmentConditionResult.Pass, EquipmentConditionOutcome.Fail, "F 决定 all"),
+                ("any", EquipmentConditionResult.Fail, EquipmentConditionResult.Pass, EquipmentConditionOutcome.Pass, "子组 P 决定 any"),
+                ("all", EquipmentConditionResult.Pass, EquipmentConditionResult.Fail, EquipmentConditionOutcome.Unavailable, "all 无确定 F"),
+                ("any", EquipmentConditionResult.Fail, EquipmentConditionResult.Fail, EquipmentConditionOutcome.Unavailable, "any 无确定 P"),
             }
         )
         {
-            foreach ((string mode, bool expected) in new[] { ("all", false), ("any", true) })
+            var leafResults = new Dictionary<CompareFactConditionPayloadDefinition, (int Index, EquipmentConditionResult Result)>
             {
-                EquipmentConditionGroupDefinition outer = new()
+                [outerDecided] = (0, outerLeaf),
+                [outerMissing] = (1, EquipmentConditionResult.Unavailable("missing-a")),
+                [childDecided] = (2, childLeaf),
+                [childMissing] = (3, EquipmentConditionResult.Unavailable("missing-b")),
+            };
+            EquipmentConditionGroupDefinition outer = new()
+            {
+                Mode = mode,
+                Conditions = new[] { RecordedLeaf(outerDecided), RecordedLeaf(outerMissing) },
+                Groups = new[]
                 {
-                    Mode = mode,
-                    Conditions = new[] { RecordedLeaf(outerFail), RecordedLeaf(outerMissing) },
-                    Groups = new[] { child },
-                };
-                var leaf = new RecordingLeafEvaluator(leafResults, new List<int>());
-                bool passed = EquipmentAbilityConditionRules.GroupPasses(outer, policy, ref leaf);
-                _test.Eq(passed, expected, $"{policy} 外层 {mode}：结果。");
-                _test.Eq(
-                    string.Join(",", leaf.ReadOrder),
-                    "0,1,2,3",
-                    $"{policy} 外层 {mode}：完整按序读取，先 conditions 后子组。"
-                );
+                    new EquipmentConditionGroupDefinition
+                    {
+                        Mode = "any",
+                        Conditions = new[] { RecordedLeaf(childDecided), RecordedLeaf(childMissing) },
+                    },
+                },
+            };
+            var leaf = new RecordingLeafEvaluator(leafResults, new List<int>());
+            var diagnostics = new List<EquipmentConditionDiagnostic>();
+            EquipmentConditionResult result = EquipmentAbilityConditionRules.Evaluate(outer, ref leaf, diagnostics);
+            _test.Eq(result.Outcome, expected, $"外层 {mode}（{label}）：结果。");
+            _test.Eq(string.Join(",", leaf.ReadOrder), "0,1,2,3", $"外层 {mode}（{label}）：完整按序读取，先 conditions 后子组。");
+            _test.Eq(
+                string.Join(";", diagnostics.Select(diagnostic => $"{diagnostic.Reason}@{diagnostic.Path}")),
+                "missing-a@conditions/1/payload;missing-b@groups/0/conditions/1/payload",
+                $"外层 {mode}（{label}）：诊断按 authored 顺序并带组内路径。"
+            );
+            if (expected == EquipmentConditionOutcome.Unavailable)
+            {
+                _test.Eq(result.Reason, "missing-a", $"外层 {mode}（{label}）：主原因取首个不可读取项。");
+                _test.Eq(result.Path, "conditions/1/payload", $"外层 {mode}（{label}）：主原因路径。");
             }
         }
 
-        EquipmentConditionGroupDefinition unknownMode = new()
+        var unknownResults = new Dictionary<CompareFactConditionPayloadDefinition, (int Index, EquipmentConditionResult Result)>
         {
-            Mode = "xor",
-            Conditions = new[] { RecordedLeaf(childPass) },
+            [childDecided] = (0, EquipmentConditionResult.Pass),
         };
-        var reactionLeaf = new RecordingLeafEvaluator(leafResults, new List<int>());
-        _test.False(
-            EquipmentAbilityConditionRules.GroupPasses(
-                unknownMode,
-                EquipmentConditionUnknownModePolicy.FailGroup,
-                ref reactionLeaf
-            ),
-            "B† reaction 策略下未知 mode 失败。"
+        var unknownLeaf = new RecordingLeafEvaluator(unknownResults, new List<int>());
+        EquipmentConditionResult unknown = EquipmentAbilityConditionRules.Evaluate(
+            new EquipmentConditionGroupDefinition
+            {
+                Mode = "xor",
+                Negate = true,
+                Conditions = new[] { RecordedLeaf(childDecided) },
+            },
+            ref unknownLeaf
         );
-        _test.Eq(reactionLeaf.ReadOrder.Count, 0, "B† reaction 策略下未知 mode 不读取叶子。");
-        var availabilityLeaf = new RecordingLeafEvaluator(leafResults, new List<int>());
-        _test.True(
-            EquipmentAbilityConditionRules.GroupPasses(
-                unknownMode,
-                EquipmentConditionUnknownModePolicy.CombineAsAll,
-                ref availabilityLeaf
-            ),
-            "B† availability/overlay 策略下未知 mode 按 all 组合。"
-        );
-        _test.Eq(string.Join(",", availabilityLeaf.ReadOrder), "2", "按 all 组合时读取叶子。");
+        _test.Eq(unknown.Outcome, EquipmentConditionOutcome.Unavailable, "未知 mode 为 Unavailable，negate 不改变。");
+        _test.Eq(unknown.Reason, EquipmentAbilityConditionRules.ReasonUnknownMode, "未知 mode 的原因码。");
+        _test.Eq(string.Join(",", unknownLeaf.ReadOrder), "0", "未知 mode 仍读取其叶子。");
     }
+
+    // EA-F01: complete three-valued truth table for two-leaf all/any, negate, and the same
+    // pairs nested as a child group under an outer all/any/negate.
+    private void TestTriStateTruthTable()
+    {
+        var values = new (char Name, EquipmentConditionResult Result)[]
+        {
+            ('P', EquipmentConditionResult.Pass),
+            ('F', EquipmentConditionResult.Fail),
+            ('U', EquipmentConditionResult.Unavailable("u")),
+        };
+        const string all = "P,F,U,F,F,F,U,F,U";
+        const string any = "P,P,P,P,F,U,P,U,U";
+        foreach ((string mode, string expected) in new[] { ("all", all), ("any", any) })
+        {
+            var actual = new List<string>();
+            var nestedActual = new List<string>();
+            foreach ((char _, EquipmentConditionResult first) in values)
+            {
+                foreach ((char _, EquipmentConditionResult second) in values)
+                {
+                    actual.Add(OutcomeName(EvaluatePair(mode, first, second, nested: false)));
+                    nestedActual.Add(OutcomeName(EvaluatePair(mode, first, second, nested: true)));
+                }
+            }
+            _test.Eq(string.Join(",", actual), expected, $"二叶 {mode} 真值表（PP,PF,PU,FP,FF,FU,UP,UF,UU）。");
+            _test.Eq(string.Join(",", nestedActual), expected, $"二叶 {mode} 作为子组时结果不变。");
+        }
+        foreach ((char name, EquipmentConditionResult result) in values)
+        {
+            EquipmentConditionResult negated = EvaluateSingle(result, negate: true);
+            _test.Eq(OutcomeName(negated), name switch { 'P' => "F", 'F' => "P", _ => "U" }, $"negate {name}。");
+        }
+        // Outer negate over a child any[F,U] (U) stays U; over all[P,P] fails.
+        _test.Eq(OutcomeName(EvaluatePair("any", values[1].Result, values[2].Result, nested: true, outerNegate: true)), "U", "negate(any[F,U]) 仍为 U。");
+        _test.Eq(OutcomeName(EvaluatePair("all", values[0].Result, values[0].Result, nested: true, outerNegate: true)), "F", "negate(all[P,P]) 为 F。");
+    }
+
+    private EquipmentConditionResult EvaluatePair(
+        string mode,
+        EquipmentConditionResult first,
+        EquipmentConditionResult second,
+        bool nested,
+        bool outerNegate = false
+    )
+    {
+        CompareFactConditionPayloadDefinition a = new();
+        CompareFactConditionPayloadDefinition b = new();
+        var results = new Dictionary<CompareFactConditionPayloadDefinition, (int Index, EquipmentConditionResult Result)>
+        {
+            [a] = (0, first),
+            [b] = (1, second),
+        };
+        EquipmentConditionGroupDefinition pair = new()
+        {
+            Mode = mode,
+            Conditions = new[] { RecordedLeaf(a), RecordedLeaf(b) },
+        };
+        EquipmentConditionGroupDefinition group = nested
+            ? new EquipmentConditionGroupDefinition { Mode = "all", Negate = outerNegate, Groups = new[] { pair } }
+            : pair;
+        var leaf = new RecordingLeafEvaluator(results, new List<int>());
+        return EquipmentAbilityConditionRules.Evaluate(group, ref leaf);
+    }
+
+    private EquipmentConditionResult EvaluateSingle(EquipmentConditionResult value, bool negate)
+    {
+        CompareFactConditionPayloadDefinition a = new();
+        var results = new Dictionary<CompareFactConditionPayloadDefinition, (int Index, EquipmentConditionResult Result)>
+        {
+            [a] = (0, value),
+        };
+        var leaf = new RecordingLeafEvaluator(results, new List<int>());
+        return EquipmentAbilityConditionRules.Evaluate(
+            new EquipmentConditionGroupDefinition { Mode = "all", Negate = negate, Conditions = new[] { RecordedLeaf(a) } },
+            ref leaf
+        );
+    }
+
+    private static string OutcomeName(EquipmentConditionResult result) =>
+        result.Outcome switch
+        {
+            EquipmentConditionOutcome.Pass => "P",
+            EquipmentConditionOutcome.Fail => "F",
+            _ => "U",
+        };
 
     // Shared comparison and arithmetic owned by EquipmentAbilityConditionRules; the
     // production HP and state values are covered through both evaluators in EA-F04.
@@ -208,7 +303,7 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             new EquipmentAbilityFactQueryDefinition
             {
                 QueryKind = "fact",
-                FactId = "equipment_ability_state",
+                FactId = EquipmentAbilityFactKind.EquipmentAbilityState,
                 Aggregation = aggregation,
                 IntLiteral = intLiteral,
             },
@@ -221,16 +316,16 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         new()
         {
             ConditionId = "condition.recorded",
-            Kind = "compare_fact",
+            Kind = EquipmentAbilityConditionKind.CompareFact,
             PayloadDefinition = payload,
         };
 
     private readonly struct RecordingLeafEvaluator : IEquipmentConditionLeafEvaluator
     {
-        private readonly Dictionary<CompareFactConditionPayloadDefinition, (int Index, bool Passed)> _results;
+        private readonly Dictionary<CompareFactConditionPayloadDefinition, (int Index, EquipmentConditionResult Result)> _results;
 
         internal RecordingLeafEvaluator(
-            Dictionary<CompareFactConditionPayloadDefinition, (int Index, bool Passed)> results,
+            Dictionary<CompareFactConditionPayloadDefinition, (int Index, EquipmentConditionResult Result)> results,
             List<int> readOrder
         )
         {
@@ -240,16 +335,18 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
 
         internal List<int> ReadOrder { get; }
 
-        public bool CompareFact(CompareFactConditionPayloadDefinition payload)
+        public EquipmentConditionResult CompareFact(CompareFactConditionPayloadDefinition payload)
         {
-            (int index, bool passed) = _results[payload];
+            (int index, EquipmentConditionResult result) = _results[payload];
             ReadOrder.Add(index);
-            return passed;
+            return result;
         }
 
-        public bool HasStatus(HasStatusConditionPayloadDefinition payload) => false;
+        public EquipmentConditionResult HasStatus(HasStatusConditionPayloadDefinition payload) =>
+            EquipmentConditionResult.Fail;
 
-        public bool HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) => false;
+        public EquipmentConditionResult HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
+            EquipmentConditionResult.Fail;
     }
 
     // EA-F04: the shared facts read the same normal values in reactions, granted availability
@@ -295,7 +392,7 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             new EquipmentAbilityFactQueryDefinition
             {
                 QueryKind = "fact",
-                FactId = "summoned_unit_count",
+                FactId = EquipmentAbilityFactKind.SummonedUnitCount,
                 Subject = "source",
                 BindingId = BindingId,
                 StateKey = SummonStateKey,
@@ -333,7 +430,7 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             new EquipmentAbilityFactQueryDefinition
             {
                 QueryKind = "fact",
-                FactId = "equipment_ability_state",
+                FactId = EquipmentAbilityFactKind.EquipmentAbilityState,
                 Subject = "source",
                 BindingId = BindingId,
                 StateKey = ChargeStateKey,
@@ -348,13 +445,13 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             new EquipmentAbilityConditionDefinition
             {
                 ConditionId = "condition.environment_ash",
-                Kind = "compare_fact",
+                Kind = EquipmentAbilityConditionKind.CompareFact,
                 PayloadDefinition = new CompareFactConditionPayloadDefinition
                 {
                     Left = new EquipmentAbilityFactQueryDefinition
                     {
                         QueryKind = "fact",
-                        FactId = "battle_environment_tag",
+                        FactId = EquipmentAbilityFactKind.BattleEnvironmentTag,
                         Subject = "source",
                         ValueKind = "string_name_set",
                     },
@@ -383,20 +480,6 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             "battle_environment_tag [night] contains ash",
             fixture => fixture.SetEnvironmentTags("night"),
             expectedMitigation: false
-        );
-    }
-
-    // B† (stage 1 keeps, stage 3b replaces with Unavailable on both sides): without an
-    // attribute snapshot the reaction reads max HP as 1, so HP 100 clamps to 10000bp,
-    // while granted availability fails the same condition.
-    private void TestMissingAttributeSnapshotDivergence()
-    {
-        AssertBoth(
-            Group("all", false, Compare(IntFact("hp_percent_bp"), "eq", 10000)),
-            true,
-            false,
-            "B† hp_percent_bp 无属性快照：reaction 按 max=1 钳制为 10000，availability 失败",
-            fixture => fixture.Holder.attribute_snapshot = null
         );
     }
 
@@ -438,6 +521,64 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             );
         }
     }
+
+    // A value_kind=bool literal compares by its bool_literal (1/0). Before the fix both
+    // evaluators read int_literal (0), so `is_opposing_faction eq true` only passed for
+    // same-faction targets.
+    private void TestBoolLiteralReadsItsBoolField()
+    {
+        AssertBoth(
+            Group("all", false, CompareQueries(
+                new EquipmentAbilityFactQueryDefinition
+                {
+                    QueryKind = "fact",
+                    FactId = EquipmentAbilityFactKind.IsOpposingFaction,
+                    Subject = "target",
+                    ValueKind = "bool",
+                },
+                "eq",
+                BoolLiteral(true)
+            )),
+            true,
+            false,
+            "is_opposing_faction(敌对) eq bool:true；availability 不支持该 fact"
+        );
+        AssertBoth(
+            Group("all", false, CompareQueries(BoolLiteral(true), "eq", IntLiteralQuery(1))),
+            true,
+            true,
+            "bool:true eq int:1"
+        );
+        AssertBoth(
+            Group("all", false, CompareQueries(BoolLiteral(false), "eq", IntLiteralQuery(0))),
+            true,
+            true,
+            "bool:false eq int:0"
+        );
+    }
+
+    private static EquipmentAbilityConditionDefinition CompareQueries(
+        EquipmentAbilityFactQueryDefinition left,
+        string compare,
+        EquipmentAbilityFactQueryDefinition right
+    ) =>
+        new()
+        {
+            ConditionId = $"condition.{left.FactId}.{compare}.query",
+            Kind = EquipmentAbilityConditionKind.CompareFact,
+            PayloadDefinition = new CompareFactConditionPayloadDefinition
+            {
+                Left = left,
+                Compare = compare,
+                Right = right,
+            },
+        };
+
+    private static EquipmentAbilityFactQueryDefinition BoolLiteral(bool value) =>
+        new() { QueryKind = "literal", ValueKind = "bool", BoolLiteral = value };
+
+    private static EquipmentAbilityFactQueryDefinition IntLiteralQuery(int value) =>
+        new() { QueryKind = "literal", ValueKind = "int", IntLiteral = value };
 
     private void AssertFactEquals(
         string label,
@@ -498,6 +639,96 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         }
     }
 
+    private void TestAttackCheckSkillIdentity()
+    {
+        const string expectedSkill = "fact_attack_allowed";
+        const string checkedStatus = "fact_checked_stacks";
+        var condition = Group("all", false, new EquipmentAbilityConditionDefinition
+        {
+            ConditionId = "condition.attack_skill", Kind = EquipmentAbilityConditionKind.CompareFact,
+            PayloadDefinition = new CompareFactConditionPayloadDefinition
+            {
+                Left = new EquipmentAbilityFactQueryDefinition
+                    { QueryKind = "fact", FactId = EquipmentAbilityFactKind.SkillId, ValueKind = "string_name" },
+                Compare = "eq",
+                Right = new EquipmentAbilityFactQueryDefinition
+                    { QueryKind = "literal", ValueKind = "string_name", StringNameLiteral = expectedSkill },
+            },
+        });
+        foreach (bool gateReaction in new[] { true, false })
+        {
+            EquipmentConditionGroupDefinition reactionGate = gateReaction ? condition : null;
+            EquipmentConditionGroupDefinition actionGate = gateReaction ? null : condition;
+            var reactions = new[]
+            {
+                new EquipmentAbilityReactionDefinition
+                {
+                    ReactionId = "reaction.attack_query", Trigger = EquipmentAbilityTriggerKind.OnHit,
+                    Timing = EquipmentAbilityTimingKind.BeforeHit, ConditionGroup = reactionGate,
+                    Actions = new[]
+                    {
+                        new EquipmentAbilityActionDefinition
+                        {
+                            ActionId = "action.skill_agility", Kind = EquipmentAbilityActionKind.AttackRollBonus, ConditionGroup = actionGate,
+                            PayloadDefinition = new AttackRollBonusActionPayloadDefinition
+                                { AttributeModifierId = "agility_modifier", TargetSelector = "target" },
+                        },
+                        new EquipmentAbilityActionDefinition
+                        {
+                            ActionId = "action.skill_advantage", Kind = EquipmentAbilityActionKind.AttackRollAdvantage, ConditionGroup = actionGate,
+                            PayloadDefinition = new AttackRollAdvantageActionPayloadDefinition
+                                { Mode = "advantage", TargetSelector = "target" },
+                        },
+                    },
+                },
+                new EquipmentAbilityReactionDefinition
+                {
+                    ReactionId = "reaction.attack_checked", Trigger = EquipmentAbilityTriggerKind.OnAttackCheck,
+                    Timing = EquipmentAbilityTimingKind.AfterAttackCheck, ConditionGroup = reactionGate,
+                    Actions = new[]
+                    {
+                        new EquipmentAbilityActionDefinition
+                        {
+                            ActionId = "action.skill_checked", Kind = EquipmentAbilityActionKind.ConsumeStatusStacks, ConditionGroup = actionGate,
+                            PayloadDefinition = new ConsumeStatusStacksActionPayloadDefinition
+                                { TargetSelector = "source", StatusId = checkedStatus, Count = 1 },
+                        },
+                    },
+                },
+            };
+            using FactFixture fixture = FactFixture.Create(Array.Empty<EquipmentAbilityActionDefinition>(), null, reactions);
+            fixture.Holder.attribute_snapshot.SetValue("agility_modifier", 7);
+            fixture.GiveStatus(fixture.Holder, checkedStatus, 3, fixture.Holder);
+            foreach (string skillId in new[] { expectedSkill, "fact_attack_other", "" })
+            {
+                var query = new BattleAttackCheckPolicyContext
+                {
+                    battle_state = fixture.State, attacker = fixture.Holder, target = fixture.Target,
+                    skill_definition = skillId.Length == 0 ? null : TestSkillDefinitionProjection.BuildSkill(skillId),
+                    check_route = "preview", delivery_kind = BattleAttackDeliveryKind.MeleeWeapon,
+                };
+                var modifiers = fixture.Runtime._equipment_ability_runtime_service.AttackCheckQuery
+                    .CollectAttackRollModifierCandidates(query);
+                bool match = skillId == expectedSkill;
+                _test.Eq(modifiers.Count(m => m.applies_to == "attack_roll" && m.modifier_delta == 7), match ? 1 : 0,
+                    $"skill_id {skillId} reactionGate={gateReaction}：敏捷加值只作用于指定技能。");
+                _test.Eq(modifiers.Count(m => m.applies_to == "attack_advantage"), match ? 1 : 0,
+                    $"skill_id {skillId} reactionGate={gateReaction}：ungated lane使用同一真实技能事实。");
+                int before = fixture.Stacks(fixture.Holder, checkedStatus);
+                fixture.Runtime._equipment_ability_runtime_service.ResolveAttackCheck(new BattleEquipmentAbilityAttackCheckContext
+                {
+                    SourceUnit = fixture.Holder, TargetUnit = fixture.Target, BattleState = fixture.State,
+                    SkillId = skillId, AttackSucceeded = true,
+                });
+                _test.Eq(fixture.Stacks(fixture.Holder, checkedStatus), before - (match ? 1 : 0),
+                    $"skill_id {skillId} reactionGate={gateReaction}：正式after_attack_check只消费匹配技能状态。");
+            }
+        }
+        foreach (string laneId in new[] { "attack_roll_query.gated", "attack_roll_query.ungated", "attack_check" })
+            _test.True(EquipmentAbilitySupportContract.Lanes.Single(lane => lane.LaneId == laneId)
+                .CapturedEventFacts.Contains("skill_id"), $"{laneId}公开已经接通的skill_id事实。");
+    }
+
     private static EquipmentConditionGroupDefinition Group(
         string mode,
         bool negate = false,
@@ -519,7 +750,7 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         new()
         {
             ConditionId = $"condition.{left.FactId}.{compare}.{literal}",
-            Kind = "compare_fact",
+            Kind = EquipmentAbilityConditionKind.CompareFact,
             PayloadDefinition = new CompareFactConditionPayloadDefinition
             {
                 Left = left,
@@ -537,7 +768,7 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         new()
         {
             QueryKind = "fact",
-            FactId = factId,
+            FactId = ParseTestFact(factId),
             Subject = "source",
             StatusId = statusId,
             ValueKind = "int",
@@ -551,7 +782,7 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
         new()
         {
             ActionId = actionId,
-            Kind = "apply_status",
+            Kind = EquipmentAbilityActionKind.ApplyStatus,
             PayloadDefinition = payload,
             ConditionGroup = condition,
         };
@@ -600,14 +831,15 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
 
         internal static FactFixture Create(
             EquipmentAbilityActionDefinition[] actions,
-            EquipmentConditionGroupDefinition availability
+            EquipmentConditionGroupDefinition availability,
+            EquipmentAbilityReactionDefinition[] replacementReactions = null
         )
         {
             var binding = new EquipmentAbilityBindingDefinition
             {
                 BindingId = BindingId,
                 TraitId = "trait.fact_contract",
-                Reactions = new[]
+                Reactions = replacementReactions ?? new[]
                 {
                     new EquipmentAbilityReactionDefinition
                     {
@@ -627,7 +859,7 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = MitigationActionId,
-                                Kind = BattleEquipmentAbilityRuntimeService.ActionKindGrantMitigationTier,
+                                Kind = EquipmentAbilityActionKind.GrantMitigationTier,
                                 PayloadDefinition = new GrantMitigationTierActionPayloadDefinition
                                 {
                                     TargetSelector = "holder",
@@ -780,7 +1012,7 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
 
         internal void SetChargeState(int value)
         {
-            StringName chargeKey = BattleEquipmentAbilityStateResolver.BuildBindingStateChargeKey(
+            StringName chargeKey = EquipmentAbilityStateRules.BuildBindingStateChargeKey(
                 new BattleEquipmentAbilitySourceReadView(_source),
                 Binding,
                 ChargeStateKey
@@ -829,4 +1061,9 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             return unit;
         }
     }
+
+    private static EquipmentAbilityFactKind ParseTestFact(string factId) =>
+        EquipmentAbilityKindWire.TryParseFact(factId, out EquipmentAbilityFactKind fact)
+            ? fact
+            : throw new ArgumentException($"Unknown fact '{factId}'.");
 }

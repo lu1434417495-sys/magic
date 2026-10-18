@@ -537,7 +537,7 @@ public partial class run_mark_mirror_status_heal_multiplier_regression : Lifecyc
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = $"action.{bindingId}.mark",
-                                Kind = "mark_target",
+                                Kind = EquipmentAbilityActionKind.MarkTarget,
                                 PayloadDefinition = new MarkTargetActionPayloadDefinition
                                 {
                                     TargetSelector = "target",
@@ -585,7 +585,7 @@ public partial class run_mark_mirror_status_heal_multiplier_regression : Lifecyc
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.mark_multiplier_equipment_heal",
-                                Kind = "heal",
+                                Kind = EquipmentAbilityActionKind.Heal,
                                 PayloadDefinition = new HealActionPayloadDefinition
                                 {
                                     TargetSelector = "target",

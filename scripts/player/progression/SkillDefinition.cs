@@ -612,7 +612,9 @@ public sealed class CombatSkillDefinition
         CombatRearAttackDefinition rearAttack = null,
         BattleGroundPresentationStyle groundPresentationStyle = BattleGroundPresentationStyle.None,
         StringName animationProfileId = null,
-        BattleSpellAttackDeliveryKind attackDeliveryKind = BattleSpellAttackDeliveryKind.NonWeapon
+        BattleSpellAttackDeliveryKind attackDeliveryKind = BattleSpellAttackDeliveryKind.NonWeapon,
+        IReadOnlyList<StringName> requiredTargetCreatureTypeTags = null,
+        bool requireApplicableRecoveryTarget = false
     )
     {
         SkillId = skillId;
@@ -711,6 +713,8 @@ public sealed class CombatSkillDefinition
         ExcludedTargetCreatureTypeTags = SkillDefinitionCollectionFreeze.List(
             excludedTargetCreatureTypeTags
         );
+        RequiredTargetCreatureTypeTags = SkillDefinitionCollectionFreeze.List(requiredTargetCreatureTypeTags);
+        RequireApplicableRecoveryTarget = requireApplicableRecoveryTarget;
     }
 
     public StringName SkillId { get; }
@@ -725,6 +729,7 @@ public sealed class CombatSkillDefinition
     public StringName AreaPattern { get; }
     public int AreaValue { get; }
     public bool RequiresLos { get; }
+    public bool RequireApplicableRecoveryTarget { get; }
     public bool GroundEffectRequireFullArea { get; }
     public bool GroundEffectRequireEmpty { get; }
     public bool GroundEffectRequireTraversable { get; }
@@ -792,6 +797,7 @@ public sealed class CombatSkillDefinition
     public IReadOnlyList<StringName> ExcludedWeaponFamilies { get; }
     public IReadOnlyList<StringName> ExcludedWeaponTypeIds { get; }
     public IReadOnlyList<StringName> ExcludedTargetCreatureTypeTags { get; }
+    public IReadOnlyList<StringName> RequiredTargetCreatureTypeTags { get; }
     public bool RequiresEquippedShield { get; }
     public int MasteryLowHpBonusMultiplier { get; }
     public int MasteryLowHpThresholdPercent { get; }
@@ -1003,7 +1009,9 @@ public sealed class CombatSkillDefinition
             RearAttack,
             GroundPresentationStyle,
             AnimationProfileId,
-            AttackDeliveryKind
+            AttackDeliveryKind,
+            RequiredTargetCreatureTypeTags,
+            RequireApplicableRecoveryTarget
         );
 
     internal CombatSkillDefinition WithArea(StringName areaPattern, int areaValue) =>
@@ -1087,7 +1095,9 @@ public sealed class CombatSkillDefinition
             RearAttack,
             GroundPresentationStyle,
             AnimationProfileId,
-            AttackDeliveryKind
+            AttackDeliveryKind,
+            RequiredTargetCreatureTypeTags,
+            RequireApplicableRecoveryTarget
         );
 
     public int GetFumbleProtectionLimit(int skillLevel)
@@ -1388,6 +1398,11 @@ public sealed class CombatWeightedStatusOutcomeDefinition
 
 }
 
+public sealed record CombatAdditionalStatusApplicationDefinition(
+    StringName StatusId,
+    int DurationTu
+);
+
 public sealed class CombatEffectDefinition
 {
     public CombatEffectDefinition(
@@ -1588,7 +1603,13 @@ public sealed class CombatEffectDefinition
         bool incomingAttackRollDisadvantage = false,
         bool lockFacing = false,
         bool consumeAfterNormalTurn = false,
-        CombatStatusReapplicationPolicy statusReapplicationPolicy = CombatStatusReapplicationPolicy.Refresh
+        CombatStatusReapplicationPolicy statusReapplicationPolicy = CombatStatusReapplicationPolicy.Refresh,
+        int healMaxHpPercent = 0,
+        StringName mitigationBypassRequiredTraitId = default,
+        StringName requiredActualHpLossDamageTag = default,
+        StringName dispelRequiredSaveTag = default,
+        IReadOnlyList<CombatAdditionalStatusApplicationDefinition> additionalStatusApplications = null,
+        bool selfSaveBeforeTimelineTick = false
     )
     {
         EffectType = effectType;
@@ -1602,6 +1623,9 @@ public sealed class CombatEffectDefinition
         SaveFailureStatusId = saveFailureStatusId;
         SaveFailureStatusOutcomes = SkillDefinitionCollectionFreeze.List(
             saveFailureStatusOutcomes
+        );
+        AdditionalStatusApplications = SkillDefinitionCollectionFreeze.List(
+            additionalStatusApplications
         );
         TerrainEffectId = terrainEffectId;
         TerrainContactMode = terrainContactMode;
@@ -1682,6 +1706,8 @@ public sealed class CombatEffectDefinition
         Power = power;
         HealToHpPercentFloor = healToHpPercentFloor;
         HealMissingHpPercent = healMissingHpPercent;
+        HealMaxHpPercent = healMaxHpPercent;
+        SelfSaveBeforeTimelineTick = selfSaveBeforeTimelineTick;
         MaxAffectedTargets = maxAffectedTargets;
         ExcludeSource = excludeSource;
         TargetOrder = ProgressionDataUtils.to_string_name(targetOrder);
@@ -1726,6 +1752,9 @@ public sealed class CombatEffectDefinition
         MitigationBypassTiers = SkillDefinitionCollectionFreeze.List(
             mitigationBypassTiers
         );
+        MitigationBypassRequiredTraitId = ProgressionDataUtils.to_string_name(
+            mitigationBypassRequiredTraitId
+        );
         UseWeaponPhysicalDamageTag = useWeaponPhysicalDamageTag;
         ResolveAsWeaponAttack = resolveAsWeaponAttack;
         StopOnMiss = stopOnMiss;
@@ -1740,6 +1769,12 @@ public sealed class CombatEffectDefinition
         RemoveBeneficial = removeBeneficial;
         RemoveBeneficialFromEnemies = removeBeneficialFromEnemies;
         RequireDamageApplied = requireDamageApplied;
+        RequiredActualHpLossDamageTag = ProgressionDataUtils.to_string_name(
+            requiredActualHpLossDamageTag
+        );
+        DispelRequiredSaveTag = ProgressionDataUtils.to_string_name(
+            dispelRequiredSaveTag
+        );
         MaxStatusRemoved = maxStatusRemoved;
         MinHpAfterDamage = minHpAfterDamage;
         DeathPreventionPriority = deathPreventionPriority;
@@ -1909,6 +1944,8 @@ public sealed class CombatEffectDefinition
     public int Power { get; }
     public int HealToHpPercentFloor { get; }
     public int HealMissingHpPercent { get; }
+    public int HealMaxHpPercent { get; }
+    public bool SelfSaveBeforeTimelineTick { get; }
     public int MaxAffectedTargets { get; }
     public bool ExcludeSource { get; }
     public StringName TargetOrder { get; }
@@ -1951,6 +1988,7 @@ public sealed class CombatEffectDefinition
     public IReadOnlyList<StringName> DamageTags { get; }
     public IReadOnlyList<StringName> MitigationBypassDamageTags { get; }
     public IReadOnlyList<StringName> MitigationBypassTiers { get; }
+    public StringName MitigationBypassRequiredTraitId { get; }
     public bool UseWeaponPhysicalDamageTag { get; }
     public bool ResolveAsWeaponAttack { get; }
     public bool StopOnMiss { get; }
@@ -1963,6 +2001,8 @@ public sealed class CombatEffectDefinition
     public bool RemoveBeneficial { get; }
     public bool RemoveBeneficialFromEnemies { get; }
     public bool RequireDamageApplied { get; }
+    public StringName RequiredActualHpLossDamageTag { get; }
+    public StringName DispelRequiredSaveTag { get; }
     public int MaxStatusRemoved { get; }
     public int MinHpAfterDamage { get; }
     public int DeathPreventionPriority { get; }
@@ -2024,6 +2064,7 @@ public sealed class CombatEffectDefinition
     public IReadOnlyList<EquipmentSlotWeightDefinition> EquipmentDurabilitySlotWeights { get; }
     public IReadOnlyList<CombatDamageSegmentDefinition> ExtraDamageSegments { get; }
     public IReadOnlyList<CombatTargetDamageMultiplierRuleDefinition> TargetDamageMultiplierRules { get; }
+    public IReadOnlyList<CombatAdditionalStatusApplicationDefinition> AdditionalStatusApplications { get; }
     public StringName PathStepAreaPattern { get; }
     internal BattleAreaPattern PathStepAreaPatternKind =>
         BattleTypedNames.ToAreaPattern(PathStepAreaPattern);
@@ -2274,6 +2315,12 @@ public sealed class CombatEffectDefinition
             lockFacing: LockFacing,
             consumeAfterNormalTurn: ConsumeAfterNormalTurn,
             statusReapplicationPolicy: StatusReapplicationPolicy,
+            healMaxHpPercent: HealMaxHpPercent,
+            mitigationBypassRequiredTraitId: MitigationBypassRequiredTraitId,
+            requiredActualHpLossDamageTag: RequiredActualHpLossDamageTag,
+            dispelRequiredSaveTag: DispelRequiredSaveTag,
+            additionalStatusApplications: AdditionalStatusApplications,
+            selfSaveBeforeTimelineTick: SelfSaveBeforeTimelineTick,
             breakOnPositiveDamage: BreakOnPositiveDamage,
             onRemovedStatusId: OnRemovedStatusId,
             onRemovedStatusSaveImmunityTags: OnRemovedStatusSaveImmunityTags,
@@ -2489,6 +2536,12 @@ public sealed class CombatEffectDefinition
             lockFacing: LockFacing,
             consumeAfterNormalTurn: ConsumeAfterNormalTurn,
             statusReapplicationPolicy: StatusReapplicationPolicy,
+            healMaxHpPercent: HealMaxHpPercent,
+            mitigationBypassRequiredTraitId: MitigationBypassRequiredTraitId,
+            requiredActualHpLossDamageTag: RequiredActualHpLossDamageTag,
+            dispelRequiredSaveTag: DispelRequiredSaveTag,
+            additionalStatusApplications: AdditionalStatusApplications,
+            selfSaveBeforeTimelineTick: SelfSaveBeforeTimelineTick,
             breakOnPositiveDamage: BreakOnPositiveDamage,
             onRemovedStatusId: OnRemovedStatusId,
             onRemovedStatusSaveImmunityTags: OnRemovedStatusSaveImmunityTags,

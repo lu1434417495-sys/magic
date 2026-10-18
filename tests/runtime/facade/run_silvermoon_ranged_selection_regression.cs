@@ -15,6 +15,7 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
         {
             TestFocusSelectionSubmitsTypedCommand();
             TestScatterSelectionAndConfirmationSubmitTypedTargets();
+            TestScatterTargetCoordsHideUnknownSelectedUnit();
             TestMultiTargetAnchorHoverPreservesQueuedTargets();
             TestGroundAnchorAndScatterHoverPreserveQueuedArea();
             TestVariantSkillSyncClearsUnavailableAugment();
@@ -233,6 +234,56 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
             remainingBefore - 1,
             "散射实际执行应只消耗一次共享齐射额度。"
         );
+    }
+
+    private void TestScatterTargetCoordsHideUnknownSelectedUnit()
+    {
+        BattleUnitState anchor = SilvermoonSetTestFixture.Enemy(
+            "silvermoon_hidden_anchor",
+            coord: new Vector2I(4, 3)
+        );
+        BattleUnitState concealed = SilvermoonSetTestFixture.Enemy(
+            "silvermoon_hidden_scatter",
+            coord: new Vector2I(5, 3)
+        );
+        using var fixture = new SelectionFixture(anchor, concealed);
+        fixture.SelectSkill("basic_attack");
+        fixture.Selection.SetSelectedEquipmentRangedAugmentMode(
+            BattleEquipmentRangedAugmentMode.Scatter
+        );
+        fixture.Selection.AttemptBattleMoveTo(anchor.GetAnchorCoord());
+        fixture.Selection.AttemptBattleMoveTo(concealed.GetAnchorCoord());
+        _test.True(
+            fixture.Port.SelectionState.selected_equipment_ranged_augment_target_unit_ids
+                .Contains(concealed.unit_id),
+            "夹具应先在可见时预选散射次目标。"
+        );
+
+        concealed.ConcealmentState.Invisible = new BattleConcealmentSource
+        {
+            SourceKey = "silvermoon_hidden_scatter",
+            ExpiresAtTu = 600,
+        };
+        _test.False(
+            BattleObservationRules.CanTarget(
+                fixture.RuntimeFixture.State,
+                fixture.RuntimeFixture.Runtime.GetGridService(),
+                fixture.RuntimeFixture.Source,
+                concealed
+            ),
+            "隐匿夹具必须使已预选次目标变为未知。"
+        );
+        IReadOnlyList<Vector2I> validCoords =
+            fixture.Selection.GetSelectedBattleSkillValidTargetCoordsSnapshotPlain();
+        IReadOnlyList<Vector2I> selectedCoords =
+            fixture.Selection.GetSelectedBattleSkillTargetCoordsSnapshotPlain();
+        foreach (Vector2I coord in concealed.GetOccupiedCoordsReadViewTyped())
+        {
+            _test.False(validCoords.Contains(coord),
+                "散射有效目标坐标不得泄漏未知隐匿单位位置。 ");
+            _test.False(selectedCoords.Contains(coord),
+                "已预选单位转为未知后，选中坐标也不得泄漏其位置。 ");
+        }
     }
 
     private void TestMultiTargetAnchorHoverPreservesQueuedTargets()

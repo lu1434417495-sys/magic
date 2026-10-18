@@ -402,6 +402,26 @@ internal partial class BattleBarrierService
         return new BattleBarrierPreviewSession(orderedBarrierKeys, barriers);
     }
 
+    // The caller owns a detached command branch. Reuse the normal barrier preview
+    // resolver, then carry only its layer changes into that branch's next random hop.
+    internal bool ResolveDetachedPreviewBarrier(BattleState state, BattleUnitState actor, BattleUnitState target,
+        SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects)
+    {
+        if (state == null || state.LayeredBarrierStore.Count == 0) return false;
+        if (ReferenceEquals(state, _ResolveRuntime()?._state))
+            throw new InvalidOperationException("Expected damage must own a detached barrier state.");
+        var keys = state.LayeredBarrierStore.SortedKeys();
+        var barriers = new Dictionary<StringName, BattleBarrierInstanceState>();
+        foreach (var key in keys)
+            if (state.LayeredBarrierStore.TryGet(key, out var barrier)) barriers[key] = barrier;
+        var session = new BattleBarrierPreviewSession(keys, barriers);
+        var result = _ResolveProjectedEffectBarrierInteractionResult(actor, actor.GetAnchorCoord(), target.GetAnchorCoord(),
+            target.display_name, skill, effects, null, false, session, previewState: state);
+        foreach (var key in keys)
+            if (session.TryGetBarrier(key, out var barrier)) state.LayeredBarrierStore.Put(key, barrier);
+        return result.Blocked;
+    }
+
     internal BattleBarrierInteractionResult ResolveSkillBarrierInteractionFromCoordResult(
         BattleUnitState sourceUnit,
         Vector2I effectOriginCoord,
@@ -814,7 +834,8 @@ internal partial class BattleBarrierService
         BattleEventBatch batch,
         bool commit,
         BattleBarrierPreviewSession previewSession = null,
-        CombatCastVariantDefinition castVariantDefinition = null
+        CombatCastVariantDefinition castVariantDefinition = null,
+        BattleState previewState = null
     )
     {
         if (_IsProjectedBarrierExempt(skillDefinition))
@@ -859,10 +880,12 @@ internal partial class BattleBarrierService
             {
                 continue;
             }
-            if (!_ProjectedEffectCrossesBarrier(effectOriginCoord, targetCoord, barrier))
+            var barrierCoords = BattleBarrierBoundaryRules.GetBarrierCoords(previewState ?? runtime._state,
+                runtime.GetGridService(), barrier);
+            if (!BattleBarrierGeometryService.LineCrossesBarrierArea(effectOriginCoord, targetCoord, barrierCoords))
                 continue;
             Vector2? blockedCoord = BattleBarrierGeometryService.FirstBoundaryCrossingPoint(
-                effectOriginCoord, targetCoord, _GetBarrierCoords(barrier));
+                effectOriginCoord, targetCoord, barrierCoords);
             var activeLayer = _GetActiveLayer(barrier);
             if (activeLayer == null)
                 continue;

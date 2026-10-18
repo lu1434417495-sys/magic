@@ -56,7 +56,8 @@ public partial class BattleDamageResolver
         bool Subtract,
         IReadOnlyList<StringName> MitigationBypassDamageTags,
         IReadOnlyList<StringName> MitigationBypassTiers,
-        string SourceKey = ""
+        string SourceKey = "",
+        StringName DamageSourceGroup = default
     );
 
     private static DicePoolRollResult FindEquipmentAbilityBonusDamageRoll(
@@ -67,7 +68,7 @@ public partial class BattleDamageResolver
     {
         foreach (EquipmentAbilityTaggedBonusDamageRoll roll in rolls ?? Array.Empty<EquipmentAbilityTaggedBonusDamageRoll>())
         {
-            if (roll.DamageTag == damageTag && roll.Subtract == subtract)
+            if (roll.DamageTag == damageTag && roll.Subtract == subtract && roll.DamageSourceGroup == "")
                 return roll.Roll;
         }
         return DicePoolRollResult.Empty;
@@ -85,7 +86,7 @@ public partial class BattleDamageResolver
         {
             if (
                 roll.DamageTag != ""
-                && roll.DamageTag != primaryDamageTag
+                && (roll.DamageTag != primaryDamageTag || roll.DamageSourceGroup != "")
                 && !roll.Subtract
                 && !DicePoolRollIsEmpty(roll.Roll)
             )
@@ -384,6 +385,7 @@ public partial class BattleDamageResolver
                 mitigationTier
             ),
             MitigationSources = mitigationTierResult.Sources,
+            ImmunityRecoveryTiers = mitigationTierResult.ImmunityRecoveryTiers,
             BaseDamage = baseDamage,
             CriticalHit = criticalHit,
             AddWeaponDice = ShouldAddWeaponDice(effectDefinition),
@@ -596,6 +598,7 @@ public partial class BattleDamageResolver
                 mitigationTier
             ),
             MitigationSources = mitigationTierResult.Sources,
+            ImmunityRecoveryTiers = mitigationTierResult.ImmunityRecoveryTiers,
             BaseDamage = baseDamage,
             CriticalHit = criticalHit,
             AddWeaponDice = false,
@@ -809,6 +812,7 @@ public partial class BattleDamageResolver
                 mitigationTier
             ),
             MitigationSources = mitigationTierResult.Sources,
+            ImmunityRecoveryTiers = mitigationTierResult.ImmunityRecoveryTiers,
             BaseDamage = baseDamage,
             CriticalHit = criticalHit,
             AddWeaponDice = weaponRoll.HasDice,
@@ -959,10 +963,12 @@ public partial class BattleDamageResolver
         DamageEventResult result = new()
         {
             DamageTag = damageTag,
+            DamageSourceGroup = taggedRoll.DamageSourceGroup,
             MitigationTier = AttackEffectResolutionResultReader.ParseMitigationTier(
                 mitigationTier
             ),
             MitigationSources = mitigationTierResult.Sources,
+            ImmunityRecoveryTiers = mitigationTierResult.ImmunityRecoveryTiers,
             BaseDamage = baseDamage,
             CriticalHit = criticalHit,
             AddWeaponDice = false,

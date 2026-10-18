@@ -585,8 +585,16 @@ public partial class run_phoenix_rebirth_single_item_content_regression
         {
             EquipmentAbilityActionDefinition formAction = fatal.SuccessActions[0];
             EquipmentAbilityActionDefinition burstAction = fatal.SuccessActions[1];
-            _test.Eq(formAction.Kind, new StringName("apply_status"), "凤凰蛋应先应用火焰化身。");
-            _test.Eq(burstAction.Kind, new StringName("trigger_skill"), "凤凰蛋应在形态后触发爆发。");
+            _test.Eq(
+                formAction.Kind,
+                EquipmentAbilityActionKind.ApplyStatus,
+                "凤凰蛋应先应用火焰化身。"
+            );
+            _test.Eq(
+                burstAction.Kind,
+                EquipmentAbilityActionKind.TriggerSkill,
+                "凤凰蛋应在形态后触发爆发。"
+            );
 
             ApplyStatusActionPayloadDefinition form =
                 formAction.PayloadDefinition as ApplyStatusActionPayloadDefinition;

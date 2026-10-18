@@ -19,6 +19,7 @@ public enum EquipmentAbilityTriggerKind
     OnDamageRoll,
     OnDamageApplied,
     OnDamageTakenFinalized,
+    OnQualifiedCommandDamage,
     OnHitReceived,
     OnAttackCheck,
     OnTargetMarkExpired,
@@ -190,6 +191,9 @@ public sealed class EquipmentAbilityContentPackDefinition
 
 public sealed record EquipmentAbilityBindingDefinition
 {
+    public IReadOnlyList<EquipmentRetaliationDefinition> Retaliations { get; init; } = Array.Empty<EquipmentRetaliationDefinition>();
+    public IReadOnlyList<EquipmentImmunityRecoveryDefinition> ImmunityRecoveries { get; init; } = Array.Empty<EquipmentImmunityRecoveryDefinition>();
+    public IReadOnlyList<EquipmentMovingAreaDefinition> MovingAreas { get; init; } = Array.Empty<EquipmentMovingAreaDefinition>();
     public StringName BindingId { get; init; } = "";
     public StringName TraitId { get; init; } = "";
     public EquipmentAbilityBindingOverrideMode OverrideMode { get; init; }
@@ -205,12 +209,17 @@ public sealed record EquipmentAbilityBindingDefinition
     public IReadOnlySet<StringName> SupportedEquipmentTypeIds { get; init; } =
         EquipmentAbilityReadOnlySet<StringName>.Empty;
     public StringName ActivationStatusId { get; init; } = "";
+    public int ChargeRangeBonus { get; init; }
     public IReadOnlyList<EquipmentChargeProfileDefinition> ChargeProfiles { get; init; } = Array.Empty<EquipmentChargeProfileDefinition>();
     public IReadOnlyList<EquipmentMeleeBurstDefinition> MeleeBursts { get; init; } = Array.Empty<EquipmentMeleeBurstDefinition>();
     public IReadOnlyList<EquipmentDamageResonanceDefinition> DamageResonances { get; init; } = Array.Empty<EquipmentDamageResonanceDefinition>();
     public IReadOnlyList<EquipmentTemporalProfileDefinition> TemporalProfiles { get; init; } = Array.Empty<EquipmentTemporalProfileDefinition>();
+    public IReadOnlyList<EquipmentStealthProfileDefinition> StealthProfiles { get; init; } = Array.Empty<EquipmentStealthProfileDefinition>();
     public IReadOnlyList<EquipmentExplorationModifierDefinition> ExplorationModifiers { get; init; } = Array.Empty<EquipmentExplorationModifierDefinition>();
     public IReadOnlyList<EquipmentSaveModifierDefinition> SaveModifiers { get; init; } = Array.Empty<EquipmentSaveModifierDefinition>();
+    public IReadOnlyList<EquipmentCheckAuraDefinition> CheckAuras { get; init; } = Array.Empty<EquipmentCheckAuraDefinition>();
+    public IReadOnlyList<EquipmentTemporaryHitPointDefinition> TemporaryHitPoints { get; init; } = Array.Empty<EquipmentTemporaryHitPointDefinition>();
+    public IReadOnlyList<EquipmentDefenseProfileDefinition> DefenseProfiles { get; init; } = Array.Empty<EquipmentDefenseProfileDefinition>();
     public IReadOnlyList<EquipmentAbilityStateSchemaDefinition> StateSchemas { get; init; } =
         Array.Empty<EquipmentAbilityStateSchemaDefinition>();
     public IReadOnlyList<EquipmentAbilityReactionDefinition> Reactions { get; init; } =
@@ -335,7 +344,7 @@ public sealed class EquipmentConditionGroupDefinition
 public sealed class EquipmentAbilityConditionDefinition
 {
     public StringName ConditionId { get; init; } = "";
-    public StringName Kind { get; init; } = "";
+    public EquipmentAbilityConditionKind Kind { get; init; }
     public EquipmentAbilityConditionPayloadDefinition PayloadDefinition { get; init; }
 }
 
@@ -346,6 +355,7 @@ public sealed class HasStatusConditionPayloadDefinition
 {
     public StringName Subject { get; init; } = "";
     public StringName StatusId { get; init; } = "";
+    public bool RequireSourceBindingMatch { get; init; }
 }
 
 public sealed class CompareFactConditionPayloadDefinition
@@ -368,7 +378,8 @@ public sealed class HasEquipmentTagConditionPayloadDefinition
 public sealed class EquipmentAbilityFactQueryDefinition
 {
     public StringName QueryKind { get; init; } = "";
-    public StringName FactId { get; init; } = "";
+    /// <summary><see cref="EquipmentAbilityFactKind.None"/> for literal queries.</summary>
+    public EquipmentAbilityFactKind FactId { get; init; }
     public StringName Subject { get; init; } = "";
     public StringName BindingId { get; init; } = "";
     public StringName StateKey { get; init; } = "";
@@ -386,7 +397,7 @@ public sealed class EquipmentAbilityFactQueryDefinition
 public sealed class EquipmentAbilityActionDefinition
 {
     public StringName ActionId { get; init; } = "";
-    public StringName Kind { get; init; } = "";
+    public EquipmentAbilityActionKind Kind { get; init; }
     public EquipmentAbilityActionPayloadDefinition PayloadDefinition { get; init; }
     public EquipmentConditionGroupDefinition ConditionGroup { get; init; }
     public EquipmentRollGateDefinition RollGate { get; init; }
@@ -397,6 +408,12 @@ public abstract class EquipmentAbilityActionPayloadDefinition { }
 public sealed class AddDamageDiceActionPayloadDefinition
     : EquipmentAbilityActionPayloadDefinition
 {
+    public StringName RequiredTargetStatusAtCommandStart { get; init; } = "";
+    public bool RequireActiveCommand { get; init; }
+    public StringName DamageSourceGroup { get; init; } = "";
+
+    public EquipmentAbilityAmbushDefinition Ambush { get; init; }
+
     public StringName TargetSelector { get; init; } = "";
     public DiceExpressionDefinition Dice { get; init; }
     public StringName DamageType { get; init; } = "";
@@ -404,6 +421,9 @@ public sealed class AddDamageDiceActionPayloadDefinition
         EquipmentAbilityDamageTypeModeContentRules.Explicit;
     public bool RequireWeaponDamage { get; init; } = true;
     public bool AllowEquipmentTriggeredSkill { get; init; }
+    public bool OncePerCommandTarget { get; init; }
+    public bool MeleeOnly { get; init; }
+    public bool RequireChargeOpportunity { get; init; }
     public bool Subtract { get; init; }
     public StringName ReplacementGroupId { get; init; } = "";
     public int ReplacementPriority { get; init; }
@@ -450,6 +470,10 @@ public sealed class HealActionPayloadDefinition
 public sealed class HealFromFactActionPayloadDefinition
     : EquipmentAbilityActionPayloadDefinition
 {
+    public EquipmentHealingCapKind CapKind { get; init; } = EquipmentHealingCapKind.FixedAmount;
+    public int MaxHpPercentBasisPoints { get; init; }
+    public int MinimumCap { get; init; }
+
     public StringName TargetSelector { get; init; } = "";
     public EquipmentAbilityFactQueryDefinition AmountFact { get; init; }
     public int MultiplierPercent { get; init; }
@@ -459,6 +483,10 @@ public sealed class HealFromFactActionPayloadDefinition
 public sealed class AttackRollBonusActionPayloadDefinition
     : EquipmentAbilityActionPayloadDefinition
 {
+    public StringName RequiredTargetStatusAtCommandStart { get; init; } = "";
+    public bool RequireActiveCommand { get; init; }
+    public bool MeleeOnly { get; init; }
+
     public StringName TargetSelector { get; init; } = "";
     public int Bonus { get; init; }
     public StringName AttributeModifierId { get; init; } = "";
@@ -547,6 +575,10 @@ public sealed class LootQuantityMultiplierActionPayloadDefinition
 public sealed class ApplyStatusActionPayloadDefinition
     : EquipmentAbilityActionPayloadDefinition
 {
+    public StringName SaveDcMode { get; init; } = "static";
+    public StringName SaveDcSourceAbility { get; init; } = "";
+    public int SaveDcBonus { get; init; }
+
     public StringName TargetSelector { get; init; } = "";
     public StringName StatusId { get; init; } = "";
     public int DurationTurns { get; init; }
@@ -857,6 +889,7 @@ public sealed class EquipmentGrantedActionDefinition
     public EquipmentAbilityUsagePeriodKind UsagePeriodKind { get; init; } =
         EquipmentAbilityUsagePeriodKind.None;
     public int MaxUsesPerPeriod { get; init; }
+    public StringName UsageGroupId { get; init; } = "";
     public StringName DisplayCategory { get; init; } = "";
     public int DisplayPriority { get; init; }
     public EquipmentConditionGroupDefinition AvailabilityConditions { get; init; }

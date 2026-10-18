@@ -759,6 +759,7 @@ public sealed class EncounterRosterBuilder : IDisposable
             var unitState = new BattleUnitState
             {
                 unit_id = BuildEnemyUnitId(encounterAnchor, globalIndex),
+                CharacterLevel = template?.CreatureLevel ?? 0,
                 enemy_template_id = template != null ? template.TemplateId : new StringName(""),
                 encounter_actor_id = encounterActorId,
                 display_name = ResolveEnemyUnitDisplayName(

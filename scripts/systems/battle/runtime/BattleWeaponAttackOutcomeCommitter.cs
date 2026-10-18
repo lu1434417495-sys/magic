@@ -97,7 +97,8 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
             request.Kind
                 == BattleWeaponAttackOutcomeKind.StandardWeaponSkillAttack
             || request.Kind
-                == BattleWeaponAttackOutcomeKind.Counterattack;
+                == BattleWeaponAttackOutcomeKind.Counterattack
+            || request.Kind == BattleWeaponAttackOutcomeKind.OpportunityAttack;
         if (!isEquipmentReaction && !recordsCombatContribution)
         {
             throw new ArgumentOutOfRangeException(
@@ -142,7 +143,8 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
             causedDefeat,
             request.Kind == BattleWeaponAttackOutcomeKind.Counterattack
                 ? new Godot.StringName("counterattack")
-                : new Godot.StringName("skill"),
+                : request.Kind == BattleWeaponAttackOutcomeKind.OpportunityAttack
+                    ? new Godot.StringName("opportunity_attack") : new Godot.StringName("skill"),
             request.SkillId
         );
     }
@@ -157,6 +159,7 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
                 != BattleWeaponAttackOutcomeKind.StandardWeaponSkillAttack
             && request.Kind
                 != BattleWeaponAttackOutcomeKind.Counterattack
+            && request.Kind != BattleWeaponAttackOutcomeKind.OpportunityAttack
         )
         {
             throw new InvalidOperationException(

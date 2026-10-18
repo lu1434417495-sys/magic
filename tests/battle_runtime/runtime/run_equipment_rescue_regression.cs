@@ -459,7 +459,7 @@ public partial class run_equipment_rescue_regression : LifecycleTestSceneTree
                 {
                     new EquipmentAbilityActionDefinition
                     {
-                        ActionId = "test_rescue_success", Kind = "apply_status",
+                        ActionId = "test_rescue_success", Kind = EquipmentAbilityActionKind.ApplyStatus,
                         PayloadDefinition = new ApplyStatusActionPayloadDefinition
                         {
                             TargetSelector = "source", StatusId = "test_rescue_success",

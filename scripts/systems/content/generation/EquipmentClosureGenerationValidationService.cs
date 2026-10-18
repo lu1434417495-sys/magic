@@ -160,9 +160,10 @@ internal sealed class EquipmentClosureGenerationValidationService
             in imports.EquipmentAbilities.Entries
         )
         {
-            EquipmentAbilityImportVocabularyValidator.Validate(
-                entry.Context,
+            EquipmentAbilityPureContractValidator.Validate(
                 entry.Import,
+                entry.Context.SourceLabel,
+                entry.Context.JsonPointer,
                 diagnostics
             );
         }

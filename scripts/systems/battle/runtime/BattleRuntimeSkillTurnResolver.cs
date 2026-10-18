@@ -110,6 +110,11 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                 "constitution",
                 "constitution"
             );
+            _runtime?._report_formatter?.AppendSaveRerollLogLine(
+                batch,
+                DisplayName(unit_state),
+                petrifiedSave
+            );
             if (petrifiedSave.Success)
             {
                 EraseStatusEffect(unit_state, STATUS_PETRIFIED);
@@ -149,6 +154,11 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                 madnessEntry,
                 "willpower",
                 "willpower"
+            );
+            _runtime?._report_formatter?.AppendSaveRerollLogLine(
+                batch,
+                DisplayName(unit_state),
+                madnessSave
             );
             if (madnessSave.Success)
             {
@@ -578,6 +588,9 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         BattleSkillCastBlockReasonKind blockReason
     )
     {
+        string stealthReason = BattleEquipmentStealthRules.GetBlockReason(_runtime?._state, _runtime?._grid_service,
+            active_unit.UnsafeUnitForReadOnlyRules, skillDefinition?.SkillId ?? Empty);
+        if (stealthReason != "") return stealthReason;
         if (BattleSkillCastBlockReasonKinds.IsBlocked(blockReason))
         {
             return FormatSkillCastBlockReason(active_unit, skillDefinition, blockReason);
@@ -702,6 +715,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         {
             active_unit.SetCooldownTyped(skillDefinition.SkillId, cooldown);
         }
+        _runtime?.OnStealthSkillCommitted(active_unit, skillDefinition, batch);
         return true;
     }
 
@@ -1123,6 +1137,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             targetSlotCount
         );
         BattleUnitState spellSource = active_unit;
+        costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(spellSource, skillDefinition.SkillId, costs.ApCost) };
         var spell = spellSource?.EquipmentSpellCast;
         if (spell == null || spell.SkillId != skillDefinition?.SkillId)
             spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
@@ -1160,6 +1175,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             targetSlotCount
         );
         BattleUnitState spellSource = active_unit.UnsafeUnitForReadOnlyRules;
+        costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(spellSource, skillDefinition.SkillId, costs.ApCost) };
         var spell = spellSource?.EquipmentSpellCast;
         if (spell == null || spell.SkillId != skillDefinition?.SkillId)
             spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
@@ -1786,11 +1802,15 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                 statusEntry.upkeep_resource != ""
                 && statusEntry.upkeep_interval_tu > 0
                 && statusEntry.upkeep_base_cost > 0;
-            int tickDamage = BattleStatusSemanticTable.RollTimelineTickDamage(
+            bool typedDamage = DamageTagContentRules.ToDamageTagKind(statusEntry.damage_tag) != DamageTagKind.Unknown;
+            // Untagged upkeep keeps its established semantics. Typed damage only rolls
+            // when its due tick survives the configured escape check.
+            int tickDamage = typedDamage ? 0 : BattleStatusSemanticTable.RollTimelineTickDamage(
                 statusEntry,
                 RollStatusTimelineDamageDie
             );
-            if (!hasUpkeep && tickDamage <= 0)
+            if (!hasUpkeep && (typedDamage
+                ? BattleStatusSemanticTable.GetTimelineTickDamage(statusEntry) <= 0 : tickDamage <= 0))
             {
                 continue;
             }
@@ -1813,6 +1833,25 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                 && statusEntry.next_tick_at_tu <= tickLimitTu
             )
             {
+                if (statusEntry.self_save_before_timeline_tick && statusEntry.self_save_dc > 0)
+                {
+                    BattleSaveResult escapeSave = _resolve_status_self_save_result(
+                        unit_state,
+                        statusEntry,
+                        statusEntry.self_save_ability,
+                        statusEntry.self_save_tag
+                    );
+                    if (escapeSave.Success)
+                    {
+                        unit_state.EraseStatusEffect(statusEntry.status_id);
+                        AppendLog(
+                            batch,
+                            $"{DisplayName(unit_state)} 挣脱了{BattleStatusSemanticTable.GetDisplayLabel(statusEntry)}。"
+                        );
+                        changed = true;
+                        break;
+                    }
+                }
                 if (hasUpkeep)
                 {
                     int upkeepCost = ResolveMaintainedStatusUpkeepCost(statusEntry);
@@ -1842,10 +1881,28 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                     changed = true;
                 }
                 int previousHp = unit_state.GetCurrentHp();
-                if (tickDamage > 0)
+                int previousShield = unit_state.GetShieldStateTyped().CurrentHp;
+                int previousTemporaryHp = unit_state.GetTemporaryHitPointStateRawTyped().Remaining;
+                if (typedDamage)
+                {
+                    tickDamage = BattleStatusSemanticTable.RollTimelineTickDamage(statusEntry, RollStatusTimelineDamageDie);
+                    tickDamage = BattleStatusSourceContributionState.ApplySpellDamageBonus(
+                        tickDamage, statusEntry.timeline_spell_damage_percent_bonus);
+                    BattleUnitState tickSource = null;
+                    _runtime?._state?.TryGetUnitTyped(statusEntry.source_unit_id, out tickSource);
+                    if (tickDamage > 0)
+                        _runtime?.GetDamageResolver()?.ApplyFrozenStatusSpellDamageToTargetTyped(
+                            unit_state, tickDamage, statusEntry.damage_tag, statusEntry.timeline_ignore_half_resistance,
+                            tickSource, _runtime?._state, statusEntry.timeline_equipment_generated
+                                ? BattleDamageOriginKind.EquipmentDirectReaction : BattleDamageOriginKind.TimelineUpkeep);
+                }
+                else if (tickDamage > 0)
                     unit_state.ApplyHpDamage(tickDamage);
                 statusEntry.next_tick_at_tu += statusEntry.tick_interval_tu;
-                if (tickDamage > 0 && unit_state.GetCurrentHp() != previousHp)
+                changed |= unit_state.GetCurrentHp() != previousHp
+                    || unit_state.GetShieldStateTyped().CurrentHp != previousShield
+                    || unit_state.GetTemporaryHitPointStateRawTyped().Remaining != previousTemporaryHp;
+                if (tickDamage > 0 && unit_state.GetCurrentHp() < previousHp)
                 {
                     changed = true;
                     AppendLog(
@@ -1913,6 +1970,24 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                 && contribution.NextTickAtTu <= tickLimitTu
             )
             {
+                if (statusEntry.self_save_before_timeline_tick && statusEntry.self_save_dc > 0)
+                {
+                    BattleSaveResult escapeSave = _resolve_status_self_save_result(
+                        targetUnit,
+                        statusEntry,
+                        statusEntry.self_save_ability,
+                        statusEntry.self_save_tag
+                    );
+                    if (escapeSave.Success)
+                    {
+                        targetUnit.EraseStatusEffect(statusEntry.status_id);
+                        AppendLog(
+                            batch,
+                            $"{DisplayName(targetUnit)} 挣脱了{BattleStatusSemanticTable.GetDisplayLabel(statusEntry)}。"
+                        );
+                        return new BattleStatusTickResult(true, defeatSourceUnitId);
+                    }
+                }
                 int rawTickDamage =
                     BattleStatusSemanticTable.RollSourceContributionTimelineTickDamage(
                         contribution,
@@ -2143,13 +2218,21 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         BattleUnitState unit_state,
         int elapsed_tu,
         BattleEventBatch batch = null
-    ) =>
-        BattleStatusDurationRules.Advance(
+    )
+    {
+        bool changed = unit_state?.ExpireTemporaryHitPointsTyped(
+            _runtime?._state?.timeline?.current_tu ?? 0
+        ) == true;
+        if (changed)
+            _runtime?._append_changed_unit_id(batch, unit_state.unit_id);
+        changed |= BattleStatusDurationRules.Advance(
             unit_state,
             elapsed_tu,
             batch,
             _runtime != null ? this : null
         );
+        return changed;
+    }
 
     internal bool CompleteDueStatusHealing(
         BattleUnitState unitState,
@@ -2432,6 +2515,13 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         {
             _runtime._state.TryGetUnitTyped(status_entry.source_unit_id, out sourceUnit);
         }
+        context = _runtime
+            ?.GetDamageResolver()
+            ?.AttachEquipmentSaveModifierPorts(
+                context,
+                _runtime._state,
+                isPreview: false
+            ) ?? context;
         return BattleSaveResolver.ResolveSaveResult(
             sourceUnit,
             unit_state,

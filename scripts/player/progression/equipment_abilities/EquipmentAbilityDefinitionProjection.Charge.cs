@@ -101,6 +101,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 CheckKind = value.check_kind,
                 Bonus = value.bonus,
                 EnvironmentTag = value.environment_tag,
+                ReplacementGroupId = value.replacement_group_id,
             });
         }
         return result.AsReadOnly();
@@ -117,6 +118,8 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 RequiredDamageTags = CopyStringNames(value.required_damage_tags),
                 SourceTeamFilter = value.source_team_filter,
                 GrantAdvantage = value.grant_advantage,
+                RerollOnFailure = value.reroll_on_failure,
+                Priority = value.priority,
                 UsagePeriod = period,
                 MaxUses = value.max_uses,
             });

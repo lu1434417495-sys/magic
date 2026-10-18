@@ -14,20 +14,24 @@ internal class BattleAttackCheckPolicyService
     private const int RepeatAttackPreviewStageGuard = 32;
     private BattleHitResolver _hitResolver;
     private IBattleEquipmentAttackCheckQuery _equipmentAttackCheckQuery;
+    private BattleGridService _observationGrid;
 
     internal void Setup(
         BattleHitResolver hit_resolver,
-        IBattleEquipmentAttackCheckQuery equipmentAttackCheckQuery = null
+        IBattleEquipmentAttackCheckQuery equipmentAttackCheckQuery = null,
+        BattleGridService observationGrid = null
     )
     {
         _hitResolver = hit_resolver;
         _equipmentAttackCheckQuery = equipmentAttackCheckQuery;
+        _observationGrid = observationGrid;
     }
 
     internal void Dispose()
     {
         _hitResolver = null;
         _equipmentAttackCheckQuery = null;
+        _observationGrid = null;
     }
 
     internal void UnbindEquipmentAttackCheckQuery()
@@ -61,6 +65,25 @@ internal class BattleAttackCheckPolicyService
             );
         if (terrainDisadvantage.IsValid && ModifierApplies(terrainDisadvantage.Spec, context))
             filteredSpecs.Add(terrainDisadvantage.Spec);
+
+        if (_observationGrid != null && BattleObservationRules.HasVisualAttackDisadvantage(
+            context.battle_state, _observationGrid, context.attacker, context.target))
+            filteredSpecs.Add(new BattleAttackRollModifierSpec
+            {
+                source_domain = "observation", source_id = "unseen_target", source_instance_id = "unseen_target",
+                label = "无法清楚看见目标", applies_to = "attack_disadvantage", modifier_delta = 1,
+                stack_key = "visual_obscurement", stack_mode = "max",
+            });
+        if (context.delivery_kind == BattleAttackDeliveryKind.MeleeWeapon)
+        {
+            int bonus = BattleEquipmentStealthRules.RearAttackBonus(context.attacker_view, context.target_view);
+            if (bonus > 0) filteredSpecs.Add(new BattleAttackRollModifierSpec
+            {
+                source_domain = "equipment", source_id = "rear_attack", source_instance_id = "rear_attack",
+                label = "背击", applies_to = "attack_roll", modifier_delta = bonus,
+                stack_key = "equipment_rear_attack", stack_mode = "max",
+            });
+        }
 
         foreach (BattleAttackRollModifierSpec spec in ResolveStackedSpecs(filteredSpecs))
         {
@@ -216,13 +239,13 @@ internal class BattleAttackCheckPolicyService
             && flat_penalty == 0
         )
         {
-            return _hitResolver.BuildSkillDefinitionAttackPreview(
+            return ApplyDefenderCriticalPreview(_hitResolver.BuildSkillDefinitionAttackPreview(
                 context.battle_state,
                 context.attacker_view,
                 context.target_view,
                 context.skill_definition,
                 false
-            );
+            ), context);
         }
 
         AttackCheckInput attackCheck = BuildAttackCheck(
@@ -268,7 +291,7 @@ internal class BattleAttackCheckPolicyService
             FatePreview = BattleFatePreviewData.FromAttackCheck(resolvedCheck),
         };
         AppendModifierBundlePayload(preview, modifierBundle);
-        return preview;
+        return ApplyDefenderCriticalPreview(preview, context);
     }
 
     public AttackPreviewData BuildRepeatAttackPreview(
@@ -380,6 +403,21 @@ internal class BattleAttackCheckPolicyService
         {
             preview.SetAttackRollModifierBreakdown(combinedBreakdown);
         }
+        return ApplyDefenderCriticalPreview(preview, context);
+    }
+
+    private static AttackPreviewData ApplyDefenderCriticalPreview(
+        AttackPreviewData preview, BattleAttackCheckPolicyContext context)
+    {
+        if (preview == null || preview.ForceHitNoCrit || preview.CritLocked) return preview;
+        BattleUnitState target = context.target ?? context.battle_state?.GetUnit(context.target_view.UnitId);
+        int chance = BattleEquipmentDefenseRules.GetCriticalDowngradeChance(context.battle_state, target);
+        if (chance <= 0) return preview;
+        preview.DefenderCriticalDowngradeBasisPoints = chance;
+        preview.ForceCriticalOnHit = false;
+        preview.FatePreview = preview.FatePreview?.WithDefenderCriticalDowngrade(chance);
+        preview.SummaryText = preview.SummaryText.Replace("命中后必定暴击", "命中后先判为暴击")
+            + $"；目标有 {chance / 100.0:0.##}% 概率将暴击降为普通命中";
         return preview;
     }
 
@@ -1198,6 +1236,7 @@ internal class BattleAttackCheckPolicyService
         context.distance = sourceContext.distance;
         context.force_hit_no_crit = sourceContext.force_hit_no_crit;
         context.delivery_kind = sourceContext.delivery_kind;
+        context.attack_action = sourceContext.attack_action;
         context.source_coord = sourceContext.source_coord;
         context.target_coord = sourceContext.target_coord;
         context.repeat_stage_spec = stageSpec;

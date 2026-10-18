@@ -325,6 +325,7 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
             },
             bindings
         );
+        BattleState usageState = new();
         BattleSkillAvailabilityView view = service.BuildView(
             new BattleSkillAvailabilityQuery
             {
@@ -333,6 +334,7 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
                 IncludeEquipmentSkills = true,
                 Consumer = BattleSkillAvailabilityConsumer.ManualSelection,
                 WorldStep = 0,
+                BattleState = usageState,
             }
         );
         _test.True(
@@ -341,7 +343,7 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
         );
         _test.True(entry?.IsSelectable == true, "enemy battle-only 装备技能首次应可用。");
         _test.True(
-            EquipmentAbilityUsageRuntime.TryCommitUsage(unit, entry, worldStep: 0),
+            EquipmentAbilityUsageRuntime.TryCommitUsage(unit, entry, worldStep: 0, usageState),
             "enemy battle-only 装备技能应能用 effective key 提交同回合使用。"
         );
         StringName expectedTurnUseKey = new(
@@ -359,6 +361,7 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
                 IncludeEquipmentSkills = true,
                 Consumer = BattleSkillAvailabilityConsumer.ManualSelection,
                 WorldStep = 0,
+                BattleState = usageState,
             }
         );
         _test.True(

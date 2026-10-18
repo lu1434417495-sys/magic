@@ -175,6 +175,7 @@ internal static partial class SkillCanonicalJsonSchema
             OptionalList<CombatSkillImportModel, CombatEffectImportModel>("effect_defs", static x => x.EffectDefs, Effect),
             OptionalMap<CombatSkillImportModel, IReadOnlyDictionary<int, CombatSkillLevelOverrideImportModel>, int, CombatSkillLevelOverrideImportModel>("level_overrides", static x => x.LevelOverrides, static x => x, ContentCanonicalJsonKey.InvariantInt32, ContentCanonicalJsonKey.InvariantInt32Order, levelOverride),
             OptionalList<CombatSkillImportModel, SkillImportStringName>("excluded_target_creature_type_tags", static x => x.ExcludedTargetCreatureTypeTags, StringName),
+            OptionalList<CombatSkillImportModel, SkillImportStringName>("required_target_creature_type_tags", static x => x.RequiredTargetCreatureTypeTags, StringName),
             OInt<CombatSkillImportModel>("range_move_point_capacity_multiplier", static x => x.RangeMovePointCapacityMultiplier),
             OEnum<CombatSkillImportModel, CombatWeaponRangePolicyImportKind>("weapon_range_policy", static x => x.WeaponRangePolicy, CombatWeaponRangePolicyImportKind.CurrentWeapon, SkillRootCombatImportValueRules.GetWireValue),
             OInt<CombatSkillImportModel>("area_value", static x => x.AreaValue),
@@ -245,6 +246,7 @@ internal static partial class SkillCanonicalJsonSchema
             OptionalList<CombatSkillImportModel, SkillImportStringName>("excluded_weapon_families", static x => x.ExcludedWeaponFamilies, StringName),
             OptionalList<CombatSkillImportModel, SkillImportStringName>("excluded_weapon_type_ids", static x => x.ExcludedWeaponTypeIds, StringName),
             OBool<CombatSkillImportModel>("requires_equipped_shield", static x => x.RequiresEquippedShield),
+            OBool<CombatSkillImportModel>("require_applicable_recovery_target", static x => x.RequireApplicableRecoveryTarget),
             OInt<CombatSkillImportModel>("mastery_low_hp_bonus_multiplier", static x => x.MasteryLowHpBonusMultiplier, 1),
             OInt<CombatSkillImportModel>("mastery_low_hp_threshold_percent", static x => x.MasteryLowHpThresholdPercent, 50)
         );

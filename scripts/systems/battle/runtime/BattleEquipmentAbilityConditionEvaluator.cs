@@ -5,22 +5,16 @@ using Godot;
 internal sealed class BattleEquipmentAbilityConditionEvaluator
 {
     private BattleRuntimeModule _runtime;
-    private BattleEquipmentAbilityRuntimeService _owner;
-    private BattleEquipmentSummonResolver _summonResolver;
     private BattleEquipmentTargetMarkResolver _targetMarkResolver;
     private BattleEquipmentAbilityStateResolver _abilityStateResolver;
 
     internal void Setup(
         BattleRuntimeModule runtime,
-        BattleEquipmentAbilityRuntimeService owner,
-        BattleEquipmentSummonResolver summonResolver,
         BattleEquipmentTargetMarkResolver targetMarkResolver,
         BattleEquipmentAbilityStateResolver abilityStateResolver
     )
     {
         _runtime = runtime;
-        _owner = owner;
-        _summonResolver = summonResolver;
         _targetMarkResolver = targetMarkResolver;
         _abilityStateResolver = abilityStateResolver;
     }
@@ -28,81 +22,45 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
     internal void DisposeRuntime()
     {
         _runtime = null;
-        _owner = null;
-        _summonResolver = null;
         _targetMarkResolver = null;
         _abilityStateResolver = null;
     }
 
-    private static readonly StringName FactCreatureTypeTags = "creature_type_tags";
-    private static readonly StringName FactBattleEnvironmentTag = "battle_environment_tag";
-    private static readonly StringName FactHpPercentBp = "hp_percent_bp";
-    private static readonly StringName FactHpBefore = "hp_before";
-    private static readonly StringName FactHpBeforePercentBp = "hp_before_percent_bp";
-    private static readonly StringName FactCriticalHit = "critical_hit";
-    private static readonly StringName FactHpDamage = "hp_damage";
-    internal static readonly StringName FactRawDamage = "raw_damage";
-    private static readonly StringName FactDamageTag = "damage_tag";
-    private static readonly StringName FactSkillId = "skill_id";
-    private static readonly StringName FactSaveTag = "save_tag";
-    private static readonly StringName FactEffectCategories = "effect_categories";
-    private static readonly StringName FactDamageOriginKind = "damage_origin_kind";
-    private static readonly StringName FactIsEquipmentGenerated = "is_equipment_generated";
-    private static readonly StringName FactIsSelfDamage = "is_self_damage";
-    private static readonly StringName FactIsOpposingFaction = "is_opposing_faction";
-    private static readonly StringName FactSkillDamagedTargetCount =
-        "skill_damaged_target_count";
-    private static readonly StringName FactSkillKilledTargetCount =
-        "skill_killed_target_count";
-    private static readonly StringName FactSkillHpDamageDealt =
-        "skill_hp_damage_dealt";
-    private static readonly StringName FactSkillMovedTargetCount =
-        "skill_moved_target_count";
-    private static readonly StringName FactSkillUnmovedTargetCount =
-        "skill_unmoved_target_count";
-    private static readonly StringName FactBodySize = "body_size";
-    private static readonly StringName FactAttributeValue = "attribute_value";
-    private static readonly StringName FactCurrentTu = "current_tu";
-    private static readonly StringName FactCurrentActionPoints = "current_action_points";
-    private static readonly StringName FactEquipmentAbilityState = "equipment_ability_state";
-    private static readonly StringName FactKillSourceIsAttack = "kill_source_is_attack";
-    private static readonly StringName FactKillSourceEquipmentInstanceMatches =
-        "kill_source_equipment_instance_matches";
-    private static readonly StringName FactKillSourceBindingMatches =
-        "kill_source_binding_matches";
-    private static readonly StringName FactEquipmentTargetMarkMatches =
-        "equipment_target_mark_matches";
-    private static readonly StringName FactEquipmentTargetMarkStacks =
-        "equipment_target_mark_stacks";
-    private static readonly StringName FactExpiredTargetMarkMatches =
-        "expired_target_mark_matches";
-    private static readonly StringName FactStatusStacks = "status_stacks";
-    private static readonly StringName FactNearbyEnemyCount = "nearby_enemy_count";
-    private static readonly StringName FactNearbyUnitCount = "nearby_unit_count";
-    private static readonly StringName FactNearbyAllyCount = "nearby_ally_count";
-    private static readonly StringName FactSummonedUnitCount = "summoned_unit_count";
-    private static readonly StringName FactSourceStatusTotalStacks =
-        "source_status_total_stacks";
-    private static readonly StringName FactUnitDistance = "unit_distance";
-    private static readonly StringName FactWeaponRangeType = "weapon_range_type";
-    private static readonly StringName FactEnteredUnitId = "entered_unit_id";
+    internal const string ReasonQueryMissing = "query_missing";
+    internal const string ReasonFactUnsupported = "fact_unsupported";
+    internal const string ReasonCompareOperandUnsupported = "compare_operand_unsupported";
+    internal const string ReasonTargetMarkMissing = "target_mark_missing";
+    internal const string ReasonSourceBindingMissing = "source_binding_missing";
+
     private static readonly StringName QueryKindFact = "fact";
     private static readonly StringName QueryKindLiteral = "literal";
+    private static readonly StringName ValueKindStringName = "string_name";
 
+    /// <summary>Only Pass enables the reaction or action; Fail and Unavailable both block.</summary>
     internal bool ConditionGroupPasses(
         EquipmentConditionGroupDefinition group,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         EquipmentAbilityFactContext factContext = default,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding = default
+    ) =>
+        EvaluateConditionGroup(group, sourceUnit, targetUnit, factContext, activeBinding).Passed;
+
+    /// <summary>
+    /// Typed reaction-domain result. Live facts read the context's injected battle state
+    /// and are re-read on every call; event facts come from the captured event values.
+    /// </summary>
+    internal EquipmentConditionResult EvaluateConditionGroup(
+        EquipmentConditionGroupDefinition group,
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        EquipmentAbilityFactContext factContext = default,
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding = default,
+        List<EquipmentConditionDiagnostic> diagnostics = null
     )
     {
         ReactionLeafEvaluator leaf = new(this, sourceUnit, targetUnit, factContext, activeBinding);
-        return EquipmentAbilityConditionRules.GroupPasses(
-            group,
-            EquipmentConditionUnknownModePolicy.FailGroup,
-            ref leaf
-        );
+        return EquipmentAbilityConditionRules.Evaluate(group, ref leaf, diagnostics);
     }
 
     /// <summary>Reaction-domain leaves: event facts, live battle reads and both event roles.</summary>
@@ -129,8 +87,8 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             _activeBinding = activeBinding;
         }
 
-        public bool CompareFact(CompareFactConditionPayloadDefinition payload) =>
-            _evaluator.CompareFactConditionPasses(
+        public EquipmentConditionResult CompareFact(CompareFactConditionPayloadDefinition payload) =>
+            _evaluator.CompareFact(
                 payload,
                 _sourceUnit,
                 _targetUnit,
@@ -138,55 +96,114 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 _activeBinding
             );
 
-        public bool HasStatus(HasStatusConditionPayloadDefinition payload) =>
-            HasStatusConditionPasses(payload, _sourceUnit, _targetUnit);
+        public EquipmentConditionResult HasStatus(HasStatusConditionPayloadDefinition payload) =>
+            HasStatusResult(
+                payload,
+                _sourceUnit,
+                _targetUnit,
+                _factContext,
+                _activeBinding
+            );
 
-        public bool HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
-            _evaluator.HasEquipmentTagConditionPasses(payload, _sourceUnit, _targetUnit);
+        public EquipmentConditionResult HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
+            EquipmentAbilitySharedFacts.EquipmentTag(
+                BattleEquipmentAbilityRuntimeService.ResolveSubject(payload.Subject, _sourceUnit, _targetUnit),
+                payload,
+                _evaluator._runtime?.GetItemDefIndexTyped()
+            );
     }
 
-    private static bool HasStatusConditionPasses(
+    /// <summary>
+    /// The subject holds the status (stacks &gt; 0). With <c>RequireSourceBindingMatch</c>
+    /// the status must also come from this binding's source, and a temporally bound status
+    /// must still be inside its lifetime.
+    /// </summary>
+    private static EquipmentConditionResult HasStatusResult(
         HasStatusConditionPayloadDefinition payload,
         BattleUnitState sourceUnit,
-        BattleUnitState targetUnit
+        BattleUnitState targetUnit,
+        EquipmentAbilityFactContext factContext,
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
     )
     {
-        if (payload == null)
-            return false;
-        BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(payload.Subject, sourceUnit, targetUnit);
-        StringName statusId = ProgressionDataUtils.to_string_name(payload.StatusId);
-        return subject != null && statusId != "" && subject.HasStatusEffect(statusId);
-    }
-
-    private bool HasEquipmentTagConditionPasses(
-        HasEquipmentTagConditionPayloadDefinition payload,
-        BattleUnitState sourceUnit,
-        BattleUnitState targetUnit
-    )
-    {
-        if (payload == null)
-            return false;
         BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(payload.Subject, sourceUnit, targetUnit);
         if (subject == null)
-            return false;
-        StringName selector = ProgressionDataUtils.to_string_name(payload.EquipmentSelector);
-        if (selector == "")
-            return false;
-        StringName itemId = ProgressionDataUtils.to_string_name(
-            subject.GetEquipmentView()?.GetEquippedItemId(selector) ?? ""
+        {
+            return EquipmentConditionResult.Unavailable(
+                EquipmentAbilitySharedFacts.ReasonSubjectMissing,
+                "subject"
+            );
+        }
+        StringName statusId = ProgressionDataUtils.to_string_name(payload.StatusId);
+        if (statusId == "")
+        {
+            return EquipmentConditionResult.Unavailable(
+                EquipmentAbilitySharedFacts.ReasonParameterMissing,
+                "status_id"
+            );
+        }
+        BattleStatusEffectState status = subject.GetStatusEffect(statusId);
+        if (status == null || status.stacks <= 0)
+            return EquipmentConditionResult.Fail;
+        if (!payload.RequireSourceBindingMatch)
+            return EquipmentConditionResult.Pass;
+        if (sourceUnit == null || activeBinding.Binding == null || activeBinding.Source == null)
+            return EquipmentConditionResult.Unavailable(ReasonSourceBindingMissing);
+        if (
+            status.source_provenance_unit_id != sourceUnit.unit_id
+            || status.source_provenance_binding_id != activeBinding.Binding.BindingId
+            || status.source_provenance_effective_key != activeBinding.Source.EffectiveInstanceKey
+            || BattleEquipmentAbilitySourceState.ToSourceKind(
+                status.source_provenance_source_kind
+            ) != activeBinding.Source.SourceKind
+        )
+        {
+            return EquipmentConditionResult.Fail;
+        }
+
+        bool requiresTemporalLifetime = false;
+        foreach (
+            EquipmentTemporalProfileDefinition profile
+            in activeBinding.Binding.TemporalProfiles
+                ?? Array.Empty<EquipmentTemporalProfileDefinition>()
+        )
+        {
+            if (profile.RequiredStatusId == statusId)
+            {
+                requiresTemporalLifetime = true;
+                break;
+            }
+        }
+        if (!requiresTemporalLifetime)
+            return EquipmentConditionResult.Pass;
+
+        EquipmentFactRead<int> currentTu = EquipmentAbilitySharedFacts.CurrentTu(
+            factContext.Events.EventTu,
+            factContext.BattleState
         );
-        ItemDefinition itemDef = _owner.ResolveItemDef(itemId);
-        if (itemDef == null)
-            return false;
-        bool hasAll = BattleEquipmentAbilityRuntimeService.AllTagsPresent(itemDef, payload.AllTags);
-        bool hasAny =
-            payload.AnyTags == null
-            || payload.AnyTags.Count == 0
-            || BattleEquipmentAbilityRuntimeService.AnyTagPresent(itemDef, payload.AnyTags);
-        return hasAll && hasAny;
+        if (!currentTu.Available)
+            return EquipmentConditionResult.Unavailable(currentTu.Reason);
+        foreach (EquipmentBoundStatus bound in sourceUnit.EquipmentTemporalState.BoundStatuses.Values)
+        {
+            if (
+                bound.StatusId == statusId
+                && bound.BindingId == activeBinding.Binding.BindingId
+                && bound.EffectiveKey == activeBinding.Source.EffectiveInstanceKey
+                && bound.SourceKind == activeBinding.Source.SourceKind
+            )
+            {
+                return EquipmentConditionResult.Of(currentTu.Value < bound.ExpiresAtTu);
+            }
+        }
+        return EquipmentConditionResult.Fail;
     }
 
-    private bool CompareFactConditionPasses(
+    /// <summary>
+    /// <c>contains</c> tests a set fact against a string; the integer operators compare two
+    /// integer reads; <c>eq</c> falls back to string equality when either side is not an
+    /// integer. Any unreadable operand makes the leaf Unavailable.
+    /// </summary>
+    private EquipmentConditionResult CompareFact(
         CompareFactConditionPayloadDefinition payload,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
@@ -194,46 +211,88 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
     )
     {
-        if (payload == null)
-            return false;
         if (payload.Compare == "contains")
         {
-            IReadOnlyList<StringName> leftSet =
-                ResolveFactStringNameSet(payload.Left, sourceUnit, targetUnit, factContext);
-            StringName rightValue = ResolveFactStringName(
-                payload.Right,
-                sourceUnit,
-                targetUnit,
-                factContext
+            EquipmentFactRead<IReadOnlyList<StringName>> set =
+                ReadFactStringNameSet(payload.Left, sourceUnit, targetUnit, factContext);
+            if (!set.Available)
+                return EquipmentConditionResult.Unavailable(set.Reason, "left");
+            EquipmentFactRead<StringName> value =
+                ReadFactStringName(payload.Right, sourceUnit, targetUnit, factContext);
+            if (!value.Available)
+                return EquipmentConditionResult.Unavailable(value.Reason, "right");
+            return EquipmentConditionResult.Of(
+                EquipmentAbilityConditionRules.SetContains(set.Value, value.Value)
             );
-            return EquipmentAbilityConditionRules.SetContains(leftSet, rightValue);
         }
-        if (
-            TryResolveFactInt(payload.Left, sourceUnit, targetUnit, factContext, activeBinding, out int leftInt)
-            && TryResolveFactInt(payload.Right, sourceUnit, targetUnit, factContext, activeBinding, out int rightInt)
-        )
+        IntRead left = ReadFactInt(payload.Left, sourceUnit, targetUnit, factContext, activeBinding);
+        IntRead right = ReadFactInt(payload.Right, sourceUnit, targetUnit, factContext, activeBinding);
+        if (left.Status == IntReadStatus.Value && right.Status == IntReadStatus.Value)
         {
-            return EquipmentAbilityConditionRules.CompareInt(leftInt, payload.Compare, rightInt);
+            return EquipmentConditionResult.Of(
+                EquipmentAbilityConditionRules.CompareInt(left.Value, payload.Compare, right.Value)
+            );
         }
+        if (left.Status == IntReadStatus.Unavailable)
+            return EquipmentConditionResult.Unavailable(left.Reason, "left");
+        if (right.Status == IntReadStatus.Unavailable)
+            return EquipmentConditionResult.Unavailable(right.Reason, "right");
         if (payload.Compare == "eq")
         {
-            StringName leftValue = ResolveFactStringName(
-                payload.Left,
-                sourceUnit,
-                targetUnit,
-                factContext
+            EquipmentFactRead<StringName> leftValue =
+                ReadFactStringName(payload.Left, sourceUnit, targetUnit, factContext);
+            if (!leftValue.Available)
+                return EquipmentConditionResult.Unavailable(leftValue.Reason, "left");
+            EquipmentFactRead<StringName> rightValue =
+                ReadFactStringName(payload.Right, sourceUnit, targetUnit, factContext);
+            if (!rightValue.Available)
+                return EquipmentConditionResult.Unavailable(rightValue.Reason, "right");
+            return EquipmentConditionResult.Of(
+                EquipmentAbilityConditionRules.StringNamesEqual(leftValue.Value, rightValue.Value)
             );
-            StringName rightValue = ResolveFactStringName(
-                payload.Right,
-                sourceUnit,
-                targetUnit,
-                factContext
-            );
-            return EquipmentAbilityConditionRules.StringNamesEqual(leftValue, rightValue);
         }
-        return false;
+        return EquipmentConditionResult.Unavailable(
+            ReasonCompareOperandUnsupported,
+            left.Status == IntReadStatus.NotInteger ? "left" : "right"
+        );
     }
 
+    private enum IntReadStatus : byte
+    {
+        Value,
+        Unavailable,
+        /// <summary>The query is not an integer fact or literal (string, set or unknown).</summary>
+        NotInteger,
+    }
+
+    private readonly struct IntRead
+    {
+        internal readonly IntReadStatus Status;
+        internal readonly int Value;
+        internal readonly string Reason;
+
+        private IntRead(IntReadStatus status, int value, string reason)
+        {
+            Status = status;
+            Value = value;
+            Reason = reason ?? "";
+        }
+
+        internal static IntRead Of(int value) => new(IntReadStatus.Value, value, "");
+
+        internal static IntRead Missing(string reason) => new(IntReadStatus.Unavailable, 0, reason);
+
+        internal static readonly IntRead NotInteger = new(IntReadStatus.NotInteger, 0, ReasonFactUnsupported);
+
+        internal static IntRead From(EquipmentFactRead<int> read) =>
+            read.Available ? Of(read.Value) : Missing(read.Reason);
+    }
+
+    /// <summary>
+    /// Integer value of a fact or literal query for use sites outside conditions
+    /// (<c>heal_from_fact</c> amounts, dice count bonuses). False when the value cannot be
+    /// read or the query is not an integer.
+    /// </summary>
     internal bool TryResolveFactInt(
         EquipmentAbilityFactQueryDefinition query,
         BattleUnitState sourceUnit,
@@ -243,187 +302,142 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         out int value
     )
     {
-        value = 0;
+        IntRead read = ReadFactInt(query, sourceUnit, targetUnit, factContext, activeBinding);
+        value = read.Value;
+        return read.Status == IntReadStatus.Value;
+    }
+
+    private IntRead ReadFactInt(
+        EquipmentAbilityFactQueryDefinition query,
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        EquipmentAbilityFactContext factContext,
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
+    )
+    {
         if (query == null)
-            return false;
+            return IntRead.Missing(ReasonQueryMissing);
         if (query.QueryKind == QueryKindLiteral)
         {
-            value = query.IntLiteral;
-            return true;
+            return query.ValueKind == ValueKindStringName
+                ? IntRead.NotInteger
+                : IntRead.Of(EquipmentAbilityConditionRules.LiteralInt(query));
         }
         if (query.QueryKind != QueryKindFact)
-            return false;
-        if (query.FactId == FactCriticalHit)
+            return IntRead.NotInteger;
+        EquipmentAbilityEventFacts events = factContext.Events;
+        if (query.FactId == EquipmentAbilityFactKind.CriticalHit)
+            return IntRead.Of(events.CriticalHit ? 1 : 0);
+        if (query.FactId == EquipmentAbilityFactKind.CurrentTu)
         {
-            value = factContext.CriticalHit ? 1 : 0;
-            return true;
+            return IntRead.From(
+                EquipmentAbilitySharedFacts.CurrentTu(events.EventTu, factContext.BattleState)
+            );
         }
-        if (query.FactId == FactCurrentTu)
-        {
-            value = factContext.CurrentTu >= 0
-                ? factContext.CurrentTu
-                : Math.Max(_runtime?.GetState()?.timeline?.current_tu ?? -1, -1);
-            return value >= 0;
-        }
-        if (query.FactId == FactCurrentActionPoints)
+        if (query.FactId == EquipmentAbilityFactKind.CurrentActionPoints)
         {
             BattleUnitState apSubject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            if (apSubject == null)
-                return false;
-            value = Math.Max(apSubject.GetCurrentAp(), 0);
-            return true;
+            return apSubject == null
+                ? IntRead.Missing(EquipmentAbilitySharedFacts.ReasonSubjectMissing)
+                : IntRead.Of(Math.Max(apSubject.GetCurrentAp(), 0));
         }
-        if (query.FactId == FactKillSourceIsAttack)
+        if (query.FactId == EquipmentAbilityFactKind.KillSourceIsAttack)
         {
-            value =
-                factContext.KillProvenance.IsAttack
-                && factContext.KillProvenance.IncludesWeaponDamage
+            return IntRead.Of(
+                events.KillProvenance.IsAttack && events.KillProvenance.IncludesWeaponDamage
                     ? 1
-                    : 0;
-            return true;
+                    : 0
+            );
         }
-        if (query.FactId == FactKillSourceEquipmentInstanceMatches)
+        if (query.FactId == EquipmentAbilityFactKind.KillSourceEquipmentInstanceMatches)
         {
             StringName sourceEquipmentInstanceId =
                 activeBinding.Source?.SourceEquipmentInstanceId ?? new StringName("");
-            value =
+            return IntRead.Of(
                 sourceEquipmentInstanceId != ""
-                && factContext.KillProvenance.SourceEquipmentInstanceId
-                    == sourceEquipmentInstanceId
+                && events.KillProvenance.SourceEquipmentInstanceId == sourceEquipmentInstanceId
                     ? 1
-                    : 0;
-            return true;
+                    : 0
+            );
         }
-        if (query.FactId == FactKillSourceBindingMatches)
+        if (query.FactId == EquipmentAbilityFactKind.KillSourceBindingMatches)
         {
-            StringName bindingId =
-                activeBinding.Binding?.BindingId ?? new StringName("");
-            value =
-                bindingId != ""
-                && factContext.KillProvenance.SourceBindingId == bindingId
-                    ? 1
-                    : 0;
-            return true;
+            StringName bindingId = activeBinding.Binding?.BindingId ?? new StringName("");
+            return IntRead.Of(
+                bindingId != "" && events.KillProvenance.SourceBindingId == bindingId ? 1 : 0
+            );
         }
-        if (query.FactId == FactHpDamage)
+        if (query.FactId == EquipmentAbilityFactKind.HpDamage)
+            return IntRead.Of(Math.Max(events.HpDamage, 0));
+        if (query.FactId == EquipmentAbilityFactKind.OriginalTypeHpDamage)
+            return IntRead.Of(Math.Max(events.OriginalTypeHpDamage, 0));
+        if (query.FactId == EquipmentAbilityFactKind.RawDamage)
+            return IntRead.Of(Math.Max(events.RawDamage, 0));
+        if (query.FactId == EquipmentAbilityFactKind.HpBefore)
+            return IntRead.Of(Math.Max(events.HpBefore, 0));
+        if (query.FactId == EquipmentAbilityFactKind.IsEquipmentGenerated)
+            return IntRead.Of(events.IsEquipmentGenerated ? 1 : 0);
+        if (query.FactId == EquipmentAbilityFactKind.IsSelfDamage)
+            return IntRead.Of(events.IsSelfDamage ? 1 : 0);
+        if (query.FactId == EquipmentAbilityFactKind.IsOpposingFaction)
         {
-            value = Math.Max(factContext.HpDamage, 0);
-            return true;
-        }
-        if (query.FactId == FactRawDamage)
-        {
-            value = Math.Max(factContext.RawDamage, 0);
-            return true;
-        }
-        if (query.FactId == FactHpBefore)
-        {
-            value = Math.Max(factContext.HpBefore, 0);
-            return true;
-        }
-        if (query.FactId == FactIsEquipmentGenerated)
-        {
-            value = factContext.IsEquipmentGenerated ? 1 : 0;
-            return true;
-        }
-        if (query.FactId == FactIsSelfDamage)
-        {
-            value = factContext.IsSelfDamage ? 1 : 0;
-            return true;
-        }
-        if (query.FactId == FactIsOpposingFaction)
-        {
-            value = sourceUnit != null
+            return IntRead.Of(
+                sourceUnit != null
                 && targetUnit != null
                 && sourceUnit.faction_id != ""
                 && targetUnit.faction_id != ""
                 && sourceUnit.faction_id != targetUnit.faction_id
                     ? 1
-                    : 0;
-            return true;
+                    : 0
+            );
         }
-        if (query.FactId == FactSkillDamagedTargetCount)
-        {
-            value = Math.Max(factContext.SkillDamagedTargetCount, 0);
-            return true;
-        }
-        if (query.FactId == FactSkillKilledTargetCount)
-        {
-            value = Math.Max(factContext.SkillKilledTargetCount, 0);
-            return true;
-        }
-        if (query.FactId == FactSkillHpDamageDealt)
-        {
-            value = Math.Max(factContext.SkillHpDamageDealt, 0);
-            return true;
-        }
-        if (query.FactId == FactSkillMovedTargetCount)
-        {
-            value = Math.Max(factContext.SkillMovedTargetCount, 0);
-            return true;
-        }
-        if (query.FactId == FactSkillUnmovedTargetCount)
-        {
-            value = Math.Max(factContext.SkillUnmovedTargetCount, 0);
-            return true;
-        }
-        if (query.FactId == FactBodySize)
+        if (query.FactId == EquipmentAbilityFactKind.SkillDamagedTargetCount)
+            return IntRead.Of(Math.Max(events.SkillDamagedTargetCount, 0));
+        if (query.FactId == EquipmentAbilityFactKind.SkillKilledTargetCount)
+            return IntRead.Of(Math.Max(events.SkillKilledTargetCount, 0));
+        if (query.FactId == EquipmentAbilityFactKind.SkillHpDamageDealt)
+            return IntRead.Of(Math.Max(events.SkillHpDamageDealt, 0));
+        if (query.FactId == EquipmentAbilityFactKind.SkillMovedTargetCount)
+            return IntRead.Of(Math.Max(events.SkillMovedTargetCount, 0));
+        if (query.FactId == EquipmentAbilityFactKind.SkillUnmovedTargetCount)
+            return IntRead.Of(Math.Max(events.SkillUnmovedTargetCount, 0));
+        if (query.FactId == EquipmentAbilityFactKind.BodySize)
         {
             BattleUnitState bodySizeSubject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            if (bodySizeSubject == null)
-                return false;
-            value = Math.Max(bodySizeSubject.GetBodySize(), 0);
-            return true;
+            return bodySizeSubject == null
+                ? IntRead.Missing(EquipmentAbilitySharedFacts.ReasonSubjectMissing)
+                : IntRead.Of(Math.Max(bodySizeSubject.GetBodySize(), 0));
         }
-        if (query.FactId == FactAttributeValue)
+        if (query.FactId == EquipmentAbilityFactKind.AttributeValue)
         {
             BattleUnitState attributeSubject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
             StringName attributeId = ProgressionDataUtils.to_string_name(query.AttributeId);
-            if (attributeSubject?.attribute_snapshot == null || attributeId == "")
-                return false;
-            value = attributeSubject.attribute_snapshot.GetValue(attributeId);
-            return true;
+            if (attributeSubject == null)
+                return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonSubjectMissing);
+            if (attributeSubject.attribute_snapshot == null)
+                return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonAttributeSnapshotMissing);
+            if (attributeId == "")
+                return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonParameterMissing);
+            return IntRead.Of(attributeSubject.attribute_snapshot.GetValue(attributeId));
         }
-        if (query.FactId == FactEquipmentAbilityState)
+        if (query.FactId == EquipmentAbilityFactKind.EquipmentAbilityState)
         {
-            BattleUnitState owner = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            EquipmentAbilityBindingDefinition stateBinding = _abilityStateResolver.ResolveStateBinding(
-                activeBinding,
-                activeBinding.Binding,
-                query.BindingId
+            return IntRead.From(
+                EquipmentAbilitySharedFacts.AbilityState(
+                    BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit),
+                    activeBinding.Source,
+                    _abilityStateResolver.ResolveStateBinding(
+                        activeBinding,
+                        activeBinding.Binding,
+                        query.BindingId
+                    ),
+                    query
+                )
             );
-            StringName stateKey = ProgressionDataUtils.to_string_name(query.StateKey);
-            if (owner == null || stateBinding == null || stateKey == "")
-                return false;
-            if (BattleEquipmentAbilityStateResolver.IsPersistentCounterState(stateBinding, stateKey))
-            {
-                EquipmentInstanceState instance = EquipmentAbilityUsageRuntime.FindEquipmentInstance(
-                    owner,
-                    activeBinding.Source?.SourceEquipmentInstanceId ?? new StringName("")
-                );
-                if (instance == null)
-                    return false;
-                value = EquipmentAbilityConditionRules.ApplyFactIntAggregation(
-                    query,
-                    BattleEquipmentAbilityStateResolver.GetPersistentCounterValue(instance, stateBinding, stateKey, 0)
-                );
-                return true;
-            }
-            StringName chargeKey = BattleEquipmentAbilityStateResolver.BuildBindingStateChargeKey(
-                activeBinding.Source,
-                stateBinding,
-                stateKey
-            );
-            if (chargeKey == "")
-                return false;
-            value = EquipmentAbilityConditionRules.ApplyFactIntAggregation(
-                query,
-                BattleEquipmentAbilityStateResolver.GetAbilityStateValue(owner, stateBinding, chargeKey, stateKey, 0)
-            );
-            return true;
         }
         if (
-            query.FactId == FactEquipmentTargetMarkMatches
-            || query.FactId == FactEquipmentTargetMarkStacks
+            query.FactId == EquipmentAbilityFactKind.EquipmentTargetMarkMatches
+            || query.FactId == EquipmentAbilityFactKind.EquipmentTargetMarkStacks
         )
         {
             if (
@@ -437,25 +451,21 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 )
             )
             {
-                return false;
+                return IntRead.Missing(ReasonTargetMarkMissing);
             }
             BattleUnitState markSubject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
             bool subjectMatches = markSubject != null && mark.TargetUnitId == markSubject.unit_id;
-            if (query.FactId == FactEquipmentTargetMarkMatches)
-            {
-                value = subjectMatches ? 1 : 0;
-                return true;
-            }
-            value = markSubject == null || subjectMatches ? Math.Max(mark.Stacks, 0) : 0;
-            return true;
+            if (query.FactId == EquipmentAbilityFactKind.EquipmentTargetMarkMatches)
+                return IntRead.Of(subjectMatches ? 1 : 0);
+            return IntRead.Of(markSubject == null || subjectMatches ? Math.Max(mark.Stacks, 0) : 0);
         }
-        if (query.FactId == FactExpiredTargetMarkMatches)
+        if (query.FactId == EquipmentAbilityFactKind.ExpiredTargetMarkMatches)
         {
-            BattleEquipmentTargetMarkState expiredMark = factContext.ExpiredTargetMark;
+            BattleEquipmentTargetMarkState expiredMark = events.ExpiredTargetMark;
             StringName bindingId = ProgressionDataUtils.to_string_name(query.BindingId);
             StringName stateKey = ProgressionDataUtils.to_string_name(query.StateKey);
             BattleUnitState expiredSubject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            value =
+            return IntRead.Of(
                 expiredMark?.IsValid == true
                 && expiredMark.SourceUnitId == (sourceUnit?.unit_id ?? new StringName(""))
                 && expiredMark.SourceEquipmentInstanceId
@@ -464,133 +474,80 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 && (stateKey == "" || expiredMark.StateKey == stateKey)
                 && (expiredSubject == null || expiredMark.TargetUnitId == expiredSubject.unit_id)
                     ? 1
-                    : 0;
-            return true;
+                    : 0
+            );
         }
-        if (query.FactId == FactStatusStacks)
+        if (query.FactId == EquipmentAbilityFactKind.StatusStacks)
         {
-            BattleUnitState statusSubject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            StringName statusId = ProgressionDataUtils.to_string_name(query.StatusId);
-            if (statusSubject == null || statusId == "")
-                return false;
-            BattleStatusEffectState status = statusSubject.GetStatusEffect(statusId);
-            if (
-                query.RequireSourceUnitMatch
-                && status?.HasSourceContributionsTyped() == true
-            )
-            {
-                value = sourceUnit == null
-                    ? 0
-                    : status.GetSourceContributionStacksForUnitTyped(sourceUnit.unit_id);
-                return true;
-            }
-            if (
-                query.RequireSourceUnitMatch
-                && (sourceUnit == null || status?.source_unit_id != sourceUnit.unit_id)
-            )
-            {
-                value = 0;
-                return true;
-            }
-            value = Math.Max(status?.stacks ?? 0, 0);
-            return true;
+            return IntRead.From(
+                EquipmentAbilitySharedFacts.StatusStacks(
+                    BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit),
+                    query.StatusId,
+                    query.RequireSourceUnitMatch,
+                    sourceUnit
+                )
+            );
         }
         if (
-            query.FactId == FactNearbyEnemyCount
-            || query.FactId == FactNearbyUnitCount
-            || query.FactId == FactNearbyAllyCount
+            query.FactId == EquipmentAbilityFactKind.NearbyEnemyCount
+            || query.FactId == EquipmentAbilityFactKind.NearbyUnitCount
+            || query.FactId == EquipmentAbilityFactKind.NearbyAllyCount
         )
         {
             BattleUnitState nearbySubject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
             if (nearbySubject == null)
-                return false;
+                return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonSubjectMissing);
+            // Not one of the shared facts yet: it still falls back to the runtime's state.
             BattleState state =
                 factContext.BattleState
                 ?? _runtime?.GetState();
             if (state == null)
-                return false;
+                return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonBattleStateMissing);
             int radius = Math.Max(query.IntLiteral, 0);
-            if (query.FactId == FactNearbyUnitCount)
-                value = CountNearbyLivingUnits(state, nearbySubject, radius);
-            else if (query.FactId == FactNearbyAllyCount)
-                value = CountNearbyLivingAllies(state, nearbySubject, radius);
-            else
-                value = CountNearbyLivingEnemies(state, nearbySubject, radius);
-            return true;
+            if (query.FactId == EquipmentAbilityFactKind.NearbyUnitCount)
+                return IntRead.Of(CountNearbyLivingUnits(state, nearbySubject, radius));
+            if (query.FactId == EquipmentAbilityFactKind.NearbyAllyCount)
+                return IntRead.Of(CountNearbyLivingAllies(state, nearbySubject, radius));
+            return IntRead.Of(CountNearbyLivingEnemies(state, nearbySubject, radius));
         }
-        if (query.FactId == FactUnitDistance)
+        if (query.FactId == EquipmentAbilityFactKind.UnitDistance)
         {
             if (sourceUnit == null || targetUnit == null)
-                return false;
-            value = BattleGridDistanceService.GetDistanceBetweenUnits(sourceUnit, targetUnit);
-            return true;
+                return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonSubjectMissing);
+            return IntRead.Of(BattleGridDistanceService.GetDistanceBetweenUnits(sourceUnit, targetUnit));
         }
-        if (query.FactId == FactSourceStatusTotalStacks)
+        if (query.FactId == EquipmentAbilityFactKind.SourceStatusTotalStacks)
         {
-            BattleUnitState stacksOwner = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            StringName totalStatusId = ProgressionDataUtils.to_string_name(query.StatusId);
-            if (stacksOwner == null || totalStatusId == "")
-                return false;
-            BattleState totalState =
-                factContext.BattleState
-                ?? _runtime?.GetState();
-            if (totalState == null)
-                return false;
-            int totalStacks = 0;
-            foreach (BattleUnitState unit in totalState.GetUnitsTyped())
-            {
-                BattleStatusEffectState status = unit?.GetStatusEffect(totalStatusId);
-                if (status == null || status.stacks <= 0)
-                    continue;
-                if (status.HasSourceContributionsTyped())
-                {
-                    totalStacks += status.GetSourceContributionStacksForUnitTyped(
-                        stacksOwner.unit_id
-                    );
-                    continue;
-                }
-                if (
-                    ProgressionDataUtils.to_string_name(status.source_unit_id)
-                    != stacksOwner.unit_id
+            return IntRead.From(
+                EquipmentAbilitySharedFacts.SourceStatusTotalStacks(
+                    factContext.BattleState,
+                    BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit),
+                    query.StatusId
                 )
-                {
-                    continue;
-                }
-                totalStacks += status.stacks;
-            }
-            value = totalStacks;
-            return true;
+            );
         }
-        if (query.FactId == FactSummonedUnitCount)
+        if (query.FactId == EquipmentAbilityFactKind.SummonedUnitCount)
         {
-            BattleUnitState summonOwner = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            if (summonOwner == null)
-                return false;
-            BattleState state =
-                factContext.BattleState
-                ?? _runtime?.GetState();
-            if (state == null)
-                return false;
+            EquipmentSummonCountQuery summonQuery = EquipmentSummonCountQuery.From(query);
             EquipmentAbilityBindingDefinition summonBinding = _abilityStateResolver.ResolveStateBinding(
                 activeBinding,
                 activeBinding.Binding,
                 query.BindingId
             );
-            BattleUnitState radiusSubject = query.IntLiteral > 0
-                ? BattleEquipmentAbilityRuntimeService.ResolveSubject(query.ValueKind, sourceUnit, targetUnit)
-                : null;
-            value = _summonResolver.CountLivingSummonedUnits(
-                state,
-                summonOwner,
-                activeBinding.Source,
-                summonBinding?.BindingId ?? query.BindingId,
-                query.StateKey,
-                radiusSubject,
-                query.IntLiteral > 0 ? query.IntLiteral : -1
+            return IntRead.From(
+                EquipmentAbilitySharedFacts.SummonedUnitCount(
+                    factContext.BattleState,
+                    BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit),
+                    activeBinding.Source?.SourceEquipmentInstanceId ?? new StringName(""),
+                    summonBinding?.BindingId ?? summonQuery.BindingId,
+                    summonQuery,
+                    summonQuery.HasRadius
+                        ? BattleEquipmentAbilityRuntimeService.ResolveSubject(summonQuery.AnchorSubject, sourceUnit, targetUnit)
+                        : null
+                )
             );
-            return true;
         }
-        if (query.FactId == FactHpBeforePercentBp)
+        if (query.FactId == EquipmentAbilityFactKind.HpBeforePercentBp)
         {
             BattleUnitState beforeSubject =
                 BattleEquipmentAbilityRuntimeService.ResolveSubject(
@@ -599,29 +556,28 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                     targetUnit
                 );
             if (beforeSubject == null)
-                return false;
+                return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonSubjectMissing);
             int beforeMaxHp = Math.Max(
                 beforeSubject.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0,
                 1
             );
-            value = (int)Math.Clamp(
-                (long)factContext.HpBefore * 10000L / beforeMaxHp,
-                0L,
-                10000L
+            return IntRead.Of(
+                (int)Math.Clamp(
+                    (long)events.HpBefore * 10000L / beforeMaxHp,
+                    0L,
+                    10000L
+                )
             );
-            return true;
         }
-        if (query.FactId != FactHpPercentBp)
-            return false;
-        BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-        if (subject == null)
-            return false;
-        // A missing attribute snapshot still reads with max HP 1 here; availability fails instead.
-        value = EquipmentAbilityConditionRules.HpPercentBp(
-            subject.GetCurrentHp(),
-            subject.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0
-        );
-        return true;
+        if (query.FactId == EquipmentAbilityFactKind.HpPercentBp)
+        {
+            return IntRead.From(
+                EquipmentAbilitySharedFacts.HpPercentBp(
+                    BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit)
+                )
+            );
+        }
+        return IntRead.NotInteger;
     }
 
     private static int CountNearbyLivingEnemies(
@@ -701,50 +657,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         return count;
     }
 
-    private IReadOnlyList<StringName> ResolveFactStringNameSet(
-        EquipmentAbilityFactQueryDefinition query,
-        BattleUnitState sourceUnit,
-        BattleUnitState targetUnit,
-        EquipmentAbilityFactContext factContext
-    )
-    {
-        if (
-            query == null
-            || query.QueryKind != QueryKindFact
-        )
-            return Array.Empty<StringName>();
-        if (query.FactId == FactCreatureTypeTags)
-        {
-            BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            return subject != null
-                ? subject.GetCreatureTypeTagsReadViewTyped().Tags
-                : Array.Empty<StringName>();
-        }
-        if (query.FactId == "weapon_item_tags")
-        {
-            BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            if (subject == null)
-                return Array.Empty<StringName>();
-            BattleWeaponProjectionValues weapon = subject.GetWeaponProjectionReadViewTyped().Values;
-            if (weapon.ProfileKind != "equipped" || weapon.ItemId == "")
-                return Array.Empty<StringName>();
-            return _runtime?.GetItemDefIndexTyped()?.TryGetValue(weapon.ItemId, out ItemDefinition item) == true
-                ? item.Tags : Array.Empty<StringName>();
-        }
-        if (query.FactId == FactBattleEnvironmentTag)
-        {
-            return factContext.BattleState?.GetEnvironmentSnapshot()?.GlobalEnvironmentTags
-                ?? _runtime?.GetState()?.GetEnvironmentSnapshot()?.GlobalEnvironmentTags
-                ?? Array.Empty<StringName>();
-        }
-        if (query.FactId == FactEffectCategories)
-        {
-            return factContext.EffectCategories ?? Array.Empty<StringName>();
-        }
-        return Array.Empty<StringName>();
-    }
-
-    private StringName ResolveFactStringName(
+    private EquipmentFactRead<IReadOnlyList<StringName>> ReadFactStringNameSet(
         EquipmentAbilityFactQueryDefinition query,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
@@ -752,41 +665,87 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
     )
     {
         if (query == null)
-            return "";
-        if (query.QueryKind == QueryKindLiteral)
-            return ProgressionDataUtils.to_string_name(query.StringNameLiteral);
-        if (query.QueryKind == QueryKindFact && query.FactId == FactDamageTag)
-            return factContext.DamageTag;
-        if (query.QueryKind == QueryKindFact && query.FactId == FactSkillId)
-            return factContext.SkillId;
-        if (query.QueryKind == QueryKindFact && query.FactId == FactSaveTag)
-            return factContext.SaveTag;
-        if (query.QueryKind == QueryKindFact && query.FactId == FactDamageOriginKind)
-            return BattleDamageOriginContentRules.ToStringName(factContext.DamageOriginKind);
-        if (query.QueryKind == QueryKindFact && query.FactId == FactWeaponRangeType)
+            return EquipmentFactRead<IReadOnlyList<StringName>>.Unavailable(ReasonQueryMissing);
+        if (query.QueryKind != QueryKindFact)
+            return EquipmentFactRead<IReadOnlyList<StringName>>.Unavailable(ReasonFactUnsupported);
+        if (query.FactId == EquipmentAbilityFactKind.CreatureTypeTags)
+        {
+            BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
+            return subject == null
+                ? EquipmentFactRead<IReadOnlyList<StringName>>.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectMissing)
+                : EquipmentFactRead<IReadOnlyList<StringName>>.Of(subject.GetCreatureTypeTagsReadViewTyped().Tags);
+        }
+        if (query.FactId == EquipmentAbilityFactKind.WeaponItemTags)
         {
             BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
             if (subject == null)
-                return "";
-            BattleWeaponProjectionValues weaponProjection =
-                subject.GetWeaponProjectionReadViewTyped().Values;
-            return ProgressionDataUtils.to_string_name(weaponProjection.RangeType);
+                return EquipmentFactRead<IReadOnlyList<StringName>>.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectMissing);
+            BattleWeaponProjectionValues weapon = subject.GetWeaponProjectionReadViewTyped().Values;
+            if (weapon.ProfileKind != "equipped" || weapon.ItemId == "")
+                return EquipmentFactRead<IReadOnlyList<StringName>>.Of(Array.Empty<StringName>());
+            IReadOnlyDictionary<StringName, ItemDefinition> items = _runtime?.GetItemDefIndexTyped();
+            if (items == null)
+                return EquipmentFactRead<IReadOnlyList<StringName>>.Unavailable(EquipmentAbilitySharedFacts.ReasonItemCatalogMissing);
+            return items.TryGetValue(weapon.ItemId, out ItemDefinition item) && item != null
+                ? EquipmentFactRead<IReadOnlyList<StringName>>.Of(item.Tags)
+                : EquipmentFactRead<IReadOnlyList<StringName>>.Unavailable(EquipmentAbilitySharedFacts.ReasonItemDefinitionMissing);
         }
-        if (query.QueryKind == QueryKindFact && query.FactId == FactEnteredUnitId)
+        if (query.FactId == EquipmentAbilityFactKind.BattleEnvironmentTag)
+            return EquipmentAbilitySharedFacts.BattleEnvironmentTags(factContext.BattleState);
+        if (query.FactId == EquipmentAbilityFactKind.EffectCategories)
         {
-            return factContext.EnteredUnitId;
+            return EquipmentFactRead<IReadOnlyList<StringName>>.Of(
+                factContext.Events.EffectCategories ?? Array.Empty<StringName>()
+            );
         }
-        if (query.QueryKind == QueryKindFact && query.FactId == "weapon_profile_kind")
+        return EquipmentFactRead<IReadOnlyList<StringName>>.Unavailable(ReasonFactUnsupported);
+    }
+
+    private EquipmentFactRead<StringName> ReadFactStringName(
+        EquipmentAbilityFactQueryDefinition query,
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        EquipmentAbilityFactContext factContext
+    )
+    {
+        if (query == null)
+            return EquipmentFactRead<StringName>.Unavailable(ReasonQueryMissing);
+        if (query.QueryKind == QueryKindLiteral)
+            return EquipmentFactRead<StringName>.Of(ProgressionDataUtils.to_string_name(query.StringNameLiteral));
+        if (query.QueryKind != QueryKindFact)
+            return EquipmentFactRead<StringName>.Unavailable(ReasonFactUnsupported);
+        EquipmentAbilityEventFacts events = factContext.Events;
+        if (query.FactId == EquipmentAbilityFactKind.DamageTag)
+            return EquipmentFactRead<StringName>.Of(events.DamageTag);
+        if (query.FactId == EquipmentAbilityFactKind.SkillId)
+            return EquipmentFactRead<StringName>.Of(events.SkillId);
+        if (query.FactId == EquipmentAbilityFactKind.SaveTag)
+            return EquipmentFactRead<StringName>.Of(events.SaveTag);
+        if (query.FactId == EquipmentAbilityFactKind.DamageOriginKind)
+            return EquipmentFactRead<StringName>.Of(BattleDamageOriginContentRules.ToStringName(events.DamageOriginKind));
+        if (query.FactId == EquipmentAbilityFactKind.EnteredUnitId)
+            return EquipmentFactRead<StringName>.Of(events.EnteredUnitId);
+        if (query.FactId == EquipmentAbilityFactKind.WeaponRangeType || query.FactId == EquipmentAbilityFactKind.WeaponProfileKind)
         {
             BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
-            return subject?.GetWeaponProjectionReadViewTyped().Values.ProfileKind ?? new StringName("");
+            if (subject == null)
+                return EquipmentFactRead<StringName>.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectMissing);
+            BattleWeaponProjectionValues weaponProjection = subject.GetWeaponProjectionReadViewTyped().Values;
+            return EquipmentFactRead<StringName>.Of(
+                query.FactId == EquipmentAbilityFactKind.WeaponRangeType
+                    ? ProgressionDataUtils.to_string_name(weaponProjection.RangeType)
+                    : weaponProjection.ProfileKind ?? new StringName("")
+            );
         }
-        IReadOnlyList<StringName> values = ResolveFactStringNameSet(
+        // A set fact compared with eq reads its first element.
+        EquipmentFactRead<IReadOnlyList<StringName>> values = ReadFactStringNameSet(
             query,
             sourceUnit,
             targetUnit,
             factContext
         );
-        return values.Count > 0 ? values[0] : "";
+        if (!values.Available)
+            return EquipmentFactRead<StringName>.Unavailable(values.Reason);
+        return EquipmentFactRead<StringName>.Of(values.Value.Count > 0 ? values.Value[0] : "");
     }
 }

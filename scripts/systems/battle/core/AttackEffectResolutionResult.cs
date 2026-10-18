@@ -89,6 +89,7 @@ public struct AttackEffectResolutionResult
     public int HpDamage;
     public int Healing;
     public int ShieldAbsorbed;
+    public int TemporaryHpAbsorbed;
     public bool ShieldBroken;
 
     public bool AttackSuccess;
@@ -127,6 +128,7 @@ public struct AttackEffectResolutionResult
     public AttackResolutionMetadata AttackMetadata;
 
     public DamageEventResult[] DamageEvents;
+    internal IReadOnlyList<BattleEquipmentAbilityActionPreviewResult> EquipmentActionPreviews;
     public EquipmentDurabilityEventResult[] EquipmentDurabilityEvents;
     public DispelEventResult[] DispelEvents;
     public SaveResolutionResult[] SaveResults;
@@ -156,18 +158,32 @@ public struct AttackEffectResolutionResult
 
 public struct DamageEventResult
 {
+    internal IReadOnlyList<BattleEquipmentImmunityRecoveryTier> ImmunityRecoveryTiers;
+    internal DamagePacketId DamagePacketId;
+    internal IReadOnlyList<BattleDamagePacketSegment> PacketSegments;
+    internal DefenseEventId DefenseEventId;
+    public int DefenseReduction;
+    internal bool ExcludeFromDefenseGuard;
+    public StringName RedirectedToUnitId;
+    public StringName RedirectedFromUnitId;
+    public int RedirectedDamage;
+    public int RedirectedHpDamage;
+    public int RedirectedShieldAbsorbed;
     public long ParentDamagePackageId;
     public string EquipmentSourceKey;
     public bool IsEquipmentFollowup;
     public int EquipmentAbsorbedHpDamage;
     public StringName ConvertedDamageTag;
     public int OriginalTypeResolvedDamage;
+    public int OriginalTypeHpDamage;
+    public StringName DamageSourceGroup;
     public int ConvertedTypeResolvedDamage;
     internal BattleDamageBonusConditionKind BonusConditionKind;
     public StringName DamageTag;
     public int Damage;
     public int HpDamage;
     public int ShieldAbsorbed;
+    public int TemporaryHpAbsorbed;
     public bool ShieldBroken;
     public bool BypassShield;
     public bool BypassDeathPrevention;
@@ -230,6 +246,7 @@ public struct DamageEventResult
 
 public struct MitigationSourceResult
 {
+    internal StringName EquipmentBindingId;
     public string StatusId;
     public string Type;
     public int Value;
@@ -259,6 +276,7 @@ public struct DispelEventResult
     public string Mode;
     public int MaxStatusRemoved;
     public StringNameList RemovedStatusIds;
+    public bool RemovedInvisibility;
 }
 
 public struct SaveResolutionResult
@@ -279,6 +297,11 @@ public struct SaveResolutionResult
     public int AbilityModifier;
     public int Bonus;
     public string Degree;
+    public bool WasRerolled;
+    public int InitialNaturalRoll;
+    public int InitialRollTotal;
+    public string InitialDegree;
+    public StringName RerollSourceId;
     public BattleSaveSource[] Sources;
     public int DamageBeforeSave;
     public int DamageAfterSave;
@@ -390,6 +413,7 @@ internal static class AttackEffectResolutionResultReader
             HpDamage = PayloadReader.ReadInt(source, "hp_damage", PayloadReader.ReadInt(source, "damage", 0)),
             Healing = PayloadReader.ReadInt(source, "healing", 0),
             ShieldAbsorbed = PayloadReader.ReadInt(source, "shield_absorbed", 0),
+            TemporaryHpAbsorbed = PayloadReader.ReadInt(source, "temporary_hp_absorbed", 0),
             ShieldBroken = ReadExactBooleanField(source, "shield_broken", false),
             AttackSuccess = ReadExactBooleanField(source, "attack_success", false),
             AttackResolution = ParseAttackResolution(PayloadReader.ReadStringName(source, "attack_resolution")),
@@ -755,21 +779,52 @@ internal static class AttackEffectResolutionResultReader
         return result;
     }
 
+    private static GArray BuildPacketSegments(IReadOnlyList<BattleDamagePacketSegment> segments)
+    {
+        var result = new GArray();
+        foreach (var segment in segments ?? System.Array.Empty<BattleDamagePacketSegment>())
+            result.Add(new GDictionary
+            {
+                ["damage_tag"] = segment.DamageTag,
+                ["hp_budget"] = segment.HpBudget,
+                ["original_type_hp_budget"] = segment.OriginalTypeHpBudget,
+                ["original_type_hp_damage"] = segment.OriginalTypeHpDamage,
+            });
+        return result;
+    }
+
     internal static GDictionary BuildDamageEventPayload(DamageEventResult value)
     {
         GDictionary payload = new()
         {
             ["converted_damage_tag"] = value.ConvertedDamageTag ?? new StringName(""),
             ["original_type_resolved_damage"] = value.OriginalTypeResolvedDamage,
+            ["original_type_hp_damage"] = value.OriginalTypeHpDamage,
+            ["damage_source_group"] = value.DamageSourceGroup ?? new StringName(""),
             ["converted_type_resolved_damage"] = value.ConvertedTypeResolvedDamage,
             ["equipment_absorbed_hp_damage"] = value.EquipmentAbsorbedHpDamage,
             ["parent_damage_package_id"] = value.ParentDamagePackageId,
+            ["damage_packet_segments"] = BuildPacketSegments(value.PacketSegments),
+            ["damage_packet_root"] = value.DamagePacketId.RootBoundaryId,
+            ["damage_packet_action"] = value.DamagePacketId.AttackActionId,
+            ["damage_packet_occurrence"] = value.DamagePacketId.Occurrence,
+            ["damage_packet_target"] = value.DamagePacketId.TargetUnitId?.ToString() ?? "",
+            ["defense_event_root"] = value.DefenseEventId.RootBoundaryId,
+            ["defense_event_action"] = value.DefenseEventId.AttackActionId,
+            ["defense_event_occurrence"] = value.DefenseEventId.Occurrence,
+            ["defense_reduction"] = value.DefenseReduction,
+            ["redirected_to_unit_id"] = value.RedirectedToUnitId?.ToString() ?? "",
+            ["redirected_from_unit_id"] = value.RedirectedFromUnitId?.ToString() ?? "",
+            ["redirected_damage"] = value.RedirectedDamage,
+            ["redirected_hp_damage"] = value.RedirectedHpDamage,
+            ["redirected_shield_absorbed"] = value.RedirectedShieldAbsorbed,
             ["equipment_source_key"] = value.EquipmentSourceKey ?? "",
             ["equipment_followup"] = value.IsEquipmentFollowup,
             ["damage_tag"] = (value.DamageTag ?? new StringName("")).ToString(),
             ["damage"] = value.Damage,
             ["hp_damage"] = value.HpDamage,
             ["shield_absorbed"] = value.ShieldAbsorbed,
+            ["temporary_hp_absorbed"] = value.TemporaryHpAbsorbed,
             ["shield_broken"] = value.ShieldBroken,
             ["bypass_shield"] = value.BypassShield,
             ["bypass_death_prevention"] = value.BypassDeathPrevention,
@@ -956,6 +1011,7 @@ internal static class AttackEffectResolutionResultReader
                     ["mode"] = value.Mode ?? "",
                     ["max_status_removed"] = value.MaxStatusRemoved,
                     ["removed_status_ids"] = BuildStringNameArrayPayload(value.RemovedStatusIds),
+                    ["removed_invisibility"] = value.RemovedInvisibility,
                 }
             );
         }
@@ -994,6 +1050,12 @@ internal static class AttackEffectResolutionResultReader
             ["ability_modifier"] = value.AbilityModifier,
             ["bonus"] = value.Bonus,
             ["degree"] = value.Degree ?? "",
+            ["was_rerolled"] = value.WasRerolled,
+            ["initial_natural_roll"] = value.InitialNaturalRoll,
+            ["initial_roll_total"] = value.InitialRollTotal,
+            ["initial_degree"] = value.InitialDegree ?? "",
+            ["reroll_source_id"] =
+                (value.RerollSourceId ?? new StringName("")).ToString(),
             ["sources"] = BuildSaveSourcePayload(value.Sources),
             ["damage_before_save"] = value.DamageBeforeSave,
             ["damage_after_save"] = value.DamageAfterSave,
@@ -1149,6 +1211,24 @@ internal static class AttackEffectResolutionResultReader
         return results.ToArray();
     }
 
+    private static IReadOnlyList<BattleDamagePacketSegment> ReadPacketSegments(GDictionary evt)
+    {
+        var result = new List<BattleDamagePacketSegment>();
+        foreach (var value in PayloadReader.ReadArray(evt, "damage_packet_segments"))
+        {
+            var segment = value.AsGodotDictionary();
+            result.Add(new(
+                PayloadReader.ReadStringName(segment, "damage_tag"),
+                PayloadReader.ReadInt(segment, "hp_budget", 0),
+                PayloadReader.ReadInt(segment, "original_type_hp_budget", 0),
+                PayloadReader.ReadInt(segment, "original_type_hp_damage", 0)
+            ));
+        }
+        return result;
+    }
+
+    private static long ReadPacketLong(GDictionary evt, string key) => evt.ContainsKey(key) ? evt[key].AsInt64() : 0;
+
     internal static DamageEventResult ReadDamageEventPayload(GDictionary evt)
     {
         ReadMitigationSourceLabels(
@@ -1164,9 +1244,21 @@ internal static class AttackEffectResolutionResultReader
         {
             ConvertedDamageTag = PayloadReader.ReadStringName(evt,"converted_damage_tag"),
             OriginalTypeResolvedDamage = evt.ContainsKey("original_type_resolved_damage") ? evt["original_type_resolved_damage"].AsInt32() : 0,
+            OriginalTypeHpDamage = PayloadReader.ReadInt(evt, "original_type_hp_damage", 0),
+            DamageSourceGroup = PayloadReader.ReadStringName(evt, "damage_source_group"),
             ConvertedTypeResolvedDamage = evt.ContainsKey("converted_type_resolved_damage") ? evt["converted_type_resolved_damage"].AsInt32() : 0,
             EquipmentAbsorbedHpDamage = evt.ContainsKey("equipment_absorbed_hp_damage") ? evt["equipment_absorbed_hp_damage"].AsInt32() : 0,
             ParentDamagePackageId = evt.ContainsKey("parent_damage_package_id") ? evt["parent_damage_package_id"].AsInt64() : 0,
+            PacketSegments = ReadPacketSegments(evt),
+            DamagePacketId = new DamagePacketId(ReadPacketLong(evt,"damage_packet_root"), ReadPacketLong(evt,"damage_packet_action"),
+                ReadPacketLong(evt,"damage_packet_occurrence"), PayloadReader.ReadStringName(evt,"damage_packet_target")),
+            DefenseEventId = new DefenseEventId(ReadPacketLong(evt,"defense_event_root"), ReadPacketLong(evt,"defense_event_action"), PayloadReader.ReadInt(evt,"defense_event_occurrence",0)),
+            DefenseReduction = PayloadReader.ReadInt(evt,"defense_reduction",0),
+            RedirectedToUnitId = PayloadReader.ReadStringName(evt,"redirected_to_unit_id"),
+            RedirectedFromUnitId = PayloadReader.ReadStringName(evt,"redirected_from_unit_id"),
+            RedirectedDamage = PayloadReader.ReadInt(evt,"redirected_damage",0),
+            RedirectedHpDamage = PayloadReader.ReadInt(evt,"redirected_hp_damage",0),
+            RedirectedShieldAbsorbed = PayloadReader.ReadInt(evt,"redirected_shield_absorbed",0),
             EquipmentSourceKey = PayloadReader.ReadString(evt, "equipment_source_key", ""),
             IsEquipmentFollowup = ReadExactBooleanField(evt,"equipment_followup",false),
             DamageTag = PayloadReader.ReadStringName(evt, "damage_tag"),
@@ -1177,6 +1269,7 @@ internal static class AttackEffectResolutionResultReader
                 PayloadReader.ReadInt(evt, "damage", 0)
             ),
             ShieldAbsorbed = PayloadReader.ReadInt(evt, "shield_absorbed", 0),
+            TemporaryHpAbsorbed = PayloadReader.ReadInt(evt, "temporary_hp_absorbed", 0),
             ShieldBroken = ReadExactBooleanField(evt, "shield_broken", false),
             BypassShield = ReadExactBooleanField(evt, "bypass_shield", false),
             BypassDeathPrevention = ReadExactBooleanField(
@@ -1373,6 +1466,7 @@ internal static class AttackEffectResolutionResultReader
                         eventValue.AsGodotDictionary(),
                         "removed_status_ids"
                     ),
+                    RemovedInvisibility = ReadExactBooleanField(eventValue.AsGodotDictionary(), "removed_invisibility", false),
                 }
             );
         }
@@ -1417,6 +1511,11 @@ internal static class AttackEffectResolutionResultReader
             AbilityModifier = PayloadReader.ReadInt(save, "ability_modifier", 0),
             Bonus = PayloadReader.ReadInt(save, "bonus", 0),
             Degree = PayloadReader.ReadString(save, "degree", ""),
+            WasRerolled = ReadExactBooleanField(save, "was_rerolled", false),
+            InitialNaturalRoll = PayloadReader.ReadInt(save, "initial_natural_roll", 0),
+            InitialRollTotal = PayloadReader.ReadInt(save, "initial_roll_total", 0),
+            InitialDegree = PayloadReader.ReadString(save, "initial_degree", ""),
+            RerollSourceId = PayloadReader.ReadStringName(save, "reroll_source_id"),
             Sources = ReadSaveSources(save),
             DamageBeforeSave = PayloadReader.ReadInt(save, "damage_before_save", 0),
             DamageAfterSave = PayloadReader.ReadInt(save, "damage_after_save", 0),

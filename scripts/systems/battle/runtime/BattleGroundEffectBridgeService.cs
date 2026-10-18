@@ -16,6 +16,21 @@ internal sealed class BattleGroundEffectBridgeService
 {
     BattleState IBattleGroundEffectRuntimePort.GetBattleState() => _runtime?._state;
 
+    void IBattleGroundEffectRuntimePort.RevealRelocationCollision(BattleUnitState actor, Vector2I landingCoord, BattleEventBatch batch)
+    {
+        if (_runtime?._state == null || actor == null) return;
+        bool collided = false;
+        foreach (var coord in _runtime._grid_service.GetUnitTargetCoords(actor, landingCoord))
+        {
+            var occupant = _runtime._grid_service.GetUnitAtCoord(_runtime._state, coord);
+            if (occupant == null || occupant == actor) continue;
+            _runtime.Concealment?.OnCollision(actor, occupant);
+            batch?.AddChangedUnitId(occupant.unit_id);
+            collided = true;
+        }
+        if (collided) batch?.AddLogLine("落点被占用，位移失败；碰撞位置已被察觉。");
+    }
+
     BattleGridService IBattleGroundEffectRuntimePort.GetGridService() => _runtime?._grid_service;
 
     BattleSkillResolutionRules IBattleGroundEffectRuntimePort.GetSkillResolutionRules() =>

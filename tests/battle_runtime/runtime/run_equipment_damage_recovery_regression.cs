@@ -217,14 +217,14 @@ public partial class run_equipment_damage_recovery_regression : LifecycleTestSce
                 new EquipmentAbilityActionDefinition
                 {
                     ActionId = "action.test.damage_recovery.heal",
-                    Kind = "heal_from_fact",
+                    Kind = EquipmentAbilityActionKind.HealFromFact,
                     PayloadDefinition = new HealFromFactActionPayloadDefinition
                     {
                         TargetSelector = "source",
                         AmountFact = new EquipmentAbilityFactQueryDefinition
                         {
                             QueryKind = "fact",
-                            FactId = "hp_damage",
+                            FactId = EquipmentAbilityFactKind.HpDamage,
                         },
                         MultiplierPercent = 50,
                     },
@@ -232,7 +232,7 @@ public partial class run_equipment_damage_recovery_regression : LifecycleTestSce
                 new EquipmentAbilityActionDefinition
                 {
                     ActionId = "action.test.damage_recovery.consume",
-                    Kind = "clear_status",
+                    Kind = EquipmentAbilityActionKind.ClearStatus,
                     PayloadDefinition = new ClearStatusActionPayloadDefinition
                     {
                         TargetSelector = "source",
@@ -269,7 +269,7 @@ public partial class run_equipment_damage_recovery_regression : LifecycleTestSce
     private static EquipmentAbilityConditionDefinition HasPreparedStatus() => new()
     {
         ConditionId = "condition.test.damage_recovery.prepared",
-        Kind = "has_status",
+        Kind = EquipmentAbilityConditionKind.HasStatus,
         PayloadDefinition = new HasStatusConditionPayloadDefinition
         {
             Subject = "source",
@@ -284,13 +284,13 @@ public partial class run_equipment_damage_recovery_regression : LifecycleTestSce
     ) => new()
     {
         ConditionId = $"condition.test.damage_recovery.{factId}",
-        Kind = "compare_fact",
+        Kind = EquipmentAbilityConditionKind.CompareFact,
         PayloadDefinition = new CompareFactConditionPayloadDefinition
         {
             Left = new EquipmentAbilityFactQueryDefinition
             {
                 QueryKind = "fact",
-                FactId = factId,
+                FactId = ParseTestFact(factId),
             },
             Compare = compare,
             Right = new EquipmentAbilityFactQueryDefinition
@@ -403,4 +403,9 @@ public partial class run_equipment_damage_recovery_regression : LifecycleTestSce
             BattleTestFixture.DisposeBattleFixture(Runtime, State);
         }
     }
+
+    private static EquipmentAbilityFactKind ParseTestFact(string factId) =>
+        EquipmentAbilityKindWire.TryParseFact(factId, out EquipmentAbilityFactKind fact)
+            ? fact
+            : throw new ArgumentException($"Unknown fact '{factId}'.");
 }

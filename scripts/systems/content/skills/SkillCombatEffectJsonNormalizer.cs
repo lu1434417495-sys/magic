@@ -107,6 +107,8 @@ internal static partial class SkillJsonImportParser
             LifetimePolicy = lifetime,
             HealToHpPercentFloor = dto.HealToHpPercentFloor,
             HealMissingHpPercent = dto.HealMissingHpPercent,
+            HealMaxHpPercent = dto.HealMaxHpPercent,
+            SelfSaveBeforeTimelineTick = dto.SelfSaveBeforeTimelineTick,
             MoveCostDelta = dto.MoveCostDelta,
             RenderOverlayId = Name(dto.RenderOverlayId, context, $"{pointer}/render_overlay_id", diagnostics),
             OverlayPriority = dto.OverlayPriority,
@@ -127,6 +129,7 @@ internal static partial class SkillJsonImportParser
             DamageTags = ClosedValues<DamageTagImportKind>(dto.DamageTags, SkillRootCombatImportValueRules.TryDamageTag, context, $"{pointer}/damage_tags", diagnostics),
             MitigationBypassDamageTags = ClosedValues<DamageTagImportKind>(dto.MitigationBypassDamageTags, SkillRootCombatImportValueRules.TryDamageTag, context, $"{pointer}/mitigation_bypass_damage_tags", diagnostics),
             MitigationBypassTiers = ClosedValues<DamageMitigationTierImportKind>(dto.MitigationBypassTiers, SkillCombatEffectValueRules.TryMitigationTier, context, $"{pointer}/mitigation_bypass_tiers", diagnostics),
+            MitigationBypassRequiredTraitId = TraitReference(dto.MitigationBypassRequiredTraitId, context, $"{pointer}/mitigation_bypass_required_trait_id", diagnostics),
             DamageCategory = OptionalClosed<DamageCategoryImportKind>(dto.DamageCategory, SkillCombatEffectValueRules.TryDamageCategory, context, $"{pointer}/damage_category", diagnostics),
             DrBypassTag = Name(dto.DrBypassTag, context, $"{pointer}/dr_bypass_tag", diagnostics),
             HpRatioThresholdPercent = dto.HpRatioThresholdPercent,
@@ -177,6 +180,8 @@ internal static partial class SkillJsonImportParser
             RemoveBeneficial = dto.RemoveBeneficial,
             RemoveBeneficialFromEnemies = dto.RemoveBeneficialFromEnemies ?? true,
             RequireDamageApplied = dto.RequireDamageApplied,
+            RequiredActualHpLossDamageTag = OptionalClosed<DamageTagImportKind>(dto.RequiredActualHpLossDamageTag, SkillRootCombatImportValueRules.TryDamageTag, context, $"{pointer}/required_actual_hp_loss_damage_tag", diagnostics),
+            DispelRequiredSaveTag = OptionalClosed<CombatSaveTagImportKind>(dto.DispelRequiredSaveTag, SkillCombatEffectValueRules.TrySaveTag, context, $"{pointer}/dispel_required_save_tag", diagnostics),
             MaxStatusRemoved = dto.MaxStatusRemoved,
             MinHpAfterDamage = dto.MinHpAfterDamage ?? 1,
             DeathPreventionPriority = dto.DeathPreventionPriority,
@@ -250,6 +255,7 @@ internal static partial class SkillJsonImportParser
             SaveAbility = OptionalClosed<CombatSaveAbilityImportKind>(dto.SaveAbility, SkillRootCombatImportValueRules.TrySaveAbility, context, $"{pointer}/save_ability", diagnostics),
             SaveFailureStatusId = Name(dto.SaveFailureStatusId, context, $"{pointer}/save_failure_status_id", diagnostics),
             SaveFailureStatusOutcomes = NormalizeWeightedOutcomes(context, dto.SaveFailureStatusOutcomes, $"{pointer}/save_failure_status_outcomes", diagnostics, validateNumericRanges),
+            AdditionalStatusApplications = NormalizeAdditionalStatusApplications(context, dto.AdditionalStatusApplications, $"{pointer}/additional_status_applications", diagnostics),
             SavePartialOnSuccess = dto.SavePartialOnSuccess,
             SaveTag = OptionalClosed<CombatSaveTagImportKind>(dto.SaveTag, SkillCombatEffectValueRules.TrySaveTag, context, $"{pointer}/save_tag", diagnostics),
             ConsumedStatusId = Name(dto.ConsumedStatusId, context, $"{pointer}/consumed_status_id", diagnostics),
@@ -468,6 +474,31 @@ internal static partial class SkillJsonImportParser
         return result;
     }
 
+    private static IReadOnlyList<CombatAdditionalStatusApplicationImportModel> NormalizeAdditionalStatusApplications(
+        JsonContentEntryContext context,
+        IReadOnlyList<CombatAdditionalStatusApplicationJsonDto>? values,
+        string pointer,
+        List<ContentJsonDiagnostic> diagnostics)
+    {
+        values ??= Array.Empty<CombatAdditionalStatusApplicationJsonDto>();
+        var result = new List<CombatAdditionalStatusApplicationImportModel>(values.Count);
+        for (int index = 0; index < values.Count; index += 1)
+        {
+            CombatAdditionalStatusApplicationJsonDto? value = values[index];
+            string itemPointer = $"{pointer}/{index}";
+            if (value == null)
+            {
+                diagnostics.Add(Required(context, itemPointer));
+                continue;
+            }
+            result.Add(new(
+                Name(value.StatusId, context, $"{itemPointer}/status_id", diagnostics),
+                value.DurationTu
+            ));
+        }
+        return result;
+    }
+
     private static IReadOnlyList<CombatEffectSlotWeightImportModel> NormalizeSlotWeights(JsonContentEntryContext context, IReadOnlyList<CombatEffectSlotWeightJsonDto>? values, string pointer, List<ContentJsonDiagnostic> diagnostics)
     {
         values ??= Array.Empty<CombatEffectSlotWeightJsonDto>();
@@ -518,6 +549,14 @@ internal static partial class SkillJsonImportParser
         if (SkillImportStringName.TryCreate(value ?? "", out SkillImportStringName result))
             return result;
         diagnostics.Add(Diagnostic(SkillJsonImportRules.InvalidId, "StringName value must be empty or a canonical snake_case identifier.", context, pointer));
+        return default;
+    }
+
+    private static SkillImportStringName TraitReference(string? value, JsonContentEntryContext context, string pointer, List<ContentJsonDiagnostic> diagnostics)
+    {
+        if (SkillImportStringName.TryCreateTraitReference(value ?? "", out var result)) return result;
+        diagnostics.Add(Diagnostic(SkillJsonImportRules.InvalidId,
+            "Trait reference must use canonical identifiers separated by dots.", context, pointer));
         return default;
     }
 

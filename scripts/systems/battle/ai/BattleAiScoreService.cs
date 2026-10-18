@@ -386,6 +386,7 @@ public sealed partial class BattleAiScoreService : IDisposable
             effectiveEffectDefinitions,
             scoringActor
         );
+        PopulateEquipmentTemporaryHitPointMetrics(scoreInput);
         PopulateEquipmentRangedDamageMetrics(scoreInput, context);
         PopulateHealingSuppressionMetrics(scoreInput, context);
         PopulateVulnerabilityMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions);
@@ -398,6 +399,12 @@ public sealed partial class BattleAiScoreService : IDisposable
             skillDefinition
         );
         PopulateIncomingAttackDefenseMetrics(scoreInput, context, effectiveEffectDefinitions);
+        PopulateEquipmentDefenseActivationMetrics(
+            scoreInput,
+            context,
+            skillDefinition,
+            command
+        );
         PopulateTauntAllyDamageRelief(
             scoreInput,
             context,
@@ -418,6 +425,9 @@ public sealed partial class BattleAiScoreService : IDisposable
             scoreMetadata.RandomChain,
             scoringActor
         );
+        PopulateAmbushDamageMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions, scoringActor);
+        PopulateStealthBenefitMetrics(scoreInput, context, skillDefinition, scoringActor);
+        PopulateCommandEquipmentStatusMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions, scoringActor);
         PopulateSpecialProfileMetrics(scoreInput, context);
         PopulatePathStepAoeMetrics(
             scoreInput,
@@ -1303,6 +1313,16 @@ public sealed partial class BattleAiScoreService : IDisposable
             repeatAttackEffect != null
                 ? Math.Max(scoreInput.preview?.hit_preview?.StageCount ?? 0, 1)
                 : 0;
+        BattleEquipmentDefenseCommandProjection defenseProjection =
+            BuildEquipmentDefenseCommandProjection(
+                scoreInput,
+                context,
+                skillDefinition,
+                effectDefinitions,
+                plannedTargets,
+                actor,
+                repeatAttackStageCount
+            );
         foreach (BattleUnitState targetUnit in plannedTargets)
         {
             IReadOnlyList<CombatEffectDefinition> targetEffects;
@@ -1363,10 +1383,21 @@ public sealed partial class BattleAiScoreService : IDisposable
                 targetUnit,
                 targetEffects,
                 skillDefinition: skillDefinition,
-                sourceUnitOverride: actor
+                sourceUnitOverride: actor,
+                defenseProjection: GetEquipmentDefenseUnitProjection(
+                    defenseProjection,
+                    targetUnit.unit_id
+                )
             );
             directionalTargetIndex++;
         }
+        PopulateEquipmentDefenseRedirectMetrics(
+            scoreInput,
+            context,
+            actor,
+            defenseProjection,
+            plannedTargets
+        );
         PopulatePositionSwapMetrics(
             scoreInput,
             context,

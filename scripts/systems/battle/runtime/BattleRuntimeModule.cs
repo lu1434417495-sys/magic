@@ -392,7 +392,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         SetTerrainGenerator(new BattleTerrainGenerator(), true);
         _ai_move_query_cost_callback = _aiDecisionBindingService._get_ai_move_query_cost;
         _ai_move_cost_callback = _movementCommandService._get_move_cost_for_unit_target;
-        _ai_preview_command_callback = _commandPreviewService.PreviewCommand;
+        _ai_preview_command_callback = PreviewCommand;
         _ai_skill_score_input_callback = _aiDecisionBindingService.BuildAiSkillScoreInput;
         _ai_action_score_input_callback = _aiDecisionBindingService.BuildAiActionScoreInput;
         _ai_query_action_score_input_callback = _aiDecisionBindingService.BuildAiQueryActionScoreInput;
@@ -1277,7 +1277,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         if (_state == null || command == null)
             return batch;
         using BattleReactionBoundaryScope boundary =
-            _attackActionCoordinator.BeginReactionBoundary(batch);
+            _attackActionCoordinator.BeginReactionBoundary(batch, _state);
         using IDisposable originScope =
             EffectExecutionContext.Push(
                 BattleEffectOrigin.PlayerCommand()
@@ -1294,7 +1294,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
                 batch.ReportEntriesTyped.Count;
             boundary.Complete();
             using (BattleReactionBoundaryScope completionBoundary =
-                _attackActionCoordinator.BeginReactionBoundary(batch))
+                _attackActionCoordinator.BeginReactionBoundary(batch, _state))
             {
                 _equipmentRangedRuntimeService?.CompleteReadyCommands(batch);
                 CompleteCommandOrRequestFacing(command, batch);
@@ -1392,6 +1392,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
             && (
                 command.CommandKind == BattleCommandKind.Skill
                 || command.CommandKind == BattleCommandKind.ChangeEquipment
+                || command.CommandKind == BattleCommandKind.Search
             )
         )
         {
@@ -1423,6 +1424,17 @@ public sealed partial class BattleRuntimeModule : IDisposable
             _movementCommandService._handle_move_command(activeUnit, command, batch);
         else if (command.CommandKind == BattleCommandKind.Skill)
             _handle_skill_command(activeUnit, command, batch);
+        else if (command.CommandKind == BattleCommandKind.Search)
+        {
+            var search = Concealment.Search(activeUnit);
+            if (search.Executed)
+            {
+                activeUnit.CommitActionTakenThisTurnTyped();
+                _record_action_issued(activeUnit, BattleTypedNames.ToStringName(BattleCommandKind.Search), 1);
+                batch.AddChangedUnitId(activeUnit.unit_id);
+                batch.AddLogLine($"搜索检定 {search.Total}，发现 {search.LocatedCount} 个目标。");
+            }
+        }
         else if (command.CommandKind == BattleCommandKind.Wait)
         {
             // Facing confirmation commits the end of a manual activation.
@@ -2553,7 +2565,19 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _fate_runtime?.HandleAppliedStatuses(target_unit, status_effect_ids);
     }
 
-    public BattlePreview PreviewCommand(BattleCommand command) => _commandPreviewService.PreviewCommand(command);
+    public BattlePreview PreviewCommand(BattleCommand command)
+    {
+        var authoritative = _state;
+        if (command == null || authoritative == null || !authoritative.TryGetUnitTyped(command.unit_id, out var observer))
+            return _commandPreviewService.PreviewCommand(command);
+        var observed = BattleObservationRules.CreateObservedPreviewState(authoritative, _grid_service, observer);
+        try
+        {
+            _state = observed.State;
+            return _commandPreviewService.PreviewCommand(command);
+        }
+        finally { _state = authoritative; }
+    }
 
     internal bool CommitEquipmentSkillUsageIfNeeded(
         BattleUnitState unit,
@@ -2656,6 +2680,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _meteor_swarm_resolver = null;
         _attack_check_policy_service = null;
         _equipment_ability_runtime_service = null;
+        _concealment = null;
         _skill_outcome_committer = null;
         _damage_resolver = null;
         _hit_resolver = null;
@@ -2793,11 +2818,12 @@ public sealed partial class BattleRuntimeModule : IDisposable
     internal void _preview_skill_command(
         BattleUnitReadView active_unit,
         BattleCommand command,
-        BattlePreview preview
+        BattlePreview preview,
+        BattleAvailableSkillEntry skillEntry = null
     )
     {
         AssertRuntimeAvailable();
-        _skill_orchestrator._preview_skill_command(active_unit, command, preview);
+        _skill_orchestrator._preview_skill_command(active_unit, command, preview, skillEntry);
     }
 
     internal void AppendDamageResultLogLines(
@@ -3324,7 +3350,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
         );
         _attack_check_policy_service.Setup(
             _hit_resolver,
-            _equipment_ability_runtime_service.AttackCheckQuery
+            _equipment_ability_runtime_service.AttackCheckQuery,
+            _grid_service
         );
         _damage_resolver.SetEquipmentAbilityPorts(
             _equipment_ability_runtime_service.DamageQuery,

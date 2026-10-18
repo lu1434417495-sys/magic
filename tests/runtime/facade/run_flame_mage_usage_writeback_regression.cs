@@ -31,6 +31,7 @@ public partial class run_flame_mage_usage_writeback_regression : LifecycleTestSc
     {
         try
         {
+            TestProductionTenPieceRescueRelocatesAndBursts();
             TestRobeDailyUsageSurvivesWritebackSaveRoundTripAndSetUpgrade();
         }
         catch (Exception exception)
@@ -38,6 +39,36 @@ public partial class run_flame_mage_usage_writeback_regression : LifecycleTestSc
             _test.Fail(exception.ToString());
         }
         RequestTestExit(_test.Finish("Flame Mage usage writeback regression"));
+    }
+
+    private void TestProductionTenPieceRescueRelocatesAndBursts()
+    {
+        ContentSnapshot snapshot = GameSessionTestFactory.GetProcessSnapshot();
+        PartyState party = BuildSingleRobeParty();
+        EquipRemainingSet(party);
+        using RobeRuntimeFixture fixture = RobeRuntimeFixture.Build(
+            snapshot,
+            party,
+            WorldStep,
+            includeOriginEnemy: true
+        );
+        Vector2I origin = fixture.Wearer.GetAnchorCoord();
+        int enemyHp = fixture.OriginEnemy?.GetCurrentHp() ?? -1;
+
+        BattleFatalInterceptResult result = fixture.ResolveFatal(WorldStep);
+
+        _test.True(result.Intercepted,
+            "生产十件套应由法袍完成一次致死拦截。 ");
+        _test.True(fixture.Wearer.GetCurrentHp() >= 10,
+            "十件升级应至少恢复10 HP。 ");
+        _test.True(fixture.Wearer.GetAnchorCoord() != origin,
+            "十件升级应在同一正式拦截中完成安全位移。 ");
+        _test.True(
+            fixture.OriginEnemy != null && fixture.OriginEnemy.GetCurrentHp() < enemyHp,
+            "生产原点爆发应在救援位移后伤害原位置附近敌人。"
+        );
+        _test.Eq(RobeUsageCount(fixture.Wearer, WorldStep), 1,
+            "保命、位移与原点爆发组合只应消费一次法袍日额度。 ");
     }
 
     private void TestRobeDailyUsageSurvivesWritebackSaveRoundTripAndSetUpgrade()
@@ -178,23 +209,27 @@ public partial class run_flame_mage_usage_writeback_regression : LifecycleTestSc
             CharacterManagementModule characters,
             BattleRuntimeModule runtime,
             BattleState state,
-            BattleUnitState wearer
+            BattleUnitState wearer,
+            BattleUnitState originEnemy
         )
         {
             _characters = characters;
             Runtime = runtime;
             State = state;
             Wearer = wearer;
+            OriginEnemy = originEnemy;
         }
 
         internal BattleRuntimeModule Runtime { get; }
         internal BattleState State { get; }
         internal BattleUnitState Wearer { get; }
+        internal BattleUnitState OriginEnemy { get; }
 
         internal static RobeRuntimeFixture Build(
             ContentSnapshot snapshot,
             PartyState party,
-            int worldStep
+            int worldStep,
+            bool includeOriginEnemy = false
         )
         {
             var characters = new CharacterManagementModule();
@@ -233,6 +268,18 @@ public partial class run_flame_mage_usage_writeback_regression : LifecycleTestSc
                 wearer.SetAnchorCoord(new Vector2I(4, 4));
                 wearer.attribute_snapshot.SetValue(AttributeService.HP_MAX, 100);
                 wearer.SetCurrentHp(1);
+                BattleUnitState originEnemy = null;
+                if (includeOriginEnemy)
+                {
+                    originEnemy = BattleTestFixture.BuildUnit(
+                        "flame_usage_origin_enemy",
+                        "enemies",
+                        wearer.GetAnchorCoord() + new Vector2I(1, 0),
+                        currentHp: 100
+                    );
+                    originEnemy.attribute_snapshot.SetValue(AttributeService.HP_MAX, 100);
+                    originEnemy.SetEquipmentView(new EquipmentState());
+                }
 
                 state = BattleTestFixture.BuildFlatState(
                     $"flame_usage_{worldStep}",
@@ -247,10 +294,18 @@ public partial class run_flame_mage_usage_writeback_regression : LifecycleTestSc
                 BattleTestFixture.InstallUnits(
                     state,
                     new[] { wearer },
-                    Array.Empty<BattleUnitState>()
+                    originEnemy == null
+                        ? Array.Empty<BattleUnitState>()
+                        : new[] { originEnemy }
                 );
                 runtime.SetupStateForTests(state);
-                return new RobeRuntimeFixture(characters, runtime, state, wearer);
+                return new RobeRuntimeFixture(
+                    characters,
+                    runtime,
+                    state,
+                    wearer,
+                    originEnemy
+                );
             }
             catch
             {

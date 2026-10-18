@@ -16,20 +16,27 @@ internal static class EquipmentAbilityImportVocabularyValidator
     internal const string UnknownFactAggregation = "equipment_ability.vocabulary.fact_aggregation.unknown";
     internal const string UnknownFactValueKind = "equipment_ability.vocabulary.fact_value_kind.unknown";
 
+    /// <summary>
+    /// Validates the closed vocabulary of one pack. <paramref name="basePointer"/> is the
+    /// pack's location in its source: <c>/entries/N</c> for JSON, <c>/packs/N</c> for a
+    /// direct ImportModel rebuild.
+    /// </summary>
     internal static void Validate(
-        JsonContentEntryContext context,
+        string sourceLabel,
+        string basePointer,
         EquipmentAbilityContentPackImportModel import,
         List<ContentJsonDiagnostic> diagnostics
     )
     {
-        ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(import);
         ArgumentNullException.ThrowIfNull(diagnostics);
-        Visit(context, import, context.JsonPointer, diagnostics);
+        Visit(new Source(sourceLabel ?? ""), import, basePointer ?? "", diagnostics);
     }
 
+    private sealed record Source(string SourceLabel);
+
     private static void Visit(
-        JsonContentEntryContext context,
+        Source context,
         object value,
         string pointer,
         List<ContentJsonDiagnostic> diagnostics
@@ -123,7 +130,7 @@ internal static class EquipmentAbilityImportVocabularyValidator
     }
 
     private static void ValidateFactQuery(
-        JsonContentEntryContext context,
+        Source context,
         EquipmentAbilityFactQueryImportModel query,
         string pointer,
         List<ContentJsonDiagnostic> diagnostics
@@ -142,7 +149,7 @@ internal static class EquipmentAbilityImportVocabularyValidator
         string ruleId,
         string message,
         string actual,
-        JsonContentEntryContext context,
+        Source context,
         string pointer,
         List<ContentJsonDiagnostic> diagnostics
     )
@@ -155,7 +162,7 @@ internal static class EquipmentAbilityImportVocabularyValidator
         string ruleId,
         string message,
         string actual,
-        JsonContentEntryContext context,
+        Source context,
         string pointer,
         List<ContentJsonDiagnostic> diagnostics
     ) => diagnostics.Add(new ContentJsonDiagnostic(ruleId, message, context.SourceLabel, pointer, Actual: actual ?? ""));

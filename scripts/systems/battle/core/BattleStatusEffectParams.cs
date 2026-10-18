@@ -36,6 +36,10 @@ internal sealed class BattleStatusEffectParams
     public StringName DrBypassTag { get; private init; } = "";
     public StringName BodySizeCategoryOverride { get; private init; } = "";
     public StringName PreviousBodySizeCategory { get; private init; } = "";
+    public bool SelfSaveBeforeTimelineTick { get; private init; }
+    public bool TimelineEquipmentGenerated { get; private init; }
+    public bool TimelineIgnoreHalfResistance { get; private init; }
+    public int TimelineSpellDamagePercentBonus { get; private init; }
     public int SelfSaveDc { get; private init; }
     public StringName SelfSaveAbility { get; private init; } = "";
     public StringName SelfSaveTag { get; private init; } = "";
@@ -100,6 +104,10 @@ internal sealed class BattleStatusEffectParams
                 parameters,
                 "previous_body_size_category"
             ),
+            SelfSaveBeforeTimelineTick = ReadOptionalBoolParam(parameters, "self_save_before_timeline_tick"),
+            TimelineEquipmentGenerated = ReadOptionalBoolParam(parameters, "timeline_equipment_generated"),
+            TimelineIgnoreHalfResistance = ReadOptionalBoolParam(parameters, "timeline_ignore_half_resistance"),
+            TimelineSpellDamagePercentBonus = ReadOptionalIntParam(parameters, "timeline_spell_damage_percent_bonus") ?? 0,
             SelfSaveDc = ReadOptionalIntParam(parameters, "self_save_dc") ?? 0,
             SelfSaveAbility = ReadOptionalStringNameParam(parameters, "self_save_ability"),
             SelfSaveTag = ReadOptionalStringNameParam(parameters, "self_save_tag"),
@@ -190,6 +198,14 @@ internal sealed class BattleStatusEffectParams
             status.body_size_category_override = BodySizeCategoryOverride;
         if (overwriteExisting || status.previous_body_size_category == "")
             status.previous_body_size_category = PreviousBodySizeCategory;
+        if (overwriteExisting || !status.self_save_before_timeline_tick)
+            status.self_save_before_timeline_tick = SelfSaveBeforeTimelineTick;
+        if (overwriteExisting || !status.timeline_equipment_generated)
+            status.timeline_equipment_generated = TimelineEquipmentGenerated;
+        if (overwriteExisting || !status.timeline_ignore_half_resistance)
+            status.timeline_ignore_half_resistance = TimelineIgnoreHalfResistance;
+        if (overwriteExisting || status.timeline_spell_damage_percent_bonus == 0)
+            status.timeline_spell_damage_percent_bonus = TimelineSpellDamagePercentBonus;
         if ((overwriteExisting || status.self_save_dc <= 0) && SelfSaveDc > 0)
             status.self_save_dc = SelfSaveDc;
         if (overwriteExisting || status.self_save_ability == "")

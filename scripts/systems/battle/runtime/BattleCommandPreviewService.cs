@@ -65,6 +65,15 @@ internal sealed class BattleCommandPreviewService
             PreviewSkillCommand(activeUnit, command, preview);
         else if (command.IsWait())
             PreviewWaitCommand(activeUnit, preview);
+        else if (command.CommandKind == BattleCommandKind.Search)
+        {
+            preview.allowed = Runtime.GetBattleState().PhaseKind == BattlePhaseKind.UnitActing
+                && Runtime.GetBattleState().active_unit_id == activeUnit.UnitId
+                && activeUnit.UnsafeUnitForReadOnlyRules.GetCurrentAp() > 0
+                && !activeUnit.UnsafeUnitForReadOnlyRules.IsTurnCastingExhaustedTyped()
+                && !BattleStatusSemanticTable.HasSkipTurnControl(activeUnit.UnsafeUnitForReadOnlyRules);
+            preview.AddLogLine(preview.allowed ? "消耗1 AP，搜索6格内可观察区域。" : "当前无法搜索。");
+        }
         else if (command.IsInteract())
             Runtime.PreviewObjectiveInteraction(activeUnit, command, preview);
         else if (command.IsChangeEquipment())
@@ -129,6 +138,7 @@ internal sealed class BattleCommandPreviewService
 
         preview.allowed = true;
         preview.move_cost = moveResult.Cost;
+        foreach (var line in Runtime.DescribeOpportunityAttacks(activeUnit, moveResult.Path)) preview.AddLogLine(line);
         preview.resolved_anchor_coord = command.target_coord;
         preview.AddLogLine(
             $"移动可执行，距离消耗 {moveResult.Cost} 点移动力，执行后锁定剩余移动力。"
@@ -167,7 +177,7 @@ internal sealed class BattleCommandPreviewService
             preview.AddLogLine(accessResult.Message);
             return;
         }
-        Runtime.PreviewSkillCommand(activeUnit, command, preview);
+        Runtime.PreviewSkillCommand(activeUnit, command, preview, accessResult.Entry);
         if (preview.allowed)
             ProjectEquipmentGrantedSkillReaction(command, accessResult.Entry, preview);
     }
@@ -207,6 +217,13 @@ internal sealed class BattleCommandPreviewService
         if (sourcePreview == null)
             return;
 
+        BattleEquipmentSkillUseOutcomePreview outcomePreview =
+            Runtime.PreviewEquipmentGrantedSkillOutcome(
+                command,
+                entry,
+                detached,
+                preview
+            );
         var actions = new List<BattleEquipmentAbilityActionPreviewResult>();
         bool triggered = Runtime.ResolveEquipmentGrantedSkillUsed(
             new BattleEquipmentAbilityGrantedSkillUsedContext
@@ -219,8 +236,11 @@ internal sealed class BattleCommandPreviewService
                 GrantedActionId = entry.EquipmentGrantedActionId,
                 SkillId = entry.EntryRef.SkillId,
                 SkillEntryId = entry.EntryRef.SkillEntryId,
-                SkillOutcome = BattleEquipmentSkillUseOutcome.Empty,
+                SkillOutcome = outcomePreview.Outcome,
+                PreviewSkillOutcomeSupported = outcomePreview.Supported,
+                PreviewSkillOutcomeUnsupportedReason = outcomePreview.UnsupportedReason,
                 IsPreview = true,
+                IsDetachedPreview = true,
                 PreviewActionSink = actions.Add,
             }
         );

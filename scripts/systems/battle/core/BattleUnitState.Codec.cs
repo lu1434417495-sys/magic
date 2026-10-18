@@ -78,9 +78,27 @@ public partial class BattleUnitState
         private static readonly Field<BattleEquipmentTemporalState> EquipmentTemporalState =
             Detached<BattleEquipmentTemporalState>("equipment_temporal_state",
                 c => c.Unit.EquipmentTemporalState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleEquipmentDefenseState> EquipmentDefenseState =
+            Detached<BattleEquipmentDefenseState>("equipment_defense_state",
+                c => c.Unit.EquipmentDefenseState, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<StringName> UnitId =
             Shared<StringName, StringName>("unit_id",
                 c => c.Unit.unit_id, EncodeName, ReadRequiredName);
+        private static readonly Field<BattleConcealmentState> ConcealmentState =
+            Detached<BattleConcealmentState>("concealment_state",
+                c => c.Unit.ConcealmentState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<int> CharacterLevel =
+            Shared<int, int>("character_level",
+                c => c.Unit.CharacterLevel, Scalar, ReadInt);
+        private static readonly Field<BattleEquipmentStealthState> EquipmentStealthState =
+            Detached<BattleEquipmentStealthState>("equipment_stealth_state",
+                c => c.Unit.EquipmentStealthState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleAmbushUsageState> AmbushUsage =
+            Detached<BattleAmbushUsageState>("ambush_usage",
+                c => c.Unit.AmbushUsage, (v, _) => v?.CaptureSnapshotTokens());
+        private static readonly Field<BattleAmbushCommandPlan> PendingAmbushPlan =
+            Detached<BattleAmbushCommandPlan>("pending_ambush_plan",
+                c => c.Unit.pending_cast?.CostTransaction?.AmbushPlan, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<StringName> SourceMemberId =
             Shared<StringName, StringName>("source_member_id",
                 c => c.Unit.source_member_id, EncodeName, ReadName);
@@ -426,6 +444,7 @@ public partial class BattleUnitState
             BattleUnitState unitState = new()
             {
                 unit_id = values.Get(UnitId),
+                CharacterLevel = values.Get(CharacterLevel),
                 source_member_id = values.Get(SourceMemberId),
                 enemy_template_id = values.Get(EnemyTemplateId),
                 encounter_actor_id = values.Get(EncounterActorId),

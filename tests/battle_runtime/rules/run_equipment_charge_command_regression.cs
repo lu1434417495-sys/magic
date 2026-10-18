@@ -8,6 +8,7 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
     private readonly TestHarness _test = new();
     private static readonly StringName BindingId = "test_charge_binding";
     private static readonly StringName PoolId = "test_charge_pool";
+    private static readonly StringName RangeBindingId = "test_charge_range_bonus";
     private const string SourceKey = "test:equipment::test_charge_binding";
     public override void _Initialize() => RunAfterProcessStartup(Run);
     private void Run()
@@ -15,6 +16,7 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
         try
         {
             TestSourceLedgerAndMovement();
+            TestEquipmentRangeBonusExtendsFormalChargeAndGrantsOpportunity();
             TestShieldThenAbsorptionAndBranches();
             TestCommandPacketsReservationsAndDeath();
             TestConvertedComponentsStayNonNative();
@@ -26,6 +28,193 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
         }
         catch (Exception e) { _test.Fail(e.ToString()); }
         RequestTestExit(_test.Finish("Equipment charge command regression"));
+    }
+
+    private void TestEquipmentRangeBonusExtendsFormalChargeAndGrantsOpportunity()
+    {
+        SkillDefinition charge = TestSkillDefinitionProjection.LoadSkillDefinition("charge");
+        BattleUnitState source = ChargeUnit("range_charger", "ally", new Vector2I(1, 1));
+        BattleUnitState target = ChargeUnit("range_target", "enemy", new Vector2I(8, 1));
+        var rangeBinding = new EquipmentAbilityBindingDefinition
+        {
+            BindingId = RangeBindingId,
+            ChargeRangeBonus = 2,
+            Reactions = new[]
+            {
+                new EquipmentAbilityReactionDefinition
+                {
+                    ReactionId = "reaction.test_charge_opportunity",
+                    Trigger = EquipmentAbilityTriggerKind.OnDamageRoll,
+                    Timing = EquipmentAbilityTimingKind.BeforeDamage,
+                    Actions = new[]
+                    {
+                        new EquipmentAbilityActionDefinition
+                        {
+                            ActionId = "action.test_charge_opportunity",
+                            Kind = EquipmentAbilityActionKind.AddDamageDice,
+                            PayloadDefinition = new AddDamageDiceActionPayloadDefinition
+                            {
+                                TargetSelector = "holder",
+                                DamageTypeMode =
+                                    EquipmentAbilityDamageTypeModeContentRules.InheritPrimary,
+                                RequireWeaponDamage = false,
+                                OncePerCommandTarget = true,
+                                MeleeOnly = true,
+                                RequireChargeOpportunity = true,
+                                ReplacementGroupId = "test_charge_damage",
+                                ReplacementPriority = 20,
+                                Dice = new DiceExpressionDefinition
+                                {
+                                    Terms = new[]
+                                    {
+                                        new DiceExpressionTermDefinition
+                                        {
+                                            DiceCount = 1,
+                                            DiceSides = 4,
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        };
+        var bindings = new Dictionary<StringName, EquipmentAbilityBindingDefinition>
+        {
+            [RangeBindingId] = rangeBinding,
+        };
+        using BattleTestFixture fixture = BattleTestFixture.CreateFlatBattle(
+            "equipment_charge_range_bonus",
+            new Vector2I(10, 4),
+            new[] { source },
+            new[] { target }
+        );
+        fixture.Runtime.setup(
+            equipment_ability_bindings: bindings,
+            skill_definitions: new Dictionary<StringName, SkillDefinition>
+            {
+                [charge.SkillId] = charge,
+            }
+        );
+        fixture.Runtime.SetupStateForTests(fixture.State);
+        source.AddKnownActiveSkill(charge.SkillId);
+        source.SetKnownSkillLevelTyped(charge.SkillId, 0, preserveZero: true);
+        source.ReplaceEquipmentAbilityProjectionTyped(
+            new[]
+            {
+                new BattleEquipmentAbilitySourceState
+                {
+                    EffectiveInstanceKey = "projected:test_charge_range_instance",
+                    EquipmentDefId = "item.test.charge_range",
+                    SourceEquipmentInstanceId = "test_charge_range_instance",
+                    SourceKind = EquipmentAbilitySourceKind.PlayerPersistentEquipment,
+                    AbilityIds = new List<StringName> { RangeBindingId },
+                },
+            },
+            Array.Empty<BattleTemporalProgressModifierState>()
+        );
+
+        BattleCommand withinBonusRange = ChargeCommand(source, charge, new Vector2I(6, 1));
+        BattleCommand beyondBonusRange = ChargeCommand(source, charge, new Vector2I(7, 1));
+        BattlePreview allowedPreview = fixture.Runtime.PreviewCommand(withinBonusRange);
+        BattlePreview blockedPreview = fixture.Runtime.PreviewCommand(beyondBonusRange);
+        try
+        {
+            _test.True(
+                allowedPreview.allowed,
+                $"base range 3 plus equipment +2 should allow a five-cell formal charge: {string.Join(" | ", allowedPreview.log_lines)}"
+            );
+            _test.False(
+                blockedPreview.allowed,
+                "a charge six cells away should remain outside the equipment-extended range."
+            );
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattlePreview(allowedPreview);
+            BattleTestFixture.DisposeBattlePreview(blockedPreview);
+        }
+
+        BattleEquipmentAbilityRuntimeService equipmentService =
+            fixture.Runtime.GetEquipmentAbilityRuntimeService();
+        var previewOnlyMelee = new BattleAttackActionContext(
+            new BattleAttackActionId(9000),
+            1,
+            BattleEffectOrigin.PlayerCommand(),
+            BattleAttackDeliveryKind.MeleeWeapon,
+            new BattleRootDamageCommandState()
+        );
+        equipmentService.ConsumeChargeOpportunityForAttack(source, target, previewOnlyMelee);
+        _test.Eq(
+            previewOnlyMelee.ReservedChargeOpportunitySourceKey,
+            "",
+            "formal charge preview must not grant a live first-melee opportunity."
+        );
+
+        using BattleEventBatch batch = fixture.Runtime.IssueCommand(withinBonusRange);
+        _test.Eq(
+            source.GetAnchorCoord(),
+            new Vector2I(6, 1),
+            $"the formally submitted charge should move through all five cells: {string.Join(" | ", batch.LogLinesTyped)}"
+        );
+        fixture.Runtime.GetGridService().MoveUnitForce(
+            fixture.State,
+            target,
+            new Vector2I(7, 1)
+        );
+        var firstMelee = new BattleAttackActionContext(
+            new BattleAttackActionId(9001),
+            1,
+            BattleEffectOrigin.PlayerCommand(),
+            BattleAttackDeliveryKind.MeleeWeapon,
+            new BattleRootDamageCommandState()
+        );
+        equipmentService.ConsumeChargeOpportunityForAttack(source, target, firstMelee);
+        _test.True(
+            firstMelee.ReservedChargeOpportunitySourceKey.Length > 0,
+            "a real charge move should grant its next melee attempt the charge opportunity."
+        );
+        _test.Eq(
+            firstMelee.ReservedChargeOpportunityTargetId,
+            target.unit_id,
+            "the post-charge opportunity should bind to the first melee attempt target."
+        );
+    }
+
+    private static BattleCommand ChargeCommand(
+        BattleUnitState source,
+        SkillDefinition charge,
+        Vector2I targetCoord
+    )
+    {
+        var command = new BattleCommand
+        {
+            CommandKind = BattleCommandKind.Skill,
+            unit_id = source.unit_id,
+            skill_id = charge.SkillId,
+            skill_entry_id = BattleSkillEntryIds.KnownSkill(charge.SkillId),
+            skill_variant_id = "charge_line",
+            target_coord = targetCoord,
+        };
+        command.AddTargetCoord(targetCoord);
+        return command;
+    }
+
+    private static BattleUnitState ChargeUnit(
+        StringName id,
+        StringName faction,
+        Vector2I coord
+    )
+    {
+        BattleUnitState unit = BattleTestFixture.BuildUnit(id, faction, coord, currentHp: 100);
+        unit.ControlModeKind = BattleUnitControlMode.Manual;
+        unit.SetCurrentStamina(100);
+        unit.SetCurrentMovePoints(12);
+        unit.attribute_snapshot.SetValue("stamina_max", 100);
+        unit.attribute_snapshot.SetValue("armor_class", 10);
+        unit.SetUnarmedWeaponProjectionTyped();
+        return unit;
     }
     private void TestSourceLedgerAndMovement()
     {

@@ -4,30 +4,38 @@ using Godot;
 internal static partial class EquipmentAbilityUsageRuntime
 {
     internal static bool IsPeriodUseAvailable(BattleUnitState unit, StringName instanceId,
-        StringName usageKey, EquipmentAbilityUsagePeriodKind period, int maximum, int worldStep)
+        StringName usageKey, EquipmentAbilityUsagePeriodKind period, int maximum, int worldStep,
+        BattleState battleState = null)
     {
         if (period == EquipmentAbilityUsagePeriodKind.None)
             return maximum == 0;
         if (unit == null || usageKey == "" || maximum <= 0)
             return false;
         if (period == EquipmentAbilityUsagePeriodKind.PerBattle)
-            return unit.GetPerBattleChargeTyped(BuildPeriodChargeKey(instanceId, usageKey), maximum) > 0;
+            return battleState != null
+                ? instanceId != "" && battleState.GetEquipmentPeriodUses(instanceId, usageKey) < maximum
+                : unit.GetPerBattleChargeTyped(BuildPeriodChargeKey(instanceId, usageKey), maximum) > 0;
         int index = ResolvePeriodIndex(period, worldStep);
         EquipmentInstanceState instance = FindEquipmentInstance(unit, instanceId);
         return index >= 0 && instance != null && GetUsedCount(instance, usageKey, period, index) < maximum;
     }
 
     internal static bool TryCommitPeriodUse(BattleUnitState unit, StringName instanceId,
-        StringName usageKey, EquipmentAbilityUsagePeriodKind period, int maximum, int worldStep)
+        StringName usageKey, EquipmentAbilityUsagePeriodKind period, int maximum, int worldStep,
+        BattleState battleState = null)
     {
-        if (!IsPeriodUseAvailable(unit, instanceId, usageKey, period, maximum, worldStep))
+        if (!IsPeriodUseAvailable(unit, instanceId, usageKey, period, maximum, worldStep, battleState))
             return false;
         if (period == EquipmentAbilityUsagePeriodKind.None)
             return true;
         if (period == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
+            if (battleState != null && !battleState.TryCommitEquipmentPeriodUse(instanceId, usageKey, maximum))
+                return false;
             StringName key = BuildPeriodChargeKey(instanceId, usageKey);
-            unit.SetPerBattleChargeTyped(key, unit.GetPerBattleChargeTyped(key, maximum) - 1);
+            unit.SetPerBattleChargeTyped(key, battleState != null
+                ? maximum - battleState.GetEquipmentPeriodUses(instanceId, usageKey)
+                : unit.GetPerBattleChargeTyped(key, maximum) - 1);
             return true;
         }
         EquipmentInstanceState instance = FindEquipmentInstance(unit, instanceId);

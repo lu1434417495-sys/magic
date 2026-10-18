@@ -549,7 +549,7 @@ public partial class run_rustoath_weapon_ability_regression : LifecycleTestScene
             if (
                 condition?.PayloadDefinition is CompareFactConditionPayloadDefinition payload
                 && payload.Compare == compare
-                && payload.Left?.FactId == "status_stacks"
+                && payload.Left?.FactId == EquipmentAbilityFactKind.StatusStacks
                 && payload.Left?.Subject == "target"
                 && payload.Left?.StatusId == statusId
                 && payload.Right?.QueryKind == "literal"

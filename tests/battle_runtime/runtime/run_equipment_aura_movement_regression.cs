@@ -5,6 +5,9 @@ using Godot;
 
 public partial class run_equipment_aura_movement_regression : LifecycleTestSceneTree
 {
+    private static readonly StringName RerollBindingId = "terrain_save_reroll_binding";
+    private static readonly StringName RerollModifierId = "terrain_save_reroll";
+    private static readonly StringName RerollInstanceId = "terrain_save_reroll_instance";
     private readonly TestHarness _test = new();
 
     public override void _Initialize() => RunAfterProcessStartup(Run);
@@ -16,6 +19,7 @@ public partial class run_equipment_aura_movement_regression : LifecycleTestScene
             TestOrdinaryMoveCommitsLandingBeforeAuraDefeat();
             TestPositionReactionRelocationStopsOriginalPath();
             TestChargeStopsBeforeTerrainContactAfterAuraDefeat();
+            TestTerrainContactUsesEquipmentRerollAndCommitsBattleLedger();
             TestDoomShiftKeepsSwapButSkipsMarkedAfterAuraDefeat();
         }
         catch (Exception ex)
@@ -24,6 +28,59 @@ public partial class run_equipment_aura_movement_regression : LifecycleTestScene
         }
 
         RequestTestExit(_test.Finish("Equipment aura movement regression"));
+    }
+
+    private void TestTerrainContactUsesEquipmentRerollAndCommitsBattleLedger()
+    {
+        BattleUnitState mover = BattleTestFixture.BuildUnit(
+            "terrain_reroll_mover",
+            "enemy",
+            new Vector2I(4, 2),
+            currentHp: 100
+        );
+        mover.attribute_snapshot.SetValue("agility", 10);
+        using var fixture = new Fixture(Array.Empty<BattleUnitState>(), new[] { mover });
+        fixture.AttachSaveReroll(mover);
+        BattleTerrainEffectState contact = AddContactSentinel(
+            fixture.State,
+            mover.GetAnchorCoord()
+        );
+        contact.contact_save_dc = 15;
+
+        using var batch = new BattleEventBatch();
+        BattleTerrainMovementContactResult result = default;
+        fixture.InBoundary(
+            batch,
+            () => result = fixture.Runtime._terrain_effect_system.ResolveMovementContactForUnit(
+                mover,
+                BattleSaveContext.WithSaveRollOverrides(new[] { 2, 18 }, "movement"),
+                batch
+            )
+        );
+
+        _test.True(result.Checked, "the formal terrain contact entry should resolve its save.");
+        _test.False(
+            result.MovementBlocked,
+            "the forced second result should be adopted and allow movement contact to pass."
+        );
+        _test.Eq(
+            contact.terrain_remaining_effective_triggers,
+            1,
+            "a successful adopted reroll should not consume the terrain trap trigger."
+        );
+        _test.Eq(
+            fixture.State.GetEquipmentPeriodUses(RerollInstanceId, RerollModifierId),
+            1,
+            "the first failed terrain save should consume the real equipment instance battle ledger."
+        );
+        _test.True(
+            batch.LogLinesTyped.Any(
+                line => line.Contains("初次总值 2（失败）")
+                    && line.Contains("第二次总值 18（成功）")
+                    && line.Contains("采用第二次结果")
+            ),
+            "the terrain entry should expose both rolls and the adopted successful result."
+        );
     }
 
     private void TestPositionReactionRelocationStopsOriginalPath()
@@ -276,7 +333,24 @@ public partial class run_equipment_aura_movement_regression : LifecycleTestScene
                             DamageAuraIntervalTu = 120,
                         }
                     }
-                }
+                },
+                [RerollBindingId] = new()
+                {
+                    BindingId = RerollBindingId,
+                    SaveModifiers = new[]
+                    {
+                        new EquipmentSaveModifierDefinition
+                        {
+                            ModifierId = RerollModifierId,
+                            RequiredDamageTags = Array.Empty<StringName>(),
+                            SourceTeamFilter = "any",
+                            RerollOnFailure = true,
+                            Priority = 100,
+                            UsagePeriod = EquipmentAbilityUsagePeriodKind.PerBattle,
+                            MaxUses = 1,
+                        },
+                    },
+                },
             };
             Runtime.setup(equipment_ability_bindings: profiles);
             Holder = BattleTestFixture.BuildUnit("aura_holder", "ally", new Vector2I(2, 2), currentHp: 100);
@@ -300,6 +374,24 @@ public partial class run_equipment_aura_movement_regression : LifecycleTestScene
             State = BattleTestFixture.BuildFlatState("equipment_aura_movement", new Vector2I(10, 6));
             BattleTestFixture.InstallUnits(State, allies, enemies ?? Array.Empty<BattleUnitState>());
             Runtime.SetupStateForTests(State);
+        }
+
+        internal void AttachSaveReroll(BattleUnitState unit)
+        {
+            unit.ReplaceEquipmentAbilityProjectionTyped(
+                new[]
+                {
+                    new BattleEquipmentAbilitySourceState
+                    {
+                        EffectiveInstanceKey = $"projected:{RerollInstanceId}",
+                        EquipmentDefId = "item.test.terrain_save_reroll",
+                        SourceEquipmentInstanceId = RerollInstanceId,
+                        SourceKind = EquipmentAbilitySourceKind.PlayerPersistentEquipment,
+                        AbilityIds = new List<StringName> { RerollBindingId },
+                    },
+                },
+                null
+            );
         }
 
         internal void ActivateAura()

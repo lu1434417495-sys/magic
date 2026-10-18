@@ -113,7 +113,7 @@ public partial class BattleDamageResolver
         return AggregateEquipmentAbilityBonusDiceResults(
             diceResults,
             fallbackDamageTag,
-            rollMode, HasSequentialEquipmentSource(sourceUnit)
+            rollMode, HasSequentialEquipmentSource(sourceUnit) || diceResults is List<BattleEquipmentAbilityBonusDamageDiceResult> ambushResults && ambushResults.Exists(d => d.AmbushCandidate != null)
         );
     }
 
@@ -157,6 +157,8 @@ public partial class BattleDamageResolver
             equipmentAbilityDamageQuery.CollectBonusDamageDiceForEffect(
                 new BattleEquipmentAbilityDirectDamageContext
                 {
+                    DamageCommandState = damageContext.DamageCommandState,
+                    IsPreview = damageContext.IsPreview,
                     SourceUnit = sourceUnit,
                     TargetUnit = targetUnit,
                     BattleState = damageContext.BattleState,
@@ -174,13 +176,73 @@ public partial class BattleDamageResolver
                     HasAttackCheck = damageContext.HasAttackCheck,
                     AttackSucceeded = damageContext.AttackSuccess,
                     CriticalHit = damageContext.CriticalHit,
+                    AttackAction = damageContext.AttackAction,
+                    DeliveryKind = damageContext.AttackAction?.DeliveryKind
+                        ?? BattleAttackDeliveryKind.Unknown,
+                    ChargeOpportunitySourceKey =
+                        damageContext.AttackAction?.GetChargeOpportunitySourceKey(
+                            targetUnit.unit_id
+                        ) ?? "",
                 }
             );
+        // Reserve on the first qualifying hit, including fully mitigated damage.
+        var reservedAmbushResults = new List<BattleEquipmentAbilityBonusDamageDiceResult>();
+        foreach (var dice in diceResults)
+        {
+            if (dice.AmbushCandidate == null || damageContext.AttackAction?.RootDamageState.GetAmbushPlan(sourceUnit.unit_id)?.TryReserve(
+                sourceUnit, targetUnit.unit_id, damageContext.AttackAction.ActionId.Value, sourceEffectOrdinal, dice.AmbushCandidate) == true)
+                reservedAmbushResults.Add(dice);
+        }
+        diceResults = reservedAmbushResults;
+        diceResults = ReserveCommandTargetBonusBundles(
+            diceResults,
+            targetUnit,
+            damageContext.DamageCommandState
+        );
         return AggregateEquipmentAbilityBonusDiceResults(
             diceResults,
             primaryDamageTag,
-            rollMode, HasSequentialEquipmentSource(sourceUnit)
+            rollMode, HasSequentialEquipmentSource(sourceUnit) || diceResults is List<BattleEquipmentAbilityBonusDamageDiceResult> ambushResults && ambushResults.Exists(d => d.AmbushCandidate != null)
         );
+    }
+
+    private static IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult>
+        ReserveCommandTargetBonusBundles(
+            IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult> diceResults,
+            BattleUnitState targetUnit,
+            BattleRootDamageCommandState commandState
+        )
+    {
+        if (diceResults == null || diceResults.Count == 0)
+            return Array.Empty<BattleEquipmentAbilityBonusDamageDiceResult>();
+        var result = new List<BattleEquipmentAbilityBonusDamageDiceResult>();
+        var acceptedGroups = new HashSet<StringName>();
+        var rejectedGroups = new HashSet<StringName>();
+        foreach (BattleEquipmentAbilityBonusDamageDiceResult dice in diceResults)
+        {
+            if (dice == null || !dice.OncePerCommandTarget)
+            {
+                if (dice != null)
+                    result.Add(dice);
+                continue;
+            }
+            StringName group = ProgressionDataUtils.to_string_name(dice.ReplacementGroupId);
+            if (group == "" || rejectedGroups.Contains(group))
+                continue;
+            if (!acceptedGroups.Contains(group))
+            {
+                if (commandState == null || !commandState.TryReserve(targetUnit?.unit_id ?? "", group))
+                {
+                    rejectedGroups.Add(group);
+                    continue;
+                }
+                acceptedGroups.Add(group);
+            }
+            result.Add(dice);
+        }
+        return result.Count == 0
+            ? Array.Empty<BattleEquipmentAbilityBonusDamageDiceResult>()
+            : result;
     }
 
     private IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> AggregateEquipmentAbilityBonusDiceResults(
@@ -229,7 +291,8 @@ public partial class BattleDamageResolver
                 dice.Subtract,
                 dice.MitigationBypassDamageTags,
                 dice.MitigationBypassTiers,
-                preserveSources ? dice.SourceKey : ""
+                preserveSources ? dice.SourceKey : "",
+                dice.DamageSourceGroup
             );
         }
         return aggregateByTag.Count == 0
@@ -244,7 +307,8 @@ public partial class BattleDamageResolver
         bool subtract,
         IReadOnlyList<StringName> mitigationBypassDamageTags = null,
         IReadOnlyList<StringName> mitigationBypassTiers = null,
-        string sourceKey = ""
+        string sourceKey = "",
+        StringName damageSourceGroup = default
     )
     {
         if (result == null || damageTag == "" || (!roll.HasDice && roll.Bonus <= 0))
@@ -252,7 +316,8 @@ public partial class BattleDamageResolver
         for (int index = 0; index < result.Count; index++)
         {
             EquipmentAbilityTaggedBonusDamageRoll existing = result[index];
-            if (existing.DamageTag != damageTag || existing.Subtract != subtract || existing.SourceKey != sourceKey)
+            if (existing.DamageTag != damageTag || existing.Subtract != subtract || existing.SourceKey != sourceKey
+                || existing.DamageSourceGroup != damageSourceGroup)
                 continue;
             result[index] = new EquipmentAbilityTaggedBonusDamageRoll(
                 damageTag,
@@ -262,7 +327,7 @@ public partial class BattleDamageResolver
                     existing.MitigationBypassDamageTags,
                     mitigationBypassDamageTags
                 ),
-                MergeStringNameLists(existing.MitigationBypassTiers, mitigationBypassTiers), sourceKey
+                MergeStringNameLists(existing.MitigationBypassTiers, mitigationBypassTiers), sourceKey, damageSourceGroup
             );
             return;
         }
@@ -272,7 +337,7 @@ public partial class BattleDamageResolver
                 roll,
                 subtract,
                 CopyStringNameList(mitigationBypassDamageTags),
-                CopyStringNameList(mitigationBypassTiers), sourceKey
+                CopyStringNameList(mitigationBypassTiers), sourceKey, damageSourceGroup
             )
         );
     }
@@ -297,7 +362,7 @@ public partial class BattleDamageResolver
                 roll.Roll,
                 roll.Subtract,
                 roll.MitigationBypassDamageTags,
-                roll.MitigationBypassTiers, roll.SourceKey
+                roll.MitigationBypassTiers, roll.SourceKey, roll.DamageSourceGroup
             );
         }
         return merged.Count == 0

@@ -25,6 +25,22 @@ internal readonly record struct SkillImportStringName
     }
 
     public override string ToString() => Value ?? "";
+
+    internal static bool TryCreateTraitReference(string? value, out SkillImportStringName result)
+    {
+        if (TryCreate(value, out result)) return true;
+        if (string.IsNullOrEmpty(value)) return false;
+        string[] segments = value.Split('.');
+        if (!SkillJsonImportValueRules.IsSnakeCaseId(segments[0])) return false;
+        foreach (string segment in segments)
+        {
+            if (segment.Length == 0) return false;
+            foreach (char character in segment)
+                if (!(character is >= 'a' and <= 'z' or >= '0' and <= '9' or '_')) return false;
+        }
+        result = new SkillImportStringName(value);
+        return true;
+    }
 }
 
 internal enum SkillImportUnlockMode { Standard, CompositeUpgrade }
@@ -70,6 +86,7 @@ internal enum CombatTargetSelectionImportKind
 {
     SingleUnit,
     MultiUnit,
+    NearbyUnits,
     RandomChain,
     Self,
     SingleCoord,
@@ -699,7 +716,9 @@ internal sealed partial class CombatSkillImportModel
         int masteryLowHpThresholdPercent,
         BattleGroundPresentationStyle groundPresentationStyle = BattleGroundPresentationStyle.None,
         SkillImportStringName animationProfileId = default,
-        BattleSpellAttackDeliveryKind attackDeliveryKind = BattleSpellAttackDeliveryKind.NonWeapon
+        BattleSpellAttackDeliveryKind attackDeliveryKind = BattleSpellAttackDeliveryKind.NonWeapon,
+        IEnumerable<SkillImportStringName>? requiredTargetCreatureTypeTags = null,
+        bool requireApplicableRecoveryTarget = false
     )
     {
         ArgumentNullException.ThrowIfNull(effectDefs);
@@ -724,6 +743,7 @@ internal sealed partial class CombatSkillImportModel
             levelOverrideCopy
         );
         ExcludedTargetCreatureTypeTags = SkillImportCollections.Freeze(excludedTargetCreatureTypeTags);
+        RequiredTargetCreatureTypeTags = SkillImportCollections.Freeze(requiredTargetCreatureTypeTags);
         RangeMovePointCapacityMultiplier = rangeMovePointCapacityMultiplier;
         WeaponRangePolicy = weaponRangePolicy;
         AreaValue = areaValue;
@@ -792,9 +812,11 @@ internal sealed partial class CombatSkillImportModel
         RequiresEquippedShield = requiresEquippedShield;
         MasteryLowHpBonusMultiplier = masteryLowHpBonusMultiplier;
         MasteryLowHpThresholdPercent = masteryLowHpThresholdPercent;
+        RequireApplicableRecoveryTarget = requireApplicableRecoveryTarget;
     }
 
     internal IReadOnlyList<SkillImportStringName> ExcludedTargetCreatureTypeTags { get => _excludedTargetCreatureTypeTags; init => _excludedTargetCreatureTypeTags = SkillImportCollections.Freeze(value); }
+    internal IReadOnlyList<SkillImportStringName> RequiredTargetCreatureTypeTags { get; }
     internal int RangeMovePointCapacityMultiplier { get; init; }
     internal CombatWeaponRangePolicyImportKind WeaponRangePolicy { get; init; }
     internal int AreaValue { get; init; }
@@ -861,6 +883,7 @@ internal sealed partial class CombatSkillImportModel
     internal IReadOnlyList<SkillImportStringName> ExcludedWeaponFamilies { get => _excludedWeaponFamilies; init => _excludedWeaponFamilies = SkillImportCollections.Freeze(value); }
     internal IReadOnlyList<SkillImportStringName> ExcludedWeaponTypeIds { get => _excludedWeaponTypeIds; init => _excludedWeaponTypeIds = SkillImportCollections.Freeze(value); }
     internal bool RequiresEquippedShield { get; init; }
+    internal bool RequireApplicableRecoveryTarget { get; init; }
     internal int MasteryLowHpBonusMultiplier { get; init; }
     internal int MasteryLowHpThresholdPercent { get; init; }
 }

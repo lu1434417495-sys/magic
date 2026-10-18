@@ -137,6 +137,49 @@ internal static class BattleEquipmentAbilityPreviewProjection
                 );
             }
             entry["damage_previews"] = damagePreviews;
+            GArray temporaryHitPointGrants = lease.Own(
+                new GArray(),
+                $"{reason}[{index}].temporary_hit_point_grants"
+            );
+            foreach (
+                BattleTemporaryHitPointGrantPreviewResult grant
+                in action?.TemporaryHitPointGrants
+                    ?? Array.Empty<BattleTemporaryHitPointGrantPreviewResult>()
+            )
+            {
+                GDictionary grantEntry = lease.Own(
+                    new GDictionary(),
+                    $"{reason}[{index}].temporary_hit_point_grants[{temporaryHitPointGrants.Count}]"
+                );
+                grantEntry["target_unit_id"] = grant.TargetUnitId;
+                grantEntry["previous_amount"] = grant.PreviousAmount;
+                grantEntry["granted_amount"] = grant.GrantedAmount;
+                grantEntry["resulting_amount"] = grant.ResultingAmount;
+                grantEntry["expires_tu"] = grant.ExpiresTu;
+                temporaryHitPointGrants.Add(grantEntry);
+            }
+            entry["temporary_hit_point_grants"] = temporaryHitPointGrants;
+            GArray statuses = lease.Own(new GArray(), $"{reason}[{index}].status_applications");
+            foreach (var status in action?.StatusApplications ?? Array.Empty<BattleEquipmentStatusApplicationPreview>())
+            {
+                GDictionary statusEntry = lease.Own(new GDictionary(), $"{reason}[{index}].status_applications[{statuses.Count}]");
+                statusEntry["target_unit_id"] = status.TargetUnitId;
+                statusEntry["status_id"] = status.StatusId;
+                statusEntry["duration_tu"] = status.DurationTu;
+                statusEntry["application_probability_basis_points"] = status.ApplicationProbabilityBasisPoints;
+                statuses.Add(statusEntry);
+            }
+            entry["status_applications"] = statuses;
+            GArray healing = lease.Own(new GArray(), $"{reason}[{index}].healing_grants");
+            foreach (var grant in action?.HealingGrants ?? Array.Empty<BattleEquipmentHealingGrantPreview>())
+            {
+                GDictionary grantEntry = lease.Own(new GDictionary(), $"{reason}[{index}].healing_grants[{healing.Count}]");
+                grantEntry["target_unit_id"] = grant.TargetUnitId;
+                grantEntry["amount"] = grant.Amount;
+                grantEntry["expected_amount"] = grant.ExpectedAmount;
+                healing.Add(grantEntry);
+            }
+            entry["healing_grants"] = healing;
             result.Add(entry);
             index++;
         }

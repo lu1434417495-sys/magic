@@ -128,6 +128,8 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
             validResult.Success,
             $"a valid grant_mitigation_tier pack should build: {FormatErrors(validResult.Errors)}"
         );
+        if (!validResult.Success)
+            return;
         EquipmentAbilityBindingDefinition definition =
             registry.GetBindingDefinitionsTyped()["binding.test.mitigation_tier"];
         GrantMitigationTierActionPayloadDefinition payload =
@@ -731,11 +733,13 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
                                                 query_kind = "fact",
                                                 fact_id = "creature_type_tags",
                                                 subject = "target",
+                                                value_kind = "string_name_set",
                                             },
                                             compare = "contains",
                                             right = new EquipmentAbilityFactQueryImportModel
                                             {
                                                 query_kind = "literal",
+                                                value_kind = "string_name",
                                                 string_name_literal = "dragon",
                                             },
                                         },
@@ -750,11 +754,13 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
                                             {
                                                 query_kind = "fact",
                                                 fact_id = "save_tag",
+                                                value_kind = "string_name",
                                             },
                                             compare = "eq",
                                             right = new EquipmentAbilityFactQueryImportModel
                                             {
                                                 query_kind = "literal",
+                                                value_kind = "string_name",
                                                 string_name_literal = BreathSaveTag.ToString(),
                                             },
                                         },
@@ -945,7 +951,7 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = actionId,
-                                Kind = BattleEquipmentAbilityRuntimeService.ActionKindGrantMitigationTier,
+                                Kind = EquipmentAbilityActionKind.GrantMitigationTier,
                                 PayloadDefinition = new GrantMitigationTierActionPayloadDefinition
                                 {
                                     TargetSelector = "holder",
@@ -977,13 +983,13 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
                     new EquipmentAbilityConditionDefinition
                     {
                         ConditionId = "condition.attacker_dragon",
-                        Kind = "compare_fact",
+                        Kind = EquipmentAbilityConditionKind.CompareFact,
                         PayloadDefinition = new CompareFactConditionPayloadDefinition
                         {
                             Left = new EquipmentAbilityFactQueryDefinition
                             {
                                 QueryKind = "fact",
-                                FactId = "creature_type_tags",
+                                FactId = EquipmentAbilityFactKind.CreatureTypeTags,
                                 Subject = "target",
                             },
                             Compare = "contains",
@@ -997,13 +1003,13 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
                     new EquipmentAbilityConditionDefinition
                     {
                         ConditionId = "condition.breath_save_tag",
-                        Kind = "compare_fact",
+                        Kind = EquipmentAbilityConditionKind.CompareFact,
                         PayloadDefinition = new CompareFactConditionPayloadDefinition
                         {
                             Left = new EquipmentAbilityFactQueryDefinition
                             {
                                 QueryKind = "fact",
-                                FactId = "save_tag",
+                                FactId = EquipmentAbilityFactKind.SaveTag,
                             },
                             Compare = "eq",
                             Right = new EquipmentAbilityFactQueryDefinition
@@ -1035,7 +1041,7 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.fire_dr",
-                                Kind = "damage_reduction",
+                                Kind = EquipmentAbilityActionKind.DamageReduction,
                                 PayloadDefinition = new DamageReductionActionPayloadDefinition
                                 {
                                     TargetSelector = "holder",
@@ -1071,13 +1077,13 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
                                 new EquipmentAbilityConditionDefinition
                                 {
                                     ConditionId = "condition.main_direct_origin",
-                                    Kind = "compare_fact",
+                                    Kind = EquipmentAbilityConditionKind.CompareFact,
                                     PayloadDefinition = new CompareFactConditionPayloadDefinition
                                     {
                                         Left = new EquipmentAbilityFactQueryDefinition
                                         {
                                             QueryKind = "fact",
-                                            FactId = "damage_origin_kind",
+                                            FactId = EquipmentAbilityFactKind.DamageOriginKind,
                                         },
                                         Compare = "eq",
                                         Right = new EquipmentAbilityFactQueryDefinition
@@ -1094,7 +1100,7 @@ public partial class run_equipment_conditional_mitigation_tier_regression : Life
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.origin_half",
-                                Kind = BattleEquipmentAbilityRuntimeService.ActionKindGrantMitigationTier,
+                                Kind = EquipmentAbilityActionKind.GrantMitigationTier,
                                 PayloadDefinition = new GrantMitigationTierActionPayloadDefinition
                                 {
                                     TargetSelector = "holder",

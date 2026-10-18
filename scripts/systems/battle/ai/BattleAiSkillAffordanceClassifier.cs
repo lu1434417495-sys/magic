@@ -8,7 +8,10 @@ internal sealed class BattleAiSkillAffordanceClassifier
     internal BattleAiSkillAffordanceRecord ClassifySkill(
         SkillDefinition skillDefinition,
         int skill_level = 1,
-        ISkillCatalog skillCatalog = null
+        ISkillCatalog skillCatalog = null,
+        BattleUnitState unitState = null,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
+            equipmentAbilityBindings = null
     )
     {
         BattleAiSkillAffordanceRecord record =
@@ -34,6 +37,20 @@ internal sealed class BattleAiSkillAffordanceClassifier
         ClassifyOptions(record, combatProfile, combatProfile.GetUnlockedCastVariants(skill_level));
         ClassifySelectionMode(record, combatProfile);
         ClassifyEffectsAndTargetMode(record, skillDefinition, combatProfile, skill_level);
+        ClassifyEquipmentDefenseActivation(record, unitState, skillDefinition.SkillId);
+        ClassifyEquipmentGrantedSkillActivation(
+            record,
+            unitState,
+            skillDefinition.SkillId,
+            equipmentAbilityBindings
+        );
+        foreach (var source in BattleEquipmentStealthRules.ForSkill(unitState, skillDefinition.SkillId))
+            if (source.Profile.Operation is EquipmentStealthOperationKind.Hide or EquipmentStealthOperationKind.Invisibility)
+            {
+                record.AddEffectRole("equipment_stealth_activation");
+                record.AddAffordance("self_or_ally_buff");
+                record.AddActionFamily("use_unit_skill");
+            }
 
         if (record.affordances.Count > 0 && record.action_families.Count > 0)
         {
@@ -47,6 +64,171 @@ internal sealed class BattleAiSkillAffordanceClassifier
         }
         record.requires_positioning_action = RequiresPositioningAction(record);
         return record;
+    }
+
+    private static void ClassifyEquipmentGrantedSkillActivation(
+        BattleAiSkillAffordanceRecord record,
+        BattleUnitState unitState,
+        StringName skillId,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
+            equipmentAbilityBindings
+    )
+    {
+        if (
+            record == null
+            || unitState == null
+            || skillId == ""
+            || equipmentAbilityBindings == null
+        )
+        {
+            return;
+        }
+
+        foreach (
+            BattleEquipmentAbilitySourceReadView source
+            in unitState.GetEquipmentAbilitySourcesReadViewTyped()
+        )
+        {
+            if (source?.AbilityIds == null)
+            {
+                continue;
+            }
+            foreach (StringName bindingId in source.AbilityIds)
+            {
+                if (
+                    !equipmentAbilityBindings.TryGetValue(
+                        bindingId,
+                        out EquipmentAbilityBindingDefinition binding
+                    )
+                    || binding == null
+                )
+                {
+                    continue;
+                }
+                foreach (
+                    EquipmentGrantedActionDefinition grant
+                    in binding.GrantedActions
+                        ?? System.Array.Empty<EquipmentGrantedActionDefinition>()
+                )
+                {
+                    if (
+                        grant?.GrantedKind != EquipmentGrantedActionKind.Skill
+                        || grant.SkillId != skillId
+                    )
+                    {
+                        continue;
+                    }
+
+                    bool grantsTemporaryHitPoints = false;
+                    foreach (
+                        EquipmentTemporaryHitPointDefinition profile
+                        in binding.TemporaryHitPoints
+                            ?? System.Array.Empty<EquipmentTemporaryHitPointDefinition>()
+                    )
+                    {
+                        if (
+                            profile?.Trigger
+                                == EquipmentTemporaryHitPointTriggerKind.GrantedAction
+                            && profile.GrantedActionId == grant.GrantedActionId
+                        )
+                        {
+                            grantsTemporaryHitPoints = true;
+                            break;
+                        }
+                    }
+
+                    bool appliesBeneficialSourceStatus = false;
+                    foreach (
+                        EquipmentAbilityReactionDefinition reaction
+                        in binding.Reactions
+                            ?? System.Array.Empty<EquipmentAbilityReactionDefinition>()
+                    )
+                    {
+                        if (
+                            reaction?.Trigger
+                                != EquipmentAbilityTriggerKind.OnGrantedSkillUsed
+                            || reaction.ConditionGroup != null
+                            || reaction.RollGate != null
+                            || reaction.OutcomeTable != null
+                        )
+                        {
+                            continue;
+                        }
+                        foreach (
+                            EquipmentAbilityActionDefinition action
+                            in reaction.Actions
+                                ?? System.Array.Empty<EquipmentAbilityActionDefinition>()
+                        )
+                        {
+                            if (
+                                action?.Kind == EquipmentAbilityActionKind.ApplyStatus
+                                && action.ConditionGroup == null
+                                && action.RollGate == null
+                                && action.PayloadDefinition
+                                    is ApplyStatusActionPayloadDefinition payload
+                                && payload.TargetSelector == "source"
+                                && payload.CountsAsDebuffOverride
+                                && !payload.CountsAsDebuff
+                            )
+                            {
+                                appliesBeneficialSourceStatus = true;
+                                break;
+                            }
+                        }
+                        if (appliesBeneficialSourceStatus)
+                        {
+                            break;
+                        }
+                    }
+
+                    if (!grantsTemporaryHitPoints && !appliesBeneficialSourceStatus)
+                    {
+                        continue;
+                    }
+                    if (grantsTemporaryHitPoints)
+                    {
+                        record.AddEffectRole(
+                            new StringName("equipment_temporary_hit_points")
+                        );
+                    }
+                    if (appliesBeneficialSourceStatus)
+                    {
+                        record.AddEffectRole(
+                            new StringName("equipment_beneficial_status_activation")
+                        );
+                    }
+                    record.AddAffordance(new StringName("self_or_ally_buff"));
+                    record.AddActionFamily(new StringName("use_unit_skill"));
+                    return;
+                }
+            }
+        }
+    }
+
+    private static void ClassifyEquipmentDefenseActivation(
+        BattleAiSkillAffordanceRecord record,
+        BattleUnitState unitState,
+        StringName skillId
+    )
+    {
+        if (record == null || unitState == null || skillId == "")
+        {
+            return;
+        }
+        foreach (BattleEquipmentDefenseSource source in BattleEquipmentDefenseRules.ActiveSources(unitState))
+        {
+            if (
+                source?.Profile == null
+                || BattleEquipmentDefenseActivationRules.ActivationSkill(source.Profile) != skillId
+            )
+            {
+                continue;
+            }
+            record.AddEffectRole(new StringName("equipment_defense_activation"));
+            record.AddAffordance(new StringName("self_or_ally_buff"));
+            record.AddActionFamily(new StringName("use_unit_skill"));
+            return;
+        }
     }
 
     private static void ClassifyOptions(
@@ -107,6 +289,13 @@ internal sealed class BattleAiSkillAffordanceClassifier
             record.AddAffordance(new StringName("multi_unit"));
             record.AddActionFamily(new StringName("use_multi_unit_skill"));
             record.AddActionFamily(new StringName("move_to_multi_unit_skill_position"));
+        }
+        else if (selectionMode == BattleTargetSelectionMode.NearbyUnits)
+        {
+            // Nearby-unit commands still use the ordinary unit-skill evaluator for
+            // positioning. Canonical preview/execution replaces its seed target with
+            // the complete deterministic nearby target set.
+            record.AddAffordance(new StringName("nearby_units"));
         }
     }
 

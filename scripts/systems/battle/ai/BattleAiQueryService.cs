@@ -182,6 +182,8 @@ internal sealed class BattleAiQueryService
         {
             return null;
         }
+        if (normalized != _actorUnitId && !BattleObservationRules.CanTarget(
+            _state, _gridService, _state.GetUnit(_actorUnitId), unitState)) return null;
         BattleAiUnitSnapshot snapshot = BattleAiUnitSnapshot.FromUnit(unitState);
         if (snapshot != null)
         {

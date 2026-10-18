@@ -11,17 +11,20 @@ internal sealed class BattleDamagePreviewWorkingSet
     private BattleDamagePreviewWorkingSet(
         BattleUnitState sourcePreview,
         BattleUnitState targetPreview,
-        BattleState battleState
+        BattleState battleState,
+        BattleRootDamageCommandState rootDamageState = null
     )
     {
         SourcePreview = sourcePreview;
         TargetPreview = targetPreview;
         BattleState = battleState;
+        RootDamageState = rootDamageState ?? new BattleRootDamageCommandState(battleState);
     }
 
     internal BattleUnitState SourcePreview { get; private set; }
     internal BattleUnitState TargetPreview { get; private set; }
     internal BattleState BattleState { get; private set; }
+    internal BattleRootDamageCommandState RootDamageState { get; private set; }
     internal IReadOnlyList<BattleFatalInterceptPreviewBranch> ContinuationBranches =>
         _continuationBranches;
     internal bool HasContinuationState => _continuationBranches.Count > 0;
@@ -29,7 +32,8 @@ internal sealed class BattleDamagePreviewWorkingSet
     internal static BattleDamagePreviewWorkingSet CreateDetached(
         BattleUnitState source,
         BattleUnitState target,
-        BattleState battleState = null
+        BattleState battleState = null,
+        BattleRootDamageCommandState rootDamageState = null
     )
     {
         if (source == null || target == null)
@@ -46,17 +50,28 @@ internal sealed class BattleDamagePreviewWorkingSet
         BattleUnitState sourcePreview = detached.GetUnit(source.unit_id);
         BattleUnitState targetPreview = detached.GetUnit(target.unit_id);
         return sourcePreview != null && targetPreview != null
-            ? new BattleDamagePreviewWorkingSet(sourcePreview, targetPreview, detached.State)
+            ? new BattleDamagePreviewWorkingSet(
+                sourcePreview,
+                targetPreview,
+                detached.State,
+                rootDamageState
+            )
             : null;
     }
 
     internal static BattleDamagePreviewWorkingSet FromDetachedState(
         BattleUnitState sourcePreview,
         BattleUnitState targetPreview,
-        BattleState battleState
+        BattleState battleState,
+        BattleRootDamageCommandState rootDamageState = null
     ) =>
         sourcePreview != null && targetPreview != null && battleState != null
-            ? new BattleDamagePreviewWorkingSet(sourcePreview, targetPreview, battleState)
+            ? new BattleDamagePreviewWorkingSet(
+                sourcePreview,
+                targetPreview,
+                battleState,
+                rootDamageState
+            )
             : null;
 
     internal void ReplaceContinuationBranches(
@@ -124,6 +139,7 @@ internal sealed class BattleDamagePreviewWorkingSet
             BattleState = deterministic.BattleState;
             SourcePreview = deterministic.SourceUnit ?? SourcePreview;
             TargetPreview = deterministic.TargetUnit;
+            RootDamageState = deterministic.RootDamageState ?? RootDamageState;
         }
     }
 
@@ -137,6 +153,7 @@ internal sealed class BattleDamagePreviewWorkingSet
             BattleState = branch.BattleState,
             SourceUnit = branch.SourceUnit,
             TargetUnit = branch.TargetUnit,
+            RootDamageState = branch.RootDamageState,
             Intercepted = branch.Intercepted,
             WinningBindingId = branch.WinningBindingId,
             WinningInterceptId = branch.WinningInterceptId,
@@ -154,6 +171,19 @@ internal static class BattleDamagePreviewBranchSignature
         BattleEnvironmentSnapshot environment = state.GetEnvironmentSnapshot();
         AppendText(builder, state.battle_id.ToString());
         AppendInt(builder, environment?.WorldStep ?? -1);
+        foreach (var usage in state.CaptureEquipmentPeriodUses())
+        {
+            AppendText(builder, usage.Key.InstanceId.ToString());
+            AppendText(builder, usage.Key.UsageId.ToString());
+            AppendInt(builder, usage.UsedCount);
+        }
+        foreach (
+            string reservation in branch.RootDamageState?.CaptureReservations()
+                ?? Array.Empty<string>()
+        )
+        {
+            AppendText(builder, reservation);
+        }
         var units = new List<BattleUnitState>();
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
@@ -285,6 +315,7 @@ internal static class BattleDamagePreviewBranchSignature
 
 internal sealed class BattleDamagePreviewScoreResult
 {
+    internal IReadOnlyList<BattleEquipmentAbilityActionPreviewResult> EquipmentActionPreviews { get; private set; } = Array.Empty<BattleEquipmentAbilityActionPreviewResult>();
     internal bool Applied { get; private set; }
     internal StringName RollMode { get; private set; }
     internal StringName SaveMode { get; private set; }
@@ -294,6 +325,7 @@ internal sealed class BattleDamagePreviewScoreResult
     internal int Damage { get; private set; }
     internal int IncomingBudgetDamage { get; private set; }
     internal int ShieldAbsorbed { get; private set; }
+    internal int TemporaryHpAbsorbed { get; private set; }
     internal bool ShieldBroken { get; private set; }
     internal int ShieldHpBefore { get; private set; }
     internal int ShieldHpAfter { get; private set; }
@@ -318,6 +350,7 @@ internal sealed class BattleDamagePreviewScoreResult
         int damage = 0,
         int incomingBudgetDamage = 0,
         int shieldAbsorbed = 0,
+        int temporaryHpAbsorbed = 0,
         bool shieldBroken = false,
         int shieldHpBefore = 0,
         int shieldHpAfter = 0,
@@ -327,7 +360,8 @@ internal sealed class BattleDamagePreviewScoreResult
         int expectedSurvivalHp = 0,
         string errorCode = "",
         BattleDamagePreviewSaveEstimate saveEstimate = null,
-        IReadOnlyList<object> diagnostics = null
+        IReadOnlyList<object> diagnostics = null,
+        IReadOnlyList<BattleEquipmentAbilityActionPreviewResult> equipmentActionPreviews = null
     )
     {
         return new BattleDamagePreviewScoreResult
@@ -341,6 +375,7 @@ internal sealed class BattleDamagePreviewScoreResult
             Damage = Math.Max(damage, 0),
             IncomingBudgetDamage = Math.Max(incomingBudgetDamage, 0),
             ShieldAbsorbed = Math.Max(shieldAbsorbed, 0),
+            TemporaryHpAbsorbed = Math.Max(temporaryHpAbsorbed, 0),
             ShieldBroken = shieldBroken,
             ShieldHpBefore = Math.Max(shieldHpBefore, 0),
             ShieldHpAfter = Math.Max(shieldHpAfter, 0),
@@ -359,6 +394,7 @@ internal sealed class BattleDamagePreviewScoreResult
             ErrorCode = errorCode ?? "",
             SaveEstimate = saveEstimate ?? BattleDamagePreviewSaveEstimate.None(preSaveDamage),
             Diagnostics = diagnostics ?? Array.Empty<object>(),
+            EquipmentActionPreviews = equipmentActionPreviews ?? Array.Empty<BattleEquipmentAbilityActionPreviewResult>(),
         };
     }
 }
@@ -587,6 +623,7 @@ public sealed class BattleDamagePreviewResult
     public int Damage { get; private set; }
     public int IncomingBudgetDamage { get; private set; }
     public int ShieldAbsorbed { get; private set; }
+    public int TemporaryHpAbsorbed { get; private set; }
     public bool ShieldBroken { get; private set; }
     public int ShieldHpBefore { get; private set; }
     public int ShieldHpAfter { get; private set; }
@@ -628,6 +665,7 @@ public sealed class BattleDamagePreviewResult
         int damage = 0,
         int incomingBudgetDamage = 0,
         int shieldAbsorbed = 0,
+        int temporaryHpAbsorbed = 0,
         bool shieldBroken = false,
         int shieldHpBefore = 0,
         int shieldHpAfter = 0,
@@ -660,6 +698,7 @@ public sealed class BattleDamagePreviewResult
             Damage = Math.Max(damage, 0),
             IncomingBudgetDamage = Math.Max(incomingBudgetDamage, 0),
             ShieldAbsorbed = Math.Max(shieldAbsorbed, 0),
+            TemporaryHpAbsorbed = Math.Max(temporaryHpAbsorbed, 0),
             ShieldBroken = shieldBroken,
             ShieldHpBefore = Math.Max(shieldHpBefore, 0),
             ShieldHpAfter = Math.Max(shieldHpAfter, 0),

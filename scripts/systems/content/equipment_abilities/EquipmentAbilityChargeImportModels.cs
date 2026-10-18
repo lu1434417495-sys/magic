@@ -65,6 +65,7 @@ internal sealed class EquipmentExplorationModifierImportModel
     internal string check_kind { get; init; } = "";
     internal int bonus { get; init; }
     internal string environment_tag { get; init; } = "";
+    internal string replacement_group_id { get; init; } = "";
 }
 
 internal sealed class EquipmentSaveModifierImportModel
@@ -73,6 +74,8 @@ internal sealed class EquipmentSaveModifierImportModel
     internal IReadOnlyList<string> required_damage_tags { get; init; } = Array.Empty<string>();
     internal string source_team_filter { get; init; } = "";
     internal bool grant_advantage { get; init; }
+    internal bool reroll_on_failure { get; init; }
+    internal int priority { get; init; }
     internal string usage_period { get; init; } = "";
     internal int max_uses { get; init; }
 }

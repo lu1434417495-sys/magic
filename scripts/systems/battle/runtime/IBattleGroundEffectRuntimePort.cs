@@ -45,6 +45,8 @@ internal interface IBattleGroundEffectRuntimePort
 
     // ---- 行为 ----
 
+    void RevealRelocationCollision(BattleUnitState actor, Vector2I landingCoord, BattleEventBatch batch);
+
     void AppendResultReportEntry(BattleEventBatch batch, AttackEffectResolutionResult result);
 
     void MarkAppliedStatusesForTurnTiming(BattleUnitState targetUnit, GArray statusEffectIds);

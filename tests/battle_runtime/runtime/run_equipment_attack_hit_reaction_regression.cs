@@ -660,7 +660,7 @@ public partial class run_equipment_attack_hit_reaction_regression : LifecycleTes
                                 new EquipmentAbilityConditionDefinition
                                 {
                                     ConditionId = "condition.has_boil",
-                                    Kind = "has_status",
+                                    Kind = EquipmentAbilityConditionKind.HasStatus,
                                     PayloadDefinition = new HasStatusConditionPayloadDefinition
                                     {
                                         Subject = "source",
@@ -674,7 +674,7 @@ public partial class run_equipment_attack_hit_reaction_regression : LifecycleTes
                             new()
                             {
                                 ActionId = "action.consume_boil",
-                                Kind = "consume_status_stacks",
+                                Kind = EquipmentAbilityActionKind.ConsumeStatusStacks,
                                 PayloadDefinition = new ConsumeStatusStacksActionPayloadDefinition
                                 {
                                     TargetSelector = "source",
@@ -686,7 +686,7 @@ public partial class run_equipment_attack_hit_reaction_regression : LifecycleTes
                             new()
                             {
                                 ActionId = "action.boil_heal",
-                                Kind = "heal",
+                                Kind = EquipmentAbilityActionKind.Heal,
                                 PayloadDefinition = new HealActionPayloadDefinition
                                 {
                                     TargetSelector = "source",
@@ -729,7 +729,7 @@ public partial class run_equipment_attack_hit_reaction_regression : LifecycleTes
                             new()
                             {
                                 ActionId = "action.legacy_on_hit_marker",
-                                Kind = "apply_status",
+                                Kind = EquipmentAbilityActionKind.ApplyStatus,
                                 PayloadDefinition = new ApplyStatusActionPayloadDefinition
                                 {
                                     TargetSelector = "source",

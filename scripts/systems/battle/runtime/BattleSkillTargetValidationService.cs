@@ -7,7 +7,7 @@ using GStringArray = Godot.Collections.Array<string>;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
-internal sealed class BattleSkillTargetValidationService
+internal sealed partial class BattleSkillTargetValidationService
 {
     private WeakReference<BattleRuntimeModule> _runtimeRef;
     private Func<BattleUnitState, StringName, int> _getScopedSkillLevel;
@@ -68,9 +68,21 @@ internal sealed class BattleSkillTargetValidationService
             active_unit,
             skillDefinition.SkillId
         );
+        bool isNearbyUnits =
+            combatProfile.TargetSelectionModeKind == BattleTargetSelectionMode.NearbyUnits;
+        if (isNearbyUnits)
+        {
+            targetUnitIds = CollectNearbyUnitTargetIds(
+                active_unit,
+                skillDefinition,
+                cast_variant,
+                requireAp,
+                skillLevel
+            );
+        }
         int minTargetCount = 1;
         int maxTargetCount = 1;
-        if (_is_multi_unit_skill(skillDefinition))
+        if (_is_multi_unit_skill(skillDefinition) || isNearbyUnits)
         {
             minTargetCount = Math.Max(combatProfile.MinTargetCount, 1);
             maxTargetCount = Math.Max(
@@ -80,6 +92,10 @@ internal sealed class BattleSkillTargetValidationService
         }
         bool isRandomChain =
             combatProfile.TargetSelectionModeKind == BattleTargetSelectionMode.RandomChain;
+        if (targetUnitIds.Count == 0 && isNearbyUnits)
+        {
+            return BattleUnitSkillValidationResult.Denied("范围内没有符合条件的单位目标。");
+        }
         if (targetUnitIds.Count == 0 && !isRandomChain)
         {
             return BattleUnitSkillValidationResult.Denied("技能或目标无效。");
@@ -123,11 +139,14 @@ internal sealed class BattleSkillTargetValidationService
         {
             return BattleUnitSkillValidationResult.Denied($"最多只能选择 {maxTargetCount} 个单位目标。");
         }
-        if (!_is_multi_unit_skill(skillDefinition) && targetUnitIds.Count != 1)
+        if (!_is_multi_unit_skill(skillDefinition) && !isNearbyUnits && targetUnitIds.Count != 1)
         {
             return BattleUnitSkillValidationResult.Denied("当前技能只允许选择 1 个单位目标。");
         }
-        if (combatProfile.SelectionOrderModeKind != BattleTargetSelectionOrderMode.Manual)
+        if (
+            !isNearbyUnits
+            && combatProfile.SelectionOrderModeKind != BattleTargetSelectionOrderMode.Manual
+        )
         {
             targetUnitIds = _sort_target_unit_ids_for_execution(targetUnitIds);
         }
@@ -161,6 +180,13 @@ internal sealed class BattleSkillTargetValidationService
             }
             targetUnits.Add(targetUnit);
         }
+
+        string effectApplicabilityMessage = GetEffectApplicabilityValidationMessage(
+            targetUnits,
+            skillDefinition
+        );
+        if (!string.IsNullOrEmpty(effectApplicabilityMessage))
+            return BattleUnitSkillValidationResult.Denied(effectApplicabilityMessage);
 
         string sourceRetreatValidationMessage = GetSourceRetreatValidationMessage(
             active_unit,
@@ -260,9 +286,21 @@ internal sealed class BattleSkillTargetValidationService
         bool allowRepeat = combatProfile.AllowRepeatTarget;
         GStringNameArray targetUnitIds = _normalize_target_unit_ids(command, allowRepeat);
         int skillLevel = active_unit.GetKnownSkillLevel(skillDefinition.SkillId);
+        bool isNearbyUnits =
+            combatProfile.TargetSelectionModeKind == BattleTargetSelectionMode.NearbyUnits;
+        if (isNearbyUnits)
+        {
+            targetUnitIds = CollectNearbyUnitTargetIds(
+                active_unit,
+                skillDefinition,
+                cast_variant,
+                requireAp: true,
+                skillLevel
+            );
+        }
         int minTargetCount = 1;
         int maxTargetCount = 1;
-        if (_is_multi_unit_skill(skillDefinition))
+        if (_is_multi_unit_skill(skillDefinition) || isNearbyUnits)
         {
             minTargetCount = Math.Max(combatProfile.MinTargetCount, 1);
             maxTargetCount = Math.Max(
@@ -272,6 +310,10 @@ internal sealed class BattleSkillTargetValidationService
         }
         bool isRandomChain =
             combatProfile.TargetSelectionModeKind == BattleTargetSelectionMode.RandomChain;
+        if (targetUnitIds.Count == 0 && isNearbyUnits)
+        {
+            return BattleUnitSkillPreviewValidationResult.Denied("范围内没有符合条件的单位目标。");
+        }
         if (targetUnitIds.Count == 0 && !isRandomChain)
         {
             return BattleUnitSkillPreviewValidationResult.Denied("技能或目标无效。");
@@ -314,11 +356,14 @@ internal sealed class BattleSkillTargetValidationService
         {
             return BattleUnitSkillPreviewValidationResult.Denied($"最多只能选择 {maxTargetCount} 个单位目标。");
         }
-        if (!_is_multi_unit_skill(skillDefinition) && targetUnitIds.Count != 1)
+        if (!_is_multi_unit_skill(skillDefinition) && !isNearbyUnits && targetUnitIds.Count != 1)
         {
             return BattleUnitSkillPreviewValidationResult.Denied("当前技能只允许选择 1 个单位目标。");
         }
-        if (combatProfile.SelectionOrderModeKind != BattleTargetSelectionOrderMode.Manual)
+        if (
+            !isNearbyUnits
+            && combatProfile.SelectionOrderModeKind != BattleTargetSelectionOrderMode.Manual
+        )
         {
             targetUnitIds = _sort_target_unit_ids_for_execution(targetUnitIds);
         }
@@ -353,6 +398,13 @@ internal sealed class BattleSkillTargetValidationService
             }
             targetUnits.Add(targetUnit);
         }
+
+        string effectApplicabilityMessage = GetEffectApplicabilityValidationMessage(
+            targetUnits.ConvertAll(unit => unit.UnsafeUnitForReadOnlyRules),
+            skillDefinition
+        );
+        if (!string.IsNullOrEmpty(effectApplicabilityMessage))
+            return BattleUnitSkillPreviewValidationResult.Denied(effectApplicabilityMessage);
 
         string sourceRetreatValidationMessage = GetSourceRetreatValidationMessage(
             active_unit,
@@ -756,6 +808,24 @@ internal sealed class BattleSkillTargetValidationService
             && combatProfile.TargetSelectionModeKind == BattleTargetSelectionMode.MultiUnit;
     }
 
+    private bool CanTargetEquipmentDefense(BattleUnitState source, BattleUnitState target, SkillDefinition skill)
+    {
+        foreach (var entry in BattleEquipmentDefenseRules.ActiveSources(source))
+        {
+            if (BattleEquipmentDefenseActivationRules.ActivationSkill(entry.Profile) != skill?.SkillId) continue;
+            int radius = entry.Profile switch
+            {
+                EquipmentCoverInterceptionDefenseDefinition cover => cover.TargetRadius,
+                EquipmentDamageRedirectDefenseDefinition redirect => redirect.TargetRadius,
+                _ => -1,
+            };
+            if (radius >= 0 && (source.unit_id == target.unit_id
+                || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally")
+                || !BattleEquipmentDefenseRules.InReach(Runtime?._state, Runtime?.GetGridService(), source, target, radius))) return false;
+        }
+        return true;
+    }
+
     internal bool _can_skill_target_unit(
         BattleUnitState active_unit,
         BattleUnitState target_unit,
@@ -823,6 +893,8 @@ internal sealed class BattleSkillTargetValidationService
         {
             return false;
         }
+        if (!CanTargetEquipmentDefense(active_unit, target_unit, skillDefinition)) return false;
+        if (!BattleObservationRules.CanTarget(Runtime?._state, Runtime?.GetGridService(), active_unit, target_unit)) return false;
         BattleGridService gridService = Runtime?.GetGridService();
         if (
             gridService == null
@@ -899,6 +971,9 @@ internal sealed class BattleSkillTargetValidationService
         {
             return false;
         }
+        if (!CanTargetEquipmentDefense(active_unit.UnsafeUnitForReadOnlyRules, target_unit.UnsafeUnitForReadOnlyRules, skillDefinition)) return false;
+        if (!BattleObservationRules.CanTarget(Runtime?._state, Runtime?.GetGridService(),
+            active_unit.UnsafeUnitForReadOnlyRules, target_unit.UnsafeUnitForReadOnlyRules)) return false;
         BattleGridService gridService = Runtime?.GetGridService();
         if (
             gridService == null
@@ -1140,6 +1215,9 @@ internal sealed class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
+        string stealthMessage = BattleEquipmentStealthRules.GetBlockReason(Runtime?._state,
+            Runtime?.GetGridService(), active_unit, skillDefinition?.SkillId ?? "", target_unit);
+        if (stealthMessage != "") return stealthMessage;
         string lineOfSightMessage = GetFacingLockLineOfSightValidationMessage(
             new BattleUnitReadView(active_unit), new BattleUnitReadView(target_unit), skillDefinition, cast_variant);
         if (lineOfSightMessage != "") return lineOfSightMessage;
@@ -1245,6 +1323,10 @@ internal sealed class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
+        string stealthMessage = BattleEquipmentStealthRules.GetBlockReason(Runtime?._state,
+            Runtime?.GetGridService(), active_unit.UnsafeUnitForReadOnlyRules,
+            skillDefinition?.SkillId ?? "", target_unit.UnsafeUnitForReadOnlyRules);
+        if (stealthMessage != "") return stealthMessage;
         string lineOfSightMessage = GetFacingLockLineOfSightValidationMessage(
             active_unit, target_unit, skillDefinition, cast_variant);
         if (lineOfSightMessage != "") return lineOfSightMessage;

@@ -336,12 +336,26 @@ public class BattleSpecialSkillResolver
                     : null;
                 if (plan.RequiresEnemySave)
                 {
+                    BattleSaveContext saveContext = _runtime
+                        ?.GetDamageResolver()
+                        ?.AttachEquipmentSaveModifierPorts(
+                            BattleSaveContext.ForSkill(skillDefinition.SkillId),
+                            RtState(),
+                            isPreview: false
+                        ) ?? BattleSaveContext.ForSkill(skillDefinition.SkillId);
                     BattleSaveResult saveResult = BattleSaveResolver.ResolveSaveResult(
                         active_unit,
                         target_unit,
                         effectDefinition,
-                        BattleSaveContext.ForSkill(skillDefinition.SkillId)
+                        saveContext
                     );
+                    string rerollLogLine = _runtime?._report_formatter
+                        ?.FormatSaveRerollLogLine(
+                            target_unit.display_name,
+                            saveResult
+                        ) ?? "";
+                    if (!string.IsNullOrEmpty(rerollLogLine))
+                        logLines.Add(rerollLogLine);
                     if (saveResult.HasSave && saveResult.Success)
                     {
                         swapPresentation?.SetOutcome(saveResult.Immune
@@ -1366,7 +1380,7 @@ public class BattleSpecialSkillResolver
         return plan.Distance;
     }
 
-    private static bool ForcedMoveSaveBlocksEffect(
+    private bool ForcedMoveSaveBlocksEffect(
         BattleUnitState sourceUnit,
         BattleUnitState unitState,
         CombatEffectDefinition effectDefinition,
@@ -1374,11 +1388,23 @@ public class BattleSpecialSkillResolver
         BattleEventBatch eventBatch
     )
     {
+        saveContext = _runtime
+            ?.GetDamageResolver()
+            ?.AttachEquipmentSaveModifierPorts(
+                saveContext,
+                RtState(),
+                isPreview: false
+            ) ?? saveContext;
         BattleSaveResult saveResult = BattleSaveResolver.ResolveSaveResult(
             sourceUnit,
             unitState,
             effectDefinition,
             saveContext
+        );
+        _runtime?._report_formatter?.AppendSaveRerollLogLine(
+            eventBatch,
+            unitState.display_name,
+            saveResult
         );
         if (!saveResult.HasSave || !saveResult.Success)
         {
@@ -1515,6 +1541,7 @@ public class BattleSpecialSkillResolver
         {
             return false;
         }
+        if (BattleEquipmentDefenseRules.ForcedMoveImmune(target_unit)) return true;
         foreach (BattleStatusEffectState statusEntry in target_unit.GetStatusEffectsTyped())
         {
             if (statusEntry == null || statusEntry.stacks <= 0)

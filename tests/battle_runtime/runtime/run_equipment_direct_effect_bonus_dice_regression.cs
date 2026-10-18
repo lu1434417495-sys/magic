@@ -14,6 +14,12 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
     private static readonly StringName PerEffectBinding2Id = "binding.test.per_effect_dice_b";
     private static readonly StringName WeaponHitBindingId = "binding.test.weapon_hit_dice";
     private static readonly StringName ExplicitForceBindingId = "binding.test.explicit_force_dice";
+    private static readonly StringName OncePerCommandBindingId =
+        "binding.test.once_per_command_target_dice";
+    private static readonly StringName ChargeOpportunityBindingId =
+        "binding.test.charge_opportunity_dice";
+    private static readonly StringName HigherPriorityBindingId =
+        "binding.test.higher_priority_dice";
     private readonly TestHarness _test = new();
 
     public override void _Initialize()
@@ -23,17 +29,26 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
 
     private void Run()
     {
-        TestDamageTypeModeClosedDomain();
-        TestHandlerSpecDeclaresPreviewAndAiSupport();
-        TestContentValidationAcceptsAndRejects();
-        TestTriggerMatrix();
-        TestPerSegmentReEntryDoesNotDeduplicate();
-        TestExtraDamageSegmentsDoNotRetrigger();
-        TestOriginExclusionsFailClosed();
-        TestInheritPrimaryEntersSamePipeline();
-        TestCriticalDoesNotDuplicateEquipmentDice();
-        TestWeaponHitAndPerEffectStacking();
-        TestExecutePreviewAiParity();
+        try
+        {
+            TestDamageTypeModeClosedDomain();
+            TestHandlerSpecDeclaresPreviewAndAiSupport();
+            TestContentValidationAcceptsAndRejects();
+            TestTriggerMatrix();
+            TestPerSegmentReEntryDoesNotDeduplicate();
+            TestExtraDamageSegmentsDoNotRetrigger();
+            TestOriginExclusionsFailClosed();
+            TestInheritPrimaryEntersSamePipeline();
+            TestCriticalDoesNotDuplicateEquipmentDice();
+            TestWeaponHitAndPerEffectStacking();
+            TestOncePerCommandTargetReservation();
+            TestChargeOpportunityConsumptionAndTargetOwnership();
+            TestExecutePreviewAiParity();
+        }
+        catch (Exception exception)
+        {
+            _test.Fail(exception.ToString());
+        }
 
         RequestTestExit(_test.Finish("Equipment direct effect bonus dice regression"));
     }
@@ -191,6 +206,73 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
             "EQA_ACTION_REQUIRED_FIELD_MISSING",
             "add_damage_dice"
         );
+
+        EquipmentAbilityRegistryBuildResult commandScopedResult = registry.Rebuild(
+            new[]
+            {
+                BuildDiceAuthoringPack(
+                    "inherit_primary",
+                    "on_damage_roll",
+                    "before_damage",
+                    "",
+                    null,
+                    oncePerCommandTarget: true,
+                    meleeOnly: true,
+                    requireChargeOpportunity: true,
+                    chargeRangeBonus: 2
+                ),
+            },
+            BuildValidationContext()
+        );
+        _test.True(
+            commandScopedResult.Success,
+            $"command-target charge dice should build: {FormatErrors(commandScopedResult.Errors)}"
+        );
+        EquipmentAbilityBindingDefinition commandScopedDefinition =
+            registry.GetBindingDefinitionsTyped()["binding.test.direct_effect_dice"];
+        AddDamageDiceActionPayloadDefinition commandScopedPayload =
+            commandScopedDefinition.Reactions[0].Actions[0].PayloadDefinition
+                as AddDamageDiceActionPayloadDefinition;
+        _test.Eq(commandScopedDefinition.ChargeRangeBonus, 2, "charge_range_bonus should project.");
+        _test.True(commandScopedPayload?.OncePerCommandTarget == true, "once_per_command_target should project.");
+        _test.True(commandScopedPayload?.MeleeOnly == true, "melee_only should project.");
+        _test.True(commandScopedPayload?.RequireChargeOpportunity == true, "require_charge_opportunity should project.");
+
+        EquipmentAbilityRegistryBuildResult missingGroupResult = registry.Rebuild(
+            new[]
+            {
+                BuildDiceAuthoringPack(
+                    "inherit_primary",
+                    "on_damage_roll",
+                    "before_damage",
+                    "",
+                    null,
+                    oncePerCommandTarget: true,
+                    replacementGroupId: ""
+                ),
+            },
+            BuildValidationContext()
+        );
+        _test.False(missingGroupResult.Success, "command-target dice without a replacement group should fail.");
+        AssertErrorContains(missingGroupResult.Errors, "EQA_DAMAGE_COMMAND_TARGET_GROUP_REQUIRED", "once_per_command_target");
+
+        EquipmentAbilityRegistryBuildResult invalidChargeScopeResult = registry.Rebuild(
+            new[]
+            {
+                BuildDiceAuthoringPack(
+                    "inherit_primary",
+                    "on_damage_roll",
+                    "before_damage",
+                    "",
+                    null,
+                    oncePerCommandTarget: true,
+                    requireChargeOpportunity: true
+                ),
+            },
+            BuildValidationContext()
+        );
+        _test.False(invalidChargeScopeResult.Success, "charge opportunity dice must also be melee-only.");
+        AssertErrorContains(invalidChargeScopeResult.Errors, "EQA_DAMAGE_CHARGE_OPPORTUNITY_SCOPE_INVALID", "require_charge_opportunity");
     }
 
     private void TestTriggerMatrix()
@@ -558,6 +640,275 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
         );
     }
 
+    private void TestOncePerCommandTargetReservation()
+    {
+        using DiceFixture fixture = DiceFixture.Create();
+        using var resolver = new FixedRollDamageResolver();
+        resolver.SetEquipmentAbilityPorts(
+            fixture.Runtime.GetEquipmentAbilityRuntimeService().DamageQuery,
+            reactionSink: null
+        );
+        fixture.Attach(fixture.Wielder, "command_target", OncePerCommandBindingId);
+        CombatEffectDefinition effect = BuildDamageEffect(8, "radiant");
+        var sharedRoot = new BattleRootDamageCommandState();
+        var action = BuildAction(1, sharedRoot, BattleAttackDeliveryKind.MeleeWeapon);
+        DamageResolutionContext context = BuildMainContext(
+            fixture,
+            attackSuccess: true,
+            hasAttackCheck: true
+        ).WithAttackAction(action);
+
+        int total = 0;
+        for (int segment = 0; segment < 6; segment++)
+        {
+            fixture.ResetTarget();
+            total += resolver.ResolveEffects(
+                fixture.Wielder,
+                fixture.Target,
+                new[] { effect },
+                context
+            ).Damage;
+        }
+        _test.Eq(total, 52, "six segments in one root command should add the 1D4 bundle only once.");
+
+        BattleUnitState secondTarget = DiceFixture.Unit("dice_target_2", "enemies");
+        fixture.State.SetUnit(secondTarget);
+        AttackEffectResolutionResult secondTargetResult = resolver.ResolveEffects(
+            fixture.Wielder,
+            secondTarget,
+            new[] { effect },
+            BuildMainContext(
+                fixture,
+                fixture.Wielder,
+                secondTarget,
+                attackSuccess: true,
+                hasAttackCheck: true
+            ).WithAttackAction(action)
+        );
+        _test.Eq(secondTargetResult.Damage, 12, "the same root command should get one bundle for a second target.");
+
+        fixture.ResetTarget();
+        var newRootAction = BuildAction(2, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        AttackEffectResolutionResult newRootResult = resolver.ResolveEffects(
+            fixture.Wielder,
+            fixture.Target,
+            new[] { effect },
+            BuildMainContext(fixture, true, true).WithAttackAction(newRootAction)
+        );
+        _test.Eq(newRootResult.Damage, 12, "a new root command should reset target-group reservations.");
+
+        fixture.ResetTarget();
+        var missRoot = new BattleRootDamageCommandState();
+        var missAction = BuildAction(3, missRoot, BattleAttackDeliveryKind.MeleeWeapon);
+        AttackEffectResolutionResult miss = resolver.ResolveEffects(
+            fixture.Wielder,
+            fixture.Target,
+            new[] { effect },
+            BuildMainContext(fixture, false, true).WithAttackAction(missAction)
+        );
+        _test.Eq(miss.Damage, 8, "a missed attack segment should not reserve the target group.");
+        fixture.ResetTarget();
+        AttackEffectResolutionResult hitAfterMiss = resolver.ResolveEffects(
+            fixture.Wielder,
+            fixture.Target,
+            new[] { effect },
+            BuildMainContext(fixture, true, true).WithAttackAction(missAction)
+        );
+        _test.Eq(hitAfterMiss.Damage, 12, "the first hit after a miss should still receive the bundle.");
+
+        fixture.ResetTarget();
+        fixture.Target.SetDamageResistanceTyped("radiant", "immune");
+        var immuneAction = BuildAction(4, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        AttackEffectResolutionResult immune = resolver.ResolveEffects(
+            fixture.Wielder,
+            fixture.Target,
+            new[] { effect },
+            BuildMainContext(fixture, true, true).WithAttackAction(immuneAction)
+        );
+        _test.Eq(immune.Damage, 0, "immune damage should resolve to zero.");
+        fixture.Target.ResetDamageResistancesTyped();
+        fixture.ResetTarget();
+        AttackEffectResolutionResult afterImmune = resolver.ResolveEffects(
+            fixture.Wielder,
+            fixture.Target,
+            new[] { effect },
+            BuildMainContext(fixture, true, true).WithAttackAction(immuneAction)
+        );
+        _test.Eq(afterImmune.Damage, 8, "an immune first hit should still consume the command-target bundle.");
+
+        BattleDamagePreviewWorkingSet previewWorkingSet =
+            BattleDamagePreviewWorkingSet.CreateDetached(
+                fixture.Wielder,
+                fixture.Target,
+                fixture.State
+            );
+        CombatEffectDefinition saveEffect = TestSkillDefinitionProjection.BuildEffect(
+            "damage",
+            damageTag: "radiant",
+            power: 8,
+            saveDc: 11,
+            saveAbility: "agility",
+            saveTag: "magic",
+            savePartialOnSuccess: false
+        );
+        var previewAction = BuildAction(
+            5,
+            new BattleRootDamageCommandState(),
+            BattleAttackDeliveryKind.MeleeWeapon
+        );
+        DamageResolutionContext previewContext = BuildMainContext(fixture, true, true)
+            .WithAttackAction(previewAction);
+        BattleDamagePreviewScoreResult firstPreview =
+            resolver.PreviewDamageScoreOnWorkingSetTyped(
+                previewWorkingSet,
+                saveEffect,
+                previewContext,
+                BattleDamagePreviewRollMode.Maximum,
+                BattleDamagePreviewSaveMode.Expected
+            );
+        BattleDamagePreviewScoreResult secondPreview =
+            resolver.PreviewDamageScoreOnWorkingSetTyped(
+                previewWorkingSet,
+                saveEffect,
+                previewContext,
+                BattleDamagePreviewRollMode.Maximum,
+                BattleDamagePreviewSaveMode.Expected
+            );
+        _test.Eq(firstPreview.Damage, 6, "the first branched preview save should include the command-target 1D4.");
+        _test.Eq(secondPreview.Damage, 4, "save continuation branches must retain the command-target reservation.");
+    }
+
+    private void TestChargeOpportunityConsumptionAndTargetOwnership()
+    {
+        using DiceFixture fixture = DiceFixture.Create();
+        using var resolver = new FixedRollDamageResolver();
+        resolver.SetEquipmentAbilityPorts(
+            fixture.Runtime.GetEquipmentAbilityRuntimeService().DamageQuery,
+            reactionSink: null
+        );
+        fixture.Attach(fixture.Wielder, "charge", ChargeOpportunityBindingId);
+        BattleEquipmentAbilityRuntimeService service =
+            fixture.Runtime.GetEquipmentAbilityRuntimeService();
+        service.GrantChargeOpportunities(fixture.Wielder);
+
+        var rangedAction = BuildAction(10, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.RangedWeapon);
+        service.ConsumeChargeOpportunityForAttack(fixture.Wielder, fixture.Target, rangedAction);
+        _test.Eq(rangedAction.ReservedChargeOpportunitySourceKey, "", "a ranged attempt must not consume charge opportunity.");
+
+        var meleeAction = BuildAction(11, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        service.ConsumeChargeOpportunityForAttack(fixture.Wielder, fixture.Target, meleeAction);
+        _test.True(meleeAction.ReservedChargeOpportunitySourceKey.Length > 0, "the first melee attempt should consume charge opportunity.");
+        AttackEffectResolutionResult firstTarget = resolver.ResolveEffects(
+            fixture.Wielder,
+            fixture.Target,
+            new[] { BuildDamageEffect(8, "radiant") },
+            BuildMainContext(fixture, true, true).WithAttackAction(meleeAction)
+        );
+        _test.Eq(firstTarget.Damage, 12, "the reserved charge target should receive the charge dice.");
+
+        BattleUnitState secondTarget = DiceFixture.Unit("charge_target_2", "enemies");
+        fixture.State.SetUnit(secondTarget);
+        AttackEffectResolutionResult otherTarget = resolver.ResolveEffects(
+            fixture.Wielder,
+            secondTarget,
+            new[] { BuildDamageEffect(8, "radiant") },
+            BuildMainContext(fixture, fixture.Wielder, secondTarget, true, true)
+                .WithAttackAction(meleeAction)
+        );
+        _test.Eq(otherTarget.Damage, 8, "another target in the same command must not borrow the charge dice.");
+
+        var laterMeleeAction = BuildAction(12, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        service.ConsumeChargeOpportunityForAttack(fixture.Wielder, fixture.Target, laterMeleeAction);
+        _test.Eq(laterMeleeAction.ReservedChargeOpportunitySourceKey, "", "a consumed opportunity must not be reusable.");
+
+        fixture.Attach(
+            fixture.Wielder,
+            "charge_priority",
+            ChargeOpportunityBindingId,
+            HigherPriorityBindingId
+        );
+        service.GrantChargeOpportunities(fixture.Wielder);
+        var losingChargeAction = BuildAction(14, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        service.ConsumeChargeOpportunityForAttack(
+            fixture.Wielder,
+            fixture.Target,
+            losingChargeAction
+        );
+        fixture.ResetTarget();
+        AttackEffectResolutionResult higherPriorityResult = resolver.ResolveEffects(
+            fixture.Wielder,
+            fixture.Target,
+            new[] { BuildDamageEffect(8, "radiant") },
+            BuildMainContext(fixture, true, true).WithAttackAction(losingChargeAction)
+        );
+        _test.Eq(
+            higherPriorityResult.Damage,
+            14,
+            "the higher-priority 1D6 bundle should replace the charged 1D4 bundle."
+        );
+        var afterReplacementAction = BuildAction(15, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        service.ConsumeChargeOpportunityForAttack(
+            fixture.Wielder,
+            fixture.Target,
+            afterReplacementAction
+        );
+        _test.Eq(
+            afterReplacementAction.ReservedChargeOpportunitySourceKey,
+            "",
+            "charge opportunity should be consumed even when its damage bundle loses replacement priority."
+        );
+
+        service.GrantChargeOpportunities(fixture.Wielder);
+        fixture.EquipWielderWeapon();
+        using (var batch = new BattleEventBatch())
+        {
+            AttackEffectResolutionResult missedAttack =
+                BattleReactionRootTestHelper.ExecuteLogicalAttack(
+                    fixture.Runtime,
+                    batch,
+                    fixture.Wielder,
+                    new[] { BuildWeaponEffect(4) },
+                    actionContext => resolver.ResolveAttackEffects(
+                        fixture.Wielder,
+                        fixture.Target,
+                        new[] { BuildWeaponEffect(4) },
+                        new AttackCheckInput(
+                            requiredRoll: 21,
+                            naturalOneAutoMiss: true,
+                            naturalTwentyAutoHit: false,
+                            critLocked: true,
+                            skillId: "test_charge_miss"
+                        ),
+                        new AttackContext(new[] { 1 })
+                        {
+                            Action = actionContext,
+                            EventBatch = batch,
+                            DamageOriginKind = BattleDamageOriginKind.MainDirectEffect,
+                            BattleState = fixture.State,
+                            SkillId = "test_charge_miss",
+                        }
+                    )
+                );
+            _test.False(missedAttack.AttackSuccess, "the charge attempt fixture should miss.");
+        }
+        var afterMissAction = BuildAction(13, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        service.ConsumeChargeOpportunityForAttack(fixture.Wielder, fixture.Target, afterMissAction);
+        _test.Eq(afterMissAction.ReservedChargeOpportunitySourceKey, "", "the first melee attempt should consume opportunity even when it misses.");
+        _test.Eq(service.ResolveChargeRangeBonus(fixture.Wielder), 2, "the equipped charge range bonus should be +2.");
+    }
+
+    private static BattleAttackActionContext BuildAction(
+        long actionId,
+        BattleRootDamageCommandState rootState,
+        BattleAttackDeliveryKind deliveryKind
+    ) => new(
+        new BattleAttackActionId(actionId),
+        1,
+        BattleEffectOrigin.PlayerCommand(),
+        deliveryKind,
+        rootState
+    );
+
     private void TestExecutePreviewAiParity()
     {
         using DiceFixture fixture = DiceFixture.Create();
@@ -767,7 +1118,12 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
         StringName trigger,
         StringName timing,
         StringName damageType,
-        IReadOnlyList<string> damageTags
+        IReadOnlyList<string> damageTags,
+        bool oncePerCommandTarget = false,
+        bool meleeOnly = false,
+        bool requireChargeOpportunity = false,
+        string replacementGroupId = "test_direct_effect_group",
+        int chargeRangeBonus = 0
     )
     {
         AddDamageDiceActionPayloadImportModel payload = new()
@@ -776,6 +1132,10 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
             damage_type = damageType.ToString(),
             damage_type_mode = damageTypeMode.ToString(),
             require_weapon_damage = false,
+            once_per_command_target = oncePerCommandTarget,
+            melee_only = meleeOnly,
+            require_charge_opportunity = requireChargeOpportunity,
+            replacement_group_id = replacementGroupId,
             dice = new DiceExpressionImportModel
             {
                 terms = new[]
@@ -798,6 +1158,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                     trait_id = "trait.weapon.flame",
                     override_mode = "add",
                     allowed_source_kinds = new[] { "equipment_fixed" },
+                    charge_range_bonus = chargeRangeBonus,
                     reactions = new[]
                     {
                         new EquipmentAbilityReactionImportModel
@@ -889,6 +1250,27 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                 ),
                 [WeaponHitBindingId] = BuildWeaponHitBinding(),
                 [ExplicitForceBindingId] = BuildExplicitForceBinding(),
+                [OncePerCommandBindingId] = BuildPerEffectBinding(
+                    OncePerCommandBindingId,
+                    "action.once_per_command_target",
+                    oncePerCommandTarget: true
+                ),
+                [ChargeOpportunityBindingId] = BuildPerEffectBinding(
+                    ChargeOpportunityBindingId,
+                    "action.charge_opportunity",
+                    oncePerCommandTarget: true,
+                    meleeOnly: true,
+                    requireChargeOpportunity: true,
+                    chargeRangeBonus: 2,
+                    replacementPriority: 20
+                ),
+                [HigherPriorityBindingId] = BuildPerEffectBinding(
+                    HigherPriorityBindingId,
+                    "action.higher_priority",
+                    oncePerCommandTarget: true,
+                    diceSides: 6,
+                    replacementPriority: 30
+                ),
             };
             var runtime = new BattleRuntimeModule();
             runtime.setup(equipment_ability_bindings: bindings);
@@ -898,6 +1280,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
             var state = new BattleState { battle_id = "direct_effect_bonus_dice_test" };
             state.SetUnit(wielder);
             state.SetUnit(target);
+            runtime.SetupStateForTests(state);
             return new DiceFixture(runtime, state, wielder, target);
         }
 
@@ -952,7 +1335,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
             Wielder.SetCurrentHp(100);
         }
 
-        private static BattleUnitState Unit(StringName unitId, StringName factionId)
+        internal static BattleUnitState Unit(StringName unitId, StringName factionId)
         {
             BattleUnitState unit = new BattleUnitState
             {
@@ -967,13 +1350,20 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
 
         private static EquipmentAbilityBindingDefinition BuildPerEffectBinding(
             StringName bindingId,
-            StringName actionId
+            StringName actionId,
+            bool oncePerCommandTarget = false,
+            bool meleeOnly = false,
+            bool requireChargeOpportunity = false,
+            int chargeRangeBonus = 0,
+            int diceSides = 4,
+            int replacementPriority = 0
         )
         {
             return new EquipmentAbilityBindingDefinition
             {
                 BindingId = bindingId,
                 TraitId = "trait.test.direct_effect_dice",
+                ChargeRangeBonus = chargeRangeBonus,
                 Reactions = new[]
                 {
                     new EquipmentAbilityReactionDefinition
@@ -986,13 +1376,20 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = actionId,
-                                Kind = BattleEquipmentAbilityRuntimeService.ActionKindAddDamageDice,
+                                Kind = EquipmentAbilityActionKind.AddDamageDice,
                                 PayloadDefinition = new AddDamageDiceActionPayloadDefinition
                                 {
                                     TargetSelector = "holder",
                                     DamageTypeMode =
                                         EquipmentAbilityDamageTypeModeContentRules.InheritPrimary,
                                     RequireWeaponDamage = false,
+                                    OncePerCommandTarget = oncePerCommandTarget,
+                                    MeleeOnly = meleeOnly,
+                                    RequireChargeOpportunity = requireChargeOpportunity,
+                                    ReplacementGroupId = oncePerCommandTarget
+                                        ? new StringName("dawn_radiant_damage")
+                                        : new StringName(""),
+                                    ReplacementPriority = replacementPriority,
                                     Dice = new DiceExpressionDefinition
                                     {
                                         Terms = new[]
@@ -1000,7 +1397,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                                             new DiceExpressionTermDefinition
                                             {
                                                 DiceCount = 1,
-                                                DiceSides = 4,
+                                                DiceSides = diceSides,
                                             },
                                         },
                                     },
@@ -1030,7 +1427,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.weapon_hit_dice",
-                                Kind = BattleEquipmentAbilityRuntimeService.ActionKindAddDamageDice,
+                                Kind = EquipmentAbilityActionKind.AddDamageDice,
                                 PayloadDefinition = new AddDamageDiceActionPayloadDefinition
                                 {
                                     TargetSelector = "holder",
@@ -1073,7 +1470,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.explicit_force_dice",
-                                Kind = BattleEquipmentAbilityRuntimeService.ActionKindAddDamageDice,
+                                Kind = EquipmentAbilityActionKind.AddDamageDice,
                                 PayloadDefinition = new AddDamageDiceActionPayloadDefinition
                                 {
                                     TargetSelector = "holder",

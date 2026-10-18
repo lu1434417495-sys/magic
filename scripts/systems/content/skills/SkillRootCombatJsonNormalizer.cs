@@ -440,6 +440,7 @@ internal static class SkillRootCombatJsonNormalizer
                 effectDefs: effectDefs,
                 levelOverrides: levelOverrides,
                 excludedTargetCreatureTypeTags: Names(dto.ExcludedTargetCreatureTypeTags, context, "/combat_profile/excluded_target_creature_type_tags", diagnostics),
+                requiredTargetCreatureTypeTags: Names(dto.RequiredTargetCreatureTypeTags, context, "/combat_profile/required_target_creature_type_tags", diagnostics),
                 rangeMovePointCapacityMultiplier: dto.RangeMovePointCapacityMultiplier,
                 weaponRangePolicy: weaponRangePolicy,
                 areaValue: dto.AreaValue,
@@ -508,7 +509,8 @@ internal static class SkillRootCombatJsonNormalizer
                 excludedWeaponTypeIds: Names(dto.ExcludedWeaponTypeIds, context, "/combat_profile/excluded_weapon_type_ids", diagnostics),
                 requiresEquippedShield: dto.RequiresEquippedShield,
                 masteryLowHpBonusMultiplier: dto.MasteryLowHpBonusMultiplier ?? 1,
-                masteryLowHpThresholdPercent: dto.MasteryLowHpThresholdPercent ?? 50
+                masteryLowHpThresholdPercent: dto.MasteryLowHpThresholdPercent ?? 50,
+                requireApplicableRecoveryTarget: dto.RequireApplicableRecoveryTarget
             )
             : null;
     }

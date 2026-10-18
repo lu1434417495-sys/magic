@@ -693,6 +693,7 @@ public sealed partial class BattleBoardController : IDisposable
             Name = unit_state.UnitId.ToString(),
             Position = anchor + _get_unit_anchor_bias(),
             ZIndex = renderDepth,
+            Modulate = unit_state.Concealed ? new Color(0.7f, 0.75f, 0.95f, 0.42f) : Colors.White,
         };
         token.SetMeta("sort_anchor_y", anchor.Y);
         token.SetMeta("sort_depth", renderDepth);

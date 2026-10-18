@@ -12,7 +12,7 @@ internal readonly record struct BattleHeightDeltaResult(
     int AppliedDelta
 );
 
-public sealed class BattleGridService : IDisposable
+public sealed partial class BattleGridService : IDisposable
 {
     internal Action<BattleState, BattleUnitState> UnitPositionCommitted { get; set; }
     internal void NotifyUnitPositionCommitted(BattleState state, BattleUnitState unit) => UnitPositionCommitted?.Invoke(state, unit);
@@ -1021,7 +1021,8 @@ public sealed class BattleGridService : IDisposable
         BattleState state,
         BattleUnitState unit_state,
         Vector2I from_anchor,
-        Vector2I to_anchor
+        Vector2I to_anchor,
+        bool? ignoreUnitOccupants = null
     )
     {
         if (state == null || unit_state == null)
@@ -1034,13 +1035,9 @@ public sealed class BattleGridService : IDisposable
             return false;
         }
         if (
-            !CanPlaceFootprint(
-                state,
-                to_anchor,
-                unit_state.GetFootprintSize(),
-                unit_state.unit_id,
-                unit_state
-            )
+            !CanPlaceFootprintCore(
+                state, to_anchor, unit_state.GetFootprintSize(), unit_state.unit_id, unit_state,
+                ignoreUnitOccupants ?? BattleEquipmentStealthRules.IgnoreUnitObstacles(unit_state))
         )
         {
             return false;
@@ -1090,13 +1087,8 @@ public sealed class BattleGridService : IDisposable
             return false;
         }
         if (
-            !CanPlaceFootprint(
-                state,
-                to_anchor,
-                unitView.FootprintSize,
-                unitView.UnitId,
-                unitView
-            )
+            !CanPlaceFootprintCore(state, to_anchor, unitView.FootprintSize, unitView.UnitId,
+                state.GetUnit(unitView.UnitId), BattleEquipmentStealthRules.IgnoreUnitObstacles(state.GetUnit(unitView.UnitId)))
         )
         {
             return false;
@@ -1940,11 +1932,9 @@ public sealed class BattleGridService : IDisposable
         {
             return;
         }
-        SetOccupantsTyped(
-            state,
-            unit_state.GetOccupiedCoordsReadViewTyped(),
-            ""
-        );
+        foreach (Vector2I coord in unit_state.GetOccupiedCoordsReadViewTyped())
+            if (GetCell(state, coord)?.occupant_unit_id == unit_state.unit_id)
+                SetOccupant(state, coord, "");
     }
 
     internal bool PlaceUnit(
@@ -1963,12 +1953,9 @@ public sealed class BattleGridService : IDisposable
         {
             return false;
         }
-        SetOccupantsTyped(
-            state,
-            unit_state.GetOccupiedCoordsReadViewTyped(),
-            "",
-            mark_revision: false
-        );
+        foreach (Vector2I coord in unit_state.GetOccupiedCoordsReadViewTyped())
+            if (GetCell(state, coord)?.occupant_unit_id == unit_state.unit_id)
+                SetOccupant(state, coord, "", mark_revision: false);
         unit_state.SetAnchorCoord(target_coord);
         SetOccupantsTyped(
             state,

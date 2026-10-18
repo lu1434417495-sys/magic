@@ -108,6 +108,7 @@ internal static class EquipmentExplorationModifierResolver
                             CheckKind = checkKind,
                             Bonus = modifier.Bonus,
                             EnvironmentTag = modifier.EnvironmentTag,
+                            ReplacementGroupId = modifier.ReplacementGroupId,
                         }
                     );
                 }

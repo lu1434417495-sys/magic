@@ -32,6 +32,8 @@ internal sealed class BattleEquipmentChargeState
     internal Dictionary<StringName, BattleEquipmentChargePool> Pools { get; } = new();
     internal Dictionary<StringName, int> NextMoveChargeTu { get; } = new();
     internal List<BattleEquipmentMeleeCommandState> Commands { get; } = new();
+    internal HashSet<string> ChargeOpportunitySourceKeys { get; } =
+        new(StringComparer.Ordinal);
     internal bool BattleStartProcessed { get; set; }
     internal long Activation { get; private set; }
     internal long NextSequence { get; private set; } = 1;
@@ -73,6 +75,23 @@ internal sealed class BattleEquipmentChargeState
         return command.CommandId;
     }
     internal void End(long commandId) => Commands.RemoveAll(c => c.CommandId == commandId);
+    internal void GrantChargeOpportunity(string sourceKey)
+    {
+        if (!string.IsNullOrEmpty(sourceKey))
+            ChargeOpportunitySourceKeys.Add(sourceKey);
+    }
+    internal bool TryConsumeChargeOpportunity(
+        IReadOnlySet<string> activeSourceKeys,
+        out string sourceKey
+    )
+    {
+        sourceKey = ChargeOpportunitySourceKeys
+            .Where(key => activeSourceKeys?.Contains(key) == true)
+            .OrderBy(key => key, StringComparer.Ordinal)
+            .FirstOrDefault() ?? "";
+        return sourceKey.Length > 0 && ChargeOpportunitySourceKeys.Remove(sourceKey);
+    }
+    internal void ClearChargeOpportunities() => ChargeOpportunitySourceKeys.Clear();
     internal void RemoveSource(string sourceKey)
     {
         foreach (var pool in Pools.Values) pool.Tokens.RemoveAll(t => t.SourceKey == sourceKey);
@@ -81,8 +100,9 @@ internal sealed class BattleEquipmentChargeState
             if (command.DischargeSourceKey == sourceKey) { command.Discharging = false; command.PoolId = ""; }
             if (command.BurstSourceKey == sourceKey) command.BurstRemaining = 0;
         }
+        ChargeOpportunitySourceKeys.Remove(sourceKey);
     }
-    internal void ClearTransient() { Pools.Clear(); Commands.Clear(); }
+    internal void ClearTransient() { Pools.Clear(); Commands.Clear(); ChargeOpportunitySourceKeys.Clear(); }
     internal BattleEquipmentChargeState Clone()
     {
         var clone = new BattleEquipmentChargeState { BattleStartProcessed = BattleStartProcessed,
@@ -90,6 +110,7 @@ internal sealed class BattleEquipmentChargeState
         foreach (var p in Pools) clone.Pools.Add(p.Key,p.Value.Clone());
         foreach (var p in NextMoveChargeTu) clone.NextMoveChargeTu.Add(p.Key,p.Value);
         foreach (var c in Commands) clone.Commands.Add(c.Clone());
+        foreach (string key in ChargeOpportunitySourceKeys) clone.ChargeOpportunitySourceKeys.Add(key);
         return clone;
     }
     internal IReadOnlyDictionary<string, object> ToPlainSnapshot() => new Dictionary<string, object>
@@ -103,6 +124,7 @@ internal sealed class BattleEquipmentChargeState
             { ["sequence"] = t.Sequence, ["source_key"] = t.SourceKey, ["ready_activation"] = t.ReadyActivation }).ToList(),
         }).ToList(),
         ["move_cooldowns"] = NextMoveChargeTu.ToDictionary(p => p.Key.ToString(),p => (object)p.Value),
+        ["charge_opportunity_sources"] = ChargeOpportunitySourceKeys.OrderBy(x => x, StringComparer.Ordinal).Select(x => (object)x).ToList(),
         ["commands"] = Commands.Select(c => (object)new Dictionary<string,object>
         {
             ["id"] = c.CommandId, ["pool_id"] = c.PoolId.ToString(), ["discharging"] = c.Discharging,

@@ -24,5 +24,7 @@ internal interface IBattleEquipmentCombatReactionSink
 
     bool ResolveDamageApplied(BattleEquipmentAbilityDamageAppliedContext context);
 
+    bool ResolveQualifiedCommandDamage(BattleEquipmentAbilityDamageAppliedContext context) => false;
+
     bool ResolveDamageTakenFinalized(BattleEquipmentAbilityDamageAppliedContext context) => false;
 }

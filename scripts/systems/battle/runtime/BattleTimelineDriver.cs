@@ -674,6 +674,7 @@ internal sealed class BattleTimelineDriver
                 batch.AddChangedUnitId(nextUnitId);
                 continue;
             }
+            runtime?.OnEquipmentActivationAccepted(unitState);
             if (
                 unitState.ControlModeKind != BattleUnitControlMode.Manual
                 || controlStatusResult.AiControlled

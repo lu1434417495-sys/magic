@@ -18,6 +18,7 @@ internal sealed class EquipmentRangedModifierJsonDto
     [JsonPropertyName("main_direct_damage_multiplier_percent")]
     public int MainDirectDamageMultiplierPercent { get; set; } = 100;
     [JsonPropertyName("first_hit_bonus_dice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DiceExpressionJsonDto FirstHitBonusDice { get; init; } = null!;
     [JsonPropertyName("bonus_damage_tag")]
     public string BonusDamageTag { get; init; } = "";
@@ -28,6 +29,7 @@ internal sealed class EquipmentRangedModifierJsonDto
     [JsonPropertyName("mark_damage_flat_bonus")]
     public int MarkDamageFlatBonus { get; init; } = 0;
     [JsonPropertyName("mark_bonus_dice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DiceExpressionJsonDto MarkBonusDice { get; init; } = null!;
     [JsonPropertyName("mark_damage_tag")]
     public string MarkDamageTag { get; init; } = "";
@@ -36,12 +38,16 @@ internal sealed class EquipmentRangedModifierJsonDto
     [JsonPropertyName("volley_uses_per_battle")]
     public int VolleyUsesPerBattle { get; init; } = 0;
     [JsonPropertyName("focus_dice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DiceExpressionJsonDto FocusDice { get; init; } = null!;
     [JsonPropertyName("enhanced_focus_dice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DiceExpressionJsonDto EnhancedFocusDice { get; init; } = null!;
     [JsonPropertyName("scatter_dice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DiceExpressionJsonDto ScatterDice { get; init; } = null!;
     [JsonPropertyName("enhanced_scatter_dice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DiceExpressionJsonDto EnhancedScatterDice { get; init; } = null!;
     [JsonPropertyName("scatter_radius")]
     public int ScatterRadius { get; init; } = 0;

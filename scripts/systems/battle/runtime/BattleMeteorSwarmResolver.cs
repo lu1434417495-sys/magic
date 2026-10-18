@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDictArray = Godot.Collections.Array<Godot.Collections.Dictionary>;
@@ -429,7 +430,7 @@ internal sealed class BattleMeteorSwarmResolver
         return plan;
     }
 
-    internal MeteorSwarmCommitResult ResolveTyped(MeteorSwarmTargetPlan plan)
+    internal MeteorSwarmCommitResult ResolveTyped(MeteorSwarmTargetPlan plan, BattleAttackActionContext actionContext = null)
     {
         var result = new MeteorSwarmCommitResult();
         if (plan == null || plan.profile == null || _runtime == null || State() == null)
@@ -448,6 +449,11 @@ internal sealed class BattleMeteorSwarmResolver
                 result.AddChangedCoord(terrainCoord);
             }
         }
+        using var defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, State(), plan.source_unit,
+            plan.target_unit_ids.Select(UnitById).Where(target => target != null
+                && plan.profile.impact_components.Any(component => component != null
+                    && component.AppliesToDistance(plan.GetDistanceForUnit(target.unit_id),
+                        UnitCoversCoord(target, plan.final_anchor_coord)))), GridService());
         var componentTotals = new Dictionary<StringName, MeteorSwarmComponentFact>();
         foreach (StringName targetUnitId in plan.target_unit_ids)
         {
@@ -459,7 +465,8 @@ internal sealed class BattleMeteorSwarmResolver
             MeteorSwarmTargetOutcome targetOutcome = ResolveTarget(
                 plan,
                 targetUnit,
-                componentTotals
+                componentTotals,
+                actionContext
             );
             result.target_outcomes.Add(targetOutcome);
             result.total_damage += targetOutcome.total_damage;
@@ -494,7 +501,8 @@ internal sealed class BattleMeteorSwarmResolver
     private MeteorSwarmTargetOutcome ResolveTarget(
         MeteorSwarmTargetPlan plan,
         BattleUnitState target_unit,
-        Dictionary<StringName, MeteorSwarmComponentFact> component_totals
+        Dictionary<StringName, MeteorSwarmComponentFact> component_totals,
+        BattleAttackActionContext actionContext
     )
     {
         var outcome = new MeteorSwarmTargetOutcome
@@ -531,6 +539,7 @@ internal sealed class BattleMeteorSwarmResolver
                         dispatchEvents: false
                     )
                         .WithBattleState(State())
+                        .WithAttackAction(actionContext)
                         .WithDamageOriginKind(
                             BattleDamageOriginContentRules.ResolveProducerOrigin(
                                 BattleDamageOriginKind.MainDirectEffect,
@@ -956,7 +965,8 @@ internal sealed class BattleMeteorSwarmResolver
     )
     {
         var summaries = new List<MeteorSwarmNumericSummary>();
-        if (plan == null || _runtime == null || State() == null)
+        BattleState state = State();
+        if (plan == null || _runtime == null || state == null)
         {
             return summaries;
         }
@@ -971,7 +981,7 @@ internal sealed class BattleMeteorSwarmResolver
             {
                 continue;
             }
-            summaries.Add(BuildFriendlyFireSummaryForUnitTyped(plan, targetUnit));
+            summaries.Add(BuildFriendlyFireSummaryForUnitTyped(plan, targetUnit, state));
         }
         return summaries;
     }
@@ -981,7 +991,8 @@ internal sealed class BattleMeteorSwarmResolver
     )
     {
         var summaries = new List<MeteorSwarmNumericSummary>();
-        if (plan == null || _runtime == null || State() == null)
+        BattleState state = State();
+        if (plan == null || _runtime == null || state == null)
         {
             return summaries;
         }
@@ -992,7 +1003,7 @@ internal sealed class BattleMeteorSwarmResolver
             {
                 continue;
             }
-            summaries.Add(BuildFriendlyFireSummaryForUnitTyped(plan, targetUnit));
+            summaries.Add(BuildFriendlyFireSummaryForUnitTyped(plan, targetUnit, state));
         }
         return summaries;
     }
@@ -1159,7 +1170,8 @@ internal sealed class BattleMeteorSwarmResolver
 
     private MeteorSwarmNumericSummary BuildFriendlyFireSummaryForUnitTyped(
         MeteorSwarmTargetPlan plan,
-        BattleUnitState target_unit
+        BattleUnitState target_unit,
+        BattleState battleState
     )
     {
         int distance = plan.GetDistanceForUnit(target_unit.unit_id);
@@ -1170,9 +1182,17 @@ internal sealed class BattleMeteorSwarmResolver
         // Performance contract: each branch owns one detached pair for the complete
         // component sequence. Per-component cloning would multiply full unit-state copies.
         BattleDamagePreviewWorkingSet expectedWorkingSet =
-            BattleDamagePreviewWorkingSet.CreateDetached(plan.source_unit, target_unit);
+            BattleDamagePreviewWorkingSet.CreateDetached(
+                plan.source_unit,
+                target_unit,
+                battleState
+            );
         BattleDamagePreviewWorkingSet worstWorkingSet =
-            BattleDamagePreviewWorkingSet.CreateDetached(plan.source_unit, target_unit);
+            BattleDamagePreviewWorkingSet.CreateDetached(
+                plan.source_unit,
+                target_unit,
+                battleState
+            );
         var resistanceTiers = new Dictionary<StringName, StringName>();
         int guardBlockEstimate = 0;
         foreach (MeteorSwarmImpactComponentData component in plan.profile.impact_components)

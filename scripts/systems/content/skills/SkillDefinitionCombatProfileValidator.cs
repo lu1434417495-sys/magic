@@ -338,6 +338,23 @@ internal sealed class SkillDefinitionCombatProfileValidator
         AppendGroundPresentationErrors(errors, skillId, combatProfile, skillDef);
         if (combatProfile.SkillId != "" && combatProfile.SkillId != skillId)
             errors.Add($"Skill {skillId} combat_profile.skill_id must match skill_id.");
+        if (
+            combatProfile.RequireApplicableRecoveryTarget
+            && (
+                combatProfile.EffectDefinitions.Count == 0
+                || combatProfile.EffectDefinitions.Any(
+                    effect =>
+                        effect == null
+                        || effect.EffectKind
+                            is not (BattleEffectKind.Heal or BattleEffectKind.DispelMagic)
+                )
+            )
+        )
+        {
+            errors.Add(
+                $"Skill {skillId} combat_profile require_applicable_recovery_target requires one or more heal/dispel_magic effects and no other effect kinds."
+            );
+        }
         if (combatProfile.TargetMode == "")
             errors.Add($"Skill {skillId} combat_profile is missing target_mode.");
         else if (
@@ -657,6 +674,8 @@ internal sealed class SkillDefinitionCombatProfileValidator
             "combat_profile.excluded_target_creature_type_tags",
             combatProfile.ExcludedTargetCreatureTypeTags
         );
+        AppendUniqueStringNameArrayValidationErrors(errors, skillId,
+            "combat_profile.required_target_creature_type_tags", combatProfile.RequiredTargetCreatureTypeTags);
 
         foreach (
             (int overrideLevel, CombatSkillLevelOverrideImportModel levelOverride)
@@ -790,6 +809,37 @@ internal sealed class SkillDefinitionCombatProfileValidator
             errors.Add(
                 $"Skill {skillId} combat_profile max_target_count must be >= min_target_count."
             );
+        if (
+            combatProfile.TargetSelectionModeKind
+            == BattleTargetSelectionMode.NearbyUnits
+        )
+        {
+            if (combatProfile.TargetModeKind != BattleTargetMode.Unit)
+                errors.Add(
+                    $"Skill {skillId} combat_profile nearby_units requires target_mode=unit."
+                );
+            if (combatProfile.MinTargetCount != 1)
+                errors.Add(
+                    $"Skill {skillId} combat_profile nearby_units requires min_target_count=1."
+                );
+            if (combatProfile.AllowRepeatTarget)
+                errors.Add(
+                    $"Skill {skillId} combat_profile nearby_units requires allow_repeat_target=false."
+                );
+            if (
+                combatProfile.SelectionOrderModeKind
+                != BattleTargetSelectionOrderMode.Stable
+            )
+            {
+                errors.Add(
+                    $"Skill {skillId} combat_profile nearby_units requires selection_order_mode=stable."
+                );
+            }
+            if (combatProfile.CastingTimeTu > 0)
+                errors.Add(
+                    $"Skill {skillId} combat_profile nearby_units does not support casting_time_tu; automatic targets resolve in the issuing command."
+                );
+        }
         if (
             combatProfile.UnitTargetResolutionModeKind
             == CombatUnitTargetResolutionMode.OrderedSlots
@@ -1905,6 +1955,52 @@ internal sealed class SkillDefinitionCombatProfileValidator
             errors.Add(
                 $"Skill {skillId} effect {contextLabel} heal_missing_hp_percent is only supported on heal effects."
             );
+        if (effectDef.HealMaxHpPercent < 0 || effectDef.HealMaxHpPercent > 100)
+            errors.Add(
+                $"Skill {skillId} effect {contextLabel} heal_max_hp_percent must be between 0 and 100."
+            );
+        if (effectDef.HealMaxHpPercent != 0 && effectKind != BattleEffectKind.Heal)
+            errors.Add(
+                $"Skill {skillId} effect {contextLabel} heal_max_hp_percent is only supported on heal effects."
+            );
+        if (
+            effectDef.MitigationBypassRequiredTraitId != ""
+            && (
+                effectDef.MitigationBypassDamageTags.Count == 0
+                || effectDef.MitigationBypassTiers.Count == 0
+            )
+        )
+            errors.Add(
+                $"Skill {skillId} effect {contextLabel} mitigation_bypass_required_trait_id requires bypass damage tags and tiers."
+            );
+        if (
+            effectDef.RequiredActualHpLossDamageTag != ""
+            && effectKind is not (BattleEffectKind.Status or BattleEffectKind.ApplyStatus)
+        )
+            errors.Add(
+                $"Skill {skillId} effect {contextLabel} required_actual_hp_loss_damage_tag is only supported on status effects."
+            );
+        if (
+            effectDef.DispelRequiredSaveTag != ""
+            && effectKind != BattleEffectKind.DispelMagic
+        )
+            errors.Add(
+                $"Skill {skillId} effect {contextLabel} dispel_required_save_tag is only supported on dispel_magic effects."
+            );
+        if (
+            effectDef.AdditionalStatusApplications.Count > 0
+            && effectKind is not (BattleEffectKind.Status or BattleEffectKind.ApplyStatus)
+        )
+            errors.Add(
+                $"Skill {skillId} effect {contextLabel} additional_status_applications are only supported on status effects."
+            );
+        foreach (CombatAdditionalStatusApplicationDefinition additional in effectDef.AdditionalStatusApplications)
+        {
+            if (additional == null || additional.StatusId == "")
+                errors.Add($"Skill {skillId} effect {contextLabel} additional status_id is required.");
+            if (!SkillDefinitionValidationRules.IsValidTuValue(additional?.DurationTu ?? -1))
+                errors.Add($"Skill {skillId} effect {contextLabel} additional status duration_tu must be a valid TU value.");
+        }
         if (
             effectDef.RequiredTargetCreatureTypeTag != ""
             && string.IsNullOrWhiteSpace(effectDef.RequiredTargetCreatureTypeTag.ToString())
@@ -2309,6 +2405,9 @@ internal sealed class SkillDefinitionCombatProfileValidator
             bool hasMissingHpPercent =
                 effectKind == BattleEffectKind.Heal
                 && effectDef.HealMissingHpPercent > 0;
+            bool hasMaxHpPercent =
+                effectKind == BattleEffectKind.Heal
+                && effectDef.HealMaxHpPercent > 0;
             if (hasFixedDiceKeys && !_has_valid_fixed_dice_config(effectDef))
                 errors.Add(
                     $"Skill {skillId} {effectDef.EffectType} effect in {contextLabel} must set dice_count and dice_sides >= 1 together."
@@ -2323,7 +2422,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
                     $"Skill {skillId} stamina_restore effect in {contextLabel} must have power >= 1, a valid dice_count/dice_sides config, or a valid attribute-scaled dice config."
                 );
             if (
-                (hasHpPercentFloor || hasMissingHpPercent)
+                (hasHpPercentFloor || hasMissingHpPercent || hasMaxHpPercent)
                 && (
                     effectDef.Power != 0
                     || hasFixedDiceKeys
@@ -2333,9 +2432,13 @@ internal sealed class SkillDefinitionCombatProfileValidator
                 errors.Add(
                     $"Skill {skillId} heal effect in {contextLabel} percentage-based healing cannot be combined with power or dice healing."
                 );
-            if (hasHpPercentFloor && hasMissingHpPercent)
+            if (
+                (hasHpPercentFloor ? 1 : 0)
+                + (hasMissingHpPercent ? 1 : 0)
+                + (hasMaxHpPercent ? 1 : 0) > 1
+            )
                 errors.Add(
-                    $"Skill {skillId} heal effect in {contextLabel} heal_to_hp_percent_floor and heal_missing_hp_percent are mutually exclusive."
+                    $"Skill {skillId} heal effect in {contextLabel} percentage-based healing modes are mutually exclusive."
                 );
         }
         else if (effectKind == BattleEffectKind.TerrainEffect)

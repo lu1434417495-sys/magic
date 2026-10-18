@@ -249,13 +249,13 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
         AssertWireInventory(
             GetObjectSchema(SkillCanonicalJsonSchema.CombatValueSchema),
             typeof(CombatSkillJsonDto),
-            80,
+            82,
             "combat profile"
         );
         AssertWireInventory(
             GetObjectSchema(SkillCanonicalJsonSchema.EffectValueSchema),
             typeof(CombatEffectJsonDto),
-            201,
+            207,
             "combat effect"
         );
     }
@@ -355,7 +355,7 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
             }
         }
         _test.Eq(testedFieldCount, expectedFieldCount, "every nested and payload DTO field must execute a getter/default oracle");
-        _test.Eq(testedFieldCount, 131, "reviewed nested and payload getter/default field inventory should stay at 131");
+        _test.Eq(testedFieldCount, 132, "reviewed nested and payload getter/default field inventory should stay at 132");
         _test.Eq(testedNonZeroDefaultResetCount, 29, "reviewed nested and payload nonzero/true defaults should all execute omission and explicit-reset oracles");
     }
 
@@ -409,7 +409,10 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
                 )))),
 
             PayloadCase("payload_empty", typeof(EmptyCombatEffectPayloadJsonDto), "damage"),
-            PayloadCase("payload_status", typeof(StatusEffectPayloadJsonDto), "status"),
+            PayloadCase("payload_status", typeof(StatusEffectPayloadJsonDto), "status",
+                fieldOverrides: FieldMap(
+                    ("completion_heal", new FieldOracleOverride("{\"dice_count\":1,\"dice_sides\":6,\"flat_bonus\":2}"))
+                )),
             PayloadCase("payload_advance_ticks", typeof(AdvanceStatusTicksEffectPayloadJsonDto), "advance_status_ticks",
                 Map(("max_ticks", "3"), ("max_sources", "1"), ("required_source_tag", "\"fire\"")),
                 Set("max_ticks", "max_sources", "required_source_tag")),

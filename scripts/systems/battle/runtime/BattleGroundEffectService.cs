@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -623,6 +624,9 @@ internal class BattleGroundEffectService
                 effectDefinitionList,
                 effectTargetPlan
             );
+        using BattleEquipmentDefenseEvent defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, State, sourceUnit,
+            plannedTargets.Where(t => BattleSkillTargetPlanRules.CollectPlannedEffectsForTarget(effectDefinitionList, effectTargetPlan, t.unit_id)
+                .Any(e => e.EffectKind == BattleEffectKind.Damage)), Runtime?.GetGridService());
         presentationSink?.BeginTargets(plannedTargets);
         StringName sourceEventId =
             Runtime?.AllocateContingencySourceEventId("ground_spell") ?? Empty;
@@ -977,6 +981,7 @@ internal class BattleGroundEffectService
                     DamageResolutionContext
                         .ForSkill(skillId)
                         .WithBattleState(State)
+                        .WithAttackAction(actionContext)
                         .WithDamageOriginKind(BattleDamageOriginContentRules.ResolveProducerOrigin(
                             sourceUnit?.EquipmentSpellCast?.IsEquipmentTriggered == true
                                 ? BattleDamageOriginKind.EquipmentTriggeredSkill : BattleDamageOriginKind.MainDirectEffect, sourceUnit, targetUnit))

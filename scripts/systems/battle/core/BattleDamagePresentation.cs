@@ -4,7 +4,12 @@ using System.Linq;
 
 // Only committed damage events cross this boundary. No weapon/skill lookup or
 // damage calculation is allowed when the caption is eventually played.
-internal readonly record struct BattleDamageComponent(DamageTagKind Kind, int HpDamage, int ShieldAbsorbed);
+internal readonly record struct BattleDamageComponent(
+    DamageTagKind Kind,
+    int HpDamage,
+    int ShieldAbsorbed,
+    int TemporaryHpAbsorbed = 0
+);
 
 internal sealed class BattleDamagePresentation
 {
@@ -25,7 +30,13 @@ internal sealed class BattleDamagePresentation
             DamageTagKind kind = damage.DamageTag == null ? DamageTagKind.Unknown
                 : DamageTagContentRules.ToDamageTagKind(damage.DamageTag);
             int index = components.FindIndex(component => component.Kind == kind);
-            if (index < 0) components.Add(new(kind, damage.HpDamage, damage.ShieldAbsorbed));
+            if (index < 0)
+                components.Add(new(
+                    kind,
+                    damage.HpDamage,
+                    damage.ShieldAbsorbed,
+                    damage.TemporaryHpAbsorbed
+                ));
             else
             {
                 BattleDamageComponent previous = components[index];
@@ -33,6 +44,8 @@ internal sealed class BattleDamagePresentation
                 {
                     HpDamage = previous.HpDamage + damage.HpDamage,
                     ShieldAbsorbed = previous.ShieldAbsorbed + damage.ShieldAbsorbed,
+                    TemporaryHpAbsorbed =
+                        previous.TemporaryHpAbsorbed + damage.TemporaryHpAbsorbed,
                 };
             }
         }

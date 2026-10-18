@@ -137,6 +137,7 @@ internal sealed partial class CombatSkillJsonDto
     private string? _unitTargetResolutionMode;
     private string? _selectionOrderMode;
     private IReadOnlyList<string>? _excludedTargetCreatureTypeTags;
+    private IReadOnlyList<string>? _requiredTargetCreatureTypeTags;
     private IReadOnlyList<int>? _fumbleProtectionCurve;
     private IReadOnlyList<string>? _aiTags;
     private IReadOnlyList<string>? _deliveryCategories;
@@ -148,6 +149,7 @@ internal sealed partial class CombatSkillJsonDto
     private IReadOnlyList<string>? _excludedWeaponTypeIds;
 
     [JsonPropertyName("excluded_target_creature_type_tags")] public IReadOnlyList<string> ExcludedTargetCreatureTypeTags { get => _excludedTargetCreatureTypeTags ?? Array.Empty<string>(); init => _excludedTargetCreatureTypeTags = value; }
+    [JsonPropertyName("required_target_creature_type_tags")] public IReadOnlyList<string> RequiredTargetCreatureTypeTags { get => _requiredTargetCreatureTypeTags ?? Array.Empty<string>(); init => _requiredTargetCreatureTypeTags = value; }
     [JsonPropertyName("range_move_point_capacity_multiplier")] public int RangeMovePointCapacityMultiplier { get; init; }
     [JsonPropertyName("weapon_range_policy")]
     [ContentJsonSchemaStableStringValues(typeof(SkillWeaponRangePolicySchemaValues))]
@@ -261,6 +263,7 @@ internal sealed partial class CombatSkillJsonDto
     [JsonPropertyName("excluded_weapon_families")] public IReadOnlyList<string> ExcludedWeaponFamilies { get => _excludedWeaponFamilies ?? Array.Empty<string>(); init => _excludedWeaponFamilies = value; }
     [JsonPropertyName("excluded_weapon_type_ids")] public IReadOnlyList<string> ExcludedWeaponTypeIds { get => _excludedWeaponTypeIds ?? Array.Empty<string>(); init => _excludedWeaponTypeIds = value; }
     [JsonPropertyName("requires_equipped_shield")] public bool RequiresEquippedShield { get; init; }
+    [JsonPropertyName("require_applicable_recovery_target")] public bool RequireApplicableRecoveryTarget { get; init; }
     [JsonPropertyName("mastery_low_hp_bonus_multiplier")]
     [ContentJsonSchemaDisallowExplicitNull]
     public int? MasteryLowHpBonusMultiplier { get; init; }

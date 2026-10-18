@@ -343,4 +343,21 @@ G02按主方案验证单文件原子替换，不增加跨文件事务要求。�
 | D13 附伤 once_scope、地形边 cooldown | PASS（新反例） | `TestCommitLaneBonusDiceConsumesOnceScope`、`TestEdgeFeatureCooldownPlacesOncePerWindow` 取代原 B† 断言；旧实现失败、修正后通过 |
 | D07、D09、D11 | 未实现 | 阶段 2 未补写；行为由现有 runner 间接覆盖，仍待单独用例 |
 
+### 2026-10-19 阶段 3a 状态
+
+源码范围：HEAD `c027a1b` 加共享工作区未提交修改（含并行 Dawn Paladin / Iron Bulwark / stealth / ambush 工作，最后写入 10-18 22:13）。support contract 394 行（`01ea87f47cdb`），pure validator 972 行（`af297616f1cb`），publish-contract runner 778 行（`b5271ced5b67`），condition rules 236 行（`340b2444e06e`）。10-18 先在工作区外隔离副本（HEAD 加本批 hunk）验证；10-19 在共享工作区 `dotnet build magic.csproj` 0 警告 0 错误、无 `MAGICARCH`，再逐个执行 `godot --headless --path . --script <runner>`，下列 runner 均退出 0、lifecycle `failures=0`。
+
+| 用例 | 状态 | runner / 偏差 |
+|---|---|---|
+| C01–C06 | PASS | `tests/progression/schema/run_equipment_ability_publish_contract_regression.cs`：`TestOverlayConditionDomainMatrix`、`TestWorldEffectsHaveNoExecutableOwner`、`TestFatalSuccessRejectsAnyConditionObject`、`TestFatalSuccessRejectsRollGate`、`TestFactUseSiteTypesAndNestedCarriers`、`TestContainerLaneAndQueryDomainSupport`。每个负例单项违规，同时经纯 validator（`/packs/0`）、JSON import（`/entries/0`）与直接 Rebuild 三个入口比较 rule 与相对 pointer。另有 `TestReactionFieldsFollowTheirLanes`（once_scope/cooldown/projected categories）、`TestEventFactsMustBeCapturedByEveryLane`、`TestRollGateAndCompareStructure` |
+| C07 | PASS | 同 runner：直接 ImportModel 负例 Rebuild 失败，并保留上次成功 snapshot |
+| C08 | PASS | `python -m unittest discover -s tests/tooling -p 'test_content_json_validation_cli.py'`，10 个测试通过；真实 CLI 子进程，fixture 由 tracked schema 的 `$defs` 展开默认实例 |
+| 合同与 runtime 注册一致、生产内容合法 | PASS | 同 runner：`TestContractMatchesRuntimeRegistrations`、`TestProductionContentSatisfiesContract` |
+| D04、D08 的 B† 子例 | 由 C06、C03/C04 取代 | AttackCheck/TurnEnd outcome、fatal success condition/gate 改为发布拒绝；dispatch runner 中针对旧行为的程序化 Definition 子例仍通过，只记录绕过内容发布时的 runtime 行为 |
+| F02 未知 mode | 发布拒绝已覆盖 | 直接 Rebuild 经 pure validator 先跑 vocabulary 校验，`xor` 以 `equipment_ability.vocabulary.condition_group_mode.unknown` 拒绝；runtime 侧旧差异在 3b 收敛 |
+| bool literal 独立修复 | PASS（新反例） | fact runner `TestBoolLiteralReadsItsBoolField`：旧代码失败，修复后通过 |
+| 回归对照 | PASS | fact、content registry、dispatch、nested-kill、granted-skill selection、offline validation、JSON content、schema export、optional defaults，以及装备闭包生成的 catalog、validation pipeline、BattleSim gate 三个 runner |
+
+另以 `python tests/run_regression_suite.py --pattern run_equipment --jobs 6 --test-timeout-seconds 300` 扫 51 项（其中 `run_equipment_ambush_regression.StealthPreview.cs` 是 partial 源文件，不是 runner）。3a 唯一相关的失败是并行工作的 `run_equipment_defense_schema_regression.cs`：低血恢复骰带 `count_bonus_fact` 的负例在 JSON import 阶段就被 `fact.use_site_unsupported` 拒绝，binding validator 的 `EQA_DEFENSE_LOW_HP_RECOVERY_INVALID` 不再出现；输入仍被拒绝，只把该用例的期望码改为 contract 码，修改后通过。其余 5 个失败与 3a 无关，日志中也没有 contract 诊断：`run_equipment_movement_aura_regression.cs`、`run_equipment_movement_trail_regression.cs`、`run_equipment_damage_recovery_regression.cs` 在阶段 2 归因时于阶段 1 版本即失败；`run_equipment_save_modifier_regression.cs`（失败豁免重骰概率）与 `run_equipment_unit_transit_regression.cs`（借机攻击）是并行工作新写的 runner。复跑前另修了两处既有失败（ranged 可选骰子的 canonical null、payload kind 总数 30→31），见主方案阶段 3a 记录。
+
 本设计不默认要求 BattleSim、性能基准、完整 routine suite、原生 UI 点击或视觉验收。真实 selection/runtime 测试证明声明的调用链，不能替代生产主场景输入 E2E；focused PASS 也不是行/分支覆盖率。

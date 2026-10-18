@@ -141,6 +141,11 @@ public readonly record struct BattleSaveResult(
 )
 {
     public BattleSaveDegreeKind Degree { get; init; }
+    public bool WasRerolled { get; init; }
+    public int InitialNaturalRoll { get; init; }
+    public int InitialRollTotal { get; init; }
+    public BattleSaveDegreeKind InitialDegree { get; init; }
+    public StringName RerollSourceId { get; init; } = "";
 
     public static BattleSaveResult Empty(StringName advantageState)
     {
@@ -178,6 +183,13 @@ public readonly record struct BattleSaveProbabilityResult(
     IReadOnlyList<BattleSaveSource> Sources
 )
 {
+    public bool RerollAvailable { get; init; }
+    public StringName RerollSourceId { get; init; } = "";
+    public int SingleRollSuccessProbabilityBasisPoints { get; init; }
+    internal int RerollSuccessProbabilityBasisPoints { get; init; }
+    internal BattleEquipmentSaveModifierCandidate RerollCandidate { get; init; }
+    internal BattleEquipmentSaveModifierCandidate AdvantageCandidate { get; init; }
+
     public static BattleSaveProbabilityResult Empty(StringName advantageState)
     {
         return new BattleSaveProbabilityResult(
@@ -226,11 +238,25 @@ public static class BattleSaveResolver
         public List<BattleSaveSource> Sources { get; } = new();
     }
 
+    private static void ApplyStatusSemanticImmunity(BattleUnitState target,
+        CombatEffectDefinition effect, BattleSaveTagState state)
+    {
+        if (state.Immune || effect?.EffectType != "status") return;
+        StringName tag = BattleStatusSemanticTable.GetApplicationImmunityTag(effect.StatusId);
+        if (tag == "" || tag == effect.SaveTag) return;
+        BattleSaveTagState semantic = CollectSaveTagState(target, tag);
+        if (!semantic.Immune) return;
+        state.Immune = true;
+        foreach (BattleSaveSource source in semantic.Sources)
+            if (source.Mode == SaveModeImmunity) state.Sources.Add(source);
+    }
+
     public static BattleSaveResult ResolveSaveResult(
         BattleUnitState source_unit,
         BattleUnitState target_unit,
         CombatEffectDefinition effect_definition,
-        BattleSaveContext context = default
+        BattleSaveContext context = default,
+        int additionalSaveBonus = 0
     )
     {
         int resolvedDc = ResolveSaveDc(source_unit, effect_definition, context);
@@ -242,6 +268,7 @@ public static class BattleSaveResolver
         StringName saveTag = ToStringName(effect_definition.SaveTag);
         StringName saveAbility = ToStringName(effect_definition.SaveAbility);
         BattleSaveTagState tagState = CollectSaveTagState(target_unit, saveTag);
+        ApplyStatusSemanticImmunity(target_unit, effect_definition, tagState);
         if (tagState.Immune)
         {
             BattleSaveResult immuneResult = new(
@@ -266,32 +293,80 @@ public static class BattleSaveResolver
             return immuneResult;
         }
 
+        BattleEquipmentSaveModifierContext modifierContext =
+            CreateEquipmentSaveModifierContext(
+                source_unit,
+                target_unit,
+                effect_definition,
+                saveAbility,
+                saveTag,
+                context,
+                isPreview: context.IsPreview
+            );
         ApplyEquipmentSaveModifier(
-            source_unit,
-            target_unit,
-            effect_definition,
-            saveAbility,
-            saveTag,
+            modifierContext,
             context,
             tagState,
             commitUsage: !context.IsPreview
         );
 
         StringName advantageState = ResolveAdvantageState(tagState);
-        int naturalRoll = RollSaveDie(advantageState, context);
         int abilityValue = GetTargetAbilityValue(target_unit, saveAbility);
         int abilityModifier = GetTargetAbilityModifier(target_unit, saveAbility);
         int saveBonus =
             GetStatusSaveBonus(target_unit, saveTag)
             + GetUnitAbilitySaveBonus(target_unit, saveAbility)
-            + GetUnitTagSaveBonus(target_unit, saveTag);
-        int rollTotal = naturalRoll + abilityModifier + saveBonus;
-        bool success = DoesNaturalSaveRollSucceed(
-            naturalRoll,
+            + GetUnitTagSaveBonus(target_unit, saveTag)
+            + BattleEquipmentDefenseRules.SaveBonus(target_unit, context.BattleState?.timeline?.current_tu ?? 0,
+                effect_definition.EffectKind == BattleEffectKind.ForcedMove || effect_definition.ForcedMoveModeKind != BattleForcedMoveMode.Unknown,
+                effect_definition.StatusId == "prone" || effect_definition.SaveFailureStatusId == "prone")
+            + additionalSaveBonus
+            + BattleEquipmentCheckAuraRules.CollectSaveBonus(
+                modifierContext,
+                context.EquipmentSaveModifierQuery
+            );
+        int initialNaturalRoll = RollSaveDie(advantageState, context, 0);
+        int initialRollTotal = initialNaturalRoll + abilityModifier + saveBonus;
+        bool initialSuccess = DoesNaturalSaveRollSucceed(
+            initialNaturalRoll,
             resolvedDc,
             abilityModifier,
             saveBonus
         );
+        int naturalRoll = initialNaturalRoll;
+        int rollTotal = initialRollTotal;
+        bool success = initialSuccess;
+        BattleEquipmentSaveModifierResolution rerollResolution =
+            BattleEquipmentSaveModifierResolution.None;
+        if (!initialSuccess)
+        {
+            rerollResolution = BattleEquipmentSaveModifierService.ResolveFailedSaveReroll(
+                modifierContext,
+                context.EquipmentSaveModifierQuery,
+                context.EquipmentSaveModifierSink,
+                commitUsage: !context.IsPreview
+            );
+            if (rerollResolution.RerollsFailure)
+            {
+                naturalRoll = RollSaveDie(
+                    advantageState,
+                    context,
+                    RollCountForAdvantageState(advantageState)
+                );
+                rollTotal = naturalRoll + abilityModifier + saveBonus;
+                success = DoesNaturalSaveRollSucceed(
+                    naturalRoll,
+                    resolvedDc,
+                    abilityModifier,
+                    saveBonus
+                );
+                AppendEquipmentSaveSource(
+                    tagState,
+                    rerollResolution.Candidate,
+                    "reroll_on_failure"
+                );
+            }
+        }
         BattleSaveResult result = new(
             true,
             false,
@@ -309,6 +384,15 @@ public static class BattleSaveResolver
         )
         {
             Degree = ResolveSaveDegree(naturalRoll, rollTotal, resolvedDc),
+            WasRerolled = rerollResolution.RerollsFailure,
+            InitialNaturalRoll = initialNaturalRoll,
+            InitialRollTotal = initialRollTotal,
+            InitialDegree = ResolveSaveDegree(
+                initialNaturalRoll,
+                initialRollTotal,
+                resolvedDc
+            ),
+            RerollSourceId = ResolveEquipmentSaveSourceId(rerollResolution.Candidate),
         };
         ConsumeOneShotSaveStatuses(target_unit);
         return result;
@@ -370,6 +454,7 @@ public static class BattleSaveResolver
         int abilityValue = GetTargetAbilityValue(target_unit, saveAbility);
         int abilityModifier = GetTargetAbilityModifier(target_unit, saveAbility);
         BattleSaveTagState tagState = CollectSaveTagState(target_unit, saveTag);
+        ApplyStatusSemanticImmunity(target_unit, effect_definition, tagState);
         if (tagState.Immune)
         {
             return new BattleSaveProbabilityResult(
@@ -388,12 +473,18 @@ public static class BattleSaveResolver
             );
         }
 
-        ApplyEquipmentSaveModifier(
-            source_unit,
-            target_unit,
-            effect_definition,
-            saveAbility,
-            saveTag,
+        BattleEquipmentSaveModifierContext modifierContext =
+            CreateEquipmentSaveModifierContext(
+                source_unit,
+                target_unit,
+                effect_definition,
+                saveAbility,
+                saveTag,
+                context,
+                isPreview: true
+            );
+        BattleEquipmentSaveModifierCandidate advantageCandidate = ApplyEquipmentSaveModifier(
+            modifierContext,
             context,
             tagState,
             commitUsage: false
@@ -404,14 +495,59 @@ public static class BattleSaveResolver
             GetStatusSaveBonus(target_unit, saveTag)
             + GetUnitAbilitySaveBonus(target_unit, saveAbility)
             + GetUnitTagSaveBonus(target_unit, saveTag)
+            + BattleEquipmentDefenseRules.SaveBonus(target_unit, context.BattleState?.timeline?.current_tu ?? 0,
+                effect_definition.EffectKind == BattleEffectKind.ForcedMove || effect_definition.ForcedMoveModeKind != BattleForcedMoveMode.Unknown,
+                effect_definition.StatusId == "prone" || effect_definition.SaveFailureStatusId == "prone")
+            + BattleEquipmentCheckAuraRules.CollectSaveBonus(
+                modifierContext,
+                context.EquipmentSaveModifierQuery
+            )
             + additionalSaveBonus;
-        int successBasisPoints = EstimateSuccessProbabilityBasisPoints(
+        int singleRollSuccessBasisPoints = EstimateSuccessProbabilityBasisPoints(
             advantageState,
             resolvedDc,
             abilityModifier,
             saveBonus,
-            context
+            context,
+            0
         );
+        BattleEquipmentSaveModifierResolution rerollResolution =
+            BattleEquipmentSaveModifierService.ResolveFailedSaveReroll(
+                modifierContext,
+                context.EquipmentSaveModifierQuery,
+                null,
+                commitUsage: false
+            );
+        int successBasisPoints = singleRollSuccessBasisPoints;
+        int rerollSuccessBasisPoints = 0;
+        if (rerollResolution.RerollsFailure)
+        {
+            rerollSuccessBasisPoints = EstimateSuccessProbabilityBasisPoints(
+                advantageState,
+                resolvedDc,
+                abilityModifier,
+                saveBonus,
+                context,
+                RollCountForAdvantageState(advantageState)
+            );
+            int initialFailureBasisPoints = Math.Max(
+                10000 - singleRollSuccessBasisPoints,
+                0
+            );
+            successBasisPoints = Math.Clamp(
+                singleRollSuccessBasisPoints
+                    + Mathf.RoundToInt(
+                        initialFailureBasisPoints * rerollSuccessBasisPoints / 10000.0f
+                    ),
+                0,
+                10000
+            );
+            AppendEquipmentSaveSource(
+                tagState,
+                rerollResolution.Candidate,
+                "reroll_on_failure"
+            );
+        }
         return new BattleSaveProbabilityResult(
             true,
             false,
@@ -425,7 +561,15 @@ public static class BattleSaveResolver
             abilityModifier,
             saveBonus,
             tagState.Sources.ToArray()
-        );
+        )
+        {
+            RerollAvailable = rerollResolution.RerollsFailure,
+            RerollSourceId = ResolveEquipmentSaveSourceId(rerollResolution.Candidate),
+            SingleRollSuccessProbabilityBasisPoints = singleRollSuccessBasisPoints,
+            RerollSuccessProbabilityBasisPoints = rerollSuccessBasisPoints,
+            RerollCandidate = rerollResolution.Candidate,
+            AdvantageCandidate = advantageCandidate,
+        };
     }
 
     public static int ResolveSaveDc(
@@ -444,7 +588,8 @@ public static class BattleSaveResolver
             int casterDc = ResolveCasterSpellSaveDc(source_unit, effect_definition);
             return casterDc > 0
                 ? casterDc + effect_definition.SaveDcBonus + lockedSkillHitBonus
-                    + (source_unit?.EquipmentSpellCast?.SkillId == context.SkillId ? source_unit.EquipmentSpellCast.SaveBonus(effect_definition) : 0)
+                    + (source_unit?.EquipmentSpellCast is { } spellCast && spellCast.SkillId == context.SkillId
+                        ? spellCast.SaveBonus(effect_definition) : 0)
                 : 0;
         }
 
@@ -551,32 +696,16 @@ public static class BattleSaveResolver
         return state;
     }
 
-    private static void ApplyEquipmentSaveModifier(
-        BattleUnitState sourceUnit,
-        BattleUnitState targetUnit,
-        CombatEffectDefinition effectDefinition,
-        StringName saveAbility,
-        StringName saveTag,
+    private static BattleEquipmentSaveModifierCandidate ApplyEquipmentSaveModifier(
+        BattleEquipmentSaveModifierContext modifierContext,
         BattleSaveContext saveContext,
         BattleSaveTagState tagState,
         bool commitUsage
     )
     {
         if (tagState == null || tagState.Immune || tagState.Advantage)
-            return;
+            return null;
 
-        var modifierContext = new BattleEquipmentSaveModifierContext
-        {
-            SourceUnit = sourceUnit,
-            TargetUnit = targetUnit,
-            BattleState = saveContext.BattleState,
-            SkillId = saveContext.SkillId,
-            SaveAbility = saveAbility,
-            SaveTag = saveTag,
-            DamageTags = CollectEffectDamageTags(effectDefinition),
-            DamageOriginKind = saveContext.DamageOriginKind,
-            IsPreview = saveContext.IsPreview || !commitUsage,
-        };
         BattleEquipmentSaveModifierResolution resolution =
             BattleEquipmentSaveModifierService.Resolve(
                 modifierContext,
@@ -586,19 +715,65 @@ public static class BattleSaveResolver
                 commitUsage
             );
         if (!resolution.GrantsAdvantage || resolution.Candidate?.Definition == null)
-            return;
+            return null;
 
         tagState.Advantage = true;
+        AppendEquipmentSaveSource(
+            tagState,
+            resolution.Candidate,
+            AdvantageStateAdvantage
+        );
+        return resolution.Candidate;
+    }
+
+    private static BattleEquipmentSaveModifierContext CreateEquipmentSaveModifierContext(
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        CombatEffectDefinition effectDefinition,
+        StringName saveAbility,
+        StringName saveTag,
+        BattleSaveContext saveContext,
+        bool isPreview
+    ) => new()
+    {
+        SourceUnit = sourceUnit,
+        TargetUnit = targetUnit,
+        BattleState = saveContext.BattleState,
+        SkillId = saveContext.SkillId,
+        SaveAbility = saveAbility,
+        SaveTag = saveTag,
+        DamageTags = CollectEffectDamageTags(effectDefinition),
+        DamageOriginKind = saveContext.DamageOriginKind,
+        IsPreview = isPreview,
+    };
+
+    private static void AppendEquipmentSaveSource(
+        BattleSaveTagState tagState,
+        BattleEquipmentSaveModifierCandidate candidate,
+        StringName mode
+    )
+    {
+        if (tagState == null || candidate?.Definition == null)
+            return;
         tagState.Sources.Add(
             new BattleSaveSource(
-                resolution.Candidate.EquipmentInstanceId != ""
-                    ? resolution.Candidate.EquipmentInstanceId
-                    : resolution.Candidate.Definition.ModifierId,
+                ResolveEquipmentSaveSourceId(candidate),
                 "equipment_save_modifier",
-                resolution.Candidate.Definition.ModifierId,
-                AdvantageStateAdvantage
+                candidate.Definition.ModifierId,
+                mode
             )
         );
+    }
+
+    private static StringName ResolveEquipmentSaveSourceId(
+        BattleEquipmentSaveModifierCandidate candidate
+    )
+    {
+        if (candidate == null)
+            return "";
+        return candidate.EquipmentInstanceId != ""
+            ? candidate.EquipmentInstanceId
+            : candidate.Definition?.ModifierId ?? new StringName("");
     }
 
     private static IReadOnlyList<StringName> CollectEffectDamageTags(
@@ -725,12 +900,16 @@ public static class BattleSaveResolver
         return AdvantageStateNormal;
     }
 
-    private static int RollSaveDie(StringName advantageState, BattleSaveContext context)
+    private static int RollSaveDie(
+        StringName advantageState,
+        BattleSaveContext context,
+        int rollOffset
+    )
     {
         IReadOnlyList<int> rolls = context.SaveRollOverrides;
-        if (rolls.Count > 0)
+        if (rollOffset >= 0 && rolls.Count > rollOffset)
         {
-            return SelectSaveRollForAdvantageState(advantageState, rolls);
+            return SelectSaveRollForAdvantageState(advantageState, rolls, rollOffset);
         }
         int firstRoll = TrueRandomSeedService.RandiRange(1, 20);
         if (advantageState == AdvantageStateNormal)
@@ -745,36 +924,45 @@ public static class BattleSaveResolver
 
     private static int SelectSaveRollForAdvantageState(
         StringName advantageState,
-        IReadOnlyList<int> rolls
+        IReadOnlyList<int> rolls,
+        int rollOffset = 0
     )
     {
-        if (rolls.Count <= 0)
+        if (rolls.Count <= rollOffset || rollOffset < 0)
         {
             return 1;
         }
-        if (advantageState == AdvantageStateAdvantage && rolls.Count >= 2)
+        if (advantageState == AdvantageStateAdvantage && rolls.Count > rollOffset + 1)
         {
-            return Math.Max(rolls[0], rolls[1]);
+            return Math.Max(rolls[rollOffset], rolls[rollOffset + 1]);
         }
-        if (advantageState == AdvantageStateDisadvantage && rolls.Count >= 2)
+        if (advantageState == AdvantageStateDisadvantage && rolls.Count > rollOffset + 1)
         {
-            return Math.Min(rolls[0], rolls[1]);
+            return Math.Min(rolls[rollOffset], rolls[rollOffset + 1]);
         }
-        return Math.Clamp(rolls[0], 1, 20);
+        return Math.Clamp(rolls[rollOffset], 1, 20);
     }
+
+    private static int RollCountForAdvantageState(StringName advantageState) =>
+        advantageState == AdvantageStateNormal ? 1 : 2;
 
     private static int EstimateSuccessProbabilityBasisPoints(
         StringName advantageState,
         int dc,
         int abilityModifier,
         int saveBonus,
-        BattleSaveContext context
+        BattleSaveContext context,
+        int rollOffset = 0
     )
     {
         IReadOnlyList<int> rolls = context.SaveRollOverrides;
-        if (rolls.Count > 0)
+        if (rolls.Count > rollOffset && rollOffset >= 0)
         {
-            int selectedRoll = SelectSaveRollForAdvantageState(advantageState, rolls);
+            int selectedRoll = SelectSaveRollForAdvantageState(
+                advantageState,
+                rolls,
+                rollOffset
+            );
             return DoesNaturalSaveRollSucceed(selectedRoll, dc, abilityModifier, saveBonus)
                 ? 10000
                 : 0;

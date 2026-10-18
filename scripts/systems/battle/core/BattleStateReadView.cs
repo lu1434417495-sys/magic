@@ -84,6 +84,7 @@ internal readonly struct BattleUnitReadView
     internal bool IsValid => _unit != null;
     internal BattleUnitState UnsafeUnitForReadOnlyRules => _unit;
     internal StringName UnitId => _unit?.unit_id ?? "";
+    internal int CharacterLevel => _unit?.CharacterLevel ?? 0;
     internal StringName SourceMemberId => _unit?.source_member_id ?? "";
     internal string DisplayName => _unit?.display_name ?? "";
     internal StringName FactionId => _unit?.faction_id ?? "";
@@ -110,6 +111,10 @@ internal readonly struct BattleUnitReadView
     internal int CurrentHp => CombatResources.Hp;
     internal int CurrentShieldHp =>
         _unit?.GetShieldStateTyped().CurrentHp ?? 0;
+    internal int CurrentTemporaryHp =>
+        _unit?.GetTemporaryHitPointStateRawTyped().Remaining ?? 0;
+    internal int TemporaryHpExpiresTu =>
+        _unit?.GetTemporaryHitPointStateRawTyped().ExpiresTu ?? -1;
     internal int CurrentMp => CombatResources.Mp;
     internal int CurrentStamina => CombatResources.Stamina;
     internal int CurrentAura => CombatResources.Aura;

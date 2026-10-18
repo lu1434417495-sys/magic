@@ -278,7 +278,7 @@ public partial class run_equipment_bonus_damage_replacement_regression
                         new EquipmentAbilityActionDefinition
                         {
                             ActionId = $"action.{actionSuffix}",
-                            Kind = BattleEquipmentAbilityRuntimeService.ActionKindAddDamageDice,
+                            Kind = EquipmentAbilityActionKind.AddDamageDice,
                             PayloadDefinition = new AddDamageDiceActionPayloadDefinition
                             {
                                 TargetSelector = "target",

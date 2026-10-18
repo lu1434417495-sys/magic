@@ -87,6 +87,12 @@ internal static class BattleRuntimeEffectDefinitions
         );
     }
 
+    internal static CombatEffectDefinition ScalingSave(int saveDc, StringName saveDcMode,
+        StringName saveDcSourceAbility, int saveDcBonus, StringName saveAbility, StringName saveTag) =>
+        Create(effectType: StatusEffectType, saveDc: Math.Max(saveDc, 0), saveDcMode: saveDcMode,
+            saveDcSourceAbility: saveDcSourceAbility, saveDcBonus: saveDcBonus,
+            saveAbility: saveAbility, saveTag: saveTag, payload: new StatusEffectPayloadDefinition());
+
     internal static CombatEffectDefinition Damage(
         StringName damageTag,
         int diceCount,
@@ -160,7 +166,7 @@ internal static class BattleRuntimeEffectDefinitions
         );
     }
 
-    private static CombatEffectDefinition Create(
+    internal static CombatEffectDefinition Create(
         StringName effectType,
         StringName effectTargetTeamFilter = default,
         StringName statusId = default,
@@ -191,6 +197,7 @@ internal static class BattleRuntimeEffectDefinitions
         int saveDc = 0,
         StringName saveDcMode = default,
         StringName saveDcSourceAbility = default,
+        int saveDcBonus = 0,
         StringName saveAbility = default,
         bool savePartialOnSuccess = false,
         StringName saveTag = default,
@@ -284,7 +291,8 @@ internal static class BattleRuntimeEffectDefinitions
         int mainSkillLockOtherDebuffCount = 0,
         IReadOnlyList<StringName> saveAdvantageTags = null,
         IReadOnlyList<StringName> saveDisadvantageTags = null,
-        IReadOnlyList<StringName> saveImmunityTags = null
+        IReadOnlyList<StringName> saveImmunityTags = null,
+        StringName requiredActualHpLossDamageTag = default
     )
     {
         return new CombatEffectDefinition(
@@ -414,6 +422,8 @@ internal static class BattleRuntimeEffectDefinitions
             attackRollAdvantage: attackRollAdvantage,
             consumeOnNextAttackCheck: consumeOnNextAttackCheck,
             consumeOnNextSave: consumeOnNextSave
+            ,saveDcBonus: saveDcBonus
+            ,requiredActualHpLossDamageTag: Normalize(requiredActualHpLossDamageTag)
         );
     }
 

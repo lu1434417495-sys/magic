@@ -133,6 +133,10 @@ internal static class EquipmentAbilityBuiltInHandlerSpecs
                     "summon_units",
                     typeof(SummonUnitsActionPayloadDefinition)
                 ),
+                ["command_summoned_units"] = Action(
+                    "command_summoned_units",
+                    typeof(CommandSummonedUnitsActionPayloadDefinition)
+                ),
                 ["consume_summoned_units"] = Action(
                     "consume_summoned_units",
                     typeof(ConsumeSummonedUnitsActionPayloadDefinition)
@@ -202,6 +206,13 @@ internal static class EquipmentAbilityBuiltInHandlerSpecs
                 [EquipmentAbilityTriggerKind.OnDamageApplied] = new()
                 {
                     Trigger = EquipmentAbilityTriggerKind.OnDamageApplied,
+                    AllowedTimings = EquipmentAbilityReadOnlySet<EquipmentAbilityTimingKind>.From(
+                        new[] { EquipmentAbilityTimingKind.AfterDamage }
+                    ),
+                },
+                [EquipmentAbilityTriggerKind.OnQualifiedCommandDamage] = new()
+                {
+                    Trigger = EquipmentAbilityTriggerKind.OnQualifiedCommandDamage,
                     AllowedTimings = EquipmentAbilityReadOnlySet<EquipmentAbilityTimingKind>.From(
                         new[] { EquipmentAbilityTimingKind.AfterDamage }
                     ),

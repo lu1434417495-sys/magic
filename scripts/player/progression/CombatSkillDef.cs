@@ -86,6 +86,7 @@ public partial class CombatSkillDef : RefCounted
 
     [Export]
     public Godot.Collections.Array<StringName> excluded_target_creature_type_tags { get; set; } = new();
+    [Export] public Godot.Collections.Array<StringName> required_target_creature_type_tags { get; set; } = new();
 
     [Export]
     public StringName range_pattern { get; set; } = "single";

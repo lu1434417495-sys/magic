@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
@@ -396,6 +397,9 @@ internal sealed class BattleStateFieldsSnapshot
     private int _attackRollNonce;
     private long _terrainFieldCreationSequence;
     private List<string> _terrainMasteryState = new();
+    private IReadOnlyList<BattleEquipmentPeriodUsageSnapshot> _equipmentPeriodUses = Array.Empty<BattleEquipmentPeriodUsageSnapshot>();
+    private StableValue _equipmentMovingAreas = StableValue.Nil();
+    private StableValue _equipmentRetaliations = StableValue.Nil();
     private StringName _phase = "";
     private Vector2I _mapSize = Vector2I.Zero;
     private Vector2I _worldCoord = Vector2I.Zero;
@@ -434,6 +438,9 @@ internal sealed class BattleStateFieldsSnapshot
         snapshot._attackRollNonce = state.attack_roll_nonce;
         snapshot._terrainFieldCreationSequence = state.terrain_field_creation_sequence;
         snapshot._terrainMasteryState = new List<string>(state.CaptureTerrainMasteryStateForMutation());
+        snapshot._equipmentPeriodUses = state.CaptureEquipmentPeriodUses();
+        snapshot._equipmentMovingAreas = StableValue.FromMap(StableMap.FromTypedDictionary(state.EquipmentMovingAreaState.ToPlainSnapshot()));
+        snapshot._equipmentRetaliations = StableValue.FromMap(StableMap.FromTypedDictionary(state.EquipmentRetaliationState.ToPlainSnapshot()));
         snapshot._phase = state.phase;
         snapshot._mapSize = state.map_size;
         snapshot._worldCoord = state.world_coord;
@@ -492,10 +499,22 @@ internal sealed class BattleStateFieldsSnapshot
     {
         StableMap result = new();
         result.Set("battle_id", BattleAiMutationStableProjection.StableNullableStringName(_battleId));
+        result.Set("equipment_moving_areas", _equipmentMovingAreas.Clone());
+        result.Set("equipment_retaliations", _equipmentRetaliations.Clone());
         result.Set("seed", StableValue.FromInteger(_seed));
         result.Set("attack_roll_nonce", StableValue.FromInteger(_attackRollNonce));
         result.Set("terrain_field_creation_sequence", StableValue.FromInteger(_terrainFieldCreationSequence));
         result.Set("terrain_mastery", StableValue.FromArray(BattleAiMutationStableProjection.StableTextList(_terrainMasteryState)));
+        var usageEntries = new List<StableValue>();
+        foreach (var usage in _equipmentPeriodUses)
+        {
+            var entry = new StableMap();
+            entry.Set("instance_id", StableValue.FromText(usage.Key.InstanceId.ToString()));
+            entry.Set("usage_id", StableValue.FromText(usage.Key.UsageId.ToString()));
+            entry.Set("used_count", StableValue.FromInteger(usage.UsedCount));
+            usageEntries.Add(StableValue.FromMap(entry));
+        }
+        result.Set("equipment_period_uses", StableValue.FromArray(usageEntries));
         result.Set("phase", BattleAiMutationStableProjection.StableNullableStringName(_phase));
         result.Set("map_size", StableValue.FromVector2I(_mapSize));
         result.Set("world_coord", StableValue.FromVector2I(_worldCoord));
@@ -672,6 +691,11 @@ internal sealed class BattleUnitFieldsSnapshot
     private StringName _shieldFamily = "";
     private StringName _shieldSourceUnitId = "";
     private StringName _shieldSourceSkillId = "";
+    private int _temporaryHpRemaining;
+    private int _temporaryHpExpiresTu = -1;
+    private StringName _temporaryHpSourceUnitId = "";
+    private StringName _temporaryHpSourceInstanceId = "";
+    private StringName _temporaryHpSourceAbilityId = "";
     private List<StringName> _consumedContingencySetupIds = new();
     private bool _actionClockOwnerPresent = true;
     private int _actionProgress;
@@ -738,6 +762,11 @@ internal sealed class BattleUnitFieldsSnapshot
     private BattleEquipmentSpellCast _equipmentSpellCast;
     private IReadOnlyDictionary<string, object> _equipmentChargeState;
     private IReadOnlyDictionary<string, object> _equipmentTemporalState;
+    private IReadOnlyDictionary<string, object> _equipmentDefenseState;
+    private int _characterLevel;
+    private IReadOnlyDictionary<string, object> _concealmentState;
+    private IReadOnlyDictionary<string, object> _equipmentStealthState;
+    private IReadOnlyList<string> _ambushConsumedGroups;
     private IReadOnlyDictionary<string, object> _equipmentRangedRuntimeState;
     private IReadOnlyDictionary<string, object> _equipmentRangedCommandState;
     private BattlePendingCastState _pendingCast;
@@ -757,6 +786,10 @@ internal sealed class BattleUnitFieldsSnapshot
         }
 
         snapshot._unitId = unit.unit_id;
+        snapshot._characterLevel = unit.CharacterLevel;
+        snapshot._concealmentState = unit.ConcealmentState?.ToPlainSnapshot();
+        snapshot._equipmentStealthState = unit.EquipmentStealthState?.ToPlainSnapshot();
+        snapshot._ambushConsumedGroups = unit.AmbushUsage.CaptureSnapshotTokens();
         snapshot._sourceMemberId = unit.source_member_id;
         snapshot._enemyTemplateId = unit.enemy_template_id;
         snapshot._encounterActorId = unit.encounter_actor_id;
@@ -834,6 +867,13 @@ internal sealed class BattleUnitFieldsSnapshot
         snapshot._shieldFamily = shieldState.Family;
         snapshot._shieldSourceUnitId = shieldState.SourceUnitId;
         snapshot._shieldSourceSkillId = shieldState.SourceSkillId;
+        BattleUnitTemporaryHitPointSnapshot temporaryHpState =
+            unit.CaptureTemporaryHitPointsForMutationSnapshotExact();
+        snapshot._temporaryHpRemaining = temporaryHpState.Remaining;
+        snapshot._temporaryHpExpiresTu = temporaryHpState.ExpiresTu;
+        snapshot._temporaryHpSourceUnitId = temporaryHpState.SourceIdentity.SourceUnitId;
+        snapshot._temporaryHpSourceInstanceId = temporaryHpState.SourceIdentity.SourceInstanceId;
+        snapshot._temporaryHpSourceAbilityId = temporaryHpState.SourceIdentity.SourceAbilityId;
         snapshot._consumedContingencySetupIds =
             BattleAiMutationStableProjection.StringNameArrayToList(
                 unit.GetConsumedContingencySetupIdsTyped()
@@ -987,6 +1027,7 @@ internal sealed class BattleUnitFieldsSnapshot
         snapshot._equipmentSpellCast = unit.EquipmentSpellCast?.Clone();
         snapshot._equipmentChargeState = unit.EquipmentChargeState?.ToPlainSnapshot();
         snapshot._equipmentTemporalState = unit.EquipmentTemporalState?.ToPlainSnapshot();
+        snapshot._equipmentDefenseState = unit.EquipmentDefenseState?.ToPlainSnapshot();
         snapshot._equipmentRangedRuntimeState =
             unit.EquipmentRangedRuntimeState?.ToPlainSnapshot();
         snapshot._equipmentRangedCommandState =
@@ -1011,6 +1052,10 @@ internal sealed class BattleUnitFieldsSnapshot
     {
         StableMap result = new();
         result.Set("unit_id", BattleAiMutationStableProjection.StableNullableStringName(_unitId));
+        result.Set("character_level", StableValue.FromInteger(_characterLevel));
+        result.Set("concealment_state", _concealmentState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_concealmentState)));
+        result.Set("equipment_stealth_state", _equipmentStealthState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentStealthState)));
+        result.Set("ambush_consumed_groups", StableValue.FromArray(BattleAiMutationStableProjection.StableTextList(_ambushConsumedGroups)));
         result.Set("source_member_id", BattleAiMutationStableProjection.StableNullableStringName(_sourceMemberId));
         result.Set("enemy_template_id", BattleAiMutationStableProjection.StableNullableStringName(_enemyTemplateId));
         result.Set("encounter_actor_id", BattleAiMutationStableProjection.StableNullableStringName(_encounterActorId));
@@ -1084,6 +1129,11 @@ internal sealed class BattleUnitFieldsSnapshot
         result.Set("shield_family", BattleAiMutationStableProjection.StableNullableStringName(_shieldFamily));
         result.Set("shield_source_unit_id", BattleAiMutationStableProjection.StableNullableStringName(_shieldSourceUnitId));
         result.Set("shield_source_skill_id", BattleAiMutationStableProjection.StableNullableStringName(_shieldSourceSkillId));
+        result.Set("temporary_hp_remaining", StableValue.FromInteger(_temporaryHpRemaining));
+        result.Set("temporary_hp_expires_tu", StableValue.FromInteger(_temporaryHpExpiresTu));
+        result.Set("temporary_hp_source_unit_id", BattleAiMutationStableProjection.StableNullableStringName(_temporaryHpSourceUnitId));
+        result.Set("temporary_hp_source_instance_id", BattleAiMutationStableProjection.StableNullableStringName(_temporaryHpSourceInstanceId));
+        result.Set("temporary_hp_source_ability_id", BattleAiMutationStableProjection.StableNullableStringName(_temporaryHpSourceAbilityId));
         result.Set(
             "consumed_contingency_setup_ids",
             StableValue.FromArray(
@@ -1281,6 +1331,7 @@ internal sealed class BattleUnitFieldsSnapshot
             "death_ward_consumed_this_battle",
             StableValue.FromBool(_deathWardConsumedThisBattle)
         );
+        result.Set("equipment_defense_state", _equipmentDefenseState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentDefenseState)));
         result.Set("equipment_spell_cast", _equipmentSpellCast == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentSpellCast.ToPlainSnapshot())));
         result.Set(
             "equipment_charge_state",
@@ -1513,6 +1564,7 @@ internal sealed class BattleAiBlackboardSnapshot
     private StringName _summonSourceEquipmentInstanceId = "";
     private StringName _summonBindingId = "";
     private StringName _summonStateKey = "";
+    private StringName _summonCommandTargetUnitId = "";
     private int _summonExpiresAtTu = -1;
 
     public static BattleAiBlackboardSnapshot Capture(BattleAiBlackboard blackboard)
@@ -1548,6 +1600,7 @@ internal sealed class BattleAiBlackboardSnapshot
             blackboard.summon_source_equipment_instance_id;
         snapshot._summonBindingId = blackboard.summon_binding_id;
         snapshot._summonStateKey = blackboard.summon_state_key;
+        snapshot._summonCommandTargetUnitId = blackboard.summon_command_target_unit_id;
         snapshot._summonExpiresAtTu = blackboard.summon_expires_at_tu;
         return snapshot;
     }
@@ -1603,6 +1656,10 @@ internal sealed class BattleAiBlackboardSnapshot
         );
         result.Set("summon_binding_id", BattleAiMutationStableProjection.StableNullableStringName(_summonBindingId));
         result.Set("summon_state_key", BattleAiMutationStableProjection.StableNullableStringName(_summonStateKey));
+        result.Set(
+            "summon_command_target_unit_id",
+            BattleAiMutationStableProjection.StableNullableStringName(_summonCommandTargetUnitId)
+        );
         result.Set("summon_expires_at_tu", StableValue.FromInteger(_summonExpiresAtTu));
         return result;
     }

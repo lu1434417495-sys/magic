@@ -60,6 +60,14 @@ public partial class run_battle_unit_hover_details_regression : LifecycleTestSce
             _ally.attribute_snapshot.SetValue("intelligence", 18);
             _ally.UnlockCombatResource("mp");
             _ally.SetCurrentMp(37); _ally.SetCurrentStamina(29);
+            int temporaryHpExpiresTu = _state.timeline.current_tu + 120;
+            BattleTemporaryHitPointService.Grant(
+                _ally,
+                18,
+                temporaryHpExpiresTu,
+                new(_ally.unit_id, "hover_fixture", "hover_fixture"),
+                _state.timeline.current_tu
+            );
             _enemy.SetStatusEffect(new() { status_id = "attack_up", display_label = "攻击提升", stacks = 1, duration = -1 });
             ((IGameRuntimeBattleSessionPort)runtime).SetBattleSelectedCoord(center);
 
@@ -76,7 +84,7 @@ public partial class run_battle_unit_hover_details_regression : LifecycleTestSce
                 await HoverBody(_ally);
                 _test.Eq(runtime.GetBattleSelectedCoord(), selection, "悬停不改变当前选择。");
                 _test.Eq(runtime.GetSelectedBattleSkillId(), new StringName(""), "查看人物不要求选技能。");
-                AssertText("45/60", "37/80", "29/50", "智力 18", "中毒", "30 TU");
+                AssertText("45/60", "临时生命 18（剩余 120 TU）", "37/80", "29/50", "智力 18", "中毒", "30 TU");
                 AssertBounds();
                 await Capture($"ally_details_{size.X}x{size.Y}");
 

@@ -148,6 +148,8 @@ internal sealed class BattleRepeatAttackResolver
                 repeat_attack_effect,
                 stageDamagePercent
             );
+            using BattleEquipmentDefenseEvent defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, _runtime?.GetState(),
+                active_unit, new[] { target_unit }, _runtime?.GetGridService());
             AttackEffectResolutionResult stageResult = ResolveRepeatAttackStageResult(
                 active_unit,
                 target_unit,
@@ -759,6 +761,7 @@ internal sealed class BattleRepeatAttackResolver
             new StringName("repeat_attack_stage_check"),
             new StringName("execute")
         );
+        attackContext.attack_action = actionContext;
         AttackCheckInput attackCheck =
             attackPolicy.BuildFateAwareRepeatAttackStageHitCheck(attackContext);
         BattleDamageResolver damageResolver = runtime?.GetDamageResolver();

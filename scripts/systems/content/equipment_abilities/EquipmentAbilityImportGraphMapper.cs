@@ -49,7 +49,10 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new EquipmentAbilityBindingImportModel
         {
+            moving_areas = Map(value.MovingAreas, static (item, _) => FromDto(item)),
+            immunity_recoveries = Map(value.ImmunityRecoveries, static (item, _) => FromDto(item)),
             binding_id = value.BindingId ?? "",
+            retaliations = Map(value.Retaliations, static (item, _) => FromDto(item)),
             trait_id = value.TraitId ?? "",
             override_mode = value.OverrideMode ?? "",
             replaces_binding_id = value.ReplacesBindingId ?? "",
@@ -59,12 +62,17 @@ internal static partial class EquipmentAbilityImportGraphMapper
             required_item_tags = MapStringNames(value.RequiredItemTags),
             supported_equipment_type_ids = MapStringNames(value.SupportedEquipmentTypeIds),
             activation_status_id = value.ActivationStatusId ?? "",
+            charge_range_bonus = value.ChargeRangeBonus,
             charge_profiles = Map(value.ChargeProfiles, static (item, _) => FromDto(item)),
             melee_bursts = Map(value.MeleeBursts, static (item, _) => FromDto(item)),
             damage_resonances = Map(value.DamageResonances, static (item, _) => FromDto(item)),
             temporal_profiles = Map(value.TemporalProfiles, static (item, _) => FromDto(item)),
+            stealth_profiles = Map(value.StealthProfiles, static (item, _) => FromDto(item)),
             exploration_modifiers = Map(value.ExplorationModifiers, static (item, _) => FromDto(item)),
             save_modifiers = Map(value.SaveModifiers, static (item, _) => FromDto(item)),
+            check_auras = Map(value.CheckAuras, static (item, _) => FromDto(item)),
+            temporary_hit_points = Map(value.TemporaryHitPoints, static (item, _) => FromDto(item)),
+            defense_profiles = Map(value.DefenseProfiles, (item, index) => FromDto(item, context, $"{pointer}/defense_profiles/{index}", diagnostics)),
             state_schemas = Map(value.StateSchemas, (item, index) => FromDto(item, context, $"{pointer}/state_schemas/{index}", diagnostics)),
             reactions = Map(value.Reactions, (item, index) => FromDto(item, context, $"{pointer}/reactions/{index}", diagnostics)),
             fatal_intercepts = Map(value.FatalIntercepts, (item, index) => FromDto(item, context, $"{pointer}/fatal_intercepts/{index}", diagnostics)),
@@ -90,7 +98,10 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new EquipmentAbilityBindingJsonDto
         {
+            MovingAreas = Map(value.moving_areas, static (item, _) => ToDto(item)),
+            ImmunityRecoveries = Map(value.immunity_recoveries, static (item, _) => ToDto(item)),
             BindingId = value.binding_id,
+            Retaliations = Map(value.retaliations, static (item, _) => ToDto(item)),
             TraitId = value.trait_id,
             OverrideMode = value.override_mode,
             ReplacesBindingId = value.replaces_binding_id,
@@ -100,12 +111,17 @@ internal static partial class EquipmentAbilityImportGraphMapper
             RequiredItemTags = MapStringNamesToText(value.required_item_tags),
             SupportedEquipmentTypeIds = MapStringNamesToText(value.supported_equipment_type_ids),
             ActivationStatusId = value.activation_status_id,
+            ChargeRangeBonus = value.charge_range_bonus,
             ChargeProfiles = Map(value.charge_profiles, static (item, _) => ToDto(item)),
             MeleeBursts = Map(value.melee_bursts, static (item, _) => ToDto(item)),
             DamageResonances = Map(value.damage_resonances, static (item, _) => ToDto(item)),
             TemporalProfiles = Map(value.temporal_profiles, static (item, _) => ToDto(item)),
+            StealthProfiles = Map(value.stealth_profiles, static (item, _) => ToDto(item)),
             ExplorationModifiers = Map(value.exploration_modifiers, static (item, _) => ToDto(item)),
             SaveModifiers = Map(value.save_modifiers, static (item, _) => ToDto(item)),
+            CheckAuras = Map(value.check_auras, static (item, _) => ToDto(item)),
+            TemporaryHitPoints = Map(value.temporary_hit_points, static (item, _) => ToDto(item)),
+            DefenseProfiles = Map(value.defense_profiles, static (item, _) => ToDto(item)),
             StateSchemas = Map(value.state_schemas, static (item, _) => ToDto(item)),
             Reactions = Map(value.reactions, static (item, _) => ToDto(item)),
             FatalIntercepts = Map(value.fatal_intercepts, static (item, _) => ToDto(item)),
@@ -247,6 +263,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
         {
             subject = value.Subject ?? "",
             status_id = value.StatusId ?? "",
+            require_source_binding_match = value.RequireSourceBindingMatch,
         };
     }
 
@@ -257,6 +274,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
         {
             Subject = value.subject,
             StatusId = value.status_id,
+            RequireSourceBindingMatch = value.require_source_binding_match,
         };
     }
 
@@ -471,12 +489,19 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new AddDamageDiceActionPayloadImportModel
         {
+            required_target_status_at_command_start = value.RequiredTargetStatusAtCommandStart ?? "",
+            require_active_command = value.RequireActiveCommand,
+            damage_source_group = value.DamageSourceGroup ?? "",
             target_selector = value.TargetSelector ?? "",
             dice = value.Dice == null ? null! : FromDto(value.Dice, context, $"{pointer}/dice", diagnostics),
             damage_type = value.DamageType ?? "",
             damage_type_mode = value.DamageTypeMode ?? "",
             require_weapon_damage = value.RequireWeaponDamage,
             allow_equipment_triggered_skill = value.AllowEquipmentTriggeredSkill,
+            once_per_command_target = value.OncePerCommandTarget,
+            ambush = MapAmbush(value.Ambush),
+            melee_only = value.MeleeOnly,
+            require_charge_opportunity = value.RequireChargeOpportunity,
             subtract = value.Subtract,
             replacement_group_id = value.ReplacementGroupId ?? "",
             replacement_priority = value.ReplacementPriority,
@@ -491,12 +516,19 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new AddDamageDiceActionPayloadJsonDto
         {
+            RequiredTargetStatusAtCommandStart = value.required_target_status_at_command_start,
+            RequireActiveCommand = value.require_active_command,
+            DamageSourceGroup = value.damage_source_group,
             TargetSelector = value.target_selector,
             Dice = value.dice == null ? null! : ToDto(value.dice),
             DamageType = value.damage_type,
             DamageTypeMode = value.damage_type_mode,
             RequireWeaponDamage = value.require_weapon_damage,
             AllowEquipmentTriggeredSkill = value.allow_equipment_triggered_skill,
+            OncePerCommandTarget = value.once_per_command_target,
+            Ambush = MapAmbush(value.ambush),
+            MeleeOnly = value.melee_only,
+            RequireChargeOpportunity = value.require_charge_opportunity,
             Subtract = value.subtract,
             ReplacementGroupId = value.replacement_group_id,
             ReplacementPriority = value.replacement_priority,
@@ -615,6 +647,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new HealFromFactActionPayloadImportModel
         {
+            cap_kind = value.CapKind ?? "fixed_amount",
+            max_hp_percent_basis_points = value.MaxHpPercentBasisPoints,
+            minimum_cap = value.MinimumCap,
             target_selector = value.TargetSelector ?? "",
             amount_fact = value.AmountFact == null ? null! : FromDto(value.AmountFact, context, $"{pointer}/amount_fact", diagnostics),
             multiplier_percent = value.MultiplierPercent,
@@ -627,6 +662,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new HealFromFactActionPayloadJsonDto
         {
+            CapKind = value.cap_kind,
+            MaxHpPercentBasisPoints = value.max_hp_percent_basis_points,
+            MinimumCap = value.minimum_cap,
             TargetSelector = value.target_selector,
             AmountFact = value.amount_fact == null ? null! : ToDto(value.amount_fact),
             MultiplierPercent = value.multiplier_percent,
@@ -645,6 +683,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new AttackRollBonusActionPayloadImportModel
         {
+            required_target_status_at_command_start = value.RequiredTargetStatusAtCommandStart ?? "",
+            require_active_command = value.RequireActiveCommand,
+            melee_only = value.MeleeOnly,
             target_selector = value.TargetSelector ?? "",
             bonus = value.Bonus,
             attribute_modifier_id = value.AttributeModifierId ?? "",
@@ -659,6 +700,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new AttackRollBonusActionPayloadJsonDto
         {
+            RequiredTargetStatusAtCommandStart = value.required_target_status_at_command_start,
+            RequireActiveCommand = value.require_active_command,
+            MeleeOnly = value.melee_only,
             TargetSelector = value.target_selector,
             Bonus = value.bonus,
             AttributeModifierId = value.attribute_modifier_id,
@@ -858,6 +902,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new ApplyStatusActionPayloadImportModel
         {
+            save_dc_mode = value.SaveDcMode ?? "static",
+            save_dc_source_ability = value.SaveDcSourceAbility ?? "",
+            save_dc_bonus = value.SaveDcBonus,
             target_selector = value.TargetSelector ?? "",
             status_id = value.StatusId ?? "",
             duration_turns = value.DurationTurns,
@@ -907,6 +954,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new ApplyStatusActionPayloadJsonDto
         {
+            SaveDcMode = value.save_dc_mode,
+            SaveDcSourceAbility = value.save_dc_source_ability,
+            SaveDcBonus = value.save_dc_bonus,
             TargetSelector = value.target_selector,
             StatusId = value.status_id,
             DurationTurns = value.duration_turns,
@@ -1908,6 +1958,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
             skill_level = value.SkillLevel,
             usage_period_kind = value.UsagePeriodKind ?? "",
             max_uses_per_period = value.MaxUsesPerPeriod,
+            usage_group_id = value.UsageGroupId ?? "",
             display_category = value.DisplayCategory ?? "",
             display_priority = value.DisplayPriority,
             availability_conditions = value.AvailabilityConditions == null ? null! : FromDto(value.AvailabilityConditions, context, $"{pointer}/availability_conditions", diagnostics),
@@ -1925,6 +1976,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
             SkillLevel = value.skill_level,
             UsagePeriodKind = value.usage_period_kind,
             MaxUsesPerPeriod = value.max_uses_per_period,
+            UsageGroupId = value.usage_group_id,
             DisplayCategory = value.display_category,
             DisplayPriority = value.display_priority,
             AvailabilityConditions = value.availability_conditions == null ? null! : ToDto(value.availability_conditions),
@@ -2427,6 +2479,15 @@ internal static partial class EquipmentAbilityImportGraphMapper
                         return FromDto(typed, context, pointer, diagnostics);
                     break;
                 }
+                case "command_summoned_units":
+                {
+                    CommandSummonedUnitsActionPayloadJsonDto? typed = element.Deserialize(
+                        EquipmentAbilityJsonSerializerContext.Default.CommandSummonedUnitsActionPayloadJsonDto
+                    );
+                    if (typed != null)
+                        return FromCommandSummonedUnitsDto(typed);
+                    break;
+                }
                 case "consume_summoned_units":
                 {
                     ConsumeSummonedUnitsActionPayloadJsonDto? typed = element.Deserialize(EquipmentAbilityJsonSerializerContext.Default.ConsumeSummonedUnitsActionPayloadJsonDto);
@@ -2495,6 +2556,10 @@ internal static partial class EquipmentAbilityImportGraphMapper
             ClearStatusActionPayloadImportModel typed => JsonSerializer.SerializeToElement(ToDto(typed), EquipmentAbilityJsonSerializerContext.Default.ClearStatusActionPayloadJsonDto),
             TriggerSkillActionPayloadImportModel typed => JsonSerializer.SerializeToElement(ToDto(typed), EquipmentAbilityJsonSerializerContext.Default.TriggerSkillActionPayloadJsonDto),
             SummonUnitsActionPayloadImportModel typed => JsonSerializer.SerializeToElement(ToDto(typed), EquipmentAbilityJsonSerializerContext.Default.SummonUnitsActionPayloadJsonDto),
+            CommandSummonedUnitsActionPayloadImportModel typed => JsonSerializer.SerializeToElement(
+                ToCommandSummonedUnitsDto(typed),
+                EquipmentAbilityJsonSerializerContext.Default.CommandSummonedUnitsActionPayloadJsonDto
+            ),
             ConsumeSummonedUnitsActionPayloadImportModel typed => JsonSerializer.SerializeToElement(ToDto(typed), EquipmentAbilityJsonSerializerContext.Default.ConsumeSummonedUnitsActionPayloadJsonDto),
             ConsumeStatusStacksActionPayloadImportModel typed => JsonSerializer.SerializeToElement(ToDto(typed), EquipmentAbilityJsonSerializerContext.Default.ConsumeStatusStacksActionPayloadJsonDto),
             SummonedUnitAttackRollModifierActionPayloadImportModel typed => JsonSerializer.SerializeToElement(ToDto(typed), EquipmentAbilityJsonSerializerContext.Default.SummonedUnitAttackRollModifierActionPayloadJsonDto),

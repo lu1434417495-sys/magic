@@ -130,19 +130,19 @@ public partial class run_glutton_weapon_ability_regression : LifecycleTestSceneT
             "eq_glutton_projection"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, SatedBindingId, "heal_from_fact"),
+            BindingHasActionKind(fixture.Bindings, SatedBindingId, EquipmentAbilityActionKind.HealFromFact),
             "饱食必须由通用 heal_from_fact action 配置声明。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, UnsatisfiedBindingId, "apply_status"),
+            BindingHasActionKind(fixture.Bindings, UnsatisfiedBindingId, EquipmentAbilityActionKind.ApplyStatus),
             "永不满足必须由 apply_status action 配置声明。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, DevouringChopBindingId, "add_damage_dice"),
+            BindingHasActionKind(fixture.Bindings, DevouringChopBindingId, EquipmentAbilityActionKind.AddDamageDice),
             "吞食斩必须由 add_damage_dice action 配置声明。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, DevouringChopBindingId, "consume_status_stacks"),
+            BindingHasActionKind(fixture.Bindings, DevouringChopBindingId, EquipmentAbilityActionKind.ConsumeStatusStacks),
             "吞食斩造成伤害后必须清除已消耗的饥饿层数。"
         );
 
@@ -293,7 +293,7 @@ public partial class run_glutton_weapon_ability_regression : LifecycleTestSceneT
     private static bool BindingHasActionKind(
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings,
         StringName bindingId,
-        StringName actionKind
+        EquipmentAbilityActionKind actionKind
     )
     {
         if (!bindings.TryGetValue(bindingId, out EquipmentAbilityBindingDefinition binding))

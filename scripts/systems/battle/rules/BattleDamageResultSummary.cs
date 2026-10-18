@@ -5,6 +5,7 @@ internal sealed class BattleDamageResultSummary
     internal int Damage;
     internal int Healing;
     internal int ShieldAbsorbed;
+    internal int TemporaryHpAbsorbed;
     internal bool ShieldBroken;
     internal bool HasDamageEvent;
     internal bool AnyImmune;

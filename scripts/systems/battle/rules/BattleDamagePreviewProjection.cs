@@ -167,6 +167,7 @@ internal static class BattleDamagePreviewProjection
         target["healing"] = 0;
         target["incoming_budget_damage"] = preview.IncomingBudgetDamage;
         target["shield_absorbed"] = preview.ShieldAbsorbed;
+        target["temporary_hp_absorbed"] = preview.TemporaryHpAbsorbed;
         target["shield_broken"] = preview.ShieldBroken;
         target["shield_hp_before"] = preview.ShieldHpBefore;
         target["shield_hp_after"] = preview.ShieldHpAfter;

@@ -180,6 +180,7 @@ internal class BattleGroundRelocationService
         jumpPresentation?.CaptureBoundary();
         if (!gridService.MoveUnitForce(state, active_unit, landingCoord))
         {
+            Runtime.RevealRelocationCollision(active_unit, landingCoord, batch);
             return false;
         }
         _owner.AppendChangedCoords(batch, previousCoords);

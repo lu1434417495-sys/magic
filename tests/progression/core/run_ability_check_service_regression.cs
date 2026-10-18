@@ -12,9 +12,11 @@ public partial class run_ability_check_service_regression : LifecycleTestSceneTr
     {
         try
         {
-            TestSixKindsAndAttributeMappings();
+            TestKindsAndAttributeMappings();
             TestEquipmentAndStormOnlyBonuses();
+            TestReplacementGroupTakesHighestBonus();
             TestProductionEquipmentExplorationBindings();
+            TestProductionIronBulwarkExplorationBindings();
             TestInvalidRequestDoesNotRoll();
         }
         catch (Exception exception)
@@ -27,7 +29,7 @@ public partial class run_ability_check_service_regression : LifecycleTestSceneTr
         }
     }
 
-    private void TestSixKindsAndAttributeMappings()
+    private void TestKindsAndAttributeMappings()
     {
         var expected = new Dictionary<AbilityCheckKind, StringName>
         {
@@ -37,6 +39,8 @@ public partial class run_ability_check_service_regression : LifecycleTestSceneTr
             [AbilityCheckKind.Nature] = "willpower_modifier",
             [AbilityCheckKind.Intimidation] = "willpower_modifier",
             [AbilityCheckKind.Persuasion] = "willpower_modifier",
+            [AbilityCheckKind.Religion] = "willpower_modifier",
+            [AbilityCheckKind.Athletics] = "strength_modifier",
         };
         foreach ((AbilityCheckKind kind, StringName modifierId) in expected)
         {
@@ -51,6 +55,53 @@ public partial class run_ability_check_service_regression : LifecycleTestSceneTr
                 $"{kind} 应使用已确认的属性调整来源。 "
             );
         }
+    }
+
+    private void TestReplacementGroupTakesHighestBonus()
+    {
+        AttributeSnapshot attributes = new();
+        attributes.SetValue("willpower_modifier", 2);
+        var bonuses = new AbilityCheckEquipmentBonus[]
+        {
+            new()
+            {
+                ModifierId = "trinket_persuasion",
+                BindingId = "dawn_trinket_checks",
+                SourceEquipmentInstanceId = "dawn_trinket_instance",
+                CheckKind = AbilityCheckKind.Persuasion,
+                Bonus = 3,
+                ReplacementGroupId = "dawn_paladin_persuasion",
+            },
+            new()
+            {
+                ModifierId = "badge_persuasion",
+                BindingId = "dawn_badge_checks",
+                SourceEquipmentInstanceId = "dawn_badge_instance",
+                CheckKind = AbilityCheckKind.Persuasion,
+                Bonus = 3,
+                ReplacementGroupId = "dawn_paladin_persuasion",
+            },
+            new()
+            {
+                ModifierId = "other_persuasion",
+                BindingId = "other_checks",
+                CheckKind = AbilityCheckKind.Persuasion,
+                Bonus = 1,
+            },
+        };
+        AbilityCheckResult result = AbilityCheckService.Resolve(
+            AbilityCheckKind.Persuasion,
+            16,
+            attributes,
+            bonuses,
+            Array.Empty<StringName>(),
+            new FixedRoller(10)
+        );
+        _test.Eq(result.EquipmentBonus, 4, "同组说服+3只取一份，独立来源+1仍叠加。 ");
+        _test.Eq(result.AppliedEquipmentBonuses.Count, 2, "应用列表只保留同组胜者与未分组修正。 ");
+        _test.Eq(result.AppliedEquipmentBonuses[0].BindingId, "dawn_badge_checks",
+            "相同加值时按稳定 binding id 决胜。 ");
+        _test.Eq(result.Total, 16, "替换组结果仍与意志调整值及 d20 正确相加。 ");
     }
 
     private void TestEquipmentAndStormOnlyBonuses()
@@ -182,6 +233,95 @@ public partial class run_ability_check_service_regression : LifecycleTestSceneTr
             withoutBottle.HasWeatherForecast,
             "卸下风暴瓶后，即使旧 trait 投影仍在，也不得继续显示天气预测。"
         );
+    }
+
+    private void TestProductionIronBulwarkExplorationBindings()
+    {
+        ContentSnapshot content = GameSessionTestFactory.GetProcessSnapshot();
+        EquipmentState equipment = new();
+        var traits = new List<BattleEffectiveTraitInstanceState>();
+        AddEquippedTrait(
+            equipment,
+            traits,
+            "special_trinket",
+            "acc_iron_bulwark_trinket_9",
+            "equipment.iron_bulwark.trinket",
+            "iron_bulwark_trinket_instance"
+        );
+        AddEquippedTrait(
+            equipment,
+            traits,
+            "badge",
+            "acc_iron_bulwark_badge_9",
+            "equipment.iron_bulwark.badge",
+            "iron_bulwark_badge_instance"
+        );
+
+        EquipmentExplorationModifierSnapshot resolved =
+            EquipmentExplorationModifierResolver.Resolve(
+                new BattleEffectiveTraitProjection(traits),
+                equipment,
+                content.EquipmentAbilityBindings,
+                content.Traits,
+                content.Items
+            );
+        AssertResolvedEquipmentBonus(resolved, AbilityCheckKind.Persuasion, 2);
+        AssertResolvedEquipmentBonus(resolved, AbilityCheckKind.Athletics, 2);
+        AssertResolvedEquipmentBonus(resolved, AbilityCheckKind.Intimidation, 2);
+        _test.Eq(
+            AbilityCheckService.GetAppliedEquipmentBonuses(
+                AbilityCheckKind.Persuasion,
+                resolved.AbilityCheckBonuses,
+                Array.Empty<StringName>()
+            ).Count,
+            1,
+            "铁壁军旗与徽章的正式说服+2应按bulwark_persuasion组只应用一个来源。"
+        );
+
+        equipment.ClearSlot("special_trinket");
+        EquipmentExplorationModifierSnapshot withoutTrinket =
+            EquipmentExplorationModifierResolver.Resolve(
+                new BattleEffectiveTraitProjection(traits),
+                equipment,
+                content.EquipmentAbilityBindings,
+                content.Traits,
+                content.Items
+            );
+        AssertResolvedEquipmentBonus(withoutTrinket, AbilityCheckKind.Persuasion, 2);
+        AssertResolvedEquipmentBonus(withoutTrinket, AbilityCheckKind.Athletics, 0);
+        AssertResolvedEquipmentBonus(withoutTrinket, AbilityCheckKind.Intimidation, 2);
+
+        equipment.ClearSlot("badge");
+        EquipmentExplorationModifierSnapshot withoutIronBulwark =
+            EquipmentExplorationModifierResolver.Resolve(
+                new BattleEffectiveTraitProjection(traits),
+                equipment,
+                content.EquipmentAbilityBindings,
+                content.Traits,
+                content.Items
+            );
+        AssertResolvedEquipmentBonus(withoutIronBulwark, AbilityCheckKind.Persuasion, 0);
+        AssertResolvedEquipmentBonus(withoutIronBulwark, AbilityCheckKind.Athletics, 0);
+        AssertResolvedEquipmentBonus(withoutIronBulwark, AbilityCheckKind.Intimidation, 0);
+    }
+
+    private void AssertResolvedEquipmentBonus(
+        EquipmentExplorationModifierSnapshot snapshot,
+        AbilityCheckKind kind,
+        int expectedBonus
+    )
+    {
+        AbilityCheckResult result = AbilityCheckService.Resolve(
+            kind,
+            10,
+            new AttributeSnapshot(),
+            snapshot.AbilityCheckBonuses,
+            Array.Empty<StringName>(),
+            new FixedRoller(10)
+        );
+        _test.True(result.IsValid, $"正式 {kind} 装备检定请求应有效。 ");
+        _test.Eq(result.EquipmentBonus, expectedBonus,
+            $"正式铁壁装备绑定应投影并消费 {kind} 加值。 ");
     }
 
     private void AssertEquipmentBonus(

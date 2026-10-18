@@ -170,19 +170,19 @@ public partial class run_eternity_edge_weapon_ability_regression : LifecycleTest
             "eq_eternity_edge_projection"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, EternalWoundBindingId, "apply_status"),
+            BindingHasActionKind(fixture.Bindings, EternalWoundBindingId, EquipmentAbilityActionKind.ApplyStatus),
             "永恒伤口必须由 apply_status 配置声明。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, TimeTheftBindingId, "heal"),
+            BindingHasActionKind(fixture.Bindings, TimeTheftBindingId, EquipmentAbilityActionKind.Heal),
             "时间窃取必须由 heal 配置声明。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, EternalCostBindingId, "consume_status_stacks"),
+            BindingHasActionKind(fixture.Bindings, EternalCostBindingId, EquipmentAbilityActionKind.ConsumeStatusStacks),
             "永恒代价的消债必须由 consume_status_stacks 配置声明。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, TimeLoopBindingId, "add_damage_dice"),
+            BindingHasActionKind(fixture.Bindings, TimeLoopBindingId, EquipmentAbilityActionKind.AddDamageDice),
             "时间闭环必须由 add_damage_dice 配置声明。"
         );
 
@@ -363,7 +363,7 @@ public partial class run_eternity_edge_weapon_ability_regression : LifecycleTest
     private static bool BindingHasActionKind(
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings,
         StringName bindingId,
-        StringName actionKind
+        EquipmentAbilityActionKind actionKind
     )
     {
         if (!bindings.TryGetValue(bindingId, out EquipmentAbilityBindingDefinition binding))

@@ -1147,6 +1147,8 @@ internal static class BattleAiMutationStableProjection
         result.Set("cooldown_turns", StableValue.FromInteger(transaction.CooldownTurns));
         result.Set("precast_damage", StableValue.FromInteger(transaction.PrecastDamage));
         result.Set("equipment_melee_command_id", StableValue.FromInteger(transaction.EquipmentMeleeCommandId));
+        result.Set("ambush_plan", transaction.AmbushPlan == null ? StableValue.Nil()
+            : StableValue.FromMap(StableMap.FromTypedDictionary(transaction.AmbushPlan.ToPlainSnapshot())));
         result.Set("equipment_spell_cast", transaction.EquipmentSpellCast == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(transaction.EquipmentSpellCast.ToPlainSnapshot())));
         result.Set(
             "equipment_ranged_command_state",

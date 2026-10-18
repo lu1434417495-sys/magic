@@ -18,7 +18,12 @@ public sealed partial class BattleBoardController
         _terrainFieldPresentation.Sync(fields);
     }
 
-    private void SyncTerrainFieldVisuals() => PresentTerrainFields(_snapshot?.TerrainFields);
+    private void SyncTerrainFieldVisuals()
+    {
+        PresentTerrainFields(_snapshot?.TerrainFields);
+        SyncConcealmentSmoke();
+        SyncEquipmentAreaVisuals();
+    }
 
     internal bool AdvanceTerrainFieldVisuals(double delta) =>
         _terrainFieldPresentation?.Advance(delta) == true;
@@ -50,6 +55,10 @@ public sealed partial class BattleBoardController
 
     internal void ClearTerrainFieldVisuals()
     {
+        _equipmentAreaVisuals?.Dispose();
+        _equipmentAreaVisuals = null;
+        _concealmentSmoke?.Dispose();
+        _concealmentSmoke = null;
         _terrainRayPreview?.Dispose();
         _terrainRayPreview = null;
         _terrainFieldPresentation?.Dispose();

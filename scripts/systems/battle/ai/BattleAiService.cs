@@ -186,6 +186,7 @@ internal sealed class BattleAiService : IDisposable
 
     private BattleAiDecision ChooseCommandImpl(BattleAiContext context)
     {
+        using var observationScope = new BattleAiObservationScope(context);
         context.skill_score_input_callback ??=
             (
                 aiContext,

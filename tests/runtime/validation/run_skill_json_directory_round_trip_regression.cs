@@ -10,7 +10,7 @@ public partial class run_skill_json_directory_round_trip_regression : LifecycleT
     private const string JsonDirectory = "res://data/configs/json/skills";
     private readonly TestHarness _test = new();
 
-    public override void _Initialize() => RunAfterProcessStartup(Run);
+    public override void _Initialize() => Run();
 
     private void Run()
     {

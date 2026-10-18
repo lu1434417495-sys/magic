@@ -96,6 +96,10 @@ public class BattleStatusEffectState
         "dr_bypass_tag",
         "body_size_category_override",
         "previous_body_size_category",
+        "self_save_before_timeline_tick",
+        "timeline_equipment_generated",
+        "timeline_ignore_half_resistance",
+        "timeline_spell_damage_percent_bonus",
         "self_save_dc",
         "self_save_ability",
         "self_save_tag",
@@ -182,6 +186,10 @@ public class BattleStatusEffectState
     public StringName dr_bypass_tag { get; set; } = "";
     public StringName body_size_category_override { get; set; } = "";
     public StringName previous_body_size_category { get; set; } = "";
+    public bool self_save_before_timeline_tick { get; set; }
+    public bool timeline_equipment_generated { get; set; }
+    public bool timeline_ignore_half_resistance { get; set; }
+    public int timeline_spell_damage_percent_bonus { get; set; }
     public int self_save_dc { get; set; }
     public StringName self_save_ability { get; set; } = "";
     public StringName self_save_tag { get; set; } = "";
@@ -558,6 +566,10 @@ public class BattleStatusEffectState
             dr_bypass_tag = dr_bypass_tag,
             body_size_category_override = body_size_category_override,
             previous_body_size_category = previous_body_size_category,
+            self_save_before_timeline_tick = self_save_before_timeline_tick,
+            timeline_equipment_generated = timeline_equipment_generated,
+            timeline_ignore_half_resistance = timeline_ignore_half_resistance,
+            timeline_spell_damage_percent_bonus = timeline_spell_damage_percent_bonus,
             self_save_dc = self_save_dc,
             self_save_ability = self_save_ability,
             self_save_tag = self_save_tag,
@@ -1190,6 +1202,10 @@ public class BattleStatusEffectState
                 parameters,
                 "previous_body_size_category"
             ),
+            self_save_before_timeline_tick = ReadOptionalBoolParam(parameters, "self_save_before_timeline_tick"),
+            timeline_equipment_generated = ReadOptionalBoolParam(parameters, "timeline_equipment_generated"),
+            timeline_ignore_half_resistance = ReadOptionalBoolParam(parameters, "timeline_ignore_half_resistance"),
+            timeline_spell_damage_percent_bonus = ReadOptionalIntParam(parameters, "timeline_spell_damage_percent_bonus") ?? 0,
             self_save_dc = ReadOptionalIntParam(parameters, "self_save_dc") ?? 0,
             self_save_ability = ReadOptionalStringNameParam(parameters, "self_save_ability"),
             self_save_tag = ReadOptionalStringNameParam(parameters, "self_save_tag"),
@@ -1410,6 +1426,10 @@ public class BattleStatusEffectState
         {
             projected["previous_body_size_category"] = previous_body_size_category;
         }
+        if (self_save_before_timeline_tick) projected["self_save_before_timeline_tick"] = true;
+        if (timeline_equipment_generated) projected["timeline_equipment_generated"] = true;
+        if (timeline_ignore_half_resistance) projected["timeline_ignore_half_resistance"] = true;
+        if (timeline_spell_damage_percent_bonus > 0) projected["timeline_spell_damage_percent_bonus"] = timeline_spell_damage_percent_bonus;
         if (self_save_dc > 0)
         {
             projected["self_save_dc"] = self_save_dc;
@@ -1577,6 +1597,10 @@ public class BattleStatusEffectState
             projected["body_size_category_override"] = body_size_category_override;
         if (previous_body_size_category != "")
             projected["previous_body_size_category"] = previous_body_size_category;
+        if (self_save_before_timeline_tick) projected["self_save_before_timeline_tick"] = true;
+        if (timeline_equipment_generated) projected["timeline_equipment_generated"] = true;
+        if (timeline_ignore_half_resistance) projected["timeline_ignore_half_resistance"] = true;
+        if (timeline_spell_damage_percent_bonus > 0) projected["timeline_spell_damage_percent_bonus"] = timeline_spell_damage_percent_bonus;
         if (self_save_dc > 0)
             projected["self_save_dc"] = self_save_dc;
         if (self_save_ability != "")

@@ -34,6 +34,7 @@ public class BattleAiContext : IBattleAiScoreContext
         _barrierProfileDefinitionsById = new();
 
     public BattleState state { get; set; }
+    internal IReadOnlyList<BattleObservationClue> ObservationClues { get; set; } = Array.Empty<BattleObservationClue>();
     public BattleUnitState unit_state { get; set; }
     public BattleGridService grid_service { get; set; }
     public StringName basic_attack_skill_id { get; private set; } = "";
@@ -529,6 +530,7 @@ public class BattleAiContext : IBattleAiScoreContext
 
     internal void ClearRuntimeBindings()
     {
+        ObservationClues = Array.Empty<BattleObservationClue>();
         state = null;
         unit_state = null;
         grid_service = null;
@@ -933,7 +935,9 @@ public class BattleAiContext : IBattleAiScoreContext
         BattleAiSkillAffordanceRecord record = _skill_affordance_classifier.ClassifySkill(
             availabilityEntry.SkillDefinition ?? skillDefinition,
             skillLevel,
-            skill_catalog
+            skill_catalog,
+            unit_state,
+            _equipmentAbilityBindings
         );
         if (record.skill_id == "")
         {
@@ -1280,6 +1284,7 @@ public class BattleAiContext : IBattleAiScoreContext
         {
             return null;
         }
+        if (!BattleObservationRules.CanTarget(state, grid_service, unit_state, sourceUnit)) return null;
         return sourceUnit;
     }
 

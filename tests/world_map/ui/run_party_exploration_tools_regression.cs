@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -32,6 +33,7 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
                 LocationKind = WorldWeatherLocationKind.Outdoors,
             };
             int checkCalls = 0;
+            AbilityCheckKind submittedKind = AbilityCheckKind.Unknown;
             window.SetExplorationToolProviders(
                 _ => new ExplorationToolSnapshot
                 {
@@ -81,11 +83,36 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
                             CheckKind = AbilityCheckKind.Strength,
                             Bonus = 2,
                         },
+                        new()
+                        {
+                            ModifierId = "bulwark_trinket_athletics",
+                            BindingId = "iron_bulwark_trinket_rally",
+                            CheckKind = AbilityCheckKind.Athletics,
+                            Bonus = 2,
+                            ReplacementGroupId = "bulwark_athletics",
+                        },
+                        new()
+                        {
+                            ModifierId = "bulwark_trinket_persuasion",
+                            BindingId = "iron_bulwark_trinket_rally",
+                            CheckKind = AbilityCheckKind.Persuasion,
+                            Bonus = 2,
+                            ReplacementGroupId = "bulwark_persuasion",
+                        },
+                        new()
+                        {
+                            ModifierId = "bulwark_badge_persuasion",
+                            BindingId = "iron_bulwark_badge_checks",
+                            CheckKind = AbilityCheckKind.Persuasion,
+                            Bonus = 2,
+                            ReplacementGroupId = "bulwark_persuasion",
+                        },
                     },
                 },
                 (_, kind, dc) =>
                 {
                     checkCalls++;
+                    submittedKind = kind;
                     return new AbilityCheckResult
                     {
                         IsValid = true,
@@ -108,7 +135,25 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
             RichTextLabel result = window.GetNode<RichTextLabel>(
                 rootPath + "ExplorationCheckResultLabel"
             );
+            RichTextLabel detail = window.GetNode<RichTextLabel>(
+                rootPath + "ExplorationCheckDetailLabel"
+            );
+            OptionButton checkKind = window.FindChild(
+                "ExplorationCheckKindOption",
+                recursive: true,
+                owned: false
+            ) as OptionButton;
             _test.True(roll != null, "探索页应提供正式手动检定按钮。 ");
+            _test.True(checkKind != null, "探索页应提供程序创建的正式检定类型控件。");
+            if (checkKind == null)
+                throw new InvalidOperationException("ExplorationCheckKindOption was not created under PartyManagementWindow.");
+            int athleticsIndex = FindCheckKindIndex(checkKind, AbilityCheckKind.Athletics);
+            _test.True(athleticsIndex >= 0, "探索页应提供正式运动检定选项。");
+            checkKind.Selected = athleticsIndex;
+            checkKind.EmitSignal(OptionButton.SignalName.ItemSelected, (long)athleticsIndex);
+            await NextFrame();
+            _test.True(detail.Text.Contains("属性调整来源：力量") && detail.Text.Contains("装备检定加值：+2"),
+                "运动检定应显示力量调整来源与铁壁运动+2。");
             _test.True(forecast.Text.Contains("未来 15 步"), "获得能力后应显示未来 15 步预测。 ");
             _test.Eq(
                 WorldWeatherScheduleService.ForecastNextSteps(query).Count,
@@ -124,7 +169,53 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
             roll?.EmitSignal(Button.SignalName.Pressed);
             await NextFrame();
             _test.Eq(checkCalls, 1, "玩家点击应提交一次正式手动检定。 ");
+            _test.Eq(submittedKind, AbilityCheckKind.Athletics, "点击运动检定应向正式提交入口传递Athletics kind。");
             _test.True(result.Text.Contains("d20 10"), "检定页应展示 d20 与总值明细。 ");
+
+            int persuasionIndex = FindCheckKindIndex(checkKind, AbilityCheckKind.Persuasion);
+            _test.True(persuasionIndex >= 0, "探索页应保留正式说服检定选项。");
+            checkKind.Selected = persuasionIndex;
+            checkKind.EmitSignal(OptionButton.SignalName.ItemSelected, (long)persuasionIndex);
+            await NextFrame();
+            _test.True(detail.Text.Contains("装备检定加值：+2") && !detail.Text.Contains("装备检定加值：+4"),
+                "同属bulwark_persuasion的两个+2来源，面板详情应只显示择优后的+2。");
+            AbilityCheckEquipmentBonus[] persuasionApplied = AbilityCheckService.GetAppliedEquipmentBonuses(
+                AbilityCheckKind.Persuasion,
+                new AbilityCheckEquipmentBonus[]
+                {
+                    new() { ModifierId = "a", BindingId = "a", CheckKind = AbilityCheckKind.Persuasion, Bonus = 2, ReplacementGroupId = "bulwark_persuasion" },
+                    new() { ModifierId = "b", BindingId = "b", CheckKind = AbilityCheckKind.Persuasion, Bonus = 2, ReplacementGroupId = "bulwark_persuasion" },
+                },
+                Array.Empty<StringName>()
+            ).ToArray();
+            _test.Eq(persuasionApplied.Sum(entry => entry.Bonus), 2,
+                "production AbilityCheckService应与面板一致，对同组说服来源只应用最高+2。");
+            foreach (var newKind in new[] { AbilityCheckKind.Stealth, AbilityCheckKind.SleightOfHand })
+            {
+                int newIndex = FindCheckKindIndex(checkKind, newKind);
+                _test.True(newIndex >= 0, $"探索页应提供{newKind}正式选项。");
+                if (newIndex < 0) continue;
+                checkKind.Selected = newIndex;
+                checkKind.EmitSignal(OptionButton.SignalName.ItemSelected, (long)newIndex);
+                await NextFrame();
+                roll.EmitSignal(Button.SignalName.Pressed);
+                await NextFrame();
+                _test.Eq(submittedKind, newKind, "新增检定选择应通过既有正式提交入口发送typed kind。");
+            }
+            var agilityAttributes = new AttributeSnapshot();
+            agilityAttributes.SetValue("agility_modifier", 3);
+            var sleight = AbilityCheckService.Resolve(AbilityCheckKind.SleightOfHand, 23, agilityAttributes,
+                new AbilityCheckEquipmentBonus[]
+                {
+                    new() { ModifierId = "gloves", CheckKind = AbilityCheckKind.SleightOfHand, Bonus = 7 },
+                    new() { ModifierId = "toolbox", CheckKind = AbilityCheckKind.SleightOfHand, Bonus = 3 },
+                }, Array.Empty<StringName>(), new TenRoller());
+            _test.Eq(sleight.EquipmentBonus, 10, "巧手+7与+3由正式检定owner合计+10。");
+            _test.Eq(sleight.Total, 23, "巧手实际检定包括d20、敏捷调整与装备加值。");
+            _test.True(sleight.Success, "巧手达到DC时成功。");
+            checkKind.Selected = athleticsIndex;
+            checkKind.EmitSignal(OptionButton.SignalName.ItemSelected, (long)athleticsIndex);
+            await NextFrame();
             await CaptureIfRequested("party_exploration_tools.png");
 
             ScrollContainer explorationScroll = window.GetNode<ScrollContainer>(
@@ -348,6 +439,16 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
     private async Task NextFrame() =>
         await ToSignal(this, SceneTree.SignalName.ProcessFrame);
 
+    private static int FindCheckKindIndex(OptionButton option, AbilityCheckKind kind)
+    {
+        if (option == null)
+            return -1;
+        for (int index = 0; index < option.ItemCount; index++)
+            if ((AbilityCheckKind)option.GetItemMetadata(index).AsInt32() == kind)
+                return index;
+        return -1;
+    }
+
     private async Task Frames(int count)
     {
         for (int index = 0; index < count; index++)
@@ -411,6 +512,11 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
             + $"clearVisible={panel.clear_skill_button?.Visible}; clearDisabled={panel.clear_skill_button?.Disabled}; "
             + $"computedResolve={dock.ResolveEnabled}; computedClear={dock.ClearSkillEnabled}; "
             + $"computedChoosingFacing={dock.ChoosingFacing}.";
+    }
+
+    private sealed class TenRoller : IAbilityCheckD20Roller
+    {
+        public int RollD20() => 10;
     }
 
     private async Task CaptureIfRequested(string fileName)

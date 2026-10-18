@@ -12,6 +12,7 @@ internal static class BattleDamageResultSummaryProjection
             ["damage"] = summary.Damage,
             ["healing"] = summary.Healing,
             ["shield_absorbed"] = summary.ShieldAbsorbed,
+            ["temporary_hp_absorbed"] = summary.TemporaryHpAbsorbed,
             ["shield_broken"] = summary.ShieldBroken,
             ["has_damage_event"] = summary.HasDamageEvent,
             ["any_immune"] = summary.AnyImmune,

@@ -22,6 +22,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
             TestMarkClearsOnSourceLoss();
             TestScatterHitsOnlySelectedNearbyTargets();
             TestForgedScatterTargetRejectedByPreviewAndCommit();
+            TestUnknownScatterTargetRejectedByPreviewAndCommit();
             TestDeadAnchorDoesNotConsumeVolley();
             TestPendingVolleyReservationSurvivesCompletion();
             TestPendingInterruptionReleasesVolleyReservation();
@@ -469,6 +470,62 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
         );
         _test.Eq(after[0].RemainingUses, 3,
             "被拒绝的散射命令不得预留或消耗齐射次数。 ");
+    }
+
+    private void TestUnknownScatterTargetRejectedByPreviewAndCommit()
+    {
+        using var fixture = new SilvermoonSetTestFixture();
+        BattleUnitState anchor = SilvermoonSetTestFixture.Enemy(
+            "unknown_anchor", coord: new Vector2I(4, 3));
+        BattleUnitState concealed = SilvermoonSetTestFixture.Enemy(
+            "unknown_scatter", coord: new Vector2I(5, 3));
+        fixture.Setup(false, anchor, concealed);
+        concealed.ConcealmentState.Invisible = new BattleConcealmentSource
+        {
+            SourceKey = "silvermoon_unknown_scatter",
+            ExpiresAtTu = 600,
+        };
+        _test.False(
+            BattleObservationRules.CanTarget(
+                fixture.State,
+                fixture.Runtime.GetGridService(),
+                fixture.Source,
+                concealed
+            ),
+            "隐匿夹具必须使散射次目标对射手不可定位。"
+        );
+
+        var options = fixture.Runtime.CollectEquipmentRangedAugmentOptions(
+            fixture.Source,
+            fixture.Skills["basic_attack"],
+            fixture.Skills["basic_attack"].CombatProfile.EffectDefinitions,
+            anchor
+        );
+        BattleCommand forged = fixture.Command("basic_attack", anchor);
+        forged.equipment_ranged_augment_modifier_id = options[0].ModifierId;
+        forged.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Scatter;
+        forged.SetEquipmentRangedAugmentTargetUnitIds(new[] { concealed.unit_id });
+        BattlePreview preview = fixture.Runtime.PreviewCommand(forged);
+        _test.False(
+            preview.allowed,
+            "未知隐匿单位不得作为散射次目标通过 canonical preview。"
+        );
+        BattleRuntimeModule.DisposeBattlePreview(preview);
+        int anchorHp = anchor.GetCurrentHp();
+        int concealedHp = concealed.GetCurrentHp();
+        fixture.Runtime.IssueCommand(forged);
+        _test.Eq(anchor.GetCurrentHp(), anchorHp,
+            "带未知隐匿次目标的命令应在主攻击前拒绝。 ");
+        _test.Eq(concealed.GetCurrentHp(), concealedHp,
+            "正式 commit 不得命中未知隐匿次目标。 ");
+        var after = fixture.Runtime.CollectEquipmentRangedAugmentOptions(
+            fixture.Source,
+            fixture.Skills["basic_attack"],
+            fixture.Skills["basic_attack"].CombatProfile.EffectDefinitions,
+            anchor
+        );
+        _test.Eq(after[0].RemainingUses, 3,
+            "拒绝未知隐匿次目标不得预留或消耗齐射次数。 ");
     }
 
     private void TestPendingVolleyReservationSurvivesCompletion()

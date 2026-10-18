@@ -613,7 +613,9 @@ internal sealed class BattleSkillMasteryService : IDisposable
 
     private bool _ResultHasEffectiveDamageOrAbsorb(AttackEffectResolutionResult result)
     {
-        return result.Damage > 0 || result.ShieldAbsorbed > 0;
+        return result.Damage > 0
+            || result.ShieldAbsorbed > 0
+            || result.TemporaryHpAbsorbed > 0;
     }
 
     private bool _ResultHasStatusApplied(AttackEffectResolutionResult result)
@@ -941,6 +943,7 @@ internal sealed class BattleSkillMasteryService : IDisposable
             bool secondaryHitSuccess,
             int damage,
             int shieldAbsorbed,
+            int temporaryHpAbsorbed,
             int statusEffectCount,
             bool damageDiceHighTotalRoll,
             SkillMasteryDamageEventSnapshot[] damageEvents
@@ -952,6 +955,7 @@ internal sealed class BattleSkillMasteryService : IDisposable
             SecondaryHitSuccess = secondaryHitSuccess;
             Damage = damage;
             ShieldAbsorbed = shieldAbsorbed;
+            TemporaryHpAbsorbed = temporaryHpAbsorbed;
             StatusEffectCount = statusEffectCount;
             DamageDiceHighTotalRoll = damageDiceHighTotalRoll;
             _damageEvents = damageEvents ?? System.Array.Empty<SkillMasteryDamageEventSnapshot>();
@@ -963,10 +967,12 @@ internal sealed class BattleSkillMasteryService : IDisposable
         public bool SecondaryHitSuccess { get; }
         public int Damage { get; }
         public int ShieldAbsorbed { get; }
+        public int TemporaryHpAbsorbed { get; }
         public int StatusEffectCount { get; }
         public bool DamageDiceHighTotalRoll { get; }
 
-        public bool HasEffectiveDamageOrAbsorb => Damage > 0 || ShieldAbsorbed > 0;
+        public bool HasEffectiveDamageOrAbsorb =>
+            Damage > 0 || ShieldAbsorbed > 0 || TemporaryHpAbsorbed > 0;
         public bool HasStatusApplied => StatusEffectCount > 0;
 
         public bool HasHighDamageDiceEvent
@@ -1024,6 +1030,7 @@ internal sealed class BattleSkillMasteryService : IDisposable
                 BooleanField(source, "secondary_hit_success"),
                 IntegerField(source, "damage"),
                 IntegerField(source, "shield_absorbed"),
+                IntegerField(source, "temporary_hp_absorbed"),
                 ArrayField(source, "status_effect_ids").Count,
                 BooleanField(source, "damage_dice_high_total_roll"),
                 ReadDamageEvents(source)
@@ -1041,6 +1048,7 @@ internal sealed class BattleSkillMasteryService : IDisposable
                 result.SecondaryHitSuccess,
                 result.Damage,
                 result.ShieldAbsorbed,
+                result.TemporaryHpAbsorbed,
                 result.StatusEffectIds?.Count ?? 0,
                 result.DamageDiceHighTotalRoll,
                 ReadDamageEvents(result)

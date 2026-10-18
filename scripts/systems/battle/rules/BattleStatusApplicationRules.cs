@@ -11,9 +11,21 @@ internal static class BattleStatusApplicationRules
         && existing.duration != 0;
 
     // A zero save DC means no saving throw, not immunity bypass.
-    internal static bool IsImmune(BattleUnitState target, CombatEffectDefinition effect) =>
-        target != null && effect != null && effect.SaveTag != ""
-        && BattleSaveResolver.IsImmune(target, effect.SaveTag);
+    internal static bool IsImmune(
+        BattleUnitState target,
+        CombatEffectDefinition effect,
+        StringName statusIdOverride = default
+    )
+    {
+        if (target == null || effect == null) return false;
+        if (effect.SaveTag != "" && BattleSaveResolver.IsImmune(target, effect.SaveTag)) return true;
+        StringName statusId = statusIdOverride == default || statusIdOverride == ""
+            ? effect.StatusId
+            : statusIdOverride;
+        if (statusId == new StringName("prone") && BattleEquipmentDefenseRules.ProneImmune(target)) return true;
+        StringName semanticTag = BattleStatusSemanticTable.GetApplicationImmunityTag(statusId);
+        return semanticTag != "" && BattleSaveResolver.IsImmune(target, semanticTag);
+    }
 
     internal static bool CanApply(
         BattleUnitState target,
@@ -25,7 +37,7 @@ internal static class BattleStatusApplicationRules
             return false;
         StringName statusId = statusIdOverride == default || statusIdOverride == ""
             ? effect.StatusId : statusIdOverride;
-        return statusId != "" && !IsImmune(target, effect)
+        return statusId != "" && !IsImmune(target, effect, statusId)
             && !IgnoresReapplication(effect, target.GetStatusEffect(statusId));
     }
 }

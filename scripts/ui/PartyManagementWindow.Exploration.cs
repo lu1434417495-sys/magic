@@ -86,6 +86,10 @@ public partial class PartyManagementWindow
                 AbilityCheckKind.Nature,
                 AbilityCheckKind.Intimidation,
                 AbilityCheckKind.Persuasion,
+                AbilityCheckKind.Religion,
+                AbilityCheckKind.Athletics,
+                AbilityCheckKind.Stealth,
+                AbilityCheckKind.SleightOfHand,
             }
         )
         {
@@ -188,7 +192,9 @@ public partial class PartyManagementWindow
         var conditional = new List<string>();
         foreach (
             AbilityCheckEquipmentBonus bonus in
-            snapshot?.AbilityCheckBonuses ?? Array.Empty<AbilityCheckEquipmentBonus>()
+            AbilityCheckService.GetAppliedEquipmentBonuses(selectedKind,
+                snapshot?.AbilityCheckBonuses,
+                snapshot?.CurrentWeather.EnvironmentTags)
         )
         {
             if (bonus == null || bonus.CheckKind != selectedKind)

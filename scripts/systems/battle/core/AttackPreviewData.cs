@@ -62,6 +62,7 @@ public class AttackPreviewData
 
 	public bool ForceHitNoCrit { get; set; }
 	public bool ForceCriticalOnHit { get; set; }
+	public int DefenderCriticalDowngradeBasisPoints { get; set; }
 	public bool CritLocked { get; set; }
 	public BattleFatePreviewData FatePreview { get; set; }
 
@@ -100,6 +101,7 @@ public class AttackPreviewData
 			["base_hit_rate_percent"] = BaseHitRatePercent,
 			["force_hit_no_crit"] = ForceHitNoCrit,
 			["force_critical_on_hit"] = ForceCriticalOnHit,
+			["defender_critical_downgrade_basis_points"] = DefenderCriticalDowngradeBasisPoints,
 			["crit_locked"] = CritLocked,
 			["stage_hit_rates"] = StageHitRates,
 			["stage_success_rates"] = StageSuccessRates,

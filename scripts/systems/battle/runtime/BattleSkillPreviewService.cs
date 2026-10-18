@@ -47,17 +47,19 @@ internal sealed partial class BattleSkillPreviewService
     internal void _preview_skill_command(
         BattleUnitReadView active_unit,
         BattleCommand command,
-        BattlePreview preview
+        BattlePreview preview,
+        BattleAvailableSkillEntry skillEntry = null
     )
     {
         using BattleAiTraceSpan trace = new("preview:skill.orchestrator");
-        _preview_skill_command_impl(active_unit, command, preview);
+        _preview_skill_command_impl(active_unit, command, preview, skillEntry);
     }
 
     internal void _preview_skill_command_impl(
         BattleUnitReadView active_unit,
         BattleCommand command,
-        BattlePreview preview
+        BattlePreview preview,
+        BattleAvailableSkillEntry skillEntry = null
     )
     {
         SkillDefinition skillDefinition = Runtime?.GetSkillDefinition(command.skill_id);
@@ -141,7 +143,8 @@ internal sealed partial class BattleSkillPreviewService
                 command,
                 skillDefinition,
                 policy?.UnitExecutionCastVariantDefinition,
-                preview
+                preview,
+                skillEntry
             );
             return;
         }
@@ -168,7 +171,8 @@ internal sealed partial class BattleSkillPreviewService
         BattleCommand command,
         SkillDefinition skillDefinition,
         CombatCastVariantDefinition castVariantDefinition,
-        BattlePreview preview
+        BattlePreview preview,
+        BattleAvailableSkillEntry skillEntry = null
     )
     {
         using BattleAiTraceSpan trace = new("preview:unit_skill");
@@ -177,8 +181,54 @@ internal sealed partial class BattleSkillPreviewService
             command,
             preview,
             skillDefinition,
-            castVariantDefinition
+            castVariantDefinition,
+            skillEntry
         );
+    }
+
+    private static bool IsEffectlessEquipmentDefenseActivation(
+        BattleUnitReadView activeUnit,
+        BattleCommand command,
+        SkillDefinition skillDefinition,
+        BattleAvailableSkillEntry skillEntry,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions
+    )
+    {
+        if (
+            !activeUnit.IsValid
+            || command == null
+            || skillDefinition == null
+            || skillEntry == null
+            || (effectDefinitions?.Count ?? 0) != 0
+            || skillEntry.EntryRef.SourceKind != BattleSkillEntrySourceKind.EquipmentSkill
+            || skillEntry.EntryRef.SkillEntryId != command.skill_entry_id
+            || skillEntry.EntryRef.SkillId != skillDefinition.SkillId
+            || skillEntry.EquipmentBindingId == ""
+            || skillEntry.EntryRef.SourceEquipmentInstanceId == ""
+        )
+        {
+            return false;
+        }
+
+        foreach (
+            BattleEquipmentDefenseSource source in BattleEquipmentDefenseRules.ActiveSources(
+                activeUnit.UnsafeUnitForReadOnlyRules
+            )
+        )
+        {
+            if (
+                source?.Profile != null
+                && source.BindingId == skillEntry.EquipmentBindingId
+                && source.SourceEquipmentInstanceId
+                    == skillEntry.EntryRef.SourceEquipmentInstanceId
+                && BattleEquipmentDefenseActivationRules.ActivationSkill(source.Profile)
+                    == skillDefinition.SkillId
+            )
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     internal void _preview_unit_skill_command_impl(
@@ -186,7 +236,8 @@ internal sealed partial class BattleSkillPreviewService
         BattleCommand command,
         BattlePreview preview,
         SkillDefinition skillDefinition,
-        CombatCastVariantDefinition castVariantDefinition
+        CombatCastVariantDefinition castVariantDefinition,
+        BattleAvailableSkillEntry skillEntry = null
     )
     {
         if (preview == null)
@@ -328,13 +379,29 @@ internal sealed partial class BattleSkillPreviewService
                     resolvedWindupQuote.WeaponDiceMultiplier
                 );
             }
+            bool isEffectlessEquipmentDefenseActivation =
+                IsEffectlessEquipmentDefenseActivation(
+                    active_unit,
+                    command,
+                    skillDefinition,
+                    skillEntry,
+                    previewEffectDefinitions
+                );
             BattleLayeredBarrierService layeredBarrierService =
                 Runtime?.GetLayeredBarrierService();
             if (hasDeterministicTargets)
             {
                 deterministicBarrierPreviewSession =
                     layeredBarrierService?.BeginSkillBarrierPreviewSession();
-                if (BattleTargetSlotCostRules.UsesOrderedTargetSlots(skillDefinition))
+                if (isEffectlessEquipmentDefenseActivation)
+                {
+                    foreach (BattleUnitReadView targetUnit in validation.TargetUnits)
+                    {
+                        previewTargetUnits.Add(targetUnit);
+                        previewTargetUnitIds.Add(targetUnit.UnitId);
+                    }
+                }
+                else if (BattleTargetSlotCostRules.UsesOrderedTargetSlots(skillDefinition))
                 {
                     foreach (BattleUnitReadView targetUnit in validation.TargetUnits)
                     {
@@ -1399,7 +1466,11 @@ internal sealed partial class BattleSkillPreviewService
                     previewUnitEffectDefinitions,
                     previewUnitEffectCoords
                 ) ?? Array.Empty<StringName>();
-            preview.SetTargetUnitIds(previewUnitIds);
+            var observedUnitIds = new List<StringName>();
+            foreach (var id in previewUnitIds)
+                if (BattleObservationRules.CanTarget(Runtime?.GetStateForReadOnlyRules(), Runtime?.GetGridService(),
+                    active_unit.UnsafeUnitForReadOnlyRules, Runtime?.GetStateForReadOnlyRules()?.GetUnit(id))) observedUnitIds.Add(id);
+            preview.SetTargetUnitIds(observedUnitIds);
         }
         if (allowed && chargePathStepAoeEffect?.ResolveAsWeaponAttack == true)
         {
@@ -1447,6 +1518,8 @@ internal sealed partial class BattleSkillPreviewService
                         {
                             continue;
                         }
+                        if (!BattleObservationRules.CanTarget(Runtime?.GetStateForReadOnlyRules(), Runtime?.GetGridService(),
+                            active_unit.UnsafeUnitForReadOnlyRules, targetUnit.UnsafeUnitForReadOnlyRules)) continue;
                         preview.AddTargetUnitId(targetUnit.UnitId);
                     }
                 }
@@ -1599,7 +1672,8 @@ internal sealed partial class BattleSkillPreviewService
             windPushEffect,
             preview.TargetUnitIdsTyped,
             direction,
-            skillDefinition?.SkillId ?? new StringName("")
+            skillDefinition?.SkillId ?? new StringName(""),
+            BuildPreviewSaveContext(skillDefinition?.SkillId ?? "")
         );
         if (windPreview == null)
             return;
@@ -2442,7 +2516,8 @@ internal sealed partial class BattleSkillPreviewService
                 targetUnit,
                 effectDefinition,
                 skillDefinition?.SkillId ?? "",
-                Runtime?.GetItemDefIndex()
+                Runtime?.GetItemDefIndex(),
+                BuildPreviewSaveContext(skillDefinition?.SkillId ?? "")
             );
         }
         return null;

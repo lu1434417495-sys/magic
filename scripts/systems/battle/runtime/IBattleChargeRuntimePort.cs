@@ -24,6 +24,14 @@ internal interface IBattleChargeRuntimePort
 
     BattleAttackCheckPolicyService GetAttackCheckPolicyService();
 
+    bool ResolveOpportunityAttacksBeforeStep(BattleUnitState unitState, Vector2I destination, BattleEventBatch batch);
+
+    void OnOrdinaryMovementStep(BattleUnitState unitState);
+
+    int ResolveEquipmentChargeRangeBonus(BattleUnitState unitState);
+
+    void GrantEquipmentChargeOpportunities(BattleUnitState unitState);
+
     BattleTerrainMovementContactResult ResolveMovementContact(
         BattleUnitState unitState,
         BattleEventBatch batch,

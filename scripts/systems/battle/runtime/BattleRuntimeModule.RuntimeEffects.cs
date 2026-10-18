@@ -695,7 +695,7 @@ public sealed partial class BattleRuntimeModule
     )
     {
         AssertRuntimeAvailable();
-        return _attackActionCoordinator.BeginReactionBoundary(batch);
+        return _attackActionCoordinator.BeginReactionBoundary(batch, _state);
     }
 
     internal void AbortActiveReactionBoundary() =>

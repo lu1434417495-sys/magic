@@ -59,9 +59,9 @@ public static class GearSetGrantedActionProjection
     // Builds one summary per granted skill action of every active threshold, sorted
     // stably by (gear set id, threshold id, granted action id). Persistent-period
     // remaining uses are read from the usage anchor instance ledger inside the given
-    // equipment view. Per-battle charges live on the battle-local unit rather than the
-    // instance ledger; per-battle grants therefore report a full remaining count and
-    // the canonical availability grid stays the authoritative consumer for that state.
+    // equipment view. During battle, remaining uses come from that battle's
+    // instance-owned usage ledger. Outside battle, the next battle starts with the
+    // full allowance. Availability here describes the usage limit, not targeting.
     public static IReadOnlyList<GearSetGrantedActionSummary> Build(
         GearSetEvaluationSnapshot evaluation,
         EquipmentState equipmentView,
@@ -69,7 +69,8 @@ public static class GearSetGrantedActionProjection
         IReadOnlyDictionary<StringName, TraitDefinition> traitDefinitions,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
-        int worldStep
+        int worldStep,
+        BattleState battleState = null
     )
     {
         var result = new List<GearSetGrantedActionSummary>();
@@ -102,7 +103,7 @@ public static class GearSetGrantedActionProjection
                         continue;
                     }
                     result.Add(
-                        BuildSummary(derived, grant, equipmentView, skillDefinitions, worldStep)
+                        BuildSummary(derived, grant, equipmentView, skillDefinitions, worldStep, battleState)
                     );
                 }
             }
@@ -117,7 +118,8 @@ public static class GearSetGrantedActionProjection
         EquipmentGrantedActionDefinition grant,
         EquipmentState equipmentView,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
-        int worldStep
+        int worldStep,
+        BattleState battleState
     )
     {
         int maxUses = Math.Max(grant.MaxUsesPerPeriod, 0);
@@ -128,7 +130,16 @@ public static class GearSetGrantedActionProjection
         StringName disabledReason = "";
         if (isLimited && grant.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            remainingUses = maxUses;
+            int usedCount = battleState?.GetEquipmentPeriodUses(
+                derived.SourceEquipmentInstanceId,
+                EquipmentAbilityUsageRuntime.ResolveGrantedUsageAbilityId(grant)
+            ) ?? 0;
+            remainingUses = Math.Max(maxUses - usedCount, 0);
+            if (remainingUses == 0)
+            {
+                available = false;
+                disabledReason = UsageExhaustedReason;
+            }
         }
         else if (isLimited)
         {
@@ -150,7 +161,7 @@ public static class GearSetGrantedActionProjection
             {
                 int usedCount = EquipmentAbilityUsageRuntime.GetUsedCount(
                     anchorInstance,
-                    grant.GrantedActionId,
+                    EquipmentAbilityUsageRuntime.ResolveGrantedUsageAbilityId(grant),
                     grant.UsagePeriodKind,
                     periodIndex
                 );

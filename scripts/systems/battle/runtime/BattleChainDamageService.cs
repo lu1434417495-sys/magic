@@ -50,7 +50,8 @@ internal sealed class BattleChainDamageService
         BattleEventBatch batch,
         string skillSubject,
         CombatCastVariantDefinition castVariantDefinition = null,
-        BattleChainPresentationCapture chainPresentation = null
+        BattleChainPresentationCapture chainPresentation = null,
+        BattleAttackActionContext actionContext = null
     )
     {
         if (
@@ -98,6 +99,8 @@ internal sealed class BattleChainDamageService
                 break;
             }
 
+            using var defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, state, sourceUnit,
+                new[] { chainTarget }, Runtime.GetGridService());
             AttackEffectResolutionResult chainResolution =
                 damageResolver?.ResolveEffects(
                     sourceUnit,
@@ -106,6 +109,7 @@ internal sealed class BattleChainDamageService
                     DamageResolutionContext
                         .ForSkill(skillDefinition?.SkillId ?? new StringName(""))
                         .WithBattleState(Runtime?.GetState())
+                        .WithAttackAction(actionContext)
                         .WithSourceSkillLevel(
                             Math.Max(
                                 sourceUnit.GetKnownSkillLevelTyped(

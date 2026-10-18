@@ -110,6 +110,11 @@ public partial class BattleDamageResolver
             AbilityModifier = saveResult.AbilityModifier,
             Bonus = saveResult.Bonus,
             Degree = saveResult.Degree.ToString(),
+            WasRerolled = saveResult.WasRerolled,
+            InitialNaturalRoll = saveResult.InitialNaturalRoll,
+            InitialRollTotal = saveResult.InitialRollTotal,
+            InitialDegree = saveResult.InitialDegree.ToString(),
+            RerollSourceId = saveResult.RerollSourceId,
             Sources = CopySaveSources(saveResult.Sources),
         };
     }

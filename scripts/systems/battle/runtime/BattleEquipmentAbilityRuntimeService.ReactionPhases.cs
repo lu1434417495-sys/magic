@@ -39,7 +39,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         {
             EquipmentAbilityActionDefinition action = invocation.Action;
             if (
-                action.Kind == ActionKindModifyAbilityState
+                action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
                 && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
             )
             {
@@ -53,7 +53,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 Changed = true;
             }
             else if (
-                action.Kind == ActionKindConsumeStatusStacks
+                action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
                 && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
             )
             {
@@ -225,7 +225,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         EquipmentAbilityReactionDefinition reaction = invocation.Reaction;
         EquipmentAbilityActionDefinition action = invocation.Action;
         if (
-            action.Kind == ActionKindEquipmentDurabilityDamage
+            action.Kind == EquipmentAbilityActionKind.EquipmentDurabilityDamage
             && action.PayloadDefinition is EquipmentDurabilityDamageActionPayloadDefinition durabilityPayload
         )
         {
@@ -234,7 +234,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         else if (
             context.ApplyDamageDiceActions
             &&
-            action.Kind == ActionKindAddDamageDice
+            action.Kind == EquipmentAbilityActionKind.AddDamageDice
             && action.PayloadDefinition is AddDamageDiceActionPayloadDefinition dicePayload
         )
         {
@@ -249,7 +249,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindDealDamage
+            action.Kind == EquipmentAbilityActionKind.DealDamage
             && action.PayloadDefinition is DealDamageActionPayloadDefinition dealDamagePayload
         )
         {
@@ -261,7 +261,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindHeal
+            action.Kind == EquipmentAbilityActionKind.Heal
             && action.PayloadDefinition is HealActionPayloadDefinition healPayload
         )
         {
@@ -275,7 +275,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindHealFromFact
+            action.Kind == EquipmentAbilityActionKind.HealFromFact
             && action.PayloadDefinition is HealFromFactActionPayloadDefinition healFromFactPayload
         )
         {
@@ -292,7 +292,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 context.Batch?.AddChangedUnitId(healedUnit.unit_id);
         }
         else if (
-            action.Kind == ActionKindMarkTarget
+            action.Kind == EquipmentAbilityActionKind.MarkTarget
             && action.PayloadDefinition is MarkTargetActionPayloadDefinition markPayload
         )
         {
@@ -308,14 +308,14 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindApplyStatus
+            action.Kind == EquipmentAbilityActionKind.ApplyStatus
             && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
         )
         {
             _statusActionResolver.ResolveApplyStatusAction(activeBinding.Source, binding, action, statusPayload, context, result);
         }
         else if (
-            action.Kind == ActionKindTriggerSkill
+            action.Kind == EquipmentAbilityActionKind.TriggerSkill
             && action.PayloadDefinition is TriggerSkillActionPayloadDefinition triggerSkillPayload
         )
         {
@@ -333,7 +333,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindApplyBattleTerrainEffectAfterCheck
+            action.Kind == EquipmentAbilityActionKind.ApplyBattleTerrainEffectAfterCheck
             && action.PayloadDefinition is ApplyBattleTerrainEffectAfterCheckActionPayloadDefinition terrainPayload
         )
         {
@@ -347,7 +347,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindApplyEdgeFeature
+            action.Kind == EquipmentAbilityActionKind.ApplyEdgeFeature
             && action.PayloadDefinition is ApplyEdgeFeatureActionPayloadDefinition edgePayload
         )
         {
@@ -361,7 +361,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindModifyAbilityState
+            action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
             && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
         )
         {
@@ -374,7 +374,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindModifyActionPoints
+            action.Kind == EquipmentAbilityActionKind.ModifyActionPoints
             && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
         )
         {
@@ -388,7 +388,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindClearStatus
+            action.Kind == EquipmentAbilityActionKind.ClearStatus
             && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
         )
         {
@@ -402,7 +402,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindConsumeStatusStacks
+            action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
             && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
         )
         {
@@ -425,7 +425,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         EquipmentAbilityBindingDefinition binding = invocation.Binding;
         EquipmentAbilityActionDefinition action = invocation.Action;
         if (
-            action.Kind == ActionKindLootQuantityMultiplier
+            action.Kind == EquipmentAbilityActionKind.LootQuantityMultiplier
             && action.PayloadDefinition is LootQuantityMultiplierActionPayloadDefinition lootPayload
         )
         {
@@ -439,21 +439,21 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindApplyStatus
+            action.Kind == EquipmentAbilityActionKind.ApplyStatus
             && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
         )
         {
             _statusActionResolver.ResolveApplyStatusAction(activeBinding.Source, binding, action, statusPayload, context, result);
         }
         else if (
-            action.Kind == ActionKindScheduleAreaEffect
+            action.Kind == EquipmentAbilityActionKind.ScheduleAreaEffect
             && action.PayloadDefinition is ScheduleAreaEffectActionPayloadDefinition areaPayload
         )
         {
             _areaActionResolver.ResolveScheduleAreaEffectAction(binding, action, areaPayload, context);
         }
         else if (
-            action.Kind == ActionKindSummonUnits
+            action.Kind == EquipmentAbilityActionKind.SummonUnits
             && action.PayloadDefinition is SummonUnitsActionPayloadDefinition summonPayload
         )
         {
@@ -467,7 +467,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindImmediateWeaponAttack
+            action.Kind == EquipmentAbilityActionKind.ImmediateWeaponAttack
             && action.PayloadDefinition is ImmediateWeaponAttackActionPayloadDefinition attackPayload
         )
         {
@@ -481,7 +481,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindTriggerSkill
+            action.Kind == EquipmentAbilityActionKind.TriggerSkill
             && action.PayloadDefinition is TriggerSkillActionPayloadDefinition triggerSkillPayload
         )
         {
@@ -499,7 +499,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindModifyActionPoints
+            action.Kind == EquipmentAbilityActionKind.ModifyActionPoints
             && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
         )
         {
@@ -515,7 +515,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 context.Batch?.AddChangedUnitId(changedUnit.unit_id);
         }
         else if (
-            action.Kind == ActionKindModifyAbilityState
+            action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
             && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
         )
         {
@@ -528,7 +528,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindConsumeStatusStacks
+            action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
             && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
         )
         {
@@ -555,10 +555,20 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         EquipmentAbilityBindingDefinition binding = invocation.Binding;
         EquipmentAbilityActionDefinition action = invocation.Action;
         int actionPreviewProbabilityBasisPoints = invocation.ProbabilityBasisPoints;
+        if (context.IsPreview && action.Kind == EquipmentAbilityActionKind.ApplyStatus
+            && action.PayloadDefinition is ApplyStatusActionPayloadDefinition previewStatus)
+        {
+            foreach (BattleUnitState actionTarget in ResolveApplyStatusTargets(previewStatus.TargetSelector,
+                context.SourceUnit, context.TargetUnit, context.BattleState))
+                context.PreviewActionSink?.Invoke(_statusActionResolver.PreviewApplyStatusAction(
+                    activeBinding.Source, binding, action, previewStatus, context.SourceUnit,
+                    actionTarget, context.BattleState, context.SaveContext, actionPreviewProbabilityBasisPoints));
+            return false;
+        }
         if (context.IsPreview && actionPreviewProbabilityBasisPoints < 10000)
         {
             if (
-                action.Kind == ActionKindTriggerSkill
+                action.Kind == EquipmentAbilityActionKind.TriggerSkill
                 && action.PayloadDefinition
                     is TriggerSkillActionPayloadDefinition conditionalSkillPayload
             )
@@ -579,17 +589,17 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             else
             {
                 bool supportedConditionalAction =
-                    action.Kind == ActionKindApplyStatus
-                    || action.Kind == ActionKindHealFromFact
-                    || action.Kind == ActionKindHeal
-                    || action.Kind == ActionKindConsumeStatusStacks
-                    || action.Kind == ActionKindClearStatus;
+                    action.Kind == EquipmentAbilityActionKind.ApplyStatus
+                    || action.Kind == EquipmentAbilityActionKind.HealFromFact
+                    || action.Kind == EquipmentAbilityActionKind.Heal
+                    || action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
+                    || action.Kind == EquipmentAbilityActionKind.ClearStatus;
                 context.PreviewActionSink?.Invoke(
                     new BattleEquipmentAbilityActionPreviewResult
                     {
                         BindingId = binding.BindingId,
                         ActionId = action.ActionId,
-                        ActionKind = action.Kind,
+                        ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
                         TriggerProbabilityBasisPoints =
                             actionPreviewProbabilityBasisPoints,
                         Guaranteed = false,
@@ -598,7 +608,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                         Supported = supportedConditionalAction,
                         UnsupportedReason = supportedConditionalAction
                             ? ""
-                            : action.Kind == ActionKindModifyAbilityState
+                            : action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
                                 ? "finalized_modify_ability_state_preview_not_projected"
                                 : "finalized_action_kind_preview_not_supported",
                     }
@@ -609,7 +619,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
 
         bool actionApplied = false;
         if (
-            action.Kind == ActionKindModifyAbilityState
+            action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
             && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
         )
         {
@@ -620,7 +630,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     {
                         BindingId = binding.BindingId,
                         ActionId = action.ActionId,
-                        ActionKind = action.Kind,
+                        ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
                         TriggerProbabilityBasisPoints =
                             actionPreviewProbabilityBasisPoints,
                         Guaranteed = actionPreviewProbabilityBasisPoints >= 10000,
@@ -642,7 +652,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             actionApplied = true;
         }
         else if (
-            action.Kind == ActionKindApplyStatus
+            action.Kind == EquipmentAbilityActionKind.ApplyStatus
             && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
         )
         {
@@ -669,7 +679,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             }
         }
         else if (
-            action.Kind == ActionKindTriggerSkill
+            action.Kind == EquipmentAbilityActionKind.TriggerSkill
             && action.PayloadDefinition
                 is TriggerSkillActionPayloadDefinition triggerSkillPayload
         )
@@ -704,7 +714,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindClearStatus
+            action.Kind == EquipmentAbilityActionKind.ClearStatus
             && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
         )
         {
@@ -718,7 +728,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             );
         }
         else if (
-            action.Kind == ActionKindHealFromFact
+            action.Kind == EquipmentAbilityActionKind.HealFromFact
             && action.PayloadDefinition is HealFromFactActionPayloadDefinition healFromFactPayload
         )
         {
@@ -734,7 +744,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             actionApplied = changedUnit != null;
         }
         else if (
-            action.Kind == ActionKindHeal
+            action.Kind == EquipmentAbilityActionKind.Heal
             && action.PayloadDefinition is HealActionPayloadDefinition healPayload
         )
         {
@@ -758,7 +768,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             actionApplied = changedUnit != null;
         }
         else if (
-            action.Kind == ActionKindConsumeStatusStacks
+            action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
             && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
         )
         {
@@ -777,7 +787,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 {
                     BindingId = binding.BindingId,
                     ActionId = action.ActionId,
-                    ActionKind = action.Kind,
+                    ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
                     TriggerProbabilityBasisPoints =
                         actionPreviewProbabilityBasisPoints,
                     Guaranteed = actionPreviewProbabilityBasisPoints >= 10000,
@@ -805,7 +815,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         BattleState battleState = context.BattleState ?? _runtime?.GetState();
         bool actionApplied = false;
         if (
-            action.Kind == ActionKindModifyAbilityState
+            action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
             && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
         )
         {
@@ -819,7 +829,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             actionApplied = true;
         }
         else if (
-            action.Kind == ActionKindMarkTarget
+            action.Kind == EquipmentAbilityActionKind.MarkTarget
             && action.PayloadDefinition is MarkTargetActionPayloadDefinition markPayload
         )
         {
@@ -832,7 +842,19 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 );
         }
         else if (
-            action.Kind == ActionKindSummonUnits
+            action.Kind == EquipmentAbilityActionKind.CommandSummonedUnits
+            && action.PayloadDefinition is CommandSummonedUnitsActionPayloadDefinition commandPayload
+        )
+        {
+            actionApplied = _summonResolver.ResolveCommandSummonedUnitsAction(
+                activeBinding,
+                binding,
+                commandPayload,
+                context
+            );
+        }
+        else if (
+            action.Kind == EquipmentAbilityActionKind.SummonUnits
             && action.PayloadDefinition is SummonUnitsActionPayloadDefinition summonPayload
         )
         {
@@ -845,7 +867,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 );
         }
         else if (
-            action.Kind == ActionKindConsumeSummonedUnits
+            action.Kind == EquipmentAbilityActionKind.ConsumeSummonedUnits
             && action.PayloadDefinition is ConsumeSummonedUnitsActionPayloadDefinition consumePayload
         )
         {
@@ -857,7 +879,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 );
         }
         else if (
-            action.Kind == ActionKindDealDamage
+            action.Kind == EquipmentAbilityActionKind.DealDamage
             && action.PayloadDefinition is DealDamageActionPayloadDefinition dealDamagePayload
         )
         {
@@ -868,7 +890,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     {
                         BindingId = binding.BindingId,
                         ActionId = action.ActionId,
-                        ActionKind = action.Kind,
+                        ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
                         TriggerProbabilityBasisPoints = 10000,
                         Guaranteed = true,
                         Applied = false,
@@ -894,7 +916,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             }
         }
         else if (
-            action.Kind == ActionKindHeal
+            action.Kind == EquipmentAbilityActionKind.Heal
             && action.PayloadDefinition is HealActionPayloadDefinition healPayload
         )
         {
@@ -922,27 +944,95 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             }
         }
         else if (
-            action.Kind == ActionKindHealFromFact
+            action.Kind == EquipmentAbilityActionKind.HealFromFact
             && action.PayloadDefinition is HealFromFactActionPayloadDefinition healFromFactPayload
         )
         {
             if (context.IsPreview)
             {
+                if (!context.PreviewSkillOutcomeSupported)
+                {
+                    context.PreviewActionSink?.Invoke(
+                        new BattleEquipmentAbilityActionPreviewResult
+                        {
+                            BindingId = binding.BindingId,
+                            ActionId = action.ActionId,
+                            ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
+                            TriggerProbabilityBasisPoints = 10000,
+                            Guaranteed = true,
+                            Applied = false,
+                            Supported = false,
+                            UnsupportedReason =
+                                context.PreviewSkillOutcomeUnsupportedReason,
+                        }
+                    );
+                    return false;
+                }
+                if (!context.IsDetachedPreview)
+                {
+                    context.PreviewActionSink?.Invoke(
+                        new BattleEquipmentAbilityActionPreviewResult
+                        {
+                            BindingId = binding.BindingId,
+                            ActionId = action.ActionId,
+                            ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
+                            TriggerProbabilityBasisPoints = 10000,
+                            Guaranteed = true,
+                            Applied = false,
+                            Supported = false,
+                            UnsupportedReason =
+                                "granted_skill_heal_from_fact_requires_detached_preview",
+                        }
+                    );
+                    return false;
+                }
+                BattleUnitState previewTarget = ResolveEquipmentActionTarget(
+                    healFromFactPayload.TargetSelector,
+                    context.SourceUnit,
+                    context.TargetUnit,
+                    activeBinding,
+                    binding,
+                    "",
+                    "",
+                    battleState
+                );
+                int hpBefore = previewTarget?.GetCurrentHp() ?? 0;
+                BattleUnitState changedPreviewUnit =
+                    _directEffectActionResolver.ResolveHealFromFactAction(
+                        activeBinding,
+                        binding,
+                        healFromFactPayload,
+                        context.SourceUnit,
+                        context.TargetUnit,
+                        battleState,
+                        factContext
+                    );
+                int healed = changedPreviewUnit == null
+                    ? 0
+                    : System.Math.Max(changedPreviewUnit.GetCurrentHp() - hpBefore, 0);
                 context.PreviewActionSink?.Invoke(
                     new BattleEquipmentAbilityActionPreviewResult
                     {
                         BindingId = binding.BindingId,
                         ActionId = action.ActionId,
-                        ActionKind = action.Kind,
+                        ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
                         TriggerProbabilityBasisPoints = 10000,
                         Guaranteed = true,
-                        Applied = false,
-                        Supported = false,
-                        UnsupportedReason =
-                            "granted_skill_heal_from_fact_requires_effect_outcome",
+                        Applied = healed > 0,
+                        Supported = true,
+                        HealingGrants = healed > 0
+                            ? new[]
+                            {
+                                new BattleEquipmentHealingGrantPreview(
+                                    changedPreviewUnit.unit_id,
+                                    healed,
+                                    healed
+                                ),
+                            }
+                            : System.Array.Empty<BattleEquipmentHealingGrantPreview>(),
                     }
                 );
-                return false;
+                return healed > 0;
             }
             BattleUnitState changedUnit = _directEffectActionResolver.ResolveHealFromFactAction(
                 activeBinding,
@@ -960,7 +1050,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             }
         }
         else if (
-            action.Kind == ActionKindModifyActionPoints
+            action.Kind == EquipmentAbilityActionKind.ModifyActionPoints
             && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
         )
         {
@@ -979,7 +1069,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             }
         }
         else if (
-            action.Kind == ActionKindClearStatus
+            action.Kind == EquipmentAbilityActionKind.ClearStatus
             && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
         )
         {
@@ -1008,7 +1098,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             }
         }
         else if (
-            action.Kind == ActionKindApplyStatus
+            action.Kind == EquipmentAbilityActionKind.ApplyStatus
             && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
         )
         {
@@ -1036,7 +1126,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             }
         }
         else if (
-            action.Kind == ActionKindConsumeStatusStacks
+            action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
             && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
         )
         {
@@ -1060,7 +1150,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 {
                     BindingId = binding.BindingId,
                     ActionId = action.ActionId,
-                    ActionKind = action.Kind,
+                    ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
                     TriggerProbabilityBasisPoints = 10000,
                     Guaranteed = true,
                     Applied = actionApplied,

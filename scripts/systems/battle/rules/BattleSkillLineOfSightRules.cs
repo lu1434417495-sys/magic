@@ -41,6 +41,24 @@ internal static class BattleSkillLineOfSightRules
         return result;
     }
 
+    internal static IReadOnlyList<BattleSkillLineOfSightRay> EnumerateClearTargetLines(
+        BattleState state,
+        BattleGridService grid,
+        BattleUnitReadView source,
+        Vector2I targetCell
+    )
+    {
+        var result = new List<BattleSkillLineOfSightRay>();
+        if (state == null || grid == null || !source.IsValid)
+            return result;
+        foreach (Vector2I from in SortCoords(source.GetOccupiedCoords()))
+        {
+            if (TryBuildClearSegment(state, grid, source, from, targetCell, out List<Vector2I> cells))
+                result.Add(new BattleSkillLineOfSightRay(from, targetCell, cells));
+        }
+        return result;
+    }
+
     internal static bool HasClearLineFromCellToUnit(
         BattleState state,
         BattleGridService grid,

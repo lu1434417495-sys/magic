@@ -107,6 +107,8 @@ internal sealed class BattleRandomChainSkillService
             chainSelectionCounts.TryGetValue(targetId, out int targetSelectionCount);
             chainSelectionCounts[targetId] = targetSelectionCount + 1;
             attemptCount += 1;
+            using BattleEquipmentDefenseEvent defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, Runtime?.GetState(),
+                active_unit, new[] { targetUnit }, Runtime?.GetGridService());
             bool stageApplied;
             if (repeat_attack_effect != null)
             {

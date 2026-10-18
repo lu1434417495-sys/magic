@@ -13,6 +13,7 @@ internal static class AttackEffectResolutionPlainPayload
             ["hp_damage"] = result.HpDamage,
             ["healing"] = result.Healing,
             ["shield_absorbed"] = result.ShieldAbsorbed,
+            ["temporary_hp_absorbed"] = result.TemporaryHpAbsorbed,
             ["shield_broken"] = result.ShieldBroken,
             ["attack_success"] = result.AttackSuccess,
             ["attack_resolution"] = AttackEffectResolutionResultReader
@@ -79,6 +80,20 @@ internal static class AttackEffectResolutionPlainPayload
         return result;
     }
 
+    private static List<object> BuildPacketSegments(IReadOnlyList<BattleDamagePacketSegment> segments)
+    {
+        var values = new List<object>();
+        foreach (var segment in segments ?? Array.Empty<BattleDamagePacketSegment>())
+            values.Add(new Dictionary<string, object>
+            {
+                ["damage_tag"] = segment.DamageTag.ToString(),
+                ["hp_budget"] = segment.HpBudget,
+                ["original_type_hp_budget"] = segment.OriginalTypeHpBudget,
+                ["original_type_hp_damage"] = segment.OriginalTypeHpDamage,
+            });
+        return values;
+    }
+
     private static List<Dictionary<string, object>> BuildDamageEvents(
         DamageEventResult[] values
     )
@@ -98,14 +113,31 @@ internal static class AttackEffectResolutionPlainPayload
             ["damage_tag"] = (value.DamageTag ?? new StringName("")).ToString(),
             ["converted_damage_tag"] = (value.ConvertedDamageTag ?? new StringName("")).ToString(),
             ["original_type_resolved_damage"] = value.OriginalTypeResolvedDamage,
+            ["original_type_hp_damage"] = value.OriginalTypeHpDamage,
+            ["damage_source_group"] = value.DamageSourceGroup?.ToString() ?? "",
             ["converted_type_resolved_damage"] = value.ConvertedTypeResolvedDamage,
             ["equipment_absorbed_hp_damage"] = value.EquipmentAbsorbedHpDamage,
             ["parent_damage_package_id"] = value.ParentDamagePackageId,
+            ["damage_packet_root"] = value.DamagePacketId.RootBoundaryId,
+            ["damage_packet_action"] = value.DamagePacketId.AttackActionId,
+            ["damage_packet_occurrence"] = value.DamagePacketId.Occurrence,
+            ["damage_packet_target"] = value.DamagePacketId.TargetUnitId?.ToString() ?? "",
+            ["defense_event_root"] = value.DefenseEventId.RootBoundaryId,
+            ["defense_event_action"] = value.DefenseEventId.AttackActionId,
+            ["defense_event_occurrence"] = value.DefenseEventId.Occurrence,
+            ["defense_reduction"] = value.DefenseReduction,
+            ["redirected_to_unit_id"] = value.RedirectedToUnitId?.ToString() ?? "",
+            ["redirected_from_unit_id"] = value.RedirectedFromUnitId?.ToString() ?? "",
+            ["redirected_damage"] = value.RedirectedDamage,
+            ["redirected_hp_damage"] = value.RedirectedHpDamage,
+            ["redirected_shield_absorbed"] = value.RedirectedShieldAbsorbed,
+            ["damage_packet_segments"] = BuildPacketSegments(value.PacketSegments),
             ["equipment_source_key"] = value.EquipmentSourceKey ?? "",
             ["is_equipment_followup"] = value.IsEquipmentFollowup,
             ["damage"] = value.Damage,
             ["hp_damage"] = value.HpDamage,
             ["shield_absorbed"] = value.ShieldAbsorbed,
+            ["temporary_hp_absorbed"] = value.TemporaryHpAbsorbed,
             ["shield_broken"] = value.ShieldBroken,
             ["bypass_shield"] = value.BypassShield,
             ["bypass_death_prevention"] = value.BypassDeathPrevention,
@@ -297,6 +329,7 @@ internal static class AttackEffectResolutionPlainPayload
                     ["mode"] = value.Mode ?? "",
                     ["max_status_removed"] = value.MaxStatusRemoved,
                     ["removed_status_ids"] = BuildStringNames(value.RemovedStatusIds),
+                    ["removed_invisibility"] = value.RemovedInvisibility,
                 }
             );
         }

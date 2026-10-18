@@ -62,14 +62,14 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                     EquipmentAbilityTriggerKind.OnTurnEnd,
                     EquipmentAbilityTimingKind.AfterTurn,
                     priority: -20,
-                    new[] { Action("action.z.noop", "modify_ability_state", SetState("unused", 1)) }
+                    new[] { Action("action.z.noop", EquipmentAbilityActionKind.ModifyAbilityState, SetState("unused", 1)) }
                 ),
                 Reaction(
                     "reaction.z.consume_token",
                     EquipmentAbilityTriggerKind.OnHit,
                     EquipmentAbilityTimingKind.AfterHit,
                     priority: 50,
-                    new[] { Action("action.z.clear_token", "clear_status", ClearStatus("sort_token")) }
+                    new[] { Action("action.z.clear_token", EquipmentAbilityActionKind.ClearStatus, ClearStatus("sort_token")) }
                 ),
             }
         );
@@ -84,7 +84,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.a.mark",
-                        "apply_status",
+                        EquipmentAbilityActionKind.ApplyStatus,
                         ApplyStatus("a_ran"),
                         condition: HasStatus("sort_token")
                     ),
@@ -110,7 +110,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 EquipmentAbilityTriggerKind.OnHit,
                 EquipmentAbilityTimingKind.AfterHit,
                 priority: 0,
-                new[] { Action("action.tie_a.clear", "clear_status", ClearStatus("sort_token")) }
+                new[] { Action("action.tie_a.clear", EquipmentAbilityActionKind.ClearStatus, ClearStatus("sort_token")) }
             )
         );
         EquipmentAbilityBindingDefinition consumerB = SingleReactionBinding(
@@ -124,7 +124,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.tie_b.mark",
-                        "apply_status",
+                        EquipmentAbilityActionKind.ApplyStatus,
                         ApplyStatus("b_ran"),
                         condition: HasStatus("sort_token")
                     ),
@@ -155,14 +155,14 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                     EquipmentAbilityTriggerKind.OnHit,
                     EquipmentAbilityTimingKind.AfterHit,
                     priority: 50,
-                    new[] { Action("action.authored.set", "modify_ability_state", SetState(OrderStateKey, 2)) }
+                    new[] { Action("action.authored.set", EquipmentAbilityActionKind.ModifyAbilityState, SetState(OrderStateKey, 2)) }
                 ),
                 Reaction(
                     "reaction.authored.second",
                     EquipmentAbilityTriggerKind.OnHit,
                     EquipmentAbilityTimingKind.AfterHit,
                     priority: -10,
-                    new[] { Action("action.authored.add", "modify_ability_state", AddState(OrderStateKey, 3)) }
+                    new[] { Action("action.authored.add", EquipmentAbilityActionKind.ModifyAbilityState, AddState(OrderStateKey, 3)) }
                 ),
             }
         );
@@ -189,8 +189,8 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                     priority: 0,
                     new[]
                     {
-                        Action("action.armed.clear", "clear_status", ClearStatus("armed")),
-                        Action("action.armed.complete", "apply_status", ApplyStatus("snapshot_completed")),
+                        Action("action.armed.clear", EquipmentAbilityActionKind.ClearStatus, ClearStatus("armed")),
+                        Action("action.armed.complete", EquipmentAbilityActionKind.ApplyStatus, ApplyStatus("snapshot_completed")),
                     }
                 ),
             },
@@ -229,7 +229,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.forced.set",
-                        "modify_ability_state",
+                        EquipmentAbilityActionKind.ModifyAbilityState,
                         SetState(OrderStateKey, 2),
                         gate: Gate(50)
                     ),
@@ -249,7 +249,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                             {
                                 Action(
                                     "action.forced.outcome_add",
-                                    "modify_ability_state",
+                                    EquipmentAbilityActionKind.ModifyAbilityState,
                                     AddState(OrderStateKey, 3)
                                 ),
                             },
@@ -335,7 +335,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 EquipmentAbilityTriggerKind.OnTurnEnd,
                 EquipmentAbilityTimingKind.AfterTurn,
                 priority: 0,
-                new[] { Action("action.turn_end.set", "modify_ability_state", SetState(OrderStateKey, 1)) }
+                new[] { Action("action.turn_end.set", EquipmentAbilityActionKind.ModifyAbilityState, SetState(OrderStateKey, 1)) }
             )
         );
         using (DispatchFixture fixture = DispatchFixture.Create(stateBinding))
@@ -356,7 +356,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.turn_end.consume",
-                        "consume_status_stacks",
+                        EquipmentAbilityActionKind.ConsumeStatusStacks,
                         ConsumeStacks("absent_status", 1)
                     ),
                 }
@@ -382,7 +382,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.once_hit.mark",
-                        "apply_status",
+                        EquipmentAbilityActionKind.ApplyStatus,
                         ApplyStatus("once_hit_marker"),
                         condition: HasStatus(GateOpenStatusId)
                     ),
@@ -429,7 +429,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.once_dice.add",
-                        "add_damage_dice",
+                        EquipmentAbilityActionKind.AddDamageDice,
                         AddDice(2),
                         condition: HasStatus(GateOpenStatusId)
                     ),
@@ -579,7 +579,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 priority: 0,
                 new[]
                 {
-                    Action("action.commit_dice.add", "add_damage_dice", AddDice(2)),
+                    Action("action.commit_dice.add", EquipmentAbilityActionKind.AddDamageDice, AddDice(2)),
                 },
                 onceScope: "turn"
             )
@@ -652,7 +652,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.turn_end_order.set",
-                        "modify_ability_state",
+                        EquipmentAbilityActionKind.ModifyAbilityState,
                         SetState(OrderStateKey, 9),
                         condition: HasStatus("turn_token")
                     ),
@@ -706,7 +706,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
     {
         EquipmentAbilityActionDefinition success = Action(
             "action.fatal.saved",
-            "apply_status",
+            EquipmentAbilityActionKind.ApplyStatus,
             ApplyStatus("fatal_saved"),
             condition: HasStatus("never_present"),
             gate: Gate(1)
@@ -908,13 +908,13 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                     {
                         Action(
                             "action.rng.gate_marker",
-                            "apply_status",
+                            EquipmentAbilityActionKind.ApplyStatus,
                             ApplyStatus("rng_gate_marker"),
                             gate: Gate(50)
                         ),
                         Action(
                             "action.rng.break_ground",
-                            "apply_battle_terrain_effect_after_check",
+                            EquipmentAbilityActionKind.ApplyBattleTerrainEffectAfterCheck,
                             breakGround
                         ),
                     }
@@ -929,7 +929,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                     {
                         Action(
                             "action.rng.finalized_marker",
-                            "apply_status",
+                            EquipmentAbilityActionKind.ApplyStatus,
                             ApplyStatus("rng_finalized_marker")
                         ),
                     },
@@ -966,13 +966,13 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 new EquipmentAbilityConditionDefinition
                 {
                     ConditionId = "condition.entered_is_radius_enemy",
-                    Kind = "compare_fact",
+                    Kind = EquipmentAbilityConditionKind.CompareFact,
                     PayloadDefinition = new CompareFactConditionPayloadDefinition
                     {
                         Left = new EquipmentAbilityFactQueryDefinition
                         {
                             QueryKind = "fact",
-                            FactId = "entered_unit_id",
+                            FactId = EquipmentAbilityFactKind.EnteredUnitId,
                             Subject = "source",
                             ValueKind = "string_name",
                         },
@@ -998,7 +998,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.enter_radius.zap",
-                        "deal_damage",
+                        EquipmentAbilityActionKind.DealDamage,
                         new DealDamageActionPayloadDefinition
                         {
                             TargetSelector = "target",
@@ -1094,7 +1094,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                         {
                             Action(
                                 "action.attack_check.outcome",
-                                "apply_status",
+                                EquipmentAbilityActionKind.ApplyStatus,
                                 ApplyStatus("attack_outcome_marker")
                             ),
                         },
@@ -1113,13 +1113,13 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.attack_check.set",
-                        "modify_ability_state",
+                        EquipmentAbilityActionKind.ModifyAbilityState,
                         SetState(OrderStateKey, 7),
                         gate: Gate(50)
                     ),
                     Action(
                         "action.attack_check.consume",
-                        "consume_status_stacks",
+                        EquipmentAbilityActionKind.ConsumeStatusStacks,
                         ConsumeStacks("attack_token", 1)
                     ),
                 },
@@ -1148,7 +1148,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                     {
                         Action(
                             $"action.cooldown.{trigger}",
-                            "modify_ability_state",
+                            EquipmentAbilityActionKind.ModifyAbilityState,
                             AddState(OrderStateKey, 1),
                             condition: HasStatus(GateOpenStatusId),
                             gate: gate
@@ -1182,7 +1182,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 {
                     Action(
                         "action.edge_feature.rift",
-                        "apply_edge_feature",
+                        EquipmentAbilityActionKind.ApplyEdgeFeature,
                         new ApplyEdgeFeatureActionPayloadDefinition
                         {
                             FromSelector = "source",
@@ -1266,7 +1266,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
 
     private static EquipmentAbilityActionDefinition Action(
         string actionId,
-        string kind,
+        EquipmentAbilityActionKind kind,
         EquipmentAbilityActionPayloadDefinition payload,
         EquipmentConditionGroupDefinition condition = null,
         EquipmentRollGateDefinition gate = null
@@ -1338,7 +1338,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                 new EquipmentAbilityConditionDefinition
                 {
                     ConditionId = $"condition.has_{statusId}",
-                    Kind = "has_status",
+                    Kind = EquipmentAbilityConditionKind.HasStatus,
                     PayloadDefinition = new HasStatusConditionPayloadDefinition
                     {
                         Subject = "source",
@@ -1612,12 +1612,12 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
 
         internal int ReadState(EquipmentAbilityBindingDefinition binding, string stateKey)
         {
-            StringName chargeKey = BattleEquipmentAbilityStateResolver.BuildBindingStateChargeKey(
+            StringName chargeKey = EquipmentAbilityStateRules.BuildBindingStateChargeKey(
                 new BattleEquipmentAbilitySourceReadView(_source),
                 binding,
                 stateKey
             );
-            return BattleEquipmentAbilityStateResolver.GetAbilityStateValue(
+            return EquipmentAbilityStateRules.GetAbilityStateValue(
                 Holder,
                 binding,
                 chargeKey,

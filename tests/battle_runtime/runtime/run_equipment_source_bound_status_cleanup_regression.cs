@@ -1013,7 +1013,7 @@ public partial class run_equipment_source_bound_status_cleanup_regression : Life
                             new()
                             {
                                 ActionId = OptInActionId,
-                                Kind = "apply_status",
+                                Kind = EquipmentAbilityActionKind.ApplyStatus,
                                 PayloadDefinition = new ApplyStatusActionPayloadDefinition
                                 {
                                     TargetSelector = "source",
@@ -1026,7 +1026,7 @@ public partial class run_equipment_source_bound_status_cleanup_regression : Life
                             new()
                             {
                                 ActionId = PlainActionId,
-                                Kind = "apply_status",
+                                Kind = EquipmentAbilityActionKind.ApplyStatus,
                                 PayloadDefinition = new ApplyStatusActionPayloadDefinition
                                 {
                                     TargetSelector = "source",

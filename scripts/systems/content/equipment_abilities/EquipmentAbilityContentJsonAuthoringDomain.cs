@@ -30,6 +30,7 @@ internal static class EquipmentAbilityContentJsonAuthoringDomain
         {
             "/bindings/*/fatal_intercepts/*/recovery_dice",
             "/bindings/*/fatal_intercepts/*/recovery_dice/terms/*/count_bonus_fact",
+            "/bindings/*/defense_profiles/*/payload/recovery_dice/terms/*/count_bonus_fact",
             "/bindings/*/fatal_intercepts/*/roll_gate",
             "/bindings/*/fatal_intercepts/*/roll_gate/roll/terms/*/count_bonus_fact",
             "/bindings/*/fatal_intercepts/*/success_actions/*/condition_group",
@@ -50,6 +51,7 @@ internal static class EquipmentAbilityContentJsonAuthoringDomain
             "/bindings/*/reactions/*/actions/*/payload/natural_weapon_damage_dice",
             "/bindings/*/reactions/*/actions/*/payload/natural_weapon_damage_dice/terms/*/count_bonus_fact",
             "/bindings/*/reactions/*/actions/*/roll_gate",
+            "/bindings/*/reactions/*/actions/*/roll_gate/roll/terms/*/count_bonus_fact",
             "/bindings/*/reactions/*/condition_group",
             "/bindings/*/reactions/*/outcome_table",
             "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/condition_group",
@@ -57,6 +59,7 @@ internal static class EquipmentAbilityContentJsonAuthoringDomain
             "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/payload/dice/terms/*/count_bonus_fact",
             "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/payload/mirror_status_heal_multiplier_percent",
             "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/roll_gate",
+            "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/roll_gate/roll/terms/*/count_bonus_fact",
             "/bindings/*/reactions/*/outcome_table/roll/terms/*/count_bonus_fact",
             "/bindings/*/reactions/*/roll_gate",
             "/bindings/*/reactions/*/roll_gate/roll/terms/*/count_bonus_fact",
@@ -105,7 +108,12 @@ internal static class EquipmentAbilityContentJsonAuthoringDomain
     )
     {
         var diagnostics = new List<ContentJsonDiagnostic>();
-        EquipmentAbilityImportVocabularyValidator.Validate(context, import, diagnostics);
+        EquipmentAbilityPureContractValidator.Validate(
+            import,
+            context.SourceLabel,
+            context.JsonPointer,
+            diagnostics
+        );
         return new ReadOnlyCollection<ContentJsonDiagnostic>(diagnostics);
     }
 

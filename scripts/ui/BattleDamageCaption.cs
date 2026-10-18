@@ -14,10 +14,22 @@ public partial class BattleDamageCaption : Label
         var components = damage?.Components ?? Array.Empty<BattleDamageComponent>();
         // Zero/immune components must not recolor a positive component of another
         // type. Keep their type only when the entire result dealt no damage.
-        var active = components.Where(component => component.HpDamage > 0 || component.ShieldAbsorbed > 0).ToArray();
+        var active = components.Where(component =>
+            component.HpDamage > 0
+            || component.ShieldAbsorbed > 0
+            || component.TemporaryHpAbsorbed > 0).ToArray();
         var shown = active.Length > 0 ? active : components.ToArray();
         bool hpDamage = active.Any(component => component.HpDamage > 0);
         bool shieldOnly = !hpDamage && active.Any(component => component.ShieldAbsorbed > 0);
+        bool temporaryHpOnly =
+            !hpDamage
+            && !shieldOnly
+            && active.Any(component => component.TemporaryHpAbsorbed > 0);
+        if (temporaryHpOnly)
+        {
+            int absorbed = active.Sum(component => component.TemporaryHpAbsorbed);
+            text = $"临时生命 −{absorbed}";
+        }
         Color neutral = new(1, 0.99f, 0.94f);
         Color typeColor = shown.Length == 1 ? TypeColor(shown[0].Kind) : neutral;
         string typeDetails = shown.Length == 1 ? TypeLabel(shown[0].Kind)
@@ -31,7 +43,16 @@ public partial class BattleDamageCaption : Label
             _anchor = anchor,
         };
         caption.AddThemeFontSizeOverride("font_size", 44);
-        caption.AddThemeColorOverride("font_color", hpDamage ? typeColor : shieldOnly ? new Color("8fe7ff") : neutral);
+        caption.AddThemeColorOverride(
+            "font_color",
+            hpDamage
+                ? typeColor
+                : shieldOnly
+                    ? new Color("8fe7ff")
+                    : temporaryHpOnly
+                        ? new Color("ffe6a6")
+                        : neutral
+        );
         caption.AddThemeColorOverride("font_outline_color", new Color(0.025f, 0.018f, 0.015f));
         caption.AddThemeConstantOverride("outline_size", 8);
         if (!string.IsNullOrEmpty(details))
@@ -56,6 +77,8 @@ public partial class BattleDamageCaption : Label
         string text = TypeLabel(component.Kind);
         if (component.HpDamage > 0) text += $" −{component.HpDamage}";
         if (component.ShieldAbsorbed > 0) text += $" 护盾−{component.ShieldAbsorbed}";
+        if (component.TemporaryHpAbsorbed > 0)
+            text += $" 临时生命−{component.TemporaryHpAbsorbed}";
         return text;
     }
 

@@ -26,6 +26,7 @@ internal class BattleAiBlackboard
     public StringName summon_source_equipment_instance_id = "";
     public StringName summon_binding_id = "";
     public StringName summon_state_key = "";
+    public StringName summon_command_target_unit_id = "";
     public int summon_expires_at_tu = -1;
 
     private bool _hasTurnStartedTu;
@@ -128,6 +129,7 @@ internal class BattleAiBlackboard
             "summon_source_equipment_instance_id" => summon_source_equipment_instance_id != "",
             "summon_binding_id" => summon_binding_id != "",
             "summon_state_key" => summon_state_key != "",
+            "summon_command_target_unit_id" => summon_command_target_unit_id != "",
             "summon_expires_at_tu" => summon_expires_at_tu >= 0,
             _ => false,
         };
@@ -157,6 +159,7 @@ internal class BattleAiBlackboard
             "summon_source_equipment_instance_id" => summon_source_equipment_instance_id.ToString(),
             "summon_binding_id" => summon_binding_id.ToString(),
             "summon_state_key" => summon_state_key.ToString(),
+            "summon_command_target_unit_id" => summon_command_target_unit_id.ToString(),
             "summon_expires_at_tu" => summon_expires_at_tu.ToString(),
             _ => "",
         };
@@ -225,6 +228,9 @@ internal class BattleAiBlackboard
                 break;
             case "summon_state_key":
                 summon_state_key = value;
+                break;
+            case "summon_command_target_unit_id":
+                summon_command_target_unit_id = value;
                 break;
         }
     }
@@ -324,6 +330,9 @@ internal class BattleAiBlackboard
                 break;
             case "summon_state_key":
                 summon_state_key = "";
+                break;
+            case "summon_command_target_unit_id":
+                summon_command_target_unit_id = "";
                 break;
             case "summon_expires_at_tu":
                 summon_expires_at_tu = -1;

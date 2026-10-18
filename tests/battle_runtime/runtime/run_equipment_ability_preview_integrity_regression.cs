@@ -127,7 +127,8 @@ public partial class run_equipment_ability_preview_integrity_regression
                 source,
                 binding,
                 first,
-                worldStep: 0
+                worldStep: 0,
+                battleState: fixture.State
             ),
             0,
             "正式伤害预览不得消费 fatal 使用次数。"
@@ -159,7 +160,7 @@ public partial class run_equipment_ability_preview_integrity_regression
         EquipmentAbilityActionDefinition recursiveTrigger = new()
         {
             ActionId = "action.test.preview.recursive_trigger",
-            Kind = "trigger_skill",
+            Kind = EquipmentAbilityActionKind.TriggerSkill,
             PayloadDefinition = new TriggerSkillActionPayloadDefinition
             {
                 SkillId = RecursiveSkillId,
@@ -324,7 +325,8 @@ public partial class run_equipment_ability_preview_integrity_regression
                 detachedSource,
                 binding,
                 intercept,
-                worldStep: 0
+                worldStep: 0,
+                battleState: workingSet.BattleState
             ),
             1,
             "detached per-battle fatal attempt 应按正式 once scope 推进。"
@@ -351,7 +353,8 @@ public partial class run_equipment_ability_preview_integrity_regression
                 canonicalSource,
                 binding,
                 intercept,
-                worldStep: 0
+                worldStep: 0,
+                battleState: fixture.State
             ),
             1,
             "正式 Issue 应只提交一次 fatal attempt。"
@@ -511,7 +514,7 @@ public partial class run_equipment_ability_preview_integrity_regression
                         new EquipmentAbilityActionDefinition
                         {
                             ActionId = "action.test.preview.clear_old",
-                            Kind = "clear_status",
+                            Kind = EquipmentAbilityActionKind.ClearStatus,
                             PayloadDefinition = new ClearStatusActionPayloadDefinition
                             {
                                 TargetSelector = "source",
@@ -640,7 +643,7 @@ public partial class run_equipment_ability_preview_integrity_regression
                 new EquipmentAbilityActionDefinition
                 {
                     ActionId = "action.test.preview.ground_trigger",
-                    Kind = "trigger_skill",
+                    Kind = EquipmentAbilityActionKind.TriggerSkill,
                     PayloadDefinition = new TriggerSkillActionPayloadDefinition
                     {
                         SkillId = GroundSkillId,
@@ -660,7 +663,7 @@ public partial class run_equipment_ability_preview_integrity_regression
                 new EquipmentAbilityActionDefinition
                 {
                     ActionId = "action.test.preview.locked_trigger",
-                    Kind = "trigger_skill",
+                    Kind = EquipmentAbilityActionKind.TriggerSkill,
                     PayloadDefinition = new TriggerSkillActionPayloadDefinition
                     {
                         SkillId = LockedSkillId,
@@ -1269,7 +1272,7 @@ public partial class run_equipment_ability_preview_integrity_regression
         new()
         {
             ActionId = $"action.test.preview.apply.{statusId}",
-            Kind = "apply_status",
+            Kind = EquipmentAbilityActionKind.ApplyStatus,
             PayloadDefinition = new ApplyStatusActionPayloadDefinition
             {
                 TargetSelector = "source",

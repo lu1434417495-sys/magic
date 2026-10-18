@@ -115,6 +115,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
         check_kind = value.CheckKind,
         bonus = value.Bonus,
         environment_tag = value.EnvironmentTag,
+        replacement_group_id = value.ReplacementGroupId ?? "",
     };
     internal static EquipmentExplorationModifierJsonDto ToDto(EquipmentExplorationModifierImportModel value) => new()
     {
@@ -123,6 +124,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
         CheckKind = value.check_kind,
         Bonus = value.bonus,
         EnvironmentTag = value.environment_tag,
+        ReplacementGroupId = value.replacement_group_id,
     };
     internal static EquipmentSaveModifierImportModel FromDto(EquipmentSaveModifierJsonDto value) => new()
     {
@@ -130,6 +132,8 @@ internal static partial class EquipmentAbilityImportGraphMapper
         required_damage_tags = MapStringNames(value.RequiredDamageTags),
         source_team_filter = value.SourceTeamFilter,
         grant_advantage = value.GrantAdvantage,
+        reroll_on_failure = value.RerollOnFailure,
+        priority = value.Priority,
         usage_period = value.UsagePeriod,
         max_uses = value.MaxUses,
     };
@@ -139,6 +143,8 @@ internal static partial class EquipmentAbilityImportGraphMapper
         RequiredDamageTags = MapStringNamesToText(value.required_damage_tags),
         SourceTeamFilter = value.source_team_filter,
         GrantAdvantage = value.grant_advantage,
+        RerollOnFailure = value.reroll_on_failure,
+        Priority = value.priority,
         UsagePeriod = value.usage_period,
         MaxUses = value.max_uses,
     };

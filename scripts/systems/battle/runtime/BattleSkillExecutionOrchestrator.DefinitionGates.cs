@@ -31,13 +31,17 @@ internal sealed partial class BattleSkillExecutionOrchestrator
 
     private static bool CanHandleUnitSkillCommandFromDefinitions(
         SkillDefinition skillDefinition,
-        BattleSkillResolutionPolicy policy
+        BattleSkillResolutionPolicy policy,
+        bool allowGrantedActionOnly = false
     )
     {
         return skillDefinition?.CombatProfile != null
             && skillDefinition.CombatProfile.SpecialResolutionProfileId != new StringName("meteor_swarm")
             && policy?.RoutesToUnitTargeting == true
-            && CanApplyUnitSkillOrRepeatResultFromDefinitions(policy.EffectDefinitions);
+            && (
+                CanApplyUnitSkillOrRepeatResultFromDefinitions(policy.EffectDefinitions)
+                || allowGrantedActionOnly
+            );
     }
 
     private bool CanApplyPendingUnitCastFromDefinitions(

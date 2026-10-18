@@ -229,7 +229,9 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             driftContext
         );
         MeteorSwarmTargetPlan plan = meteorResolver.BuildTargetPlanTyped(context);
-        MeteorSwarmCommitResult result = meteorResolver.ResolveTyped(plan);
+        using var logicalAttack = Runtime.BeginLogicalAttack(BattleAttackDeliveryKind.NonWeapon);
+        MeteorSwarmCommitResult result = meteorResolver.ResolveTyped(plan, logicalAttack.Context);
+        logicalAttack.Complete();
         return outcomeCommitter.CommitMeteorSwarmResult(result, batch);
     }
 

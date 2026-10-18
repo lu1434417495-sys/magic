@@ -112,6 +112,8 @@ internal sealed class EquipmentAbilityContentRegistry : IDisposable
     {
         _revision++;
         var errors = new List<string>();
+        // Kept apart until publish so catalog-aware binding validation still reports its own errors.
+        List<string> contractErrors = ValidatePureContracts(packs);
         List<EquipmentAbilityContentPackImportModel> sortedPacks = SortPacks(packs, errors);
         var nextPacks = new Dictionary<StringName, EquipmentAbilityContentPackDefinition>();
         var nextBindings = new Dictionary<StringName, EquipmentAbilityBindingDefinition>();
@@ -186,6 +188,7 @@ internal sealed class EquipmentAbilityContentRegistry : IDisposable
             }
         }
 
+        errors.InsertRange(0, contractErrors);
         bool success = errors.Count == 0;
         if (success)
         {
@@ -240,6 +243,30 @@ internal sealed class EquipmentAbilityContentRegistry : IDisposable
             Revision = _revision,
             Errors = Array.Empty<string>(),
         };
+    }
+
+    /// <summary>
+    /// Runs the same catalog-free contract JSON import uses, so packs that reach
+    /// <see cref="Rebuild"/> without a JSON descriptor (equipment closure generation,
+    /// tests) cannot publish content the runtime would silently ignore. Pointers are
+    /// <c>/packs/N</c> in input order.
+    /// </summary>
+    private static List<string> ValidatePureContracts(
+        IReadOnlyList<EquipmentAbilityContentPackImportModel> packs
+    )
+    {
+        var errors = new List<string>();
+        if (packs == null)
+            return errors;
+        var diagnostics = new List<ContentJsonDiagnostic>();
+        for (int index = 0; index < packs.Count; index++)
+        {
+            if (packs[index] != null)
+                EquipmentAbilityPureContractValidator.Validate(packs[index], "", $"/packs/{index}", diagnostics);
+        }
+        foreach (ContentJsonDiagnostic diagnostic in diagnostics)
+            errors.Add($"{diagnostic.RuleId} {diagnostic.JsonPointer}: {diagnostic.Message}");
+        return errors;
     }
 
     private static List<EquipmentAbilityContentPackImportModel> SortPacks(

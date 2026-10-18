@@ -19,6 +19,7 @@ internal enum BattleCommandKind
     CancelCast,
     ConfirmFacing,
     CancelFacing,
+    Search,
 }
 
 internal enum PendingCastRefundPolicy
@@ -185,6 +186,7 @@ internal enum BattleTargetSelectionMode
     Unknown = 0,
     SingleUnit,
     MultiUnit,
+    NearbyUnits,
     RandomChain,
     Self,
     SingleCoord,
@@ -243,6 +245,7 @@ internal static class BattleTypedNames
     internal static readonly StringName PhaseChoosingFacing = "choosing_facing";
     internal static readonly StringName CommandSkill = "skill";
     internal static readonly StringName CommandWait = "wait";
+    internal static readonly StringName CommandSearch = "search";
     internal static readonly StringName CommandInteract = "interact";
     internal static readonly StringName CommandChangeEquipment = "change_equipment";
     internal static readonly StringName CommandCancelCast = "cancel_cast";
@@ -337,6 +340,7 @@ internal static class BattleTypedNames
     internal static readonly StringName TargetModeUnit = "unit";
     internal static readonly StringName TargetSelectionSingleUnit = "single_unit";
     internal static readonly StringName TargetSelectionMultiUnit = "multi_unit";
+    internal static readonly StringName TargetSelectionNearbyUnits = "nearby_units";
     internal static readonly StringName TargetSelectionRandomChain = "random_chain";
     internal static readonly StringName TargetSelectionSelf = "self";
     internal static readonly StringName TargetSelectionSingleCoord = "single_coord";
@@ -393,6 +397,7 @@ internal static class BattleTypedNames
 
     internal static BattleCommandKind ToCommandKind(StringName value)
     {
+        if (value == CommandSearch) return BattleCommandKind.Search;
         if (value == CommandConfirmFacing) return BattleCommandKind.ConfirmFacing;
         if (value == CommandCancelFacing) return BattleCommandKind.CancelFacing;
         if (value == CommandMove)
@@ -419,6 +424,7 @@ internal static class BattleTypedNames
             BattleCommandKind.CancelFacing => CommandCancelFacing,
             BattleCommandKind.Skill => CommandSkill,
             BattleCommandKind.Wait => CommandWait,
+            BattleCommandKind.Search => CommandSearch,
             BattleCommandKind.Interact => CommandInteract,
             BattleCommandKind.ChangeEquipment => CommandChangeEquipment,
             BattleCommandKind.CancelCast => CommandCancelCast,
@@ -895,6 +901,8 @@ internal static class BattleTypedNames
             return BattleTargetSelectionMode.SingleUnit;
         if (value == TargetSelectionMultiUnit)
             return BattleTargetSelectionMode.MultiUnit;
+        if (value == TargetSelectionNearbyUnits)
+            return BattleTargetSelectionMode.NearbyUnits;
         if (value == TargetSelectionRandomChain)
             return BattleTargetSelectionMode.RandomChain;
         if (value == TargetSelectionSelf)
@@ -914,6 +922,7 @@ internal static class BattleTypedNames
         {
             BattleTargetSelectionMode.SingleUnit => TargetSelectionSingleUnit,
             BattleTargetSelectionMode.MultiUnit => TargetSelectionMultiUnit,
+            BattleTargetSelectionMode.NearbyUnits => TargetSelectionNearbyUnits,
             BattleTargetSelectionMode.RandomChain => TargetSelectionRandomChain,
             BattleTargetSelectionMode.Self => TargetSelectionSelf,
             BattleTargetSelectionMode.SingleCoord => TargetSelectionSingleCoord,

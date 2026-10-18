@@ -185,6 +185,7 @@ internal sealed class BattleAiDecisionResult
             estimated_post_save_damage = source.estimated_post_save_damage,
             estimated_shield_absorbed = source.estimated_shield_absorbed,
             estimated_healing = source.estimated_healing,
+            estimated_temporary_hp_granted = source.estimated_temporary_hp_granted,
             estimated_shield_gain_basis_points =
                 source.estimated_shield_gain_basis_points,
             estimated_equipment_durability_loss_basis_points =

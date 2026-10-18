@@ -20,6 +20,9 @@ internal sealed class ContentSnapshotBuilder
 
         using var progression = new ProgressionContentRegistry(loadDefaultContent: false);
         progression.RebuildWithAchievements(gameplayConfigurationDefinition.Achievements);
+        // Diagnose the producing import before dependent enemy/quest projections report
+        // hundreds of missing references from a rejected progression graph.
+        ThrowIfInvalid(progression.ValidateTyped());
         using var barrier = new BarrierContentRegistry();
         using var items = new ItemContentRegistry();
         using var gearSets = new GearSetContentRegistry();

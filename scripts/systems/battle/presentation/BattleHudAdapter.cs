@@ -11,6 +11,7 @@ public sealed class BattleHudAdapter : IDisposable
     private const string EquipmentPreviewDefaultFailureMessage = "该实例当前不能装备。";
 
     private static readonly StringName TARGET_SELECTION_MULTI_UNIT = "multi_unit";
+    private static readonly StringName TARGET_SELECTION_NEARBY_UNITS = "nearby_units";
 
     private readonly HashSet<StringName> _queueReadyLookup = new();
     private string _equipmentPreviewCacheSignature = "";
@@ -117,7 +118,7 @@ public sealed class BattleHudAdapter : IDisposable
         BattleUnitState activeUnit = GetUnit(battle_state, battle_state.active_unit_id);
         BattleCellState selectedCell = GetCell(battle_state, selected_coord);
         BattleUnitState selectedUnit = GetUnitAtCoord(battle_state, selected_coord);
-        BattleUnitState focusUnit = selectedUnit ?? activeUnit;
+        BattleUnitState focusUnit = selectedUnit ?? (BattleObservationRules.IsKnownToPlayer(battle_state, activeUnit) ? activeUnit : null);
         int selectedTargetCount = targetCoords.Count;
         BattlePreview runtimePreview = selected_skill_runtime_preview;
         SelectionInfo selectionInfo = BuildSkillTargetSelectionInfo(
@@ -240,11 +241,12 @@ public sealed class BattleHudAdapter : IDisposable
                 new BattleStateReadView(battle_state).ObjectiveProgress
             ),
             gearSetSummaries: BuildGearSetSummaries(focusUnit),
-            equipmentMeleeStatus: BuildEquipmentMeleeStatus(activeUnit)
+            equipmentMeleeStatus: BuildEquipmentMeleeStatus(battle_state, activeUnit)
         );
     }
 
     private BattleHudEquipmentMeleeStatusSnapshot BuildEquipmentMeleeStatus(
+        BattleState state,
         BattleUnitState activeUnit
     )
     {
@@ -282,6 +284,9 @@ public sealed class BattleHudAdapter : IDisposable
         }
 
         var summaryParts = new List<string>();
+        string defenseSummary = BattleEquipmentDefensePresentation.BuildSummary(state, activeUnit);
+        if (defenseSummary.Length > 0)
+            summaryParts.Add(defenseSummary);
         if (hasChargePool)
             summaryParts.Add($"蓄电 {availableCharges} 可用 · {pendingCharges} 待成熟");
         if (preparedMoveBonus > 0)
@@ -325,7 +330,8 @@ public sealed class BattleHudAdapter : IDisposable
                 context.GetTraitDefinitions(),
                 GetItemDefinitions(),
                 GetSkillDefinitions(),
-                GetBattleWorldStep()
+                GetBattleWorldStep(),
+                context.GetBattleState()
             );
         foreach (GearSetActivationSummary set in evaluation.ActiveSets)
         {
@@ -588,8 +594,20 @@ public sealed class BattleHudAdapter : IDisposable
         bool isEnemy =
             battleState != null && battleState.enemy_unit_ids.Contains(unitState.unit_id);
         bool isSelf = battleState != null && unitState.unit_id == battleState.active_unit_id;
+        var unitReadView = new BattleUnitReadView(unitState);
+        int currentTu = battleState?.timeline?.current_tu ?? 0;
+        int temporaryHpRemainingTu = unitReadView.TemporaryHpExpiresTu < 0
+            ? -1
+            : Math.Max(unitReadView.TemporaryHpExpiresTu - currentTu, 0);
+        int temporaryHpCurrent = temporaryHpRemainingTu > 0
+            ? Math.Max(unitReadView.CurrentTemporaryHp, 0)
+            : 0;
         IReadOnlyList<BattleHudStatusEffectSnapshot> statusEffects =
-            BuildHoverStatusEffectSnapshots(unitState);
+            BuildHoverStatusEffectSnapshots(unitState, battleState);
+        var concealmentText = new List<string>();
+        foreach (var status in statusEffects)
+            if (status.StatusId.StartsWith("observation::", StringComparison.Ordinal))
+                concealmentText.Add(status.TooltipText);
         return new BattleHoverTargetUnitSnapshot(
             UnitId: unitState.unit_id,
             Name: FormatUnitName(unitState, "单位"),
@@ -599,6 +617,8 @@ public sealed class BattleHudAdapter : IDisposable
             EdgeColor: portraitData.EdgeColor,
             HpCurrent: combatResources.Hp,
             HpMax: Mathf.Max(hpMax, 1),
+            TemporaryHpCurrent: temporaryHpCurrent,
+            TemporaryHpRemainingTu: temporaryHpCurrent > 0 ? temporaryHpRemainingTu : -1,
             MpCurrent: combatResources.Mp,
             MpMax: Mathf.Max(mpMax, 1),
             MpVisible: IsResourceUnlocked(unitState, CombatResourceIds.ToStringName(CombatResourceIdKind.Mp)),
@@ -617,6 +637,7 @@ public sealed class BattleHudAdapter : IDisposable
             StatusEffects: statusEffects,
             Resources: BuildResourceInfo(unitState),
             AttributesText: BuildHoverAttributesText(unitState)
+                + (concealmentText.Count == 0 ? "" : "\n" + string.Join("\n", concealmentText))
         );
     }
 
@@ -641,7 +662,8 @@ public sealed class BattleHudAdapter : IDisposable
     }
 
     internal static IReadOnlyList<BattleHudStatusEffectSnapshot> BuildStatusEffectSnapshots(
-        BattleUnitState unitState
+        BattleUnitState unitState,
+        BattleState battleState = null
     )
     {
         var results = new List<BattleHudStatusEffectSnapshot>();
@@ -665,15 +687,71 @@ public sealed class BattleHudAdapter : IDisposable
                 )
             );
         }
+        if (battleState != null)
+            results.AddRange(BuildConcealmentStatusSnapshots(unitState, battleState));
         return results.AsReadOnly();
     }
 
+    private static IReadOnlyList<BattleHudStatusEffectSnapshot> BuildConcealmentStatusSnapshots(
+        BattleUnitState unit, BattleState state)
+    {
+        var result = new List<BattleHudStatusEffectSnapshot>();
+        if (!unit.IsAlive() || unit.ConcealmentState == null) return result;
+        int now = BattleObservationRules.Now(state);
+        StringName playerFaction = BattleObservationRules.GetPlayerFaction(state);
+        bool friendly = unit.faction_id == playerFaction;
+        using var grid = new BattleGridService();
+        if (!friendly)
+        {
+            if (BattleObservationRules.ResolveForFaction(state, grid, playerFaction, unit).Kind
+                == BattleObservationKind.LocatedInvisible)
+            {
+                int remaining = unit.ConcealmentState.Observations.TryGetValue(playerFaction, out var memory)
+                    ? Math.Max(memory.SearchLocatedUntilTu - now, 0) : 0;
+                result.Add(new("observation::located", "被定位（隐形）", 1, remaining > 0 ? remaining : -1, false,
+                    "被定位（隐形）：可锁定，视觉攻击承受劣势。"
+                    + (remaining > 0 ? $"搜索定位剩余 {remaining} TU。" : "近身感知定位。")));
+            }
+            return result;
+        }
+
+        void AddSource(BattleConcealmentSource source, string id, string label)
+        {
+            int remaining = Math.Max((source?.ExpiresAtTu ?? now) - now, 0);
+            if (remaining > 0)
+                result.Add(new($"observation::{id}", label, 1, remaining, false, $"{label}：剩余 {remaining} TU。"));
+        }
+        AddSource(unit.ConcealmentState.Hidden, "hidden", "隐匿");
+        AddSource(unit.ConcealmentState.Invisible, "invisible", "隐形");
+        if (unit.ConcealmentState.Invisible?.ExpiresAtTu > now)
+        {
+            var factions = new HashSet<StringName>();
+            foreach (var observer in state.AliveUnits())
+                if (observer.faction_id != unit.faction_id) factions.Add(observer.faction_id);
+            int locatedCount = 0, longestRemaining = 0;
+            foreach (var faction in factions)
+            {
+                if (BattleObservationRules.ResolveForFaction(state, grid, faction, unit).Kind
+                    != BattleObservationKind.LocatedInvisible) continue;
+                locatedCount++;
+                if (unit.ConcealmentState.Observations.TryGetValue(faction, out var memory))
+                    longestRemaining = Math.Max(longestRemaining, memory.SearchLocatedUntilTu - now);
+            }
+            if (locatedCount > 0)
+                result.Add(new("observation::located", "被定位", 1,
+                    longestRemaining > 0 ? longestRemaining : -1, true,
+                    $"被定位：{locatedCount} 个敌方阵营可锁定，仍保持隐形。"
+                    + (longestRemaining > 0 ? $"搜索定位最长剩余 {longestRemaining} TU。" : "近身感知定位。")));
+        }
+        return result;
+    }
+
     private IReadOnlyList<BattleHudStatusEffectSnapshot> BuildHoverStatusEffectSnapshots(
-        BattleUnitState unitState
+        BattleUnitState unitState, BattleState battleState
     )
     {
         var results = new List<BattleHudStatusEffectSnapshot>(
-            BuildStatusEffectSnapshots(unitState)
+            BuildStatusEffectSnapshots(unitState, battleState)
         );
         IReadOnlyList<BattleEquipmentRangedMarkView> marks =
             _context?.CollectEquipmentRangedMarksForTarget(unitState)
@@ -858,6 +936,7 @@ public sealed class BattleHudAdapter : IDisposable
         foreach (BattleUnitState unitState in remainingUnits)
             orderedIds.Add(unitState.unit_id);
 
+        orderedIds.RemoveAll(id => !BattleObservationRules.IsKnownToPlayer(battleState, GetUnit(battleState, id)));
         int totalEntries = Mathf.Min(orderedIds.Count, QUEUE_ENTRY_LIMIT);
         for (int index = 0; index < totalEntries; index++)
         {
@@ -970,7 +1049,7 @@ public sealed class BattleHudAdapter : IDisposable
             combatResources.MovePoints,
             moveMax,
             BuildReactionBudgetSnapshot(unitState),
-            BuildStatusEffectSnapshots(unitState)
+            BuildStatusEffectSnapshots(unitState, battleState)
         );
     }
 
@@ -1338,6 +1417,7 @@ public sealed class BattleHudAdapter : IDisposable
             activeUnit,
             disabledReason
         );
+        string defenseSummary = BattleEquipmentDefensePresentation.BuildSummary(battleState, activeUnit);
         return new BattleHudEquipmentPanelSnapshot(
             title,
             meta,
@@ -1349,6 +1429,7 @@ public sealed class BattleHudAdapter : IDisposable
             slots,
             backpackEntries,
             $"当前行动单位：{activeUnitName}  |  换装消耗 {CHANGE_EQUIPMENT_AP_COST} AP  |  背包装备 {backpackEntries.Count} 件"
+                + (defenseSummary.Length > 0 ? "\n" + defenseSummary : "")
         );
     }
 
@@ -1887,8 +1968,11 @@ public sealed class BattleHudAdapter : IDisposable
         // player picks a target.
         if (activeUnit != null && skillDefinition != null && _context != null)
         {
-            string castBlockReason =
-                _context.GetBattleSkillCastBlockMessage(activeUnit, skillId);
+            using var observationGrid = new BattleGridService();
+            string castBlockReason = BattleEquipmentStealthRules.GetBlockReason(
+                _context.GetBattleState(), observationGrid, activeUnit, skillId);
+            if (string.IsNullOrEmpty(castBlockReason))
+                castBlockReason = _context.GetBattleSkillCastBlockMessage(activeUnit, skillId);
             if (!string.IsNullOrEmpty(castBlockReason))
                 return DisabledSkillSlot(
                     cooldown > 0 ? $"CD {cooldown}" : "不可用",
@@ -2234,6 +2318,12 @@ public sealed class BattleHudAdapter : IDisposable
             );
             detailLines.Add($"暴击门：d{critGateDie}");
         }
+        if (fatePreview.DefenderCriticalDowngradeBasisPoints > 0)
+        {
+            string downgrade = $"目标有 {fatePreview.DefenderCriticalDowngradeBasisPoints / 100.0:0.##}% 概率将暴击降为普通命中";
+            badges.Add(new BattleHudFateBadgeSnapshot("暴击抵御", new StringName("warning"), downgrade));
+            detailLines.Add(downgrade);
+        }
         badges.Add(
             new BattleHudFateBadgeSnapshot(
                 fumbleLowEnd <= 1 ? "大失败 1" : $"大失败 1-{fumbleLowEnd}",
@@ -2481,6 +2571,8 @@ public sealed class BattleHudAdapter : IDisposable
             );
             return $"继续点选目标，还需 {remaining} 个；Esc 取消";
         }
+        if (selectionInfo.SelectionMode == TARGET_SELECTION_NEARBY_UNITS)
+            return "自动选择施法者附近的合格单位并施放；Esc 取消";
         SkillDefinition selectedSkillDefinition = GetSkillDefinition(
             GetSkillDefinitions(),
             selectedSkillId
@@ -2496,7 +2588,7 @@ public sealed class BattleHudAdapter : IDisposable
     internal static IReadOnlyList<string> BuildRecentBattleLogLines(BattleState battleState)
     {
         var lines = new List<string>();
-        StringList logEntries = battleState?.log_entries;
+        IReadOnlyList<string> logEntries = BattleObservedLogProjection.Build(battleState);
         if (logEntries == null)
             return lines;
         var collected = new List<string>();
@@ -2604,6 +2696,7 @@ public sealed class BattleHudAdapter : IDisposable
             skillDefinition,
             skillLevel
         ).GetResourceCostsForTargetSlots(1);
+        costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(activeUnit, skillDefinition.SkillId, costs.ApCost) };
         CombatDirectionalPiercingDefinition piercing =
             skillDefinition.CombatProfile.DirectionalPiercing;
         if (activeUnit == null || piercing == null)
@@ -2723,6 +2816,7 @@ public sealed class BattleHudAdapter : IDisposable
                 unitState != null
                 && unitState.IsAlive()
                 && unitState.OccupiesCoord(coord)
+                && BattleObservationRules.IsKnownToPlayer(battleState, unitState)
             )
                 return unitState;
         }

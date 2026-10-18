@@ -160,4 +160,46 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             ? bindingOrder
             : string.CompareOrdinal(left.AuraId.ToString(), right.AuraId.ToString());
     }
+
+    internal static int ResolveMovingAreaCapacityDelta(
+        BattleState state,
+        BattleUnitState target,
+        BattleGridService grid
+    )
+    {
+        if (state == null || target?.IsAlive() != true || grid == null)
+            return 0;
+        int result = 0;
+        foreach (
+            BattleEquipmentMovingAreaActivationState activation
+            in state.EquipmentMovingAreaState.Activations.Values
+        )
+        {
+            if (activation == null || activation.MovementCapacityDelta >= 0)
+                continue;
+            BattleUnitState source = state.GetUnit(activation.SourceUnitId);
+            if (
+                source?.IsAlive() != true
+                || source.unit_id == target.unit_id
+                || !BattleTargetTeamRules.IsUnitValidForFilter(
+                    source,
+                    target,
+                    activation.TargetTeamFilter
+                )
+                || !BattleEquipmentMovingAreaRules.CoversTarget(
+                    state,
+                    grid,
+                    source,
+                    target,
+                    activation.Radius
+                )
+            )
+            {
+                continue;
+            }
+            // Capacity penalties from moving domains share the same strongest-only rule.
+            result = Math.Min(result, activation.MovementCapacityDelta);
+        }
+        return result;
+    }
 }

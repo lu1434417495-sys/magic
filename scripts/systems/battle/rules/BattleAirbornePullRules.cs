@@ -407,6 +407,7 @@ internal static class BattleAirbornePullRules
         {
             return false;
         }
+        if (BattleEquipmentDefenseRules.ForcedMoveImmune(targetUnit)) return true;
         foreach (BattleStatusEffectState status in targetUnit.GetStatusEffectsTyped())
         {
             if (status?.stacks > 0 && status.forced_move_immune)
@@ -429,6 +430,7 @@ internal static class BattleAirbornePullRules
         {
             return false;
         }
+        if (BattleEquipmentDefenseRules.ForcedMoveImmune(targetUnit.UnsafeUnitForReadOnlyRules)) return true;
         foreach (BattleStatusReadView status in targetUnit.StatusEffects())
         {
             if (status.IsValid && status.Stacks > 0 && status.ForcedMoveImmune)

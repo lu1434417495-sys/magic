@@ -40,6 +40,7 @@ public class BattleAttackCheckPolicyContext
     public int distance { get; set; } = -1;
     public bool force_hit_no_crit { get; set; }
     internal BattleAttackDeliveryKind delivery_kind { get; set; } = BattleAttackDeliveryKind.Unknown;
+    internal BattleAttackActionContext attack_action { get; set; }
     public Vector2I source_coord { get; set; } = new(-1, -1);
     public Vector2I target_coord { get; set; } = new(-1, -1);
     public BattleRepeatAttackStageSpec repeat_stage_spec;

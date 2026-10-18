@@ -141,7 +141,7 @@ public partial class run_titanbow_weapon_ability_regression : LifecycleTestScene
             "eq_titanbow_projection"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, ScalePiercerBindingId, "attack_defense_modifier"),
+            BindingHasActionKind(fixture.Bindings, ScalePiercerBindingId, EquipmentAbilityActionKind.AttackDefenseModifier),
             "穿透鳞甲必须由 attack_defense_modifier action 配置声明。"
         );
         _test.True(
@@ -355,7 +355,7 @@ public partial class run_titanbow_weapon_ability_regression : LifecycleTestScene
     private static bool BindingHasActionKind(
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings,
         StringName bindingId,
-        StringName actionKind
+        EquipmentAbilityActionKind actionKind
     )
     {
         if (bindings == null || !bindings.TryGetValue(bindingId, out var binding))
@@ -384,7 +384,7 @@ public partial class run_titanbow_weapon_ability_regression : LifecycleTestScene
             foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
             {
                 if (
-                    action?.Kind == "attack_roll_bonus"
+                    action?.Kind == EquipmentAbilityActionKind.AttackRollBonus
                     && action.PayloadDefinition is AttackRollBonusActionPayloadDefinition payload
                     && payload.Bonus == expectedBonus
                 )

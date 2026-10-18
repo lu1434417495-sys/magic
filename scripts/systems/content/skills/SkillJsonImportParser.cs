@@ -971,7 +971,7 @@ internal static partial class SkillJsonImportParser
             combat,
             new[]
             {
-                "excluded_target_creature_type_tags", "weapon_range_policy",
+                "excluded_target_creature_type_tags", "required_target_creature_type_tags", "weapon_range_policy",
                 "pending_cast_binding_mode", "attack_resolution_mode",
                 "attack_defense_mode", "mastery_trigger_mode", "mastery_amount_mode",
                 "mastery_base_amount", "spell_fate_mode", "spell_critical_mode",

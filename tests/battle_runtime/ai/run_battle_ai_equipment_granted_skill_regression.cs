@@ -221,7 +221,8 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
 
         BattleAvailableSkillEntry readyEntry = FindEquipmentSkillEntry(fixture);
         _test.True(
-            EquipmentAbilityUsageRuntime.TryCommitUsage(fixture.Actor, readyEntry, worldStep: 0),
+            EquipmentAbilityUsageRuntime.TryCommitUsage(
+                fixture.Actor, readyEntry, worldStep: 0, fixture.State),
             "fixture 装备技能首次使用应能提交统一 usage。"
         );
         fixture.Actor.ResetPerTurnCharges();
@@ -562,13 +563,13 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
                             new()
                             {
                                 ConditionId = "fixture_hp_gate",
-                                Kind = "compare_fact",
+                                Kind = EquipmentAbilityConditionKind.CompareFact,
                                 PayloadDefinition = new CompareFactConditionPayloadDefinition
                                 {
                                     Left = new EquipmentAbilityFactQueryDefinition
                                     {
                                         QueryKind = "fact",
-                                        FactId = "hp_percent_bp",
+                                        FactId = EquipmentAbilityFactKind.HpPercentBp,
                                         Subject = "source",
                                         ValueKind = "int",
                                     },

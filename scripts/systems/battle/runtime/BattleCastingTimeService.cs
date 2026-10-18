@@ -155,6 +155,8 @@ internal sealed class BattleCastingTimeService
             return true;
         }
 
+        runtime.OnStealthSkillCommitted(activeUnit, skillDefinition, batch);
+        transaction.AmbushPlan = runtime._attackActionCoordinator.CurrentRootDamageState?.GetAmbushPlan(activeUnit.unit_id)?.Clone();
         runtime.FaceCommittedSkill(activeUnit, command, batch, skillDefinition, payloadCastVariantDefinition);
 
         if (
@@ -284,6 +286,8 @@ internal sealed class BattleCastingTimeService
             return true;
         }
 
+        runtime.OnStealthSkillCommitted(activeUnit, skillDefinition, batch);
+        transaction.AmbushPlan = runtime._attackActionCoordinator.CurrentRootDamageState?.GetAmbushPlan(activeUnit.unit_id)?.Clone();
         BattlePendingCastState pendingCast = new()
         {
             SourceUnitId = activeUnit.unit_id,

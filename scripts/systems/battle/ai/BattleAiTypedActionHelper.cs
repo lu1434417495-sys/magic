@@ -57,6 +57,11 @@ internal sealed class BattleAiTypedActionHelper
         );
         if (skillDefinition?.CombatProfile == null)
             return false;
+        if (
+            skillDefinition.CombatProfile.TargetSelectionModeKind
+            == BattleTargetSelectionMode.NearbyUnits
+        )
+            return true;
         // Ranged equipment passives are carried by the canonical preview even when
         // no optional volley is selected. Compare ordinary and augmented candidates
         // using that same projection, including multi-unit weapon-damage variants.
@@ -78,6 +83,7 @@ internal sealed class BattleAiTypedActionHelper
             || skillDefinition.CombatProfile.LineThroughAttack != null
             || skillDefinition.CombatProfile.SequentialLineHit != null
             || skillDefinition.CombatProfile.ExcludedTargetCreatureTypeTags.Count > 0
+            || skillDefinition.CombatProfile.RequiredTargetCreatureTypeTags.Count > 0
         )
             return true;
         // Single-unit damage candidates need canonical hit facts before scoring. The canonical
@@ -292,7 +298,52 @@ internal sealed class BattleAiTypedActionHelper
             sorted.Remove(objectiveTarget);
             sorted.Insert(0, objectiveTarget);
         }
+        BattleUnitState commandedSummonTarget = ResolveCommandedSummonTarget(
+            context,
+            actor,
+            sorted
+        );
+        if (commandedSummonTarget != null)
+        {
+            sorted.Remove(commandedSummonTarget);
+            sorted.Insert(0, commandedSummonTarget);
+        }
         return sorted;
+    }
+
+    private static BattleUnitState ResolveCommandedSummonTarget(
+        BattleAiContext context,
+        BattleUnitState actor,
+        IReadOnlyList<BattleUnitState> candidates
+    )
+    {
+        StringName targetUnitId = actor?.ai_blackboard?.summon_command_target_unit_id ?? "";
+        if (
+            actor?.ai_blackboard?.summoned != true
+            || targetUnitId == ""
+            || context?.state == null
+            || context.grid_service == null
+        )
+        {
+            return null;
+        }
+        foreach (BattleUnitState candidate in candidates ?? Array.Empty<BattleUnitState>())
+        {
+            if (
+                candidate?.unit_id == targetUnitId
+                && candidate.IsAlive()
+                && BattleObservationRules.CanTarget(
+                    context.state,
+                    context.grid_service,
+                    actor,
+                    candidate
+                )
+            )
+            {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private static BattleUnitState ResolvePriorityObjectiveTarget(

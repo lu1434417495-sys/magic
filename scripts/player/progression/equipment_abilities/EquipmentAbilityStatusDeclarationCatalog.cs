@@ -80,6 +80,14 @@ internal static class EquipmentAbilityStatusDeclarationCatalog
             Add(result, effect.SaveFailureStatusId);
             Add(result, effect.RepeatHitStatusId);
             Add(result, effect.TerminationStatusId);
+            foreach (
+                CombatAdditionalStatusApplicationDefinition additional
+                in effect.AdditionalStatusApplications
+                    ?? Array.Empty<CombatAdditionalStatusApplicationDefinition>()
+            )
+            {
+                Add(result, additional?.StatusId ?? "");
+            }
         }
     }
 
@@ -113,6 +121,19 @@ internal static class EquipmentAbilityStatusDeclarationCatalog
                 }
                 foreach (EquipmentWorldEffectImportModel worldEffect in binding.world_effects)
                     CollectActionStatusDeclarations(result, worldEffect?.actions);
+                foreach (EquipmentDefenseProfileImportModel defenseProfile in
+                    binding.defense_profiles ?? Array.Empty<EquipmentDefenseProfileImportModel>())
+                {
+                    switch (defenseProfile)
+                    {
+                        case EquipmentTemporaryAllyDefenseImportModel temporaryDefense:
+                            Add(result, temporaryDefense.status_id);
+                            break;
+                        case EquipmentTemporaryAllyRallyImportModel temporaryRally:
+                            Add(result, temporaryRally.status_id);
+                            break;
+                    }
+                }
                 foreach (
                     EquipmentFatalInterceptImportModel fatalIntercept
                     in binding.fatal_intercepts
@@ -120,6 +141,14 @@ internal static class EquipmentAbilityStatusDeclarationCatalog
                 )
                 {
                     CollectActionStatusDeclarations(result, fatalIntercept?.success_actions);
+                }
+                foreach (
+                    EquipmentMovingAreaImportModel movingArea
+                    in binding.moving_areas ?? Array.Empty<EquipmentMovingAreaImportModel>()
+                )
+                {
+                    Add(result, movingArea?.activated_source_status_id ?? "");
+                    Add(result, movingArea?.save_failure_status_id ?? "");
                 }
             }
         }

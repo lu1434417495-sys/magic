@@ -187,7 +187,9 @@ internal sealed class BattleAiActionAssembler
             BattleAiSkillAffordanceRecord record = _classifier.ClassifySkill(
                 definition,
                 entry.SkillLevel,
-                skillCatalog
+                skillCatalog,
+                unitState,
+                equipmentAbilityBindings
             );
             if (record.skill_id == "")
                 record.skill_id = skillId;
@@ -338,7 +340,7 @@ internal sealed class BattleAiActionAssembler
             ),
             _ => null,
         };
-        return ApplySlotOverrides(action, slot, stateActions);
+        return ApplySlotOverrides(action, slot, stateActions, skillDefinition);
     }
 
     private static UseUnitSkillActionDefinition BuildUnitAction(
@@ -357,16 +359,10 @@ internal sealed class BattleAiActionAssembler
             EnemyAiActionFamily.UseMultiUnitSkill,
             EnemyAiDistanceReference.TargetUnit
         );
-        StringName targetSelector =
-            skillDefinition?.CombatProfile?.TargetSelectionModeKind
-                == BattleTargetSelectionMode.Self
-            || skillDefinition?.CombatProfile?.TargetFilterKind
-                == BattleTargetFilter.Self
-                ? EnemyAiTargetSelectorRules.Self
-                : ResolveTargetSelector(
-                    stateActions,
-                    EnemyAiTargetSelectorRules.NearestEnemy
-                );
+        StringName targetSelector = ResolveUnitTargetSelector(
+            stateActions,
+            skillDefinition
+        );
         return new UseUnitSkillActionDefinition(
             actionId,
             ResolveGeneratedScoreBucketId(stateActions, EnemyAiActionFamily.UseUnitSkill),
@@ -662,7 +658,8 @@ internal sealed class BattleAiActionAssembler
     private static EnemyAiActionDefinition ApplySlotOverrides(
         EnemyAiActionDefinition action,
         EnemyAiGenerationSlotDefinition slot,
-        IReadOnlyList<EnemyAiActionDefinition> stateActions
+        IReadOnlyList<EnemyAiActionDefinition> stateActions,
+        SkillDefinition skillDefinition
     )
     {
         if (action == null || slot == null)
@@ -690,9 +687,16 @@ internal sealed class BattleAiActionAssembler
             actionIntent = template.ActionIntent;
 
         StringName targetSelector = GetTargetSelector(action);
-        if (slot.TargetSelector != "")
+        if (
+            slot.TargetSelector != ""
+            && IsTargetSelectorCompatible(skillDefinition, slot.TargetSelector)
+        )
             targetSelector = slot.TargetSelector;
-        else if (template != null && GetTargetSelector(template) != "")
+        else if (
+            template != null
+            && GetTargetSelector(template) != ""
+            && IsTargetSelectorCompatible(skillDefinition, GetTargetSelector(template))
+        )
             targetSelector = GetTargetSelector(template);
 
         int desiredMinDistance = GetDesiredMinDistance(action, -1);
@@ -885,6 +889,60 @@ internal sealed class BattleAiActionAssembler
                 return selector;
         }
         return fallback;
+    }
+
+    private static StringName ResolveUnitTargetSelector(
+        IReadOnlyList<EnemyAiActionDefinition> stateActions,
+        SkillDefinition skillDefinition
+    )
+    {
+        BattleTargetFilter filter =
+            skillDefinition?.CombatProfile?.TargetFilterKind ?? BattleTargetFilter.Any;
+        if (
+            skillDefinition?.CombatProfile?.TargetSelectionModeKind
+                == BattleTargetSelectionMode.Self
+            || filter == BattleTargetFilter.Self
+        )
+        {
+            return EnemyAiTargetSelectorRules.Self;
+        }
+
+        StringName fallback = filter == BattleTargetFilter.Ally
+            ? EnemyAiTargetSelectorRules.NearestAlly
+            : EnemyAiTargetSelectorRules.NearestEnemy;
+        foreach (EnemyAiActionDefinition action in stateActions ?? Array.Empty<EnemyAiActionDefinition>())
+        {
+            StringName selector = GetTargetSelector(action);
+            if (selector != "" && IsTargetSelectorCompatible(skillDefinition, selector))
+            {
+                return selector;
+            }
+        }
+        return fallback;
+    }
+
+    private static bool IsTargetSelectorCompatible(
+        SkillDefinition skillDefinition,
+        StringName selector
+    )
+    {
+        if (skillDefinition?.CombatProfile?.TargetModeKind != BattleTargetMode.Unit)
+        {
+            return true;
+        }
+        EnemyAiTargetSelector selectorKind = EnemyAiTargetSelectorRules.ToKind(selector);
+        return skillDefinition.CombatProfile.TargetFilterKind switch
+        {
+            BattleTargetFilter.Self => selectorKind == EnemyAiTargetSelector.Self,
+            BattleTargetFilter.Ally => selectorKind is EnemyAiTargetSelector.NearestAlly
+                or EnemyAiTargetSelector.LowestHpAlly,
+            BattleTargetFilter.Enemy => selectorKind is EnemyAiTargetSelector.NearestEnemy
+                or EnemyAiTargetSelector.LowestHpEnemy
+                or EnemyAiTargetSelector.NearestRoleThreatEnemy,
+            BattleTargetFilter.Any => selectorKind is not EnemyAiTargetSelector.Unknown
+                and not EnemyAiTargetSelector.None,
+            _ => true,
+        };
     }
 
     private static StringName ResolveGeneratedActionIntent(

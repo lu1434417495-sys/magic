@@ -23,6 +23,8 @@ public partial class run_equipment_ability_content_registry_regression : Lifecyc
             TestIncompleteContextFailsClosed();
             TestFailedRebuildKeepsLastSuccessfulSnapshot();
             TestRuntimeVocabularyFailsClosed();
+            TestFailedSaveRerollModifierProjectsAndValidates();
+            TestCheckAuraAndTemporaryHpContractsFailClosed();
             TestWindupSkillContextSurvivesStatusExpansion();
             TestImmediateWeaponAttackRequiresWeaponDefinitionAfterJsonImport();
         }
@@ -43,7 +45,7 @@ public partial class run_equipment_ability_content_registry_regression : Lifecyc
             registry.GetActionHandlerSpecsTyped();
 
         _test.Eq(conditions.Count, 3, "registry exposes the three closed condition handlers");
-        _test.Eq(actions.Count, 27, "registry exposes the 27 executable action handlers");
+        _test.Eq(actions.Count, 28, "registry exposes the 28 executable action handlers");
         _test.False(actions.ContainsKey("grant_skill"), "grant_skill has no runtime handler");
         _test.True(conditions.ContainsKey("compare_fact"), "compare_fact remains registered");
         _test.True(actions.ContainsKey("trigger_skill"), "trigger_skill remains registered");
@@ -192,6 +194,73 @@ public partial class run_equipment_ability_content_registry_regression : Lifecyc
         AssertError(fact.Errors, "EQA_FACT_ID_UNKNOWN", ".fact_id");
     }
 
+    private void TestFailedSaveRerollModifierProjectsAndValidates()
+    {
+        var reroll = new EquipmentSaveModifierImportModel
+        {
+            modifier_id = "oath_review",
+            source_team_filter = "any",
+            reroll_on_failure = true,
+            priority = 100,
+            usage_period = "per_battle",
+            max_uses = 1,
+        };
+        string json = EquipmentAbilityImportCanonicalJson.WriteDocument(
+            "save-reroll-test",
+            new[] { BuildPack(saveModifier: reroll) }
+        );
+        using var registry = new EquipmentAbilityContentRegistry();
+        EquipmentAbilityRegistryBuildResult result = registry.RebuildFromJson(
+            "memory://save-reroll-test",
+            new FakeSourceReader(new ContentJsonSourceText("save-reroll.json", json)),
+            BuildValidationContext()
+        );
+        _test.True(result.Success, $"failed-save reroll JSON should rebuild: {Format(result.Errors)}");
+        EquipmentSaveModifierDefinition definition = registry
+            .GetBindingDefinitionsTyped()["binding.weapon.flame"]
+            .SaveModifiers.Single();
+        _test.True(definition.RerollOnFailure, "reroll_on_failure should reach the immutable definition.");
+        _test.False(definition.GrantAdvantage, "Failed-save reroll should remain distinct from pre-roll advantage.");
+        _test.Eq(definition.Priority, 100, "Reroll priority should survive JSON projection.");
+        _test.Eq(definition.UsagePeriod, EquipmentAbilityUsagePeriodKind.PerBattle, "Reroll usage should remain per battle.");
+        _test.Eq(definition.MaxUses, 1, "Reroll should retain its single use.");
+
+        EquipmentAbilityRegistryBuildResult conflicting = registry.Rebuild(
+            new[]
+            {
+                BuildPack(saveModifier: new EquipmentSaveModifierImportModel
+                {
+                    modifier_id = "conflicting_save_modifier",
+                    source_team_filter = "any",
+                    grant_advantage = true,
+                    reroll_on_failure = true,
+                    usage_period = "per_battle",
+                    max_uses = 1,
+                }),
+            },
+            BuildValidationContext()
+        );
+        _test.False(conflicting.Success, "A save modifier cannot grant advantage and reroll the same save.");
+        AssertError(conflicting.Errors, "EQA_CHARGE_PROFILE_INVALID", "save_modifiers");
+
+        EquipmentAbilityRegistryBuildResult unlimited = registry.Rebuild(
+            new[]
+            {
+                BuildPack(saveModifier: new EquipmentSaveModifierImportModel
+                {
+                    modifier_id = "unlimited_save_reroll",
+                    source_team_filter = "any",
+                    reroll_on_failure = true,
+                    usage_period = "",
+                    max_uses = 0,
+                }),
+            },
+            BuildValidationContext()
+        );
+        _test.False(unlimited.Success, "An automatic failed-save reroll must have a limited usage period.");
+        AssertError(unlimited.Errors, "EQA_CHARGE_PROFILE_INVALID", "save_modifiers");
+    }
+
     private void TestWindupSkillContextSurvivesStatusExpansion()
     {
         EquipmentAbilityActionImportModel action = new()
@@ -230,7 +299,7 @@ public partial class run_equipment_ability_content_registry_regression : Lifecyc
             },
         };
         string json = EquipmentAbilityImportCanonicalJson.WriteDocument(
-            "immediate-weapon-test", new[] { BuildPack(action: action) }
+            "immediate-weapon-test", new[] { BuildPack(trigger: "on_kill", timing: "after_kill", action: action) }
         );
         foreach (bool hasWeaponDamage in new[] { false, true })
         {
@@ -259,12 +328,53 @@ public partial class run_equipment_ability_content_registry_regression : Lifecyc
         }
     }
 
+    private void TestCheckAuraAndTemporaryHpContractsFailClosed()
+    {
+        var auraCases = new (EquipmentCheckAuraImportModel Value, bool Valid)[]
+        {
+            (new() { aura_id = "aura", replacement_group_id = "blessing", radius = 2, attack_bonus = 1 }, true),
+            (new() { aura_id = "aura", replacement_group_id = "blessing", radius = -1, attack_bonus = 1 }, false),
+            (new() { aura_id = "aura", replacement_group_id = "", radius = 2, attack_bonus = 1 }, false),
+            (new() { aura_id = "aura", replacement_group_id = "blessing", radius = 2 }, false),
+            (new() { aura_id = "aura", replacement_group_id = "blessing", radius = 2, attack_bonus = 1, self_only = true }, false),
+            (new() { aura_id = "aura", replacement_group_id = "blessing", radius = 2, attack_bonus = 1, save_tags = new[] { "frightened" } }, false),
+            (new() { aura_id = "aura", replacement_group_id = "blessing", radius = 2, attack_bonus = 1, attack_target_creature_tags = new[] { "undead", "undead" } }, false),
+        };
+        using var registry = new EquipmentAbilityContentRegistry();
+        foreach (var entry in auraCases)
+        {
+            var result = registry.Rebuild(new[] { BuildPack(aura: entry.Value) }, BuildValidationContext());
+            _test.Eq(result.Success, entry.Valid, $"Aura validation: {Format(result.Errors)}");
+            if (!entry.Valid) AssertError(result.Errors, "EQA_CHECK_AURA_INVALID", ".check_auras");
+        }
+        foreach (string fault in new[] { "valid", "zero_threshold", "negative_radius", "zero_targets", "reverse_clamp", "bad_trigger", "wrong_period_scope" })
+        {
+            var profile = new EquipmentTemporaryHitPointImportModel
+            {
+                profile_id = "rescue", trigger = fault == "bad_trigger" ? "future_trigger" : "damage_threshold",
+                replacement_group_id = "rescue", radius = fault == "negative_radius" ? -1 : 2,
+                max_targets = fault == "zero_targets" ? 0 : 4,
+                threshold_percent = fault == "zero_threshold" ? 0 : 40, target_max_hp_percent = 20,
+                minimum = 40, maximum = fault == "reverse_clamp" ? 20 : 120, duration_tu = 180,
+                usage_key = "rescue", usage_period = "per_world_day", max_uses = 1,
+                per_battle_scope_id = fault == "wrong_period_scope" ? "set_scope" : "",
+            };
+            var result = registry.Rebuild(new[] { BuildPack(temporaryHp: profile) }, BuildValidationContext());
+            _test.Eq(result.Success, fault == "valid", $"Temporary HP validation {fault}: {Format(result.Errors)}");
+            if (fault != "valid") AssertError(result.Errors, "EQA_TEMPORARY_HP_INVALID", ".temporary_hit_points");
+        }
+    }
+
     private static EquipmentAbilityContentPackImportModel BuildPack(
         string traitId = TraitId,
         string trigger = "on_hit",
+        string timing = "after_hit",
         string actionKind = "add_damage_dice",
         EquipmentAbilityActionImportModel? action = null,
-        EquipmentAbilityConditionGroupImportModel? conditionGroup = null
+        EquipmentAbilityConditionGroupImportModel? conditionGroup = null,
+        EquipmentSaveModifierImportModel? saveModifier = null,
+        EquipmentCheckAuraImportModel? aura = null,
+        EquipmentTemporaryHitPointImportModel? temporaryHp = null
     )
     {
         EquipmentAbilityActionImportModel resolvedAction = action
@@ -307,13 +417,18 @@ public partial class run_equipment_ability_content_registry_regression : Lifecyc
                     required_trait_categories = new[] { "weapon_feat" },
                     required_item_tags = new[] { "blade" },
                     supported_equipment_type_ids = new[] { "weapon" },
+                    check_auras = aura == null ? Array.Empty<EquipmentCheckAuraImportModel>() : new[] { aura },
+                    temporary_hit_points = temporaryHp == null ? Array.Empty<EquipmentTemporaryHitPointImportModel>() : new[] { temporaryHp },
+                    save_modifiers = saveModifier == null
+                        ? Array.Empty<EquipmentSaveModifierImportModel>()
+                        : new[] { saveModifier },
                     reactions = new[]
                     {
                         new EquipmentAbilityReactionImportModel
                         {
                             reaction_id = "reaction.on_hit",
                             trigger = trigger,
-                            timing = "after_hit",
+                            timing = timing,
                             condition_group = conditionGroup!,
                             actions = new[] { resolvedAction },
                         },

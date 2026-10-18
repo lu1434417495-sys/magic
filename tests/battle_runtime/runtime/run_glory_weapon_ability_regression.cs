@@ -262,7 +262,7 @@ public partial class run_glory_weapon_ability_regression : LifecycleTestSceneTre
     private static void AssertCurtainCallPayload(EquipmentAbilityBindingDefinition binding)
     {
         EquipmentAbilityActionDefinition action = binding?.Reactions?[0]?.Actions?[0];
-        if (action?.Kind != new StringName("immediate_weapon_attack"))
+        if (action?.Kind != EquipmentAbilityActionKind.ImmediateWeaponAttack)
             throw new InvalidOperationException("谢幕斩 action kind 应为 immediate_weapon_attack。");
     }
 
@@ -270,13 +270,13 @@ public partial class run_glory_weapon_ability_regression : LifecycleTestSceneTre
     {
         IReadOnlyList<EquipmentAbilityActionDefinition> actions =
             binding?.Reactions?[0]?.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>();
-        if (actions.Count != 1 || actions[0]?.Kind != new StringName("attack_roll_bonus"))
+        if (actions.Count != 1 || actions[0]?.Kind != EquipmentAbilityActionKind.AttackRollBonus)
             throw new InvalidOperationException("孤独之暗 before-hit 应配置 attack_roll_bonus。");
         IReadOnlyList<EquipmentAbilityActionDefinition> damageActions =
             binding?.Reactions?.Count > 1
                 ? binding.Reactions[1]?.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>()
                 : Array.Empty<EquipmentAbilityActionDefinition>();
-        if (damageActions.Count != 1 || damageActions[0]?.Kind != new StringName("add_damage_dice"))
+        if (damageActions.Count != 1 || damageActions[0]?.Kind != EquipmentAbilityActionKind.AddDamageDice)
             throw new InvalidOperationException("孤独之暗 after-hit 应配置可扣减的 add_damage_dice。");
         if (damageActions[0]?.PayloadDefinition is not AddDamageDiceActionPayloadDefinition dice)
             throw new InvalidOperationException("孤独之暗 damage action 应投影为 add_damage_dice payload。");

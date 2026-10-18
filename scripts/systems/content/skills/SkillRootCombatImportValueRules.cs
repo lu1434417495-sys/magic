@@ -15,6 +15,7 @@ internal static class SkillRootCombatImportValueRules
             case "non_weapon": result = BattleSpellAttackDeliveryKind.NonWeapon; return true;
             case "projectile_spell": result = BattleSpellAttackDeliveryKind.ProjectileSpell; return true;
             case "ranged_weapon": result = BattleSpellAttackDeliveryKind.RangedWeapon; return true;
+            case "melee_weapon": result = BattleSpellAttackDeliveryKind.MeleeWeapon; return true;
             default: result = default; return false;
         }
     }
@@ -24,6 +25,7 @@ internal static class SkillRootCombatImportValueRules
         BattleSpellAttackDeliveryKind.NonWeapon => "non_weapon",
         BattleSpellAttackDeliveryKind.ProjectileSpell => "projectile_spell",
         BattleSpellAttackDeliveryKind.RangedWeapon => "ranged_weapon",
+        BattleSpellAttackDeliveryKind.MeleeWeapon => "melee_weapon",
         _ => throw Unknown(value),
     };
 
@@ -369,6 +371,7 @@ internal static class SkillRootCombatImportValueRules
         {
             case "single_unit": result = CombatTargetSelectionImportKind.SingleUnit; return true;
             case "multi_unit": result = CombatTargetSelectionImportKind.MultiUnit; return true;
+            case "nearby_units": result = CombatTargetSelectionImportKind.NearbyUnits; return true;
             case "random_chain": result = CombatTargetSelectionImportKind.RandomChain; return true;
             case "self": result = CombatTargetSelectionImportKind.Self; return true;
             case "single_coord": result = CombatTargetSelectionImportKind.SingleCoord; return true;
@@ -599,6 +602,7 @@ internal static class SkillRootCombatImportValueRules
     {
         CombatTargetSelectionImportKind.SingleUnit => "single_unit",
         CombatTargetSelectionImportKind.MultiUnit => "multi_unit",
+        CombatTargetSelectionImportKind.NearbyUnits => "nearby_units",
         CombatTargetSelectionImportKind.RandomChain => "random_chain",
         CombatTargetSelectionImportKind.Self => "self",
         CombatTargetSelectionImportKind.SingleCoord => "single_coord",
@@ -724,7 +728,7 @@ internal sealed class SkillGroundPresentationStyleSchemaValues : IContentJsonSch
 internal sealed class SkillAttackDeliveryKindSchemaValues : IContentJsonSchemaStableStringValues
 {
     public IReadOnlyList<string> Values { get; } = SkillRootCombatSchemaValues.Of(
-        "non_weapon", "projectile_spell", "ranged_weapon"
+        "non_weapon", "projectile_spell", "ranged_weapon", "melee_weapon"
     );
 }
 
@@ -808,7 +812,7 @@ internal sealed class SkillBaseProjectileSchemaValues : IContentJsonSchemaStable
 
 internal sealed class SkillTargetSelectionSchemaValues : IContentJsonSchemaStableStringValues
 {
-    public IReadOnlyList<string> Values { get; } = SkillRootCombatSchemaValues.Of("single_unit", "multi_unit", "random_chain", "self", "single_coord", "coord_pair");
+    public IReadOnlyList<string> Values { get; } = SkillRootCombatSchemaValues.Of("single_unit", "multi_unit", "nearby_units", "random_chain", "self", "single_coord", "coord_pair");
 }
 
 internal sealed class SkillUnitTargetResolutionSchemaValues : IContentJsonSchemaStableStringValues

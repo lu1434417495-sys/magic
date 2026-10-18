@@ -56,6 +56,9 @@ internal sealed class BattleEffectOrigin
             canTriggerReactions: true
         );
 
+    internal static BattleEffectOrigin OpportunityAttack() =>
+        new("opportunity_attack", canTriggerContingencies: true, canTriggerReactions: true);
+
     internal static BattleEffectOrigin EquipmentAbility() =>
         new("equipment_ability", canTriggerContingencies: false, canTriggerReactions: true);
 

@@ -549,6 +549,7 @@ public partial class BattleAiScoreService
         if (hasBeneficialEnemyEffect)
         {
             scoreInput.effective_target_count += 1;
+            scoreInput.CountedEffectiveTargetIdsTyped.Add(targetUnit.unit_id);
         }
         scoreInput.hit_payoff_score += estimatedDamage * _scoreProfile.DamageWeight;
         scoreInput.hit_payoff_score -= estimatedHealing * _scoreProfile.HealWeight;
@@ -617,7 +618,8 @@ public partial class BattleAiScoreService
         int hitCount = 1,
         bool isChainTarget = false,
         SkillDefinition skillDefinition = null,
-        BattleUnitState sourceUnitOverride = null
+        BattleUnitState sourceUnitOverride = null,
+        BattleEquipmentDefenseUnitProjection defenseProjection = null
     )
     {
         using BattleAiTraceSpan trace = new("_populate_target_effect_metrics");
@@ -629,7 +631,8 @@ public partial class BattleAiScoreService
             hitCount,
             isChainTarget,
             skillDefinition,
-            sourceUnitOverride
+            sourceUnitOverride,
+            defenseProjection
         );
     }
 
@@ -704,11 +707,16 @@ public partial class BattleAiScoreService
 
             int payoffBefore = scoreInput.hit_payoff_score;
             int effectiveTargetsBefore = scoreInput.effective_target_count;
+            bool effectiveTargetTrackedBefore =
+                scoreInput.CountedEffectiveTargetIdsTyped.Contains(targetUnit.unit_id);
             if (targetUnit.faction_id == actor.faction_id)
             {
                 scoreInput.estimated_ally_damage += incrementalDamage;
                 if (!wasPlannedTarget)
+                {
                     scoreInput.ally_target_count += 1;
+                    scoreInput.CountedAllyTargetIdsTyped.Add(targetUnit.unit_id);
+                }
                 PopulateAllyTargetPayoff(
                     scoreInput,
                     targetUnit,
@@ -756,7 +764,15 @@ public partial class BattleAiScoreService
                 );
             }
             if (wasPlannedTarget)
+            {
                 scoreInput.effective_target_count = effectiveTargetsBefore;
+                if (!effectiveTargetTrackedBefore)
+                {
+                    scoreInput.CountedEffectiveTargetIdsTyped.Remove(
+                        targetUnit.unit_id
+                    );
+                }
+            }
             scoreInput.hit_payoff_score = payoffBefore + RoundToInt(
                 (scoreInput.hit_payoff_score - payoffBefore)
                     * (double)payoffProbabilityBasisPoints
@@ -795,7 +811,8 @@ public partial class BattleAiScoreService
         int hitCount = 1,
         bool isChainTarget = false,
         SkillDefinition skillDefinition = null,
-        BattleUnitState sourceUnitOverride = null
+        BattleUnitState sourceUnitOverride = null,
+        BattleEquipmentDefenseUnitProjection defenseProjection = null
     )
     {
         BattleUnitState actor = sourceUnitOverride ?? ContextUnitState(context);
@@ -826,7 +843,8 @@ public partial class BattleAiScoreService
             actor,
             targetUnit,
             effectDefinitions,
-            hitCount
+            hitCount,
+            defenseProjection
         );
         if (scoreInput.EquipmentMeleeProjectionSource != null && targetMetrics.EquipmentMeleeSourceAfter != null)
             scoreInput.EquipmentMeleeProjectionSource = targetMetrics.EquipmentMeleeSourceAfter;
@@ -909,6 +927,7 @@ public partial class BattleAiScoreService
         if (isAlly)
         {
             scoreInput.ally_target_count += 1;
+            scoreInput.CountedAllyTargetIdsTyped.Add(targetUnit.unit_id);
             scoreInput.estimated_ally_damage += estimatedDamage;
             scoreInput.estimated_ally_healing += estimatedHealing;
             scoreInput.estimated_ally_shield_gain_basis_points +=
@@ -976,6 +995,7 @@ public partial class BattleAiScoreService
         if (hasAllyBenefit)
         {
             scoreInput.effective_target_count += 1;
+            scoreInput.CountedEffectiveTargetIdsTyped.Add(targetUnit.unit_id);
             scoreInput.hit_payoff_score += estimatedHealing * _scoreProfile.HealWeight;
             scoreInput.hit_payoff_score += (int)Math.Clamp(
                 (long)estimatedShieldGainBasisPoints * _scoreProfile.HealWeight / 10000L,
@@ -1028,12 +1048,17 @@ public partial class BattleAiScoreService
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
-        int hitCount = 1
+        int hitCount = 1,
+        BattleEquipmentDefenseUnitProjection defenseProjection = null
     )
     {
         using BattleAiTraceSpan trace = new("_build_target_effect_metrics");
         TargetEffectMetrics result;
-        if (_decisionScopeActive && sourceUnit?.EquipmentChargeState.CurrentCommand == null)
+        if (
+            defenseProjection == null
+            && _decisionScopeActive
+            && sourceUnit?.EquipmentChargeState.CurrentCommand == null
+        )
         {
             TargetEffectMetricsCacheKey cacheKey = BuildTargetEffectMetricsCacheKey(
                 context,
@@ -1053,7 +1078,8 @@ public partial class BattleAiScoreService
                 sourceUnit,
                 targetUnit,
                 effectDefinitions,
-                hitCount
+                hitCount,
+                defenseProjection
             );
             _targetEffectMetricsCache[cacheKey] = result.Clone();
         }
@@ -1065,7 +1091,8 @@ public partial class BattleAiScoreService
                 sourceUnit,
                 targetUnit,
                 effectDefinitions,
-                hitCount
+                hitCount,
+                defenseProjection
             );
         }
         return result;
@@ -1135,6 +1162,7 @@ public partial class BattleAiScoreService
                 hash = hash * 31 + (effectDefinition?.TickIntervalTu ?? 0);
                 hash = hash * 31 + (effectDefinition?.HealToHpPercentFloor ?? 0);
                 hash = hash * 31 + (effectDefinition?.HealMissingHpPercent ?? 0);
+                hash = hash * 31 + (effectDefinition?.HealMaxHpPercent ?? 0);
                 hash = hash * 31 + (effectDefinition?.MaxAffectedTargets ?? 0);
                 hash = hash * 31 + (effectDefinition?.ExcludeSource == true ? 1 : 0);
                 hash = hash * 31 + ProgressionDataUtils.to_string_name(
@@ -1340,7 +1368,8 @@ public partial class BattleAiScoreService
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
-        int hitCount = 1
+        int hitCount = 1,
+        BattleEquipmentDefenseUnitProjection defenseProjection = null
     )
     {
         var metrics = new TargetEffectMetrics();
@@ -1348,6 +1377,8 @@ public partial class BattleAiScoreService
         {
             return metrics;
         }
+        if (defenseProjection?.SuppressedByDefense == true && defenseProjection.ResolvedAttackOccurrences == 0)
+            return metrics;
         var damageEffects = new List<CombatEffectDefinition>();
         BattleDamagePreviewWorkingSet advanceWorkingSet = null;
         BattleDamagePreviewWorkingSet advanceMinimumSet = null;
@@ -1393,7 +1424,8 @@ public partial class BattleAiScoreService
                     metrics.Damage += advance.HpDamage;
                     metrics.PostSaveDamage += advance.IncomingDamage;
                     metrics.RetimedDamage += advance.HpDamage;
-                    metrics.ShieldAbsorbed += advance.ShieldAbsorbed;
+                    metrics.ShieldAbsorbed +=
+                        advance.ShieldAbsorbed + advance.TemporaryHpAbsorbed;
                     var minimum = advanceResolver.PreviewStatusTickAdvanceOnWorkingSetTyped(
                         advanceMinimumSet, effectDefinition, BattleStatusTickAdvancePreviewMode.Minimum);
                     metrics.StableLethal |= minimum.TargetDefeated && minimum.HpDamage > 0;
@@ -1690,18 +1722,23 @@ public partial class BattleAiScoreService
         }
         if (damageEffects.Count > 0)
         {
-            DamageEstimateResult estimateResult = EstimateDamageForTargetResult(
-                sourceUnit,
-                RepeatEffectDefinitions(damageEffects, hitCount),
-                targetUnit,
-                ResolveSkillId(skillDefinition),
-                ContextState(context)
-            );
+            DamageEstimateResult estimateResult = defenseProjection == null
+                ? EstimateDamageForTargetResult(
+                    sourceUnit,
+                    RepeatEffectDefinitions(damageEffects, hitCount),
+                    targetUnit,
+                    ResolveSkillId(skillDefinition),
+                    ContextState(context)
+                )
+                : BuildEquipmentDefenseDirectDamageEstimate(defenseProjection);
             metrics.EquipmentMeleeSourceAfter = estimateResult.EquipmentMeleeSourceAfter;
+            metrics.HarmfulControlProbabilityBasisPoints += estimateResult.EquipmentHarmfulStatusProbabilityBasisPoints;
+            metrics.Healing += estimateResult.EquipmentRecoveryHealing;
             int damage = estimateResult.Damage;
             metrics.Damage += damage;
             metrics.PostSaveDamage += estimateResult.PostSaveDamage;
-            metrics.ShieldAbsorbed += estimateResult.ShieldAbsorbed;
+            metrics.ShieldAbsorbed +=
+                estimateResult.ShieldAbsorbed + estimateResult.TemporaryHpAbsorbed;
             metrics.StableLethal = metrics.StableLethal || estimateResult.StableLethal;
             metrics.LethalProbabilityBasisPoints = Math.Max(
                 metrics.LethalProbabilityBasisPoints,
@@ -2277,6 +2314,13 @@ public partial class BattleAiScoreService
             return BattleCombatEffectTargetRules.ResolveHealMissingHpPercentAmount(
                 targetUnit,
                 effectDefinition.HealMissingHpPercent
+            );
+        }
+        if (effectDefinition.HealMaxHpPercent > 0)
+        {
+            return BattleCombatEffectTargetRules.ResolveHealMaxHpPercentAmount(
+                targetUnit,
+                effectDefinition.HealMaxHpPercent
             );
         }
         if (HasAttributeScaledDiceConfig(effectDefinition))

@@ -7,9 +7,9 @@ using GDictionary = Godot.Collections.Dictionary;
 public partial class run_battle_hud_typed_projection_regression : LifecycleTestSceneTree
 {
     private const string HudRootKeys =
-        "header_title|header_subtitle|objective_progress|round_badge|mode_text|queue_entries|focus_unit|skill_title|selected_skill_variant_name|skill_subtitle|skill_slots|tile_text|selected_skill_hit_preview_text|selected_skill_hit_preview_payload|selected_skill_hit_badge_text|selected_skill_hit_stage_rates|selected_skill_damage_preview_text|selected_skill_damage_min|selected_skill_damage_max|selected_skill_save_branch_preview_payload|selected_skill_save_branch_preview_text|selected_skill_fate_preview_text|selected_skill_fate_badges|selected_skill_preview_tooltip_text|selected_skill_target_selection_mode|selected_skill_target_min_count|selected_skill_target_max_count|selected_skill_target_count|selected_skill_confirm_ready|selected_skill_auto_cast_ready|command_dock|hint_text|recent_battle_log_lines|equipment_panel|gear_set_summaries|barriers|barrier_summary_text";
+        "header_title|header_subtitle|objective_progress|round_badge|mode_text|queue_entries|focus_unit|skill_title|selected_skill_variant_name|skill_subtitle|skill_slots|tile_text|selected_skill_hit_preview_text|selected_skill_hit_preview_payload|selected_skill_hit_badge_text|selected_skill_hit_stage_rates|selected_skill_damage_preview_text|selected_skill_damage_min|selected_skill_damage_max|selected_skill_save_branch_preview_payload|selected_skill_save_branch_preview_text|selected_skill_fate_preview_text|selected_skill_fate_badges|selected_skill_preview_tooltip_text|selected_skill_target_selection_mode|selected_skill_target_min_count|selected_skill_target_max_count|selected_skill_target_count|selected_skill_confirm_ready|selected_skill_auto_cast_ready|command_dock|hint_text|recent_battle_log_lines|equipment_panel|equipment_melee_status|gear_set_summaries|barriers|barrier_summary_text";
     private const string ObjectiveProgressKeys =
-        "mode|title|progress_text|target_actor_id|target_unit_id|target_display_name|target_alive|target_secured|target_reached_exit|required_unit_ids|alive_required_unit_ids|reached_exit_unit_ids|required_unit_count|alive_required_unit_count|reached_exit_unit_count|exit_zone_id|exit_edge|exit_depth|exit_coords|current_tu|start_tu|deadline_tu|remaining_tu|enemy_unit_count|alive_enemy_unit_count|operation_nodes|operation_node_count|completed_operation_node_count|incomplete_operation_node_count|control_zones|control_zone_count|player_control_score|hostile_control_score|control_score_target";
+        "mode|title|progress_text|target_actor_id|target_unit_id|target_display_name|target_alive|require_all_hostiles_defeated|target_secured|target_reached_exit|required_unit_ids|alive_required_unit_ids|reached_exit_unit_ids|required_unit_count|alive_required_unit_count|reached_exit_unit_count|exit_zone_id|exit_edge|exit_depth|exit_coords|current_tu|start_tu|deadline_tu|remaining_tu|enemy_unit_count|alive_enemy_unit_count|operation_nodes|operation_node_count|completed_operation_node_count|incomplete_operation_node_count|control_zones|control_zone_count|player_control_score|hostile_control_score|control_score_target";
     private const string HoverRootKeys =
         "hover_coord|hover_is_valid_target|has_selected_skill|hit_preview|hit_stage_rates|hit_badge_text|fate_badges|save_branch_preview|save_branch_preview_text|damage_min|damage_max|damage_text|target_unit|terrain_text";
     private const string QueueEntryKeys =
@@ -27,7 +27,7 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
     private const string BarrierKeys =
         "barrier_instance_id|profile_id|display_name|source_unit_id|source_skill_id|anchor_coord|radius_cells|area_pattern|remaining_tu|current_layer_id|current_layer_name|active_layer_count|broken_layer_count|total_layer_count|broken_layer_names|summary_text";
     private const string HoverTargetKeys =
-        "unit_id|name|glyph|portrait_key|primary_color|edge_color|hp_current|hp_max|mp_current|mp_max|mp_visible|stamina_current|stamina_max|aura_current|aura_max|aura_visible|ap_current|ap_max|is_enemy|is_self|status_effects|resources|attributes_text";
+        "unit_id|name|glyph|portrait_key|primary_color|edge_color|hp_current|hp_max|temporary_hp_current|temporary_hp_remaining_tu|mp_current|mp_max|mp_visible|stamina_current|stamina_max|aura_current|aura_max|aura_visible|ap_current|ap_max|is_enemy|is_self|status_effects|resources|attributes_text";
 
     private readonly TestHarness _test = new();
 
@@ -319,7 +319,10 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
         {
             GDictionary root = hoverLease.Value;
             _test.Eq(KeyOrder(root), HoverRootKeys, "hover root key order must match the frozen outward schema.");
-            _test.Eq(KeyOrder(Dict(hoverLease, root, "target_unit")), HoverTargetKeys, "filled hover target union schema must remain fixed.");
+            GDictionary target = Dict(hoverLease, root, "target_unit");
+            _test.Eq(KeyOrder(target), HoverTargetKeys, "filled hover target union schema must remain fixed.");
+            _test.Eq((int)target["temporary_hp_current"], 18, "hover target projection preserves temporary HP.");
+            _test.Eq((int)target["temporary_hp_remaining_tu"], 120, "hover target projection preserves remaining temporary HP TU.");
             AssertArrayElementType(hoverLease, root, "hit_stage_rates", Variant.Type.Int, "hover hit stage rates");
         }
         AssertAuditBaseline(baseline, "filled hover lease");
@@ -1100,7 +1103,9 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
                 1,
                 2,
                 true,
-                false
+                false,
+                TemporaryHpCurrent: 18,
+                TemporaryHpRemainingTu: 120
             )
             : null;
         return new BattleHoverSnapshot(

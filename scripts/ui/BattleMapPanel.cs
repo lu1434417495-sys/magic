@@ -1613,6 +1613,7 @@ public partial class BattleMapPanel : Control
         }.Where(text => !string.IsNullOrEmpty(text)));
         _rebuild_fate_badges(snapshot.SelectedSkillFateBadges);
         _apply_command_dock(snapshot);
+        RefreshSearchButton();
         _refresh_battle_equipment_ui();
     }
 

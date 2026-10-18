@@ -92,7 +92,9 @@ internal sealed class BattleBoardUnitSnapshot
         BattleFacing facing = BattleFacing.East,
         bool facingLocked = false,
         BattleWindupVisualSnapshot windup = null,
-        IReadOnlyList<BattleStatusVisualSnapshot> statusVisuals = null
+        IReadOnlyList<BattleStatusVisualSnapshot> statusVisuals = null,
+        bool concealed = false,
+        bool locatedInvisible = false
     )
     {
         UnitId = unitId;
@@ -110,6 +112,8 @@ internal sealed class BattleBoardUnitSnapshot
         FacingLocked = facingLocked;
         Windup = windup;
         StatusVisuals = statusVisuals;
+        Concealed = concealed;
+        LocatedInvisible = locatedInvisible;
     }
 
     internal StringName UnitId { get; }
@@ -125,6 +129,8 @@ internal sealed class BattleBoardUnitSnapshot
     internal bool FacingLocked { get; }
     internal BattleWindupVisualSnapshot Windup { get; }
     internal IReadOnlyList<BattleStatusVisualSnapshot> StatusVisuals { get; }
+    internal bool Concealed { get; }
+    internal bool LocatedInvisible { get; }
 
     internal bool OccupiesCoord(Vector2I coord)
     {
@@ -139,6 +145,8 @@ internal sealed class BattleBoardUnitSnapshot
 
 public sealed class BattleBoardUnitUpdateSnapshot
 {
+    internal IReadOnlyList<BattleEquipmentAreaVisualSnapshot> EquipmentAreas { get; init; } = Array.Empty<BattleEquipmentAreaVisualSnapshot>();
+    internal IReadOnlyList<Vector2I> SmokeCells { get; init; } = Array.Empty<Vector2I>();
     internal IReadOnlyList<BattleTerrainFieldVisualSnapshot> TerrainFields { get; init; }
         = Array.Empty<BattleTerrainFieldVisualSnapshot>();
     private readonly ReadOnlyCollection<StringName> _requestedUnitIds;
@@ -183,6 +191,8 @@ public sealed class BattleBoardUnitUpdateSnapshot
 
 public sealed class BattleBoardRenderSnapshot
 {
+    internal IReadOnlyList<BattleEquipmentAreaVisualSnapshot> EquipmentAreas { get; init; } = Array.Empty<BattleEquipmentAreaVisualSnapshot>();
+    internal IReadOnlyList<Vector2I> SmokeCells { get; init; } = Array.Empty<Vector2I>();
     internal IReadOnlyList<BattleTerrainFieldVisualSnapshot> TerrainFields { get; init; }
         = Array.Empty<BattleTerrainFieldVisualSnapshot>();
     private readonly ReadOnlyDictionary<Vector2I, BattleBoardCellSnapshot> _cells;
@@ -313,7 +323,7 @@ public sealed class BattleBoardRenderSnapshot
             _objectiveMarkerCoords,
             update.AllyUnitIds,
             update.Barriers
-        ) { TerrainFields = update.TerrainFields };
+        ) { TerrainFields = update.TerrainFields, SmokeCells = update.SmokeCells, EquipmentAreas = update.EquipmentAreas };
     }
 }
 
@@ -342,7 +352,9 @@ internal sealed class BattleBoardSnapshotBuilder
         {
             if (unitId == "" || unit == null)
                 continue;
-            units[unitId] = BuildUnit(unit, resolveSkill);
+            var observation = BattleObservationRules.ResolveForFaction(battleState, grid,
+                BattleObservationRules.GetPlayerFaction(battleState), unit);
+            if (observation.CanTarget) units[unitId] = BuildUnit(unit, resolveSkill, observation);
         }
 
         var edges = new List<BattleBoardEdgeSnapshot>();
@@ -381,7 +393,7 @@ internal sealed class BattleBoardSnapshotBuilder
             BuildObjectiveMarkerCoords(new BattleStateReadView(battleState).ObjectiveProgress),
             battleState.GetAllyUnitIdsTyped(),
             BattleBarrierVisualSnapshotCapture.CaptureAll(battleState)
-        ) { TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState) };
+        ) { TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState), SmokeCells = BuildSmokeCells(battleState), EquipmentAreas = BattleEquipmentAreaVisualSnapshotCapture.Capture(battleState) };
     }
 
     internal BattleBoardUnitUpdateSnapshot BuildUnitUpdate(
@@ -411,12 +423,18 @@ internal sealed class BattleBoardSnapshotBuilder
                     requestedUnitIds.Add(unitId);
             }
         }
+        // Any observer move can reveal/hide a different unit, so rebuild this projection atomically.
+        replacesAllUnits = true;
+        foreach (var id in battleState.GetUnitIdsTyped()) requestedUnitIds.Add(id);
+        using var observationGrid = new BattleGridService();
         var units = new Dictionary<StringName, BattleBoardUnitSnapshot>();
         foreach (StringName unitId in requestedUnitIds)
         {
             BattleUnitState unit = battleState.GetUnit(unitId);
-            if (unit != null)
-                units[unitId] = BuildUnit(unit, resolveSkill);
+            if (unit == null) continue;
+            var observation = BattleObservationRules.ResolveForFaction(battleState, observationGrid,
+                BattleObservationRules.GetPlayerFaction(battleState), unit);
+            if (observation.CanTarget) units[unitId] = BuildUnit(unit, resolveSkill, observation);
         }
         return new BattleBoardUnitUpdateSnapshot(
             battleState.battle_id,
@@ -426,7 +444,14 @@ internal sealed class BattleBoardSnapshotBuilder
             battleState.GetAllyUnitIdsTyped(),
             units,
             BattleBarrierVisualSnapshotCapture.CaptureAll(battleState)
-        ) { TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState) };
+        ) { TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState), SmokeCells = BuildSmokeCells(battleState), EquipmentAreas = BattleEquipmentAreaVisualSnapshotCapture.Capture(battleState) };
+    }
+
+    private static IReadOnlyList<Vector2I> BuildSmokeCells(BattleState state)
+    {
+        var cells = new List<Vector2I>();
+        foreach (var cell in state.Cells()) if (BattleObservationRules.IsSmokeCell(state, cell.coord)) cells.Add(cell.coord);
+        return cells.AsReadOnly();
     }
 
     private static BattleBoardCellSnapshot BuildCell(
@@ -448,7 +473,7 @@ internal sealed class BattleBoardSnapshotBuilder
         );
 
     private static BattleBoardUnitSnapshot BuildUnit(BattleUnitState unit,
-        Func<StringName, SkillDefinition> resolveSkill)
+        Func<StringName, SkillDefinition> resolveSkill, BattleObservationResult observation)
     {
         BattleUnitGeometryReadView geometry = unit.GetGeometryReadViewTyped();
         int currentHp = unit.GetCurrentHp();
@@ -469,7 +494,9 @@ internal sealed class BattleBoardSnapshotBuilder
             unit.Facing,
             BattleFacingRules.IsFacingLocked(unit),
             BuildWindup(unit, resolveSkill),
-            BattleActionUnitSnapshotCapture.StatusVisuals(unit)
+            BattleActionUnitSnapshotCapture.StatusVisuals(unit),
+            BattleConcealmentRules.IsHidden(unit) || BattleConcealmentRules.IsInvisible(unit),
+            observation.Kind == BattleObservationKind.LocatedInvisible
         );
     }
 

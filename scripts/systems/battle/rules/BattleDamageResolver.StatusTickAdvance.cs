@@ -7,9 +7,9 @@ internal enum BattleStatusTickAdvancePreviewMode { Minimum, Average, Maximum }
 
 internal sealed record BattleStatusTickAdvancePreview(
     int TickCount, int SourceCount, int RawDamage, int IncomingDamage,
-    int HpDamage, int ShieldAbsorbed, bool TargetDefeated)
+    int HpDamage, int ShieldAbsorbed, int TemporaryHpAbsorbed, bool TargetDefeated)
 {
-    internal static BattleStatusTickAdvancePreview Empty { get; } = new(0, 0, 0, 0, 0, 0, false);
+    internal static BattleStatusTickAdvancePreview Empty { get; } = new(0, 0, 0, 0, 0, 0, 0, false);
 }
 
 public partial class BattleDamageResolver
@@ -81,8 +81,10 @@ public partial class BattleDamageResolver
             ? workingSet.ContinuationBranches.ToArray()
             : new[] { new BattleFatalInterceptPreviewBranch {
                 ProbabilityBasisPoints = 10000, SourceUnit = workingSet.SourcePreview,
-                TargetUnit = workingSet.TargetPreview, BattleState = workingSet.BattleState } };
+                TargetUnit = workingSet.TargetPreview, BattleState = workingSet.BattleState,
+                RootDamageState = workingSet.RootDamageState } };
         long rawTotal = 0, incomingTotal = 0, hpTotal = 0, shieldTotal = 0;
+        long temporaryHpTotal = 0;
         int ticks = 0;
         var sources = new HashSet<BattleStatusSourceIdentity>();
         foreach (var step in plan)
@@ -118,13 +120,14 @@ public partial class BattleDamageResolver
                 );
                 int hpBefore = target.GetCurrentHp();
                 var tickWorkingSet = BattleDamagePreviewWorkingSet.FromDetachedState(
-                    branch.SourceUnit, target, branch.BattleState);
+                    branch.SourceUnit, target, branch.BattleState, branch.RootDamageState);
                 if (HasIncomingDamageConversionSource(tickWorkingSet.TargetPreview))
                 {
                     var core = ResolveTimelineIncomingConversionPreview(tickWorkingSet, raw, step.DamageTag, context);
                     rawTotal += (long)raw * probability;
                     incomingTotal += (long)core.DamageOutcome.ResolvedDamage * probability;
                     shieldTotal += (long)core.DamageResult.ShieldAbsorbed * probability;
+                    temporaryHpTotal += (long)core.DamageResult.TemporaryHpAbsorbed * probability;
                     var scaled = new List<BattleFatalInterceptPreviewBranch>();
                     AppendScaledContinuationBranches(scaled, tickWorkingSet.ContinuationBranches, probability);
                     nextBranches.AddRange(scaled);
@@ -138,6 +141,7 @@ public partial class BattleDamageResolver
                 rawTotal += (long)raw * probability;
                 incomingTotal += (long)applied.Event.ResolvedDamage * probability;
                 shieldTotal += (long)applied.ShieldAbsorbed * probability;
+                temporaryHpTotal += (long)applied.TemporaryHpAbsorbed * probability;
                 var continuations = applied.FatalInterceptPreview?.ContinuationBranches;
                 if (continuations?.Count > 0)
                 {
@@ -162,6 +166,7 @@ public partial class BattleDamageResolver
         }
         return new(ticks, sources.Count, (int)(rawTotal / 10000), (int)(incomingTotal / 10000),
             (int)(hpTotal / 10000), (int)(shieldTotal / 10000),
+            (int)(temporaryHpTotal / 10000),
             branches.Length > 0 && branches.All(b => b.TargetUnit?.IsAlive() == false));
     }
 

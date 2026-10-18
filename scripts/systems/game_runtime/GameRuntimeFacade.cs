@@ -1355,7 +1355,8 @@ public sealed partial class GameRuntimeFacade
             catalog.GetTraitDefsTyped(),
             catalog.GetItemDefsTyped(),
             catalog.GetSkillDefinitionsTyped(),
-            _battle_runtime?.GetBattleWorldStep() ?? GetWorldStep()
+            _battle_runtime?.GetBattleWorldStep() ?? GetWorldStep(),
+            equipmentStateOverride != null ? _battle_state : null
         );
     }
 

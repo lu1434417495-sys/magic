@@ -572,7 +572,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
                 cooldownCurrentTu
             );
             if (
-                action.Kind == BattleEquipmentAbilityRuntimeService.ActionKindTriggerSkill
+                action.Kind == EquipmentAbilityActionKind.TriggerSkill
                 && action.PayloadDefinition is TriggerSkillActionPayloadDefinition triggerSkillPayload
             )
             {

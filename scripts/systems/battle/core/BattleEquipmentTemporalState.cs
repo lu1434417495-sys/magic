@@ -7,6 +7,7 @@ internal sealed class BattleEquipmentTemporalState
 {
     internal bool InitialEvaluated { get; set; }
     internal int CapacityBonus { get; set; }
+    internal int MovingAreaCapacityDelta { get; set; }
     internal Dictionary<string, PreparedEquipmentMove> Moves { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, EquipmentDamageAuraClock> Auras { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, EquipmentBoundStatus> BoundStatuses { get; } = new(StringComparer.Ordinal);
@@ -21,6 +22,7 @@ internal sealed class BattleEquipmentTemporalState
     internal void ClearTransient()
     {
         CapacityBonus = 0;
+        MovingAreaCapacityDelta = 0;
         Moves.Clear();
         Auras.Clear();
         BoundStatuses.Clear();
@@ -28,7 +30,12 @@ internal sealed class BattleEquipmentTemporalState
 
     internal BattleEquipmentTemporalState Clone()
     {
-        var copy = new BattleEquipmentTemporalState { InitialEvaluated = InitialEvaluated, CapacityBonus = CapacityBonus };
+        var copy = new BattleEquipmentTemporalState
+        {
+            InitialEvaluated = InitialEvaluated,
+            CapacityBonus = CapacityBonus,
+            MovingAreaCapacityDelta = MovingAreaCapacityDelta,
+        };
         foreach (var pair in Moves) copy.Moves.Add(pair.Key, pair.Value with { });
         foreach (var pair in Auras) copy.Auras.Add(pair.Key, pair.Value.Clone());
         foreach (var pair in BoundStatuses) copy.BoundStatuses.Add(pair.Key, pair.Value with { });
@@ -53,7 +60,7 @@ internal sealed class BattleEquipmentTemporalState
         var statuses = new List<object>();
         foreach (string key in SortedKeys(BoundStatuses))
             statuses.Add(new Dictionary<string, object> { ["key"] = key, ["binding_id"] = BoundStatuses[key].BindingId.ToString(), ["status_id"] = BoundStatuses[key].StatusId.ToString(), ["charge_source_key"] = BoundStatuses[key].ChargeSourceKey, ["effective_key"] = BoundStatuses[key].EffectiveKey, ["source_kind"] = (int)BoundStatuses[key].SourceKind, ["expires_at_tu"] = BoundStatuses[key].ExpiresAtTu });
-        return new Dictionary<string, object> { ["initial_evaluated"] = InitialEvaluated, ["capacity_bonus"] = CapacityBonus, ["moves"] = moves, ["auras"] = auras, ["bound_statuses"] = statuses };
+        return new Dictionary<string, object> { ["initial_evaluated"] = InitialEvaluated, ["capacity_bonus"] = CapacityBonus, ["moving_area_capacity_delta"] = MovingAreaCapacityDelta, ["moves"] = moves, ["auras"] = auras, ["bound_statuses"] = statuses };
     }
 
     private static List<string> SortedKeys<T>(Dictionary<string, T> values)

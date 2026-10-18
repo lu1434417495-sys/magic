@@ -14,9 +14,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
     {
         var result = new List<BattleEquipmentSaveModifierCandidate>();
         if (
-            context?.SourceUnit == null
-            || context.TargetUnit?.IsAlive() != true
-            || context.SourceUnit.faction_id == ""
+            context?.TargetUnit?.IsAlive() != true
             || context.TargetUnit.faction_id == ""
         )
         {
@@ -34,12 +32,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 if (
                     definition == null
                     || definition.ModifierId == ""
-                    || !definition.GrantAdvantage
-                    || !BattleTargetTeamRules.IsUnitValidForFilter(
-                        context.TargetUnit,
-                        context.SourceUnit,
-                        definition.SourceTeamFilter
-                    )
+                    || (!definition.GrantAdvantage && !definition.RerollOnFailure)
+                    || !SourceTeamFilterMatches(context, definition.SourceTeamFilter)
                     || !ContainsAllDamageTags(
                         context.DamageTags,
                         definition.RequiredDamageTags
@@ -50,7 +44,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                         definition.ModifierId,
                         definition.UsagePeriod,
                         definition.MaxUses,
-                        worldStep
+                        worldStep,
+                        context.BattleState
                     )
                 )
                 {
@@ -69,7 +64,13 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             }
         }
         result.Sort(
-            static (left, right) => StringComparer.Ordinal.Compare(left.SourceKey, right.SourceKey)
+            static (left, right) =>
+            {
+                int priority = right.Definition.Priority.CompareTo(left.Definition.Priority);
+                return priority != 0
+                    ? priority
+                    : StringComparer.Ordinal.Compare(left.SourceKey, right.SourceKey);
+            }
         );
         return result.AsReadOnly();
     }
@@ -102,7 +103,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             definition.ModifierId,
             definition.UsagePeriod,
             definition.MaxUses,
-            worldStep
+            worldStep,
+            context.BattleState
         );
     }
 
@@ -131,6 +133,22 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 return false;
         }
         return true;
+    }
+
+    private static bool SourceTeamFilterMatches(
+        BattleEquipmentSaveModifierContext context,
+        StringName sourceTeamFilter
+    )
+    {
+        if (context?.TargetUnit == null)
+            return false;
+        if (context.SourceUnit == null)
+            return sourceTeamFilter == "any";
+        return BattleTargetTeamRules.IsUnitValidForFilter(
+            context.TargetUnit,
+            context.SourceUnit,
+            sourceTeamFilter
+        );
     }
 }
 

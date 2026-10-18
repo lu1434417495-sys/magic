@@ -290,7 +290,8 @@ public partial class run_umbrella_sword_weapon_ability_regression : LifecycleTes
                 source,
                 target,
                 new[] { MakeDamageEffect(damageTag, 10) },
-                DamageResolutionContext.Empty()
+                // Equipment facts read only the battle the damage context injects.
+                DamageResolutionContext.Empty().WithBattleState(state)
             )
         );
         GDictionary result = resultLease.Value;

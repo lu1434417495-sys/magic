@@ -30,6 +30,8 @@ public sealed class BattleAiScoreInput
     public StringName random_chain_pool_refresh_policy { get; set; } = "";
     public StringName random_chain_score_estimate_policy { get; set; } = "";
     public int effective_target_count { get; set; } = 0;
+    internal HashSet<StringName> CountedEffectiveTargetIdsTyped { get; } = new();
+    internal HashSet<StringName> CountedAllyTargetIdsTyped { get; } = new();
 
     /// <summary>
     /// Target slots the command occupies that the preview shows landing nothing. Skills that bill
@@ -44,6 +46,7 @@ public sealed class BattleAiScoreInput
     public int estimated_post_save_damage { get; set; } = 0;
     public int estimated_shield_absorbed { get; set; } = 0;
     public int estimated_healing { get; set; } = 0;
+    public int estimated_temporary_hp_granted { get; set; } = 0;
     public int estimated_shield_gain_basis_points { get; set; } = 0;
     public int estimated_equipment_durability_loss_basis_points { get; set; } = 0;
     public int estimated_equipment_destruction_probability_basis_points { get; set; } = 0;
@@ -296,6 +299,7 @@ public sealed class BattleAiScoreInput
             ["estimated_post_save_damage"] = estimated_post_save_damage,
             ["estimated_shield_absorbed"] = estimated_shield_absorbed,
             ["estimated_healing"] = estimated_healing,
+            ["estimated_temporary_hp_granted"] = estimated_temporary_hp_granted,
             ["estimated_shield_gain_basis_points"] = estimated_shield_gain_basis_points,
             ["estimated_equipment_durability_loss_basis_points"] =
                 estimated_equipment_durability_loss_basis_points,
@@ -522,6 +526,11 @@ public sealed class BattleAiScoreInput
             estimated_shield_absorbed
         );
         AppendNamedValueFingerprint(builder, "estimated_healing", estimated_healing);
+        AppendNamedValueFingerprint(
+            builder,
+            "estimated_temporary_hp_granted",
+            estimated_temporary_hp_granted
+        );
         AppendNamedValueFingerprint(
             builder,
             "estimated_shield_gain_basis_points",

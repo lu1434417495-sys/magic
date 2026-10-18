@@ -12,6 +12,19 @@
         "allow_equipment_triggered_skill": {
           "type": "boolean"
         },
+        "ambush": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityAmbushJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "damage_source_group": {
+          "type": "string"
+        },
         "damage_tags": {
           "type": "array",
           "items": {
@@ -27,6 +40,9 @@
         "dice": {
           "$ref": "#/$defs/DiceExpressionJsonDto"
         },
+        "melee_only": {
+          "type": "boolean"
+        },
         "mitigation_bypass_damage_tags": {
           "type": "array",
           "items": {
@@ -39,14 +55,26 @@
             "type": "string"
           }
         },
+        "once_per_command_target": {
+          "type": "boolean"
+        },
         "replacement_group_id": {
           "type": "string"
         },
         "replacement_priority": {
           "type": "integer"
         },
+        "require_active_command": {
+          "type": "boolean"
+        },
+        "require_charge_opportunity": {
+          "type": "boolean"
+        },
         "require_weapon_damage": {
           "type": "boolean"
+        },
+        "required_target_status_at_command_start": {
+          "type": "string"
         },
         "subtract": {
           "type": "boolean"
@@ -202,6 +230,9 @@
         "armor_class_bonus_per_stack": {
           "type": "integer"
         },
+        "attack_roll_bonus": {
+          "type": "integer"
+        },
         "attack_roll_penalty": {
           "type": "integer"
         },
@@ -268,8 +299,20 @@
         "save_ability": {
           "type": "string"
         },
+        "save_bonus": {
+          "type": "integer"
+        },
         "save_dc": {
           "type": "integer"
+        },
+        "save_dc_bonus": {
+          "type": "integer"
+        },
+        "save_dc_mode": {
+          "type": "string"
+        },
+        "save_dc_source_ability": {
+          "type": "string"
         },
         "save_tag": {
           "type": "string"
@@ -315,12 +358,6 @@
         },
         "undispellable": {
           "type": "boolean"
-        },
-        "attack_roll_bonus": {
-          "type": "integer"
-        },
-        "save_bonus": {
-          "type": "integer"
         }
       },
       "required": [
@@ -401,8 +438,17 @@
         "label": {
           "type": "string"
         },
+        "melee_only": {
+          "type": "boolean"
+        },
+        "require_active_command": {
+          "type": "boolean"
+        },
         "require_weapon_damage": {
           "type": "boolean"
+        },
+        "required_target_status_at_command_start": {
+          "type": "string"
         },
         "stack_mode": {
           "type": "string"
@@ -449,6 +495,34 @@
         "mark_state_key",
         "require_source_unit_match",
         "status_id",
+        "target_selector"
+      ]
+    },
+    "CommandSummonedUnitsActionPayloadJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maximum_target_range": {
+          "type": "integer"
+        },
+        "requires_source_los": {
+          "type": "boolean"
+        },
+        "source_binding_id": {
+          "type": "string"
+        },
+        "state_key": {
+          "type": "string"
+        },
+        "target_selector": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "maximum_target_range",
+        "requires_source_los",
+        "source_binding_id",
+        "state_key",
         "target_selector"
       ]
     },
@@ -714,6 +788,9 @@
           "$ref": "#/$defs/EquipmentAbilityActionJsonDto__clear_status"
         },
         {
+          "$ref": "#/$defs/EquipmentAbilityActionJsonDto__command_summoned_units"
+        },
+        {
           "$ref": "#/$defs/EquipmentAbilityActionJsonDto__consume_status_stacks"
         },
         {
@@ -782,6 +859,7 @@
           "attack_roll_advantage": "#/$defs/EquipmentAbilityActionJsonDto__attack_roll_advantage",
           "attack_roll_bonus": "#/$defs/EquipmentAbilityActionJsonDto__attack_roll_bonus",
           "clear_status": "#/$defs/EquipmentAbilityActionJsonDto__clear_status",
+          "command_summoned_units": "#/$defs/EquipmentAbilityActionJsonDto__command_summoned_units",
           "consume_status_stacks": "#/$defs/EquipmentAbilityActionJsonDto__consume_status_stacks",
           "consume_summoned_units": "#/$defs/EquipmentAbilityActionJsonDto__consume_summoned_units",
           "critical_hit_override": "#/$defs/EquipmentAbilityActionJsonDto__critical_hit_override",
@@ -1023,6 +1101,35 @@
         },
         "payload": {
           "$ref": "#/$defs/ClearStatusActionPayloadJsonDto"
+        },
+        "roll_gate": {
+          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+        }
+      },
+      "required": [
+        "action_id",
+        "condition_group",
+        "kind",
+        "payload",
+        "roll_gate"
+      ]
+    },
+    "EquipmentAbilityActionJsonDto__command_summoned_units": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "type": "string"
+        },
+        "condition_group": {
+          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+        },
+        "kind": {
+          "type": "string",
+          "const": "command_summoned_units"
+        },
+        "payload": {
+          "$ref": "#/$defs/CommandSummonedUnitsActionPayloadJsonDto"
         },
         "roll_gate": {
           "$ref": "#/$defs/EquipmentRollGateJsonDto"
@@ -1587,6 +1694,57 @@
         "roll_gate"
       ]
     },
+    "EquipmentAbilityAmbushJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agility_modifier_multiplier": {
+          "type": "integer"
+        },
+        "allow_rear": {
+          "type": "boolean"
+        },
+        "completion_effect_group_id": {
+          "type": "string"
+        },
+        "completion_invisibility_duration_tu": {
+          "type": "integer"
+        },
+        "level_dice_steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentAbilityAmbushLevelStepJsonDto"
+          }
+        },
+        "once_per_accepted_action": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "agility_modifier_multiplier",
+        "allow_rear",
+        "completion_effect_group_id",
+        "completion_invisibility_duration_tu",
+        "level_dice_steps",
+        "once_per_accepted_action"
+      ]
+    },
+    "EquipmentAbilityAmbushLevelStepJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dice_count": {
+          "type": "integer"
+        },
+        "min_character_level": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dice_count",
+        "min_character_level"
+      ]
+    },
     "EquipmentAbilityBindingJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -1603,16 +1761,49 @@
         "binding_id": {
           "type": "string"
         },
+        "charge_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentChargeProfileJsonDto"
+          }
+        },
+        "charge_range_bonus": {
+          "type": "integer"
+        },
+        "check_auras": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentCheckAuraJsonDto"
+          }
+        },
         "cognition_ceiling_modifiers": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/EquipmentCognitionCeilingModifierJsonDto"
           }
         },
+        "damage_resonances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentDamageResonanceJsonDto"
+          }
+        },
+        "defense_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentDefenseProfileJsonDto"
+          }
+        },
         "environmental_modifiers": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/EquipmentEnvironmentalModifierJsonDto"
+          }
+        },
+        "exploration_modifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentExplorationModifierJsonDto"
           }
         },
         "fatal_intercepts": {
@@ -1633,10 +1824,22 @@
             "type": "string"
           }
         },
+        "immunity_recoveries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentImmunityRecoveryJsonDto"
+          }
+        },
         "incoming_damage_conversions": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/EquipmentIncomingDamageConversionJsonDto"
+          }
+        },
+        "melee_bursts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentMeleeBurstJsonDto"
           }
         },
         "mitigation_auras": {
@@ -1655,6 +1858,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/EquipmentMovementTrailJsonDto"
+          }
+        },
+        "moving_areas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentMovingAreaJsonDto"
           }
         },
         "override_mode": {
@@ -1699,6 +1908,18 @@
             "$ref": "#/$defs/EquipmentRescueRelocationJsonDto"
           }
         },
+        "retaliations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentRetaliationJsonDto"
+          }
+        },
+        "save_modifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentSaveModifierJsonDto"
+          }
+        },
         "spell_modifiers": {
           "type": "array",
           "items": {
@@ -1711,16 +1932,34 @@
             "$ref": "#/$defs/EquipmentAbilityStateSchemaJsonDto"
           }
         },
+        "stealth_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentStealthProfileJsonDto"
+          }
+        },
         "supported_equipment_type_ids": {
           "type": "array",
           "items": {
             "type": "string"
           }
         },
+        "temporal_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentTemporalProfileJsonDto"
+          }
+        },
         "temporal_progress_modifiers": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/EquipmentTemporalProgressModifierJsonDto"
+          }
+        },
+        "temporary_hit_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentTemporaryHitPointJsonDto"
           }
         },
         "trait_id": {
@@ -1736,42 +1975,6 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/EquipmentWorldEffectJsonDto"
-          }
-        },
-        "charge_profiles": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/EquipmentChargeProfileJsonDto"
-          }
-        },
-        "melee_bursts": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/EquipmentMeleeBurstJsonDto"
-          }
-        },
-        "damage_resonances": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/EquipmentDamageResonanceJsonDto"
-          }
-        },
-        "temporal_profiles": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/EquipmentTemporalProfileJsonDto"
-          }
-        },
-        "exploration_modifiers": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/EquipmentExplorationModifierJsonDto"
-          }
-        },
-        "save_modifiers": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/EquipmentSaveModifierJsonDto"
           }
         }
       },
@@ -2138,6 +2341,9 @@
         "condition_group": {
           "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
         },
+        "cooldown_tu": {
+          "type": "integer"
+        },
         "once_scope": {
           "type": "string"
         },
@@ -2153,6 +2359,9 @@
             "type": "string"
           }
         },
+        "radius": {
+          "type": "integer"
+        },
         "reaction_id": {
           "type": "string"
         },
@@ -2161,6 +2370,9 @@
         },
         "roll_gate": {
           "$ref": "#/$defs/EquipmentRollGateJsonDto"
+        },
+        "target_team_filter": {
+          "type": "string"
         },
         "timing": {
           "type": "string"
@@ -2255,6 +2467,38 @@
         "stack_mode"
       ]
     },
+    "EquipmentAdjacentArmorClassDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bonus_per_unit": {
+          "type": "integer"
+        },
+        "max_unit_count": {
+          "type": "integer"
+        },
+        "maximum_bonus": {
+          "type": "integer"
+        },
+        "min_unit_count": {
+          "type": "integer"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "team_filter": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bonus_per_unit",
+        "max_unit_count",
+        "maximum_bonus",
+        "min_unit_count",
+        "radius",
+        "team_filter"
+      ]
+    },
     "EquipmentAttackDefenseModifierJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -2315,6 +2559,98 @@
         "trace_label"
       ]
     },
+    "EquipmentChargeProfileJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "absorb_chance_basis_points": {
+          "type": "integer"
+        },
+        "allows_discharge": {
+          "type": "boolean"
+        },
+        "capacity": {
+          "type": "integer"
+        },
+        "discharge_damage_tag": {
+          "type": "string"
+        },
+        "discharge_dice_count": {
+          "type": "integer"
+        },
+        "discharge_dice_sides": {
+          "type": "integer"
+        },
+        "gain_on_hp_damage": {
+          "type": "boolean"
+        },
+        "incoming_damage_tag": {
+          "type": "string"
+        },
+        "initial_tokens": {
+          "type": "integer"
+        },
+        "move_cooldown_tu": {
+          "type": "integer"
+        },
+        "move_min_distance": {
+          "type": "integer"
+        },
+        "pool_id": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        }
+      }
+    },
+    "EquipmentCheckAuraJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attack_bonus": {
+          "type": "integer"
+        },
+        "attack_target_creature_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "aura_id": {
+          "type": "string"
+        },
+        "environment_tag": {
+          "type": "string"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "required_status_id": {
+          "type": "string"
+        },
+        "save_bonus": {
+          "type": "integer"
+        },
+        "save_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "self_only": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "aura_id",
+        "radius",
+        "replacement_group_id"
+      ]
+    },
     "EquipmentCognitionCeilingModifierJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -2329,6 +2665,527 @@
       "required": [
         "cognition_ceiling",
         "modifier_id"
+      ]
+    },
+    "EquipmentControlImmunityDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forced_move_immune": {
+          "type": "boolean"
+        },
+        "prone_immune": {
+          "type": "boolean"
+        },
+        "shove_only": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "forced_move_immune",
+        "prone_immune",
+        "shove_only"
+      ]
+    },
+    "EquipmentControlSaveBonusDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bonus": {
+          "type": "integer"
+        },
+        "forced_move": {
+          "type": "boolean"
+        },
+        "prone": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "bonus",
+        "forced_move",
+        "prone"
+      ]
+    },
+    "EquipmentCoverInterceptionDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activation_skill_id": {
+          "type": "string"
+        },
+        "cancel_direct_hit": {
+          "type": "boolean"
+        },
+        "target_radius": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "activation_skill_id",
+        "cancel_direct_hit",
+        "target_radius"
+      ]
+    },
+    "EquipmentCriticalDowngradeDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chance_basis_points": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chance_basis_points"
+      ]
+    },
+    "EquipmentDamageRedirectDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activation_skill_id": {
+          "type": "string"
+        },
+        "attack_bonus_on_hp_loss": {
+          "type": "integer"
+        },
+        "target_radius": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "activation_skill_id",
+        "attack_bonus_on_hp_loss",
+        "target_radius"
+      ]
+    },
+    "EquipmentDamageResonanceJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "damage_tag": {
+          "type": "string"
+        },
+        "dice_count": {
+          "type": "integer"
+        },
+        "dice_sides": {
+          "type": "integer"
+        },
+        "environment_tag": {
+          "type": "string"
+        },
+        "modifier_id": {
+          "type": "string"
+        },
+        "parent_damage_tag": {
+          "type": "string"
+        }
+      }
+    },
+    "EquipmentDefenseProfileJsonDto": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__adjacent_armor_class"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__control_immunity"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__control_save_bonus"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__cover_interception"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__critical_downgrade"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__damage_redirect"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__fortress_form"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__low_hp_recovery"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__prepared_guard"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__stationary_defense"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__temporary_ally_defense"
+        },
+        {
+          "$ref": "#/$defs/EquipmentDefenseProfileJsonDto__temporary_ally_rally"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "adjacent_armor_class": "#/$defs/EquipmentDefenseProfileJsonDto__adjacent_armor_class",
+          "control_immunity": "#/$defs/EquipmentDefenseProfileJsonDto__control_immunity",
+          "control_save_bonus": "#/$defs/EquipmentDefenseProfileJsonDto__control_save_bonus",
+          "cover_interception": "#/$defs/EquipmentDefenseProfileJsonDto__cover_interception",
+          "critical_downgrade": "#/$defs/EquipmentDefenseProfileJsonDto__critical_downgrade",
+          "damage_redirect": "#/$defs/EquipmentDefenseProfileJsonDto__damage_redirect",
+          "fortress_form": "#/$defs/EquipmentDefenseProfileJsonDto__fortress_form",
+          "low_hp_recovery": "#/$defs/EquipmentDefenseProfileJsonDto__low_hp_recovery",
+          "prepared_guard": "#/$defs/EquipmentDefenseProfileJsonDto__prepared_guard",
+          "stationary_defense": "#/$defs/EquipmentDefenseProfileJsonDto__stationary_defense",
+          "temporary_ally_defense": "#/$defs/EquipmentDefenseProfileJsonDto__temporary_ally_defense",
+          "temporary_ally_rally": "#/$defs/EquipmentDefenseProfileJsonDto__temporary_ally_rally"
+        }
+      }
+    },
+    "EquipmentDefenseProfileJsonDto__adjacent_armor_class": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "adjacent_armor_class"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentAdjacentArmorClassDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__control_immunity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "control_immunity"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentControlImmunityDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__control_save_bonus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "control_save_bonus"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentControlSaveBonusDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__cover_interception": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "cover_interception"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentCoverInterceptionDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__critical_downgrade": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "critical_downgrade"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentCriticalDowngradeDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__damage_redirect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "damage_redirect"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentDamageRedirectDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__fortress_form": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "fortress_form"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentFortressFormDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__low_hp_recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "low_hp_recovery"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentLowHpRecoveryDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__prepared_guard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "prepared_guard"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentPreparedGuardDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__stationary_defense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "stationary_defense"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentStationaryDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__temporary_ally_defense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "temporary_ally_defense"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentTemporaryAllyDefenseJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
+      ]
+    },
+    "EquipmentDefenseProfileJsonDto__temporary_ally_rally": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "temporary_ally_rally"
+        },
+        "payload": {
+          "$ref": "#/$defs/EquipmentTemporaryAllyRallyJsonDto"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "payload",
+        "profile_id",
+        "replacement_group_id",
+        "replacement_priority"
       ]
     },
     "EquipmentDurabilityDamageActionPayloadJsonDto": {
@@ -2425,6 +3282,30 @@
         "replacement_group_id"
       ]
     },
+    "EquipmentExplorationModifierJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bonus": {
+          "type": "integer"
+        },
+        "check_kind": {
+          "type": "string"
+        },
+        "environment_tag": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "modifier_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        }
+      }
+    },
     "EquipmentFatalInterceptJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -2495,6 +3376,66 @@
         "usage_period_kind"
       ]
     },
+    "EquipmentFortressFormDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activation_skill_id": {
+          "type": "string"
+        },
+        "ally_armor_class_bonus": {
+          "type": "integer"
+        },
+        "ally_reduction_basis_points": {
+          "type": "integer"
+        },
+        "aura_radius": {
+          "type": "integer"
+        },
+        "aura_replacement_group_id": {
+          "type": "string"
+        },
+        "auto_guard_interval_tu": {
+          "type": "integer"
+        },
+        "critical_downgrade_chance_basis_points": {
+          "type": "integer"
+        },
+        "duration_tu": {
+          "type": "integer"
+        },
+        "forced_move_immune": {
+          "type": "boolean"
+        },
+        "front_only": {
+          "type": "boolean"
+        },
+        "max_allies": {
+          "type": "integer"
+        },
+        "prone_immune": {
+          "type": "boolean"
+        },
+        "self_reduction_basis_points": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "activation_skill_id",
+        "ally_armor_class_bonus",
+        "ally_reduction_basis_points",
+        "aura_radius",
+        "aura_replacement_group_id",
+        "auto_guard_interval_tu",
+        "critical_downgrade_chance_basis_points",
+        "duration_tu",
+        "forced_move_immune",
+        "front_only",
+        "max_allies",
+        "prone_immune",
+        "self_reduction_basis_points"
+      ]
+    },
     "EquipmentGrantedActionJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -2523,6 +3464,9 @@
         "skill_level": {
           "type": "integer"
         },
+        "usage_group_id": {
+          "type": "string"
+        },
         "usage_period_kind": {
           "type": "string"
         }
@@ -2538,6 +3482,42 @@
         "skill_level",
         "usage_period_kind"
       ]
+    },
+    "EquipmentImmunityRecoveryJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cap_kind": {
+          "type": "string"
+        },
+        "damage_tag": {
+          "type": "string"
+        },
+        "immunity_binding_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max_amount": {
+          "type": "integer"
+        },
+        "max_hp_percent_basis_points": {
+          "type": "integer"
+        },
+        "minimum_cap": {
+          "type": "integer"
+        },
+        "multiplier_percent": {
+          "type": "integer"
+        },
+        "recovery_id": {
+          "type": "string"
+        },
+        "required_status_id": {
+          "type": "string"
+        }
+      }
     },
     "EquipmentIncomingDamageConversionJsonDto": {
       "type": "object",
@@ -2586,6 +3566,69 @@
         "usage_key",
         "usage_period_kind"
       ]
+    },
+    "EquipmentLowHpRecoveryDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "external_positive_damage_only": {
+          "type": "boolean"
+        },
+        "max_uses_per_period": {
+          "type": "integer"
+        },
+        "recovery_dice": {
+          "$ref": "#/$defs/DiceExpressionJsonDto"
+        },
+        "require_surviving": {
+          "type": "boolean"
+        },
+        "threshold_percent": {
+          "type": "integer"
+        },
+        "usage_key": {
+          "type": "string"
+        },
+        "usage_period_kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "external_positive_damage_only",
+        "max_uses_per_period",
+        "recovery_dice",
+        "require_surviving",
+        "threshold_percent",
+        "usage_key",
+        "usage_period_kind"
+      ]
+    },
+    "EquipmentMeleeBurstJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "damage_tag": {
+          "type": "string"
+        },
+        "dice_count": {
+          "type": "integer"
+        },
+        "dice_sides": {
+          "type": "integer"
+        },
+        "max_uses": {
+          "type": "integer"
+        },
+        "modifier_id": {
+          "type": "string"
+        },
+        "usage_key": {
+          "type": "string"
+        },
+        "usage_period": {
+          "type": "string"
+        }
+      }
     },
     "EquipmentMitigationAuraJsonDto": {
       "type": "object",
@@ -2705,6 +3748,90 @@
         "trail_id"
       ]
     },
+    "EquipmentMovingAreaJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activated_source_status_id": {
+          "type": "string"
+        },
+        "activation_skill_id": {
+          "type": "string"
+        },
+        "area_id": {
+          "type": "string"
+        },
+        "contact_interval_tu": {
+          "type": "integer"
+        },
+        "damage_dice_count": {
+          "type": "integer"
+        },
+        "damage_dice_sides": {
+          "type": "integer"
+        },
+        "damage_tag": {
+          "type": "string"
+        },
+        "duration_tu": {
+          "type": "integer"
+        },
+        "half_damage_on_save_success": {
+          "type": "boolean"
+        },
+        "ignore_half_resistance": {
+          "type": "boolean"
+        },
+        "movement_capacity_delta": {
+          "type": "integer"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "required_status_id": {
+          "type": "string"
+        },
+        "required_trait_id": {
+          "type": "string"
+        },
+        "requires_save": {
+          "type": "boolean"
+        },
+        "save_ability": {
+          "type": "string"
+        },
+        "save_dc_bonus": {
+          "type": "integer"
+        },
+        "save_dc_mode": {
+          "type": "string"
+        },
+        "save_dc_source_ability": {
+          "type": "string"
+        },
+        "save_failure_status_duration_tu": {
+          "type": "integer"
+        },
+        "save_failure_status_id": {
+          "type": "string"
+        },
+        "save_tag": {
+          "type": "string"
+        },
+        "source_armor_class_bonus": {
+          "type": "integer"
+        },
+        "target_team_filter": {
+          "type": "string"
+        }
+      }
+    },
     "EquipmentOutcomeEntryJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -2749,6 +3876,50 @@
         "entries",
         "roll",
         "table_id"
+      ]
+    },
+    "EquipmentPreparedGuardDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activation_skill_id": {
+          "type": "string"
+        },
+        "ally_radius": {
+          "type": "integer"
+        },
+        "ally_reduction_basis_points": {
+          "type": "integer"
+        },
+        "cooldown_tu": {
+          "type": "integer"
+        },
+        "front_only": {
+          "type": "boolean"
+        },
+        "max_allies": {
+          "type": "integer"
+        },
+        "melee_only": {
+          "type": "boolean"
+        },
+        "opportunity_group_id": {
+          "type": "string"
+        },
+        "self_reduction_basis_points": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "activation_skill_id",
+        "ally_radius",
+        "ally_reduction_basis_points",
+        "cooldown_tu",
+        "front_only",
+        "max_allies",
+        "melee_only",
+        "opportunity_group_id",
+        "self_reduction_basis_points"
       ]
     },
     "EquipmentRangedModifierJsonDto": {
@@ -2852,6 +4023,54 @@
         "usage_period_kind"
       ]
     },
+    "EquipmentRetaliationJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "damage_dice_count": {
+          "type": "integer"
+        },
+        "damage_dice_sides": {
+          "type": "integer"
+        },
+        "damage_tag": {
+          "type": "string"
+        },
+        "max_uses_per_period": {
+          "type": "integer"
+        },
+        "mitigation_bypass_required_trait_id": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "reaction_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "requires_melee_hit": {
+          "type": "boolean"
+        },
+        "target_cooldown_tu": {
+          "type": "integer"
+        },
+        "target_team_filter": {
+          "type": "string"
+        },
+        "usage_key": {
+          "type": "string"
+        },
+        "usage_period_kind": {
+          "type": "string"
+        }
+      }
+    },
     "EquipmentRollGateJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -2875,6 +4094,39 @@
         "roll",
         "threshold"
       ]
+    },
+    "EquipmentSaveModifierJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant_advantage": {
+          "type": "boolean"
+        },
+        "max_uses": {
+          "type": "integer"
+        },
+        "modifier_id": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "required_damage_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reroll_on_failure": {
+          "type": "boolean"
+        },
+        "source_team_filter": {
+          "type": "string"
+        },
+        "usage_period": {
+          "type": "string"
+        }
+      }
     },
     "EquipmentSlotWeightJsonDto": {
       "type": "object",
@@ -2976,6 +4228,146 @@
         "modifier_id"
       ]
     },
+    "EquipmentStationaryDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "armor_class_bonus": {
+          "type": "integer"
+        },
+        "forced_move_immune": {
+          "type": "boolean"
+        },
+        "prone_immune": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "armor_class_bonus",
+        "forced_move_immune",
+        "prone_immune"
+      ]
+    },
+    "EquipmentStealthProfileJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ap_cost_override": {
+          "type": "integer"
+        },
+        "block_while_effect_active": {
+          "type": "boolean"
+        },
+        "duration_tu": {
+          "type": "integer"
+        },
+        "effect_group_id": {
+          "type": "string"
+        },
+        "ends_after_next_action": {
+          "type": "boolean"
+        },
+        "ignore_unit_obstacles": {
+          "type": "boolean"
+        },
+        "once_per_accepted_action": {
+          "type": "boolean"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "opportunity_attack_immunity": {
+          "type": "boolean"
+        },
+        "ordinary_execution": {
+          "type": "boolean"
+        },
+        "perception_penalty": {
+          "type": "integer"
+        },
+        "preserve_concealment": {
+          "type": "boolean"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "rear_attack_bonus": {
+          "type": "integer"
+        },
+        "require_observed_landing": {
+          "type": "boolean"
+        },
+        "require_unaware_target": {
+          "type": "boolean"
+        },
+        "required_status_id": {
+          "type": "string"
+        },
+        "skill_id": {
+          "type": "string"
+        },
+        "target_hp_percent_exclusive": {
+          "type": "integer"
+        },
+        "usage_group_id": {
+          "type": "string"
+        }
+      }
+    },
+    "EquipmentTemporalProfileJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "damage_aura_dice_count": {
+          "type": "integer"
+        },
+        "damage_aura_dice_sides": {
+          "type": "integer"
+        },
+        "damage_aura_interval_tu": {
+          "type": "integer"
+        },
+        "damage_aura_radius": {
+          "type": "integer"
+        },
+        "damage_aura_tag": {
+          "type": "string"
+        },
+        "environment_tag": {
+          "type": "string"
+        },
+        "initial_action_progress": {
+          "type": "integer"
+        },
+        "movement_capacity_bonus": {
+          "type": "integer"
+        },
+        "prepared_move_bonus": {
+          "type": "integer"
+        },
+        "prepared_move_skill_id": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "refill_charge_pool_id": {
+          "type": "string"
+        },
+        "refill_on_skill_id": {
+          "type": "string"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "required_status_id": {
+          "type": "string"
+        }
+      }
+    },
     "EquipmentTemporalProgressModifierJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -3015,6 +4407,144 @@
         "save_dc",
         "success_rate_percent"
       ]
+    },
+    "EquipmentTemporaryAllyDefenseJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activation_skill_id": {
+          "type": "string"
+        },
+        "armor_class_bonus": {
+          "type": "integer"
+        },
+        "duration_tu": {
+          "type": "integer"
+        },
+        "forced_move_immune": {
+          "type": "boolean"
+        },
+        "prone_immune": {
+          "type": "boolean"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "shove_only": {
+          "type": "boolean"
+        },
+        "status_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "activation_skill_id",
+        "armor_class_bonus",
+        "duration_tu",
+        "forced_move_immune",
+        "prone_immune",
+        "radius",
+        "shove_only",
+        "status_id"
+      ]
+    },
+    "EquipmentTemporaryAllyRallyJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activation_skill_id": {
+          "type": "string"
+        },
+        "attack_bonus": {
+          "type": "integer"
+        },
+        "duration_tu": {
+          "type": "integer"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "save_bonus": {
+          "type": "integer"
+        },
+        "status_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "activation_skill_id",
+        "attack_bonus",
+        "duration_tu",
+        "radius",
+        "save_bonus",
+        "status_id"
+      ]
+    },
+    "EquipmentTemporaryHitPointJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attribute_maximum": {
+          "type": "integer"
+        },
+        "attribute_modifier_id": {
+          "type": "string"
+        },
+        "attribute_multiplier": {
+          "type": "integer"
+        },
+        "duration_tu": {
+          "type": "integer"
+        },
+        "granted_action_id": {
+          "type": "string"
+        },
+        "max_targets": {
+          "type": "integer"
+        },
+        "max_uses": {
+          "type": "integer"
+        },
+        "maximum": {
+          "type": "integer"
+        },
+        "minimum": {
+          "type": "integer"
+        },
+        "per_battle_scope_id": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "replacement_group_id": {
+          "type": "string"
+        },
+        "target_max_hp_percent": {
+          "type": "integer"
+        },
+        "threshold_percent": {
+          "type": "integer"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "trigger_self_only": {
+          "type": "boolean"
+        },
+        "usage_key": {
+          "type": "string"
+        },
+        "usage_period": {
+          "type": "string"
+        }
+      }
     },
     "EquipmentWeaponDiceOverlayJsonDto": {
       "type": "object",
@@ -3210,6 +4740,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "require_source_binding_match": {
+          "type": "boolean"
+        },
         "status_id": {
           "type": "string"
         },
@@ -3226,6 +4759,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "attribute_modifier_id": {
+          "type": "string"
+        },
+        "clamp_attribute_bonus_at_zero": {
+          "type": "boolean"
+        },
         "dice": {
           "$ref": "#/$defs/DiceExpressionJsonDto"
         },
@@ -3234,7 +4773,6 @@
         }
       },
       "required": [
-        "dice",
         "target_selector"
       ]
     },
@@ -3245,7 +4783,16 @@
         "amount_fact": {
           "$ref": "#/$defs/EquipmentAbilityFactQueryJsonDto"
         },
+        "cap_kind": {
+          "type": "string"
+        },
         "max_amount": {
+          "type": "integer"
+        },
+        "max_hp_percent_basis_points": {
+          "type": "integer"
+        },
+        "minimum_cap": {
           "type": "integer"
         },
         "multiplier_percent": {
@@ -3339,6 +4886,16 @@
         },
         "mirror_status_duration_tu": {
           "type": "integer"
+        },
+        "mirror_status_heal_multiplier_percent": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "mirror_status_id": {
           "type": "string"
@@ -3779,213 +5336,6 @@
         "skill_level",
         "target_selector"
       ]
-    },
-    "EquipmentChargeProfileJsonDto": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "profile_id": {
-          "type": "string"
-        },
-        "pool_id": {
-          "type": "string"
-        },
-        "capacity": {
-          "type": "integer"
-        },
-        "initial_tokens": {
-          "type": "integer"
-        },
-        "move_min_distance": {
-          "type": "integer"
-        },
-        "move_cooldown_tu": {
-          "type": "integer"
-        },
-        "incoming_damage_tag": {
-          "type": "string"
-        },
-        "gain_on_hp_damage": {
-          "type": "boolean"
-        },
-        "absorb_chance_basis_points": {
-          "type": "integer"
-        },
-        "allows_discharge": {
-          "type": "boolean"
-        },
-        "discharge_dice_count": {
-          "type": "integer"
-        },
-        "discharge_dice_sides": {
-          "type": "integer"
-        },
-        "discharge_damage_tag": {
-          "type": "string"
-        }
-      }
-    },
-    "EquipmentMeleeBurstJsonDto": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "modifier_id": {
-          "type": "string"
-        },
-        "damage_tag": {
-          "type": "string"
-        },
-        "dice_count": {
-          "type": "integer"
-        },
-        "dice_sides": {
-          "type": "integer"
-        },
-        "usage_key": {
-          "type": "string"
-        },
-        "usage_period": {
-          "type": "string",
-          "enum": [
-            "",
-            "per_battle",
-            "per_world_day",
-            "per_world_month"
-          ]
-        },
-        "max_uses": {
-          "type": "integer"
-        }
-      }
-    },
-    "EquipmentDamageResonanceJsonDto": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "modifier_id": {
-          "type": "string"
-        },
-        "parent_damage_tag": {
-          "type": "string"
-        },
-        "damage_tag": {
-          "type": "string"
-        },
-        "dice_count": {
-          "type": "integer"
-        },
-        "dice_sides": {
-          "type": "integer"
-        },
-        "environment_tag": {
-          "type": "string"
-        }
-      }
-    },
-    "EquipmentTemporalProfileJsonDto": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "profile_id": {
-          "type": "string"
-        },
-        "initial_action_progress": {
-          "type": "integer"
-        },
-        "refill_charge_pool_id": {
-          "type": "string"
-        },
-        "refill_on_skill_id": {
-          "type": "string"
-        },
-        "prepared_move_skill_id": {
-          "type": "string"
-        },
-        "prepared_move_bonus": {
-          "type": "integer"
-        },
-        "movement_capacity_bonus": {
-          "type": "integer"
-        },
-        "environment_tag": {
-          "type": "string"
-        },
-        "replacement_group_id": {
-          "type": "string"
-        },
-        "damage_aura_radius": {
-          "type": "integer"
-        },
-        "damage_aura_dice_count": {
-          "type": "integer"
-        },
-        "damage_aura_dice_sides": {
-          "type": "integer"
-        },
-        "damage_aura_tag": {
-          "type": "string"
-        },
-        "damage_aura_interval_tu": {
-          "type": "integer"
-        },
-        "required_status_id": {
-          "type": "string"
-        }
-      }
-    },
-    "EquipmentExplorationModifierJsonDto": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "modifier_id": {
-          "type": "string"
-        },
-        "kind": {
-          "type": "string"
-        },
-        "check_kind": {
-          "type": "string"
-        },
-        "bonus": {
-          "type": "integer"
-        },
-        "environment_tag": {
-          "type": "string"
-        }
-      }
-    },
-    "EquipmentSaveModifierJsonDto": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "modifier_id": {
-          "type": "string"
-        },
-        "required_damage_tags": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "source_team_filter": {
-          "type": "string"
-        },
-        "grant_advantage": {
-          "type": "boolean"
-        },
-        "usage_period": {
-          "type": "string",
-          "enum": [
-            "",
-            "per_battle",
-            "per_world_day",
-            "per_world_month"
-          ]
-        },
-        "max_uses": {
-          "type": "integer"
-        }
-      }
     }
   }
 }

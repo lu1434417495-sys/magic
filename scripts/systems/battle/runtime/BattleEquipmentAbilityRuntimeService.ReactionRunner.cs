@@ -128,6 +128,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             {
                 continue;
             }
+            if (reaction.OnceScope == "root_command"
+                && !(reactionEvent.Facts.Events.AttackAction?.RootDamageState?.TryConsumeReaction(
+                    activeBinding.Source?.SourceEquipmentInstanceId ?? "", binding.BindingId,
+                    reaction.ReactionId) ?? false))
+                continue;
             accepted++;
             RunReactionActions(
                 activeBinding,
@@ -177,14 +182,14 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             case EquipmentReactionGatePolicy.FinalizedDamage:
                 referencesRawDamage = EquipmentAbilityConditionRules.GroupReferencesFact(
                     reaction.ConditionGroup,
-                    BattleEquipmentAbilityConditionEvaluator.FactRawDamage
+                    EquipmentAbilityFactKind.RawDamage
                 );
                 if (
                     reactionEvent.RawDamageOnly
                     && !referencesRawDamage
                     && !ReactionActionsReferenceFact(
                         reaction,
-                        BattleEquipmentAbilityConditionEvaluator.FactRawDamage
+                        EquipmentAbilityFactKind.RawDamage
                     )
                 )
                 {
@@ -341,7 +346,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                         && !reactionReferencesRawDamage
                         && !EquipmentAbilityConditionRules.GroupReferencesFact(
                             action.ConditionGroup,
-                            BattleEquipmentAbilityConditionEvaluator.FactRawDamage
+                            EquipmentAbilityFactKind.RawDamage
                         ))
                     || !ConditionPasses(action.ConditionGroup, activeBinding, reactionEvent)
                     || (reactionEvent.IsPreview
@@ -390,23 +395,19 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             activeBinding
         );
 
-    private static bool ActionConsumesOnceScopeItself(EquipmentAbilityActionDefinition action)
-    {
-        StringName kind = ProgressionDataUtils.to_string_name(action?.Kind ?? new StringName(""));
-        return kind == ActionKindAddDamageDice || kind == ActionKindApplyEdgeFeature;
-    }
+    private static bool ActionConsumesOnceScopeItself(EquipmentAbilityActionDefinition action) =>
+        action?.Kind is EquipmentAbilityActionKind.AddDamageDice or EquipmentAbilityActionKind.ApplyEdgeFeature;
 
     /// <summary>
     /// apply_edge_feature re-checks cooldown after its placement checks and commits it
     /// only once the edge is placed; committing here first would block its own placement.
     /// </summary>
     private static bool ActionCommitsCooldownItself(EquipmentAbilityActionDefinition action) =>
-        ProgressionDataUtils.to_string_name(action?.Kind ?? new StringName(""))
-            == ActionKindApplyEdgeFeature;
+        action?.Kind == EquipmentAbilityActionKind.ApplyEdgeFeature;
 
     private static bool ReactionActionsReferenceFact(
         EquipmentAbilityReactionDefinition reaction,
-        StringName factId
+        EquipmentAbilityFactKind factId
     )
     {
         foreach (

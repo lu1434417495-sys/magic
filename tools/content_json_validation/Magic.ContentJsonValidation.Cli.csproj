@@ -58,16 +58,7 @@
     <Compile Include="../../scripts/systems/content/traits/TraitImportModelValidator.cs" Link="Shared/TraitImportModelValidator.cs" />
     <Compile Include="../../scripts/systems/content/traits/TraitContentJsonAuthoringDomain.cs" Link="Shared/TraitContentJsonAuthoringDomain.cs" />
     <Compile Include="../../scripts/player/progression/equipment_abilities/EquipmentAbilityClosedVocabulary.cs" Link="Shared/EquipmentAbilityClosedVocabulary.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentAbilityImportModels.cs" Link="Shared/EquipmentAbilityImportModels.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentAbilityJsonDtos.cs" Link="Shared/EquipmentAbilityJsonDtos.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentAbilityImportGraphMapper.cs" Link="Shared/EquipmentAbilityImportGraphMapper.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentIncomingDamageConversionJson.cs" Link="Shared/EquipmentIncomingDamageConversionJson.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentRescueRelocationJson.cs" Link="Shared/EquipmentRescueRelocationJson.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentSpellModifierJson.cs" Link="Shared/EquipmentSpellModifierJson.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentAbilityPayloadKindCatalog.cs" Link="Shared/EquipmentAbilityPayloadKindCatalog.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentAbilitySchemaVocabularyProviders.cs" Link="Shared/EquipmentAbilitySchemaVocabularyProviders.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentAbilityImportVocabularyValidator.cs" Link="Shared/EquipmentAbilityImportVocabularyValidator.cs" />
-    <Compile Include="../../scripts/systems/content/equipment_abilities/EquipmentAbilityContentJsonAuthoringDomain.cs" Link="Shared/EquipmentAbilityContentJsonAuthoringDomain.cs" />
+    <Compile Include="../../scripts/systems/content/equipment_abilities/**/*.cs" Link="Shared/equipment_abilities/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../scripts/systems/content/recipes/RecipeJsonContent.cs" Link="Shared/RecipeJsonContent.cs" />
     <Compile Include="../../scripts/systems/content/gear_sets/GearSetJsonContent.cs" Link="Shared/GearSetJsonContent.cs" />
     <Compile Include="../../scripts/systems/content/enemies/EnemyContentJsonContracts.cs" Link="Shared/EnemyContentJsonContracts.cs" />

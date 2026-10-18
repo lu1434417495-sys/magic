@@ -189,7 +189,32 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
                                     TraceAddBlockReason(actionTrace, "canonical_preview_reject");
                                 continue;
                             }
-                            if (!preview.ContainsTargetUnitId(target.unit_id))
+                            List<CombatEffectDefinition> effectDefinitions = _helper.CollectUnitSkillEffectDefinitions(
+                                skillDefinition,
+                                castVariant,
+                                skillEntry.SkillLevel
+                            );
+                            bool isNearbyUnits =
+                                skillDefinition.CombatProfile.TargetSelectionModeKind
+                                == BattleTargetSelectionMode.NearbyUnits;
+                            bool hasCanonicalTarget = isNearbyUnits
+                                ? preview.TargetUnitIdsTyped.Count > 0
+                                : preview.ContainsTargetUnitId(target.unit_id);
+                            // Pure equipment actions project their targets in their own typed
+                            // preview. Ordinary effects must still pass the barrier target gate.
+                            if (!hasCanonicalTarget && effectDefinitions.Count == 0)
+                            {
+                                foreach (BattleEquipmentAbilityActionPreviewResult equipmentAction
+                                    in preview.EquipmentAbilityPreviewTyped.Actions)
+                                {
+                                    if (equipmentAction?.Supported == true && equipmentAction.Applied)
+                                    {
+                                        hasCanonicalTarget = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (!hasCanonicalTarget)
                             {
                                 TraceCountIncrement(actionTrace, "preview_reject_count", 1);
                                 TraceAddBlockReason(actionTrace, "barrier_blocked_all_targets");
@@ -203,11 +228,6 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
                                 skillDefinition
                             );
                             positionMetadata["action_label"] = candidateLabel;
-                            List<CombatEffectDefinition> effectDefinitions = _helper.CollectUnitSkillEffectDefinitions(
-                                skillDefinition,
-                                castVariant,
-                                skillEntry.SkillLevel
-                            );
                             BattleWindupQuote? windupQuote = null;
                             BattleAiSkillCandidateScoreFacts? candidateScoreFacts = null;
                             if (skillDefinition.CombatProfile.Windup != null)

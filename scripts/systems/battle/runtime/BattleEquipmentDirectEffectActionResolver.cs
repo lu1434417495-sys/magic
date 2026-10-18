@@ -254,6 +254,9 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         );
         if (resolvedTarget?.IsAlive() != true)
             return null;
+        healAmount = Math.Min(healAmount, EquipmentHealingCapRules.ResolveCap(
+            payload.CapKind, payload.MaxAmount, payload.MaxHpPercentBasisPoints,
+            payload.MinimumCap, resolvedTarget.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0));
         healAmount = BattleStatusModifierRules.ApplyHealMultiplier(resolvedTarget, healAmount);
         if (healAmount <= 0)
             return null;
@@ -452,9 +455,17 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         {
             if (
                 action == null
-                || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindAddDamageDice
+                || action.Kind != EquipmentAbilityActionKind.AddDamageDice
                 || action.PayloadDefinition is not AddDamageDiceActionPayloadDefinition dicePayload
+                || dicePayload.Ambush != null
                 || (dicePayload.RequireWeaponDamage && !context.IncludesWeaponDamage)
+                || dicePayload.RequireActiveCommand
+                || dicePayload.RequiredTargetStatusAtCommandStart != ""
+                || (dicePayload.OncePerCommandTarget
+                    && (context.SourceUnit == context.TargetUnit
+                        || context.SourceUnit.faction_id == ""
+                        || context.TargetUnit.faction_id == ""
+                        || context.SourceUnit.faction_id == context.TargetUnit.faction_id))
                 || !_conditionEvaluator.ConditionGroupPasses(
                     action.ConditionGroup,
                     context.SourceUnit,
@@ -550,9 +561,30 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         {
             if (
                 action == null
-                || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindAddDamageDice
+                || action.Kind != EquipmentAbilityActionKind.AddDamageDice
                 || action.PayloadDefinition is not AddDamageDiceActionPayloadDefinition dicePayload
+                || dicePayload.Ambush != null
                 || (dicePayload.RequireWeaponDamage && !context.IncludesWeaponDamage)
+                || (dicePayload.MeleeOnly
+                    && context.DeliveryKind != BattleAttackDeliveryKind.MeleeWeapon)
+                || (dicePayload.RequireActiveCommand
+                    && ((context.AttackAction?.Origin?.OriginKind != "player_command" && !context.IsPreview)
+                        || context.SourceUnit.EquipmentSpellCast?.IsEquipmentTriggered == true
+                        || context.DamageOriginKind != BattleDamageOriginKind.MainDirectEffect))
+                || (dicePayload.RequiredTargetStatusAtCommandStart != ""
+                    && context.DamageCommandState?.TargetHadStatus(
+                        context.TargetUnit.unit_id, dicePayload.RequiredTargetStatusAtCommandStart) != true)
+                || (dicePayload.OncePerCommandTarget
+                    && (context.SourceUnit == context.TargetUnit
+                        || context.SourceUnit.faction_id == ""
+                        || context.TargetUnit.faction_id == ""
+                        || context.SourceUnit.faction_id == context.TargetUnit.faction_id))
+                || (dicePayload.RequireChargeOpportunity
+                    && !string.Equals(
+                        context.ChargeOpportunitySourceKey,
+                        BattleEquipmentAbilityRuntimeService.ChargeSourceKey(activeBinding),
+                        StringComparison.Ordinal
+                    ))
                 || !_conditionEvaluator.ConditionGroupPasses(
                     action.ConditionGroup,
                     context.SourceUnit,
@@ -603,7 +635,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         {
             if (
                 action == null
-                || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindModifyAbilityState
+                || action.Kind != EquipmentAbilityActionKind.ModifyAbilityState
                 || action.PayloadDefinition is not ModifyAbilityStateActionPayloadDefinition statePayload
                 || ProgressionDataUtils.to_string_name(statePayload.Operation) != "set"
                 || !_conditionEvaluator.ConditionGroupPasses(
@@ -834,10 +866,13 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             yield return new BattleEquipmentAbilityBonusDamageDiceResult
             {
                 SourceKey = BattleEquipmentAbilityRuntimeService.ChargeSourceKey(activeBinding),
+                DamageSourceGroup = payload.DamageSourceGroup,
                 BindingId = binding.BindingId,
                 ActionId = action.ActionId,
                 ReplacementGroupId = payload.ReplacementGroupId,
                 ReplacementPriority = payload.ReplacementPriority,
+                OncePerCommandTarget = payload.OncePerCommandTarget,
+                RequiresChargeOpportunity = payload.RequireChargeOpportunity,
                 DiceCount = diceCount,
                 DiceSides = term.DiceSides,
                 FlatBonus = Math.Max(payload.Dice.FlatBonus, 0),
@@ -853,10 +888,13 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             yield return new BattleEquipmentAbilityBonusDamageDiceResult
             {
                 SourceKey = BattleEquipmentAbilityRuntimeService.ChargeSourceKey(activeBinding),
+                DamageSourceGroup = payload.DamageSourceGroup,
                 BindingId = binding.BindingId,
                 ActionId = action.ActionId,
                 ReplacementGroupId = payload.ReplacementGroupId,
                 ReplacementPriority = payload.ReplacementPriority,
+                OncePerCommandTarget = payload.OncePerCommandTarget,
+                RequiresChargeOpportunity = payload.RequireChargeOpportunity,
                 DiceCount = 0,
                 DiceSides = 0,
                 FlatBonus = payload.Dice.FlatBonus,
@@ -884,8 +922,9 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         foreach (EquipmentAbilityActionDefinition action in reaction?.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
         {
             if (
-                action?.Kind == BattleEquipmentAbilityRuntimeService.ActionKindAddDamageDice
-                && action.PayloadDefinition is AddDamageDiceActionPayloadDefinition
+                action?.Kind == EquipmentAbilityActionKind.AddDamageDice
+                && action.PayloadDefinition is AddDamageDiceActionPayloadDefinition payload
+                && payload.Ambush == null
             )
             {
                 return true;

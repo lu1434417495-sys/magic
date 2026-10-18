@@ -884,8 +884,8 @@ public partial class run_oathscar_weapon_ability_regression : LifecycleTestScene
         _test.Eq(actions.Count, 2, $"{ownerLabel} 背誓反噬应配置清印和自伤两个 action。");
         EquipmentAbilityActionDefinition clearAction = actions.Count > 0 ? actions[0] : null;
         EquipmentAbilityActionDefinition damageAction = actions.Count > 1 ? actions[1] : null;
-        _test.Eq(clearAction?.Kind ?? new StringName(""), new StringName("clear_status"), $"{ownerLabel} 背誓反噬第一个 action kind 应为 clear_status。");
-        _test.Eq(damageAction?.Kind ?? new StringName(""), new StringName("deal_damage"), $"{ownerLabel} 背誓反噬第二个 action kind 应为 deal_damage。");
+        _test.Eq(clearAction?.Kind ?? EquipmentAbilityActionKind.None, EquipmentAbilityActionKind.ClearStatus, $"{ownerLabel} 背誓反噬第一个 action kind 应为 clear_status。");
+        _test.Eq(damageAction?.Kind ?? EquipmentAbilityActionKind.None, EquipmentAbilityActionKind.DealDamage, $"{ownerLabel} 背誓反噬第二个 action kind 应为 deal_damage。");
         _test.True(
             clearAction?.PayloadDefinition is ClearStatusActionPayloadDefinition,
             $"{ownerLabel} 背誓反噬第一个 action 应投影为 typed clear_status payload。"

@@ -103,6 +103,8 @@ internal sealed class BattleChargeResolver
         int pathStepHitCount = 0;
         var pathStepSeenUnitIds = new HashSet<StringName>();
         var totalUnitHitCounts = new Dictionary<StringName, int>();
+        using var unitTransit = new BattleGridService.UnitTransitScope(GridService, State, active_unit,
+            BattleEquipmentStealthRules.IgnoreUnitObstacles(active_unit));
         var executedPath = new List<Vector2I> { active_unit.GetAnchorCoord() };
         var processedTerrainContactKeys = new HashSet<string>();
         string stopReason = "";
@@ -132,7 +134,12 @@ internal sealed class BattleChargeResolver
                 break;
             }
 
-            ChargeBlockerResult blockerResult = ResolveChargeStepBlockers(
+            if (!Runtime.ResolveOpportunityAttacksBeforeStep(active_unit, nextAnchor, chargeBatch))
+            {
+                stopReason = "opportunity_attack";
+                break;
+            }
+            ChargeBlockerResult blockerResult = unitTransit.Enabled ? new ChargeBlockerResult("pass", "") : ResolveChargeStepBlockers(
                 active_unit,
                 nextAnchor,
                 direction,
@@ -167,12 +174,13 @@ internal sealed class BattleChargeResolver
                 active_unit.GetOccupiedCoordsReadViewTyped()
             );
             presentationStep?.BeforeMove();
-            if (!GridService.MoveUnit(State, active_unit, nextAnchor))
+            if (!unitTransit.Move(nextAnchor, mustLand: movedSteps + 1 == requestedDistance))
             {
                 stopReason = "blocked";
                 break;
             }
 
+            Runtime.OnOrdinaryMovementStep(active_unit);
             movedSteps += 1;
             active_unit.SetFacing(BattleFacingRules.ResolveRequestedFacing(active_unit,
                 BattleFacingRules.FaceVector(
@@ -284,9 +292,12 @@ internal sealed class BattleChargeResolver
             }
         }
 
+        unitTransit.Dispose();
         bool activeUnitCanResolveLandingEffects =
             active_unit.IsAlive()
             && !string.Equals(stopReason, "position_reaction", StringComparison.Ordinal);
+        if (movedSteps > 0)
+            Runtime.GrantEquipmentChargeOpportunities(active_unit);
         if (activeUnitCanResolveLandingEffects)
         {
             Runtime.ApplyMovementTrails(
@@ -1181,7 +1192,12 @@ internal sealed class BattleChargeResolver
         );
 
         presentationStep?.BeginSweep(candidateCoords, effectCoords);
-        foreach (BattleUnitState targetUnit in CollectUnitsInCoords(effectCoords))
+        var defenseTargets = CollectUnitsInCoords(effectCoords).Where(target =>
+            IsUnitValidForEffect(activeUnit, target, targetFilter)
+            && (pathStepParameters.AllowRepeatHitsAcrossSteps || !seenUnitIds.Contains(target.unit_id))).ToArray();
+        using var defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, State, activeUnit,
+            defenseTargets, GridService);
+        foreach (BattleUnitState targetUnit in defenseTargets)
         {
             if (!IsUnitValidForEffect(activeUnit, targetUnit, targetFilter))
             {
@@ -1217,6 +1233,7 @@ internal sealed class BattleChargeResolver
                     false,
                     stageEffects
                 );
+                attackContext.attack_action = actionContext;
                 attackCheck = attackPolicy.BuildAttackCheck(
                     attackContext,
                     0,
@@ -1246,6 +1263,7 @@ internal sealed class BattleChargeResolver
                     DamageResolutionContext
                         .ForSkill(skillDefinition?.SkillId ?? new StringName(""))
                         .WithBattleState(State)
+                        .WithAttackAction(actionContext)
                         .WithDamageOriginKind(
                             BattleDamageOriginContentRules.ResolveProducerOrigin(
                                 BattleDamageOriginKind.MainDirectEffect,
@@ -2376,7 +2394,7 @@ internal sealed class BattleChargeResolver
             activeUnit,
             skillDefinition,
             skillLevel
-        );
+        ) + Runtime.ResolveEquipmentChargeRangeBonus(activeUnit);
     }
 
     private int GetChargeMaxDistance(
@@ -2389,11 +2407,12 @@ internal sealed class BattleChargeResolver
             return 0;
         }
         int skillLevel = activeUnit.GetKnownSkillLevel(skillDefinition.SkillId);
+        BattleUnitState state = activeUnit.UnsafeUnitForReadOnlyRules;
         return BattleRangeService.ResolveConfiguredSkillRange(
             activeUnit,
             skillDefinition,
             skillLevel
-        );
+        ) + Runtime.ResolveEquipmentChargeRangeBonus(state);
     }
 
     private bool HasRuntime()

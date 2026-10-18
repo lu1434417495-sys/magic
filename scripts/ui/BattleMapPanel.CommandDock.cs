@@ -8,11 +8,16 @@ public partial class BattleMapPanel
     private const int AP_DOT_MAX_PIPS = 8;
     private static readonly Vector2 AP_DOT_SIZE = new(10, 10);
     private HBoxContainer _command_dock_row;
+    private Button _searchButton;
 
     private void _create_command_dock()
     {
         if (mode_chip?.GetParent() is HBoxContainer rightCell)
         {
+            _searchButton = _create_dock_button("SearchButton", "搜索 · 1 AP");
+            _searchButton.TooltipText = "搜索 6 格内有视线的隐藏目标；成功后定位 60 TU。";
+            _searchButton.Pressed += SubmitSearch;
+            rightCell.AddChild(_searchButton);
             resolve_button = _create_dock_button("ResolveBattleButton", "结算 ⏎");
             resolve_button.Pressed += _on_resolve_pressed;
             rightCell.AddChild(resolve_button);
@@ -91,6 +96,32 @@ public partial class BattleMapPanel
         GetNode<Control>("%HudRoot").AddChild(hint_label);
         skillLayout.AddChild(log_label);
         CreateFacingChooser();
+    }
+
+    private void RefreshSearchButton()
+    {
+        if (_searchButton == null) return;
+        var state = _runtime_proxy?.GetBattleState();
+        _searchButton.Disabled = IsPresentationBusy || IsLoadingBattle() || state == null
+            || state.PhaseKind != BattlePhaseKind.UnitActing
+            || !state.TryGetUnitTyped(state.active_unit_id, out var actor)
+            || actor.ControlModeKind != BattleUnitControlMode.Manual || actor.GetCurrentAp() < 1
+            || actor.IsTurnCastingExhaustedTyped()
+            || BattleStatusSemanticTable.HasSkipTurnControl(actor);
+    }
+
+    private void SubmitSearch()
+    {
+        RefreshSearchButton();
+        if (_searchButton?.Disabled != false) return;
+        var state = _runtime_proxy.GetBattleState();
+        var result = _runtime_proxy.IssueBattleCommand(new BattleCommand
+        {
+            CommandKind = BattleCommandKind.Search,
+            unit_id = state.active_unit_id,
+        });
+        if (!result.Ok && hint_label != null) hint_label.Text = result.Message ?? "无法搜索。";
+        RefreshSearchButton();
     }
 
     // 视口控制（C5）：缩放指示 chip + 重置视角按钮，挂在 TopBar 右格。摄像机操作是

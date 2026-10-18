@@ -10,6 +10,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
 
     private IBattleReactionDrainOwner _drainOwner;
     private BattleEventBatch _rootBatch;
+    private BattleRootDamageCommandState _rootDamageState;
     private long _activeRootBoundaryId;
     private long _nextRootBoundaryId = 1;
     private long _nextActionId = 1;
@@ -37,8 +38,35 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
     }
 
     internal BattleEventBatch CurrentRootBatch => _rootBatch;
+    internal BattleRootDamageCommandState CurrentRootDamageState => _rootDamageState;
+    internal Action<BattleRootDamageCommandState, BattleEventBatch> RootCompleted { get; set; }
 
     internal bool HasActiveBoundary => _boundaries.Count > 0;
+
+    // Movement reactions finish while the mover still occupies the departure cell.
+    // This does not complete the enclosing command or publish its completion effects.
+    internal void DrainBeforeMovementContinues(BattleEventBatch batch)
+    {
+        RequireActiveRootBatch(batch);
+        if (_rootFailed)
+            throw new InvalidOperationException("failed reaction root cannot drain movement reactions");
+        var entryFrames = _logicalAttacks.ToArray();
+        int originDepth = _effectContext.Depth;
+        try
+        {
+            (_drainOwner ?? throw new InvalidOperationException("reaction drain owner is not bound")).Drain(batch);
+            if (_logicalAttacks.Count != entryFrames.Length || _effectContext.Depth != originDepth)
+                throw new InvalidOperationException("logical attack escaped movement reaction drain");
+            for (int index = 0; index < entryFrames.Length; index++)
+                if (!ReferenceEquals(_logicalAttacks[index], entryFrames[index]))
+                    throw new InvalidOperationException("movement reaction drain replaced its parent attack");
+        }
+        catch
+        {
+            FailRoot();
+            throw;
+        }
+    }
 
     internal void BindDrainOwner(
         IBattleReactionDrainOwner drainOwner
@@ -63,7 +91,8 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
     }
 
     internal BattleReactionBoundaryScope BeginReactionBoundary(
-        BattleEventBatch batch
+        BattleEventBatch batch,
+        BattleState battleState = null
     )
     {
         ArgumentNullException.ThrowIfNull(batch);
@@ -97,6 +126,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
                 checked(_nextRootBoundaryId++);
             _workItemCount = 0;
             _rootFailed = false;
+            _rootDamageState = new BattleRootDamageCommandState(battleState);
         }
         else
         {
@@ -145,7 +175,8 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
             new BattleAttackActionId(checked(_nextActionId++)),
             _activeRootBoundaryId,
             currentOrigin,
-            deliveryKind
+            deliveryKind,
+            _rootDamageState
         );
 
         long scopeId = checked(_nextScopeId++);
@@ -252,6 +283,8 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
         _accepting = false;
         _rootFailed = true;
         _drainOwner?.AbortBoundary();
+        foreach (var logical in _logicalAttacks)
+            while (logical.Context.DefenseEvent != null) logical.Context.DefenseEvent.Dispose();
         _logicalAttacks.Clear();
         _boundaries.Clear();
         _generation = checked(_generation + 1);
@@ -283,6 +316,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
     {
         StopAcceptingAndAbort();
         _drainOwner = null;
+        RootCompleted = null;
     }
 
     internal void CompleteBoundary(
@@ -329,6 +363,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
             try
             {
                 drainOwner.Drain(_rootBatch);
+                RootCompleted?.Invoke(_rootDamageState, _rootBatch);
             }
             catch
             {
@@ -375,6 +410,8 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
         bool exitedRoot = _boundaries.Count == 0;
         if (exitedRoot)
         {
+            foreach (var logical in _logicalAttacks)
+                while (logical.Context.DefenseEvent != null) logical.Context.DefenseEvent.Dispose();
             _logicalAttacks.Clear();
             ResetRootFields();
         }
@@ -422,6 +459,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
         LogicalFrame frame = RequireTopLogical(scopeId);
         bool rootAlreadyFailed = _rootFailed;
         bool completed = frame.Completed;
+        while (frame.Context.DefenseEvent != null) frame.Context.DefenseEvent.Dispose();
         _logicalAttacks.RemoveAt(
             _logicalAttacks.Count - 1
         );
@@ -478,6 +516,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
     private void ResetRootFields()
     {
         _rootBatch = null;
+        _rootDamageState = null;
         _activeRootBoundaryId = 0;
         _workItemCount = 0;
         _rootFailed = false;

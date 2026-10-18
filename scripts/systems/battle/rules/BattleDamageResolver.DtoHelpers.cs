@@ -430,6 +430,7 @@ public partial class BattleDamageResolver
         bool removeBeneficial =
             parameters.RemoveBeneficial
             || (!sameFaction && parameters.RemoveBeneficialFromEnemies);
+        StringName requiredSaveTag = effectDefinition.DispelRequiredSaveTag;
         int maxRemoved = Math.Max(
             effectDefinition.MaxStatusRemoved > 0
                 ? effectDefinition.MaxStatusRemoved
@@ -441,6 +442,10 @@ public partial class BattleDamageResolver
         {
             BattleStatusEffectState statusEntry = targetUnit.GetStatusEffect(statusId);
             if (statusEntry == null)
+            {
+                continue;
+            }
+            if (requiredSaveTag != "" && statusEntry.self_save_tag != requiredSaveTag)
             {
                 continue;
             }
@@ -486,7 +491,10 @@ public partial class BattleDamageResolver
                 sourceUnit != null ? sourceUnit.unit_id : new StringName("")
             );
         }
-        if (removedStatusIds.Count == 0)
+        bool removedInvisibility = removeBeneficial && requiredSaveTag == ""
+            && removedStatusIds.Count < maxRemoved && BattleConcealmentRules.IsInvisible(targetUnit);
+        if (removedInvisibility) targetUnit.ConcealmentState.Invisible = null;
+        if (removedStatusIds.Count == 0 && !removedInvisibility)
         {
             return new DispelEventResult { RemovedStatusIds = new StringNameList() };
         }
@@ -497,6 +505,7 @@ public partial class BattleDamageResolver
             Mode = sameFaction ? "ally_harmful" : "enemy_beneficial",
             MaxStatusRemoved = maxRemoved,
             RemovedStatusIds = removedStatusIds,
+            RemovedInvisibility = removedInvisibility,
         };
     }
 
@@ -561,7 +570,10 @@ public partial class BattleDamageResolver
 
     internal EquipmentDurabilityCommitResult ApplyEquipmentDurabilityDamageToSelection(
         EquipmentDurabilityCommitRequest request
-    ) => _equipmentDurabilityResolver.ApplyEquipmentDurabilityDamageToSelection(request);
+    ) => _equipmentDurabilityResolver.ApplyEquipmentDurabilityDamageToSelection(
+        request,
+        EquipmentSaveContext(request?.DamageContext)
+    );
 
     internal EquipmentDurabilityCommitResult ApplyEquipmentDurabilityDamageToSelection(
         EquipmentDurabilityDirectCommitRequest request
@@ -621,7 +633,10 @@ public partial class BattleDamageResolver
         int fatalDamage = Math.Max(executePlan.FatalDamage, 0);
         DamageApplicationInput fatalDamageInput = BuildFatalExecuteDamageInput(
             effectDefinition,
-            fatalDamage
+            fatalDamage,
+            BattleEquipmentStealthRules.OrdinaryExecution(sourceUnit, resolutionContext.SkillId)
+                ? BattleDeathResolutionRules.NormalFatalContext()
+                : BattleDeathResolutionRules.PowerWordKillExecuteContext()
         );
         AppliedDamageResult fatalResult = ApplyDamageToTargetResult(
             targetUnit,
@@ -923,6 +938,13 @@ public partial class BattleDamageResolver
                 effectDefinition.HealMissingHpPercent
             );
         }
+        if (effectDefinition?.HealMaxHpPercent > 0)
+        {
+            return BattleCombatEffectTargetRules.ResolveHealMaxHpPercentAmount(
+                targetUnit,
+                effectDefinition.HealMaxHpPercent
+            );
+        }
         int healAmount = Math.Max(effectDefinition?.Power ?? 0, 0);
         DicePoolRollResult healDiceRoll = RollEffectDice(sourceUnit, effectDefinition);
         if (healDiceRoll.HasDice)
@@ -1091,13 +1113,40 @@ public partial class BattleDamageResolver
         {
             return false;
         }
+        // Preserve the authored source classification for cleansing without enabling self saves.
+        if (!IsEmpty(effectDefinition.SaveTag))
+            statusEntry.self_save_tag = effectDefinition.SaveTag;
+        statusEntry.self_save_before_timeline_tick = effectDefinition.SelfSaveBeforeTimelineTick;
+        statusEntry.timeline_equipment_generated = context?.DamageApplicationHookOrigin?.IsEquipmentGenerated == true
+            || context?.DamageOriginKind is BattleDamageOriginKind.EquipmentBonus
+                or BattleDamageOriginKind.EquipmentDirectReaction or BattleDamageOriginKind.EquipmentTriggeredSkill
+                or BattleDamageOriginKind.EquipmentAura
+            || (sourceUnit?.EquipmentSpellCast?.IsEquipmentTriggered == true
+                && sourceUnit.EquipmentSpellCast.SkillId == context?.SkillId);
+        if (effectDefinition.SelfSaveBeforeTimelineTick)
+        {
+            statusEntry.self_save_dc = BattleSaveResolver.ResolveSaveDc(
+                sourceUnit,
+                effectDefinition,
+                BattleSaveContext.Empty
+            );
+            statusEntry.self_save_ability = effectDefinition.SaveAbility;
+            statusEntry.self_save_tag = effectDefinition.SaveTag;
+        }
         BattleEquipmentSpellCast spellSnapshot = ResolveEquipmentSpell(sourceUnit, context);
         StringName spellDamageTag = statusEntry.GetSourceContributionTyped(sourceIdentity)?.DamageTag
             ?? statusEntry.damage_tag;
+        bool effectIgnoresHalf = (effectDefinition.MitigationBypassRequiredTraitId == null
+                || effectDefinition.MitigationBypassRequiredTraitId == ""
+                || sourceUnit?.HasEffectiveTrait(effectDefinition.MitigationBypassRequiredTraitId) == true)
+            && ContainsStringName(effectDefinition.MitigationBypassDamageTags, spellDamageTag)
+            && ContainsStringName(effectDefinition.MitigationBypassTiers, "half");
+        statusEntry.timeline_spell_damage_percent_bonus = spellSnapshot?.DamageBonus(spellDamageTag) ?? 0;
+        statusEntry.timeline_ignore_half_resistance = effectIgnoresHalf || spellSnapshot?.IgnoresHalf(spellDamageTag) == true;
         BattleStatusSemanticTable.SynchronizeSourceContributionSpellSnapshot(
             statusEntry, sourceIdentity,
-            spellSnapshot?.DamageBonus(spellDamageTag) ?? 0,
-            spellSnapshot?.IgnoresHalf(spellDamageTag) ?? false);
+            statusEntry.timeline_spell_damage_percent_bonus,
+            statusEntry.timeline_ignore_half_resistance);
         if (
             !statusEntry.HasSourceContributionsTyped()
             && statusEntry.source_skill_id == ""

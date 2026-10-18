@@ -1,6 +1,6 @@
 # BattleUnitState 字段投影与严格解码
 
-更新日期：2026-10-17。
+更新日期：2026-10-18。
 
 ## 当前所有权
 
@@ -18,18 +18,22 @@
 
 | 入口 | 输出 |
 | --- | --- |
-| `BuildSnapshotPlain()` / `ToDictionaryLease()` | 74 个 `Shared` 字段，保持既有 canonical 顺序 |
-| `BuildPlainSnapshotDetached()` / `BattleUnitStatePlainSnapshot.Build()` | 前置 `equipment_charge_state`、`equipment_temporal_state`，随后同一组 74 个 Shared 字段 |
+| `BuildSnapshotPlain()` / `ToDictionaryLease()` | 75 个 `Shared` 字段，`character_level` 紧随 `unit_id` |
+| `BuildPlainSnapshotDetached()` / `BattleUnitStatePlainSnapshot.Build()` | 同一组 75 个 Shared 字段，加 7 个 DetachedOnly 字段，共 82 项 |
+
+七个扩展为 `equipment_charge_state`、`equipment_temporal_state`、`equipment_defense_state`、`concealment_state`、`equipment_stealth_state`、`ambush_usage`、`pending_ambush_plan`。扩展并非全部前置；当前 detached 前十项严格依次为上述三个 equipment charge/temporal/defense 扩展、`unit_id`、`concealment_state`、`character_level`、`equipment_stealth_state`、`ambush_usage`、`pending_ambush_plan`、`source_member_id`。过滤七个扩展后，Shared 顺序与 canonical 完全一致。
 
 两条路径都调用 `UnitCodec.Write`，直接生成独立的 plain graph。一次调用内的 `EncodeContext` 只持有既有 typed owner read view/snapshot，不存回 unit，不建立第二份长期状态。
 
 准备顺序保持原实现：geometry invariant、默认 resource unlock 同步、turn/shield/cooldown 等读取、weapon normalization。canonical 与 detached 共用 nested encoder；Godot collection 仅在正式 projection lease 边界创建。
 
-`display_name = null` 是显式的模式差异：canonical 保留 null，detached 输出空串。两个装备 owner 缺失时，detached 扩展仍输出 null。`BattleDamagePreviewBranchSignature.Build()` 消费 detached graph，因此扩展状态变化会影响预览分支判等。
+`display_name = null` 是显式的模式差异：canonical 保留 null，detached 输出空串。各扩展 owner 缺失时仍输出显式 null；没有 pending cast 成本事务中的背刺计划时，`pending_ambush_plan` 也为 null。`BattleDamagePreviewBranchSignature.Build()` 消费 detached graph，因此扩展状态变化会影响预览分支判等。
+
+`character_level` 是 canonical 必填整数，roundtrip 与 clone 都保留显式值，使用既有 `ReadInt` 语义，不为缺失字段添加兼容默认。隐匿/观察、装备潜行行动配额、背刺行动配额和 pending 背刺计划均为战斗期状态，不能通过 canonical 解码恢复。unit clone 独立复制这些 mutable owner、观察记忆、场地格列表和计划 reservation/伤害完成记录；不可变定义仍可共享。
 
 ## 严格解码与特殊语义
 
-`FromDictionary()` 委托 `UnitCodec.Read`。根 payload 必须精确匹配 Shared 字段：缺少、多出、非文本 key 或重复的归一化 key 都拒绝；两个 DetachedOnly 字段不能进入 canonical reader。
+`FromDictionary()` 委托 `UnitCodec.Read`。根 payload 必须精确匹配 Shared 字段：缺少、多出、非文本 key 或重复的归一化 key 都拒绝；七个 DetachedOnly 字段均不能进入 canonical reader。
 
 每个字段只执行一次自己的 reader，将 typed 结果存入单次调用的临时数组。通过全部字段读取后，验证原有 geometry 与 effective-trait 跨字段关系，再构造完整 unit/owners。失败不发布半成品，不用 gameplay setter 替代 raw 安装。
 
@@ -52,8 +56,8 @@ typed owner gateway、clone、Capture/Restore forwarding 没有迁入字段表�
 
 ## 相关回归
 
-- `tests/battle_runtime/state_schema/run_battle_unit_state_schema_contract_regression.cs`：roundtrip、既有错误输入/raw 语义、共享值/类型/顺序、双向隔离、扩展与分支签名、特殊转换。
-- `tests/battle_runtime/state_schema/run_battle_unit_state_owner_api_regression.cs`：typed owner/gateway 合同。
+- `tests/battle_runtime/state_schema/run_battle_unit_state_schema_contract_regression.cs`：roundtrip（含显式角色等级）、既有错误输入/raw 语义、共享值/类型/顺序、七个扩展的 canonical 拒绝、双向隔离、pending 背刺计划独立 clone、扩展与分支签名、特殊转换。
+- `tests/battle_runtime/state_schema/run_battle_unit_state_owner_api_regression.cs`：typed owner/gateway 合同，以及隐匿来源、阵营定位、烟雾格、装备潜行与背刺配额的 clone/投影隔离。
 - `tests/battle_runtime/state_schema/run_battle_counterattack_state_regression.cs`：reaction/counterattack owner 与行为。
 - `tests/battle_runtime/runtime/run_battle_projection_lease_regression.cs`：正式预览投影与 lease。
 - `tests/battle_runtime/ai/run_battle_ai_trace_projection_lease_regression.cs`：trace 投影、字段顺序与 lease。

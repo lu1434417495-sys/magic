@@ -137,6 +137,7 @@ public partial class BattleUnitState
     private BattleUnitCombatResourceUnlockState _combatResourceUnlockState = new();
     private BattleUnitTurnState _turnState = new();
     private BattleUnitShieldState _shieldState = new();
+    private BattleUnitTemporaryHitPointState _temporaryHitPointState = new();
     private BattleConsumedContingencySetupCollection _consumedContingencySetups = new();
     private BattleUnitChargeState _chargeState = new();
     private BattleUnitActionClockState _actionClockState = new();
@@ -178,6 +179,11 @@ public partial class BattleUnitState
     {
         get => _shieldState ??= new();
         set => _shieldState = value ?? new();
+    }
+    private BattleUnitTemporaryHitPointState TemporaryHitPointState
+    {
+        get => _temporaryHitPointState ??= new();
+        set => _temporaryHitPointState = value ?? new();
     }
     private BattleUnitChargeState ChargeState
     {
@@ -529,8 +535,11 @@ public partial class BattleUnitState
         GetOccupiedCoordsReadViewTyped() =>
             GetGeometryReadViewTyped().OccupiedCoords;
 
-    public void SetAnchorCoord(Vector2I anchor_coord) =>
+    public void SetAnchorCoord(Vector2I anchor_coord)
+    {
+        if (GetAnchorCoord() != anchor_coord) EquipmentDefenseState?.PositionChanged();
         GeometryState.SetAnchorCoord(anchor_coord);
+    }
 
     public bool OccupiesCoord(Vector2I target_coord) =>
         _geometryState?.OccupiesCoord(target_coord) == true;
@@ -921,16 +930,24 @@ public partial class BattleUnitState
     public void SetCurrentHp(int value)
     {
         CombatResourceState.SetCurrentHp(value);
+        if (!CombatResourceState.IsAlive())
+            TemporaryHitPointState.Clear();
     }
 
     public void SetCurrentHpClamped(int value, int hpMax)
     {
         CombatResourceState.SetCurrentHpClamped(value, hpMax);
+        if (!CombatResourceState.IsAlive())
+            TemporaryHitPointState.Clear();
     }
 
     public int ApplyHpDamage(int damage)
     {
-        return CombatResourceState.ApplyHpDamage(damage);
+        int applied = CombatResourceState.ApplyHpDamage(damage);
+        if (applied > 0) BattleConcealmentRules.Reveal(this);
+        if (!CombatResourceState.IsAlive())
+            TemporaryHitPointState.Clear();
+        return applied;
     }
 
     public int ApplyHealing(int amount, int hpMax)
@@ -941,6 +958,7 @@ public partial class BattleUnitState
     public void MarkDead()
     {
         CombatResourceState.MarkDead();
+        TemporaryHitPointState.Clear();
     }
 
     public void ReviveWithHp(int hp, int hpMax)
@@ -1145,6 +1163,45 @@ public partial class BattleUnitState
 
     internal BattleUnitShieldDrainResult DrainShieldTyped(int requestedDrain) =>
         ShieldState.DrainCurrentHp(requestedDrain);
+
+    internal BattleUnitTemporaryHitPointSnapshot GetTemporaryHitPointStateTyped(
+        int currentTu
+    ) => TemporaryHitPointState.CaptureAt(currentTu);
+
+    internal BattleUnitTemporaryHitPointSnapshot GetTemporaryHitPointStateRawTyped() =>
+        TemporaryHitPointState.CaptureRaw();
+
+    internal BattleUnitTemporaryHitPointSnapshot CaptureTemporaryHitPointsForMutationSnapshotExact() =>
+        _temporaryHitPointState?.CaptureRaw()
+        ?? BattleUnitTemporaryHitPointSnapshot.Empty;
+
+    internal bool CanImproveTemporaryHitPointsTyped(
+        int amount,
+        int expiresTu,
+        BattleTemporaryHitPointSourceIdentity sourceIdentity,
+        int currentTu
+    ) => TemporaryHitPointState.CanImprove(amount, expiresTu, currentTu);
+
+    internal bool GrantTemporaryHitPointsTyped(
+        int amount,
+        int expiresTu,
+        BattleTemporaryHitPointSourceIdentity sourceIdentity,
+        int currentTu
+    ) => TemporaryHitPointState.Grant(amount, expiresTu, sourceIdentity, currentTu);
+
+    internal BattleTemporaryHitPointDrainResult DrainTemporaryHitPointsTyped(
+        int requestedDamage,
+        int currentTu
+    ) => TemporaryHitPointState.Drain(requestedDamage, currentTu);
+
+    internal bool ExpireTemporaryHitPointsTyped(int currentTu) =>
+        TemporaryHitPointState.ExpireAt(currentTu);
+
+    internal void ClearTemporaryHitPointsTyped() => TemporaryHitPointState.Clear();
+
+    internal void RestoreTemporaryHitPointsForMutationSnapshotExact(
+        BattleUnitTemporaryHitPointSnapshot snapshot
+    ) => TemporaryHitPointState.RestoreRaw(snapshot);
 
     public int GetAuraMax()
     {
@@ -1849,6 +1906,7 @@ public partial class BattleUnitState
         {
             unit_id = unit_id,
             source_member_id = source_member_id,
+            CharacterLevel = CharacterLevel,
             enemy_template_id = enemy_template_id,
             encounter_actor_id = encounter_actor_id,
             display_name = display_name,
@@ -1887,6 +1945,10 @@ public partial class BattleUnitState
             ShieldState = canonicalizeSource
                 ? ShieldState.DuplicateState()
                 : _shieldState?.DuplicateState() ?? new BattleUnitShieldState(),
+            TemporaryHitPointState = canonicalizeSource
+                ? TemporaryHitPointState.DuplicateState()
+                : _temporaryHitPointState?.DuplicateState()
+                    ?? new BattleUnitTemporaryHitPointState(),
             ActionClockState = canonicalizeSource
                 ? ActionClockState.DuplicateState()
                 : _actionClockState?.DuplicateState() ?? new BattleUnitActionClockState(),
@@ -1933,6 +1995,10 @@ public partial class BattleUnitState
             pending_cast = pending_cast?.Clone(),
             EquipmentChargeState = EquipmentChargeState?.Clone() ?? new BattleEquipmentChargeState(),
             EquipmentTemporalState = EquipmentTemporalState?.Clone() ?? new BattleEquipmentTemporalState(),
+            EquipmentDefenseState = EquipmentDefenseState?.Clone() ?? new BattleEquipmentDefenseState(),
+            ConcealmentState = ConcealmentState?.Clone() ?? new BattleConcealmentState(),
+            EquipmentStealthState = EquipmentStealthState?.Clone() ?? new BattleEquipmentStealthState(),
+            AmbushUsage = AmbushUsage?.Clone() ?? new BattleAmbushUsageState(),
             EquipmentSpellCast = EquipmentSpellCast?.Clone(),
             EquipmentRangedRuntimeState =
                 EquipmentRangedRuntimeState?.Clone()

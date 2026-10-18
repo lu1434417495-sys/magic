@@ -237,24 +237,27 @@ internal static class EquipmentWeaponProfileOverlayService
     }
 
     /// <summary>
-    /// Projection-safe condition evaluation: only has_equipment_tag conditions
-    /// against the source unit's own equipment view are supported. Content
-    /// validation currently applies only the generic condition checks to overlay
-    /// groups, so every other leaf fails closed here.
+    /// Projection-safe condition evaluation: only has_equipment_tag conditions against the
+    /// source unit's own equipment view are supported; publishing rejects every other leaf
+    /// for overlays and a programmatic one reads as Unavailable. Only Pass applies the overlay.
     /// </summary>
     private static bool OverlayConditionsPass(
+        EquipmentConditionGroupDefinition group,
+        BattleUnitState unit,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
+    ) => EvaluateOverlayConditions(group, unit, itemDefinitions).Passed;
+
+    internal static EquipmentConditionResult EvaluateOverlayConditions(
         EquipmentConditionGroupDefinition group,
         BattleUnitState unit,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
     )
     {
         OverlayLeafEvaluator leaf = new(unit, itemDefinitions);
-        return EquipmentAbilityConditionRules.GroupPasses(
-            group,
-            EquipmentConditionUnknownModePolicy.CombineAsAll,
-            ref leaf
-        );
+        return EquipmentAbilityConditionRules.Evaluate(group, ref leaf);
     }
+
+    internal const string ReasonOverlayLeafUnsupported = "condition_leaf_unsupported_in_overlay";
 
     private readonly struct OverlayLeafEvaluator : IEquipmentConditionLeafEvaluator
     {
@@ -270,68 +273,16 @@ internal static class EquipmentWeaponProfileOverlayService
             _itemDefinitions = itemDefinitions;
         }
 
-        public bool HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
-            HasEquipmentTagPasses(payload, _unit, _itemDefinitions);
+        public EquipmentConditionResult HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
+            EquipmentAbilityUsageRuntime.IsHolderSubject(payload.Subject)
+                ? EquipmentAbilitySharedFacts.EquipmentTag(_unit, payload, _itemDefinitions)
+                : EquipmentConditionResult.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectUnsupported, "subject");
 
-        public bool HasStatus(HasStatusConditionPayloadDefinition payload) => false;
+        public EquipmentConditionResult HasStatus(HasStatusConditionPayloadDefinition payload) =>
+            EquipmentConditionResult.Unavailable(ReasonOverlayLeafUnsupported);
 
-        public bool CompareFact(CompareFactConditionPayloadDefinition payload) => false;
-    }
-
-    private static bool HasEquipmentTagPasses(
-        HasEquipmentTagConditionPayloadDefinition payload,
-        BattleUnitState unit,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
-    )
-    {
-        if (
-            payload == null
-            || unit == null
-            || itemDefinitions == null
-            || itemDefinitions.Count == 0
-        )
-            return false;
-        StringName subject = ProgressionDataUtils.to_string_name(payload.Subject);
-        if (subject != "" && subject != "source" && subject != "self" && subject != "holder")
-            return false;
-        StringName selector = ProgressionDataUtils.to_string_name(
-            payload.EquipmentSelector
-        );
-        if (selector == "")
-            return false;
-        StringName itemId = ProgressionDataUtils.to_string_name(
-            unit.GetEquipmentView()?.GetEquippedItemId(selector) ?? new StringName("")
-        );
-        if (
-            itemId == ""
-            || !itemDefinitions.TryGetValue(itemId, out ItemDefinition itemDefinition)
-            || itemDefinition == null
-        )
-            return false;
-        return TagsPresent(itemDefinition, payload.AllTags, true)
-            && TagsPresent(itemDefinition, payload.AnyTags, false);
-    }
-
-    private static bool TagsPresent(
-        ItemDefinition itemDefinition,
-        IReadOnlyList<StringName> requiredTags,
-        bool requireAll
-    )
-    {
-        if (requiredTags == null || requiredTags.Count == 0)
-            return true;
-        foreach (StringName requiredTag in requiredTags)
-        {
-            bool present = BattleEquipmentRequirementRules.ItemHasTag(
-                itemDefinition,
-                requiredTag
-            );
-            if (requireAll && !present)
-                return false;
-            if (!requireAll && present)
-                return true;
-        }
-        return requireAll;
+        public EquipmentConditionResult CompareFact(CompareFactConditionPayloadDefinition payload) =>
+            EquipmentConditionResult.Unavailable(ReasonOverlayLeafUnsupported);
     }
 
     private static WeaponDice ApplyDiceOverlay(

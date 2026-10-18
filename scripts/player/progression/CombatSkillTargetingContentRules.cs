@@ -22,6 +22,7 @@ internal static class CombatSkillTargetingContentRules
         return BattleTypedNames.ToTargetSelectionMode(value)
             is BattleTargetSelectionMode.SingleUnit
                 or BattleTargetSelectionMode.MultiUnit
+                or BattleTargetSelectionMode.NearbyUnits
                 or BattleTargetSelectionMode.RandomChain
                 or BattleTargetSelectionMode.Self
                 or BattleTargetSelectionMode.SingleCoord
@@ -91,7 +92,7 @@ internal static class CombatSkillTargetingContentRules
 
     internal static string ValidTargetSelectionModeLabel()
     {
-        return "coord_pair, multi_unit, random_chain, self, single_coord, single_unit";
+        return "coord_pair, multi_unit, nearby_units, random_chain, self, single_coord, single_unit";
     }
 
     internal static string ValidSelectionOrderModeLabel()

@@ -33,7 +33,10 @@ internal sealed class BattleEquipmentAbilityGrantedSkillUsedContext
     public StringName SkillEntryId { get; init; } = "";
     public BattleEquipmentSkillUseOutcome SkillOutcome { get; init; } =
         BattleEquipmentSkillUseOutcome.Empty;
+    public bool PreviewSkillOutcomeSupported { get; init; } = true;
+    public string PreviewSkillOutcomeUnsupportedReason { get; init; } = "";
     public bool IsPreview { get; init; }
+    public bool IsDetachedPreview { get; init; }
     public Action<BattleEquipmentAbilityActionPreviewResult> PreviewActionSink { get; init; }
 }
 
@@ -55,162 +58,126 @@ internal sealed class BattleEquipmentAbilityTurnEndContext
     public BattleState BattleState { get; init; }
 }
 
+/// <summary>
+/// What one equipment-ability event hands its condition domain: the captured
+/// <see cref="EquipmentAbilityEventFacts"/> and the explicitly injected battle state that
+/// live facts read. Condition facts never fall back to another runtime's state.
+/// </summary>
 internal readonly struct EquipmentAbilityFactContext
 {
-    internal readonly bool CriticalHit;
-    internal readonly int CurrentTu;
+    internal readonly EquipmentAbilityEventFacts Events;
     internal readonly BattleState BattleState;
-    internal readonly int RawDamage;
-    internal readonly int HpDamage;
-    internal readonly int HpBefore;
-    internal readonly StringName DamageTag;
-    internal readonly bool IsEquipmentGenerated;
-    internal readonly bool IsSelfDamage;
-    internal readonly int SkillDamagedTargetCount;
-    internal readonly int SkillKilledTargetCount;
-    internal readonly int SkillHpDamageDealt;
-    internal readonly int SkillMovedTargetCount;
-    internal readonly int SkillUnmovedTargetCount;
-    internal readonly BattleKillProvenance KillProvenance;
-    internal readonly BattleEquipmentTargetMarkState ExpiredTargetMark;
-    internal readonly StringName SkillId;
-    internal readonly StringName SaveTag;
-    internal readonly IReadOnlyList<StringName> EffectCategories;
-    internal readonly BattleDamageOriginKind DamageOriginKind;
-    internal readonly StringName EnteredUnitId;
 
-    private EquipmentAbilityFactContext(
-        bool criticalHit,
-        int currentTu,
-        BattleState battleState,
-        int rawDamage = 0,
-        int hpDamage = 0,
-        int hpBefore = 0,
-        StringName damageTag = default,
-        bool isEquipmentGenerated = false,
-        bool isSelfDamage = false,
-        int skillDamagedTargetCount = 0,
-        int skillKilledTargetCount = 0,
-        int skillHpDamageDealt = 0,
-        int skillMovedTargetCount = 0,
-        int skillUnmovedTargetCount = 0,
-        BattleKillProvenance killProvenance = default,
-        BattleEquipmentTargetMarkState expiredTargetMark = null,
-        StringName skillId = default,
-        StringName saveTag = default,
-        IReadOnlyList<StringName> effectCategories = null,
-        BattleDamageOriginKind damageOriginKind = BattleDamageOriginKind.Unknown,
-        StringName enteredUnitId = default
-    )
+    private EquipmentAbilityFactContext(EquipmentAbilityEventFacts events, BattleState battleState)
     {
-        CriticalHit = criticalHit;
-        CurrentTu = currentTu;
+        Events = events;
         BattleState = battleState;
-        RawDamage = Math.Max(rawDamage, 0);
-        HpDamage = Math.Max(hpDamage, 0);
-        HpBefore = Math.Max(hpBefore, 0);
-        DamageTag = ProgressionDataUtils.to_string_name(damageTag);
-        IsEquipmentGenerated = isEquipmentGenerated;
-        IsSelfDamage = isSelfDamage;
-        SkillDamagedTargetCount = Math.Max(skillDamagedTargetCount, 0);
-        SkillKilledTargetCount = Math.Max(skillKilledTargetCount, 0);
-        SkillHpDamageDealt = Math.Max(skillHpDamageDealt, 0);
-        SkillMovedTargetCount = Math.Max(skillMovedTargetCount, 0);
-        SkillUnmovedTargetCount = Math.Max(skillUnmovedTargetCount, 0);
-        KillProvenance = killProvenance;
-        ExpiredTargetMark = expiredTargetMark;
-        SkillId = ProgressionDataUtils.to_string_name(skillId);
-        SaveTag = ProgressionDataUtils.to_string_name(saveTag);
-        EffectCategories = effectCategories ?? Array.Empty<StringName>();
-        DamageOriginKind = damageOriginKind;
-        EnteredUnitId = ProgressionDataUtils.to_string_name(enteredUnitId);
     }
 
-    internal static EquipmentAbilityFactContext Empty => new(false, -1, null);
+    /// <summary>
+    /// TU at which this event resolves (cooldown commits, temporal lifetimes): the event's
+    /// own TU when it carries one, else the injected battle's TU, else -1.
+    /// </summary>
+    internal int CurrentTu =>
+        Events.EventTu >= 0 ? Events.EventTu : Math.Max(BattleState?.timeline?.current_tu ?? -1, -1);
+
+    internal static EquipmentAbilityFactContext Empty => new(EquipmentAbilityEventFacts.None, null);
+
+    /// <summary>The same event resolved at an explicit TU instead of the battle's TU.</summary>
+    internal EquipmentAbilityFactContext WithEventTu(int eventTu) =>
+        new(Events.WithEventTu(eventTu), BattleState);
 
     internal static EquipmentAbilityFactContext FromBonusDamageDice(
         BattleEquipmentAbilityBonusDamageDiceContext context
-    ) => new(
-        context?.CriticalHit == true,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState
-    );
+    ) => new(new EquipmentAbilityEventFacts(context?.CriticalHit == true), context?.BattleState);
 
     internal static EquipmentAbilityFactContext FromDamageRollMode(
         BattleEquipmentAbilityDamageRollModeContext context
-    ) => new(
-        context?.CriticalHit == true,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState
-    );
+    ) => new(new EquipmentAbilityEventFacts(context?.CriticalHit == true), context?.BattleState);
 
     internal static EquipmentAbilityFactContext FromDamageReduction(
         BattleEquipmentAbilityDamageReductionContext context
-    ) => new(
-        context?.CriticalHit == true,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState
-    );
+    ) => new(new EquipmentAbilityEventFacts(context?.CriticalHit == true), context?.BattleState);
 
     internal static EquipmentAbilityFactContext FromMitigationTier(
         BattleEquipmentAbilityMitigationTierContext context
     ) => new(
-        false,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState,
-        skillId: context?.SkillId ?? new StringName(""),
-        saveTag: context?.SaveTag ?? new StringName(""),
-        effectCategories: context?.EffectCategories,
-        damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
+        new EquipmentAbilityEventFacts(
+            false,
+            skillId: context?.SkillId ?? new StringName(""),
+            saveTag: context?.SaveTag ?? new StringName(""),
+            effectCategories: context?.EffectCategories,
+            damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
+        ),
+        context?.BattleState
     );
 
     internal static EquipmentAbilityFactContext FromDirectDamage(
         BattleEquipmentAbilityDirectDamageContext context
     ) => new(
-        context?.CriticalHit == true,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState,
-        skillId: context?.SkillId ?? new StringName(""),
-        saveTag: context?.SaveTag ?? new StringName(""),
-        effectCategories: context?.EffectCategories,
-        damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
+        new EquipmentAbilityEventFacts(
+            context?.CriticalHit == true,
+            skillId: context?.SkillId ?? new StringName(""),
+            saveTag: context?.SaveTag ?? new StringName(""),
+            effectCategories: context?.EffectCategories,
+            damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
+        ),
+        context?.BattleState
     );
 
     internal static EquipmentAbilityFactContext FromBattleState(BattleState state) =>
-        new(false, Math.Max(state?.timeline?.current_tu ?? -1, -1), state);
+        new(EquipmentAbilityEventFacts.None, state);
 
     internal static EquipmentAbilityFactContext FromAfterHit(
         BattleEquipmentAbilityAfterHitContext context
     ) => new(
-        context?.CriticalHit == true,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState,
-        hpDamage: context?.WeaponHpDamage ?? 0,
-        skillId: context?.SkillId ?? new StringName(""),
-        damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown,
-        enteredUnitId: context?.EnteredUnitId ?? new StringName("")
+        new EquipmentAbilityEventFacts(
+            context?.CriticalHit == true,
+            hpDamage: context?.WeaponHpDamage ?? 0,
+            skillId: context?.SkillId ?? new StringName(""),
+            damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown,
+            enteredUnitId: context?.EnteredUnitId ?? new StringName("")
+        ),
+        context?.BattleState
     );
 
     internal static EquipmentAbilityFactContext FromAttackCheck(
         BattleEquipmentAbilityAttackCheckContext context
     ) => new(
-        context?.CriticalHit == true,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
+        new EquipmentAbilityEventFacts(
+            context?.CriticalHit == true,
+            skillId: context?.SkillId ?? new StringName("")
+        ),
         context?.BattleState
+    );
+
+    internal static EquipmentAbilityFactContext FromAttackCheck(
+        BattleAttackCheckPolicyContext context,
+        BattleState fallbackState = null
+    ) => new(
+        new EquipmentAbilityEventFacts(
+            false,
+            skillId: context?.skill_definition?.SkillId ?? new StringName("")
+        ),
+        context?.battle_state ?? fallbackState
     );
 
     internal static EquipmentAbilityFactContext FromDamageApplied(
         BattleEquipmentAbilityDamageAppliedContext context
     ) => new(
-        false,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState,
-        rawDamage: context?.RawDamage ?? 0,
-        hpDamage: context?.HpDamage ?? 0,
-        hpBefore: context?.HpBefore ?? 0,
-        damageTag: context?.DamageTag ?? new StringName(""),
-        isEquipmentGenerated: context?.IsEquipmentGenerated == true,
-        isSelfDamage: context?.IsSelfDamage == true
+        new EquipmentAbilityEventFacts(
+            false,
+            rawDamage: context?.RawDamage ?? 0,
+            hpDamage: context?.HpDamage ?? 0,
+            hpBefore: context?.HpBefore ?? 0,
+            damageTag: context?.DamageTag ?? new StringName(""),
+            isEquipmentGenerated: context?.IsEquipmentGenerated == true,
+            isSelfDamage: context?.IsSelfDamage == true,
+            originalTypeHpDamage: context?.OriginalTypeHpDamage ?? 0,
+            attackAction: context?.AttackAction,
+            damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
+        ),
+        context?.BattleState
     );
 
     internal static EquipmentAbilityFactContext FromGrantedSkillUsed(
@@ -220,34 +187,34 @@ internal readonly struct EquipmentAbilityFactContext
         BattleEquipmentSkillUseOutcome outcome =
             context?.SkillOutcome ?? BattleEquipmentSkillUseOutcome.Empty;
         return new(
-            false,
-            Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-            context?.BattleState,
-            skillDamagedTargetCount: outcome.DamagedTargetCount,
-            skillKilledTargetCount: outcome.KilledTargetCount,
-            skillHpDamageDealt: outcome.HpDamageDealt,
-            skillMovedTargetCount: outcome.MovedTargetCount,
-            skillUnmovedTargetCount: outcome.UnmovedTargetCount,
-            skillId: context?.SkillId ?? new StringName("")
+            new EquipmentAbilityEventFacts(
+                false,
+                skillDamagedTargetCount: outcome.DamagedTargetCount,
+                skillKilledTargetCount: outcome.KilledTargetCount,
+                skillHpDamageDealt: outcome.HpDamageDealt,
+                skillMovedTargetCount: outcome.MovedTargetCount,
+                skillUnmovedTargetCount: outcome.UnmovedTargetCount,
+                skillId: context?.SkillId ?? new StringName("")
+            ),
+            context?.BattleState
         );
     }
 
     internal static EquipmentAbilityFactContext FromOnKill(
         BattleEquipmentAbilityOnKillContext context
     ) => new(
-        false,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState,
-        killProvenance: context?.KillProvenance ?? BattleKillProvenance.None
+        new EquipmentAbilityEventFacts(
+            false,
+            killProvenance: context?.KillProvenance ?? BattleKillProvenance.None
+        ),
+        context?.BattleState
     );
 
     internal static EquipmentAbilityFactContext FromTargetMarkExpired(
         BattleEquipmentAbilityTargetMarkExpiredContext context
     ) => new(
-        false,
-        Math.Max(context?.BattleState?.timeline?.current_tu ?? -1, -1),
-        context?.BattleState,
-        expiredTargetMark: context?.Mark
+        new EquipmentAbilityEventFacts(false, expiredTargetMark: context?.Mark),
+        context?.BattleState
     );
 }
 
@@ -330,44 +297,6 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     IBattleEquipmentCombatReactionSink,
     IBattleFatalInterceptArbiter
 {
-    internal static readonly StringName ActionKindAddDamageDice = "add_damage_dice";
-    private static readonly StringName ActionKindImmediateWeaponAttack =
-        "immediate_weapon_attack";
-    private static readonly StringName ActionKindDealDamage = "deal_damage";
-    private static readonly StringName ActionKindHeal = "heal";
-    private static readonly StringName ActionKindHealFromFact = "heal_from_fact";
-    internal static readonly StringName ActionKindAttackRollBonus = "attack_roll_bonus";
-    internal static readonly StringName ActionKindAttackRollAdvantage = "attack_roll_advantage";
-    internal static readonly StringName ActionKindCriticalHitOverride = "critical_hit_override";
-    internal static readonly StringName ActionKindAttackDefenseModifier =
-        "attack_defense_modifier";
-    internal static readonly StringName ActionKindDamageRollModeOverride =
-        "damage_roll_mode_override";
-    internal static readonly StringName ActionKindDamageReduction =
-        "damage_reduction";
-    internal static readonly StringName ActionKindGrantMitigationTier =
-        "grant_mitigation_tier";
-    private static readonly StringName ActionKindApplyStatus = "apply_status";
-    private static readonly StringName ActionKindModifyActionPoints = "modify_action_points";
-    internal static readonly StringName ActionKindModifyAbilityState = "modify_ability_state";
-    private static readonly StringName ActionKindMarkTarget = "mark_target";
-    private static readonly StringName ActionKindClearStatus = "clear_status";
-    internal static readonly StringName ActionKindTriggerSkill = "trigger_skill";
-    private static readonly StringName ActionKindScheduleAreaEffect = "schedule_area_effect";
-    private static readonly StringName ActionKindApplyBattleTerrainEffectAfterCheck =
-        "apply_battle_terrain_effect_after_check";
-    private static readonly StringName ActionKindApplyEdgeFeature = "apply_edge_feature";
-    private static readonly StringName ActionKindEquipmentDurabilityDamage =
-        "equipment_durability_damage";
-    private static readonly StringName ActionKindLootQuantityMultiplier =
-        "loot_quantity_multiplier";
-    private static readonly StringName ActionKindSummonUnits = "summon_units";
-    private static readonly StringName ActionKindConsumeSummonedUnits =
-        "consume_summoned_units";
-    private static readonly StringName ActionKindConsumeStatusStacks =
-        "consume_status_stacks";
-    internal static readonly StringName ActionKindSummonedUnitAttackRollModifier =
-        "summoned_unit_attack_roll_modifier";
     private static readonly StringName DropKindItem = "item";
     internal static readonly StringName StackModeMax = "max";
 
@@ -402,13 +331,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             _skillTriggerActionResolver,
             _abilityStateResolver
         );
-        _conditionEvaluator.Setup(
-            runtime,
-            this,
-            _summonResolver,
-            _targetMarkResolver,
-            _abilityStateResolver
-        );
+        _conditionEvaluator.Setup(runtime, _targetMarkResolver, _abilityStateResolver);
         _statusActionResolver.Setup(runtime, this, _targetMarkResolver, _abilityStateResolver);
         _skillTriggerActionResolver.Setup(runtime, this);
         _areaActionResolver.Setup(runtime, this);
@@ -700,6 +623,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         BattleEquipmentAbilityDamageAppliedContext context
     ) => ResolveDamageApplied(context);
 
+    bool IBattleEquipmentCombatReactionSink.ResolveQualifiedCommandDamage(
+        BattleEquipmentAbilityDamageAppliedContext context
+    ) => context?.PacketCompleted == true && context.TargetUnit?.IsAlive() == true
+        && ResolveFinalizedDamageReaction(context, EquipmentAbilityTriggerKind.OnQualifiedCommandDamage,
+            requireSourceAlive: true, requireTarget: true);
+
     bool IBattleEquipmentCombatReactionSink.ResolveDamageTakenFinalized(
         BattleEquipmentAbilityDamageAppliedContext context
     ) => ResolveDamageTakenFinalized(context);
@@ -767,11 +696,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     internal BattleEquipmentAbilityAfterHitResult ResolveHitReceived(
         BattleEquipmentAbilityAfterHitContext context
     ) =>
-        ResolveHitReaction(
+        ResolveRetaliations(context, ResolveHitReaction(
             context,
             EquipmentAbilityTriggerKind.OnHitReceived,
             EquipmentAbilityTimingKind.AfterHitReceived
-        );
+        ));
 
     private BattleEquipmentAbilityAfterHitResult ResolveHitReaction(
         BattleEquipmentAbilityAfterHitContext context,
@@ -932,12 +861,13 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             requireTarget: true
         );    internal bool ResolveDamageTakenFinalized(
         BattleEquipmentAbilityDamageAppliedContext context
-    ) => ResolveFinalizedDamageReaction(
-        context,
-        EquipmentAbilityTriggerKind.OnDamageTakenFinalized,
-        requireSourceAlive: true,
-        requireTarget: false
-    );
+    )
+    {
+        bool changed = ResolveFinalizedDamageReaction(context,
+            EquipmentAbilityTriggerKind.OnDamageTakenFinalized,
+            requireSourceAlive: true, requireTarget: false);
+        return ResolveThresholdTemporaryHitPoints(context) || changed;
+    }
 
     private bool ResolveFinalizedDamageReaction(
         BattleEquipmentAbilityDamageAppliedContext context,
@@ -993,6 +923,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
         EquipmentAbilityFactContext factContext =
             EquipmentAbilityFactContext.FromGrantedSkillUsed(context);
+        bool changed = ResolveGrantedTemporaryHitPoints(context);
         var phase = new GrantedSkillPhase(this, context, factContext);
         var reactionEvent = new EquipmentReactionEvent
         {
@@ -1014,7 +945,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             RunBindingReactions(activeBinding, reactionEvent, ref phase);
         }
         _runtime?.OnEquipmentTemporalGrantedSkill(context);
-        return phase.Changed;
+        return changed || phase.Changed;
     }
 
     private static bool BindingHasGrantedAction(
@@ -1343,7 +1274,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     candidate.Source,
                     candidate.Binding,
                     intercept,
-                    context.WorldStep
+                    context.WorldStep,
+                    context.BattleState
                 )
             )
             {
@@ -1364,7 +1296,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     candidate.Source,
                     candidate.Binding,
                     intercept,
-                    context.WorldStep
+                    context.WorldStep,
+                    context.BattleState
                 );
                 if (!usageConsumed)
                 {
@@ -1409,7 +1342,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     candidate.Source,
                     candidate.Binding,
                     intercept,
-                    context.WorldStep
+                    context.WorldStep,
+                    context.BattleState
                 );
                 if (!usageConsumed)
                 {
@@ -1498,7 +1432,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         )
         {
             if (
-                action?.Kind == ActionKindApplyStatus
+                action?.Kind == EquipmentAbilityActionKind.ApplyStatus
                 && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
             )
             {
@@ -1526,7 +1460,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                 }
             }
             else if (
-                action?.Kind == ActionKindTriggerSkill
+                action?.Kind == EquipmentAbilityActionKind.TriggerSkill
                 && action.PayloadDefinition is TriggerSkillActionPayloadDefinition skillPayload
             )
             {
@@ -1573,7 +1507,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     candidate.Source,
                     candidate.Binding,
                     intercept,
-                    context.WorldStep
+                    context.WorldStep,
+                    context.BattleState
                 );
             int successBasisPoints = available
                 ? EstimateRollGateSuccessBasisPoints(intercept.RollGate)
@@ -1699,7 +1634,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                         candidate.Source,
                         candidate.Binding,
                         intercept,
-                        context.WorldStep
+                        context.WorldStep,
+                        active.BattleState
                     );
                 if (!available)
                 {
@@ -1745,6 +1681,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                             !intercept.ConsumeOnAttempt
                             || TryCommitFatalPreviewAttempt(
                                 failure.TargetUnit,
+                                failure.BattleState,
                                 candidate,
                                 context.WorldStep
                             )
@@ -1771,6 +1708,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     success == null
                     || !TryCommitFatalPreviewAttempt(
                         success.TargetUnit,
+                        success.BattleState,
                         candidate,
                         context.WorldStep
                     )
@@ -1867,6 +1805,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
     private static bool TryCommitFatalPreviewAttempt(
         BattleUnitState targetUnit,
+        BattleState battleState,
         ActiveFatalInterceptCandidate candidate,
         int worldStep
     ) =>
@@ -1875,7 +1814,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             candidate.Source,
             candidate.Binding,
             candidate.Intercept,
-            worldStep
+            worldStep,
+            battleState
         );
 
     private IReadOnlyList<BattleEquipmentAbilityActionPreviewResult>
@@ -1922,7 +1862,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         )
         {
             if (
-                action?.Kind == ActionKindApplyStatus
+                action?.Kind == EquipmentAbilityActionKind.ApplyStatus
                 && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
             )
             {
@@ -1957,7 +1897,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     {
                         BindingId = candidate.Binding.BindingId,
                         ActionId = action.ActionId,
-                        ActionKind = action.Kind,
+                        ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
                         TriggerProbabilityBasisPoints = probability,
                         Guaranteed = probability >= 10000,
                         Applied = applied,
@@ -1967,7 +1907,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                 );
             }
             else if (
-                action?.Kind == ActionKindTriggerSkill
+                action?.Kind == EquipmentAbilityActionKind.TriggerSkill
                 && action.PayloadDefinition is TriggerSkillActionPayloadDefinition skillPayload
             )
             {
@@ -1992,7 +1932,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     {
                         BindingId = candidate.Binding.BindingId,
                         ActionId = action.ActionId,
-                        ActionKind = action.Kind,
+                        ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
                         TriggerProbabilityBasisPoints = probability,
                         Guaranteed = probability >= 10000,
                         Conditional = probability > 0 && probability < 10000,

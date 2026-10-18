@@ -653,6 +653,7 @@ public partial class BattleState
 
     internal void ClearBattleTopology()
     {
+        _equipmentPeriodUses.Clear();
         bool changed =
             _cellsByCoord.Count > 0 || _unitsById.Count > 0 || _temporaryEdgeFeatures.Count > 0;
         DisposeStoredCellColumns();

@@ -44,6 +44,19 @@ internal static class BattleCombatEffectTargetRules
         return (int)Math.Clamp(missingHp * missingHpPercent / 100L, 0L, int.MaxValue);
     }
 
+    internal static int ResolveHealMaxHpPercentAmount(
+        BattleUnitState targetUnit,
+        int maxHpPercent
+    )
+    {
+        if (targetUnit == null || maxHpPercent <= 0 || maxHpPercent > 100)
+            return 0;
+        int maxHp = targetUnit.attribute_snapshot?.GetValue(HpMaxAttributeId) ?? 0;
+        if (maxHp <= 0)
+            return 0;
+        return (int)Math.Clamp((long)maxHp * maxHpPercent / 100L, 0L, int.MaxValue);
+    }
+
     internal static int GetHpPercentBasisPoints(BattleUnitState unit)
     {
         if (unit == null)

@@ -75,7 +75,7 @@ public partial class BattleAiScoreService
                     if (next?.CombatProfile?.TargetModeKind != BattleTargetMode.Unit
                         || next.CombatProfile.SpecialResolutionProfileId != new StringName("")
                         || !CanThreatUseSkillAtActivation(context, ally, projectedAlly, next, ready)
-                        || next.CombatProfile.ExcludedTargetCreatureTypeTags.Any(target.HasCreatureTypeTag)
+                        || !BattleSkillCreatureTypeTargetRules.Allows(next.CombatProfile, target)
                         || resolution.IsForceHitNoCritSkill(next, projectedAlly))
                         continue;
                     if (context.projected_skill_target_allowed_callback?.Invoke(projectedAlly, retained, next) != true)

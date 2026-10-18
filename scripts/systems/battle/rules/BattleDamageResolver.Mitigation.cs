@@ -13,7 +13,10 @@ public partial class BattleDamageResolver
     private readonly record struct MitigationTierResolution(
         StringName Tier,
         MitigationSourceResult[] Sources
-    );
+    )
+    {
+        internal IReadOnlyList<BattleEquipmentImmunityRecoveryTier> ImmunityRecoveryTiers { get; init; }
+    }
 
     private MitigationTierResolution ResolveMitigationTierResult(
         BattleUnitState targetUnit,
@@ -27,6 +30,14 @@ public partial class BattleDamageResolver
         BattleIncomingDamageConversionRollSnapshot conversionRollSnapshot = null
     )
     {
+        if (effectDefinition?.MitigationBypassRequiredTraitId != null
+            && effectDefinition.MitigationBypassRequiredTraitId != ""
+            && damageContext?.DamageOriginKind != BattleDamageOriginKind.EquipmentBonus
+            && sourceUnit?.HasEffectiveTrait(effectDefinition.MitigationBypassRequiredTraitId) != true)
+        {
+            mitigationBypassDamageTags = null;
+            mitigationBypassTiers = null;
+        }
         if (targetUnit == null)
             return new MitigationTierResolution(
                 MitigationTierNormal,
@@ -112,7 +123,11 @@ public partial class BattleDamageResolver
             mitigationBypassTiers
         );
         if (immuneSources.Count > 0)
-            return new MitigationTierResolution(MitigationTierImmune, immuneSources.ToArray());
+            return new MitigationTierResolution(MitigationTierImmune, immuneSources.ToArray())
+            {
+                ImmunityRecoveryTiers = BuildImmunityRecoveryTiers(targetUnit, damageTag,
+                    halfSources, doubleSources, immuneSources),
+            };
         if (halfSources.Count > 0 && doubleSources.Count > 0)
         {
             var cancelled = new List<MitigationSourceResult>(
@@ -286,6 +301,7 @@ public partial class BattleDamageResolver
                 0,
                 mitigationTier
             );
+            source.EquipmentBindingId = tierResult.BindingId;
             if (mitigationTier == MitigationTierImmune)
                 immuneSources.Add(source);
             else if (mitigationTier == MitigationTierHalf)

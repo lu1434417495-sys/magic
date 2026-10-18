@@ -169,7 +169,7 @@ internal sealed class BattleBarrierOutcomeResolver
         var amount = Mathf.Max(outcome?.Amount ?? 0, 0);
         if (amount <= 0)
             return new BattleBarrierOutcomeResult(false);
-        var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome);
+        var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome, batch);
         var finalAmount = amount;
         if (saveResult.Success && outcome.HalfOnSuccess)
             finalAmount = Mathf.Max((int)Mathf.Ceil(amount / 2.0f), 1);
@@ -196,7 +196,7 @@ internal sealed class BattleBarrierOutcomeResolver
         BattleEventBatch batch
     )
     {
-        var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome);
+        var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome, batch);
         if (saveResult.Success)
         {
             var successAmount = Mathf.Max(outcome?.SuccessAmount ?? 0, 0);
@@ -252,7 +252,7 @@ internal sealed class BattleBarrierOutcomeResolver
         StringName statusId = outcome?.StatusId ?? new StringName("");
         if (statusId == "")
             return new BattleBarrierOutcomeResult(false);
-        var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome);
+        var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome, batch);
         if (saveResult.Success)
         {
             _AppendLog(batch, $"{unitState.display_name} 通过 {_GetLayerLabel(layer)} 的豁免。");
@@ -275,7 +275,7 @@ internal sealed class BattleBarrierOutcomeResolver
         BattleEventBatch batch
     )
     {
-        var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome);
+        var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome, batch);
         if (saveResult.Success)
         {
             _AppendLog(batch, $"{unitState.display_name} 通过 {_GetLayerLabel(layer)} 的豁免。");
@@ -323,7 +323,8 @@ internal sealed class BattleBarrierOutcomeResolver
         BattleUnitState unitState,
         BattleBarrierInstanceState barrier,
         BattleBarrierLayerState layer,
-        BattleBarrierOutcomeState outcome
+        BattleBarrierOutcomeState outcome,
+        BattleEventBatch batch
     )
     {
         BarrierOutcomeSaveParameters saveParams = BarrierOutcomeSaveParameters.FromOutcome(
@@ -336,12 +337,26 @@ internal sealed class BattleBarrierOutcomeResolver
             saveParams.SaveAbility,
             saveParams.SaveTag
         );
-        return BattleSaveResolver.ResolveSaveResult(
+        BattleRuntimeModule runtime = _ResolveRuntime();
+        BattleSaveContext saveContext = runtime
+            ?.GetDamageResolver()
+            ?.AttachEquipmentSaveModifierPorts(
+                saveParams.SaveContext,
+                runtime.GetState(),
+                isPreview: false
+            ) ?? saveParams.SaveContext;
+        BattleSaveResult result = BattleSaveResolver.ResolveSaveResult(
             _GetBarrierSourceUnit(barrier),
             unitState,
             effect,
-            saveParams.SaveContext
+            saveContext
         );
+        runtime?._report_formatter?.AppendSaveRerollLogLine(
+            batch,
+            unitState.display_name,
+            result
+        );
+        return result;
     }
 
     private void _ApplyBarrierStatus(

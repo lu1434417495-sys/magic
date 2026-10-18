@@ -27,6 +27,8 @@ public sealed class WorldTimeSystem
         return dayStep == 12 || dayStep == 13 || dayStep == 14 || dayStep == 0 || dayStep == 1;
     }
 
+    public static bool IsDawnStep(int worldStep) => StepToDayStep(worldStep) == 2;
+
     internal static WorldTimeAdvanceResult AdvanceWorldStep(int oldStep, int deltaSteps)
     {
         if (oldStep < 0)

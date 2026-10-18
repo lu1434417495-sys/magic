@@ -148,8 +148,8 @@ public partial class run_flame_mage_content_regression : LifecycleTestSceneTree
         EquipmentAbilityReactionDefinition heal = ring.Reactions.Single(reaction => reaction.ReactionId == "reaction.flame_mage.ring_2.after_damage");
         HealFromFactActionPayloadDefinition healPayload = heal.Actions[0].PayloadDefinition as HealFromFactActionPayloadDefinition;
         ClearStatusActionPayloadDefinition clearPayload = heal.Actions[1].PayloadDefinition as ClearStatusActionPayloadDefinition;
-        _test.True(heal.Trigger == EquipmentAbilityTriggerKind.OnDamageTakenFinalized && heal.Timing == EquipmentAbilityTimingKind.AfterDamage && heal.ConditionGroup.Conditions.Count == 4 && heal.Actions.Count == 2 && heal.Actions[0].Kind == "heal_from_fact" && heal.Actions[1].Kind == "clear_status", "回焰应由准备、正HP伤害、敌对、非自伤四条件限定，并先治疗再消费状态。");
-        _test.True(healPayload != null && healPayload.TargetSelector == "source" && healPayload.MultiplierPercent == 50 && healPayload.AmountFact.FactId == "hp_damage", "回焰应治疗实际HP伤害的50%。");
+        _test.True(heal.Trigger == EquipmentAbilityTriggerKind.OnDamageTakenFinalized && heal.Timing == EquipmentAbilityTimingKind.AfterDamage && heal.ConditionGroup.Conditions.Count == 4 && heal.Actions.Count == 2 && heal.Actions[0].Kind == EquipmentAbilityActionKind.HealFromFact && heal.Actions[1].Kind == EquipmentAbilityActionKind.ClearStatus, "回焰应由准备、正HP伤害、敌对、非自伤四条件限定，并先治疗再消费状态。");
+        _test.True(healPayload != null && healPayload.TargetSelector == "source" && healPayload.MultiplierPercent == 50 && healPayload.AmountFact.FactId == EquipmentAbilityFactKind.HpDamage, "回焰应治疗实际HP伤害的50%。");
         _test.True(clearPayload != null && clearPayload.StatusId == "flame_mage_ring_2_ready" && clearPayload.RequireSourceUnitMatch && !clearPayload.ClearTargetMark, "回焰只应消费本来源准备状态。");
     }
 

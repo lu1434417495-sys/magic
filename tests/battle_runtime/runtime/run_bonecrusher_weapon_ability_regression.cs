@@ -149,11 +149,11 @@ public partial class run_bonecrusher_weapon_ability_regression : LifecycleTestSc
             "eq_bonecrusher_projection"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, ArmorCrushingBindingId, "attack_defense_modifier"),
+            BindingHasActionKind(fixture.Bindings, ArmorCrushingBindingId, EquipmentAbilityActionKind.AttackDefenseModifier),
             "碎甲重击必须由 attack_defense_modifier action 配置声明。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, BoneShatterBindingId, "add_damage_dice"),
+            BindingHasActionKind(fixture.Bindings, BoneShatterBindingId, EquipmentAbilityActionKind.AddDamageDice),
             "骨骼粉碎必须由 add_damage_dice action 配置声明。"
         );
         _test.True(
@@ -165,7 +165,7 @@ public partial class run_bonecrusher_weapon_ability_regression : LifecycleTestSc
             "骨裂震荡扣 AP 必须由通用 modify_action_points mode 配置声明。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, AftershockFractureBindingId, "consume_status_stacks"),
+            BindingHasActionKind(fixture.Bindings, AftershockFractureBindingId, EquipmentAbilityActionKind.ConsumeStatusStacks),
             "骨裂震荡触发后必须由 consume_status_stacks action 清除裂防层数。"
         );
 
@@ -426,7 +426,7 @@ public partial class run_bonecrusher_weapon_ability_regression : LifecycleTestSc
     private static bool BindingHasActionKind(
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings,
         StringName bindingId,
-        StringName actionKind
+        EquipmentAbilityActionKind actionKind
     )
     {
         if (bindings == null || !bindings.TryGetValue(bindingId, out var binding))
@@ -455,7 +455,7 @@ public partial class run_bonecrusher_weapon_ability_regression : LifecycleTestSc
             foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
             {
                 if (
-                    action?.Kind == "modify_action_points"
+                    action?.Kind == EquipmentAbilityActionKind.ModifyActionPoints
                     && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition payload
                     && payload.Mode == mode
                 )

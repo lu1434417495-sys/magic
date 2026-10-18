@@ -115,7 +115,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         }
         return new BattleEquipmentAbilityActionPreviewResult
         {
-            BindingId = candidate.Binding.BindingId, ActionId = "origin_burst", ActionKind = ActionKindTriggerSkill,
+            BindingId = candidate.Binding.BindingId, ActionId = "origin_burst", ActionKind = EquipmentAbilityKindWire.ToWireId(EquipmentAbilityActionKind.TriggerSkill),
             TriggerSkillId = skill.SkillId, TriggerProbabilityBasisPoints = probability,
             Guaranteed = probability >= 10000, Conditional = probability > 0 && probability < 10000,
             Applied = previews.Count > 0, Supported = supported,

@@ -13,6 +13,8 @@ internal sealed partial class CombatEffectJsonDto
     [JsonPropertyName("lifetime_policy")] public string LifetimePolicy { get; init; } = "timed";
     [JsonPropertyName("heal_to_hp_percent_floor")] public int HealToHpPercentFloor { get; init; }
     [JsonPropertyName("heal_missing_hp_percent")] public int HealMissingHpPercent { get; init; }
+    [JsonPropertyName("heal_max_hp_percent")] public int HealMaxHpPercent { get; init; }
+    [JsonPropertyName("self_save_before_timeline_tick")] public bool SelfSaveBeforeTimelineTick { get; init; }
     [JsonPropertyName("move_cost_delta")] public int MoveCostDelta { get; init; }
     [JsonPropertyName("render_overlay_id")] public string RenderOverlayId { get; init; } = "";
     [JsonPropertyName("overlay_priority")] public int OverlayPriority { get; init; }
@@ -40,6 +42,7 @@ internal sealed partial class CombatEffectJsonDto
     [JsonPropertyName("mitigation_bypass_damage_tags")] public IReadOnlyList<string> MitigationBypassDamageTags { get; init; } = Array.Empty<string>();
     [ContentJsonSchemaStableStringValues(typeof(DamageMitigationTierSchemaValues))]
     [JsonPropertyName("mitigation_bypass_tiers")] public IReadOnlyList<string> MitigationBypassTiers { get; init; } = Array.Empty<string>();
+    [JsonPropertyName("mitigation_bypass_required_trait_id")] public string MitigationBypassRequiredTraitId { get; init; } = "";
     [ContentJsonSchemaStableStringValues(typeof(DamageCategorySchemaValues))]
     [JsonPropertyName("damage_category")] public string DamageCategory { get; init; } = "";
     [JsonPropertyName("dr_bypass_tag")] public string DrBypassTag { get; init; } = "";
@@ -109,6 +112,10 @@ internal sealed partial class CombatEffectJsonDto
     [ContentJsonSchemaDisallowExplicitNull]
     public bool? RemoveBeneficialFromEnemies { get; init; }
     [JsonPropertyName("require_damage_applied")] public bool RequireDamageApplied { get; init; }
+    [ContentJsonSchemaStableStringValues(typeof(SkillDamageTagSchemaValues))]
+    [JsonPropertyName("required_actual_hp_loss_damage_tag")] public string RequiredActualHpLossDamageTag { get; init; } = "";
+    [ContentJsonSchemaStableStringValues(typeof(CombatSaveTagSchemaValues))]
+    [JsonPropertyName("dispel_required_save_tag")] public string DispelRequiredSaveTag { get; init; } = "";
     [JsonPropertyName("max_status_removed")] public int MaxStatusRemoved { get; init; }
     [JsonPropertyName("min_hp_after_damage")]
     [ContentJsonSchemaDisallowExplicitNull]
@@ -232,6 +239,7 @@ internal sealed partial class CombatEffectJsonDto
     [JsonPropertyName("save_ability")] public string SaveAbility { get; init; } = "";
     [JsonPropertyName("save_failure_status_id")] public string SaveFailureStatusId { get; init; } = "";
     [JsonPropertyName("save_failure_status_outcomes")] public IReadOnlyList<CombatWeightedStatusOutcomeJsonDto> SaveFailureStatusOutcomes { get; init; } = Array.Empty<CombatWeightedStatusOutcomeJsonDto>();
+    [JsonPropertyName("additional_status_applications")] public IReadOnlyList<CombatAdditionalStatusApplicationJsonDto> AdditionalStatusApplications { get; init; } = Array.Empty<CombatAdditionalStatusApplicationJsonDto>();
     [JsonPropertyName("save_partial_on_success")] public bool SavePartialOnSuccess { get; init; }
     [ContentJsonSchemaStableStringValues(typeof(CombatSaveTagSchemaValues))]
     [Description(
@@ -369,6 +377,13 @@ internal sealed class StatusEffectPayloadJsonDto
     [JsonPropertyName("completion_heal")]
     [ContentJsonSchemaDisallowExplicitNull]
     public StatusCompletionHealJsonDto? CompletionHeal { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class CombatAdditionalStatusApplicationJsonDto
+{
+    [JsonPropertyName("status_id"), JsonRequired] public string StatusId { get; init; } = "";
+    [JsonPropertyName("duration_tu"), JsonRequired] public int DurationTu { get; init; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

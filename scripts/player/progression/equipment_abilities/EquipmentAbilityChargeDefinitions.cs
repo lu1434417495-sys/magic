@@ -66,6 +66,7 @@ public sealed class EquipmentExplorationModifierDefinition
     public StringName CheckKind { get; init; } = "";
     public int Bonus { get; init; }
     public StringName EnvironmentTag { get; init; } = "";
+    public StringName ReplacementGroupId { get; init; } = "";
 }
 
 public sealed class EquipmentSaveModifierDefinition
@@ -74,6 +75,8 @@ public sealed class EquipmentSaveModifierDefinition
     public IReadOnlyList<StringName> RequiredDamageTags { get; init; } = Array.Empty<StringName>();
     public StringName SourceTeamFilter { get; init; } = "";
     public bool GrantAdvantage { get; init; }
+    public bool RerollOnFailure { get; init; }
+    public int Priority { get; init; }
     public EquipmentAbilityUsagePeriodKind UsagePeriod { get; init; }
     public int MaxUses { get; init; }
 }

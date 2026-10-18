@@ -62,6 +62,10 @@ internal sealed class SkillDefinitionExecuteEffectValidator
         if (!hasExecute)
             return;
 
+        if (combatProfile.EffectDefinitions.Any(e => e.EffectKind == BattleEffectKind.Execute && e.SaveTag == ""
+                && (!e.ResolveAsWeaponAttack || e.TriggerEvent != "attack_hit")))
+            errors.Add($"Skill {skillId} an execute without a save requires a formal weapon attack check.");
+
         if (combatProfile.SpecialResolutionProfileId != "")
         {
             errors.Add(
@@ -156,16 +160,19 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
             "enemy"
         );
         BattleSaveDcMode saveDcMode = effectDef.SaveDcModeKind;
+        bool attackOnlyExecute = saveDcMode == BattleSaveDcMode.Static && effectDef.TriggerEvent == "attack_hit"
+            && effectDef.ResolveAsWeaponAttack && effectDef.SaveTag == "" && effectDef.SaveDc == 0;
         if (
             saveDcMode != BattleSaveDcMode.Static
             && saveDcMode != BattleSaveDcMode.CasterSpell
+            && !attackOnlyExecute
         )
         {
             errors.Add(
                 $"Skill {skillId} effect {contextLabel}.save_dc_mode must be static or caster_spell."
             );
         }
-        if (saveDcMode == BattleSaveDcMode.Static && effectDef.SaveDc <= 0)
+        if (!attackOnlyExecute && saveDcMode == BattleSaveDcMode.Static && effectDef.SaveDc <= 0)
         {
             errors.Add(
                 $"Skill {skillId} effect {contextLabel}.save_dc must be > 0 for static execute saves."
@@ -195,7 +202,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
                 $"Skill {skillId} effect {contextLabel}.save_dc_source_ability must be empty unless save_dc_mode is caster_spell."
             );
         }
-        if (!BattleSaveContentRules.IsValidSaveAbility(effectDef.SaveAbility))
+        if (!attackOnlyExecute && !BattleSaveContentRules.IsValidSaveAbility(effectDef.SaveAbility))
         {
             errors.Add(
                 $"Skill {skillId} effect {contextLabel}.save_ability must be a valid base ability."
@@ -206,7 +213,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
             skillId,
             $"{contextLabel}.save_tag",
             effectDef.SaveTag,
-            BattleSaveContentRules.ToStringName(BattleSaveTagKind.Execute)
+            attackOnlyExecute ? new StringName("") : BattleSaveContentRules.ToStringName(BattleSaveTagKind.Execute)
         );
         if (DamageTagContentRules.ToDamageTagKind(effectDef.DamageTag) == DamageTagKind.Unknown)
         {
@@ -221,7 +228,9 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
             effectDef.SavePartialOnSuccess,
             false
         );
-        SkillDefinitionValidationRules.RequireStringName(errors, skillId, $"{contextLabel}.trigger_event", effectDef.TriggerEvent, "");
+        SkillDefinitionValidationRules.RequireStringName(errors, skillId, $"{contextLabel}.trigger_event", effectDef.TriggerEvent, attackOnlyExecute ? "attack_hit" : "");
+        if (attackOnlyExecute && (effectDef.SaveAbility != "" || effectDef.SaveDc != 0))
+            errors.Add($"Skill {skillId} hit-gated execute without a save must not declare save ability or DC.");
         SkillDefinitionValidationRules.RequireStringName(
             errors,
             skillId,

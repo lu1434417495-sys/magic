@@ -1,0 +1,51 @@
+internal static partial class EquipmentAbilityImportGraphMapper
+{
+    internal static EquipmentStealthProfileImportModel FromDto(EquipmentStealthProfileJsonDto value) => new()
+    {
+        profile_id = value.ProfileId,
+        skill_id = value.SkillId,
+        required_status_id = value.RequiredStatusId,
+        operation = value.Operation,
+        duration_tu = value.DurationTu,
+        radius = value.Radius,
+        effect_group_id = value.EffectGroupId,
+        perception_penalty = value.PerceptionPenalty,
+        ends_after_next_action = value.EndsAfterNextAction,
+        preserve_concealment = value.PreserveConcealment,
+        once_per_accepted_action = value.OncePerAcceptedAction,
+        usage_group_id = value.UsageGroupId,
+        block_while_effect_active = value.BlockWhileEffectActive,
+        ap_cost_override = value.ApCostOverride,
+        ignore_unit_obstacles = value.IgnoreUnitObstacles,
+        opportunity_attack_immunity = value.OpportunityAttackImmunity,
+        rear_attack_bonus = value.RearAttackBonus,
+        require_unaware_target = value.RequireUnawareTarget,
+        target_hp_percent_exclusive = value.TargetHpPercentExclusive,
+        ordinary_execution = value.OrdinaryExecution,
+        require_observed_landing = value.RequireObservedLanding,
+    };
+    internal static EquipmentStealthProfileJsonDto ToDto(EquipmentStealthProfileImportModel value) => new()
+    {
+        ProfileId = value.profile_id,
+        SkillId = value.skill_id,
+        RequiredStatusId = value.required_status_id,
+        Operation = value.operation,
+        DurationTu = value.duration_tu,
+        Radius = value.radius,
+        EffectGroupId = value.effect_group_id,
+        PerceptionPenalty = value.perception_penalty,
+        EndsAfterNextAction = value.ends_after_next_action,
+        PreserveConcealment = value.preserve_concealment,
+        OncePerAcceptedAction = value.once_per_accepted_action,
+        UsageGroupId = value.usage_group_id,
+        BlockWhileEffectActive = value.block_while_effect_active,
+        ApCostOverride = value.ap_cost_override,
+        IgnoreUnitObstacles = value.ignore_unit_obstacles,
+        OpportunityAttackImmunity = value.opportunity_attack_immunity,
+        RearAttackBonus = value.rear_attack_bonus,
+        RequireUnawareTarget = value.require_unaware_target,
+        TargetHpPercentExclusive = value.target_hp_percent_exclusive,
+        OrdinaryExecution = value.ordinary_execution,
+        RequireObservedLanding = value.require_observed_landing,
+    };
+}

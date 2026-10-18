@@ -81,6 +81,7 @@ internal sealed class BattleFatalInterceptPreviewBranch
     internal BattleState BattleState { get; init; }
     internal BattleUnitState SourceUnit { get; init; }
     internal BattleUnitState TargetUnit { get; init; }
+    internal BattleRootDamageCommandState RootDamageState { get; init; }
     internal bool Intercepted { get; init; }
     internal StringName WinningBindingId { get; init; } = "";
     internal StringName WinningInterceptId { get; init; } = "";

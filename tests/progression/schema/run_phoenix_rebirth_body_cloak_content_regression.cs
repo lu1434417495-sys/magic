@@ -208,7 +208,7 @@ public partial class run_phoenix_rebirth_body_cloak_content_regression
         {
             if (
                 condition?.PayloadDefinition is CompareFactConditionPayloadDefinition candidate
-                && candidate.Left?.FactId == factId
+                && candidate.Left is { } left && EquipmentAbilityKindWire.ToWireId(left.FactId) == factId.ToString()
             )
             {
                 found = candidate;

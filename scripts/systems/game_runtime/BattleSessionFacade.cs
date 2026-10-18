@@ -769,7 +769,8 @@ public sealed class BattleSessionFacade : IDisposable
         var runtimeState = GetRuntimeBattleState();
         if (runtimeState == null || Port == null)
             return null;
-        return Port.GetBattleUnitAtCoord(runtimeState, coord);
+        var unit = Port.GetBattleUnitAtCoord(runtimeState, coord);
+        return BattleObservationRules.IsKnownToPlayer(runtimeState, unit) ? unit : null;
     }
 
     public BattleCommand BuildWaitCommand()
@@ -909,7 +910,7 @@ public sealed class BattleSessionFacade : IDisposable
     public Vector2I GetDefaultBattleSelectedCoord()
     {
         var activeUnit = GetBattleActiveUnit();
-        if (activeUnit != null)
+        if (activeUnit != null && BattleObservationRules.IsKnownToPlayer(GetBattleState(), activeUnit))
             return activeUnit.GetAnchorCoord();
         var battleState = GetBattleState();
         if (battleState != null)
@@ -937,7 +938,8 @@ public sealed class BattleSessionFacade : IDisposable
         var battleState = GetBattleState();
         if (battleState == null || Port == null)
             return null;
-        return Port.GetBattleUnitAtCoord(battleState, coord);
+        var unit = Port.GetBattleUnitAtCoord(battleState, coord);
+        return BattleObservationRules.IsKnownToPlayer(battleState, unit) ? unit : null;
     }
 
     public BattleUnitState GetBattleActiveUnit()
@@ -982,6 +984,7 @@ public sealed class BattleSessionFacade : IDisposable
             context["world_step"] = Port.GetWorldStep();
             var tags = new GStringNameArray();
             if (WorldTimeSystem.IsNightStep(Port.GetWorldStep())) tags.Add("night");
+            if (WorldTimeSystem.IsDawnStep(Port.GetWorldStep())) tags.Add("dawn");
             foreach (StringName tag in Port.GetBattleEnvironmentTags((Vector2I)context["world_coord"])) tags.Add(tag);
             context["global_environment_tags"] = tags;
         }

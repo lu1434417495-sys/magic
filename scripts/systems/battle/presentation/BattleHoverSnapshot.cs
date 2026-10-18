@@ -27,7 +27,9 @@ internal sealed record BattleHoverTargetUnitSnapshot(
     bool IsSelf,
     IReadOnlyList<BattleHudStatusEffectSnapshot> StatusEffects = null,
     BattleHudResourceInfoSnapshot Resources = null,
-    string AttributesText = ""
+    string AttributesText = "",
+    int TemporaryHpCurrent = 0,
+    int TemporaryHpRemainingTu = -1
 ) : IBattlePresentationSnapshotValue
 {
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
@@ -40,6 +42,8 @@ internal sealed record BattleHoverTargetUnitSnapshot(
             ("edge_color", EdgeColor),
             ("hp_current", HpCurrent),
             ("hp_max", HpMax),
+            ("temporary_hp_current", TemporaryHpCurrent),
+            ("temporary_hp_remaining_tu", TemporaryHpRemainingTu),
             ("mp_current", MpCurrent),
             ("mp_max", MpMax),
             ("mp_visible", MpVisible),

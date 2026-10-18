@@ -361,7 +361,7 @@ public partial class run_equipment_weapon_profile_overlay_regression : Lifecycle
                                 new EquipmentAbilityConditionDefinition
                                 {
                                     ConditionId = "condition.lucky_charm",
-                                    Kind = "has_equipment_tag",
+                                    Kind = EquipmentAbilityConditionKind.HasEquipmentTag,
                                     PayloadDefinition = new HasEquipmentTagConditionPayloadDefinition
                                     {
                                         Subject = "source",

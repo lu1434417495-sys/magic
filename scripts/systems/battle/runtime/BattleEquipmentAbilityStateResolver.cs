@@ -17,9 +17,6 @@ internal sealed class BattleEquipmentAbilityStateResolver
     }
 
     private static readonly StringName OnceScopeTurn = "turn";
-    private static readonly StringName ResetTimingPerBattle = "per_battle";
-    private static readonly StringName ResetTimingBattle = "battle";
-    private static readonly StringName ResetTimingPersistentCounter = "persistent_counter";
 
     internal void ResolveModifyAbilityStateAction(
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
@@ -46,7 +43,7 @@ internal sealed class BattleEquipmentAbilityStateResolver
             return;
 
         StringName operation = ProgressionDataUtils.to_string_name(payload.Operation);
-        if (IsPersistentCounterState(stateBinding, stateKey))
+        if (EquipmentAbilityStateRules.IsPersistentCounterState(stateBinding, stateKey))
         {
             EquipmentInstanceState instance = EquipmentAbilityUsageRuntime.FindEquipmentInstance(
                 owner,
@@ -54,7 +51,7 @@ internal sealed class BattleEquipmentAbilityStateResolver
             );
             if (instance == null)
                 return;
-            long currentCounter = GetPersistentCounterValue(instance, stateBinding, stateKey, 0);
+            long currentCounter = EquipmentAbilityStateRules.GetPersistentCounterValue(instance, stateBinding, stateKey, 0);
             long nextCounter = ResolveNextAbilityStateValue(
                 currentCounter,
                 operation,
@@ -66,12 +63,12 @@ internal sealed class BattleEquipmentAbilityStateResolver
                 stateBinding,
                 owner,
                 stateKey,
-                GetPersistentCounterValue(instance, stateBinding, stateKey, 0)
+                EquipmentAbilityStateRules.GetPersistentCounterValue(instance, stateBinding, stateKey, 0)
             );
             return;
         }
 
-        StringName chargeKey = BuildBindingStateChargeKey(
+        StringName chargeKey = EquipmentAbilityStateRules.BuildBindingStateChargeKey(
             activeBinding.Source,
             stateBinding,
             stateKey
@@ -79,7 +76,7 @@ internal sealed class BattleEquipmentAbilityStateResolver
         if (chargeKey == "")
             return;
 
-        int current = GetAbilityStateValue(owner, stateBinding, chargeKey, stateKey, 0);
+        int current = EquipmentAbilityStateRules.GetAbilityStateValue(owner, stateBinding, chargeKey, stateKey, 0);
         SetAbilityStateValue(
             owner,
             stateBinding,
@@ -94,7 +91,7 @@ internal sealed class BattleEquipmentAbilityStateResolver
             stateBinding,
             owner,
             stateKey,
-            GetAbilityStateValue(owner, stateBinding, chargeKey, stateKey, 0)
+            EquipmentAbilityStateRules.GetAbilityStateValue(owner, stateBinding, chargeKey, stateKey, 0)
         );
     }
 
@@ -149,7 +146,7 @@ internal sealed class BattleEquipmentAbilityStateResolver
             schema.SyncAggregation,
             schema.SyncIntLiteral
         );
-        if (IsPersistentCounterState(stateBinding, syncStateKey))
+        if (EquipmentAbilityStateRules.IsPersistentCounterState(stateBinding, syncStateKey))
         {
             EquipmentInstanceState instance = EquipmentAbilityUsageRuntime.FindEquipmentInstance(
                 owner,
@@ -161,7 +158,7 @@ internal sealed class BattleEquipmentAbilityStateResolver
             return;
         }
 
-        StringName syncChargeKey = BuildBindingStateChargeKey(
+        StringName syncChargeKey = EquipmentAbilityStateRules.BuildBindingStateChargeKey(
             activeBinding.Source,
             stateBinding,
             syncStateKey
@@ -352,31 +349,6 @@ internal sealed class BattleEquipmentAbilityStateResolver
         owner.SetPerBattleChargeTyped(chargeKey, Math.Max(currentTu, 0));
     }
 
-    internal static StringName BuildBindingStateChargeKey(
-        BattleEquipmentAbilitySourceReadView source,
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        StringName normalizedStateKey = ProgressionDataUtils.to_string_name(stateKey);
-        StringName ownerSourceKey = source?.SourceEquipmentInstanceId ?? new StringName("");
-        if (ownerSourceKey == "")
-            ownerSourceKey = source?.EquipmentDefId ?? new StringName("");
-        if (ownerSourceKey == "")
-            ownerSourceKey = source?.EffectiveInstanceKey ?? new StringName("");
-        if (ownerSourceKey == "" || normalizedStateKey == "")
-            return "";
-        return new StringName(
-            string.Join(
-                "|",
-                "equipment_ability",
-                "state",
-                ownerSourceKey.ToString(),
-                normalizedStateKey.ToString()
-            )
-        );
-    }
-
     internal EquipmentAbilityBindingDefinition ResolveStateBinding(
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition fallbackBinding,
@@ -399,80 +371,6 @@ internal sealed class BattleEquipmentAbilityStateResolver
         return fallbackBinding;
     }
 
-    private static EquipmentAbilityStateSchemaDefinition FindStateSchema(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        StringName normalizedStateKey = ProgressionDataUtils.to_string_name(stateKey);
-        if (binding == null || normalizedStateKey == "")
-            return null;
-        foreach (EquipmentAbilityStateSchemaDefinition schema in binding.StateSchemas ?? Array.Empty<EquipmentAbilityStateSchemaDefinition>())
-        {
-            if (schema?.StateKey == normalizedStateKey)
-                return schema;
-        }
-        return null;
-    }
-
-    private static bool IsPerBattleState(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        EquipmentAbilityStateSchemaDefinition schema = FindStateSchema(binding, stateKey);
-        StringName resetTiming = ProgressionDataUtils.to_string_name(schema?.ResetTiming ?? new StringName(""));
-        return resetTiming == ResetTimingPerBattle || resetTiming == ResetTimingBattle;
-    }
-
-    internal static bool IsPersistentCounterState(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        EquipmentAbilityStateSchemaDefinition schema = FindStateSchema(binding, stateKey);
-        StringName resetTiming = ProgressionDataUtils.to_string_name(
-            schema?.ResetTiming ?? new StringName("")
-        );
-        return resetTiming == ResetTimingPersistentCounter;
-    }
-
-    private static string BuildPersistentCounterId(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        StringName bindingId = ProgressionDataUtils.to_string_name(
-            binding?.BindingId ?? new StringName("")
-        );
-        StringName normalizedStateKey = ProgressionDataUtils.to_string_name(stateKey);
-        if (bindingId == "" || normalizedStateKey == "")
-            return "";
-        return $"{bindingId}:{normalizedStateKey}";
-    }
-
-    internal static long GetPersistentCounterValue(
-        EquipmentInstanceState instance,
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey,
-        long fallback
-    )
-    {
-        string counterId = BuildPersistentCounterId(binding, stateKey);
-        if (instance == null || string.IsNullOrEmpty(counterId))
-            return Math.Max(fallback, 0L);
-        foreach (
-            EquipmentAbilityPersistentCounterState counter in instance.ability_persistent_counters
-                ?? new List<EquipmentAbilityPersistentCounterState>()
-        )
-        {
-            if (counter != null && counter.CounterId == counterId)
-                return Math.Max(counter.Value, 0L);
-        }
-        EquipmentAbilityStateSchemaDefinition schema = FindStateSchema(binding, stateKey);
-        return Math.Max(schema?.InitialIntValue ?? fallback, 0L);
-    }
-
     private static void SetPersistentCounterValue(
         EquipmentInstanceState instance,
         EquipmentAbilityBindingDefinition binding,
@@ -480,10 +378,10 @@ internal sealed class BattleEquipmentAbilityStateResolver
         long value
     )
     {
-        string counterId = BuildPersistentCounterId(binding, stateKey);
+        string counterId = EquipmentAbilityStateRules.BuildPersistentCounterId(binding, stateKey);
         if (instance == null || string.IsNullOrEmpty(counterId))
             return;
-        EquipmentAbilityStateSchemaDefinition schema = FindStateSchema(binding, stateKey);
+        EquipmentAbilityStateSchemaDefinition schema = EquipmentAbilityStateRules.FindStateSchema(binding, stateKey);
         long normalizedValue = Math.Max(value, 0L);
         if (schema != null && schema.MaxIntValue > 0)
             normalizedValue = Math.Min(normalizedValue, schema.MaxIntValue);
@@ -505,23 +403,6 @@ internal sealed class BattleEquipmentAbilityStateResolver
         );
     }
 
-    internal static int GetAbilityStateValue(
-        BattleUnitState owner,
-        EquipmentAbilityBindingDefinition binding,
-        StringName chargeKey,
-        StringName stateKey,
-        int fallback
-    )
-    {
-        if (owner == null || chargeKey == "")
-            return fallback;
-        EquipmentAbilityStateSchemaDefinition schema = FindStateSchema(binding, stateKey);
-        int initial = schema != null ? Math.Max(schema.InitialIntValue, 0) : Math.Max(fallback, 0);
-        return IsPerBattleState(binding, stateKey)
-            ? owner.GetPerBattleChargeTyped(chargeKey, initial)
-            : owner.GetPerTurnChargeTyped(chargeKey, initial);
-    }
-
     private static void SetAbilityStateValue(
         BattleUnitState owner,
         EquipmentAbilityBindingDefinition binding,
@@ -532,12 +413,12 @@ internal sealed class BattleEquipmentAbilityStateResolver
     {
         if (owner == null || chargeKey == "")
             return;
-        EquipmentAbilityStateSchemaDefinition schema = FindStateSchema(binding, stateKey);
+        EquipmentAbilityStateSchemaDefinition schema = EquipmentAbilityStateRules.FindStateSchema(binding, stateKey);
         int normalizedValue = Math.Max(value, 0);
         if (schema != null && schema.MaxIntValue > 0)
             normalizedValue = Math.Min(normalizedValue, schema.MaxIntValue);
 
-        if (IsPerBattleState(binding, stateKey))
+        if (EquipmentAbilityStateRules.IsPerBattleState(binding, stateKey))
             owner.SetPerBattleChargeTyped(chargeKey, normalizedValue);
         else
             owner.SetPerTurnChargeTyped(chargeKey, normalizedValue);

@@ -20,6 +20,7 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
 
     private WeakReference<IBattleTerrainEffectRuntime> _runtimeRef = null;
     private readonly Queue<int> _movementContactSaveRollOverridesForTests = new();
+    private readonly BattleReportFormatter _reportFormatter = new();
 
     private IBattleTerrainEffectRuntime _ResolveRuntime()
     {
@@ -709,11 +710,23 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
                             _movementContactSaveRollOverridesForTests.Dequeue()
                         )
                         : saveContext;
+                resolvedSaveContext = runtime
+                    .GetDamageResolver()
+                    ?.AttachEquipmentSaveModifierPorts(
+                        resolvedSaveContext,
+                        state,
+                        isPreview: false
+                    ) ?? resolvedSaveContext;
                 BattleSaveResult saveResult = BattleSaveResolver.ResolveSaveResult(
                     sourceUnit,
                     targetUnit,
                     saveEffect,
                     resolvedSaveContext
+                );
+                _reportFormatter.AppendSaveRerollLogLine(
+                    batch,
+                    targetUnit.display_name,
+                    saveResult
                 );
                 if (saveResult.Success)
                 {
@@ -899,11 +912,23 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
                 effectState.contact_save_ability,
                 effectState.contact_save_tag
             );
+            BattleSaveContext resolvedSaveContext = runtime
+                .GetDamageResolver()
+                ?.AttachEquipmentSaveModifierPorts(
+                    saveContext,
+                    state,
+                    isPreview: false
+                ) ?? saveContext;
             BattleSaveResult saveResult = BattleSaveResolver.ResolveSaveResult(
                 sourceUnit,
                 targetUnit,
                 saveEffect,
-                saveContext
+                resolvedSaveContext
+            );
+            _reportFormatter.AppendSaveRerollLogLine(
+                batch,
+                targetUnit.display_name,
+                saveResult
             );
             if (effectState.contact_apply_on_save_failure && saveResult.Success)
                 return;

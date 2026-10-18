@@ -502,7 +502,7 @@ public partial class run_windbow_weapon_ability_regression : LifecycleTestSceneT
         {
             foreach (EquipmentAbilityActionDefinition action in reaction.Actions ?? Array.Empty<EquipmentAbilityActionDefinition>())
             {
-                if (action?.Kind != "attack_roll_bonus"
+                if (action?.Kind != EquipmentAbilityActionKind.AttackRollBonus
                     || action.PayloadDefinition is not AttackRollBonusActionPayloadDefinition payload)
                 {
                     continue;

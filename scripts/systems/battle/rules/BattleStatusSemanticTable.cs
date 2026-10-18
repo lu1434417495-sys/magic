@@ -106,6 +106,7 @@ public static class BattleStatusSemanticTable
     {
         internal BattleStatusSemantic Semantic { get; init; }
         internal bool Harmful { get; init; }
+        internal StringName ApplicationImmunityTag { get; init; } = "";
 
         // Harmful but immune to普通净化（temporal-only release / dispel 专用路径）。
         internal bool CleanseProtected { get; init; }
@@ -193,7 +194,7 @@ public static class BattleStatusSemanticTable
         [STATUS_SOUL_FRACTURE] = new() { Semantic = RefreshSemantic(displayLabel: "灵魂裂解"), Harmful = true, DispellableHarmful = true },
         [STATUS_AFTERSHOCK] = new() { Semantic = RefreshSemantic(displayLabel: "余悸"), Harmful = true, DispellableHarmful = true },
         [STATUS_REACTION_LOCK] = new() { Semantic = RefreshSemantic(displayLabel: "反应封锁"), Harmful = true, DispellableHarmful = true },
-        [STATUS_FRIGHTENED] = new() { Semantic = RefreshSemantic(displayLabel: "恐惧"), Harmful = true, DispellableHarmful = true },
+        [STATUS_FRIGHTENED] = new() { Semantic = RefreshSemantic(displayLabel: "恐惧"), Harmful = true, DispellableHarmful = true, ApplicationImmunityTag = "frightened" },
         [STATUS_STUNNED] = new() { Semantic = RefreshSemantic(displayLabel: "震慑"), Harmful = true, DispellableHarmful = true },
         [STATUS_SLEEPING] = new() { Semantic = RefreshSemantic(displayLabel: "睡眠"), Harmful = true, DispellableHarmful = true, BlocksPendingCast = true, DispelPriority = 90 },
         [STATUS_MADNESS] = new()
@@ -268,6 +269,9 @@ public static class BattleStatusSemanticTable
     }
 
     public static bool HasSemantic(StringName statusId) => GetSemantic(statusId).Defined;
+
+    internal static StringName GetApplicationImmunityTag(StringName statusId) =>
+        GetDescriptor(statusId)?.ApplicationImmunityTag ?? new StringName("");
 
     public static bool IsHarmfulStatus(StringName statusId) =>
         GetDescriptor(statusId)?.Harmful ?? false;
@@ -725,6 +729,24 @@ public static class BattleStatusSemanticTable
             : ProgressionDataUtils.to_string_name(semantic.DamageTag);
         statusEntry.damage_tags = BuildStringNameList(effectDefinition.DamageTags);
         statusEntry.damage_category = effectDefinition.DamageCategory;
+        if (effectDefinition.TickIntervalTu > 0)
+        {
+            statusEntry.tick_interval_tu = effectDefinition.TickIntervalTu;
+            if (statusEntry.next_tick_at_tu <= 0)
+                statusEntry.next_tick_at_tu = effectDefinition.TickIntervalTu;
+            statusEntry.timeline_damage_dice_count = Math.Max(
+                effectDefinition.DiceCount,
+                0
+            );
+            statusEntry.timeline_damage_dice_sides = Math.Max(
+                effectDefinition.DiceSides,
+                0
+            );
+            statusEntry.timeline_damage_flat_bonus = Math.Max(
+                effectDefinition.DiceBonus,
+                0
+            );
+        }
         statusEntry.mitigation_tier = effectDefinition.MitigationTier;
         statusEntry.dr_bypass_tag = effectDefinition.DrBypassTag;
         statusEntry.main_skill_lock_other_debuff_count = Mathf.Max(

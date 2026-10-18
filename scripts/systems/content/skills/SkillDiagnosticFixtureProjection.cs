@@ -131,6 +131,7 @@ internal static partial class SkillDiagnosticFixtureProjection
         TargetMode = Text(combat.target_mode),
         TargetTeamFilter = Text(combat.target_team_filter),
         ExcludedTargetCreatureTypeTags = Texts(combat.excluded_target_creature_type_tags),
+        RequiredTargetCreatureTypeTags = Texts(combat.required_target_creature_type_tags),
         RangePattern = Text(combat.range_pattern),
         RangeValue = combat.range_value,
         RangeMovePointCapacityMultiplier = combat.range_move_point_capacity_multiplier,

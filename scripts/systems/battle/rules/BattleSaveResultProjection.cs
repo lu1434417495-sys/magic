@@ -28,6 +28,11 @@ internal static class BattleSaveResultProjection
             ["ability_modifier"] = result.AbilityModifier,
             ["bonus"] = result.Bonus,
             ["degree"] = result.Degree.ToString(),
+            ["was_rerolled"] = result.WasRerolled,
+            ["initial_natural_roll"] = result.InitialNaturalRoll,
+            ["initial_roll_total"] = result.InitialRollTotal,
+            ["initial_degree"] = result.InitialDegree.ToString(),
+            ["reroll_source_id"] = result.RerollSourceId.ToString(),
             ["sources"] = SourceArray(result.Sources),
         };
     }
@@ -47,6 +52,10 @@ internal static class BattleSaveResultProjection
             ["ability_value"] = result.AbilityValue,
             ["ability_modifier"] = result.AbilityModifier,
             ["bonus"] = result.Bonus,
+            ["reroll_available"] = result.RerollAvailable,
+            ["reroll_source_id"] = result.RerollSourceId.ToString(),
+            ["single_roll_success_probability_basis_points"] =
+                result.SingleRollSuccessProbabilityBasisPoints,
             ["sources"] = SourceArray(result.Sources),
         };
     }

@@ -638,6 +638,63 @@ public partial class run_death_reaper_set_regression : LifecycleTestSceneTree
         BattleUnitState enemy = BuildEnemyUnit("drain_target", new Vector2I(4, 3));
         BattleState state = fixture.SetupBattle("death_reaper_drain", holder, enemy);
 
+        BattleAvailableSkillEntry previewEntry = FindEntry(
+            fixture,
+            holder,
+            state,
+            RingDrainSkillId,
+            RingBindingId
+        );
+        _test.True(previewEntry?.IsSelectable == true, "生命收割首次正式命令预览前应可用。");
+        if (previewEntry == null)
+            return;
+        BattlePreview preview = fixture.Runtime.PreviewCommand(
+            WeaponAbilityCommandTestSupport.BuildUnitSkillCommand(
+                holder,
+                enemy,
+                previewEntry,
+                RingDrainSkillId
+            )
+        );
+        BattleEquipmentHealingGrantPreview previewHealing = preview?.EquipmentAbilityPreviewTyped
+            .Actions.SelectMany(action => action.HealingGrants)
+            .SingleOrDefault(grant => grant.TargetUnitId == holder.unit_id);
+        _test.True(preview?.allowed == true, "生命收割正式命令预览应允许。");
+        _test.Eq(preview?.DamagePreviewTyped?.MinDamage ?? -1, 2, "生命收割预览应保留2D6最低伤害。");
+        _test.Eq(preview?.DamagePreviewTyped?.MaxDamage ?? -1, 12, "生命收割预览应保留2D6最高伤害。");
+        _test.Eq(previewHealing?.ExpectedAmount ?? -1, 7, "生命收割应按2D6期望伤害显示7点自疗。");
+        _test.Eq(
+            preview?.EquipmentAbilityPreviewTyped.SourceUnitAfter?.GetCurrentHp() ?? -1,
+            57,
+            "生命收割装备反应预览副本应结算7点自疗。"
+        );
+        _test.Eq(holder.GetCurrentHp(), 50, "生命收割预览不得治疗正式战斗单位。");
+        _test.Eq(enemy.GetCurrentHp(), 300, "生命收割预览不得伤害正式目标。");
+
+        BattleDetachedPreviewState zeroDamageState = BattleDetachedPreviewState.Create(state, holder);
+        var zeroDamageActions = new List<BattleEquipmentAbilityActionPreviewResult>();
+        fixture.Runtime.GetEquipmentAbilityRuntimeService().ResolveGrantedSkillUsed(
+            new BattleEquipmentAbilityGrantedSkillUsedContext
+            {
+                SourceUnit = zeroDamageState.GetUnit(holder.unit_id),
+                TargetUnit = zeroDamageState.GetUnit(enemy.unit_id),
+                BattleState = zeroDamageState.State,
+                BindingId = previewEntry.EquipmentBindingId,
+                GrantedActionId = previewEntry.EquipmentGrantedActionId,
+                SkillId = RingDrainSkillId,
+                SkillEntryId = previewEntry.EntryRef.SkillEntryId,
+                SkillOutcome = BattleEquipmentSkillUseOutcome.Empty,
+                IsPreview = true,
+                IsDetachedPreview = true,
+                PreviewActionSink = zeroDamageActions.Add,
+            }
+        );
+        _test.False(
+            zeroDamageActions.SelectMany(action => action.HealingGrants).Any(),
+            "生命收割伤害结果为0时不得生成自疗预览。"
+        );
+        _test.Eq(holder.GetCurrentHp(), 50, "0伤害反应预览不得修改正式战斗单位。");
+
         for (int use = 1; use <= 3; use++)
         {
             BattleAvailableSkillEntry entry = FindEntry(fixture, holder, state, RingDrainSkillId, RingBindingId);

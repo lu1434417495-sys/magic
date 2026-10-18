@@ -229,6 +229,7 @@ public sealed class BattleReportFormatter
             Damage = ReadInt(result, "damage"),
             Healing = ReadInt(result, "healing"),
             ShieldAbsorbed = ReadInt(result, "shield_absorbed"),
+            TemporaryHpAbsorbed = ReadInt(result, "temporary_hp_absorbed"),
             ShieldBroken = ReadBool(result, "shield_broken"),
         };
         var damageEvents = ReadArray(result, "damage_events");
@@ -287,6 +288,7 @@ public sealed class BattleReportFormatter
             Damage = ReadInt(summary, "damage"),
             Healing = ReadInt(summary, "healing"),
             ShieldAbsorbed = ReadInt(summary, "shield_absorbed"),
+            TemporaryHpAbsorbed = ReadInt(summary, "temporary_hp_absorbed"),
             ShieldBroken = ReadBool(summary, "shield_broken"),
             HasDamageEvent = ReadBool(summary, "has_damage_event"),
             AnyImmune = ReadBool(summary, "any_immune"),
@@ -363,6 +365,13 @@ public sealed class BattleReportFormatter
     {
         if (batch == null)
             return;
+        AppendSaveRerollLogLines(
+            batch,
+            targetDisplayName,
+            AttackEffectResolutionResultReader
+                .ReadResolverResult(result, default)
+                .SaveResults
+        );
         var executeOutcome = ReadStringName(result, "execute_outcome");
         if (executeOutcome == "resisted")
         {
@@ -374,6 +383,7 @@ public sealed class BattleReportFormatter
             return;
         var damage = summary.Damage;
         var shieldAbsorbed = summary.ShieldAbsorbed;
+        var temporaryHpAbsorbed = summary.TemporaryHpAbsorbed;
         var fixedMitigationTotal = summary.FixedMitigationTotal;
         if (damage > 0)
         {
@@ -401,6 +411,10 @@ public sealed class BattleReportFormatter
                 batch.AddLogLine(
                     $"{targetDisplayName} 的护盾吸收了 {shieldAbsorbed} 点伤害。"
                 );
+            if (temporaryHpAbsorbed > 0)
+                batch.AddLogLine(
+                    $"{targetDisplayName} 的临时生命吸收了 {temporaryHpAbsorbed} 点伤害。"
+                );
         }
         else
         {
@@ -420,6 +434,10 @@ public sealed class BattleReportFormatter
                 batch.AddLogLine(
                     $"{subjectLabel} 命中 {targetDisplayName}，但被护盾吸收了 {shieldAbsorbed} 点伤害。"
                 );
+            else if (temporaryHpAbsorbed > 0)
+                batch.AddLogLine(
+                    $"{subjectLabel} 命中 {targetDisplayName}，但被临时生命吸收了 {temporaryHpAbsorbed} 点伤害。"
+                );
             else
                 batch.AddLogLine(
                     $"{subjectLabel} 命中 {targetDisplayName}，但被 {(string.IsNullOrEmpty(summary.AbsorbReasonText) ? "防护" : summary.AbsorbReasonText)} 完全吸收。"
@@ -438,6 +456,7 @@ public sealed class BattleReportFormatter
     {
         if (batch == null)
             return;
+        AppendSaveRerollLogLines(batch, targetDisplayName, result.SaveResults);
         if (result.ExecuteOutcome == ExecuteOutcomeKind.Resisted)
         {
             batch.AddLogLine("目标抵抗死亡律令。");
@@ -447,6 +466,7 @@ public sealed class BattleReportFormatter
             return;
         int damage = result.Damage;
         int shieldAbsorbed = result.ShieldAbsorbed;
+        int temporaryHpAbsorbed = result.TemporaryHpAbsorbed;
         int fixedMitigationTotal = result.FixedMitigationTotal;
         if (damage > 0)
         {
@@ -474,6 +494,10 @@ public sealed class BattleReportFormatter
                 batch.AddLogLine(
                     $"{targetDisplayName} 的护盾吸收了 {shieldAbsorbed} 点伤害。"
                 );
+            if (temporaryHpAbsorbed > 0)
+                batch.AddLogLine(
+                    $"{targetDisplayName} 的临时生命吸收了 {temporaryHpAbsorbed} 点伤害。"
+                );
         }
         else
         {
@@ -495,6 +519,10 @@ public sealed class BattleReportFormatter
                 batch.AddLogLine(
                     $"{subjectLabel} 命中 {targetDisplayName}，但被护盾吸收了 {shieldAbsorbed} 点伤害。"
                 );
+            else if (temporaryHpAbsorbed > 0)
+                batch.AddLogLine(
+                    $"{subjectLabel} 命中 {targetDisplayName}，但被临时生命吸收了 {temporaryHpAbsorbed} 点伤害。"
+                );
             else
                 batch.AddLogLine(
                     $"{subjectLabel} 命中 {targetDisplayName}，但被 {(string.IsNullOrEmpty(result.AbsorbReasonText) ? "防护" : result.AbsorbReasonText)} 完全吸收。"
@@ -502,6 +530,102 @@ public sealed class BattleReportFormatter
         }
         if (result.ShieldBroken)
             batch.AddLogLine($"{targetDisplayName} 的护盾被击碎。");
+    }
+
+    internal void AppendSaveRerollLogLines(
+        BattleEventBatch batch,
+        string targetDisplayName,
+        System.Collections.Generic.IEnumerable<SaveResolutionResult> saveResults
+    )
+    {
+        if (batch == null)
+            return;
+        foreach (SaveResolutionResult saveResult in saveResults ?? System.Array.Empty<SaveResolutionResult>())
+        {
+            string line = FormatSaveRerollLogLine(targetDisplayName, saveResult);
+            if (!string.IsNullOrEmpty(line))
+                batch.AddLogLine(line);
+        }
+    }
+
+    internal void AppendSaveRerollLogLine(
+        BattleEventBatch batch,
+        string targetDisplayName,
+        BattleSaveResult saveResult
+    )
+    {
+        if (batch == null)
+            return;
+        string line = FormatSaveRerollLogLine(targetDisplayName, saveResult);
+        if (!string.IsNullOrEmpty(line))
+            batch.AddLogLine(line);
+    }
+
+    internal string FormatSaveRerollLogLine(
+        string targetDisplayName,
+        BattleSaveResult saveResult
+    )
+    {
+        if (!saveResult.HasSave || !saveResult.WasRerolled)
+            return "";
+        return BuildSaveRerollLogLine(
+            targetDisplayName,
+            saveResult.InitialRollTotal,
+            SaveDegreeLabel(saveResult.InitialDegree),
+            saveResult.RollTotal,
+            SaveDegreeLabel(saveResult.Degree)
+        );
+    }
+
+    internal string FormatSaveRerollLogLine(
+        string targetDisplayName,
+        SaveResolutionResult saveResult
+    )
+    {
+        if (!saveResult.HasSave || !saveResult.WasRerolled)
+            return "";
+        return BuildSaveRerollLogLine(
+            targetDisplayName,
+            saveResult.InitialRollTotal,
+            SaveDegreeLabel(saveResult.InitialDegree, success: false),
+            saveResult.RollTotal,
+            SaveDegreeLabel(saveResult.Degree, saveResult.Success)
+        );
+    }
+
+    private static string BuildSaveRerollLogLine(
+        string targetDisplayName,
+        int initialRollTotal,
+        string initialOutcome,
+        int finalRollTotal,
+        string finalOutcome
+    )
+    {
+        string targetLabel = string.IsNullOrWhiteSpace(targetDisplayName)
+            ? "目标"
+            : targetDisplayName;
+        return $"{targetLabel} 豁免重掷：初次总值 {initialRollTotal}（{initialOutcome}）；第二次总值 {finalRollTotal}（{finalOutcome}），采用第二次结果。";
+    }
+
+    private static string SaveDegreeLabel(BattleSaveDegreeKind degree) => degree switch
+    {
+        BattleSaveDegreeKind.CriticalSuccess => "大成功",
+        BattleSaveDegreeKind.Success => "成功",
+        BattleSaveDegreeKind.CriticalFailure => "大失败",
+        _ => "失败",
+    };
+
+    private static string SaveDegreeLabel(string degree, bool success)
+    {
+        string normalized = (degree ?? "").Trim().ToLowerInvariant();
+        return normalized switch
+        {
+            "critical_success" or "criticalsuccess" => "大成功",
+            "success" => "成功",
+            "critical_failure" or "criticalfailure" => "大失败",
+            "failure" => "失败",
+            _ => success ? "成功" : "失败",
+        };
     }
 
     private string FormatDamageTierLogSuffix(AttackEffectResolutionResult result)

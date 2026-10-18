@@ -162,6 +162,9 @@ internal sealed class BattleAiChargeActionEvaluator
                         actor,
                         skillDefinition,
                         skillEntry.SkillLevel
+                    ) + BattleEquipmentChargeRangeRules.ResolveBonus(
+                        actor,
+                        context.GetEquipmentAbilityBindingIndexTyped()
                     )
                 ))
                 {

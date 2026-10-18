@@ -1,6 +1,6 @@
 # 装备能力分派与事实求值收敛方案
 
-日期：2026-10-17，2026-10-18 补阶段 1 记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取与阶段 2 的动作分派收敛（含两处 executor B† 的独立修正批）已实施，见下文“阶段 1 实施记录”“阶段 2 实施记录”；core 事件事实与类型化 kind/fact 合同按阶段 1 记录顺延。阶段 3a 起开工前仍须处理 P5（并发编辑）。
+日期：2026-10-17，2026-10-18 补阶段 1、2 记录，2026-10-19 补阶段 3a、3b 记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取与阶段 2 的动作分派收敛（含两处 executor B† 的独立修正批）已提交（`46fbd93`、`c55daaa`、`c027a1b`）；阶段 3a 的发布合同收紧、bool literal 独立修复与阶段 3b 的三态和共享 fact owner（含 core 事件事实）已实施、未提交，见下文“阶段 3a 实施记录”“阶段 3b 实施记录”。类型化 kind/fact 合同已实施，见下文对应实施记录；阶段 4 尚未实施。
 
 本版吸收[独立审查报告](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)的 R1–R10 和五组验收补充。审查报告保留为修订前版本的证据，报告中的方案行号不适用于本版。下文明确区分当前行为、等价迁移约束和计划中的语义修复；修改本文不表示已实施任何代码变更。
 
@@ -57,6 +57,48 @@
 - 等价性依据：各链事件 context 均为 init-only，事实上下文只读 `timeline.current_tu`，而 TU 只由 `BattleTimelineDriver` 推进，故事件内一次构造与原先逐 reaction/action 重建等值；进入半径链原先每个被接受的 reaction 新建一个丢弃的 hit result，现为每个来源单位一个，handler 只向其追加、不回读，不可观察。
 - 独立修正批（原 D13 两处 B†，配旧实现失败的反例）：`Hit` 策略不再在 `apply_edge_feature` 的 handler 之前提交 cooldown，由 executor 在落点检查、once_scope 消费与 cooldown 复查之后、放置成功时提交（`ActionCommitsCooldownItself`）；`ResolveAddDamageDiceAction` 新增 reaction 参数，在提交路径于条件与 RollGate 之后消费 once_scope，与伤害 query lane 一致。两处未统一顺序，各 executor 保留各自时点。
 - 验证见测试设计“2026-10-18 阶段 2 状态”。
+
+### 阶段 3a 实施记录（2026-10-18 实施，2026-10-19 复核）
+
+起点为阶段 2 提交 `c027a1b` 加共享工作区未提交修改。并行的 stealth/ambush 工作 20:46 起写入，使共享工作区一度无法构建，本批先在工作区外的隔离副本（HEAD 加本批 hunk）验证；该工作 22:13 后停写，2026-10-19 在共享工作区复跑，结果见测试设计“2026-10-19 阶段 3a 状态”。期间并行工作已直接扩展支持合同（`finalized_damage.qualified_command` lane、`command_summoned_units`、`original_type_hp_damage`、attack-roll query 与 AttackCheck lane 捕获 `skill_id`），说明该表已是新增 kind/lane 的共享登记点。
+
+- 新增 [`EquipmentAbilitySupportContract`](../../../../scripts/systems/content/equipment_abilities/EquipmentAbilitySupportContract.cs)（纯 CLR，content 目录，经 CLI glob 链接）。lane 表按 `(trigger, timing)` 登记每个真实执行或 query 入口：可分派的 action kind、是否读取 reaction/action RollGate、outcome、once_scope、cooldown，以及该入口实际捕获的事件 fact。lane 名称对应 owner 方法（如 `hit.on_hit`、`damage_roll_query.bonus_dice`、`hit_bonus_damage_linked_state`）。另登记 fatal success 允许集、reaction/holder 两组主体、42 个 wire fact 的值类型/subject 策略/是否事件 fact/是否可用于 availability、两个 runtime-only fact 与可聚合 fact。表只描述 runtime 当前读取什么，不新增能力。
+- 新增 [`EquipmentAbilityPureContractValidator`](../../../../scripts/systems/content/equipment_abilities/EquipmentAbilityPureContractValidator.cs)：先跑既有 vocabulary 校验（闭集错误继续用 `equipment_ability.vocabulary.*`，不新增同义码），再逐容器检查 lane、门禁与 fact。新 rule 共 23 个，前缀 `equipment_ability.contract.`：action 的 `lane_unsupported`/`gate_unsupported`/`outcome_unsupported`；reaction 的 `trigger_timing_unsupported`/`once_scope_unsupported`/`cooldown_unsupported`/`projected_effect_categories_unsupported`；`roll_gate.invalid`、`outcome_table.invalid`；`world_effect.unsupported`；fatal success 的 `condition_group_unsupported`/`roll_gate_unsupported`；`overlay.condition_leaf_unsupported`；condition 的 `subject_unsupported`/`compare_unsupported`/`parameter_invalid`；fact 的 `domain_unsupported`/`subject_unsupported`/`value_type_mismatch`/`parameter_invalid`/`parameter_unsupported`/`use_site_unsupported`/`event_unavailable`。reaction 级字段要求该 reaction 所有 action 落到的 lane 都读取它；事件 fact 必须被每个相关 lane 捕获，否则恒读默认值。
+- 接入点四处，只有入口前缀不同：JSON authoring domain 的 domain-local validation（`/entries/N`）；`EquipmentAbilityContentRegistry.Rebuild` 在投影前对直接 ImportModel 运行（`/packs/N`，错误与 catalog 校验错误合并后一并拒绝，保留上次成功 snapshot）；装备闭包生成的校验服务；离线 CLI。`EquipmentAbilityImportVocabularyValidator.Validate` 改收 source label 与 base pointer，不再依赖 JSON entry context。
+- RollGate 校验 compare 闭集、非空 `rng_stream`、骰子结构（正数个数/面数、无 count 缩放、≤64 颗）。仓库没有 stream 标签闭集，只要求非空，不赋予 `RngStream` 新语义。`count_bonus_fact` 只有 `add_damage_dice` 读取，其他骰子容器非 null 即以 `fact.use_site_unsupported` 拒绝。
+- 两处接线修正：CLI 项目改用 `scripts/systems/content/equipment_abilities/**/*.cs` 单一 glob（HEAD 的逐文件清单漏 8 个文件，CLI 在 HEAD 即无法构建）；nullability 表补 reaction 与 outcome action 级 `roll_gate/roll/terms/*/count_bonus_fact` 两条路径，此前 JSON 无法写出任何 action 级 gate。
+- 测试 fixture 调整：registry 回归的 `immediate_weapon_attack` 原挂在 on_hit，runtime 只在 on_kill 执行，改为 on_kill/after_kill。
+- 放弃一项拟定校验：availability 忽略 `require_source_binding_match`，但该字段只存在于未提交的并行工作，拒绝规则随该特性落地。
+- 独立修复批（bool literal）：两侧 evaluator 原以 `IntLiteral` 读取 `value_kind=bool` 的 literal（恒 0）。未提交的 Dawn Paladin 内容有 5 条附伤以 `is_opposing_faction eq bool:true` 判定，结果对盟友触发、对敌人永不触发。两侧改经 `EquipmentAbilityConditionRules.LiteralInt` 读取；fact runner `TestBoolLiteralReadsItsBoolField` 在旧代码失败、修复后通过。已提交内容未使用 bool literal。
+- 2026-10-19 复核时另修两项既有失败，均与 3a 无关：ranged modifier 的 6 个可选骰子 DTO 加 `JsonIgnore(WhenWritingNull)`，canonical 写出不再产生 nullability 表不允许的显式 null（HEAD 即失败）；JSON 回归的 payload kind 总数随并行工作新增的 `command_summoned_units` 由 30 改为 31。
+
+### 阶段 3b 实施记录（2026-10-19）
+
+起点为阶段 3a 复核后的共享工作区（并行工作 10-18 22:13 后停写，本批期间无外部写入）。本批改写 evaluator、availability 与 overlay 的叶子 adapter 及 service 的 `EquipmentAbilityFactContext`，并行工作在这些文件中的 hunk（has_status 的来源/时限校验、`original_type_hp_damage`、`AttackAction` 与 root-command once scope）原样迁入新结构。
+
+- 三态。[`EquipmentAbilityConditionRules`](../../../../scripts/systems/battle/rules/EquipmentAbilityConditionRules.cs) 改为返回 `EquipmentConditionResult`（`Pass/Fail/Unavailable` 加 reason 与组内相对路径），叶子接口同步改为三态；聚合按上文真值表，仍完整读取全部叶子与子组，可选的诊断列表按 authored 顺序收集每个不可读取项，结果为 Unavailable 时主原因取首个。`EquipmentConditionUnknownModePolicy` 删除：未知非空 mode 在读完子项后为 Unavailable，三个域一致；内容发布由 vocabulary 校验拒绝（3a 起直接 Rebuild 同样经过）。bool 入口只在 Pass 时放行；availability 外部 reason 仍是 `equipment_skill_availability_blocked`，HUD/text 无变化。
+- 共享 fact owner。新增 [`EquipmentAbilitySharedFacts`](../../../../scripts/systems/battle/rules/EquipmentAbilitySharedFacts.cs)（`battle/rules`）：七项交集与 `has_equipment_tag` 各一个计算入口，另含召唤匹配谓词与 `EquipmentSummonCountQuery`（由既有 `IntLiteral`/`ValueKind` 派生半径与 anchor 主体，不存 unit 引用、不改 JSON/Definition）。新增 [`EquipmentAbilityStateRules`](../../../../scripts/systems/battle/rules/EquipmentAbilityStateRules.cs)：state schema、存储类型、charge/counter 键与读值规则，runtime 的 `BattleEquipmentAbilityStateResolver` 只保留写侧并改用它，availability 删除自己的副本。召唤 resolver 的匹配谓词改用共享谓词，计数、消费与条件读取因此共用一个过滤。两侧 adapter 只负责主体、binding、catalog 与注入状态的映射。
+- 事件事实。新增 [`battle/core/EquipmentAbilityEventFacts`](../../../../scripts/systems/battle/core/EquipmentAbilityEventFacts.cs)，只承载事件捕获值和可选的事件自身 TU；`EquipmentAbilityFactContext` 改为“事件事实 + 显式注入的 `BattleState`”，`CurrentTu` 成为派生属性（事件 TU 优先，否则注入战场 TU），`WithEventTu` 显式设定事件 TU。现有工厂都不设事件 TU，因此生产读值与原来相同。evaluator 不再持有主 service 与召唤 resolver 引用。
+- 逐项语义变化（旧 → 新）：
+  - `hp_percent_bp`：缺属性快照时 reaction 由“max HP 按 1 计算”、availability 由“失败”统一为 Unavailable；算式、max 下界与 int 运算不变。
+  - `current_tu`、`battle_environment_tag`、`source_status_total_stacks`、`summoned_unit_count`：reaction 不再回退读取 runtime 的 live state，未注入战场为 Unavailable；availability 无战场时由“读作 0”改为 Unavailable。
+  - `source_status_total_stacks`：availability 由“只按聚合 `source_unit_id`”改为与 reaction 相同的三种来源模型（有明细只计持有者明细，无明细才按来源计全部层数）。受影响生产内容为 Starfell 的 `star_map_guidance`、`starfall` 两个授予技能，只在多个持有者向同一状态贡献层数时结果不同。
+  - `summoned_unit_count`：带半径时 reaction 的 anchor 缺失由“退成全场计数”改为 Unavailable；availability 由“忽略半径”改为以持有者为 anchor 计数，并只接受 `value_kind=source`。3a 原先以 `fact.parameter_unsupported` 拒绝 availability 的任何半径，现改为对非 `source` anchor 报 `fact.parameter_invalid`。生产的 Ravenplume 均为 0 半径，结果不变。
+  - `status_stacks`：要求来源匹配但来源单位缺失时由 0 改为 Unavailable；`equipment_ability_state` 读值不变，缺 binding/来源/实例为 Unavailable。
+  - `has_equipment_tag`：三个域共用一个实现。空槽为 Fail（不需要 catalog）；槽位有物品但缺 catalog 或缺该物品定义由 Fail 改为 Unavailable，negate 后不再放行。
+  - 其他 reaction fact 未迁入共享 owner，原“读取失败”分支统一映射为 Unavailable（主体、属性快照、target mark 等）；`weapon_item_tags` 缺 catalog 或物品定义由空集合改为 Unavailable。`nearby_*` 计数与 `weapon_item_tags` 的物品索引仍从 runtime 读取，不属于本批。比较两侧类型不符（含 string literal 进入整数比较）为 Unavailable，发布期已由 3a 拒绝。
+- 生产内容影响核查：扫描全部生产 JSON 中带 negate 的条件组，叶子只有持有者状态、`target` 的 creature tag、战场环境 tag、target mark 与持有者主手/身体装备。它们所在 lane 的主体都存在（含 Blood Knight 两个授予技能，均为敌方单体目标技能），catalog 由阶段 0b 起注入，因此 Unavailable 传播不改变已发布内容的结果。
+- 测试与验证见测试设计“2026-10-19 阶段 3b 状态”。
+
+### 类型化 kind/fact 合同实施记录（2026-10-19）
+
+阶段 1 顺延、本应与阶段 2 同批的类型化合同，在阶段 3b 之后、同一停写窗口内实施。
+
+- 新增 [`EquipmentAbilityKinds.cs`](../../../../scripts/systems/content/equipment_abilities/EquipmentAbilityKinds.cs)（纯 CLR，content 目录，CLI 经 glob 链接）：`EquipmentAbilityActionKind`（28 项）、`EquipmentAbilityConditionKind`（3 项）、`EquipmentAbilityFactKind`（42 个 wire fact 加 `effect_categories`、`damage_origin_kind` 两个 runtime-only 项；`None` 表示 literal query），以及唯一的 wire 映射 `EquipmentAbilityKindWire`（`ToWireId`、`TryParse*`、`IsWireAuthorable`）。四个类型按 P1 以 `T:` 登记到 `layer_rules.json` 的 `symbolOverrides`，层为 `content_definition`；构建无 `MAGICARCH` 诊断，`layer_baseline.json` 仍为空。
+- `EquipmentAbilityActionDefinition.Kind`、`EquipmentAbilityConditionDefinition.Kind` 与 `EquipmentAbilityFactQueryDefinition.FactId` 改为上述 enum。投影边界（`EquipmentAbilityDefinitionProjection.Kinds.cs`）严格解析：projection 只在 binding validator 通过后运行，因此未知 kind 或 fact query 的未知/runtime-only fact 直接抛出，暴露校验缺口而不是发布无类型 Definition；literal query 的 fact 恒为 `None`。`EquipmentAbilityClosedVocabulary.FactIdValues` 改为直接取 `AuthorableFactWireIds`，fact 闭集只有一份。
+- runtime 与 rules 的全部 kind/fact 读取改为 enum：主 service 的 28 个 `ActionKind*` `StringName` 常量（含并行工作新增的 `command_summoned_units`）、evaluator 的 `Fact*` 常量和 condition rules 的三个 kind 常量删除，`GroupReferencesFact` 改收 `EquipmentAbilityFactKind`。preview/结果 DTO 的 `ActionKind` 仍是 wire id，统一经 `ToWireId` 写出（`damage_aura`、`moving_area` 等非 action 结果标识不变）。content 层（DTO、ImportModel、mapper、validator、support contract）继续使用 wire id。
+- 生产 runtime 已无 `Definition.Kind`/`FactId` 与 wire 字符串的比较；enum 化后这类比较无法通过编译，所有残留读取点由编译器定位。测试 fixture 同步迁移：直接构造的 Definition 写 enum；以 wire id 描述 fact 的 fixture builder 在自身边界解析（`ParseTestFact`），读取生产内容的断言改为比较 enum。
+- 验证：publish-contract runner 新增 kind 表与 payload catalog、条件 catalog 的双向相等，以及全部 fact 的 wire 往返与 authorable 判定；结果见测试设计“2026-10-19 类型化合同状态”。
 
 ## 事实核查
 

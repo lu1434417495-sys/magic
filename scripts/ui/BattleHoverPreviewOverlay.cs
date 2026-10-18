@@ -172,7 +172,12 @@ public partial class BattleHoverPreviewOverlay : PanelContainer
         );
         _targetHpStack.AddChild(_targetHpBar);
 
-        _targetHpLabel = new Label { Name = "TargetHpLabel" };
+        _targetHpLabel = new Label
+        {
+            Name = "TargetHpLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
         _targetHpLabel.AddThemeFontSizeOverride("font_size", PreviewFontCaption);
         _targetHpLabel.AddThemeColorOverride("font_color", BattleUiTheme.TEXT_SECONDARY());
         _layout.AddChild(_targetHpLabel);
@@ -267,15 +272,18 @@ public partial class BattleHoverPreviewOverlay : PanelContainer
         _targetHpBar.MinValue = 0;
         _targetHpBar.MaxValue = hpMax;
         _targetHpBar.Value = showDamagePredict ? remainingWorst : hpCurrent;
+        string temporaryHpText = targetUnit.TemporaryHpCurrent > 0
+            ? $" · 临时生命 {targetUnit.TemporaryHpCurrent}（剩余 {Mathf.Max(targetUnit.TemporaryHpRemainingTu, 0)} TU）"
+            : "";
         if (!showDamagePredict)
         {
-            _targetHpLabel.Text = $"HP {hpCurrent}/{hpMax}";
+            _targetHpLabel.Text = $"HP {hpCurrent}/{hpMax}{temporaryHpText}";
             return;
         }
         string remainingText = remainingWorst == remainingBest
             ? remainingWorst.ToString()
             : $"{remainingWorst}~{remainingBest}";
-        _targetHpLabel.Text = $"HP {hpCurrent}/{hpMax} → 受击后 {remainingText}";
+        _targetHpLabel.Text = $"HP {hpCurrent}/{hpMax}{temporaryHpText} → 受击后 {remainingText}";
     }
 
     private void _refresh_target_statuses(

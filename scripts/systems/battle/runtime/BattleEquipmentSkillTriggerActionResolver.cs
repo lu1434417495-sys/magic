@@ -152,7 +152,7 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
         {
             BindingId = binding?.BindingId ?? new StringName(""),
             ActionId = action?.ActionId ?? new StringName(""),
-            ActionKind = action?.Kind ?? new StringName(""),
+            ActionKind = EquipmentAbilityKindWire.ToWireId(action?.Kind ?? EquipmentAbilityActionKind.None),
             SkillId = payload?.SkillId ?? new StringName(""),
         };
         if (detachedPreviewDepth >= MaxDetachedFatalTriggerSkillPreviewDepth)
@@ -405,14 +405,21 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
         return effects.Count == 0 ? Array.Empty<CombatEffectDefinition>() : effects;
     }
 
-    private static void AppendTriggeredSkillSaveLogs(
+    private void AppendTriggeredSkillSaveLogs(
         BattleEventBatch batch,
         BattleUnitState targetUnit,
         string label,
         AttackEffectResolutionResult resolution
     )
     {
-        if (batch == null || string.IsNullOrWhiteSpace(label))
+        if (batch == null)
+            return;
+        _runtime?._report_formatter?.AppendSaveRerollLogLines(
+            batch,
+            targetUnit?.display_name,
+            resolution.SaveResults
+        );
+        if (string.IsNullOrWhiteSpace(label))
             return;
         foreach (SaveResolutionResult saveResult in resolution.SaveResults ?? Array.Empty<SaveResolutionResult>())
         {

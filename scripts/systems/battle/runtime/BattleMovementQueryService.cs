@@ -467,7 +467,7 @@ internal sealed class BattleMovementQueryService : IDisposable
                 }
                 costs[neighbor] = nextCost;
                 frontier.Enqueue(neighbor);
-                if (!coords.Contains(neighbor))
+                if (!coords.Contains(neighbor) && CanPlaceAnchor(unit, neighbor, overlay))
                 {
                     coords.Add(neighbor);
                     if (maxDestinations > 0 && coords.Count >= maxDestinations)
@@ -1269,6 +1269,7 @@ internal sealed class BattleMovementQueryService : IDisposable
                 hash = MixHash(hash, HashStringName(sourceUnitId));
                 if (sourceUnit == null)
                     continue;
+                hash = MixHash(hash, BattleObservationRules.CanTarget(_state, _gridService, unit, sourceUnit) ? 1 : 0);
                 hash = MixHash(hash, sourceUnit.IsAlive() ? 1 : 0);
                 Vector2I sourceCoord = sourceUnit.GetAnchorCoord();
                 hash = MixHash(hash, sourceCoord.X);
@@ -2282,10 +2283,12 @@ internal sealed class BattleMovementQueryService : IDisposable
         {
             return false;
         }
-        return CanPlaceAnchor(unit, toCoord, overlay);
+        return CanPlaceAnchor(unit, toCoord, overlay,
+            allowUnitTransit: BattleEquipmentStealthRules.IgnoreUnitObstacles(GetStateUnit(unit.UnitId)));
     }
 
-    private bool CanPlaceAnchor(UnitInfo unit, Vector2I anchorCoord, BattleVirtualBoardOverlay overlay)
+    private bool CanPlaceAnchor(UnitInfo unit, Vector2I anchorCoord, BattleVirtualBoardOverlay overlay,
+        bool allowUnitTransit = false)
     {
         if (unit == null)
         {
@@ -2303,9 +2306,12 @@ internal sealed class BattleMovementQueryService : IDisposable
                 return false;
             }
             StringName occupant = GetOverlayOccupant(overlay, coord, cell.Occupant);
-            if (occupant != EmptyStringName && occupant != unit.UnitId)
+            if (!allowUnitTransit && occupant != EmptyStringName && occupant != unit.UnitId)
             {
-                return false;
+                var actor = GetStateUnit(unit.UnitId);
+                var occupantUnit = GetStateUnit(occupant);
+                if (occupantUnit == null || BattleObservationRules.CanTarget(_state, _gridService, actor, occupantUnit))
+                    return false;
             }
         }
         return CanOccupyFootprintEdges(unit.FootprintSize, anchorCoord);

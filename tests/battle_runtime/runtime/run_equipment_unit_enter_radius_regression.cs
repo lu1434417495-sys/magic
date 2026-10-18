@@ -750,7 +750,7 @@ public partial class run_equipment_unit_enter_radius_regression : LifecycleTestS
                     new EquipmentAbilityActionDefinition
                     {
                         ActionId = $"{reactionId}.marker",
-                        Kind = "apply_status",
+                        Kind = EquipmentAbilityActionKind.ApplyStatus,
                         PayloadDefinition = new ApplyStatusActionPayloadDefinition
                         {
                             TargetSelector = "target",

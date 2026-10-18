@@ -37,6 +37,13 @@ internal static class EquipmentAbilityPayloadValidators
         List<string> errors
     )
     {
+        EquipmentAbilityAmbushValidator.Validate(payload, path, errors);
+        if (payload.required_target_status_at_command_start != "")
+            EquipmentAbilityBindingValidator.ValidateStatusReference(payload.required_target_status_at_command_start,
+                context, $"{path}.payload.required_target_status_at_command_start", errors);
+        if (payload.required_target_status_at_command_start != "" && !payload.require_active_command)
+            EquipmentAbilityContentRegistry.AddError(errors, "EQA_COMMAND_STATUS_GATE_INVALID", path,
+                "command-start status requires an active command gate");
         EquipmentAbilityDamageTypeModeKind damageTypeMode =
             EquipmentAbilityDamageTypeModeContentRules.ToKind(payload.damage_type_mode);
         if (!EquipmentAbilityDamageTypeModeContentRules.IsValid(damageTypeMode))
@@ -124,6 +131,24 @@ internal static class EquipmentAbilityPayloadValidators
                 "EQA_DAMAGE_REPLACEMENT_PRIORITY_INVALID",
                 $"{path}.payload.replacement_priority",
                 "add_damage_dice replacement_priority must be zero or positive"
+            );
+        }
+        if (payload.once_per_command_target && replacementGroupId == "")
+        {
+            EquipmentAbilityContentRegistry.AddError(
+                errors,
+                "EQA_DAMAGE_COMMAND_TARGET_GROUP_REQUIRED",
+                $"{path}.payload.replacement_group_id",
+                "once_per_command_target requires replacement_group_id"
+            );
+        }
+        if (payload.require_charge_opportunity && (!payload.melee_only || !payload.once_per_command_target))
+        {
+            EquipmentAbilityContentRegistry.AddError(
+                errors,
+                "EQA_DAMAGE_CHARGE_OPPORTUNITY_SCOPE_INVALID",
+                $"{path}.payload.require_charge_opportunity",
+                "require_charge_opportunity requires melee_only and once_per_command_target"
             );
         }
         if (payload.dice != null)
@@ -324,6 +349,13 @@ internal static class EquipmentAbilityPayloadValidators
             );
         }
         EquipmentAbilityBindingValidator.ValidateFactQuery(payload.amount_fact, context, $"{path}.payload.amount_fact", errors);
+        if (!EquipmentHealingCapContentRules.TryParse(payload.cap_kind, out var capKind)
+            || payload.minimum_cap < 0
+            || (capKind == EquipmentHealingCapKind.MaximumHpPercent
+                ? payload.max_hp_percent_basis_points <= 0 || payload.max_hp_percent_basis_points > 10000 || payload.max_amount != 0
+                : payload.max_hp_percent_basis_points != 0 || payload.minimum_cap != 0))
+            EquipmentAbilityContentRegistry.AddError(errors, "EQA_HEAL_CAP_INVALID", path,
+                "healing cap must be a fixed amount or a positive maximum-HP percentage with an optional minimum");
         if (payload.max_amount < 0)
         {
             EquipmentAbilityContentRegistry.AddError(
@@ -857,7 +889,13 @@ internal static class EquipmentAbilityPayloadValidators
                 "apply_status armor_class_bonus_per_stack must be >= 0"
             );
         }
-        if (payload.save_dc > 0 && (payload.save_ability == "" || payload.save_tag == ""))
+        if (!BattleSaveContentRules.IsValidSaveDcMode(payload.save_dc_mode)
+            || (payload.save_dc_mode == "caster_spell"
+                ? !BattleSaveContentRules.IsValidSaveAbility(payload.save_dc_source_ability)
+                : payload.save_dc_source_ability != "" || payload.save_dc_bonus != 0))
+            EquipmentAbilityContentRegistry.AddError(errors, "EQA_STATUS_SAVE_DC_INVALID", path,
+                "save DC must use static or caster_spell with a valid source ability");
+        if ((payload.save_dc > 0 || payload.save_dc_mode == "caster_spell") && (payload.save_ability == "" || payload.save_tag == ""))
         {
             EquipmentAbilityContentRegistry.AddError(
                 errors,

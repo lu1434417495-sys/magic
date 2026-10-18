@@ -328,6 +328,10 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         {
             BattleTargetSelectionMode selectionMode =
                 GetSelectedBattleSkillTargetSelectionModeKind(activeUnit);
+            if (selectionMode == BattleTargetSelectionMode.NearbyUnits)
+            {
+                return 0;
+            }
             if (selectionMode == BattleTargetSelectionMode.MultiUnit)
             {
                 SkillEffectiveCombatDefinition effectiveProfile = GetEffectiveCombatProfileForUnit(
@@ -444,6 +448,39 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
                     : "无法执行连锁攻击。"
             );
             return SelectionErrorTyped("无法执行连锁攻击。");
+        }
+        if (combatProfile.TargetSelectionModeKind == BattleTargetSelectionMode.NearbyUnits)
+        {
+            var nearbyCommand = new BattleCommand
+            {
+                CommandKind = BattleCommandKind.Skill,
+                unit_id = activeUnit.unit_id,
+                skill_entry_id = skillEntryId,
+                skill_id = skillId,
+                skill_variant_id = GetDefaultUnitSkillVariantId(activeUnit, skillDefinition),
+                target_coord = activeUnit.GetAnchorCoord(),
+                target_unit_ids = new StringNameList(),
+            };
+            BattlePreview nearbyPreview = PreviewBattleCommand(nearbyCommand);
+            try
+            {
+                if (nearbyPreview != null && nearbyPreview.allowed)
+                {
+                    IssueBattleCommand(nearbyCommand);
+                    return SelectionOkTyped();
+                }
+                RefreshBattleSelectionState();
+                string nearbyFailure =
+                    nearbyPreview != null && nearbyPreview.LogLinesTyped.Count > 0
+                        ? nearbyPreview.LogLinesTyped[nearbyPreview.LogLinesTyped.Count - 1]
+                        : "范围内没有符合条件的单位目标。";
+                UpdateStatus(nearbyFailure);
+                return SelectionErrorTyped(nearbyFailure);
+            }
+            finally
+            {
+                BattleRuntimeModule.DisposeBattlePreview(nearbyPreview);
+            }
         }
 
         IReadOnlyList<CombatCastVariantDefinition> unlockedOptions = GetUnlockedCastVariants(
@@ -875,6 +912,11 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             return BattleRefreshMode.Overlay;
         }
 
+        if (!BattleObservationRules.IsKnownToPlayer(GetBattleState(), activeUnit))
+        {
+            UpdateStatus("当前行动单位的位置未知。");
+            return BattleRefreshMode.Overlay;
+        }
         SetBattleSelectedCoord(activeUnit.GetAnchorCoord());
         RefreshBattleSelectionState();
         UpdateStatus("已聚焦当前行动单位。");
@@ -1095,6 +1137,12 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
 
         BattleTargetSelectionMode selectionMode =
             GetSelectedBattleSkillTargetSelectionModeKind(activeUnit);
+        if (selectionMode == BattleTargetSelectionMode.NearbyUnits)
+        {
+            command.target_coord = activeUnit.GetAnchorCoord();
+            command.target_unit_ids = new StringNameList();
+            return command;
+        }
         if (selectionMode == BattleTargetSelectionMode.MultiUnit)
         {
             return BuildSelectedMultiUnitPreviewCommand(command, activeUnit, skillDefinition, coord);
@@ -1998,6 +2046,13 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         {
             return CollectEquipmentRangedScatterTargetCoords(activeUnit);
         }
+        if (
+            GetSelectedBattleSkillTargetSelectionModeKind(activeUnit)
+            == BattleTargetSelectionMode.NearbyUnits
+        )
+        {
+            return new List<Vector2I>();
+        }
         if (GetSelectedBattleSkillTargetSelectionModeKind(activeUnit) == BattleTargetSelectionMode.MultiUnit)
         {
             return CollectValidUnitSkillTargetCoords(
@@ -2115,9 +2170,14 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
             GetSelectedEquipmentRangedAugmentTargetUnitIds();
         int radius =
             GetSelectedEquipmentRangedAugmentSelection().Option?.ScatterRadius ?? 0;
+        BattleGridService grid = GetBattleGridService();
         foreach (BattleUnitState candidate in state.GetUnitsTyped())
         {
-            if (candidate == null || candidate.unit_id == anchor.unit_id)
+            if (
+                candidate == null
+                || candidate.unit_id == anchor.unit_id
+                || !BattleObservationRules.CanTarget(state, grid, activeUnit, candidate)
+            )
                 continue;
             bool selected = selectedIds.Contains(candidate.unit_id);
             if (
@@ -2902,6 +2962,10 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
         {
             return $"已选择技能 {skillDefinition.DisplayName}，将自动攻击范围内随机敌军。Esc 清除选择。";
         }
+        if (selectionModeKind == BattleTargetSelectionMode.NearbyUnits)
+        {
+            return $"已选择技能 {skillDefinition.DisplayName}，将自动选择施法者附近的合格单位。Esc 清除选择。";
+        }
         if (selectionModeKind == BattleTargetSelectionMode.MultiUnit)
         {
             int minTargetCount = Math.Max(combatProfile.MinTargetCount, 1);
@@ -3381,12 +3445,14 @@ public sealed class GameRuntimeBattleSelection : IDisposable, IBattleSelectionSe
 
     private BattleUnitState GetRuntimeUnitAtCoord(Vector2I coord)
     {
-        return Port?.GetRuntimeBattleUnitAtCoord(coord);
+        var unit = Port?.GetRuntimeBattleUnitAtCoord(coord);
+        return BattleObservationRules.IsKnownToPlayer(GetBattleState(), unit) ? unit : null;
     }
 
     private BattleUnitState GetBattleUnitById(StringName unitId)
     {
-        return Port?.GetRuntimeBattleUnitById(unitId);
+        var unit = Port?.GetRuntimeBattleUnitById(unitId);
+        return BattleObservationRules.IsKnownToPlayer(GetBattleState(), unit) ? unit : null;
     }
 
     private BattleState GetBattleState()

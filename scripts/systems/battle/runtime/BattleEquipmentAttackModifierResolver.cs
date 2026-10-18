@@ -11,6 +11,14 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     private BattleEquipmentSummonResolver _summonResolver;
     private BattleEquipmentDirectEffectActionResolver _directEffectActionResolver;
 
+    bool IBattleEquipmentDamageQuery.ResolveDetachedPreviewBarrier(BattleState state, BattleUnitState actor,
+        BattleUnitState target, SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects) =>
+        _owner?.ResolveDetachedPreviewBarrier(state, actor, target, skill, effects) == true;
+
+    BattleAmbushCommandPlan IBattleEquipmentDamageQuery.CaptureAmbushPlan(BattleState state, BattleUnitState actor,
+        IReadOnlyDictionary<StringName, bool> unseenByFaction, bool ownNormalAction) =>
+        _owner?.CaptureAmbushPlan(state, actor, unseenByFaction, ownNormalAction);
+
     internal void Setup(
         BattleEquipmentAbilityRuntimeService owner,
         BattleEquipmentAbilityConditionEvaluator conditionEvaluator,
@@ -51,6 +59,15 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         IBattleEquipmentDamageQuery.CollectBonusDamageDiceOnHit(
             BattleEquipmentAbilityBonusDamageDiceContext context
         ) => CollectBonusDamageDiceOnHit(context);
+
+    bool IBattleEquipmentDamageQuery.SupportsIndependentDefensePreview(BattleUnitState unit) =>
+        _owner?.SupportsIndependentDefensePreview(unit) == true;
+
+    void IBattleEquipmentDamageQuery.ConsumeChargeOpportunityForAttack(
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        BattleAttackActionContext actionContext
+    ) => _owner?.ConsumeChargeOpportunityForAttack(sourceUnit, targetUnit, actionContext);
 
     StringName IBattleEquipmentDamageQuery.ResolveDamageRollModeOverride(
         BattleEquipmentAbilityDamageRollModeContext context
@@ -122,6 +139,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         }
         CollectRangedModifierAttackRollBonus(context, attacker, result);
         CollectSpellAttackBonus(context, attacker, result);
+        int defenseAttackBonus = BattleEquipmentDefenseRules.TimedAttackBonus(attacker, context.battle_state?.timeline?.current_tu ?? 0);
+        if (defenseAttackBonus > 0) result.Add(new BattleAttackRollModifierSpec
+        { source_domain = "equipment_defense", source_id = "defense_attack_bonus", label = "鼓舞与牺牲", modifier_delta = defenseAttackBonus, stack_key = "equipment_defense_attack", stack_mode = "max", target_team_filter = "enemy", endpoint_mode = "target", footprint_mode = "any_cell", applies_to = "attack_roll" });
+        CollectCheckAuraAttackBonuses(context, attacker, target, result);
         _summonResolver.CollectSummonedUnitAttackRollModifierActions(context, attacker, target, result);
         return result;
     }
@@ -160,6 +181,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 targetBindings
             )
         );
+        adjustment.AddArmorClassBonus(BattleEquipmentDefenseRules.ArmorClassBonus(context.battle_state, target, _owner.GetBattleGridService()));
         return adjustment;
     }
 
@@ -224,7 +246,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         reaction.ConditionGroup,
                         attacker,
                         target,
-                        EquipmentAbilityFactContext.FromBattleState(context.battle_state),
+                        EquipmentAbilityFactContext.FromAttackCheck(context),
                         activeBinding
                     )
                 )
@@ -235,7 +257,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 {
                     if (
                         action == null
-                        || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindCriticalHitOverride
+                        || action.Kind != EquipmentAbilityActionKind.CriticalHitOverride
                         || action.PayloadDefinition is not CriticalHitOverrideActionPayloadDefinition payload
                         || (payload.RequireWeaponDamage && !ContextIncludesWeaponDamage(context))
                         || !AttackRollPayloadSelectorMatches(payload.TargetSelector, defensiveSource: false)
@@ -243,7 +265,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             action.ConditionGroup,
                             attacker,
                             target,
-                            EquipmentAbilityFactContext.FromBattleState(context.battle_state),
+                            EquipmentAbilityFactContext.FromAttackCheck(context),
                             activeBinding
                         )
                         || !_owner.RollGatePasses(
@@ -294,7 +316,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     reaction.ConditionGroup,
                     sourceUnit,
                     targetUnit,
-                    EquipmentAbilityFactContext.FromBattleState(context.battle_state),
+                    EquipmentAbilityFactContext.FromAttackCheck(context),
                     activeBinding
                 )
             )
@@ -305,15 +327,19 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             {
                 if (
                     action == null
-                    || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindAttackRollBonus
+                    || action.Kind != EquipmentAbilityActionKind.AttackRollBonus
                     || action.PayloadDefinition is not AttackRollBonusActionPayloadDefinition payload
                     || (payload.RequireWeaponDamage && !ContextIncludesWeaponDamage(context))
+                    || (payload.MeleeOnly && context.delivery_kind != BattleAttackDeliveryKind.MeleeWeapon)
+                    || (payload.RequireActiveCommand && !IsActiveCommandAttackCheck(context, sourceUnit, targetUnit))
+                    || (payload.RequiredTargetStatusAtCommandStart != ""
+                        && !TargetHadStatusAtCommandStart(context, targetUnit, payload.RequiredTargetStatusAtCommandStart))
                     || !AttackRollPayloadSelectorMatches(payload.TargetSelector, defensiveSource)
                     || !_conditionEvaluator.ConditionGroupPasses(
                         action.ConditionGroup,
                         sourceUnit,
                         targetUnit,
-                        EquipmentAbilityFactContext.FromBattleState(context.battle_state),
+                        EquipmentAbilityFactContext.FromAttackCheck(context),
                         activeBinding
                     )
                     || !_owner.RollGatePasses(
@@ -373,6 +399,23 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         return result;
     }
 
+    private static bool IsActiveCommandAttackCheck(BattleAttackCheckPolicyContext context,
+        BattleUnitState source, BattleUnitState target)
+    {
+        if (source == null || target == null || source.EquipmentSpellCast?.IsEquipmentTriggered == true
+            || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "enemy")) return false;
+        if (context.attack_action != null)
+            return context.attack_action.Origin.OriginKind == "player_command";
+        // Policy previews evaluate a new active command before a logical action exists.
+        return context.check_route.ToString().Contains("preview", StringComparison.Ordinal);
+    }
+
+    private static bool TargetHadStatusAtCommandStart(BattleAttackCheckPolicyContext context,
+        BattleUnitState target, StringName statusId) =>
+        context.attack_action != null
+            ? context.attack_action.RootDamageState.TargetHadStatus(target.unit_id, statusId)
+            : target?.GetStatusEffect(statusId)?.stacks > 0;
+
     internal static int ClampSignedModifier(int value, int maxAbsolute)
     {
         int limit = Math.Max(maxAbsolute, 0);
@@ -403,7 +446,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     reaction.ConditionGroup,
                     sourceUnit,
                     targetUnit,
-                    EquipmentAbilityFactContext.FromBattleState(context.battle_state),
+                    EquipmentAbilityFactContext.FromAttackCheck(context),
                     activeBinding
                 )
             )
@@ -414,7 +457,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             {
                 if (
                     action == null
-                    || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindAttackRollAdvantage
+                    || action.Kind != EquipmentAbilityActionKind.AttackRollAdvantage
                     || action.PayloadDefinition is not AttackRollAdvantageActionPayloadDefinition payload
                     || payload.Mode != "advantage"
                     || !AttackRollPayloadSelectorMatches(payload.TargetSelector, defensiveSource)
@@ -422,7 +465,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         action.ConditionGroup,
                         sourceUnit,
                         targetUnit,
-                        EquipmentAbilityFactContext.FromBattleState(context.battle_state),
+                        EquipmentAbilityFactContext.FromAttackCheck(context),
                         activeBinding
                     )
                 )
@@ -473,7 +516,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     reaction.ConditionGroup,
                     sourceUnit,
                     targetUnit,
-                    EquipmentAbilityFactContext.FromBattleState(context.battle_state),
+                    EquipmentAbilityFactContext.FromAttackCheck(context),
                     activeBinding
                 )
             )
@@ -484,14 +527,14 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             {
                 if (
                     action == null
-                    || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindAttackDefenseModifier
+                    || action.Kind != EquipmentAbilityActionKind.AttackDefenseModifier
                     || action.PayloadDefinition is not EquipmentAttackDefenseModifierDefinition payload
                     || !AttackDefensePayloadTargetFiltersPass(payload, targetUnit)
                     || !_conditionEvaluator.ConditionGroupPasses(
                         action.ConditionGroup,
                         sourceUnit,
                         targetUnit,
-                        EquipmentAbilityFactContext.FromBattleState(context.battle_state),
+                        EquipmentAbilityFactContext.FromAttackCheck(context),
                         activeBinding
                     )
                     || !_owner.RollGatePasses(
@@ -837,6 +880,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 );
             }
         }
+        BattleEquipmentAmbushRules.Collect(context, result);
         return result;
     }
 
@@ -885,7 +929,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 {
                     if (
                         action == null
-                        || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindDamageRollModeOverride
+                        || action.Kind != EquipmentAbilityActionKind.DamageRollModeOverride
                         || action.PayloadDefinition is not DamageRollModeOverrideActionPayloadDefinition payload
                         || !DamageRollModePayloadSelectorMatches(payload.TargetSelector)
                         || !_conditionEvaluator.ConditionGroupPasses(
@@ -959,7 +1003,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 {
                     if (
                         action == null
-                        || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindDamageReduction
+                        || action.Kind != EquipmentAbilityActionKind.DamageReduction
                         || action.PayloadDefinition is not DamageReductionActionPayloadDefinition payload
                         || payload.Amount <= 0
                         || !DamageReductionPayloadSelectorMatches(payload.TargetSelector)
@@ -1047,7 +1091,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 {
                     if (
                         action == null
-                        || action.Kind != BattleEquipmentAbilityRuntimeService.ActionKindGrantMitigationTier
+                        || action.Kind != EquipmentAbilityActionKind.GrantMitigationTier
                         || action.PayloadDefinition is not GrantMitigationTierActionPayloadDefinition payload
                         || !DamageReductionPayloadSelectorMatches(payload.TargetSelector)
                         || !DamageTagListMatches(payload.DamageTags, damageTag)

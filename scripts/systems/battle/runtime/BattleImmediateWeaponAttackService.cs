@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-internal sealed class BattleImmediateWeaponAttackService
+internal sealed partial class BattleImmediateWeaponAttackService
     : BattleRuntimeModuleBorrower
 {
     private readonly BattleWeaponAttackOutcomeCommitter

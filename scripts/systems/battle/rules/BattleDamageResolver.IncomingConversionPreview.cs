@@ -17,7 +17,8 @@ public partial class BattleDamageResolver
             var (rolls, probability) = pending.Pop();
             if (probability <= 0) continue;
             var branch = BattleDamagePreviewWorkingSet.CreateDetached(
-                workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState);
+                workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState,
+                workingSet.RootDamageState?.Clone());
             var branchContext = context.WithBattleState(branch.BattleState)
                 .WithDetachedPreviewMode().WithIncomingConversionRollSnapshot(rolls);
             try
@@ -43,9 +44,11 @@ public partial class BattleDamageResolver
                         preSave, shieldBefore, branch.TargetPreview.GetShieldStateTyped().CurrentHp,
                         outcome, DamagePreviewSaveEstimate.None(preSave), damage, lethal >= 10000,
                         lethal, damage.FatalInterceptPreview?.InterceptProbabilityBasisPoints ?? 0,
-                        damage.FatalInterceptPreview?.ExpectedSurvivalHp ?? 0, false);
+                        damage.FatalInterceptPreview?.ExpectedSurvivalHp ?? branch.TargetPreview.GetCurrentHp(), false);
                     if ((damage.FatalInterceptPreview?.ContinuationBranches?.Count ?? 0) > 0)
-                        branch.ReplaceContinuationBranches(damage.FatalInterceptPreview.ContinuationBranches);
+                        branch.ReplaceContinuationBranches(
+                            BuildSinglePathContinuationBranches(branch, damage)
+                        );
                 }
                 cores.Add((core, probability));
                 if (branch.HasContinuationState)
@@ -55,6 +58,7 @@ public partial class BattleDamageResolver
                     {
                         ProbabilityBasisPoints = probability, BattleState = branch.BattleState,
                         SourceUnit = branch.SourcePreview, TargetUnit = branch.TargetPreview,
+                        RootDamageState = branch.RootDamageState,
                     });
             }
             catch (BattleIncomingDamageConversionGateBranchRequest request)
@@ -88,7 +92,8 @@ public partial class BattleDamageResolver
             // Start every trial from the same immutable parent defense state.
             // A gate request may arise after a consumable guard-ignore modifier.
             var branch = BattleDamagePreviewWorkingSet.CreateDetached(
-                workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState);
+                workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState,
+                workingSet.RootDamageState?.Clone());
             try
             {
                 var core = ResolveDamagePreviewCoreSinglePathResolved(branch, effect,
@@ -103,6 +108,7 @@ public partial class BattleDamageResolver
                     {
                         ProbabilityBasisPoints = probability, BattleState = branch.BattleState,
                         SourceUnit = branch.SourcePreview, TargetUnit = branch.TargetPreview,
+                        RootDamageState = branch.RootDamageState,
                     });
             }
             catch (BattleIncomingDamageConversionGateBranchRequest request)
@@ -128,10 +134,33 @@ public partial class BattleDamageResolver
             ? (saveEstimate.Immune ? 10000 : 0)
             : saveEstimate.SaveSuccessProbabilityBasisPoints;
         if (!saveEstimate.HasSave) successProbability = 0;
-        for (int saveBranch = 0; saveBranch < 2; saveBranch++)
+        var saveBranches = new List<(bool Success, int Probability, bool ConsumeReroll)>();
+        if (
+            saveMode != BattleDamagePreviewSaveMode.Worst
+            && saveEstimate.RerollCandidate != null
+        )
         {
-            bool saveSuccess = saveBranch == 1;
-            int saveProbability = saveSuccess ? successProbability : 10000 - successProbability;
+            int initialSuccess = Math.Clamp(
+                saveEstimate.SingleRollSuccessProbabilityBasisPoints,
+                0,
+                10000
+            );
+            int initialFailure = 10000 - initialSuccess;
+            int rerollSuccess = ScaleBasisPoints(
+                initialFailure,
+                Math.Clamp(saveEstimate.RerollSuccessProbabilityBasisPoints, 0, 10000)
+            );
+            saveBranches.Add((true, initialSuccess, false));
+            saveBranches.Add((true, rerollSuccess, true));
+            saveBranches.Add((false, initialFailure - rerollSuccess, true));
+        }
+        else
+        {
+            saveBranches.Add((true, successProbability, false));
+            saveBranches.Add((false, 10000 - successProbability, false));
+        }
+        foreach ((bool saveSuccess, int saveProbability, bool consumeReroll) in saveBranches)
+        {
             if (saveProbability <= 0) continue;
             var save = new BattleSaveResult(saveEstimate.HasSave, saveEstimate.Immune, saveSuccess,
                 0, 0, saveEstimate.Dc, new StringName(saveEstimate.Ability ?? ""),
@@ -150,8 +179,14 @@ public partial class BattleDamageResolver
                 int probability = converted ? convertedProbability : saveProbability - convertedProbability;
                 if (probability <= 0) continue;
                 var branch = BattleDamagePreviewWorkingSet.CreateDetached(
-                    workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState);
-                var branchContext = context.WithBattleState(branch.BattleState).WithDetachedPreviewMode();
+                    workingSet.SourcePreview, workingSet.TargetPreview, workingSet.BattleState,
+                    workingSet.RootDamageState?.Clone());
+                if (consumeReroll)
+                    CommitPreviewRerollUse(branch, saveEstimate.RerollCandidate);
+                var branchContext = context.WithBattleState(branch.BattleState)
+                    .WithDamageCommandState(branch.RootDamageState)
+                    .WithAttackAction(context.AttackAction?.CloneForDetachedPreview(branch.RootDamageState))
+                    .WithDetachedPreviewMode();
                 if (converted)
                 {
                     var usageContext = new BattleIncomingDamageConversionContext
@@ -178,10 +213,12 @@ public partial class BattleDamageResolver
                     DamageAfterSaveWorst = preSave,
                 };
                 int shieldBefore = branch.TargetPreview.GetShieldStateTyped().CurrentHp;
+                using var commandDamageScope = new CommandDamageReactionScope(this);
                 var damage = ApplyDamageToTargetResult(branch.TargetPreview,
                     outcome.ToDamageApplicationInput(suppressDamageApplicationHook: true),
                     branch.SourcePreview, branchContext);
                 damage = MergeEquipmentFollowupPreview(branch.SourcePreview,branch.TargetPreview,effect,branchContext,damage,equipmentBaseRolls,out int followupBudget);
+                commandDamageScope.Dispose();
                 outcome = outcome.WithResolvedDamage(outcome.ResolvedDamage + followupBudget);
                 branchEstimate = AddEquipmentFollowupPreviewBudget(branchEstimate,followupBudget);
                 int lethal = ResolveDamagePreviewLethalProbabilityBasisPoints(branch.TargetPreview, damage);
@@ -190,15 +227,16 @@ public partial class BattleDamageResolver
                     shieldBefore, branch.TargetPreview.GetShieldStateTyped().CurrentHp,
                     outcome, branchEstimate, damage, lethal >= 10000, lethal,
                     damage.FatalInterceptPreview?.InterceptProbabilityBasisPoints ?? 0,
-                    damage.FatalInterceptPreview?.ExpectedSurvivalHp ?? 0, false), probability));
+                    damage.FatalInterceptPreview?.ExpectedSurvivalHp ?? branch.TargetPreview.GetCurrentHp(), false), probability));
                 if ((damage.FatalInterceptPreview?.ContinuationBranches?.Count ?? 0) > 0)
                     AppendScaledContinuationBranches(continuations,
-                        damage.FatalInterceptPreview.ContinuationBranches, probability);
+                        BuildSinglePathContinuationBranches(branch, damage), probability);
                 else
                     continuations.Add(new BattleFatalInterceptPreviewBranch
                     {
                         ProbabilityBasisPoints = probability, BattleState = branch.BattleState,
                         SourceUnit = branch.SourcePreview, TargetUnit = branch.TargetPreview,
+                        RootDamageState = branch.RootDamageState,
                     });
             }
         }

@@ -55,7 +55,7 @@ public partial class run_void_axe_weapon_ability_regression : LifecycleTestScene
             "虚空之斧应包含断界切口 binding。"
         );
         _test.True(
-            BindingHasActionKind(fixture.Bindings, BoundaryCutBindingId, "apply_edge_feature"),
+            BindingHasActionKind(fixture.Bindings, BoundaryCutBindingId, EquipmentAbilityActionKind.ApplyEdgeFeature),
             "断界切口必须由通用 apply_edge_feature action 配置声明。"
         );
 
@@ -221,7 +221,7 @@ public partial class run_void_axe_weapon_ability_regression : LifecycleTestScene
     private static bool BindingHasActionKind(
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings,
         StringName bindingId,
-        StringName actionKind
+        EquipmentAbilityActionKind actionKind
     )
     {
         if (bindings == null || !bindings.TryGetValue(bindingId, out EquipmentAbilityBindingDefinition binding))

@@ -532,7 +532,7 @@ public partial class run_equipment_reaction_cooldown_regression : LifecycleTestS
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.cooldown_heal",
-                                Kind = "heal",
+                                Kind = EquipmentAbilityActionKind.Heal,
                                 PayloadDefinition = new HealActionPayloadDefinition
                                 {
                                     TargetSelector = "source",
@@ -574,7 +574,7 @@ public partial class run_equipment_reaction_cooldown_regression : LifecycleTestS
                             new EquipmentAbilityActionDefinition
                             {
                                 ActionId = "action.finalized_cooldown_heal",
-                                Kind = "heal",
+                                Kind = EquipmentAbilityActionKind.Heal,
                                 PayloadDefinition = new HealActionPayloadDefinition
                                 {
                                     TargetSelector = "source",

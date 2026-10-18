@@ -188,6 +188,11 @@ internal sealed record CombatWeightedStatusOutcomeImportModel(
     CombatEffectImportModel StatusEffect
 );
 
+internal sealed record CombatAdditionalStatusApplicationImportModel(
+    SkillImportStringName StatusId,
+    int DurationTu
+);
+
 internal sealed partial class CombatEffectImportModel
 {
     private IReadOnlyList<SkillImportStringName> _doesNotStackWithStatusIds = Array.Empty<SkillImportStringName>();
@@ -199,6 +204,7 @@ internal sealed partial class CombatEffectImportModel
     private IReadOnlyList<int> _followUpAttackRollBonusCurve = Array.Empty<int>();
     private IReadOnlyList<SkillImportStringName> _effectCategories = Array.Empty<SkillImportStringName>();
     private IReadOnlyList<CombatWeightedStatusOutcomeImportModel> _saveFailureStatusOutcomes = Array.Empty<CombatWeightedStatusOutcomeImportModel>();
+    private IReadOnlyList<CombatAdditionalStatusApplicationImportModel> _additionalStatusApplications = Array.Empty<CombatAdditionalStatusApplicationImportModel>();
     private IReadOnlyList<CombatSaveTagImportKind> _onRemovedStatusSaveImmunityTags = Array.Empty<CombatSaveTagImportKind>();
     private IReadOnlyList<CombatSaveTagImportKind> _saveAdvantageTags = Array.Empty<CombatSaveTagImportKind>();
     private IReadOnlyList<CombatSaveTagImportKind> _saveDisadvantageTags = Array.Empty<CombatSaveTagImportKind>();
@@ -212,6 +218,8 @@ internal sealed partial class CombatEffectImportModel
     internal CombatEffectLifetimeImportKind LifetimePolicy { get; init; } = CombatEffectLifetimeImportKind.Timed;
     internal int HealToHpPercentFloor { get; init; }
     internal int HealMissingHpPercent { get; init; }
+    internal int HealMaxHpPercent { get; init; }
+    internal bool SelfSaveBeforeTimelineTick { get; init; }
     internal int MoveCostDelta { get; init; }
     internal SkillImportStringName RenderOverlayId { get; init; }
     internal int OverlayPriority { get; init; }
@@ -226,6 +234,7 @@ internal sealed partial class CombatEffectImportModel
     internal IReadOnlyList<DamageTagImportKind> DamageTags { get => _damageTags; init => _damageTags = SkillImportCollections.Freeze(value); }
     internal IReadOnlyList<DamageTagImportKind> MitigationBypassDamageTags { get => _mitigationBypassDamageTags; init => _mitigationBypassDamageTags = SkillImportCollections.Freeze(value); }
     internal IReadOnlyList<DamageMitigationTierImportKind> MitigationBypassTiers { get => _mitigationBypassTiers; init => _mitigationBypassTiers = SkillImportCollections.Freeze(value); }
+    internal SkillImportStringName MitigationBypassRequiredTraitId { get; init; }
     internal DamageCategoryImportKind? DamageCategory { get; init; }
     internal SkillImportStringName DrBypassTag { get; init; }
     internal int HpRatioThresholdPercent { get; init; }
@@ -276,6 +285,8 @@ internal sealed partial class CombatEffectImportModel
     internal bool RemoveBeneficial { get; init; }
     internal bool RemoveBeneficialFromEnemies { get; init; } = true;
     internal bool RequireDamageApplied { get; init; }
+    internal DamageTagImportKind? RequiredActualHpLossDamageTag { get; init; }
+    internal CombatSaveTagImportKind? DispelRequiredSaveTag { get; init; }
     internal int MaxStatusRemoved { get; init; }
     internal int MinHpAfterDamage { get; init; } = 1;
     internal int DeathPreventionPriority { get; init; }
@@ -349,6 +360,7 @@ internal sealed partial class CombatEffectImportModel
     internal CombatSaveAbilityImportKind? SaveAbility { get; init; }
     internal SkillImportStringName SaveFailureStatusId { get; init; }
     internal IReadOnlyList<CombatWeightedStatusOutcomeImportModel> SaveFailureStatusOutcomes { get => _saveFailureStatusOutcomes; init => _saveFailureStatusOutcomes = SkillImportCollections.Freeze(value); }
+    internal IReadOnlyList<CombatAdditionalStatusApplicationImportModel> AdditionalStatusApplications { get => _additionalStatusApplications; init => _additionalStatusApplications = SkillImportCollections.Freeze(value); }
     internal bool SavePartialOnSuccess { get; init; }
     internal CombatSaveTagImportKind? SaveTag { get; init; }
     internal SkillImportStringName ConsumedStatusId { get; init; }

@@ -47,15 +47,15 @@ internal static partial class EquipmentAbilityUsageRuntime
         }
         if (grant.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName chargeKey = BuildPerBattleChargeKey(source, grant);
-            if (chargeKey == "")
+            StringName instanceId = ResolveOwnerSourceKey(source);
+            StringName usageId = ResolveGrantedUsageAbilityId(grant);
+            if (battleState == null || instanceId == "" || usageId == "")
             {
                 disabledReason = "equipment_skill_usage_unavailable";
                 return false;
             }
-            bool available =
-                !unit.HasPerBattleChargeTyped(chargeKey)
-                || unit.GetPerBattleChargeTyped(chargeKey, Math.Max(grant.MaxUsesPerPeriod, 1)) > 0;
+            bool available = battleState.GetEquipmentPeriodUses(instanceId, usageId)
+                < Math.Max(grant.MaxUsesPerPeriod, 1);
             if (!available)
                 disabledReason = "equipment_skill_usage_exhausted";
             if (!available)
@@ -82,7 +82,7 @@ internal static partial class EquipmentAbilityUsageRuntime
 
             int usedCount = GetUsedCount(
                 instance,
-                grant.GrantedActionId,
+                ResolveGrantedUsageAbilityId(grant),
                 grant.UsagePeriodKind,
                 periodIndex
             );
@@ -103,6 +103,31 @@ internal static partial class EquipmentAbilityUsageRuntime
         BattleState battleState,
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
+    ) =>
+        EvaluateAvailabilityConditions(
+            group,
+            unit,
+            source,
+            binding,
+            battleState,
+            bindingIndex,
+            itemDefinitions
+        ).Passed;
+
+    /// <summary>
+    /// Typed result of a grant's availability conditions. Fail and Unavailable both
+    /// disable the grant with the same external reason
+    /// (<c>equipment_skill_availability_blocked</c>); the distinction is diagnostic only.
+    /// </summary>
+    internal static EquipmentConditionResult EvaluateAvailabilityConditions(
+        EquipmentConditionGroupDefinition group,
+        BattleUnitState unit,
+        BattleEquipmentAbilitySourceReadView source,
+        EquipmentAbilityBindingDefinition binding,
+        BattleState battleState,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        List<EquipmentConditionDiagnostic> diagnostics = null
     )
     {
         AvailabilityLeafEvaluator leaf = new(
@@ -113,12 +138,10 @@ internal static partial class EquipmentAbilityUsageRuntime
             bindingIndex,
             itemDefinitions
         );
-        return EquipmentAbilityConditionRules.GroupPasses(
-            group,
-            EquipmentConditionUnknownModePolicy.CombineAsAll,
-            ref leaf
-        );
+        return EquipmentAbilityConditionRules.Evaluate(group, ref leaf, diagnostics);
     }
+
+    internal const string ReasonAvailabilityFactUnsupported = "fact_unsupported_in_availability";
 
     /// <summary>
     /// Granted-availability leaves: only the holder and explicitly supplied
@@ -150,258 +173,122 @@ internal static partial class EquipmentAbilityUsageRuntime
             _itemDefinitions = itemDefinitions;
         }
 
-        public bool HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
-            HasEquipmentTagAvailabilityConditionPasses(payload, _unit, _itemDefinitions);
+        public EquipmentConditionResult HasEquipmentTag(HasEquipmentTagConditionPayloadDefinition payload) =>
+            IsHolderSubject(payload.Subject)
+                ? EquipmentAbilitySharedFacts.EquipmentTag(_unit, payload, _itemDefinitions)
+                : EquipmentConditionResult.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectUnsupported, "subject");
 
-        public bool HasStatus(HasStatusConditionPayloadDefinition payload)
+        public EquipmentConditionResult HasStatus(HasStatusConditionPayloadDefinition payload)
         {
+            if (!IsHolderSubject(payload.Subject))
+                return EquipmentConditionResult.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectUnsupported, "subject");
+            if (_unit == null)
+                return EquipmentConditionResult.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectMissing, "subject");
             StringName statusId = NormalizeStringName(payload.StatusId);
-            StringName subject = NormalizeStringName(payload.Subject);
-            if (subject != "" && subject != "source" && subject != "self" && subject != "holder")
-                return false;
-            return _unit != null
-                && statusId != ""
-                && _unit.HasStatusEffect(statusId);
+            if (statusId == "")
+                return EquipmentConditionResult.Unavailable(EquipmentAbilitySharedFacts.ReasonParameterMissing, "status_id");
+            return EquipmentConditionResult.Of(_unit.HasStatusEffect(statusId));
         }
 
-        public bool CompareFact(CompareFactConditionPayloadDefinition payload)
+        /// <summary>
+        /// <c>contains</c> is supported only as battle environment tag against a string
+        /// literal; every other comparison reads two integers.
+        /// </summary>
+        public EquipmentConditionResult CompareFact(CompareFactConditionPayloadDefinition payload)
         {
             if (payload.Compare == "contains")
             {
                 EquipmentAbilityFactQueryDefinition leftSet = payload.Left;
                 EquipmentAbilityFactQueryDefinition rightValue = payload.Right;
-                return leftSet?.QueryKind == "fact" && leftSet.FactId == "battle_environment_tag"
-                    && rightValue?.QueryKind == "literal" && rightValue.ValueKind == "string_name"
-                    && NormalizeStringName(rightValue.StringNameLiteral) != ""
-                    && _battleState?.GetEnvironmentSnapshot().HasGlobalTag(rightValue.StringNameLiteral) == true;
+                if (leftSet?.QueryKind != "fact" || leftSet.FactId != EquipmentAbilityFactKind.BattleEnvironmentTag)
+                    return EquipmentConditionResult.Unavailable(ReasonAvailabilityFactUnsupported, "left");
+                if (rightValue?.QueryKind != "literal" || rightValue.ValueKind != "string_name")
+                    return EquipmentConditionResult.Unavailable(ReasonAvailabilityFactUnsupported, "right");
+                EquipmentFactRead<IReadOnlyList<StringName>> tags =
+                    EquipmentAbilitySharedFacts.BattleEnvironmentTags(_battleState);
+                if (!tags.Available)
+                    return EquipmentConditionResult.Unavailable(tags.Reason, "left");
+                return EquipmentConditionResult.Of(
+                    EquipmentAbilityConditionRules.SetContains(
+                        tags.Value,
+                        NormalizeStringName(rightValue.StringNameLiteral)
+                    )
+                );
             }
-            return TryResolveAvailabilityFactInt(
-                    payload.Left,
+            EquipmentFactRead<int> left = ReadInt(payload.Left);
+            if (!left.Available)
+                return EquipmentConditionResult.Unavailable(left.Reason, "left");
+            EquipmentFactRead<int> right = ReadInt(payload.Right);
+            if (!right.Available)
+                return EquipmentConditionResult.Unavailable(right.Reason, "right");
+            return EquipmentConditionResult.Of(
+                EquipmentAbilityConditionRules.CompareInt(left.Value, payload.Compare, right.Value)
+            );
+        }
+
+        private EquipmentFactRead<int> ReadInt(EquipmentAbilityFactQueryDefinition query)
+        {
+            if (query == null)
+                return EquipmentFactRead<int>.Unavailable(ReasonAvailabilityFactUnsupported);
+            if (query.QueryKind == "literal")
+                return EquipmentFactRead<int>.Of(EquipmentAbilityConditionRules.LiteralInt(query));
+            if (query.QueryKind != "fact")
+                return EquipmentFactRead<int>.Unavailable(ReasonAvailabilityFactUnsupported);
+            if (query.FactId == EquipmentAbilityFactKind.CurrentTu)
+                return EquipmentAbilitySharedFacts.CurrentTu(-1, _battleState);
+            if (!IsHolderSubject(query.Subject))
+                return EquipmentFactRead<int>.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectUnsupported);
+            if (query.FactId == EquipmentAbilityFactKind.HpPercentBp)
+                return EquipmentAbilitySharedFacts.HpPercentBp(_unit);
+            if (query.FactId == EquipmentAbilityFactKind.EquipmentAbilityState)
+            {
+                return EquipmentAbilitySharedFacts.AbilityState(
                     _unit,
                     _source,
-                    _binding,
-                    _battleState,
-                    _bindingIndex,
-                    out int left
-                )
-                && TryResolveAvailabilityFactInt(
-                    payload.Right,
+                    ResolveStateBinding(query.BindingId, _binding, _bindingIndex),
+                    query
+                );
+            }
+            if (query.FactId == EquipmentAbilityFactKind.StatusStacks)
+            {
+                return EquipmentAbilitySharedFacts.StatusStacks(
                     _unit,
-                    _source,
+                    query.StatusId,
+                    query.RequireSourceUnitMatch,
+                    _unit
+                );
+            }
+            if (query.FactId == EquipmentAbilityFactKind.SourceStatusTotalStacks)
+                return EquipmentAbilitySharedFacts.SourceStatusTotalStacks(_battleState, _unit, query.StatusId);
+            if (query.FactId == EquipmentAbilityFactKind.SummonedUnitCount)
+            {
+                EquipmentSummonCountQuery summonQuery = EquipmentSummonCountQuery.From(query);
+                // The holder is the only anchor this domain can resolve.
+                if (summonQuery.HasRadius && !IsHolderSubject(summonQuery.AnchorSubject))
+                    return EquipmentFactRead<int>.Unavailable(EquipmentAbilitySharedFacts.ReasonSubjectUnsupported);
+                EquipmentAbilityBindingDefinition summonBinding = ResolveStateBinding(
+                    query.BindingId,
                     _binding,
+                    _bindingIndex
+                );
+                return EquipmentAbilitySharedFacts.SummonedUnitCount(
                     _battleState,
-                    _bindingIndex,
-                    out int right
-                )
-                && EquipmentAbilityConditionRules.CompareInt(left, payload.Compare, right);
-        }
-    }
-
-    private static bool HasEquipmentTagAvailabilityConditionPasses(
-        HasEquipmentTagConditionPayloadDefinition payload,
-        BattleUnitState unit,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
-    )
-    {
-        if (payload == null || unit == null || itemDefinitions == null || itemDefinitions.Count == 0)
-            return false;
-        StringName subject = NormalizeStringName(payload.Subject);
-        if (subject != "" && subject != "source" && subject != "self" && subject != "holder")
-            return false;
-        StringName selector = NormalizeStringName(payload.EquipmentSelector);
-        if (selector == "")
-            return false;
-        StringName itemId = NormalizeStringName(
-            unit.GetEquipmentView()?.GetEquippedItemId(selector) ?? new StringName("")
-        );
-        if (
-            itemId == ""
-            || !itemDefinitions.TryGetValue(itemId, out ItemDefinition itemDefinition)
-            || itemDefinition == null
-        )
-        {
-            return false;
-        }
-        return AllTagsPresent(itemDefinition, payload.AllTags)
-            && (
-                payload.AnyTags == null
-                || payload.AnyTags.Count == 0
-                || AnyTagPresent(itemDefinition, payload.AnyTags)
-            );
-    }
-
-    private static bool TryResolveAvailabilityFactInt(
-        EquipmentAbilityFactQueryDefinition query,
-        BattleUnitState unit,
-        BattleEquipmentAbilitySourceReadView source,
-        EquipmentAbilityBindingDefinition binding,
-        BattleState battleState,
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex,
-        out int value
-    )
-    {
-        value = 0;
-        if (query == null)
-            return false;
-        if (query.QueryKind == "literal")
-        {
-            value = query.IntLiteral;
-            return true;
-        }
-        if (query.QueryKind == "fact" && query.FactId == "current_tu")
-        {
-            value = Math.Max(battleState?.timeline?.current_tu ?? -1, -1);
-            return value >= 0;
-        }
-        if (query.QueryKind == "fact" && query.FactId == "hp_percent_bp")
-        {
-            StringName subject = NormalizeStringName(query.Subject);
-            if (subject != "" && subject != "source" && subject != "self" && subject != "holder")
-                return false;
-            if (unit?.attribute_snapshot == null)
-                return false;
-            value = EquipmentAbilityConditionRules.HpPercentBp(
-                unit.GetCurrentHp(),
-                unit.attribute_snapshot.GetValue(AttributeService.HP_MAX)
-            );
-            return true;
-        }
-        if (query.QueryKind == "fact" && query.FactId == "equipment_ability_state")
-        {
-            EquipmentAbilityBindingDefinition stateBinding = ResolveStateBinding(
-                query.BindingId,
-                binding,
-                bindingIndex
-            );
-            StringName stateKey = NormalizeStringName(query.StateKey);
-            if (unit == null || stateBinding == null || stateKey == "")
-                return false;
-            if (IsPersistentCounterState(stateBinding, stateKey))
-            {
-                EquipmentInstanceState instance = FindEquipmentInstance(
-                    unit,
-                    source?.SourceEquipmentInstanceId ?? new StringName("")
+                    _unit,
+                    _source?.SourceEquipmentInstanceId ?? new StringName(""),
+                    summonBinding?.BindingId ?? summonQuery.BindingId,
+                    summonQuery,
+                    summonQuery.HasRadius ? _unit : null
                 );
-                if (instance == null)
-                    return false;
-                value = EquipmentAbilityConditionRules.ApplyFactIntAggregation(
-                    query,
-                    GetPersistentCounterValue(instance, stateBinding, stateKey)
-                );
-                return true;
             }
-            StringName chargeKey = BuildBindingStateChargeKey(source, stateBinding, stateKey);
-            if (chargeKey == "")
-                return false;
-            value = EquipmentAbilityConditionRules.ApplyFactIntAggregation(
-                query,
-                IsPerBattleState(stateBinding, stateKey)
-                    ? unit.GetPerBattleChargeTyped(chargeKey, InitialStateValue(stateBinding, stateKey))
-                    : unit.GetPerTurnChargeTyped(chargeKey, InitialStateValue(stateBinding, stateKey))
-            );
-            return true;
+            return EquipmentFactRead<int>.Unavailable(ReasonAvailabilityFactUnsupported);
         }
-        if (query.QueryKind == "fact" && query.FactId == "status_stacks")
-        {
-            StringName subject = NormalizeStringName(query.Subject);
-            StringName statusId = NormalizeStringName(query.StatusId);
-            if (subject != "" && subject != "source" && subject != "self" && subject != "holder")
-                return false;
-            if (unit == null || statusId == "")
-                return false;
-            BattleStatusEffectState status = unit.GetStatusEffect(statusId);
-            if (query.RequireSourceUnitMatch && status?.HasSourceContributionsTyped() == true)
-            {
-                value = status.GetSourceContributionStacksForUnitTyped(unit.unit_id);
-                return true;
-            }
-            if (query.RequireSourceUnitMatch && status?.source_unit_id != unit.unit_id)
-            {
-                value = 0;
-                return true;
-            }
-            value = Math.Max(status?.stacks ?? 0, 0);
-            return true;
-        }
-        if (query.QueryKind == "fact" && query.FactId == "source_status_total_stacks")
-        {
-            value = CountSourceStatusTotalStacks(battleState, unit, query.StatusId);
-            return true;
-        }
-        if (query.QueryKind == "fact" && query.FactId == "summoned_unit_count")
-        {
-            EquipmentAbilityBindingDefinition summonBinding = ResolveStateBinding(
-                query.BindingId,
-                binding,
-                bindingIndex
-            );
-            value = CountLivingSummonedUnits(
-                battleState,
-                unit,
-                source,
-                summonBinding?.BindingId ?? query.BindingId,
-                query.StateKey
-            );
-            return true;
-        }
-        return false;
     }
 
-    private static int CountSourceStatusTotalStacks(
-        BattleState battleState,
-        BattleUnitState sourceUnit,
-        StringName statusId
-    )
+    /// <summary>Subjects that name the holder in the availability and overlay domains.</summary>
+    internal static bool IsHolderSubject(StringName subject)
     {
-        StringName normalizedStatusId = ProgressionDataUtils.to_string_name(statusId);
-        if (battleState == null || sourceUnit == null || normalizedStatusId == "")
-            return 0;
-        int total = 0;
-        foreach (BattleUnitState unit in battleState.GetUnitsTyped())
-        {
-            BattleStatusEffectState status = unit?.GetStatusEffect(normalizedStatusId);
-            if (status == null || status.stacks <= 0)
-                continue;
-            if (ProgressionDataUtils.to_string_name(status.source_unit_id) != sourceUnit.unit_id)
-                continue;
-            total += status.stacks;
-        }
-        return total;
-    }
-
-    private static int CountLivingSummonedUnits(
-        BattleState battleState,
-        BattleUnitState sourceUnit,
-        BattleEquipmentAbilitySourceReadView source,
-        StringName bindingId,
-        StringName stateKey
-    )
-    {
-        if (battleState == null || sourceUnit == null)
-            return 0;
-        int count = 0;
-        StringName sourceEquipmentInstanceId = source?.SourceEquipmentInstanceId ?? "";
-        foreach (BattleUnitState unit in battleState.GetUnitsTyped())
-        {
-            BattleAiBlackboard blackboard = unit?.ai_blackboard;
-            if (unit == null || !unit.IsAlive() || blackboard?.summoned != true)
-                continue;
-            if (blackboard.summon_source_unit_id != sourceUnit.unit_id)
-                continue;
-            if (
-                sourceEquipmentInstanceId != ""
-                && blackboard.summon_source_equipment_instance_id != sourceEquipmentInstanceId
-            )
-            {
-                continue;
-            }
-            if (bindingId != "" && blackboard.summon_binding_id != bindingId)
-                continue;
-            if (stateKey != "" && blackboard.summon_state_key != stateKey)
-                continue;
-            count++;
-        }
-        return count;
+        StringName normalized = NormalizeStringName(subject ?? new StringName(""));
+        return normalized == "" || normalized == "source" || normalized == "self" || normalized == "holder";
     }
 
     private static EquipmentAbilityBindingDefinition ResolveStateBinding(
@@ -423,112 +310,13 @@ internal static partial class EquipmentAbilityUsageRuntime
         return fallbackBinding;
     }
 
-    private static StringName BuildBindingStateChargeKey(
-        BattleEquipmentAbilitySourceReadView source,
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        StringName normalizedStateKey = ProgressionDataUtils.to_string_name(stateKey);
-        StringName ownerSourceKey = source?.SourceEquipmentInstanceId ?? new StringName("");
-        if (ownerSourceKey == "")
-            ownerSourceKey = source?.EquipmentDefId ?? new StringName("");
-        if (ownerSourceKey == "")
-            ownerSourceKey = source?.EffectiveInstanceKey ?? new StringName("");
-        if (ownerSourceKey == "" || normalizedStateKey == "")
-            return "";
-        return new StringName(
-            string.Join(
-                "|",
-                "equipment_ability",
-                "state",
-                ownerSourceKey.ToString(),
-                normalizedStateKey.ToString()
-            )
-        );
-    }
-
-    private static int InitialStateValue(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    ) => Math.Max(FindStateSchema(binding, stateKey)?.InitialIntValue ?? 0, 0);
-
-    private static bool IsPerBattleState(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        StringName resetTiming = ProgressionDataUtils.to_string_name(
-            FindStateSchema(binding, stateKey)?.ResetTiming ?? new StringName("")
-        );
-        return resetTiming == "per_battle" || resetTiming == "battle";
-    }
-
-    private static bool IsPersistentCounterState(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        StringName resetTiming = ProgressionDataUtils.to_string_name(
-            FindStateSchema(binding, stateKey)?.ResetTiming ?? new StringName("")
-        );
-        return resetTiming == "persistent_counter";
-    }
-
-    private static string BuildPersistentCounterId(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        StringName bindingId = NormalizeStringName(binding?.BindingId ?? new StringName(""));
-        StringName normalizedStateKey = NormalizeStringName(stateKey);
-        if (bindingId == "" || normalizedStateKey == "")
-            return "";
-        return $"{bindingId}:{normalizedStateKey}";
-    }
-
-    private static long GetPersistentCounterValue(
-        EquipmentInstanceState instance,
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        string counterId = BuildPersistentCounterId(binding, stateKey);
-        if (instance == null || string.IsNullOrEmpty(counterId))
-            return 0;
-        foreach (
-            EquipmentAbilityPersistentCounterState counter in instance.ability_persistent_counters
-                ?? new List<EquipmentAbilityPersistentCounterState>()
-        )
-        {
-            if (counter != null && counter.CounterId == counterId)
-                return Math.Max(counter.Value, 0L);
-        }
-        return Math.Max(FindStateSchema(binding, stateKey)?.InitialIntValue ?? 0, 0);
-    }
-
-    private static EquipmentAbilityStateSchemaDefinition FindStateSchema(
-        EquipmentAbilityBindingDefinition binding,
-        StringName stateKey
-    )
-    {
-        StringName normalizedStateKey = ProgressionDataUtils.to_string_name(stateKey);
-        if (binding == null || normalizedStateKey == "")
-            return null;
-        foreach (EquipmentAbilityStateSchemaDefinition schema in binding.StateSchemas ?? Array.Empty<EquipmentAbilityStateSchemaDefinition>())
-        {
-            if (schema?.StateKey == normalizedStateKey)
-                return schema;
-        }
-        return null;
-    }
-
     internal static bool IsFatalInterceptAttemptAvailable(
         BattleUnitState unit,
         BattleEquipmentAbilitySourceReadView source,
         EquipmentAbilityBindingDefinition binding,
         EquipmentFatalInterceptDefinition intercept,
-        int worldStep
+        int worldStep,
+        BattleState battleState
     )
     {
         if (
@@ -546,19 +334,13 @@ internal static partial class EquipmentAbilityUsageRuntime
 
         if (intercept.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName chargeKey = BuildFatalInterceptPerBattleChargeKey(
-                source,
-                binding,
-                intercept
-            );
-            return chargeKey != ""
-                && (
-                    !unit.HasPerBattleChargeTyped(chargeKey)
-                    || unit.GetPerBattleChargeTyped(
-                        chargeKey,
-                        intercept.MaxAttemptsPerPeriod
-                    ) > 0
-                );
+            StringName instanceId = ResolveOwnerSourceKey(source);
+            StringName usageId = BuildFatalInterceptUsageAbilityId(binding, intercept);
+            return battleState != null
+                && instanceId != ""
+                && usageId != ""
+                && battleState.GetEquipmentPeriodUses(instanceId, usageId)
+                    < intercept.MaxAttemptsPerPeriod;
         }
 
         if (!EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(intercept.UsagePeriodKind))
@@ -585,31 +367,29 @@ internal static partial class EquipmentAbilityUsageRuntime
         BattleEquipmentAbilitySourceReadView source,
         EquipmentAbilityBindingDefinition binding,
         EquipmentFatalInterceptDefinition intercept,
-        int worldStep
+        int worldStep,
+        BattleState battleState
     )
     {
-        if (!IsFatalInterceptAttemptAvailable(unit, source, binding, intercept, worldStep))
+        if (!IsFatalInterceptAttemptAvailable(
+            unit,
+            source,
+            binding,
+            intercept,
+            worldStep,
+            battleState
+        ))
             return false;
 
         if (intercept.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName chargeKey = BuildFatalInterceptPerBattleChargeKey(
-                source,
-                binding,
-                intercept
+            StringName instanceId = ResolveOwnerSourceKey(source);
+            StringName usageId = BuildFatalInterceptUsageAbilityId(binding, intercept);
+            return battleState.TryCommitEquipmentPeriodUse(
+                instanceId,
+                usageId,
+                intercept.MaxAttemptsPerPeriod
             );
-            if (!unit.HasPerBattleChargeTyped(chargeKey))
-            {
-                unit.SetPerBattleChargeTyped(
-                    chargeKey,
-                    intercept.MaxAttemptsPerPeriod
-                );
-            }
-            int remaining = unit.GetPerBattleChargeTyped(chargeKey, 0);
-            if (remaining <= 0)
-                return false;
-            unit.SetPerBattleChargeTyped(chargeKey, remaining - 1);
-            return true;
         }
 
         int periodIndex = ResolvePeriodIndex(intercept.UsagePeriodKind, worldStep);
@@ -651,22 +431,19 @@ internal static partial class EquipmentAbilityUsageRuntime
         BattleEquipmentAbilitySourceReadView source,
         EquipmentAbilityBindingDefinition binding,
         EquipmentFatalInterceptDefinition intercept,
-        int worldStep
+        int worldStep,
+        BattleState battleState
     )
     {
         if (unit == null || source == null || binding == null || intercept == null)
             return 0;
         if (intercept.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName chargeKey = BuildFatalInterceptPerBattleChargeKey(
-                source,
-                binding,
-                intercept
-            );
-            if (chargeKey == "" || !unit.HasPerBattleChargeTyped(chargeKey))
-                return 0;
-            int remaining = unit.GetPerBattleChargeTyped(chargeKey, 0);
-            return Math.Max(intercept.MaxAttemptsPerPeriod - remaining, 0);
+            StringName instanceId = ResolveOwnerSourceKey(source);
+            StringName usageId = BuildFatalInterceptUsageAbilityId(binding, intercept);
+            return battleState == null || instanceId == "" || usageId == ""
+                ? 0
+                : battleState.GetEquipmentPeriodUses(instanceId, usageId);
         }
 
         int periodIndex = ResolvePeriodIndex(intercept.UsagePeriodKind, worldStep);
@@ -683,7 +460,8 @@ internal static partial class EquipmentAbilityUsageRuntime
     internal static bool TryCommitUsage(
         BattleUnitState unit,
         BattleAvailableSkillEntry entry,
-        int worldStep
+        int worldStep,
+        BattleState battleState = null
     )
     {
         if (
@@ -704,7 +482,7 @@ internal static partial class EquipmentAbilityUsageRuntime
             && entry.EquipmentMaxUsesPerPeriod > 0
         )
         {
-            if (!TryCommitLimitedUsage(unit, entry, worldStep))
+            if (!TryCommitLimitedUsage(unit, entry, worldStep, battleState))
                 return false;
             committedPeriodUsage = true;
         }
@@ -716,21 +494,25 @@ internal static partial class EquipmentAbilityUsageRuntime
     private static bool TryCommitLimitedUsage(
         BattleUnitState unit,
         BattleAvailableSkillEntry entry,
-        int worldStep
+        int worldStep,
+        BattleState battleState
     )
     {
         if (entry.EquipmentUsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName chargeKey = BuildPerBattleChargeKey(entry);
-            if (chargeKey == "")
-                return false;
+            StringName instanceId = ResolveOwnerSourceKey(entry);
+            StringName usageId = ResolveGrantedUsageAbilityId(entry);
             int maxUses = Math.Max(entry.EquipmentMaxUsesPerPeriod, 1);
-            if (!unit.HasPerBattleChargeTyped(chargeKey))
-                unit.SetPerBattleChargeTyped(chargeKey, maxUses);
-            int remaining = unit.GetPerBattleChargeTyped(chargeKey, 0);
-            if (remaining <= 0)
+            if (battleState == null || instanceId == "" || usageId == "")
                 return false;
-            unit.SetPerBattleChargeTyped(chargeKey, remaining - 1);
+            if (!battleState.TryCommitEquipmentPeriodUse(instanceId, usageId, maxUses))
+                return false;
+            StringName chargeKey = BuildPerBattleChargeKey(entry);
+            if (chargeKey != "")
+                unit.SetPerBattleChargeTyped(
+                    chargeKey,
+                    Math.Max(maxUses - battleState.GetEquipmentPeriodUses(instanceId, usageId), 0)
+                );
             return true;
         }
 
@@ -747,7 +529,7 @@ internal static partial class EquipmentAbilityUsageRuntime
 
         EquipmentAbilityUsagePeriodState usage = FindUsagePeriod(
             instance,
-            entry.EquipmentGrantedActionId,
+            ResolveGrantedUsageAbilityId(entry),
             entry.EquipmentUsagePeriodKind,
             periodIndex
         );
@@ -756,7 +538,7 @@ internal static partial class EquipmentAbilityUsageRuntime
             instance.ability_usage_periods.Add(
                 new EquipmentAbilityUsagePeriodState
                 {
-                    AbilityId = ToText(entry.EquipmentGrantedActionId),
+                    AbilityId = ToText(ResolveGrantedUsageAbilityId(entry)),
                     PeriodKind = ToPeriodKindText(entry.EquipmentUsagePeriodKind),
                     PeriodIndex = periodIndex,
                     UsedCount = 1,
@@ -815,6 +597,24 @@ internal static partial class EquipmentAbilityUsageRuntime
         return Math.Max(usage?.UsedCount ?? 0, 0);
     }
 
+    internal static StringName ResolveGrantedUsageAbilityId(
+        EquipmentGrantedActionDefinition grant
+    )
+    {
+        if (grant == null)
+            return "";
+        return grant.UsageGroupId != "" ? grant.UsageGroupId : grant.GrantedActionId;
+    }
+
+    internal static StringName ResolveGrantedUsageAbilityId(BattleAvailableSkillEntry entry)
+    {
+        if (entry == null)
+            return "";
+        return entry.EquipmentUsageGroupId != ""
+            ? entry.EquipmentUsageGroupId
+            : entry.EquipmentGrantedActionId;
+    }
+
     private static bool IsLimited(EquipmentGrantedActionDefinition grant) =>
         grant != null
         && EquipmentAbilityUsagePeriodKinds.IsLimited(grant.UsagePeriodKind)
@@ -856,33 +656,14 @@ internal static partial class EquipmentAbilityUsageRuntime
         EquipmentGrantedActionDefinition grant
     )
     {
-        if (source == null || grant == null || grant.GrantedActionId == "")
+        StringName usageAbilityId = ResolveGrantedUsageAbilityId(grant);
+        if (source == null || usageAbilityId == "")
             return "";
         StringName ownerSourceKey = ResolveOwnerSourceKey(source);
         if (ownerSourceKey == "")
             return "";
         return new StringName(
-            $"equipment_skill:{ownerSourceKey}:{grant.GrantedActionId}"
-        );
-    }
-
-    private static StringName BuildFatalInterceptPerBattleChargeKey(
-        BattleEquipmentAbilitySourceReadView source,
-        EquipmentAbilityBindingDefinition binding,
-        EquipmentFatalInterceptDefinition intercept
-    )
-    {
-        StringName ownerSourceKey = ResolveOwnerSourceKey(source);
-        if (
-            ownerSourceKey == ""
-            || binding?.BindingId == ""
-            || intercept?.InterceptId == ""
-        )
-        {
-            return "";
-        }
-        return new StringName(
-            $"equipment_fatal_intercept:{ownerSourceKey}:{binding.BindingId}:{intercept.InterceptId}"
+            $"equipment_skill:{ownerSourceKey}:{usageAbilityId}"
         );
     }
 
@@ -900,13 +681,14 @@ internal static partial class EquipmentAbilityUsageRuntime
 
     private static StringName BuildPerBattleChargeKey(BattleAvailableSkillEntry entry)
     {
-        if (entry?.EntryRef == null || entry.EquipmentGrantedActionId == "")
+        StringName usageAbilityId = ResolveGrantedUsageAbilityId(entry);
+        if (entry?.EntryRef == null || usageAbilityId == "")
             return "";
         StringName ownerSourceKey = ResolveOwnerSourceKey(entry);
         if (ownerSourceKey == "")
             return "";
         return new StringName(
-            $"equipment_skill:{ownerSourceKey}:{entry.EquipmentGrantedActionId}"
+            $"equipment_skill:{ownerSourceKey}:{usageAbilityId}"
         );
     }
 
@@ -993,32 +775,6 @@ internal static partial class EquipmentAbilityUsageRuntime
             }
         }
         return null;
-    }
-
-    private static bool AllTagsPresent(
-        ItemDefinition itemDefinition,
-        IReadOnlyList<StringName> requiredTags
-    )
-    {
-        if (requiredTags == null || requiredTags.Count == 0)
-            return true;
-        foreach (StringName requiredTag in requiredTags)
-            if (!BattleEquipmentRequirementRules.ItemHasTag(itemDefinition, requiredTag))
-                return false;
-        return true;
-    }
-
-    private static bool AnyTagPresent(
-        ItemDefinition itemDefinition,
-        IReadOnlyList<StringName> requiredTags
-    )
-    {
-        if (requiredTags == null || requiredTags.Count == 0)
-            return true;
-        foreach (StringName requiredTag in requiredTags)
-            if (BattleEquipmentRequirementRules.ItemHasTag(itemDefinition, requiredTag))
-                return true;
-        return false;
     }
 
     private static StringName NormalizeStringName(StringName value) =>

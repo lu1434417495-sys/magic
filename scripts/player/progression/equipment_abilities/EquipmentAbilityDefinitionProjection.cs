@@ -26,7 +26,10 @@ internal static partial class EquipmentAbilityDefinitionProjection
     {
         return new EquipmentAbilityBindingDefinition
         {
+            MovingAreas = ProjectMovingAreas(source.moving_areas),
+            ImmunityRecoveries = ProjectImmunityRecoveries(source.immunity_recoveries),
             BindingId = source.binding_id,
+            Retaliations = ProjectRetaliations(source.retaliations),
             TraitId = source.trait_id,
             OverrideMode = TryParseOverrideMode(source.override_mode, out var mode)
                 ? mode
@@ -38,12 +41,17 @@ internal static partial class EquipmentAbilityDefinitionProjection
             RequiredItemTags = CopyStringNameSet(source.required_item_tags),
             SupportedEquipmentTypeIds = CopyStringNameSet(source.supported_equipment_type_ids),
             ActivationStatusId = source.activation_status_id,
+            ChargeRangeBonus = Math.Max(source.charge_range_bonus, 0),
             ChargeProfiles = ProjectChargeProfiles(source.charge_profiles),
             MeleeBursts = ProjectMeleeBursts(source.melee_bursts),
             DamageResonances = ProjectDamageResonances(source.damage_resonances),
             TemporalProfiles = ProjectTemporalProfiles(source.temporal_profiles),
+            StealthProfiles = ProjectStealthProfiles(source.stealth_profiles),
             ExplorationModifiers = ProjectExplorationModifiers(source.exploration_modifiers),
             SaveModifiers = ProjectSaveModifiers(source.save_modifiers),
+            CheckAuras = ProjectCheckAuras(source.check_auras),
+            TemporaryHitPoints = ProjectTemporaryHitPoints(source.temporary_hit_points),
+            DefenseProfiles = ProjectDefenseProfiles(source.defense_profiles),
             StateSchemas = ProjectStateSchemas(source.state_schemas),
             Reactions = ProjectReactions(source.reactions),
             FatalIntercepts = ProjectFatalIntercepts(source.fatal_intercepts),
@@ -385,7 +393,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 new EquipmentAbilityConditionDefinition
                 {
                     ConditionId = condition.condition_id,
-                    Kind = condition.kind,
+                    Kind = ParseConditionKind(condition.kind),
                     PayloadDefinition = ProjectConditionPayload(condition.payload),
                 }
             );
@@ -416,6 +424,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
             {
                 Subject = status.subject,
                 StatusId = status.status_id,
+                RequireSourceBindingMatch = status.require_source_binding_match,
             },
             CompareFactConditionPayloadImportModel compare => new CompareFactConditionPayloadDefinition
             {
@@ -447,7 +456,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 new EquipmentAbilityActionDefinition
                 {
                     ActionId = value.action_id,
-                    Kind = value.kind,
+                    Kind = ParseActionKind(value.kind),
                     PayloadDefinition = ProjectActionPayload(value.payload),
                     ConditionGroup = ProjectConditionGroup(value.condition_group),
                     RollGate = ProjectRollGate(value.roll_gate),
@@ -463,6 +472,9 @@ internal static partial class EquipmentAbilityDefinitionProjection
         {
             AddDamageDiceActionPayloadImportModel damage => new AddDamageDiceActionPayloadDefinition
             {
+                RequiredTargetStatusAtCommandStart = damage.required_target_status_at_command_start,
+                RequireActiveCommand = damage.require_active_command,
+                DamageSourceGroup = damage.damage_source_group,
                 TargetSelector = damage.target_selector,
                 Dice = ProjectDice(damage.dice),
                 DamageType = damage.damage_type,
@@ -471,6 +483,10 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 ),
                 RequireWeaponDamage = damage.require_weapon_damage,
                 AllowEquipmentTriggeredSkill = damage.allow_equipment_triggered_skill,
+                OncePerCommandTarget = damage.once_per_command_target,
+                Ambush = ProjectAmbush(damage.ambush),
+                MeleeOnly = damage.melee_only,
+                RequireChargeOpportunity = damage.require_charge_opportunity,
                 Subtract = damage.subtract,
                 ReplacementGroupId = damage.replacement_group_id,
                 ReplacementPriority = damage.replacement_priority,
@@ -511,6 +527,9 @@ internal static partial class EquipmentAbilityDefinitionProjection
             },
             HealFromFactActionPayloadImportModel healFromFact => new HealFromFactActionPayloadDefinition
             {
+                CapKind = EquipmentHealingCapContentRules.TryParse(healFromFact.cap_kind, out var capKind) ? capKind : throw new InvalidOperationException("Invalid healing cap kind"),
+                MaxHpPercentBasisPoints = healFromFact.max_hp_percent_basis_points,
+                MinimumCap = healFromFact.minimum_cap,
                 TargetSelector = healFromFact.target_selector,
                 AmountFact = ProjectFactQuery(healFromFact.amount_fact),
                 MultiplierPercent = healFromFact.multiplier_percent,
@@ -518,6 +537,9 @@ internal static partial class EquipmentAbilityDefinitionProjection
             },
             AttackRollBonusActionPayloadImportModel attackRoll => new AttackRollBonusActionPayloadDefinition
             {
+                RequiredTargetStatusAtCommandStart = attackRoll.required_target_status_at_command_start,
+                RequireActiveCommand = attackRoll.require_active_command,
+                MeleeOnly = attackRoll.melee_only,
                 TargetSelector = attackRoll.target_selector,
                 Bonus = attackRoll.bonus,
                 AttributeModifierId = attackRoll.attribute_modifier_id,
@@ -586,6 +608,9 @@ internal static partial class EquipmentAbilityDefinitionProjection
             },
             ApplyStatusActionPayloadImportModel status => new ApplyStatusActionPayloadDefinition
             {
+                SaveDcMode = status.save_dc_mode,
+                SaveDcSourceAbility = status.save_dc_source_ability,
+                SaveDcBonus = status.save_dc_bonus,
                 TargetSelector = status.target_selector,
                 StatusId = status.status_id,
                 DurationTurns = status.duration_turns,
@@ -787,6 +812,8 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 CreatureTypeTags = CopyStringNames(summon.creature_type_tags),
                 MovementTags = CopyStringNames(summon.movement_tags),
             },
+            CommandSummonedUnitsActionPayloadImportModel commandSummons =>
+                ProjectCommandSummonedUnitsPayload(commandSummons),
             ConsumeSummonedUnitsActionPayloadImportModel consume =>
                 new ConsumeSummonedUnitsActionPayloadDefinition
                 {
@@ -896,7 +923,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
         return new EquipmentAbilityFactQueryDefinition
         {
             QueryKind = value.query_kind,
-            FactId = value.fact_id,
+            FactId = ParseFactKind(value.query_kind, value.fact_id),
             Subject = value.subject,
             BindingId = value.binding_id,
             StateKey = value.state_key,
@@ -975,6 +1002,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                     SkillLevel = value.skill_level,
                     UsagePeriodKind = usagePeriodKind,
                     MaxUsesPerPeriod = value.max_uses_per_period,
+                    UsageGroupId = value.usage_group_id,
                     DisplayCategory = value.display_category,
                     DisplayPriority = value.display_priority,
                     AvailabilityConditions = ProjectConditionGroup(value.availability_conditions),
@@ -1207,6 +1235,11 @@ internal static partial class EquipmentAbilityDefinitionProjection
         if (value == "on_damage_taken_finalized")
         {
             trigger = EquipmentAbilityTriggerKind.OnDamageTakenFinalized;
+            return true;
+        }
+        if (value == "on_qualified_command_damage")
+        {
+            trigger = EquipmentAbilityTriggerKind.OnQualifiedCommandDamage;
             return true;
         }
         if (value == "on_hit_received")

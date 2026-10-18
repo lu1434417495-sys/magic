@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 [GlobalClass]
@@ -50,6 +51,7 @@ public partial class RuntimeLogDock : PanelContainer
     private string _feed_source_id = "";
     private int _feed_entry_count;
     private string _feed_last_entry_key = "";
+    private IReadOnlyList<string> _battle_projection_lines = Array.Empty<string>();
     private bool _is_collapsed;
     private bool _battle_presentation;
     private int _opacity_level_index;
@@ -182,13 +184,19 @@ public partial class RuntimeLogDock : PanelContainer
             return;
         }
 
-        List<DisplayLogEntry> displayEntries = _build_battle_log_entries(battle_state.log_entries);
+        IReadOnlyList<string> visibleLines = BattleObservedLogProjection.Build(battle_state);
+        List<DisplayLogEntry> displayEntries = _build_battle_log_entries(visibleLines);
         string sourceId = $"battle:{battle_state.battle_id}";
-        string metaText = $"最近 {battle_state.log_entries.Count} 条战斗记录";
+        string metaText = $"最近 {visibleLines.Count} 条战斗记录";
 
-        _sync_entries(sourceId, BattleLogTitle, metaText, BattleLogEmptyText, displayEntries);
+        // Observation changes can insert or remove historical lines, so this feed
+        // cannot assume that a larger visible count is an append-only update.
+        bool projectionChanged = !_battle_projection_lines.SequenceEqual(visibleLines);
+        _battle_projection_lines = visibleLines;
+        _sync_entries(sourceId, BattleLogTitle, metaText, BattleLogEmptyText, displayEntries,
+            replace_feed: projectionChanged);
         meta_label.TooltipText =
-            $"battle_id={battle_state.battle_id}\nphase={battle_state.phase}\nlog_entries={battle_state.log_entries.Count}\ntext_budget={battle_state.GetLogTextByteSize()} bytes";
+            $"battle_id={battle_state.battle_id}\nphase={battle_state.phase}\nlog_entries={visibleLines.Count}";
     }
 
     public void ClearLogs()
@@ -321,7 +329,8 @@ public partial class RuntimeLogDock : PanelContainer
         string title_text,
         string meta_text,
         string empty_text,
-        List<DisplayLogEntry> display_entries
+        List<DisplayLogEntry> display_entries,
+        bool replace_feed = false
     )
     {
         title_label.Text = title_text;
@@ -336,7 +345,7 @@ public partial class RuntimeLogDock : PanelContainer
             _rebuild_feed(display_entries, empty_text);
             changed = true;
         }
-        else if (entryCount < _feed_entry_count)
+        else if (replace_feed || entryCount < _feed_entry_count)
         {
             _rebuild_feed(display_entries, empty_text);
             changed = true;

@@ -30,6 +30,20 @@ internal sealed class BattleChargeBridgeService
     BattleAttackCheckPolicyService IBattleChargeRuntimePort.GetAttackCheckPolicyService() =>
         _runtime?.GetAttackCheckPolicyService();
 
+    bool IBattleChargeRuntimePort.ResolveOpportunityAttacksBeforeStep(BattleUnitState unitState, Vector2I destination, BattleEventBatch batch)
+        => _runtime._movement_service.ResolveOpportunityAttacksBeforeStep(unitState, destination, batch);
+
+    void IBattleChargeRuntimePort.OnOrdinaryMovementStep(BattleUnitState unitState)
+        => _runtime.Concealment.OnPositionChanged(unitState, true);
+
+    int IBattleChargeRuntimePort.ResolveEquipmentChargeRangeBonus(
+        BattleUnitState unitState
+    ) => _runtime?._equipment_ability_runtime_service?.ResolveChargeRangeBonus(unitState) ?? 0;
+
+    void IBattleChargeRuntimePort.GrantEquipmentChargeOpportunities(
+        BattleUnitState unitState
+    ) => _runtime?._equipment_ability_runtime_service?.GrantChargeOpportunities(unitState);
+
     BattleTerrainMovementContactResult IBattleChargeRuntimePort.ResolveMovementContact(
         BattleUnitState unitState,
         BattleEventBatch batch,

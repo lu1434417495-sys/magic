@@ -35,6 +35,7 @@ internal sealed class BattleAvailableSkillEntry
         System.Array.Empty<StringName>();
     internal StringName EquipmentBindingId { get; init; } = "";
     internal StringName EquipmentGrantedActionId { get; init; } = "";
+    internal StringName EquipmentUsageGroupId { get; init; } = "";
     internal EquipmentAbilityUsagePeriodKind EquipmentUsagePeriodKind { get; init; } =
         EquipmentAbilityUsagePeriodKind.None;
     internal int EquipmentMaxUsesPerPeriod { get; init; }
@@ -424,6 +425,17 @@ internal sealed class BattleSkillAvailabilityService
                         _itemDefinitions,
                         out StringName disabledReason
                     );
+                    if (isSelectable) isSelectable = BattleEquipmentDefenseActivationRules.CanPrepare(user, binding, source, skillId,
+                        battleState?.timeline?.current_tu ?? 0, out disabledReason);
+                    if (isSelectable)
+                        isSelectable = BattleEquipmentSummonAvailabilityRules.CanUse(
+                            user,
+                            source,
+                            binding,
+                            grant,
+                            battleState,
+                            out disabledReason
+                        );
                     entries.Add(
                         new BattleAvailableSkillEntry
                         {
@@ -445,6 +457,7 @@ internal sealed class BattleSkillAvailabilityService
                             SuppressedSourceKeys = System.Array.Empty<StringName>(),
                             EquipmentBindingId = binding.BindingId,
                             EquipmentGrantedActionId = grant.GrantedActionId,
+                            EquipmentUsageGroupId = grant.UsageGroupId,
                             EquipmentUsagePeriodKind = grant.UsagePeriodKind,
                             EquipmentMaxUsesPerPeriod = grant.MaxUsesPerPeriod,
                         }

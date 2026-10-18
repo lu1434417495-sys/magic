@@ -142,7 +142,7 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         using RuntimeFixture fixture = RuntimeFixture.Create(binding);
         fixture.Service.ConfigureRollGateValuesForTests(new[] { 100 });
         BattleFatalInterceptResult result = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target)
+            FatalContext(fixture.Target, fixture.State)
         );
 
         _test.True(result.Intercepted, "later automatic candidate should intercept after earlier roll failure.");
@@ -161,7 +161,8 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
                 source,
                 binding,
                 earlierRoll,
-                worldStep: 0
+                worldStep: 0,
+                battleState: fixture.State
             ),
             1,
             "failed attempt should consume its per-battle usage."
@@ -172,7 +173,8 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
                 source,
                 binding,
                 laterAutomatic,
-                worldStep: 0
+                worldStep: 0,
+                battleState: fixture.State
             ),
             1,
             "successful candidate should consume its per-battle usage."
@@ -197,6 +199,7 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         BattleFatalInterceptResult result = fixture.Service.ResolveFatalIntercept(
             FatalContext(
                 fixture.Target,
+                fixture.State,
                 BattleDeathResolutionRules.PowerWordKillExecuteContext()
             )
         );
@@ -210,7 +213,8 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
                 fixture.FindSource(binding.BindingId),
                 binding,
                 intercept,
-                worldStep: 0
+                worldStep: 0,
+                battleState: fixture.State
             ),
             0,
             "blocked candidate should retain all attempts."
@@ -241,14 +245,14 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         using RuntimeFixture fixture = RuntimeFixture.Create(binding);
 
         BattleFatalInterceptResult firstEvent = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target)
+            FatalContext(fixture.Target, fixture.State)
         );
         _test.Eq(firstEvent.WinningInterceptId, first.InterceptId, "first fatal event should stop at the first successful candidate.");
         _test.Eq(firstEvent.Attempts.Count, 1, "later candidates must remain untouched after first success.");
         fixture.Target.SetCurrentHp(5);
 
         BattleFatalInterceptResult laterEvent = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target)
+            FatalContext(fixture.Target, fixture.State)
         );
         _test.True(laterEvent.Intercepted, "a later damage event should independently run fatal arbitration.");
         _test.Eq(laterEvent.Attempts[0].Outcome, BattleFatalInterceptAttemptOutcomeKind.Unavailable, "spent first candidate should be skipped without reuse.");
@@ -276,7 +280,7 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         BattleEquipmentAbilitySourceReadView source = fixture.FindSource(binding.BindingId);
 
         BattleFatalInterceptPreviewResult projection = fixture.Service.PreviewFatalIntercept(
-            FatalContext(fixture.Target)
+            FatalContext(fixture.Target, fixture.State)
         );
         _test.Eq(projection.InterceptProbabilityBasisPoints, 5000, "1D100 <= 50 preview should expose 5000 bp success probability.");
         _test.Eq(fixture.Target.GetCurrentHp(), 5, "read-only projection must not alter HP.");
@@ -286,7 +290,8 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
                 source,
                 binding,
                 intercept,
-                worldStep: 0
+                worldStep: 0,
+                battleState: fixture.State
             ),
             0,
             "read-only projection must not consume usage."
@@ -309,14 +314,15 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
                 source,
                 binding,
                 intercept,
-                worldStep: 0
+                worldStep: 0,
+                battleState: fixture.State
             ),
             0,
             "canonical damage preview must not consume attempt usage."
         );
 
         BattleFatalInterceptResult committed = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target)
+            FatalContext(fixture.Target, fixture.State)
         );
         _test.True(committed.Intercepted, "forced roll 40 should remain queued after previews and pass <= 50.");
         _test.Eq(fixture.Target.GetCurrentHp(), 17, "forced recovery value should remain queued after previews.");
@@ -339,12 +345,12 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         fixture.Service.ConfigureFatalRecoveryValuesForTests(new[] { 9, 11 });
 
         BattleFatalInterceptResult first = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target, worldStep: 100)
+            FatalContext(fixture.Target, fixture.State, worldStep: 100)
         );
         _test.True(first.Intercepted, "first per-world-day attempt should be available.");
         fixture.Target.SetCurrentHp(5);
         BattleFatalInterceptResult second = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target, worldStep: 100)
+            FatalContext(fixture.Target, fixture.State, worldStep: 100)
         );
         _test.False(second.Intercepted, "second attempt in the same world day should be exhausted.");
         _test.Eq(second.Attempts[0].Outcome, BattleFatalInterceptAttemptOutcomeKind.Unavailable, "daily exhaustion should be explicit.");
@@ -356,7 +362,7 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         _test.Eq(instance.ability_usage_periods[0].UsedCount, 1, "daily attempt should commit exactly once.");
 
         BattleFatalInterceptResult nextDay = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target, worldStep: 115)
+            FatalContext(fixture.Target, fixture.State, worldStep: 115)
         );
         _test.True(nextDay.Intercepted, "a new world-day period should make the attempt available again.");
         _test.Eq(fixture.Target.GetCurrentHp(), 11, "same-day exhaustion must not consume the next recovery roll.");
@@ -430,19 +436,19 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         using RuntimeFixture fixture = RuntimeFixture.Create(binding);
 
         BattleFatalInterceptPreviewResult preview = fixture.Service.PreviewFatalIntercept(
-            FatalContext(fixture.Target, worldStep: 449)
+            FatalContext(fixture.Target, fixture.State, worldStep: 449)
         );
         _test.True(preview.GuaranteedIntercept, "monthly intercept preview should see the unused month-0 charge.");
 
         BattleFatalInterceptResult first = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target, worldStep: 449)
+            FatalContext(fixture.Target, fixture.State, worldStep: 449)
         );
         _test.True(first.Intercepted, "first attempt in world month 0 should be available.");
         _test.Eq(fixture.Target.GetCurrentHp(), 30, "monthly max-HP recovery should restore exactly 30%.");
         fixture.Target.SetCurrentHp(5);
 
         BattleFatalInterceptResult sameMonth = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target, worldStep: 449)
+            FatalContext(fixture.Target, fixture.State, worldStep: 449)
         );
         _test.False(sameMonth.Intercepted, "a second attempt in the same world month should be exhausted.");
         _test.Eq(
@@ -452,7 +458,7 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         );
 
         BattleFatalInterceptResult nextMonth = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target, worldStep: 450)
+            FatalContext(fixture.Target, fixture.State, worldStep: 450)
         );
         _test.True(nextMonth.Intercepted, "the first step of the next world month should refresh availability.");
         EquipmentInstanceState instance = fixture.Target
@@ -469,7 +475,7 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         var applyForm = new EquipmentAbilityActionDefinition
         {
             ActionId = "apply_reborn_form",
-            Kind = "apply_status",
+            Kind = EquipmentAbilityActionKind.ApplyStatus,
             PayloadDefinition = new ApplyStatusActionPayloadDefinition
             {
                 TargetSelector = "source",
@@ -514,7 +520,7 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
         fixture.Service.ConfigureFatalRecoveryValuesForTests(new[] { 6, 9 });
 
         BattleFatalInterceptResult first = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target)
+            FatalContext(fixture.Target, fixture.State)
         );
         _test.True(first.Intercepted, "a status-derived binding should work without an equipment projection source.");
         _test.Eq(fixture.Target.GetCurrentHp(), 6, "status-derived fatal recovery should use the configured recovery roll.");
@@ -534,7 +540,7 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
             }
         );
         BattleFatalInterceptResult refreshed = fixture.Service.ResolveFatalIntercept(
-            FatalContext(fixture.Target)
+            FatalContext(fixture.Target, fixture.State)
         );
         _test.False(refreshed.Intercepted, "refreshing or replacing the activation status must not reset its beneficiary battle ledger.");
         _test.Eq(
@@ -800,12 +806,14 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
 
     private static BattleFatalInterceptContext FatalContext(
         BattleUnitState target,
+        BattleState battleState,
         DeathResolutionContext? deathContext = null,
         int worldStep = 0
     ) =>
         new()
         {
             TargetUnit = target,
+            BattleState = battleState,
             DeathContext = deathContext ?? BattleDeathResolutionRules.NormalFatalContext(),
             HpBefore = Math.Max(target?.GetCurrentHp() ?? 0, 0),
             HpDamage = Math.Max(target?.GetCurrentHp() ?? 0, 0) + 1,
@@ -869,19 +877,22 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
             BattleRuntimeModule runtime,
             BattleEquipmentAbilityRuntimeService service,
             BattleUnitState source,
-            BattleUnitState target
+            BattleUnitState target,
+            BattleState state
         )
         {
             Runtime = runtime;
             Service = service;
             Source = source;
             Target = target;
+            State = state;
         }
 
         internal BattleRuntimeModule Runtime { get; }
         internal BattleEquipmentAbilityRuntimeService Service { get; }
         internal BattleUnitState Source { get; }
         internal BattleUnitState Target { get; }
+        internal BattleState State { get; }
 
         internal static RuntimeFixture Create(EquipmentAbilityBindingDefinition binding)
         {
@@ -922,7 +933,8 @@ public partial class run_equipment_fatal_intercept_runtime_regression : Lifecycl
                 runtime,
                 runtime.GetEquipmentAbilityRuntimeService(),
                 source,
-                target
+                target,
+                new BattleState { battle_id = $"state_{binding.BindingId}" }
             );
         }
 

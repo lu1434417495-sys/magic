@@ -18,6 +18,42 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     unit.EquipmentChargeState.Add(profile.PoolId,profile.Capacity,ChargeSourceKey(active),false);
     }
     internal void ChargeActivationStarted(BattleUnitState unit) => unit?.EquipmentChargeState.ActivationStarted();
+    internal int ResolveChargeRangeBonus(BattleUnitState unit)
+        => BattleEquipmentChargeRangeRules.ResolveBonus(
+            unit,
+            _runtime?.GetEquipmentAbilityBindingIndexTyped()
+        );
+    internal void GrantChargeOpportunities(BattleUnitState unit)
+    {
+        if (unit?.IsAlive() != true) return;
+        foreach (var active in CollectActiveBindings(unit))
+        {
+            if (!BindingHasChargeOpportunityDamage(active.Binding)) continue;
+            unit.EquipmentChargeState.GrantChargeOpportunity(ChargeSourceKey(active));
+        }
+    }
+    internal void ConsumeChargeOpportunityForAttack(
+        BattleUnitState unit,
+        BattleUnitState targetUnit,
+        BattleAttackActionContext actionContext
+    )
+    {
+        if (unit?.IsAlive() != true || targetUnit == null || actionContext == null
+            || actionContext.DeliveryKind != BattleAttackDeliveryKind.MeleeWeapon
+            || !string.IsNullOrEmpty(actionContext.ReservedChargeOpportunitySourceKey)) return;
+        var activeKeys = CollectActiveBindings(unit)
+            .Where(active => BindingHasChargeOpportunityDamage(active.Binding))
+            .Select(ChargeSourceKey)
+            .ToHashSet(StringComparer.Ordinal);
+        if (unit.EquipmentChargeState.TryConsumeChargeOpportunity(activeKeys, out string sourceKey))
+            actionContext.ReserveChargeOpportunity(sourceKey, targetUnit.unit_id);
+    }
+    private static bool BindingHasChargeOpportunityDamage(
+        EquipmentAbilityBindingDefinition binding
+    ) => binding?.Reactions?.Any(reaction =>
+        reaction?.Actions?.Any(action =>
+            action?.PayloadDefinition is AddDamageDiceActionPayloadDefinition payload
+            && payload.RequireChargeOpportunity) == true) == true;
     internal void ChargeMoveEnded(BattleUnitState unit, Vector2I start, Vector2I end,
         bool ordinaryUnlockedMove, int nowTu, IReadOnlySet<string> startSourceKeys = null)
     {
@@ -62,6 +98,9 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             if (!keys.Contains(command.DischargeSourceKey)) { command.Discharging = false; command.PoolId = ""; }
             if (!keys.Contains(command.BurstSourceKey)) command.BurstRemaining = 0;
         }
+        unit.EquipmentChargeState.ChargeOpportunitySourceKeys.RemoveWhere(
+            key => !keys.Contains(key)
+        );
     }
     internal long BeginMeleeCommand(BattleUnitState unit, BattleCommand command, BattleState state,
         out StringName disabledReason)

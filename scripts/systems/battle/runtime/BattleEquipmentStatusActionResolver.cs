@@ -253,25 +253,42 @@ internal sealed class BattleEquipmentStatusActionResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         BattleSaveContext saveContext,
-        Action<BattleEquipmentAbilityStatusActionResult> addResult
+        Action<BattleEquipmentAbilityStatusActionResult> addResult,
+        BattleState battleState = null,
+        bool isPreview = false,
+        bool skipSave = false
     )
     {
-        if (payload == null || sourceUnit == null || targetUnit == null || payload.StatusId == "")
+        if (payload == null || sourceUnit == null || targetUnit == null || payload.StatusId == ""
+            || !CanApplyPayloadStatus(targetUnit, payload))
             return;
 
         BattleSaveResult saveResult = default;
-        if (payload.SaveDc > 0)
+        if (!skipSave && (payload.SaveDc > 0 || payload.SaveDcMode == "caster_spell"))
         {
-            CombatEffectDefinition saveEffect = BattleRuntimeEffectDefinitions.StaticSave(
-                payload.SaveDc,
+            CombatEffectDefinition saveEffect = BattleRuntimeEffectDefinitions.ScalingSave(
+                payload.SaveDc, payload.SaveDcMode, payload.SaveDcSourceAbility, payload.SaveDcBonus,
                 payload.SaveAbility,
                 payload.SaveTag
             );
+            saveContext = _runtime
+                ?.GetDamageResolver()
+                ?.AttachEquipmentSaveModifierPorts(
+                    saveContext,
+                    battleState ?? _runtime.GetState(),
+                    isPreview: isPreview,
+                    origin: BattleDamageOriginKind.EquipmentTriggeredSkill
+                ) ?? saveContext;
             saveResult = BattleSaveResolver.ResolveSaveResult(
                 sourceUnit,
                 targetUnit,
                 saveEffect,
                 saveContext
+            );
+            _runtime?._report_formatter?.AppendSaveRerollLogLine(
+                _runtime?._attackActionCoordinator?.CurrentRootBatch,
+                targetUnit.display_name,
+                saveResult
             );
             if (payload.ApplyOnSaveFailure && saveResult.Success)
             {
@@ -327,6 +344,9 @@ internal sealed class BattleEquipmentStatusActionResolver
         );
         if (statusEntry == null)
             return;
+        // A save tag also classifies the applied status for cleansing; it does not arm a self save.
+        if (payload.SaveTag != null && payload.SaveTag != "")
+            statusEntry.self_save_tag = payload.SaveTag;
         ApplyStatusTimelineDamagePayload(statusEntry, payload);
         if (payload.OverrideHealMultiplierPercent)
             statusEntry.heal_multiplier_percent = Math.Clamp(payload.HealMultiplierPercent, 0, 100);
@@ -355,10 +375,11 @@ internal sealed class BattleEquipmentStatusActionResolver
         targetUnit.SetStatusEffect(statusEntry);
         if (payload.MovePointCapacityDelta != 0)
             targetUnit.ClampCurrentMovePointsToCapacity();
-        _runtime?.MarkAppliedStatusesForTurnTiming(
-            targetUnit,
-            new Godot.Collections.Array<StringName> { payload.StatusId }
-        );
+        if (!isPreview)
+            _runtime?.MarkAppliedStatusesForTurnTiming(
+                targetUnit,
+                new Godot.Collections.Array<StringName> { payload.StatusId }
+            );
         addResult?.Invoke(
             new BattleEquipmentAbilityStatusActionResult
             {
@@ -371,6 +392,48 @@ internal sealed class BattleEquipmentStatusActionResolver
             }
         );
     }
+
+    internal BattleEquipmentAbilityActionPreviewResult PreviewApplyStatusAction(
+        BattleEquipmentAbilitySourceReadView source, EquipmentAbilityBindingDefinition binding,
+        EquipmentAbilityActionDefinition action, ApplyStatusActionPayloadDefinition payload,
+        BattleUnitState sourceUnit, BattleUnitState targetUnit, BattleState battleState,
+        BattleSaveContext saveContext, int triggerProbabilityBasisPoints)
+    {
+        int probability = Math.Clamp(triggerProbabilityBasisPoints, 0, 10000);
+        if (payload == null || sourceUnit == null || targetUnit == null || !CanApplyPayloadStatus(targetUnit, payload))
+            probability = 0;
+        if (probability > 0 && (payload.SaveDc > 0 || payload.SaveDcMode == "caster_spell"))
+        {
+            CombatEffectDefinition saveEffect = BattleRuntimeEffectDefinitions.ScalingSave(
+                payload.SaveDc, payload.SaveDcMode, payload.SaveDcSourceAbility,
+                payload.SaveDcBonus, payload.SaveAbility, payload.SaveTag);
+            saveContext = _runtime?.GetDamageResolver()?.AttachEquipmentSaveModifierPorts(
+                saveContext, battleState, isPreview: true,
+                origin: BattleDamageOriginKind.EquipmentTriggeredSkill) ?? saveContext;
+            var estimate = BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
+                sourceUnit, targetUnit, saveEffect, saveContext);
+            if (payload.ApplyOnSaveFailure)
+                probability = (int)((long)probability * (10000 - estimate.SuccessProbabilityBasisPoints) / 10000);
+        }
+        bool applied = false;
+        if (probability == 10000)
+            ResolveApplyStatusAction(source, binding, action, payload, sourceUnit, targetUnit,
+                saveContext, result => applied |= result.Applied, battleState,
+                isPreview: true, skipSave: true);
+        return new BattleEquipmentAbilityActionPreviewResult
+        {
+            BindingId = binding.BindingId, ActionId = action.ActionId, ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind),
+            TriggerProbabilityBasisPoints = probability, Guaranteed = probability == 10000,
+            Applied = applied, Conditional = probability > 0 && probability < 10000, Supported = true,
+            StatusApplications = new[] { new BattleEquipmentStatusApplicationPreview(
+                targetUnit?.unit_id ?? "", payload?.StatusId ?? "", ResolveStatusDurationTu(payload), probability) },
+        };
+    }
+
+    private static bool CanApplyPayloadStatus(BattleUnitState target, ApplyStatusActionPayloadDefinition payload) =>
+        BattleStatusApplicationRules.CanApply(target, BattleRuntimeEffectDefinitions.Create(
+            effectType: "status", statusId: payload.StatusId, saveTag: payload.SaveTag,
+            durationTu: ResolveStatusDurationTu(payload), power: Math.Max(payload.StackDelta, 1)));
 
     private static void ApplyStatusTimelineDamagePayload(
         BattleStatusEffectState statusEntry,
