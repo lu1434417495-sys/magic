@@ -231,6 +231,11 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
         if (gearSets == null)
             return false;
         StringName normalizedItemId = ProgressionDataUtils.to_string_name(itemId);
+        if (
+            !_content_catalog.GetItemDefsTyped().TryGetValue(normalizedItemId, out ItemDefinition itemDefinition)
+            || !WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(itemDefinition)
+        )
+            return false;
         foreach (StringName setId in GameSession.GetRegisteredWorldUniqueEquipmentSetIds())
         {
             if (!gearSets.TryGetValue(setId, out GearSetDefinition gearSet) || gearSet == null)

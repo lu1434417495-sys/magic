@@ -158,7 +158,20 @@
             { "item_id": "bandage_roll", "min_quantity": 2, "max_quantity": 4, "weight": 5, "price_basis_points": 9500 },
             { "item_id": "travel_ration", "min_quantity": 2, "max_quantity": 5, "weight": 4, "price_basis_points": 9000 },
             { "item_id": "torch_bundle", "min_quantity": 1, "max_quantity": 3, "weight": 3, "price_basis_points": 9500 },
-            { "item_id": "iron_ore", "min_quantity": 3, "max_quantity": 6, "weight": 2, "price_basis_points": 9500 }
+            { "item_id": "iron_ore", "min_quantity": 3, "max_quantity": 6, "weight": 2, "price_basis_points": 9500 },
+            { "item_id": "armor_blood_knight_head", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_blood_knight_body", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_blood_knight_hands", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_blood_knight_feet", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_blood_knight_cloak", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_blood_knight_necklace", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_death_reaper_head", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_death_reaper_hands", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_death_reaper_feet", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_death_reaper_cloak_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_death_reaper_necklace_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_death_reaper_ring_1_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_death_reaper_trinket_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 }
           ]
         },
         {
@@ -184,7 +197,20 @@
             { "item_id": "bronze_sword", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
             { "item_id": "leather_jerkin", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
             { "item_id": "antidote_herb", "min_quantity": 2, "max_quantity": 4, "weight": 3, "price_basis_points": 10000 },
-            { "item_id": "torch_bundle", "min_quantity": 2, "max_quantity": 4, "weight": 2, "price_basis_points": 10000 }
+            { "item_id": "torch_bundle", "min_quantity": 2, "max_quantity": 4, "weight": 2, "price_basis_points": 10000 },
+            { "item_id": "armor_blood_knight_head", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_blood_knight_body", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_blood_knight_hands", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_blood_knight_feet", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_blood_knight_cloak", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_blood_knight_necklace", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_death_reaper_head", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_death_reaper_hands", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "armor_death_reaper_feet", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_death_reaper_cloak_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_death_reaper_necklace_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_death_reaper_ring_1_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "acc_death_reaper_trinket_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 }
           ]
         }
       ],

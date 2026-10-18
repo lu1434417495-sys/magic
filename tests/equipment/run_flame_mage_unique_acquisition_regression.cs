@@ -247,12 +247,21 @@ public partial class run_flame_mage_unique_acquisition_regression : LifecycleTes
         IReadOnlyDictionary<StringName, GearSetDefinition> sets = session
             .GetContentCatalogTyped()
             .GetGearSetDefinitionsTyped();
+        IReadOnlyDictionary<StringName, ItemDefinition> items = session.GetItemDefsTyped();
         int total = 0;
         foreach (StringName setId in registeredSetIds)
         {
             if (!sets.TryGetValue(setId, out GearSetDefinition set))
                 throw new InvalidOperationException($"Registered unique set {setId} is missing from the content catalog.");
-            total += set.MemberItemIds.Count;
+            foreach (StringName itemId in set.MemberItemIds)
+            {
+                if (!items.TryGetValue(itemId, out ItemDefinition item))
+                    throw new InvalidOperationException(
+                        $"Registered unique set {setId} references missing item {itemId}."
+                    );
+                if (WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(item))
+                    total++;
+            }
         }
         return total;
     }

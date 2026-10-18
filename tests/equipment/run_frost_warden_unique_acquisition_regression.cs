@@ -33,7 +33,6 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
     {
         IReadOnlyList<StringName> registeredSetIds =
             GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
-        _test.Eq(registeredSetIds.Count, 2, "世界唯一装备初始化应只注册凤凰与霜冻守望者两套。");
         _test.True(Contains(registeredSetIds, "phoenix_rebirth_set"), "注册表应保留凤凰套装。");
         _test.True(Contains(registeredSetIds, FrostWardenSetId), "注册表应包含霜冻守望者套装。");
 
@@ -42,7 +41,7 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
         {
             session.SetRandomStartingSkillSelectorForTests(_ => "mage_arcane_missile");
             Error createError = (Error)session.CreateNewSave(TestWorldConfig);
-            _test.Eq(createError, Error.Ok, "CreateNewSave 应完成两个已注册套装的唯一池初始化。");
+            _test.Eq(createError, Error.Ok, "CreateNewSave 应完成当前全部已注册套装的唯一池初始化。");
             if (createError != Error.Ok)
                 return;
 
@@ -51,7 +50,9 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
             if (pool == null)
                 return;
             _test.Eq(pool.PoolId, "world_unique_equipment_pool", "新档池应使用通用 pool_id。");
-            _test.Eq(pool.RemainingInstanceCount, 20, "新档池应有凤凰十件与霜冻守望者十件。");
+            int expectedPoolCount = CountRegisteredMembers(session, registeredSetIds);
+            _test.Eq(pool.RemainingInstanceCount, expectedPoolCount,
+                "新档池应恰好包含当前全部已注册套装成员。");
 
             GearSetDefinition frostSet = session
                 .GetContentCatalogTyped()
@@ -83,8 +84,10 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
                     $"{instance.item_id} 的装备 trait 应可重载。"
                 );
             }
-            _test.Eq(actualItems.Count, 10, "唯一池应覆盖霜冻守望者十个不同成员。");
-            _test.Eq(instanceIds.Count, 20, "两个套装的二十件实例 ID 应全局唯一。");
+            _test.Eq(actualItems.Count, frostSet.MemberItemIds.Count,
+                "唯一池应覆盖霜冻守望者全部不同成员。");
+            _test.Eq(instanceIds.Count, expectedPoolCount,
+                "全部已注册套装实例 ID 应全局唯一。");
             foreach (StringName memberItemId in expectedItems)
                 _test.True(actualItems.Contains(memberItemId), $"唯一池缺少霜冻成员 {memberItemId}。");
         }
@@ -104,6 +107,11 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
             _test.Eq(createError, Error.Ok, "显式掉落回归前置应能创建新档。");
             if (createError != Error.Ok)
                 return;
+
+            int expectedPoolCount = CountRegisteredMembers(
+                session,
+                GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
+            );
 
             EnsureWarehouseCapacity(session.GetPartyState(), 0);
             runtime = new GameRuntimeFacade();
@@ -130,7 +138,8 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
             _test.True(overflowCommit.Ok, "仓库无容量时唯一装备应进入正式 overflow 路径。");
             _test.Eq(overflowCommit.CommittedItemCount, 1, "仓库无容量时霜冻实例仍应先进入战后暂存。");
             _test.True(overflowSettlement?.Ok == true, "仓库无容量时默认战利品结算应成功并放弃该实例。");
-            _test.Eq(pool.RemainingInstanceCount, 20, "overflow 应把霜冻原实例退回 reserve。");
+            _test.Eq(pool.RemainingInstanceCount, expectedPoolCount,
+                "overflow 应把霜冻原实例退回 reserve。");
             _test.True(
                 FindPoolInstanceByItem(pool, frostItemId)?.instance_id == seeded.instance_id,
                 "overflow 回池后应保持原 instance_id。"
@@ -147,7 +156,8 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
                 BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, acquireResolution, out _);
             _test.True(acquireCommit.Ok, "有容量时应取得唯一池中的霜冻原实例。");
             _test.Eq(acquireCommit.CommittedItemCount, 1, "有容量时应提交一件霜冻装备。");
-            _test.Eq(pool.RemainingInstanceCount, 19, "成功获取后唯一池应只减少一件。");
+            _test.Eq(pool.RemainingInstanceCount, expectedPoolCount - 1,
+                "成功获取后唯一池应只减少一件。");
             EquipmentInstanceState acquired = FindWarehouseInstance(
                 session.GetPartyState().warehouse_state,
                 seeded.instance_id
@@ -160,7 +170,8 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
                 BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, unavailableResolution, out _);
             _test.True(unavailableCommit.Ok, "显式霜冻缺货应以无掉落方式 fail closed。");
             _test.Eq(unavailableCommit.CommittedItemCount, 0, "显式缺货不得提交复制品。");
-            _test.Eq(pool.RemainingInstanceCount, 19, "显式缺货不得继续消耗唯一池。");
+            _test.Eq(pool.RemainingInstanceCount, expectedPoolCount - 1,
+                "显式缺货不得继续消耗唯一池。");
             _test.Eq(
                 CountWarehouseInstancesByItem(session.GetPartyState().warehouse_state, frostItemId),
                 1,
@@ -197,6 +208,35 @@ public partial class run_frost_warden_unique_acquisition_regression : LifecycleT
             }
         );
         return result;
+    }
+
+    private static int CountRegisteredMembers(
+        GameSession session,
+        IReadOnlyList<StringName> registeredSetIds
+    )
+    {
+        IReadOnlyDictionary<StringName, GearSetDefinition> sets = session
+            .GetContentCatalogTyped()
+            .GetGearSetDefinitionsTyped();
+        IReadOnlyDictionary<StringName, ItemDefinition> items = session.GetItemDefsTyped();
+        int total = 0;
+        foreach (StringName setId in registeredSetIds)
+        {
+            if (!sets.TryGetValue(setId, out GearSetDefinition set))
+                throw new InvalidOperationException(
+                    $"Registered unique set {setId} is missing from the content catalog."
+                );
+            foreach (StringName itemId in set.MemberItemIds)
+            {
+                if (!items.TryGetValue(itemId, out ItemDefinition item))
+                    throw new InvalidOperationException(
+                        $"Registered unique set {setId} references missing item {itemId}."
+                    );
+                if (WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(item))
+                    total++;
+            }
+        }
+        return total;
     }
 
     private static bool Contains(IReadOnlyList<StringName> values, StringName expected)

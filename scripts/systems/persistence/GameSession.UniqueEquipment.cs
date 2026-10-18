@@ -5,7 +5,6 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public partial class GameSession
 {
-    private const int UniqueEquipmentSetMemberCount = 10;
     private const string NewWorldUniqueEquipmentPoolId = "world_unique_equipment_pool";
     private static readonly IReadOnlyList<StringName> RegisteredWorldUniqueEquipmentSetIds =
         Array.AsReadOnly(
@@ -16,6 +15,12 @@ public partial class GameSession
                 "flame_mage_set",
                 "silvermoon_ranger_set",
                 "storm_walker_set",
+                "dawn_paladin_set",
+                "iron_bulwark_set",
+                "shadow_assassin_set",
+                "vipers_kiss_set",
+                "dragon_scale_set",
+                "death_reaper_set",
             }
         );
 
@@ -37,11 +42,12 @@ public partial class GameSession
             if (
                 !gearSets.TryGetValue(setId, out GearSetDefinition gearSet)
                 || gearSet == null
-                || gearSet.MemberItemIds.Count != UniqueEquipmentSetMemberCount
+                || gearSet.MemberItemIds.Count == 0
             )
             {
                 return (int)Error.InvalidData;
             }
+            int uniqueMembersBefore = registeredItems.Count;
             foreach (StringName memberItemId in gearSet.MemberItemIds)
             {
                 if (
@@ -54,8 +60,11 @@ public partial class GameSession
                 {
                     return (int)Error.InvalidData;
                 }
-                registeredItems.Add((memberItemId, itemDefinition));
+                if (WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(itemDefinition))
+                    registeredItems.Add((memberItemId, itemDefinition));
             }
+            if (registeredItems.Count == uniqueMembersBefore)
+                return (int)Error.InvalidData;
         }
 
         var instances = new List<EquipmentInstanceState>(registeredItems.Count);

@@ -150,7 +150,7 @@ redesign 行 111-112 的"save ability 固定 Willpower"指 **DC 来源属性**�
 | 成员归属模型 | set 侧 `GearSetDef.member_item_ids` 为唯一成员真相；不引入 `ItemDef.gear_set_id` |
 | 周期 usage owner | `per_world_day` 绑锚点实例的 `ability_usage_periods`（"次数跟装备走"）；单件每日用法（戒一/沙漏）挂各自实例；`per_battle`（6 件标记）归 battle unit 的 set source；无新增顶层存档 key |
 | source 失效 | 阈值 source 失效立即撤销静态派生源；形态/光环类 buff 语义上依赖 source，按既有 opt-in `remove_on_source_deactivated` 声明（收割者显形声明 opt-in） |
-| 获取定位（2026-10-17 裁决） | **高阶稀少装备，不走世界唯一池**。强度预算与血骑士同级、低于凤凰签名档，遵循龙鳞套"高阶稀少 + 锚点获取唯一性"先例；胸甲（锚点）为结社宝库任务唯一产出，其余 7 件高阶商店/掉落，registry 保留同 id 多实例防护与锚点获取唯一性内容级校验（配合 §8 锚点账本已知边界） |
+| 获取定位（2026-10-19 更新） | 随机获取，不控制角色等级。胸甲/长袍（锚点）改为新世界唯一池的一件随机原实例，经商店/装备掉落转移；不再依赖结社宝库任务。其余 7 件进入城市市场与大拍卖行随机货池，维持普通装备生成。强度预算与单件机制不变，registry 保留锚点唯一性内容校验。 |
 | mark 语义 | mark 本体不携带数值效果；效果由 mirror status（治疗倍率）与条件化 reaction（攻击加值）承担，结构同血骑士 `prey_taste`，不新增 mark 效果通道 |
 |  cooldown 表达 | 不引入现实时间换算；所有冷却为 reaction 级 TU 冷却（§6.1），不挂技能 `cooldown_tu`（光环/标记不是玩家施放的正式技能循环） |
 

@@ -35,12 +35,18 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
 
     private void TestNewSaveAndShopTransfer()
     {
+        IReadOnlyList<StringName> registeredSetIds =
+            GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
+        _test.True(
+            Contains(registeredSetIds, WorldUniqueEquipmentPoolState.PhoenixRebirthPoolId),
+            "世界唯一装备初始化注册表应包含凤凰套装。"
+        );
         GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
         try
         {
             session.SetRandomStartingSkillSelectorForTests(_ => "mage_arcane_missile");
             Error createError = (Error)session.CreateNewSave(TestWorldConfig);
-            _test.Eq(createError, Error.Ok, "CreateNewSave 应完成凤凰套装储备池初始化。");
+            _test.Eq(createError, Error.Ok, "CreateNewSave 应完成当前全部已注册套装的储备池初始化。");
             if (createError != Error.Ok)
                 return;
 
@@ -54,11 +60,13 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 .GetContentCatalogTyped()
                 .GetGearSetDefinitionsTyped()[WorldUniqueEquipmentPoolState.PhoenixRebirthPoolId];
             IReadOnlyList<EquipmentInstanceState> seededInstances = pool.SnapshotInstances();
-            _test.Eq(seededInstances.Count, 20, "新存档应初始化两个已注册唯一套装的二十件实例。");
+            int expectedPoolCount = CountRegisteredMembers(session, registeredSetIds);
+            _test.Eq(seededInstances.Count, expectedPoolCount,
+                "新存档应初始化当前全部已注册唯一套装成员。");
             _test.Eq(
                 pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Reserve),
-                20,
-                "初始二十件实例应全部位于隐藏储备池。"
+                expectedPoolCount,
+                "初始实例应全部位于隐藏储备池。"
             );
 
             var expectedItems = new HashSet<StringName>(phoenixSet.MemberItemIds);
@@ -87,8 +95,10 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                     $"{instance.item_id} 的已有 equipment_roll trait 应在池中可重载。"
                 );
             }
-            _test.Eq(actualItems.Count, expectedItems.Count, "储备池应覆盖凤凰套装十个不同 member_item_id。");
-            _test.Eq(instanceIds.Count, 20, "储备池二十件装备应各有不同且稳定的 instance_id。");
+            _test.Eq(actualItems.Count, phoenixSet.MemberItemIds.Count,
+                "储备池应覆盖凤凰套装全部不同 member_item_id。");
+            _test.Eq(instanceIds.Count, expectedPoolCount,
+                "全部已注册套装实例应各有不同且稳定的 instance_id。");
             foreach (StringName memberItemId in expectedItems)
                 _test.True(actualItems.Contains(memberItemId), $"储备池缺少套装成员 {memberItemId}。");
 
@@ -109,6 +119,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
     )
     {
         const string shopId = "village_basic_supply";
+        int initialPoolCount = sourcePool.RemainingInstanceCount;
         string saveId = session.GetActiveSaveId();
         string settlementId = ReadSessionWorldData(session)?.PlayerStartSettlementId ?? "";
         _test.True(settlementId.Length > 0, "正式商店链应能解析新世界的起始据点。");
@@ -179,7 +190,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 1
             );
             _test.True(purchase.Ok, $"正式商店购买应成功：{purchase.Message}");
-            _test.Eq(runtimePool.RemainingInstanceCount, 19, "购买应使 world pool 20→19。");
+            _test.Eq(runtimePool.RemainingInstanceCount, initialPoolCount - 1,
+                "购买应使 world pool 只减少原实例一件。");
             _test.Eq(
                 runtimePool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
                 0,
@@ -208,7 +220,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 ) == null,
                 "卖回后玩家仓库不应继续持有该实例。"
             );
-            _test.Eq(runtimePool.RemainingInstanceCount, 20, "卖回应把原实例重新纳入世界池。");
+            _test.Eq(runtimePool.RemainingInstanceCount, initialPoolCount,
+                "卖回应把原实例重新纳入世界池。");
             _test.Eq(
                 runtimePool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
                 1,
@@ -351,6 +364,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
             EquipmentInstanceState seeded = pool?.SnapshotInstances().Count > 0
                 ? pool.SnapshotInstances()[0]
                 : null;
+            int initialPoolCount = pool?.RemainingInstanceCount ?? 0;
             _test.True(seeded != null, "仓库门禁前置应从新档池读取原实例。");
             if (seeded == null)
                 return;
@@ -368,7 +382,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 ) == null,
                 "raw AddItem 失败不得向仓库伪造池实例。"
             );
-            _test.Eq(pool.RemainingInstanceCount, 20, "raw AddItem 失败不得消耗 world pool。");
+            _test.Eq(pool.RemainingInstanceCount, initialPoolCount,
+                "raw AddItem 失败不得消耗 world pool。");
 
             EquipmentInstanceState emptyId = EquipmentInstanceState.CreateTransientInstance(
                 seeded.item_id
@@ -402,7 +417,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
             PartyWarehouseService.WarehouseAddItemResult legalResult =
                 warehouse.AddEquipmentInstanceTyped(transferred);
             _test.Eq(legalResult.AddedQuantity, 1, "持有稳定 ID 的合法池实例应允许入仓。");
-            _test.Eq(pool.RemainingInstanceCount, 19, "合法转移应只从池移走一件。");
+            _test.Eq(pool.RemainingInstanceCount, initialPoolCount - 1,
+                "合法转移应只从池移走一件。");
             AssertSameEquipmentInstance(
                 seeded,
                 FindWarehouseInstance(
@@ -426,6 +442,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
         Dictionary<string, object> edited = RuntimePlainPayload.CloneDictionary(worldSnapshot);
         var pool = (Dictionary<string, object>)edited[WorldRuntimeSaveSchema.UniqueEquipmentPool];
         var entries = (List<object>)pool["entries"];
+        int originalEntryCount = entries.Count;
         entries.Add(
             RuntimePlainPayload.CloneDictionary(
                 (IReadOnlyDictionary<string, object>)entries[0]
@@ -448,8 +465,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
         _test.True(decoded?.UniqueEquipmentPool != null, "玩家手改重复实例不应触发全局去重或拒绝加载。");
         _test.Eq(
             decoded?.UniqueEquipmentPool?.RemainingInstanceCount ?? 0,
-            21,
-            "玩家手改出来的第二十一条实例应原样保留。"
+            originalEntryCount + 1,
+            "玩家手改追加的一条重复实例应原样保留。"
         );
     }
 
@@ -512,10 +529,12 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 ?.UniqueEquipmentPool;
             IReadOnlyList<EquipmentInstanceState> before = pool?.SnapshotInstances()
                 ?? Array.Empty<EquipmentInstanceState>();
+            int initialPoolCount = before.Count;
             var seededIds = new HashSet<StringName>();
             foreach (EquipmentInstanceState instance in before)
                 seededIds.Add(instance.instance_id);
-            _test.Eq(pool?.RemainingInstanceCount ?? -1, 20, "正式击杀掉落前池应有二十件原实例。");
+            _test.Eq(pool?.RemainingInstanceCount ?? -1, initialPoolCount,
+                "正式击杀掉落前池应保留全部初始化原实例。");
 
             BattleRuntimeModule battleRuntime = runtime.GetBattleRuntime();
             InjectRandomEquipmentEnemyTemplate(
@@ -551,7 +570,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 0,
                 "BattleRuntimeLootResolver 只冻结请求，不得提前调用普通生成器。"
             );
-            _test.Eq(pool?.RemainingInstanceCount ?? -1, 20, "resolver 阶段不得提前消费 world pool。");
+            _test.Eq(pool?.RemainingInstanceCount ?? -1, initialPoolCount,
+                "resolver 阶段不得提前消费 world pool。");
 
             GameRuntimeBattleLootCommitService.BattleLootCommitResult commit =
                 BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime, resolution, out _);
@@ -562,7 +582,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 0,
                 "命中凤凰成员时绝不能调用 EquipmentDropService 生成新实例。"
             );
-            _test.Eq(pool?.RemainingInstanceCount ?? -1, 19, "随机掉落应从储备池移走一个原实例。");
+            _test.Eq(pool?.RemainingInstanceCount ?? -1, initialPoolCount - 1,
+                "随机掉落应从储备池移走一个原实例。");
             _test.Eq(
                 resolution.loot_entries.Count,
                 1,
@@ -668,7 +689,8 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                     0,
                     "显式凤凰成员无 reserve 实例时普通 generator 调用数必须保持 0。"
                 );
-                _test.Eq(pool?.RemainingInstanceCount ?? -1, 19, "显式缺货请求不得继续消耗池。");
+                _test.Eq(pool?.RemainingInstanceCount ?? -1, initialPoolCount - 1,
+                    "显式缺货请求不得继续消耗池。");
                 _test.Eq(
                     CountWarehouseInstancesByItem(
                         session.GetPartyState().warehouse_state,
@@ -739,6 +761,45 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
     {
         using GodotProjectionLease<GDictionary> lease = session.GetWorldDataLease();
         return WorldRuntimeData.FromDictionary(lease.Value);
+    }
+
+    private static int CountRegisteredMembers(
+        GameSession session,
+        IReadOnlyList<StringName> registeredSetIds
+    )
+    {
+        IReadOnlyDictionary<StringName, GearSetDefinition> sets = session
+            .GetContentCatalogTyped()
+            .GetGearSetDefinitionsTyped();
+        IReadOnlyDictionary<StringName, ItemDefinition> items = session.GetItemDefsTyped();
+        int total = 0;
+        foreach (StringName setId in registeredSetIds)
+        {
+            if (!sets.TryGetValue(setId, out GearSetDefinition set))
+                throw new InvalidOperationException(
+                    $"Registered unique set {setId} is missing from the content catalog."
+                );
+            foreach (StringName itemId in set.MemberItemIds)
+            {
+                if (!items.TryGetValue(itemId, out ItemDefinition item))
+                    throw new InvalidOperationException(
+                        $"Registered unique set {setId} references missing item {itemId}."
+                    );
+                if (WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(item))
+                    total++;
+            }
+        }
+        return total;
+    }
+
+    private static bool Contains(IReadOnlyList<StringName> values, StringName expected)
+    {
+        foreach (StringName value in values)
+        {
+            if (value == expected)
+                return true;
+        }
+        return false;
     }
 
     private static EquipmentInstanceState FindWarehouseInstance(
