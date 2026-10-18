@@ -1,8 +1,8 @@
 # 铁誓军团·最后一道城墙：铁壁要塞十件套详细设计
 
-> 状态：首版设计提案，尚未落地、未做实战平衡验证。核对日期：2026-10-17。
+> 状态：已落地；生产内容、运行时、19个独立专项及相关runner与两项Vulkan原生呈现验收通过。核对日期：2026-10-18。
 > 套装 ID：`iron_bulwark_set`，作者目录 Set 9。基于 `7374e9bbcbfe405bb7e08591ddc8f6f5d71c7d9b` 的当前共享工作树；已有其他未提交工作。
-> 本轮只新增本文。下面的数值调整均是本稿建议，不代表用户已经批准实施；不改生产 JSON、C#、原单件资料或中央套装表。
+> 本稿所列数值已进入生产实现；实际落地事实见[当前实现](../../design/progression/iron_bulwark_set.md)，执行证据见[验收记录](../../reviews/iron_bulwark_implementation_acceptance_2026-10-18.md)。站起检定优势与专属图标仍以对应文档中的暂缓说明为准。
 
 ## 1. 选择与定位
 
@@ -213,7 +213,7 @@ HUD必须分别显示驻足是否成立、打断原因、防守机会、八件�
 
 ## 7. 当前可复用能力与真实缺口
 
-下表是源码核对后的接入方向，不是已经存在的本套行为。新类型和字段必须经过 strict JSON、validator、immutable definition和真实consumer，不用具体装备ID分支补行为。
+下表保留实现前的源码审计与接入方向；各项当前落地状态以[当前实现](../../design/progression/iron_bulwark_set.md)和验收记录为准。新类型和字段必须经过 strict JSON、validator、immutable definition和真实consumer，不用具体装备ID分支补行为。
 
 | 领域 | 已有owner/能力 | 本套仍需补齐 |
 |---|---|---|
@@ -227,7 +227,7 @@ HUD必须分别显示驻足是否成立、打断原因、防守机会、八件�
 | 暴击 | 正式attack check已有结果与强制暴击来源 | 防御侧最终暴击降级，概率分支preview/AI及归因同步；不能在伤害已掷完后简单减半 |
 | 光环与时限 | `BattleEquipmentTemporalRuntimeService`有来源绑定时限、实际位移通知；已有抗性/移动光环 | AC/控制免疫的动态领域、占格距离、source removal；不能称已有抗性光环即支持全部内容 |
 | 持久次数 | `EquipmentInstanceState.ability_usage_periods`及`EquipmentAbilityUsageRuntime`支持实例日用量 | 复用四个单件日用主动及项链自动治疗账本；新增防守组/形态每战状态不持久；十件不另造角色永久套装账本 |
-| 探索与站起 | `AbilityCheckService`支持说服/威吓；`EquipmentExplorationModifierResolver`有装备检定投影 | 运动种类及真实调用者、检定同组取高；当前sum不能当作max。本次未找到正式站起动作或掷骰入口，`prone`硬控与`BattleGroundJumpRules.IsStanding`都不是站起检定；暂不实现原稿“站起检定优势”，也不改成倒地免疫 |
+| 探索与站起 | `AbilityCheckService`及人物探索页现已接入 Athletics，并按 `replacement_group_id` 对同组装备检定加值取最高 | 站起检定仍无正式动作或掷骰入口；`prone`硬控与`BattleGroundJumpRules.IsStanding`都不是站起检定，暂不实现原稿“站起检定优势”，也不改成倒地免疫 |
 
 主要源码读集（实施时只沿本次相关consumer扩展）：
 
@@ -269,7 +269,7 @@ HUD必须分别显示驻足是否成立、打断原因、防守机会、八件�
 
 ## 9. 验收设计
 
-先写必要的行为回归，C#变更后先build再运行聚焦runner；下面是未来验收，不是本轮已执行结果。
+必要的行为回归已经编写，C#变更后先build再运行聚焦runner；下面是验收要求，实际执行结果以[验收记录](../../reviews/iron_bulwark_implementation_acceptance_2026-10-18.md)为准。
 
 | 类别 | 必须覆盖的案例 |
 |---|---|

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "iron_bulwark_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id":"equipment.iron_bulwark.head","display_name":"铁壁要塞头盔","description":"受到暴击时有50%概率将其降为普通命中，同一次命中只判定一次。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.body","display_name":"铁壁要塞板甲","description":"1格内每有一个其他存活友方，自身AC+1，最多+2。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.hands","display_name":"举铠格挡","description":"体质豁免+2；可用1 AP预备下一次命中的近战主直接伤害并减半。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[{"save_ability":"constitution","bonus":2}],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.feet","display_name":"铁壁重靴","description":"力量豁免+2；免疫敌方强制推拉、推搡与倒地。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[{"save_ability":"strength","bonus":2}],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.cloak","display_name":"铁壁掩护","description":"相邻敌人至少两个时按敌人数获得AC，最多+3；每日一次可掩护1格内一个其他友方。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.necklace","display_name":"不屈之魂","description":"体质豁免+2；敌方或外部正伤害使生命从至少20%跌至20%以下且仍存活时恢复2D10，每世界日一次。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[{"save_ability":"constitution","bonus":2}],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.ring_1","display_name":"坚守之戒","description":"体质豁免+1；驻足时AC+1。每日一次号召友方形成盾墙300 TU。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[{"save_ability":"constitution","bonus":1}],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.ring_2","display_name":"牺牲之戒","description":"力量豁免+1；每日一次可为1格内一个其他友方承担下一次实际入血伤害包。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[{"save_ability":"strength","bonus":1}],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.trinket","display_name":"军旗鼓舞","description":"说服与运动检定+2；每日一次鼓舞3格内全部其他存活友方300 TU。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"equipment.iron_bulwark.badge","display_name":"铁壁徽章","description":"威吓与说服检定+2。","categories":["equipment_ability"],"allowed_source_kinds":["equipment_fixed"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"stack_by_instance","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"gear_set.iron_bulwark.4.iron_bone_oath","display_name":"铁骨誓约","description":"纯人物最大生命值+20%；对强制位移或倒地的正式豁免+2。","categories":["gear_set_bonus","equipment_ability"],"allowed_source_kinds":["gear_set_threshold"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"unique_by_trait","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"gear_set.iron_bulwark.6.unretreating_formation","display_name":"不退之阵","description":"驻足时AC+1，并免疫强制位移与倒地。","categories":["gear_set_bonus","equipment_ability"],"allowed_source_kinds":["gear_set_threshold"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"unique_by_trait","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"gear_set.iron_bulwark.8.hold_the_line","display_name":"坚守阵地","description":"1 AP预备下一次前方合格敌方攻击，为自身及附近同次受击友方提供整次保护。","categories":["gear_set_bonus","equipment_ability"],"allowed_source_kinds":["gear_set_threshold"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"unique_by_trait","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    },
+    {
+      "trait_id":"gear_set.iron_bulwark.10.last_wall","display_name":"最后一道城墙／移动要塞","description":"每战一次，以2 AP进入移动要塞300 TU，保护附近友方并周期性自动防守前方攻击。","categories":["gear_set_bonus","equipment_ability"],"allowed_source_kinds":["gear_set_threshold"],"effect_type":"equipment_ability","trigger_type":"passive","stack_policy":"unique_by_trait","charge_scope":"none","charge_reset_timing":"none","highest_roll_compare_key":"","vision_range":0,"proficiency_choice_count":0,"attribute_modifiers":[],"save_advantage_tags":[],"save_disadvantage_tags":[],"save_immunity_tags":[],"damage_resistance_entries":[],"save_bonus_entries":[],"passive_status_effects":[],"roll_value_schema":[]
+    }
+  ]
+}

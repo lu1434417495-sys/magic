@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_iron_bulwark",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_iron_bulwark_raise_guard",
+      "icon_id": "warrior_calm_shield_focus",
+      "display_name": "举铠格挡",
+      "description": "1 AP，自身。预备至下一次自身正常行动开始；自动格挡下一次实际命中的近战主直接攻击，使该伤害减半。每个正常行动周期最多成功一次。",
+      "learn_source": "innate",
+      "tags": ["equipment", "iron_bulwark_set", "defense", "prepared_guard"],
+      "combat_profile": {
+        "skill_id": "equipment_iron_bulwark_raise_guard",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": ["equipment", "iron_bulwark_set", "defense", "prepared_guard"],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [20],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_iron_bulwark_cover",
+      "icon_id": "warrior_crisis_shield_protect",
+      "display_name": "斗篷·掩护",
+      "description": "1 AP，每世界日一次。选择1格内一个其他存活友方，预备至穿戴者下一次正常行动开始；取消目标下一次实际命中的敌方直接攻击及该次命中附带的有害效果。",
+      "learn_source": "innate",
+      "tags": ["equipment", "iron_bulwark_set", "defense", "cover"],
+      "combat_profile": {
+        "skill_id": "equipment_iron_bulwark_cover",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": ["equipment", "iron_bulwark_set", "defense", "cover"],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [20],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_iron_bulwark_shield_wall",
+      "icon_id": "warrior_shield_wall_aoe",
+      "display_name": "坚守·盾墙号召",
+      "description": "2 AP，每世界日一次。施放时为3格内全部其他存活友方授予300 TU盾墙：AC+1并免疫推搡；离开范围或卸下装备后仍持续到期。",
+      "learn_source": "innate",
+      "tags": ["equipment", "iron_bulwark_set", "defense", "support", "buff"],
+      "combat_profile": {
+        "skill_id": "equipment_iron_bulwark_shield_wall",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": ["equipment", "iron_bulwark_set", "defense", "support", "buff"],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [20],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_iron_bulwark_sacrifice",
+      "icon_id": "warrior_shelter_light",
+      "display_name": "牺牲",
+      "description": "1 AP，每世界日一次。选择1格内一个其他存活友方，准备为其承担下一次正值外部父伤害包；穿戴者实际损失生命后攻击+2至下一次自身正常行动结束。",
+      "learn_source": "innate",
+      "tags": ["equipment", "iron_bulwark_set", "defense", "redirect"],
+      "combat_profile": {
+        "skill_id": "equipment_iron_bulwark_sacrifice",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": ["equipment", "iron_bulwark_set", "defense", "redirect"],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [20],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_iron_bulwark_rally",
+      "icon_id": "warrior_war_banner",
+      "display_name": "军旗·鼓舞",
+      "description": "2 AP，每世界日一次。施放时为3格内全部其他存活友方授予300 TU鼓舞：攻击检定及六类属性豁免+2；离开范围或卸下装备后仍持续到期。",
+      "learn_source": "innate",
+      "tags": ["equipment", "iron_bulwark_set", "support", "buff"],
+      "combat_profile": {
+        "skill_id": "equipment_iron_bulwark_rally",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": ["equipment", "iron_bulwark_set", "support", "buff"],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [20],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_iron_bulwark_hold_ground",
+      "icon_id": "warrior_calm_shield_focus",
+      "display_name": "坚守阵地",
+      "description": "1 AP，自身。预备至下一次自身正常行动开始；下一次来自前方的合格敌方攻击使自身主直接伤害减50%，并使2格内至多3名同次受击友方的主直接伤害减25%。成功保护后冷却120 TU。",
+      "learn_source": "innate",
+      "tags": ["equipment", "iron_bulwark_set", "gear_set", "defense", "prepared_guard"],
+      "combat_profile": {
+        "skill_id": "equipment_iron_bulwark_hold_ground",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": ["equipment", "iron_bulwark_set", "gear_set", "defense", "prepared_guard"],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [20],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_iron_bulwark_fortress_form",
+      "icon_id": "warrior_unbreakable_fortress",
+      "display_name": "移动要塞",
+      "description": "2 AP，每战一次。进入移动要塞300 TU：2格内其他友方AC+1并免疫强制位移与倒地；穿戴者每60 TU第一次合格前方攻击自动保护自身及附近同次受击友方，并获得50%暴击降级。",
+      "learn_source": "innate",
+      "tags": ["equipment", "iron_bulwark_set", "gear_set", "defense", "buff"],
+      "combat_profile": {
+        "skill_id": "equipment_iron_bulwark_fortress_form",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": ["equipment", "iron_bulwark_set", "gear_set", "defense", "buff"],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [20],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}
