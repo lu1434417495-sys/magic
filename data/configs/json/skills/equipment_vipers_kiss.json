@@ -1,0 +1,662 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_vipers_kiss",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_viper_toxin_paralysis",
+      "icon_id": "",
+      "display_name": "麻痹毒触",
+      "description": "毒爪手套装备技能。消耗1 AP，以敏捷接触相邻敌人；命中后目标进行成长体质豁免，失败麻痹30 TU。与其他混合毒和解毒共享每日三次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "poison",
+        "control",
+        "melee"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_toxin_paralysis",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "paralyzed",
+            "duration_tu": 30,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "constitution",
+            "save_dc_bonus": 2,
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "poison",
+          "control",
+          "melee"
+        ],
+        "target_selection_mode": "single_unit",
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_toxin_sleep",
+      "icon_id": "",
+      "display_name": "睡眠毒触",
+      "description": "毒爪手套装备技能。消耗1 AP，以敏捷接触相邻敌人；命中后目标进行成长体质豁免，失败睡眠120 TU，受到实际生命伤害时醒来。与其他混合毒和解毒共享每日三次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "poison",
+        "control",
+        "melee"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_toxin_sleep",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "sleeping",
+            "duration_tu": 120,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "constitution",
+            "save_dc_bonus": 2,
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "break_on_positive_damage": true
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "poison",
+          "control",
+          "melee"
+        ],
+        "target_selection_mode": "single_unit",
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_toxin_lethal",
+      "icon_id": "",
+      "display_name": "致命毒触",
+      "description": "毒爪手套装备技能。消耗1 AP，以敏捷接触相邻敌人；命中造成2D6毒伤。与其他混合毒和解毒共享每日三次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "poison",
+        "damage",
+        "melee"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_toxin_lethal",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "poison",
+            "damage_tags": [
+              "poison"
+            ],
+            "effect_categories": [
+              "poison"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "mitigation_bypass_damage_tags": [
+              "poison"
+            ],
+            "mitigation_bypass_tiers": [
+              "half"
+            ],
+            "mitigation_bypass_required_trait_id": "gear_set.vipers_kiss.10.one_with_all_venoms"
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "poison",
+          "damage",
+          "melee"
+        ],
+        "target_selection_mode": "single_unit",
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_antidote",
+      "icon_id": "",
+      "display_name": "以毒为药",
+      "description": "毒爪手套装备技能。消耗1 AP，移除自身或相邻友方的全部可驱散毒素负面状态，并恢复2D6生命。与三种混合毒共享每日三次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "poison",
+        "heal",
+        "cleanse"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_antidote",
+        "target_team_filter": "ally",
+        "range_value": 1,
+        "ap_cost": 1,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "require_applicable_recovery_target": true,
+        "effect_defs": [
+          {
+            "effect_type": "dispel_magic",
+            "payload": {},
+            "remove_harmful": true,
+            "effect_target_team_filter": "ally",
+            "dispel_required_save_tag": "poison",
+            "effect_categories": [
+              "antimagic"
+            ]
+          },
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "ally"
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "poison",
+          "heal",
+          "cleanse"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_paralysis_cloud",
+      "icon_id": "",
+      "display_name": "麻痹毒雾",
+      "description": "潜行靴装备技能。消耗2 AP，使自身1格内所有其他存活生物进行成长体质豁免，失败麻痹30 TU；可能误伤友军。每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "poison",
+        "control",
+        "area"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_paralysis_cloud",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "range_value": 0,
+        "area_pattern": "radius",
+        "area_value": 1,
+        "ap_cost": 2,
+        "attack_resolution_mode": "direct_effect",
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "paralyzed",
+            "duration_tu": 30,
+            "effect_target_team_filter": "any",
+            "exclude_source": true,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "constitution",
+            "save_dc_bonus": 2,
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "poison",
+          "control",
+          "area"
+        ],
+        "target_selection_mode": "single_coord"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_fang_bite",
+      "icon_id": "",
+      "display_name": "毒牙撕咬",
+      "description": "毒牙项链装备技能。消耗2 AP，以敏捷近战攻击相邻敌人；命中造成2D8穿刺与3D8毒伤。毒伤实际入血且目标仍存活时进行成长体质豁免，失败中毒120 TU并麻痹30 TU。每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "poison",
+        "damage",
+        "control",
+        "melee"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_fang_bite",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 2,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_pierce",
+            "damage_tags": [
+              "physical_pierce"
+            ],
+            "dice_count": 2,
+            "dice_sides": 8,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "extra_damage_segments": [
+              {
+                "damage_tag": "poison",
+                "damage_tags": [
+                  "poison"
+                ],
+                "dice_count": 3,
+                "dice_sides": 8,
+                "double_dice_on_critical": false
+              }
+            ],
+            "mitigation_bypass_damage_tags": [
+              "poison"
+            ],
+            "mitigation_bypass_tiers": [
+              "half"
+            ],
+            "mitigation_bypass_required_trait_id": "gear_set.vipers_kiss.10.one_with_all_venoms"
+          },
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "poisoned",
+            "duration_tu": 120,
+            "effect_target_team_filter": "enemy",
+            "required_actual_hp_loss_damage_tag": "poison",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "constitution",
+            "save_dc_bonus": 2,
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "additional_status_applications": [
+              {
+                "status_id": "paralyzed",
+                "duration_tu": 30
+              }
+            ]
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "poison",
+          "damage",
+          "control",
+          "melee"
+        ],
+        "target_selection_mode": "single_unit",
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_shedding",
+      "icon_id": "",
+      "display_name": "蜕皮",
+      "description": "蜕皮之戒装备技能。消耗1 AP，移除自身所有可驱散有害状态，并恢复最大生命值20%的生命；缺血或存在可净化状态时可用。每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "heal",
+        "cleanse",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_shedding",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "attack_resolution_mode": "direct_effect",
+        "require_applicable_recovery_target": true,
+        "effect_defs": [
+          {
+            "effect_type": "dispel_magic",
+            "payload": {},
+            "remove_harmful": true,
+            "effect_target_team_filter": "self",
+            "effect_categories": [
+              "antimagic"
+            ]
+          },
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "heal_max_hp_percent": 20,
+            "effect_target_team_filter": "self"
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "heal",
+          "cleanse",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_call_snakes",
+      "icon_id": "",
+      "display_name": "唤蛇",
+      "description": "蛇笛装备技能。消耗2 AP，在自身2格内合法空位召唤2D4条魔法蛇，持续180 TU，每个来源至多8条。与蛇群缠绕共享每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "summon",
+        "poison"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_call_snakes",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "summon",
+          "poison"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_snake_bind",
+      "icon_id": "",
+      "display_name": "蛇群缠绕",
+      "description": "蛇笛装备技能。消耗2 AP，使3格内敌人进行成长力量豁免；失败束缚120 TU，并在60与120 TU前各尝试挣脱，失败受到2D6毒伤。与唤蛇共享每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "poison",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_snake_bind",
+        "target_team_filter": "enemy",
+        "range_value": 3,
+        "ap_cost": 2,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "restrained",
+            "duration_tu": 120,
+            "tick_interval_tu": 60,
+            "self_save_before_timeline_tick": true,
+            "damage_tag": "poison",
+            "damage_tags": [
+              "poison"
+            ],
+            "effect_categories": [
+              "poison"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "constitution",
+            "save_dc_bonus": 2,
+            "save_ability": "strength",
+            "save_tag": "strength",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "mitigation_bypass_damage_tags": [
+              "poison"
+            ],
+            "mitigation_bypass_tiers": [
+              "half"
+            ],
+            "mitigation_bypass_required_trait_id": "gear_set.vipers_kiss.10.one_with_all_venoms"
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "poison",
+          "control"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_command_snakes",
+      "icon_id": "",
+      "display_name": "驭蛇",
+      "description": "蛇笛装备技能。消耗1 AP，指定6格内佩戴者可见的敌人，使本次召唤的存活蛇优先攻击该目标；不会追加攻击、补充行动点或提供额外感知。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "summon",
+        "command"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_command_snakes",
+        "target_team_filter": "enemy",
+        "range_value": 6,
+        "ap_cost": 1,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "summon",
+          "command"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_toxic_domain",
+      "icon_id": "",
+      "display_name": "毒蛇领域",
+      "description": "消耗2 AP，每战一次展开随身毒域。单件：半径2格、持续120 TU，敌人接触时受到1D6毒伤。8件：持续240 TU，接触及每60 TU造成2D6毒伤，体质豁免成功减半，失败中毒120 TU，域内移动点上限-1。10件：扩大至3格，并进入万毒化身，AC+2、基础近战附毒3D6，免疫阻止的敌方毒伤有50%转为治疗。各档共享一次使用机会。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "poison",
+        "domain"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_toxic_domain",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "poison",
+          "domain"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_viper_snake_bite",
+      "icon_id": "",
+      "display_name": "魔蛇撕咬",
+      "description": "魔法蛇的近战攻击。命中造成1D6+2穿刺伤害，并追加1D4毒伤。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "vipers_kiss_set",
+        "summon",
+        "poison",
+        "melee"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_viper_snake_bite",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_pierce",
+            "damage_tags": [
+              "physical_pierce"
+            ],
+            "dice_count": 1,
+            "dice_sides": 6,
+            "dice_bonus": 2,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "extra_damage_segments": [
+              {
+                "damage_tag": "poison",
+                "damage_tags": [
+                  "poison"
+                ],
+                "dice_count": 1,
+                "dice_sides": 4,
+                "double_dice_on_critical": false
+              }
+            ]
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "vipers_kiss_set",
+          "summon",
+          "poison",
+          "melee"
+        ],
+        "target_selection_mode": "single_unit",
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

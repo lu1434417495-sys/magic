@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "vipers_kiss_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "vipers_kiss_set",
+      "display_name": "蛇母遗赠·万毒归一",
+      "description": "十件世界唯一传奇装备，套装阈值为2/4/6/8/10件。",
+      "member_item_ids": [
+        "armor_vipers_kiss_head",
+        "armor_vipers_kiss_body",
+        "armor_vipers_kiss_hands",
+        "armor_vipers_kiss_feet",
+        "acc_vipers_kiss_cloak",
+        "acc_vipers_kiss_necklace",
+        "acc_vipers_kiss_ring_1",
+        "acc_vipers_kiss_ring_2",
+        "acc_vipers_kiss_trinket",
+        "acc_vipers_kiss_badge"
+      ],
+      "usage_anchor_item_id": "acc_vipers_kiss_badge",
+      "thresholds": [
+        {
+          "threshold_id": "venom_lore",
+          "required_piece_count": 2,
+          "display_name": "百毒识体",
+          "description": "毒伤减半，体质豁免+2。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.vipers_kiss.2.venom_lore"
+          ]
+        },
+        {
+          "threshold_id": "tempered_kiss",
+          "required_piece_count": 4,
+          "display_name": "淬毒之吻",
+          "description": "主动近战的基础附毒提高为1D6，每次攻击对每个目标至多一次。首个实际受到毒伤且存活的敌人，体质豁免失败则中毒120 TU。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.vipers_kiss.4.tempered_kiss"
+          ]
+        },
+        {
+          "threshold_id": "feed_on_venom",
+          "required_piece_count": 6,
+          "display_name": "乘毒而噬",
+          "description": "攻击开始时目标已中毒，则近战命中+2，并额外附加2D6毒伤；每次主动攻击对每个目标至多追加一次。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.vipers_kiss.6.feed_on_venom"
+          ]
+        },
+        {
+          "threshold_id": "mothers_mist",
+          "required_piece_count": 8,
+          "display_name": "蛇母毒雾",
+          "description": "佩戴徽章时，2 AP、每战一次展开半径2格的随身毒域，持续240 TU。接触及每60 TU造成2D6毒伤；体质豁免成功减半，失败并中毒120 TU。域内敌人移动点上限-1。",
+          "mandatory_member_item_ids": [
+            "acc_vipers_kiss_badge"
+          ],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.vipers_kiss.8.mothers_mist"
+          ]
+        },
+        {
+          "threshold_id": "one_with_all_venoms",
+          "required_piece_count": 10,
+          "display_name": "万毒之躯／万毒化身",
+          "description": "常驻免疫毒伤，本套毒伤穿透减半毒抗；基础近战附毒提高为2D6。徽章毒域扩大至3格，并进入240 TU万毒化身：AC+2，基础附毒提高为3D6。化身期间，被本套免疫阻止的敌方毒伤有50%转为治疗；每次伤害的基础治疗上限为最大生命的5%，至少10点。",
+          "mandatory_member_item_ids": [
+            "acc_vipers_kiss_badge"
+          ],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.vipers_kiss.10.one_with_all_venoms"
+          ]
+        }
+      ]
+    }
+  ]
+}

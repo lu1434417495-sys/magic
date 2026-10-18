@@ -1,0 +1,1614 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "vipers_kiss_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment.vipers_kiss_set",
+      "schema_version": 1,
+      "load_order": 95,
+      "dependencies": [],
+      "bindings": [
+        {
+          "binding_id": "binding.gear.vipers_kiss.head",
+          "trait_id": "equipment.vipers_kiss.head",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "viper_head_poison_save",
+              "replacement_group_id": "viper_head_poison_save",
+              "radius": 0,
+              "self_only": true,
+              "attack_bonus": 0,
+              "save_bonus": 2,
+              "environment_tag": "",
+              "required_status_id": "",
+              "attack_target_creature_tags": [],
+              "save_tags": [
+                "poison"
+              ]
+            }
+          ],
+          "retaliations": [
+            {
+              "reaction_id": "viper_head_retaliation",
+              "replacement_group_id": "viper_melee_retaliation",
+              "priority": 200,
+              "requires_melee_hit": true,
+              "radius": 1,
+              "target_team_filter": "enemy",
+              "damage_dice_count": 1,
+              "damage_dice_sides": 6,
+              "damage_tag": "poison",
+              "usage_key": "viper_head_retaliation",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "target_cooldown_tu": 0,
+              "mitigation_bypass_required_trait_id": "gear_set.vipers_kiss.10.one_with_all_venoms"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.body",
+          "trait_id": "equipment.vipers_kiss.body",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.vipers_kiss.body.melee_poison",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.body.melee_poison",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 4,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": false,
+                    "subtract": false,
+                    "replacement_group_id": "viper_melee_die",
+                    "replacement_priority": 10,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "require_charge_opportunity": false,
+                    "required_target_status_at_command_start": "",
+                    "require_active_command": true,
+                    "damage_source_group": "vipers_kiss"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.hands",
+          "trait_id": "equipment.vipers_kiss.hands",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.vipers_kiss.hands.unarmed_poison",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "groups": [],
+                "conditions": [
+                  {
+                    "condition_id": "condition.vipers_kiss.hands.unarmed",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "weapon_profile_kind",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "unarmed"
+                      }
+                    }
+                  }
+                ]
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.hands.unarmed_poison",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": false,
+                    "subtract": false,
+                    "replacement_group_id": "viper_melee_die",
+                    "replacement_priority": 20,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "require_charge_opportunity": false,
+                    "required_target_status_at_command_start": "",
+                    "require_active_command": true,
+                    "damage_source_group": "vipers_kiss"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.vipers_kiss.toxin_paralysis",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_toxin_paralysis",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "usage_group_id": "viper_toxin_kit",
+              "display_category": "equipment",
+              "display_priority": 110,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.vipers_kiss.toxin_sleep",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_toxin_sleep",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "usage_group_id": "viper_toxin_kit",
+              "display_category": "equipment",
+              "display_priority": 111,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.vipers_kiss.toxin_lethal",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_toxin_lethal",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "usage_group_id": "viper_toxin_kit",
+              "display_category": "equipment",
+              "display_priority": 112,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.vipers_kiss.antidote",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_antidote",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "usage_group_id": "viper_toxin_kit",
+              "display_category": "equipment",
+              "display_priority": 113,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "viper.hands.sleight",
+              "kind": "ability_check_bonus",
+              "check_kind": "sleight_of_hand",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": "viper_sleight"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.feet",
+          "trait_id": "equipment.vipers_kiss.feet",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.vipers_kiss.paralysis_cloud",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_paralysis_cloud",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "",
+              "display_category": "equipment",
+              "display_priority": 120,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "viper.feet.stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": "viper_stealth"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.cloak",
+          "trait_id": "equipment.vipers_kiss.cloak",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "retaliations": [
+            {
+              "reaction_id": "viper_cloak_retaliation",
+              "replacement_group_id": "viper_melee_retaliation",
+              "priority": 100,
+              "requires_melee_hit": true,
+              "radius": 1,
+              "target_team_filter": "enemy",
+              "damage_dice_count": 1,
+              "damage_dice_sides": 4,
+              "damage_tag": "poison",
+              "usage_key": "",
+              "usage_period_kind": "",
+              "max_uses_per_period": 0,
+              "target_cooldown_tu": 60,
+              "mitigation_bypass_required_trait_id": "gear_set.vipers_kiss.10.one_with_all_venoms"
+            }
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "viper.cloak.stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 2,
+              "environment_tag": "",
+              "replacement_group_id": "viper_stealth"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.necklace",
+          "trait_id": "equipment.vipers_kiss.necklace",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.vipers_kiss.fang_bite",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_fang_bite",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "",
+              "display_category": "equipment",
+              "display_priority": 130,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "viper.necklace.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": "viper_necklace_nature"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.ring_1",
+          "trait_id": "equipment.vipers_kiss.ring_1",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "viper.ring1.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2,
+              "environment_tag": "",
+              "replacement_group_id": "viper_perception"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.ring_2",
+          "trait_id": "equipment.vipers_kiss.ring_2",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.vipers_kiss.shedding",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_shedding",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "",
+              "display_category": "equipment",
+              "display_priority": 140,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.trinket",
+          "trait_id": "equipment.vipers_kiss.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.vipers_kiss.call_snakes",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.vipers_kiss.call_snakes_skill",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "equipment_viper_call_snakes"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.call_snakes",
+                  "kind": "summon_units",
+                  "payload": {
+                    "anchor_selector": "source",
+                    "state_key": "viper_snakes",
+                    "count_dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 4,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "max_living_units": 8,
+                    "duration_tu": 180,
+                    "spawn_radius": 2,
+                    "unit_id_prefix": "viper_snake",
+                    "unit_display_name": "魔法蛇",
+                    "body_size_category": "tiny",
+                    "control_mode": "ai",
+                    "ai_brain_id": "viper_summoned_snake",
+                    "ai_state_id": "combat",
+                    "cognition_kind": "instinctive",
+                    "hp_max": 10,
+                    "armor_class": 12,
+                    "attack_bonus": 4,
+                    "base_attack_bonus": 4,
+                    "action_points": 1,
+                    "move_points": 3,
+                    "known_active_skill_ids": [
+                      "equipment_viper_snake_bite"
+                    ],
+                    "natural_weapon_profile_type_id": "snake_fang",
+                    "natural_weapon_damage_tag": "physical_pierce",
+                    "natural_weapon_attack_range": 1,
+                    "natural_weapon_damage_dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 2,
+                      "preview_policy": ""
+                    },
+                    "natural_weapon_family": "natural",
+                    "creature_type_tags": [
+                      "beast",
+                      "summoned"
+                    ],
+                    "movement_tags": []
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.vipers_kiss.command_snakes",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.vipers_kiss.command_snakes_skill",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "equipment_viper_command_snakes"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.command_snakes",
+                  "kind": "command_summoned_units",
+                  "payload": {
+                    "source_binding_id": "binding.gear.vipers_kiss.trinket",
+                    "state_key": "viper_snakes",
+                    "target_selector": "skill_target",
+                    "maximum_target_range": 6,
+                    "requires_source_los": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.vipers_kiss.call_snakes",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_call_snakes",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "viper_snake_flute",
+              "display_category": "equipment",
+              "display_priority": 150,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.vipers_kiss.snake_bind",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_snake_bind",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "viper_snake_flute",
+              "display_category": "equipment",
+              "display_priority": 151,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.vipers_kiss.command_snakes",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_command_snakes",
+              "skill_level": 1,
+              "usage_period_kind": "",
+              "max_uses_per_period": 0,
+              "usage_group_id": "",
+              "display_category": "equipment",
+              "display_priority": 152,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.badge",
+          "trait_id": "equipment.vipers_kiss.badge",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [
+            {
+              "aura_id": "viper.badge.poison_half",
+              "radius": 2,
+              "target_team_filter": "ally",
+              "damage_tag": "poison",
+              "mitigation_tier": "half",
+              "label": "毒素抗性光环"
+            }
+          ],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.vipers_kiss.toxic_domain",
+              "granted_kind": "skill",
+              "skill_id": "equipment_viper_toxic_domain",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "viper_toxic_domain",
+              "display_category": "equipment",
+              "display_priority": 160,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "viper.badge.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 1,
+              "environment_tag": "",
+              "replacement_group_id": "viper_badge_nature"
+            },
+            {
+              "modifier_id": "viper.badge.stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 1,
+              "environment_tag": "",
+              "replacement_group_id": "viper_stealth"
+            }
+          ],
+          "moving_areas": [
+            {
+              "area_id": "viper.domain.base",
+              "activation_skill_id": "equipment_viper_toxic_domain",
+              "required_trait_id": "",
+              "required_status_id": "",
+              "activated_source_status_id": "",
+              "replacement_group_id": "viper_toxic_domain_area",
+              "priority": 100,
+              "radius": 2,
+              "duration_tu": 120,
+              "contact_interval_tu": 120,
+              "target_team_filter": "enemy",
+              "damage_dice_count": 1,
+              "damage_dice_sides": 6,
+              "damage_tag": "poison",
+              "requires_save": false,
+              "save_ability": "",
+              "save_tag": "",
+              "save_dc_mode": "",
+              "save_dc_source_ability": "",
+              "save_dc_bonus": 0,
+              "half_damage_on_save_success": false,
+              "ignore_half_resistance": false,
+              "save_failure_status_id": "",
+              "save_failure_status_duration_tu": 0,
+              "movement_capacity_delta": 0,
+              "source_armor_class_bonus": 0
+            },
+            {
+              "area_id": "viper.domain.mist",
+              "activation_skill_id": "equipment_viper_toxic_domain",
+              "required_trait_id": "gear_set.vipers_kiss.8.mothers_mist",
+              "required_status_id": "",
+              "activated_source_status_id": "",
+              "replacement_group_id": "viper_toxic_domain_area",
+              "priority": 200,
+              "radius": 2,
+              "duration_tu": 240,
+              "contact_interval_tu": 60,
+              "target_team_filter": "enemy",
+              "damage_dice_count": 2,
+              "damage_dice_sides": 6,
+              "damage_tag": "poison",
+              "requires_save": true,
+              "save_ability": "constitution",
+              "save_tag": "poison",
+              "save_dc_mode": "caster_spell",
+              "save_dc_source_ability": "constitution",
+              "save_dc_bonus": 2,
+              "half_damage_on_save_success": true,
+              "ignore_half_resistance": false,
+              "save_failure_status_id": "poisoned",
+              "save_failure_status_duration_tu": 120,
+              "movement_capacity_delta": -1,
+              "source_armor_class_bonus": 0
+            },
+            {
+              "area_id": "viper.domain.avatar",
+              "activation_skill_id": "equipment_viper_toxic_domain",
+              "required_trait_id": "gear_set.vipers_kiss.10.one_with_all_venoms",
+              "required_status_id": "",
+              "activated_source_status_id": "viper_venom_avatar",
+              "replacement_group_id": "viper_toxic_domain_area",
+              "priority": 300,
+              "radius": 3,
+              "duration_tu": 240,
+              "contact_interval_tu": 60,
+              "target_team_filter": "enemy",
+              "damage_dice_count": 2,
+              "damage_dice_sides": 6,
+              "damage_tag": "poison",
+              "requires_save": true,
+              "save_ability": "constitution",
+              "save_tag": "poison",
+              "save_dc_mode": "caster_spell",
+              "save_dc_source_ability": "constitution",
+              "save_dc_bonus": 2,
+              "half_damage_on_save_success": true,
+              "ignore_half_resistance": true,
+              "save_failure_status_id": "poisoned",
+              "save_failure_status_duration_tu": 120,
+              "movement_capacity_delta": -1,
+              "source_armor_class_bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.set4",
+          "trait_id": "gear_set.vipers_kiss.4.tempered_kiss",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.vipers_kiss.set4.melee_poison",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.set4.melee_poison",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": false,
+                    "subtract": false,
+                    "replacement_group_id": "viper_melee_die",
+                    "replacement_priority": 30,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "require_charge_opportunity": false,
+                    "required_target_status_at_command_start": "",
+                    "require_active_command": true,
+                    "damage_source_group": "vipers_kiss"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.vipers_kiss.set4.poisoned",
+              "trigger": "on_qualified_command_damage",
+              "timing": "after_damage",
+              "priority": 100,
+              "once_scope": "root_command",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "groups": [],
+                "conditions": [
+                  {
+                    "condition_id": "condition.vipers_kiss.set4.poison_damage_tag",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "damage_tag",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "poison"
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.vipers_kiss.set4.positive_original_hp_damage",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "original_type_hp_damage",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "gt",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "int",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ]
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.set4.poisoned",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "status_id": "poisoned",
+                    "duration_turns": 0,
+                    "duration_tu": 120,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "中毒",
+                    "attack_roll_penalty": -2,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 0,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": true,
+                    "undispellable": false,
+                    "dispellable_magic": false,
+                    "dispellable_harmful_magic": true,
+                    "dispellable_beneficial_magic": false,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "constitution",
+                    "save_tag": "poison",
+                    "apply_on_save_failure": true,
+                    "save_dc_mode": "caster_spell",
+                    "save_dc_source_ability": "constitution",
+                    "save_dc_bonus": 2
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.set6",
+          "trait_id": "gear_set.vipers_kiss.6.feed_on_venom",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.vipers_kiss.set6.poisoned_prey_hit",
+              "trigger": "on_hit",
+              "timing": "before_hit",
+              "priority": 100,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.6.poisoned_prey_hit",
+                  "kind": "attack_roll_bonus",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "bonus": 2,
+                    "attribute_modifier_id": "",
+                    "stack_mode": "max",
+                    "label": "乘毒而噬",
+                    "require_weapon_damage": false,
+                    "required_target_status_at_command_start": "poisoned",
+                    "require_active_command": true,
+                    "melee_only": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.vipers_kiss.set6.poisoned_prey_damage",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.set6.poisoned_prey_damage",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": false,
+                    "subtract": false,
+                    "replacement_group_id": "viper_poisoned_prey_die",
+                    "replacement_priority": 40,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "require_charge_opportunity": false,
+                    "required_target_status_at_command_start": "poisoned",
+                    "require_active_command": true,
+                    "damage_source_group": "vipers_kiss"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": []
+        },
+        {
+          "binding_id": "binding.gear.vipers_kiss.set10",
+          "trait_id": "gear_set.vipers_kiss.10.one_with_all_venoms",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.vipers_kiss.set10.poison_immune",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 300,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.set10.poison_immune",
+                  "kind": "grant_mitigation_tier",
+                  "payload": {
+                    "target_selector": "holder",
+                    "mitigation_tier": "immune",
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "label": "万毒之躯"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.vipers_kiss.set10.base_poison",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 200,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.set10.melee_poison",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": false,
+                    "subtract": false,
+                    "replacement_group_id": "viper_melee_die",
+                    "replacement_priority": 50,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_tiers": [
+                      "half"
+                    ],
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "require_charge_opportunity": false,
+                    "required_target_status_at_command_start": "",
+                    "require_active_command": true,
+                    "damage_source_group": "vipers_kiss"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.vipers_kiss.set10.avatar_poison",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 300,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.set10.avatar_melee_poison",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 3,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": false,
+                    "subtract": false,
+                    "replacement_group_id": "viper_melee_die",
+                    "replacement_priority": 60,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_tiers": [
+                      "half"
+                    ],
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "require_charge_opportunity": false,
+                    "required_target_status_at_command_start": "",
+                    "require_active_command": true,
+                    "damage_source_group": "vipers_kiss"
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "negate": false,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.vipers_kiss.avatar",
+                        "kind": "has_status",
+                        "payload": {
+                          "subject": "source",
+                          "status_id": "viper_venom_avatar"
+                        }
+                      }
+                    ],
+                    "groups": []
+                  },
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.vipers_kiss.set10.poisoned_prey_damage",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 200,
+              "once_scope": "",
+              "cooldown_tu": 0,
+              "radius": 0,
+              "target_team_filter": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.vipers_kiss.set10.poisoned_prey_damage",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "require_weapon_damage": false,
+                    "subtract": false,
+                    "replacement_group_id": "viper_poisoned_prey_die",
+                    "replacement_priority": 50,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_damage_tags": [
+                      "poison"
+                    ],
+                    "mitigation_bypass_tiers": [
+                      "half"
+                    ],
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "require_charge_opportunity": false,
+                    "required_target_status_at_command_start": "poisoned",
+                    "require_active_command": true,
+                    "damage_source_group": "vipers_kiss"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "immunity_recoveries": [
+            {
+              "recovery_id": "viper_immunity_recovery",
+              "damage_tag": "poison",
+              "required_status_id": "viper_venom_avatar",
+              "immunity_binding_ids": [
+                "binding.gear.vipers_kiss.set10"
+              ],
+              "multiplier_percent": 50,
+              "cap_kind": "maximum_hp_percent",
+              "max_amount": 0,
+              "max_hp_percent_basis_points": 500,
+              "minimum_cap": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
