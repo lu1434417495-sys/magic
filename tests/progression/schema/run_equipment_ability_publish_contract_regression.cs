@@ -350,8 +350,16 @@ public partial class run_equipment_ability_publish_contract_regression : Lifecyc
         AssertSingleViolation("outcome add_damage_dice on hit", ReactionPack(Reaction("on_hit", "after_hit",
             new[] { Heal("action.heal") }, outcome: OutcomeTable(AddDamageDice("action.outcome.dice")))),
             EquipmentAbilityPureContractValidator.ActionLaneUnsupported, $"{ReactionPointer}/outcome_table/entries/0/actions/0/kind");
-        AssertValid("outcome add_damage_dice on unit entry", ReactionPack(Reaction("on_unit_enter_radius", "after_unit_enter",
+        // Unit entry has no damage roll; its after-hit result dice would never become damage.
+        AssertSingleViolation("add_damage_dice on unit entry", ReactionPack(Reaction("on_unit_enter_radius", "after_unit_enter",
+            new[] { AddDamageDice("action.dice") }, radius: 2, teamFilter: "enemy")),
+            EquipmentAbilityPureContractValidator.ActionLaneUnsupported, $"{ReactionPointer}/actions/0/kind");
+        AssertSingleViolation("outcome add_damage_dice on unit entry", ReactionPack(Reaction("on_unit_enter_radius", "after_unit_enter",
             new[] { Heal("action.heal") }, outcome: OutcomeTable(AddDamageDice("action.outcome.dice")),
+            radius: 2, teamFilter: "enemy")),
+            EquipmentAbilityPureContractValidator.ActionLaneUnsupported, $"{ReactionPointer}/outcome_table/entries/0/actions/0/kind");
+        AssertValid("outcome heal on unit entry", ReactionPack(Reaction("on_unit_enter_radius", "after_unit_enter",
+            new[] { Heal("action.heal") }, outcome: OutcomeTable(Heal("action.outcome.heal")),
             radius: 2, teamFilter: "enemy")));
         AssertSingleViolation("before-hit reaction roll gate", ReactionPack(Reaction("on_hit", "before_hit",
             new[] { CriticalOverride("action.critical") }, gate: ValidGate())),

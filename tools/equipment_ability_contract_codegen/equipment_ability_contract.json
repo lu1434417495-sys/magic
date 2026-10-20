@@ -897,7 +897,7 @@
     {
       "order": 9,
       "lane_id": "hit.on_hit",
-      "note": "Shared runner, Hit policy. ApplyDamageDiceActions is false for the three attack callers, so add_damage_dice runs here only on unit entry.",
+      "note": "Shared runner, Hit policy. No caller turns after-hit result dice into damage, so add_damage_dice is in no hit lane; on_hit/after_hit bonus dice are read by hit_bonus_damage_query.",
       "trigger": "on_hit",
       "timing": "after_hit",
       "action_kinds": [
@@ -958,6 +958,7 @@
     {
       "order": 12,
       "lane_id": "hit.unit_enter_radius",
+      "note": "Unit entry has no damage roll to extend; the runtime would only append add_damage_dice to a discarded after-hit result, so it is not admitted. Direct damage uses deal_damage.",
       "trigger": "on_unit_enter_radius",
       "timing": "after_unit_enter",
       "action_kinds": [
@@ -965,7 +966,7 @@
         "mark_target", "apply_status", "trigger_skill",
         "apply_battle_terrain_effect_after_check", "apply_edge_feature",
         "modify_ability_state", "modify_action_points", "clear_status",
-        "consume_status_stacks", "add_damage_dice"
+        "consume_status_stacks"
       ],
       "reaction_roll_gate": true,
       "action_roll_gate": true,
