@@ -20,6 +20,10 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
         "binding.test.charge_opportunity_dice";
     private static readonly StringName HigherPriorityBindingId =
         "binding.test.higher_priority_dice";
+    private static readonly StringName FlatThreeBindingId =
+        "binding.test.flat_three_dice";
+    private static readonly StringName HitFlatThreeBindingId =
+        "binding.test.hit_flat_three_dice";
     private readonly TestHarness _test = new();
 
     public override void _Initialize()
@@ -44,6 +48,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
             TestOncePerCommandTargetReservation();
             TestChargeOpportunityConsumptionAndTargetOwnership();
             TestExecutePreviewAiParity();
+            TestCanonicalWeaponDamageCountsEquipmentDiceOnce();
         }
         catch (Exception exception)
         {
@@ -638,6 +643,75 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
             18,
             "melee hit total should be power 4 + weapon 1D6(max 6) + 2D4(max 8) = 18."
         );
+    }
+
+    private void TestCanonicalWeaponDamageCountsEquipmentDiceOnce()
+    {
+        // on_damage_roll dice only reach the damage query; on_hit/after_hit dice are collected by
+        // the same query and must not be applied again when the real after-hit reaction sink runs.
+        AssertEquipmentDiceCountedOnce(FlatThreeBindingId, "damage_roll", wireReactionSink: false);
+        AssertEquipmentDiceCountedOnce(HitFlatThreeBindingId, "after_hit", wireReactionSink: true);
+    }
+
+    private void AssertEquipmentDiceCountedOnce(StringName bindingId, string label, bool wireReactionSink)
+    {
+        using DiceFixture fixture = DiceFixture.Create();
+        using var resolver = new FixedRollDamageResolver();
+        BattleEquipmentAbilityRuntimeService equipmentRuntime =
+            fixture.Runtime.GetEquipmentAbilityRuntimeService();
+        resolver.SetEquipmentAbilityPorts(
+            equipmentRuntime.DamageQuery,
+            reactionSink: wireReactionSink ? equipmentRuntime : null
+        );
+        fixture.Attach(fixture.Wielder, $"canonical_once_{label}", bindingId);
+        fixture.Wielder.SetUnarmedWeaponProjectionTyped(
+            "physical_slash",
+            new WeaponDice
+            {
+                dice_count = 1,
+                dice_sides = 1,
+                flat_bonus = 0,
+            },
+            1
+        );
+        fixture.Target.SetCurrentHp(20);
+
+        AttackEffectResolutionResult result = resolver.ResolveAttackEffects(
+            fixture.Wielder,
+            fixture.Target,
+            new[] { BuildWeaponEffect(power: 0) },
+            default,
+            new AttackContext
+            {
+                BattleState = fixture.State,
+                SkillId = "test_direct_effect_dice",
+                ForceHitNoCrit = true,
+                DamageOriginKind = BattleDamageOriginKind.MainDirectEffect,
+            }
+        );
+
+        _test.True(result.AttackSuccess, $"{label}: the forced hit should land.");
+        _test.Eq(result.DamageEvents.Length, 1, $"{label}: exactly one main damage event should exist.");
+        DamageEventResult damageEvent = result.DamageEvents[0];
+        _test.True(!damageEvent.CriticalHit, $"{label}: the hit must not be a critical hit.");
+        _test.Eq(damageEvent.WeaponDamageDice.Total, 1, $"{label}: the weapon 1D1 should contribute 1.");
+        // DamageDiceRollDetail.Total holds the dice part only; the flat part is Bonus.
+        _test.Eq(
+            damageEvent.BonusDamageDice.Total + damageEvent.BonusDamageDice.Bonus,
+            3,
+            $"{label}: the equipment 1D1+2 bonus dice should be counted once as 3 (dice 1 + flat 2)."
+        );
+        _test.Eq(damageEvent.BonusDamageDice.Total, 1, $"{label}: the equipment 1D1 dice part should be 1.");
+        _test.Eq(damageEvent.BonusDamageDice.Bonus, 2, $"{label}: the equipment flat part should be 2.");
+        _test.Eq(result.Damage, 4, $"{label}: total damage should be 1 weapon + 3 equipment dice.");
+        _test.Eq(fixture.Target.GetCurrentHp(), 16, $"{label}: target HP should drop from 20 to 16.");
+        int equipmentSegments = 0;
+        foreach (DamageEventResult segment in result.DamageEvents)
+        {
+            if (segment.BonusDamageDice.Total > 0)
+                equipmentSegments++;
+        }
+        _test.Eq(equipmentSegments, 1, $"{label}: no second equipment bonus-damage segment may exist.");
     }
 
     private void TestOncePerCommandTargetReservation()
@@ -1264,6 +1338,20 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                     chargeRangeBonus: 2,
                     replacementPriority: 20
                 ),
+                [FlatThreeBindingId] = BuildPerEffectBinding(
+                    FlatThreeBindingId,
+                    "action.flat_three_dice",
+                    diceSides: 1,
+                    flatBonus: 2
+                ),
+                [HitFlatThreeBindingId] = BuildPerEffectBinding(
+                    HitFlatThreeBindingId,
+                    "action.hit_flat_three_dice",
+                    diceSides: 1,
+                    flatBonus: 2,
+                    trigger: EquipmentAbilityTriggerKind.OnHit,
+                    timing: EquipmentAbilityTimingKind.AfterHit
+                ),
                 [HigherPriorityBindingId] = BuildPerEffectBinding(
                     HigherPriorityBindingId,
                     "action.higher_priority",
@@ -1356,7 +1444,10 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
             bool requireChargeOpportunity = false,
             int chargeRangeBonus = 0,
             int diceSides = 4,
-            int replacementPriority = 0
+            int replacementPriority = 0,
+            int flatBonus = 0,
+            EquipmentAbilityTriggerKind trigger = EquipmentAbilityTriggerKind.OnDamageRoll,
+            EquipmentAbilityTimingKind timing = EquipmentAbilityTimingKind.BeforeDamage
         )
         {
             return new EquipmentAbilityBindingDefinition
@@ -1369,8 +1460,8 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                     new EquipmentAbilityReactionDefinition
                     {
                         ReactionId = "reaction.per_effect_dice",
-                        Trigger = EquipmentAbilityTriggerKind.OnDamageRoll,
-                        Timing = EquipmentAbilityTimingKind.BeforeDamage,
+                        Trigger = trigger,
+                        Timing = timing,
                         Actions = new[]
                         {
                             new EquipmentAbilityActionDefinition
@@ -1392,6 +1483,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
                                     ReplacementPriority = replacementPriority,
                                     Dice = new DiceExpressionDefinition
                                     {
+                                        FlatBonus = flatBonus,
                                         Terms = new[]
                                         {
                                             new DiceExpressionTermDefinition

@@ -45,6 +45,7 @@ public partial class run_bonecrusher_weapon_ability_regression : LifecycleTestSc
             TestBonecrusherProjectsRealContentOntoBattleUnitAndClearsOnUnequip();
             TestArmorCrushingBlowHalvesArmorShieldAndNaturalArmorForThisAttackOnly();
             TestBoneShatterAddsBluntDamageAgainstUndeadAndConstructsOnly();
+            TestBoneShatterCommandPreviewReportsBaseAndConditionalDiceRange();
             TestAftershockFractureStacksDamageAndConsumesStacksAtThree();
             TestAftershockFractureAppliesActionProgressSlowWhenTargetHasNoAp();
             RequestTestExit(_test.Finish("Bonecrusher weapon ability regression"));
@@ -271,6 +272,44 @@ public partial class run_bonecrusher_weapon_ability_regression : LifecycleTestSc
             8,
             "碎骨者命中普通人形目标时只应造成武器 1D12+3。"
         );
+    }
+
+    private void TestBoneShatterCommandPreviewReportsBaseAndConditionalDiceRange()
+    {
+        (string TargetTag, string Label, int ExpectedMin, int ExpectedMax)[] cases =
+        {
+            ("undead", "undead", 6, 31),
+            ("humanoid", "humanoid", 4, 15),
+        };
+        foreach ((string targetTag, string label, int expectedMin, int expectedMax) in cases)
+        {
+            using BonecrusherFixture fixture = BonecrusherFixture.Build(new GArray { 5, 2, 3 });
+            BattleUnitState attacker = fixture.BuildBonecrusherUnit($"preview_{label}");
+            BattleUnitState target = BuildTarget($"preview_{label}_target", new Vector2I(1, 0), targetTag, hp: 120);
+            WeaponAbilityCommandTestSupport.PrimeBasicAttack(attacker);
+            BattleState state = WeaponAbilityCommandTestSupport.BuildFlatState(
+                $"bonecrusher_preview_{label}",
+                attacker,
+                target
+            );
+            fixture.Runtime.SetupStateForTests(state);
+
+            BattlePreview preview = fixture.Runtime.PreviewCommand(
+                WeaponAbilityCommandTestSupport.BuildBasicAttackCommand(attacker, target)
+            );
+            _test.True(preview?.allowed == true, $"{label} command preview should be allowed.");
+            _test.Eq(
+                preview?.DamagePreviewTyped?.MinDamage ?? -1,
+                expectedMin,
+                $"{label} command preview min damage should be {expectedMin}."
+            );
+            _test.Eq(
+                preview?.DamagePreviewTyped?.MaxDamage ?? -1,
+                expectedMax,
+                $"{label} command preview max damage should be {expectedMax}."
+            );
+            _test.Eq(target.GetCurrentHp(), 120, $"{label} command preview must not change canonical HP.");
+        }
     }
 
     private void TestAftershockFractureStacksDamageAndConsumesStacksAtThree()

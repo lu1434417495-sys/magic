@@ -18,6 +18,10 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
         "gear_set_phoenix_rebirth_solar_rebirth";
     private static readonly StringName SolarBindingId =
         "binding.gear_set.phoenix_rebirth.10.solar_rebirth";
+    private static readonly StringName GauntletFireStrikeSkillId =
+        "equipment_phoenix_rebirth_gauntlet_fire_strike";
+    private static readonly StringName GauntletBindingId =
+        "binding.phoenix_rebirth.gauntlet.flames";
 
     private readonly TestHarness _test = new();
 
@@ -34,6 +38,7 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
             TestQueryUsesEquipmentGrantedSkillLevel();
             TestDecisionUsesAvailabilityAndCanonicalPreview();
             TestFormalPhoenixMixedSkillsGenerateCanonicalCommandsWithoutMutation();
+            TestPhoenixGauntletGrantedSkillCandidateFollowsMainHandAvailability();
             RequestTestExit(_test.Finish("Battle AI equipment-granted skill regression"));
         }
         catch (Exception exception)
@@ -395,6 +400,92 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
             solarDecision?.ClearOwnedRuntimeReferences();
             context.ClearRuntimeBindings();
             fixture.Runtime._runtime_services.ClearRuntimeBindings();
+        }
+    }
+
+    private void TestPhoenixGauntletGrantedSkillCandidateFollowsMainHandAvailability()
+    {
+        foreach (bool mainHandOccupied in new[] { false, true })
+        {
+            string label = mainHandOccupied ? "main hand occupied" : "main hand empty";
+            using PhoenixGauntletAiFixture fixture = PhoenixGauntletAiFixture.Build(mainHandOccupied);
+            var action = new UseUnitSkillActionDefinition(
+                "formal_phoenix_gauntlet_action",
+                "fixture",
+                BattleAiActionIntent.Offense,
+                new[] { GauntletFireStrikeSkillId },
+                "nearest_enemy",
+                1,
+                0,
+                false,
+                0,
+                1,
+                EnemyAiDistanceReferences.ToStringName(EnemyAiDistanceReference.TargetUnit)
+            );
+            var context = new BattleAiContext();
+            BattleAiDecision decision = null;
+            try
+            {
+                context.ResetForDecision(
+                    fixture.State,
+                    fixture.Actor,
+                    fixture.Runtime.GetGridService(),
+                    actionPlan: null,
+                    fixture.Snapshot.Skills,
+                    traceEnabled: true,
+                    skillCatalog: null,
+                    barrierProfileDefinitions: fixture.Snapshot.BarrierProfiles,
+                    equipmentAbilityBindings: fixture.Snapshot.EquipmentAbilityBindings,
+                    itemDefinitions: fixture.Snapshot.Items
+                );
+                fixture.Runtime._bind_ai_helper_services_for_decision(fixture.Actor, context);
+                int canonicalPreviewCallCount = 0;
+                context.preview_command_callback = command =>
+                {
+                    canonicalPreviewCallCount += 1;
+                    return fixture.Runtime.PreviewCommand(command);
+                };
+
+                decision = new BattleAiUnitSkillCandidateEvaluator().Evaluate(action, context);
+                if (!mainHandOccupied)
+                {
+                    _test.True(
+                        decision?.command != null,
+                        $"{label}: the granted gauntlet skill should produce a candidate. {FormatActionTraces(context)}"
+                    );
+                    _test.Eq(
+                        decision?.command?.skill_id ?? new StringName(""),
+                        GauntletFireStrikeSkillId,
+                        $"{label}: the candidate should carry the granted skill id."
+                    );
+                    _test.True(
+                        !BattleRuntimeModule.IsEmpty(decision?.command?.skill_entry_id ?? ""),
+                        $"{label}: the candidate should keep the concrete grant entry id."
+                    );
+                    _test.True(
+                        canonicalPreviewCallCount >= 1,
+                        $"{label}: the candidate must go through the canonical preview."
+                    );
+                }
+                else
+                {
+                    _test.True(
+                        decision == null,
+                        $"{label}: the disabled granted skill must not produce a candidate."
+                    );
+                    _test.Eq(
+                        canonicalPreviewCallCount,
+                        0,
+                        $"{label}: availability must reject the entry before any canonical preview."
+                    );
+                }
+            }
+            finally
+            {
+                decision?.ClearOwnedRuntimeReferences();
+                context.ClearRuntimeBindings();
+                fixture.Runtime._runtime_services.ClearRuntimeBindings();
+            }
         }
     }
 
@@ -874,6 +965,139 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
                 StateId,
                 new[] { stateDefinition }
             );
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            BattleTestFixture.DisposeBattleFixture(Runtime, State);
+        }
+    }
+
+    private sealed class PhoenixGauntletAiFixture : IDisposable
+    {
+        private bool _disposed;
+
+        private PhoenixGauntletAiFixture(
+            ContentSnapshot snapshot,
+            BattleRuntimeModule runtime,
+            BattleState state,
+            BattleUnitState actor
+        )
+        {
+            Snapshot = snapshot;
+            Runtime = runtime;
+            State = state;
+            Actor = actor;
+        }
+
+        internal ContentSnapshot Snapshot { get; }
+        internal BattleRuntimeModule Runtime { get; }
+        internal BattleState State { get; }
+        internal BattleUnitState Actor { get; }
+
+        internal static PhoenixGauntletAiFixture Build(bool mainHandOccupied)
+        {
+            ContentSnapshot snapshot = GameSessionTestFactory.GetProcessSnapshot();
+            BattleRuntimeModule runtime = null;
+            BattleState state = null;
+            try
+            {
+                BattleUnitState actor = BuildUnit(
+                    "formal_phoenix_gauntlet_actor",
+                    "enemy",
+                    new Vector2I(3, 3)
+                );
+                actor.control_mode = "ai";
+                actor.attribute_snapshot.SetValue(AttributeService.HP_MAX, 100);
+                actor.SetCombatResources(
+                    hp: 100,
+                    mp: 30,
+                    stamina: 30,
+                    aura: 0,
+                    ap: 3,
+                    movePoints: 4
+                );
+                actor.SetUnarmedWeaponProjectionTyped();
+                var equipment = new EquipmentState();
+                equipment.SetEquippedEntry(
+                    "hands",
+                    "armor_phoenix_rebirth_hands",
+                    new[] { new StringName("hands") },
+                    EquipmentInstanceState.CreateInstance(
+                        "armor_phoenix_rebirth_hands",
+                        "eq_formal_phoenix_gauntlet"
+                    )
+                );
+                if (mainHandOccupied)
+                {
+                    equipment.SetEquippedEntry(
+                        "main_hand",
+                        "raider_greataxe",
+                        new[] { new StringName("main_hand") },
+                        EquipmentInstanceState.CreateInstance(
+                            "raider_greataxe",
+                            "eq_formal_phoenix_gauntlet_main_hand"
+                        )
+                    );
+                }
+                actor.SetEquipmentView(equipment);
+                actor.ReplaceEquipmentAbilityProjectionTyped(
+                    new BattleEquipmentAbilitySourceState[]
+                    {
+                        new()
+                        {
+                            EffectiveInstanceKey = "formal_phoenix_gauntlet_source",
+                            EquipmentDefId = "armor_phoenix_rebirth_hands",
+                            SourceEquipmentInstanceId = "eq_formal_phoenix_gauntlet",
+                            SourceKind = EquipmentAbilitySourceKind.PlayerPersistentEquipment,
+                            AbilityIds = new List<StringName> { GauntletBindingId },
+                        },
+                    },
+                    Array.Empty<BattleTemporalProgressModifierState>()
+                );
+
+                BattleUnitState enemy = BuildUnit(
+                    "formal_phoenix_gauntlet_enemy",
+                    "player",
+                    new Vector2I(4, 3)
+                );
+                enemy.attribute_snapshot.SetValue(AttributeService.HP_MAX, 100);
+                enemy.SetCurrentHp(100);
+
+                state = BattleTestFixture.BuildFlatState(
+                    "formal_phoenix_gauntlet_ai",
+                    new Vector2I(7, 7)
+                );
+                state.terrain_profile_id = "default";
+                state.ReplaceEnvironmentSnapshot(
+                    BattleEnvironmentSnapshot.FromBattleStartContext(
+                        new GDictionary { ["world_step"] = 0 }
+                    )
+                );
+                BattleTestFixture.InstallUnits(state, new[] { enemy }, new[] { actor });
+                state.PhaseKind = BattlePhaseKind.UnitActing;
+                state.active_unit_id = actor.unit_id;
+
+                runtime = new BattleRuntimeModule();
+                runtime.setup(
+                    null,
+                    snapshot.Skills,
+                    item_defs: snapshot.Items,
+                    trait_defs: snapshot.Traits,
+                    equipment_ability_bindings: snapshot.EquipmentAbilityBindings,
+                    barrier_profile_definitions: snapshot.BarrierProfiles
+                );
+                runtime.SetupStateForTests(state);
+                return new PhoenixGauntletAiFixture(snapshot, runtime, state, actor);
+            }
+            catch
+            {
+                BattleTestFixture.DisposeBattleFixture(runtime, state);
+                throw;
+            }
         }
 
         public void Dispose()

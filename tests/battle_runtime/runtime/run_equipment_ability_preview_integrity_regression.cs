@@ -38,6 +38,8 @@ public partial class run_equipment_ability_preview_integrity_regression
             TestDeadConsumeOnSuccessLaneCanRetryOnNextEffect();
             TestGrantedSkillPreviewProjectsPostUseWithoutCanonicalMutation();
             TestFinalizedPreviewDoesNotRollAndReportsUnsupportedSkills();
+            TestRepeatedFinalizedPreviewIsIdenticalAndLeavesCanonicalStateUnchanged();
+            TestFinalizedPreviewDoesNotConsumeGenericGateQueueBeforeFormalExecution();
             TestSaveBranchesKeepFatalActionsConditionalAndObservable();
             TestSaveBranchesThatBothKillMergeFatalSurfaceOnce();
             TestAiUsesMonthlyFatalProbabilityForEnemyAndFriendlyDamage();
@@ -761,6 +763,157 @@ public partial class run_equipment_ability_preview_integrity_regression
             _test.False(groundProjection["applied"].AsBool(), "正式投影不得把 ground preview 误报为 applied。");
             _test.Eq(groundProjection["unsupported_reason"].AsString(), "ground_trigger_skill_requires_full_battle_preview", "正式投影应暴露 unsupported 原因。");
         }
+    }
+
+    private void TestRepeatedFinalizedPreviewIsIdenticalAndLeavesCanonicalStateUnchanged()
+    {
+        EquipmentAbilityReactionDefinition gated = new()
+        {
+            ReactionId = "reaction.test.preview.repeat_gate",
+            Trigger = EquipmentAbilityTriggerKind.OnDamageTakenFinalized,
+            Timing = EquipmentAbilityTimingKind.AfterDamage,
+            RollGate = D100Gate(50),
+            Actions = new[]
+            {
+                ApplyStatus("preview_repeat_status"),
+                new EquipmentAbilityActionDefinition
+                {
+                    ActionId = "action.test.preview.repeat_ground_trigger",
+                    Kind = EquipmentAbilityActionKind.TriggerSkill,
+                    PayloadDefinition = new TriggerSkillActionPayloadDefinition
+                    {
+                        SkillId = GroundSkillId,
+                        SkillLevel = 1,
+                        TargetSelector = "source",
+                    },
+                },
+            },
+        };
+        EquipmentAbilityBindingDefinition binding = new()
+        {
+            BindingId = FinalizedBindingId,
+            TraitId = "trait.test.preview.finalized",
+            Reactions = new[] { gated },
+        };
+        using PreviewFixture fixture = PreviewFixture.Create(
+            "preview_finalized_repeat",
+            binding,
+            new Dictionary<StringName, SkillDefinition>
+            {
+                [GroundSkillId] = DamageSkill(GroundSkillId, "ground", "enemy", DamageEffect(power: 7)),
+            },
+            attachBindingToSource: false
+        );
+        fixture.Service.ConfigureRollGateValuesForTests(new[] { 100, 1 });
+        BattleAiContext mutationContext = BuildMutationOracleContext(fixture, fixture.Source);
+        BattleAiMutationSnapshot mutationSnapshot =
+            BattleAiMutationSnapshot.Capture(mutationContext);
+        string stateBefore = DescribeCanonicalUnits(fixture);
+
+        BattleDamagePreviewResult first = PreviewFinalizedHit(fixture, "skill.test.preview.repeat_a");
+        BattleDamagePreviewResult second = PreviewFinalizedHit(fixture, "skill.test.preview.repeat_b");
+
+        foreach (BattleDamagePreviewResult preview in new[] { first, second })
+        {
+            _test.Eq(preview.EquipmentActionPreviews.Count, 2, "each preview should expose the gated apply and the ground trigger.");
+            BattleEquipmentAbilityActionPreviewResult status = preview.EquipmentActionPreviews[0];
+            _test.Eq(status.TriggerProbabilityBasisPoints, 5000, "the 50% gate should project as 5000bp.");
+            _test.True(status.Conditional, "the probabilistic apply_status should be conditional.");
+            _test.False(status.Applied, "the probabilistic apply_status must not be guaranteed/applied.");
+            BattleEquipmentAbilityActionPreviewResult ground = preview.EquipmentActionPreviews[1];
+            _test.False(ground.Supported, "the ground trigger_skill should stay unsupported.");
+            _test.Eq(ground.UnsupportedReason, "ground_trigger_skill_requires_full_battle_preview", "the unsupported reason should be stable.");
+            _test.False(preview.TargetPreviewAfter.HasStatusEffect("preview_repeat_status"), "preview must not write a deterministic status.");
+        }
+        _test.Eq(second.Damage, first.Damage, "consecutive previews should report the same damage.");
+        _test.Eq(second.EquipmentActionPreviews.Count, first.EquipmentActionPreviews.Count, "consecutive previews should expose the same action count.");
+        for (int index = 0; index < first.EquipmentActionPreviews.Count; index++)
+        {
+            BattleEquipmentAbilityActionPreviewResult a = first.EquipmentActionPreviews[index];
+            BattleEquipmentAbilityActionPreviewResult b = second.EquipmentActionPreviews[index];
+            _test.Eq(b.TriggerProbabilityBasisPoints, a.TriggerProbabilityBasisPoints, $"action {index} probability should match.");
+            _test.Eq(b.Conditional, a.Conditional, $"action {index} conditional flag should match.");
+            _test.Eq(b.Applied, a.Applied, $"action {index} applied flag should match.");
+            _test.Eq(b.Supported, a.Supported, $"action {index} supported flag should match.");
+            _test.Eq(b.UnsupportedReason, a.UnsupportedReason, $"action {index} unsupported reason should match.");
+        }
+        AssertCanonicalStateUnchanged(mutationSnapshot, mutationContext, "repeated finalized PreviewDamageEffectTyped");
+        _test.Eq(DescribeCanonicalUnits(fixture), stateBefore, "consecutive previews must not change HP/status/AP/per-battle usage.");
+        _test.False(fixture.Target.HasStatusEffect("preview_repeat_status"), "the canonical target must not gain the status.");
+    }
+
+    private void TestFinalizedPreviewDoesNotConsumeGenericGateQueueBeforeFormalExecution()
+    {
+        EquipmentAbilityReactionDefinition gated = new()
+        {
+            ReactionId = "reaction.test.preview.queue_gate",
+            Trigger = EquipmentAbilityTriggerKind.OnDamageTakenFinalized,
+            Timing = EquipmentAbilityTimingKind.AfterDamage,
+            RollGate = D100Gate(50),
+            Actions = new[] { ApplyStatus("preview_queue_status") },
+        };
+        EquipmentAbilityBindingDefinition binding = new()
+        {
+            BindingId = FinalizedBindingId,
+            TraitId = "trait.test.preview.finalized",
+            Reactions = new[] { gated },
+        };
+        using PreviewFixture fixture = PreviewFixture.Create(
+            "preview_finalized_queue",
+            binding,
+            skills: null,
+            attachBindingToSource: false
+        );
+        fixture.Service.ConfigureRollGateValuesForTests(new[] { 100, 1 });
+
+        PreviewFinalizedHit(fixture, "skill.test.preview.queue_a");
+        PreviewFinalizedHit(fixture, "skill.test.preview.queue_b");
+        _test.False(fixture.Target.HasStatusEffect("preview_queue_status"), "previews must leave the canonical target without the status.");
+
+        fixture.Resolver.ResolveEffects(
+            fixture.Source,
+            fixture.Target,
+            new[] { DamageEffect(power: 5) },
+            DamageResolutionContext.ForSkill("skill.test.preview.queue_commit_1")
+                .WithBattleState(fixture.State)
+        );
+        _test.False(fixture.Target.HasStatusEffect("preview_queue_status"), "the first formal execution should read 100 and fail, proving previews did not consume the queue.");
+        fixture.Resolver.ResolveEffects(
+            fixture.Source,
+            fixture.Target,
+            new[] { DamageEffect(power: 5) },
+            DamageResolutionContext.ForSkill("skill.test.preview.queue_commit_2")
+                .WithBattleState(fixture.State)
+        );
+        _test.True(fixture.Target.HasStatusEffect("preview_queue_status"), "the second formal execution should read 1 and pass.");
+    }
+
+    private static BattleDamagePreviewResult PreviewFinalizedHit(
+        PreviewFixture fixture,
+        StringName skillId
+    ) =>
+        fixture.Resolver.PreviewDamageEffectTyped(
+            fixture.Source,
+            fixture.Target,
+            DamageEffect(power: 5),
+            DamageResolutionContext.ForSkill(skillId).WithBattleState(fixture.State)
+        );
+
+    private static string DescribeCanonicalUnits(PreviewFixture fixture)
+    {
+        var parts = new List<string>();
+        foreach (BattleUnitState unit in new[] { fixture.Source, fixture.Target })
+        {
+            var charges = new List<string>();
+            foreach (KeyValuePair<StringName, int> entry in unit.GetPerBattleChargesTyped())
+                charges.Add($"{entry.Key}={entry.Value}");
+            charges.Sort(StringComparer.Ordinal);
+            parts.Add(
+                $"{unit.unit_id}:hp={unit.GetCurrentHp()},ap={unit.GetCurrentAp()},"
+                + $"statuses={unit.GetStatusEffectsTyped().Count},charges=[{string.Join(";", charges)}]"
+            );
+        }
+        return string.Join("|", parts);
     }
 
     private void TestSaveBranchesKeepFatalActionsConditionalAndObservable()
