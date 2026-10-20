@@ -1,6 +1,6 @@
 # 装备能力收敛测试用例设计
 
-日期：2026-10-17，2026-10-18 补阶段 1、2 状态。状态：测试设计；阶段 0a 用例与阶段 0b 用例（S05 除外）已编写并执行，阶段 1 的读取顺序与共享算术用例、阶段 2 的 D13 修正反例已编写并执行，见末尾状态表。
+日期：2026-10-17，2026-10-18 补阶段 1、2 状态，2026-10-19 补阶段 3a、3b 与类型化合同状态，2026-10-20 补阶段 4 状态。状态：测试设计；阶段 0a 用例与阶段 0b 用例（S05 除外）已编写并执行，阶段 1 的读取顺序与共享算术用例、阶段 2 的 D13 修正反例、阶段 3a 的 C01–C08、阶段 3b 的 F01–F03/F05–F08/F10/F11、阶段 4 的 C09–C13 与 G01–G04 已编写并执行；2026-10-20 补写并执行 D07、D09、D11、S05（D11 的 handler registry 子项不适用），见末尾状态表。
 
 对应[收敛方案](dispatch_fact_consolidation.md)与[独立审查 R1–R10](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)。本设计以当前工作区的源码、现有 runner 和 fixture 为依据；现有源码仍包含未提交修改。下文的“旧实现预期”均为静态推断，不能当作本轮测试结果。
 
@@ -360,4 +360,121 @@ G02按主方案验证单文件原子替换，不增加跨文件事务要求。�
 
 另以 `python tests/run_regression_suite.py --pattern run_equipment --jobs 6 --test-timeout-seconds 300` 扫 51 项（其中 `run_equipment_ambush_regression.StealthPreview.cs` 是 partial 源文件，不是 runner）。3a 唯一相关的失败是并行工作的 `run_equipment_defense_schema_regression.cs`：低血恢复骰带 `count_bonus_fact` 的负例在 JSON import 阶段就被 `fact.use_site_unsupported` 拒绝，binding validator 的 `EQA_DEFENSE_LOW_HP_RECOVERY_INVALID` 不再出现；输入仍被拒绝，只把该用例的期望码改为 contract 码，修改后通过。其余 5 个失败与 3a 无关，日志中也没有 contract 诊断：`run_equipment_movement_aura_regression.cs`、`run_equipment_movement_trail_regression.cs`、`run_equipment_damage_recovery_regression.cs` 在阶段 2 归因时于阶段 1 版本即失败；`run_equipment_save_modifier_regression.cs`（失败豁免重骰概率）与 `run_equipment_unit_transit_regression.cs`（借机攻击）是并行工作新写的 runner。复跑前另修了两处既有失败（ranged 可选骰子的 canonical null、payload kind 总数 30→31），见主方案阶段 3a 记录。
 
+### 2026-10-19 阶段 3b 状态
+
+源码范围：同阶段 3a 状态的基线，加阶段 3b 与类型化合同（condition rules `7609610706fb`，shared facts `b0f62d6ca993`，state rules `2f5fe3212777`，event facts `275a74acaba4`，evaluator `afccf515c75e`）。3b 用例分两个 partial，命名在 `run_*.cs` 收集 glob 之外，避免被套件当成独立 runner：`EquipmentAbilityFactContractStage3bSemantics.cs` 只经 bool 入口（`ResolveAfterHit` 标记与 `IsAvailableForGrant`）观察，自带 fixture，可原样编译到阶段 3b 之前的 evaluator；`EquipmentAbilityFactContractStage3bTyped.cs` 读取三态结果。
+
+旧实现失败证据：把 Semantics partial 放入工作区外的隔离副本（HEAD 加 3a 与 bool 修复，阶段 3b 之前），fact runner 恰好在预期的 10 条断言失败：F07 两个有明细模型的 availability（3b 前读 0）、F08 availability 半径计数两条（3b 前忽略半径读 3）、无属性快照的 negate 两条（3b 前 reaction 按 max HP 1 执行、availability 经 negate 可用）、无战场时 availability 的 `source_status_total_stacks`/`summoned_unit_count == 0` 两条（3b 前读作 0 而可用）、主手物品不在 catalog 时 negate 两条（3b 前读作未装备而放行）。同一 partial 中 reaction 侧的 F07/F08、空槽与有战场零值各条在旧实现即通过。
+
+| 用例 | 状态 | runner / 偏差 |
+|---|---|---|
+| F01 | PASS | fact runner `TestTriStateTruthTable`：二叶 all/any 九行、negate 三行，及作为子组时结果不变；`EquipmentAbilityConditionRules.Evaluate` 直接经记录型叶子求值 |
+| F02 | PASS | `TestEmptyGroupsAndModes`：未知 mode 在两侧均阻止（原 B† 的 availability 按 all 处理已退场） |
+| F03 | PASS | `TestEvaluationAndDiagnosticOrder`：四种组合均按 0、1、2、3 完整读取，诊断按 authored 顺序带组内路径，Unavailable 时主原因取首个；未知 mode 读叶子后为 Unavailable |
+| F05 | PASS | Typed `TestMissingContextIsNotZero`：六项 fact 与环境 tag 的“不可读取 / 合法零或空”对照，两域三态一致，negate 不放行；bool 入口只在 Pass 时可用 |
+| F06 | PASS | Typed `TestEventTuPrecedesInjectedStateWithoutGlobalFallback`：owner 与 reaction 两层；未注入战场时读不到 live runtime 的 TU 99 |
+| F07 | PASS（新反例） | Semantics `TestSourceStackModelsAgreeAcrossConsumers`；未另改 Starfell runner，该 runner 在 3b 后仍通过 |
+| F08 | PASS（新反例） | Semantics `TestSummonRadiusAroundHolderAgreesAcrossConsumers` 与 Typed `TestSummonAnchorIsResolvedPerReadAndNeverWidened`（每个 decoy 在半径内只破坏一个过滤条件；target anchor 缺失为 Unavailable；availability 不能解析 target anchor）。发布侧对应 publish-contract runner 的两条 availability 半径用例 |
+| F10 | PASS | Typed `TestStatusPresenceAndUnavailableSubject` |
+| F11 | PASS（新反例） | Typed `TestEquipmentTagDependenciesAndExistence`，Semantics `TestUnreadableInputsBlockEvenUnderNegate` 的 catalog 缺定义子例 |
+| 回归对照 | PASS | fact、publish contract、dispatch、nested-kill、granted-skill selection、conditional mitigation tier、Umbrella Sword、Starfell、Ravenplume、Lunareclipse、Phoenix 单件行为与内容、weapon profile overlay、content registry、JSON content、schema export、defense schema、preview integrity、attack-hit reaction、AI granted skill、offline validation、optional defaults、装备闭包生成三个 runner、Glory、Oathscar、Eternity Edge、Smith's Regret；CLI 测试 10/10 |
+
+两个 runner 因 3b 收紧而调整 fixture，都是测试依赖了被移除的行为：`run_umbrella_sword_weapon_ability_regression.cs` 以 `DamageResolutionContext.Empty()` 结算伤害，原先靠 evaluator 回退读取 runtime 的战场环境，现改为注入同一 `BattleState`（与设计文档“装备 query 只读显式注入的 state”一致）；`run_equipment_conditional_mitigation_tier_regression.cs` 的程序化 ImportModel 未填 `value_kind`，3a 起被 `fact.value_type_mismatch` 拒绝，此后 `GetBindingDefinitionsTyped()[…]` 抛出未捕获异常，runner 无法退出而超时（阶段 3a 复核的扫描已出现，当时漏看），现补 `value_kind` 并在重建失败时提前返回。生产路径核查：全部生产 `AttackContext` 构造都设置 `BattleState`，带显式 `DamageResolutionContext` 的生产伤害调用都经 `WithBattleState`，没有调用无上下文的 `ResolveEffects` 重载。
+
+### 2026-10-19 类型化合同状态
+
+kind 表 `04b29ea0548e`。`dotnet build magic.csproj` 0 警告 0 错误、无 `MAGICARCH`；`dotnet build tools/content_json_validation/Magic.ContentJsonValidation.Cli.csproj` 0 错误。publish-contract runner 的 `TestContractMatchesRuntimeRegistrations` 新增 kind 表与 payload/条件 catalog 的双向相等及 fact 往返断言，通过；上表回归对照均在类型化之后的程序集上执行。
+
+迁移后的全量扫描：`python tests/run_regression_suite.py --pattern <dir> --jobs 8 --test-timeout-seconds 300` 依次覆盖 `tests/battle_runtime`（424 项完成，24 失败）、`tests/runtime`（87/8）、`tests/equipment`（20/7）、`tests/progression`（112/2）。期间并行工作 04:16 起恢复写入并于 06:42 重建程序集，扫描后段运行在包含其修改的程序集上。失败归因：
+
+- 与本批相关并已处理：上述 Umbrella Sword 与 mitigation tier（重跑通过）；Phoenix 单件内容回归以 `_test.Eq` 的 object 重载比较 kind 与 wire 字符串，编译期发现不了，并行工作 04:44 已改为比较 enum，重跑通过。另以多行扫描确认 tests 与 battle/game_runtime/ui 中再无 kind/fact 与 wire 字符串的比较或文本化输出。
+- 经定位与本批无关：Executioner Axe 两条预览断言——临时探针显示 `ResolveCriticalHitOverride` 在有无注入战场时都返回强制暴击，预览中的标记在并行工作改动的攻击预览管线里被清除（新出现“背击 AC -2”）；Heartbane 与 Wolf Bow 的授予技能无 availability 条件，失败来自并行工作改为 `BattleState` 账本的 per-battle/世界日次数与回合次数；Frost Warden 的来伤转换路径不读取任何条件；change equipment 是战斗背包实例查找。Executioner、Frost Warden、Wolf Bow 与 change equipment 在 HEAD 加 3a 的隔离副本中均通过，差异来自并行工作。
+- 阶段 2 归因时已存在：AI advantage、两个 projection lease、动画预览、移动光环/移动足迹/屏障移动费用/后撤射击/绊索箭/死亡收割/地面场支付、战斗面板、damage recovery、Phoenix 套装、棱彩法球、stage6。
+- 并行工作的新内容或新 runner：save modifier 重骰、unit transit、Iron Bulwark 主动技能移动、唯一装备池与套装数量（9 套对 5 套）、enemy brain 数、item 规范 JSON、技能 DTO 字段数、技能诊断 golden、生成技能准入、resource validation、full combat effect inventory；`run_equipment_ambush_regression.StealthPreview.cs` 等 partial 文件与几个当时不在程序集中的新 runner 以“找不到类”在 1 秒内失败；Silvermoon 每日次数在并行负载下清理隔离存档目录失败（阶段 2 已记录）。
+
+### 2026-10-20 阶段 4 状态
+
+源码范围：HEAD `594cbae` 加阶段 4 未提交修改（manifest SHA-256 前缀 `a1e02dc9cc8d`）；实施期间共享工作区无外部写入。C09–C11、C13 在 JSON runner 的 partial `EquipmentAbilityJsonContentStage4Contracts.cs`，C12 在 REG 的 partial `EquipmentAbilityContentRegistryDefinitionDetachment.cs`，两者都不以 `run_*.cs` 命名。
+
+| 用例 | 状态 | runner / 偏差 |
+|---|---|---|
+| G01 | PASS | GEN `GenerationIsDeterministicTests`：测试专属小 manifest（action 故意按 order 2、1 书写，含 runtime-only fact、自定义入口与参数、两个容器、wrapper/payload/direct 三类 null 规则），与手写 golden 片段及 nullability 文件全文比较；两次 `--write` 字节与 mtime 不变，`--check` 退出 0；无 BOM、仅 LF、单末尾换行，头含 schema/hash/version，无时间戳与临时根路径。改一项 lane 声明后 10 个输出的头 hash 全部更新，去头后只有 support contract 一个文件的 body 变化 |
+| G02 | PASS | `DriftTests`：缺文件（EACG010）、改 1 字节（EACG011）、带合法头的过期文件（EACG012）时 check 退出 1，且全树字节与 mtime 不变；write 补齐/恢复并只删除该过期文件，随后 check 0。进程内把单文件替换注入为 `OSError`：退出非 0（EACG002），该文件保留完整旧字节，不留临时文件，后续 check 仍报 EACG011 |
+| G03 | PASS | `NonMutatingFailureTests`：生成目录内无头 `Manual.cs`、伪头文件、子目录均使 check/write 退出 1（EACG013），write 也未顺带修复另一处缺失；16 种非法 manifest（未知 shape/container/action、重复 order/wire/null 路径、空或非法路径、非法符号与入口参数、多余的 `output_path` 键、不支持的版本、非 JSON）均退出 2 且全树不变，以稳定原因文本断言、无 traceback；layer override 缺失或多余为退出 1；路径 guard 拒绝 `..`、输出目录本身、兄弟目录与根外绝对路径，root 内外无新文件 |
+| G04 | PASS | `SharedTargetsTests`：XML 检查两个项目各导入同一 targets 一次、magic 无 Compile Include、CLI 只链接 content 单一 glob 与既有 closed vocabulary；targets 为 `BeforeTargets=CoreCompile`、仅 DesignTimeBuild 跳过、无 Inputs、只含 `--check`。临时 harness（仓库根与 Python 包装脚本路径都含空格）实际 `dotnet build`：fresh 通过，增量构建再次执行 check，生成文件漂移时以 EACG011 失败且不改生成文件，`-p:DesignTimeBuild=true` 跳过检查。CI 文本检查 `content-contracts` 显式发现 GEN/CLI 测试、`regressions` 依赖它、`validate` 要求其成功；仓库无 remote，CI 未运行 |
+| C09 | PASS | JSON `AssertActionWrapperNullabilityByContainer`：以生产 `equipment_abilities.json` 注入一个 world effect（payload 不含 null 的生产动作，wrapper 非 null）为形状合法基线，四容器 × 两字段显式 null：前三容器 schema-only 无诊断，world effect 报 `content.json.template.null_not_allowed` 到字段。另对生成表的 35 条路径逐条放 null 正例，并对未声明的父路径放 null 负例（骨架文档只检查 null 规则，不要求形状合法） |
+| C10 | PASS | JSON `AssertMissingNullDefaultAndWrongPayloadRemainDistinct`：删 condition_group 报 `equipment_ability.dto.invalid_entry` 恰在 action 对象 pointer；显式 null 与完整空 group 形状层通过；apply_status payload 配 `heal` 报 `equipment_ability.dto.payload.invalid` 到 `/payload` 且不报 unknown kind；fatal success 空 group 形状层通过、完整导入以 `contract.fatal_success.condition_group_unsupported` 拒绝 |
+| C11 | PASS | JSON `AssertThreeLayerRoundTripPreservesNestedValues`：合成 pack（reaction、outcome entries、fatal success 的 id 均按 [z, a]，heal 两项 dice、add_damage_dice 的 count bonus 一项 null 一项 fact 对象，wrapper null/对象组合）ImportModel→DTO→ImportModel→DTO canonical 字节相等，wire 上 id 顺序与 null/对象差异保留；Rebuild 后 Definition 的顺序、typed kind、null 与空 group 区别、gate、dice、outcome 区间与 fatal 动作逐项正确。world effect 只做 schema-only 往返（字节相等），不发布 |
+| C12 | PASS | REG `TestDefinitionsDetachFromMutableImportCollections`：两 pack（依赖须同批）以可变 `List` 提供 dependencies、bindings、reactions、actions、dice terms、required item tags、条件与 tag 列表；Rebuild 后对源 list 增删、反转、替换元素并清空，Definition 值与顺序不变、registry 仍返回同一 binding；Definition 暴露的 `ICollection<T>`/`IList<T>`/`ISet<T>` 写入均被拒绝 |
+| C13 | PASS | JSON `AssertGeneratedRegistrationsAreBijective`：直接读取 manifest，与 kind wire 表、catalog、schema branch（kind 与 DTO 类型）、handler spec（三类类型、preview 支持、state access）、enum 配对、fact 表与合同、runtime-only/aggregated、fatal success、20 条 lane 逐项按序比较；manifest 的 71 个 `[JsonSerializable]` 根都能从生成的 context 取到元数据。每个 kind 以首个生产实例为 fixture，经 parser（ImportModel 类型）、两次 DTO 往返（JSON 节点相等）与 snapshot 中的 Definition（kind 与 payload 类型）对照，缺 fixture 显式失败；tracked schema 字节一致由既有断言与 SCHEMA runner 覆盖。runtime 无按 kind 注册的 delegate 表，该子项不适用 |
+
+变异检查：临时在生成表中给 world effect 加一条 null 路径、并把 `finalized_damage.taken` 的 once_scope 翻转，以空操作 Python 包装绕过构建检查后重建，JSON runner 恰在 C09 与 C13 对应断言失败；还原后 `--check` 通过并重新构建。另在生成文件中临时加一个 content_authoring → application 的引用：有生成的 `.editorconfig` 时报 `MAGICARCH001`，去掉后 0 错误，证明该配置是 analyzer 覆盖生成文件的必要条件。
+
+验收命令与结果（均为退出码 0）：
+
+```powershell
+python tools/equipment_ability_contract_codegen/generate_equipment_ability_contract.py --check
+python -m unittest discover -s tests/tooling -p 'test_equipment_ability_contract_codegen.py'   # 14 tests OK
+dotnet build tools/content_json_validation/Magic.ContentJsonValidation.Cli.csproj                # 0 警告 0 错误
+python -m unittest discover -s tests/tooling -p 'test_content_json_validation_cli.py'          # 10 tests OK
+dotnet build magic.csproj                                                                         # 0 警告 0 错误，无 MAGICARCH
+```
+
+随后逐个执行 `godot --headless --path . --script <runner>`，下列 runner 均 PASS、退出 0、lifecycle `failures=0`：content registry、JSON content、`run_content_json_schema_export_regression.cs`（正式 schema 字节不变，`data/schemas` 无改动）、publish contract、fact contract、dispatch contract。
+
+`python tests/run_regression_suite.py --pattern run_equipment --jobs 6 --test-timeout-seconds 300`：50 项完成，46 通过、4 失败。4 个失败逐个单跑，断言与此前状态表记录一致、日志无内容导入或合同诊断：`run_equipment_movement_aura_regression.cs`、`run_equipment_movement_trail_regression.cs`（移动费用与到达终点）、`run_equipment_damage_recovery_regression.cs`（恢复数值）在阶段 2 归因时即失败，`run_equipment_save_modifier_regression.cs`（失败豁免重骰概率）是并行工作的 runner，3a 时已失败。
+
 本设计不默认要求 BattleSim、性能基准、完整 routine suite、原生 UI 点击或视觉验收。真实 selection/runtime 测试证明声明的调用链，不能替代生产主场景输入 E2E；focused PASS 也不是行/分支覆盖率。
+
+### 2026-10-20 阶段 4 后一小批与遗留用例状态
+
+源码范围：HEAD `594cbae` 加阶段 4 与后一小批的未提交修改（manifest schema 2，SHA-256 前缀 `b659fa60aec4`）。D07/D09/D11/S05 由并行 writer 在共享工作区编写并逐个运行；后一小批先在工作区外的源码副本中编译，同步后在共享工作区统一验证。期间无其他外部写入。
+
+| 用例 | 状态 | runner / 偏差 |
+|---|---|---|
+| D07 | PASS | `run_equipment_direct_effect_bonus_dice_regression.cs` 的 `TestCanonicalWeaponDamageCountsEquipmentDiceOnce`，两个子例：`on_damage_roll/before_damage`（伤害查询 lane）与 `on_hit/after_hit`（命中附伤查询 lane，接真实 reaction sink）。武器 1D1、附伤 1D1+2、目标 HP 20：HP 降为 16，`WeaponDamageDice.Total=1`，只有一个带附伤骰的段。偏差：`DamageDiceRollDetail.Total` 只含骰子部分、平加在 `Bonus`，因此断言为 `Total=1`、`Bonus=2`，而不是设计写的 `Total=3`。变异检查：把 `BattleDamageResolver` 三处 after-hit context 的 `ApplyDamageDiceActions` 改为 true，runner 仍通过——攻击调用方从不把 after-hit 结果中的附伤骰转为伤害，该开关在攻击链上只决定是否再次尝试 once_scope，伤害“只计一次”在结构上成立。本用例因此固定两条 lane 的 canonical 计数，不能当作该开关的回归保护 |
+| D09 | PASS | `run_equipment_ability_preview_integrity_regression.cs`：`TestRepeatedFinalizedPreviewIsIdenticalAndLeavesCanonicalStateUnchanged`（连续两次 `PreviewDamageEffectTyped` 均为 5000bp、conditional、未 applied，ground `trigger_skill` 保持 `ground_trigger_skill_requires_full_battle_preview`；AI mutation snapshot 与 HP/AP/状态数/per-battle charge 快照不变）；`TestFinalizedPreviewDoesNotConsumeGenericGateQueueBeforeFormalExecution`（队列 `[100,1]`，两次 preview 后正式执行依次 100/fail 无状态、1/pass 有状态）。fatal 两条 save branch 既有用例已覆盖分支 usage，未改 |
+| D11 | PASS | `run_bonecrusher_weapon_ability_regression.cs` 的 `TestBoneShatterCommandPreviewReportsBaseAndConditionalDiceRange`：真实 `PreviewCommand` 的 min/max，undead 6/31、humanoid 4/15，canonical HP 不变。Ravenplume、borrower teardown 未改且通过。handler registry 子项不适用（runtime 无按 kind 注册的 delegate 表）。Executioner Axe 仍为 2026-10-19 记录的两条攻击预览断言失败，与本批无关 |
+| S05 | PASS | `run_battle_ai_equipment_granted_skill_regression.cs` 的 `TestPhoenixGauntletGrantedSkillCandidateFollowsMainHandAvailability`：正式凤凰手套 `binding.phoenix_rebirth.gauntlet.flames`，真实 runtime 与 `BattleAiUnitSkillCandidateEvaluator.Evaluate`，preview callback 计数后调用 `runtime.PreviewCommand`。主手空：产生带具体 grant entry id 的 candidate，preview 至少调用一次；主手持 `raider_greataxe`：无 candidate，preview 调用 0 次。不经 plan assembler |
+| C13 扩展（字段拷贝、词汇、trigger-timing） | PASS | JSON runner 新增 `AssertGeneratedFieldCopiesCoverEveryMember`（每个带 `fields` 的 kind 与 DTO JSON 属性、ImportModel 成员、Definition 可初始化属性逐一相等）与 `AssertVocabularyMatchesManifest`（词汇列表按序相等，trigger/timing 的 wire 经 `TryParseTrigger`/`TryParseTiming` 得到 manifest 的 enum，两 enum 名集合与 manifest 相等）。变异检查：删去 `heal.clamp_attribute_bonus_at_zero` 后三条成员断言同时失败 |
+| G01–G04 | PASS | G01 测试专属 manifest 增加覆盖六种 codec 与全部修饰符的 `fields`、词汇与 trigger-timing，金样片段逐行比较；G03 新增 13 种非法 manifest（未知/越界修饰符、缺 `project`、重复字段、`project_min` 与 `project` 并用、未知 codec、非法字段名、带 `fields` 却覆写入口、默认入口签名不全、lane 用未知 trigger、timing 无 lane、subject/值类型不在词汇内），均退出 2 且全树不变；G04 改为断言 CLI 只链接 content 单一 glob |
+
+验收命令与结果（均为退出码 0）：
+
+```powershell
+python tools/equipment_ability_contract_codegen/generate_equipment_ability_contract.py --check   # 13 generated files up to date
+python -m unittest discover -s tests/tooling -p 'test_equipment_ability_contract_codegen.py'   # 14 tests OK
+dotnet build magic.csproj                                                                         # 0 警告 0 错误，无 MAGICARCH
+dotnet build tools/content_json_validation/Magic.ContentJsonValidation.Cli.csproj                # 0 警告 0 错误
+python -m unittest discover -s tests/tooling -p 'test_content_json_validation_cli.py'          # 10 tests OK
+```
+
+随后逐个执行 `godot --headless --path . --script <runner>`，下列 16 个均退出 0、lifecycle `failures=0`、无测试断言错误：JSON content、content registry、schema export（`data/` 无改动）、publish contract、fact contract、dispatch contract、offline validation、direct-effect bonus dice、preview integrity、Bonecrusher、AI granted skill、Ravenplume、borrower teardown、fatal intercept runtime、attack-hit reaction、unit enter radius。`python tests/run_regression_suite.py --pattern run_equipment --jobs 6 --test-timeout-seconds 300`：50 项完成，46 通过，4 个失败与阶段 4 状态记录逐条一致（movement aura、movement trail、damage recovery、save modifier 重骰），日志无内容导入或合同诊断。
+
+观察项（本批未改）：manifest 的 `hit.unit_enter_radius` lane 允许 `add_damage_dice`，但该提交路径只把骰子追加到 after-hit 结果、消费 once_scope，没有任何调用方把这些骰子结算为伤害；生产内容未在该 lane 使用 `add_damage_dice`。按阶段 3a 原则应在合同中拒绝或补上结算，属于需要单独决定的合同修复，不随本批改动。已于同日关闭，见下节。
+
+### 2026-10-20 进入半径附伤合同修复状态
+
+源码范围：上节状态加本批（manifest SHA-256 前缀 `9e8bee16ea69`）。把本批两处 manifest 改动在工作区外还原后，重建的 manifest 哈希正是上节的 `b659fa60aec4`；用两份 manifest 各自生成，13 个文件中只有 support contract 的 body 不同（lane 表少 `add_damage_dice`，加两条注释），其余 12 个只差头 hash。
+
+| 用例 | 状态 | runner / 偏差 |
+|---|---|---|
+| C06 进入半径附伤 | PASS（新反例） | publish-contract runner `TestReactionFieldsFollowTheirLanes`：普通 actions 与 outcome actions 中的 `add_damage_dice` 分别以 `equipment_ability.contract.action.lane_unsupported` 拒绝（纯 validator 恰 1 条，JSON import 与直接 Rebuild 同 rule 同相对 pointer，失败 Rebuild 保留上次 snapshot）；outcome `heal` 正例通过。旧 manifest 下同一 outcome 输入是该 runner 的 `AssertValid` 正例 |
+
+验收命令与结果（均为退出码 0）：
+
+```powershell
+python tools/equipment_ability_contract_codegen/generate_equipment_ability_contract.py --check   # 13 generated files up to date
+python -m unittest discover -s tests/tooling -p 'test_equipment_ability_contract_codegen.py'   # 14 tests OK
+dotnet build magic.csproj                                                                         # 0 警告 0 错误
+dotnet build tools/content_json_validation/Magic.ContentJsonValidation.Cli.csproj                # 0 警告 0 错误
+python -m unittest discover -s tests/tooling -p 'test_content_json_validation_cli.py'          # 10 tests OK
+```
+
+随后逐个执行 `godot --headless --path . --script <runner>`，下列 6 个均 PASS、退出 0、lifecycle `failures=0`：publish contract、JSON content（C13 直接读取 manifest 的 lane 对照）、content registry、unit enter radius、dispatch contract、schema export。
+
+### 2026-10-20 提交复核
+
+提交前在共享工作区复跑上节五条验收命令与“阶段 4 后一小批”一节列出的 16 个 runner，均退出 0、lifecycle `failures=0`。runner 于 23:27–23:35 串行运行，使用 21:46 由本节状态构建的程序集；并行工作 23:30 起只改源码与 `gear_sets` schema（schema export 已在此前结束），其新增内容 JSON 23:36 才出现，晚于全部 runner。AI granted skill runner 另输出一行 GameLog `[ERROR] battle.hit.resolve_failed`（S05 fixture 的敌方单位未设 `armor_class`，凤凰手套技能的 preview 走失败分支）；该行不匹配 suite 的 `--fail-on-output-error` 前缀，S05 的断言（可用性门禁与 preview 调用次数）不受影响。
+
+提交按行为拆成三笔：`ae937e6`（阶段 4 与后一小批，manifest 为 `b659fa60aec4`）、`8cf5ba4`（D07/D09/D11/S05）、`6ae5478`（进入半径附伤合同修复，manifest 为 `9e8bee16ea69`）。提交期间另一并行工作开始在共享工作区写入（coordinated weapon attacks、套装 id 等），三笔提交只含本方案的 hunk，`ae937e6` 的 manifest 与生成文件由前一状态重建；`6ae5478` 在工作区外的干净 worktree 中 `--check` 通过，`dotnet build magic.csproj` 0 警告 0 错误、无 `MAGICARCH`。

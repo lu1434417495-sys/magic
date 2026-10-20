@@ -1,10 +1,10 @@
 # 装备能力分派与事实求值收敛方案
 
-日期：2026-10-17，2026-10-18 补阶段 1、2 记录，2026-10-19 补阶段 3a、3b 记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取与阶段 2 的动作分派收敛（含两处 executor B† 的独立修正批）已提交（`46fbd93`、`c55daaa`、`c027a1b`）；阶段 3a 的发布合同收紧、bool literal 独立修复与阶段 3b 的三态和共享 fact owner（含 core 事件事实）已实施、未提交，见下文“阶段 3a 实施记录”“阶段 3b 实施记录”。类型化 kind/fact 合同已实施，见下文对应实施记录；阶段 4 尚未实施。
+日期：2026-10-17，2026-10-18 补阶段 1、2 记录，2026-10-19 补阶段 3a、3b 与类型化合同记录，2026-10-20 补阶段 4 及其后一小批记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取与阶段 2 的动作分派收敛（含两处 executor B† 的独立修正批）已提交（`46fbd93`、`c55daaa`、`c027a1b`）；阶段 3a 的发布合同收紧、bool literal 独立修复、阶段 3b 的三态和共享 fact owner（含 core 事件事实）与类型化 kind/fact 合同随 `255f032` 提交，见下文“阶段 3a 实施记录”“阶段 3b 实施记录”“类型化 kind/fact 合同实施记录”。阶段 4 的登记生成（manifest、生成器、生成文件、共享 targets 与 C09–C13/G01–G04）与同一冻结窗口内的后一小批（字段级同构拷贝、闭集词汇与 trigger-timing 表迁入 manifest）于 2026-10-20 实施，随 `ae937e6` 提交，见下文“阶段 4 实施记录”“阶段 4 后一小批实施记录”；D07/D09/D11/S05 遗留用例随 `8cf5ba4` 提交。同日关闭最后一个遗留观察项：进入半径 lane 不再接受 `add_damage_dice`，随 `6ae5478` 提交，见“进入半径附伤合同修复记录”。方案已全部实施并提交。
 
 本版吸收[独立审查报告](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)的 R1–R10 和五组验收补充。审查报告保留为修订前版本的证据，报告中的方案行号不适用于本版。下文明确区分当前行为、等价迁移约束和计划中的语义修复；修改本文不表示已实施任何代码变更。
 
-具体输入、入口、断言、旧实现预期与阶段门禁见[测试用例设计](dispatch_fact_consolidation_test_cases.md)。测试设计进一步发现 selection/HUD 没有完整消费 entry 可用性，阶段 0b 已补入对应修复；新增测试尚未编写或执行。
+具体输入、入口、断言、旧实现预期与阶段门禁见[测试用例设计](dispatch_fact_consolidation_test_cases.md)。测试设计进一步发现 selection/HUD 没有完整消费 entry 可用性，阶段 0b 已补入对应修复。各阶段新增用例的编写与运行结果见测试设计末尾的状态表。
 
 初次核查对象是 `E:\game\magic` 工作区，分支 `main`，HEAD `7374e9bbcbfe405bb7e08591ddc8f6f5d71c7d9b`，无 upstream。相关 service、evaluator、usage 文件已有未提交修改；下方规模、数量和行号固定为初次审计快照，不代表 HEAD 的内容。
 
@@ -99,6 +99,45 @@
 - runtime 与 rules 的全部 kind/fact 读取改为 enum：主 service 的 28 个 `ActionKind*` `StringName` 常量（含并行工作新增的 `command_summoned_units`）、evaluator 的 `Fact*` 常量和 condition rules 的三个 kind 常量删除，`GroupReferencesFact` 改收 `EquipmentAbilityFactKind`。preview/结果 DTO 的 `ActionKind` 仍是 wire id，统一经 `ToWireId` 写出（`damage_aura`、`moving_area` 等非 action 结果标识不变）。content 层（DTO、ImportModel、mapper、validator、support contract）继续使用 wire id。
 - 生产 runtime 已无 `Definition.Kind`/`FactId` 与 wire 字符串的比较；enum 化后这类比较无法通过编译，所有残留读取点由编译器定位。测试 fixture 同步迁移：直接构造的 Definition 写 enum；以 wire id 描述 fact 的 fixture builder 在自身边界解析（`ParseTestFact`），读取生产内容的断言改为比较 enum。
 - 验证：publish-contract runner 新增 kind 表与 payload catalog、条件 catalog 的双向相等，以及全部 fact 的 wire 往返与 authorable 判定；结果见测试设计“2026-10-19 类型化合同状态”。
+
+### 阶段 4 实施记录（2026-10-20）
+
+冻结窗口：开工时三个目标目录（content、progression 的 `equipment_abilities` 与 `tests`）最后写入为 10-19 06:42，套装工作已全部提交（HEAD `594cbae`），共享工作区只有本方案两份文档的未提交修改；实施期间无外部写入。起点即 HEAD `594cbae`。
+
+- 登记源。[`equipment_ability_contract.json`](../../../../tools/equipment_ability_contract_codegen/equipment_ability_contract.json)（schema 1，SHA-256 前缀 `a1e02dc9cc8d`）登记 3 个 condition、28 个 action（wire id、显式 order、enum、DTO/ImportModel/Definition 类型名、命名转换与 validator 入口及参数、consumer support、state access、fatal success）、44 个 fact（42 个 wire fact 与 2 个 runtime-only）、20 条 lane、比较符、三组 subject、40 个非 payload 的 `[JsonSerializable]` 根，以及 nullability 的 4 个命名 shape、4 个容器、3 条 wrapper 规则、4 条 payload 规则与 14 条直接路径。迁移时用临时脚本把 manifest 与 HEAD 的手写表逐项比对：lane、fact、wire 表、catalog、handler spec、`JsonSerializable` 集合及 35 条 null 路径全部相等。
+- 生成器。[`generate_equipment_ability_contract.py`](../../../../tools/equipment_ability_contract_codegen/generate_equipment_ability_contract.py)（标准库）先完整校验 manifest（未知键、重复 order/wire/enum/类型、未知 shape/container/action、非法路径与符号、入口参数闭集）再渲染全部输出；`--write` 逐文件“临时文件 + 原子 rename”，只删带本工具头且不在输出清单中的文件；`--check` 只读。退出码 0/1/2，错误用 MSBuild 规范格式 `origin : error EACGnnn : message`。输出 UTF-8 无 BOM、LF、单末尾换行，两行头记录生成器版本、manifest schema 版本与 manifest 字节（LF 归一）的 SHA-256。`--repo-root` 下 manifest 与输出目录都按固定相对路径解析，并经包含性 guard。
+- 生成文件（content 5 个，progression 3 个）：`EquipmentAbilitySupportContract.Generated.cs`（三个 kind enum、`EquipmentAbilityKindWire` 的 wire 表与 `IsWireAuthorable`、支持合同全部数据表）、`EquipmentAbilityPayloadKindCatalog.Generated.cs`、`EquipmentAbilityImportGraphMapper.Generated.cs`（`TryFromDto*Payload` 与 `ToDto*Payload`）、`EquipmentAbilityJsonSerializerContext.Generated.cs`、`EquipmentAbilityNullabilityPaths.Generated.cs`；`EquipmentAbilityBuiltInHandlerSpecs.Generated.cs`、`EquipmentAbilityDefinitionProjection.Generated.cs`、`EquipmentAbilityBindingValidator.Generated.cs`。它们只路由到具名手写方法；`EquipmentAbilityKinds.cs` 删除，手写 helper 移到 `EquipmentAbilityKindWire.cs`（partial）。
+- 删除的手写登记：kind 表、支持合同数据表、catalog 两张表与 schema branch、mapper 的四段 kind 分派（非对象/未知 kind/DTO 不匹配的诊断策略留在手写 `FromDto*Payload`）、`[JsonSerializable]` 列表与 context 声明、authoring domain 的 35 条 null 路径、handler spec 两张表、projection 的两段 switch、binding validator 的 condition/action 分派。projection 的 30 个 switch 分支机械转为 `ProjectPayload(XImportModel)` 具名重载（command summoned units 沿用已有具名方法）；validator 中原内联的 has_status、compare_fact、add_damage_dice（含 inherit_primary 触发器检查）、attack_roll_bonus（含开指令状态检查）四段业务校验拆为具名方法，其余 action 直接路由到 `EquipmentAbilityPayloadValidators` 既有方法。手写文件净减约 1,000 行。
+- 实施中定下的三项约束，均写入生成器与工具说明：
+  - System.Text.Json 源生成器（.NET 8 SDK）拒绝分散在多个 partial 声明上的 `[JsonSerializable]`（hintName 冲突，context 不生成），因此生成文件承载 context 的唯一声明与全部 71 个登记，manifest 也登记非 payload 的根类型。
+  - C# 不保证不同 partial 文件的静态初始化顺序，因此生成 partial 拥有该类型的全部静态数据字段（含派生的索引与 schema branch），手写 partial 只保留方法。
+  - Roslyn 把 `*.Generated.cs` 视为生成代码，而架构 analyzer 以 `GeneratedCodeAnalysisFlags.None` 跳过生成代码。实测：在生成文件中加一个 content_authoring → application 的引用，不加配置时构建 0 错误。生成器因此在两个生成目录各输出受管的 `.editorconfig`（`generated_code = false`），同一探针随即报出 `MAGICARCH001`。生成 partial 与手写部分同层：progression 的 `*Definition*` 为 `content_definition`，其余为 `content_authoring`。runtime 可见类型仍是既有的四个 override，`--check` 比对 `layer_rules.json` 中生成类型的 override 集合，缺失或多余退出 1，不写该文件。
+- 构建接线。[`EquipmentAbilityContractCodegen.targets`](../../../../tools/equipment_ability_contract_codegen/EquipmentAbilityContractCodegen.targets) 由 `magic.csproj` 与 CLI 项目各导入一次，`BeforeTargets="CoreCompile"`，仅 `DesignTimeBuild=true` 跳过，无 Inputs/Outputs；仓库根由 targets 自身位置解析，Python 由 `MagicEquipmentAbilityContractPython`（默认 `python`）配置，路径以正斜杠传入以免末尾反斜杠吞掉引号。“正式构建（含 Godot 编辑器触发的 C# 构建）需要 Python 3.9+”已写入[生成器说明](../../../../tools/equipment_ability_contract_codegen/README.md)与 [CLI 说明](../../../../tools/content_json_validation/README.md)。CLI 的 content 目录本就是单一 glob，自动包含 `generated/`；progression 的生成文件不进入 CLI。`.github/workflows/ci.yml` 新增 `content-contracts` job，`regressions` 依赖它，`validate` 同时要求两者成功；按 P4 只作配置，不作完成证据。
+- 未做与偏差：
+  - 字段级同构拷贝的“后一小批”、`EquipmentAbilityClosedVocabulary` 迁入 manifest、`BuildTriggerTimingSpecs` 生成三项本批未做，已由下文“阶段 4 后一小批实施记录”完成。
+  - “各 availability 调用表面的域映射”在代码中没有消费者，未登记，以免新增无人校验的第二份声明。
+  - runtime 没有按 kind 注册的 delegate 表（分派在各 phase 的 switch 中），C13 的“运行期 delegate 对照”不适用；lane 与 runtime 注册的对照沿用 `TestContractMatchesRuntimeRegistrations`。
+- 测试与验证见测试设计“2026-10-20 阶段 4 状态”。
+
+### 阶段 4 后一小批实施记录（2026-10-20）
+
+起点为阶段 4 未提交的工作区；三个目标目录自阶段 4 后无外部写入。生成器、manifest 与 C# 改动先在工作区外的源码副本中完成并编译，期间共享工作区只有并行编写 D07/D09/D11/S05 回归的一个 writer（只写四个 runner），等其完成后再整体同步回共享工作区验证。manifest schema 与生成器版本均升为 2，只接受 2，不保留旧版读取。
+
+- 字段级同构拷贝。manifest 的 condition/action 条目新增可选 `fields`：每个字段的 `name` 同时是 JSON 属性、ImportModel 成员与 JSON pointer 段，DTO/Definition 成员取其 PascalCase；`codec` 是生成器内封闭的六种规则（`value`、`text`、`string_names`、`object`、`object_list`、`named`），每种固定 DTO→ImportModel、ImportModel→DTO、ImportModel→Definition 三个方向的表达式，修饰符只允许 `default`、`to_dto_coalesce`、`project_coalesce`、`project_min` 与具名 `project`/`from_dto`/`to_dto` 方法（以 SYMBOL 校验，不接受任意表达式）。带 `fields` 的 kind 必须使用默认入口，生成 `FromDto`/`ToDto`（content 的 `EquipmentAbilityImportGraphMapper.Payloads.Generated.cs`）与 `ProjectPayload`（progression 的 `EquipmentAbilityDefinitionProjection.Payloads.Generated.cs`，按路径属 content_definition，与手写部分同层）。
+- 迁移范围：除 `command_summoned_units`（已有独立具名转换）外的 30 个 kind、289 个字段全部落入上述规则；临时脚本从手写代码抽取并分类，无法分类即中止，结果没有需要保留手写的字段。手写侧删除 90 个方法，新增 3 个具名转换（`ProjectDamageTypeMode`、`ProjectHealingCapKind`、`ClampMirrorStatusHealMultiplierPercent`），其主体就是原内联表达式。嵌套类型（骰子、fact query、AC 组件倍率、槽位权重、伏击）的转换仍手写，由 `object`/`object_list`/`named` 按名调用。
+- 等价性依据：另一临时脚本把 90 个生成方法与删除前的手写方法逐一比较（折叠空白、统一参数名，三个新具名转换展开回原表达式），全部相等；字段顺序沿用原初始化器顺序，因此嵌套诊断的产生顺序不变。完整性由 C13 新断言保证：每个带 `fields` 的 kind，字段集合必须分别等于 DTO 的 `JsonPropertyName` 集合、ImportModel 的声明成员与 Definition 的可初始化属性；临时从 manifest 删去 `heal.clamp_attribute_bonus_at_zero` 后，三条断言同时失败。
+- 闭集词汇。manifest 新增 `vocabulary`（trigger/timing 带 enum 名，另含 condition group mode、fact query kind、subject、aggregation、value kind），生成 content 的 `EquipmentAbilityClosedVocabulary.Generated.cs`（列表、集合与 `IsKnown*`，API 不变）；progression 的手写 `EquipmentAbilityClosedVocabulary.cs` 删除，CLI 不再显式链接它（content 目录 glob 已包含生成文件）。生成器新增交叉校验：每条 lane 的 trigger/timing 必须在词汇内、每个 trigger/timing 至少有一条 lane，合同 subject 组与 fact 值类型必须是词汇允许的取值。
+- trigger-timing 表。`BuildTriggerTimingSpecs` 改由 lane 的 trigger/timing 对生成（handler spec 生成文件），与手写表逐项比较 13 个 trigger 的 timing 列表完全一致；字典插入顺序改为词汇顺序，消费者只做查找与集合比较。trigger/timing enum 与投影的 `TryParseTrigger`/`TryParseTiming` 仍手写，C13 断言它们与 manifest 的 wire/enum 配对一一对应。
+- 验证见测试设计“2026-10-20 阶段 4 后一小批与遗留用例状态”。
+
+### 进入半径附伤合同修复记录（2026-10-20）
+
+后一小批的验证记下一个观察项：`hit.unit_enter_radius` lane 接受 `add_damage_dice`，但 runtime 只把骰子追加到 after-hit 结果并消费 once_scope，没有调用方把这些骰子结算为伤害。按阶段 3a 的原则（只放行有实际消费者的组合），本批在合同中拒绝，不补结算：
+
+- 理由：`add_damage_dice` 的语义是扩展一次伤害骰，进入事件没有伤害骰可扩展。补结算等于给它新增“直接造成伤害”的玩法语义，而这已由 `deal_damage` 承担。生产内容（Death Reaper 唯一的进入半径反应只用 `has_status` 与 `trigger_skill`）不受影响。
+- 改动：manifest 的 `hit.unit_enter_radius` 删去 `add_damage_dice` 并补 note，`hit.on_hit` 的 note 同步改写（schema 不变，SHA-256 前缀 `9e8bee16ea69`）；`--write` 只改了生成文件的头 hash 与 support contract 的 lane 表及注释。runtime 不变：`HandleHitAction` 在 `ApplyDamageDiceActions=true` 时的附伤分支保留，生产中已无内容能到达，仍由直接构造 after-hit context 的测试使用。
+- 回归：publish-contract runner 原有的 `AssertValid("outcome add_damage_dice on unit entry")` 断言的正是旧行为，现改为普通 actions 与 outcome actions 两条 `equipment_ability.contract.action.lane_unsupported` 负例（三个入口一致），另加 outcome `heal` 正例，表明 lane 本身仍支持 outcome。
+- 验证见测试设计“2026-10-20 进入半径附伤合同修复状态”。
 
 ## 事实核查
 
@@ -385,7 +424,7 @@ AttackCheck/TurnEnd 试点的返回值由 phase adapter 按各入口基线保留
 
 ### 减少内容登记，保留三层数据类型
 
-采用一个装备能力专用的 Python 标准库生成器、一个提交入库的 JSON manifest，以及提交入库的 generated C#。不建设全项目生成框架，不使用 Roslyn Source Generator，不在普通 build 中自动改写源码。以下路径和接线均为阶段 4 拟新增，本次只确定设计。
+采用一个装备能力专用的 Python 标准库生成器、一个提交入库的 JSON manifest，以及提交入库的 generated C#。不建设全项目生成框架，不使用 Roslyn Source Generator，不在普通 build 中自动改写源码。以下路径和接线已于 2026-10-20 按本节落地，实施中的补充约束与偏差见上文“阶段 4 实施记录”。
 
 | 位置 | 职责 |
 |---|---|
@@ -404,7 +443,7 @@ manifest 保存 action 的 wire id、显式 order、三个类型符号名、命�
 
 清单仅作为生成器输入，不作为运行时或离线 CLI 的 catalog。三个类型的符号名只在构建期使用，生成后是各层直接引用具体类型的 C# 源码，不在运行时按字符串找类型、反射构造或调用 validator。
 
-字段级手工同构映射作为后一小批处理：从已有 DTO 字段及显式转换声明生成纯拷贝部分；`StringName` 转换、只读集合深复制、默认值/缺失值与嵌套投影必须有命名转换规则，业务 validator 和 runtime handler 不生成。无法证明等价的字段保留手写转换，不以反射映射回避问题。
+字段级手工同构映射作为后一小批处理（2026-10-20 已实施，见“阶段 4 后一小批实施记录”）：从已有 DTO 字段及显式转换声明生成纯拷贝部分；`StringName` 转换、只读集合深复制、默认值/缺失值与嵌套投影必须有命名转换规则，业务 validator 和 runtime handler 不生成。无法证明等价的字段保留手写转换，不以反射映射回避问题。
 
 生成源码提交入库，可在干净 checkout 检查和编译。输出固定为 UTF-8 无 BOM、LF；头部记录 manifest schema 版本、manifest SHA-256、生成器版本，不写时间戳或机器路径。使用显式 order 保持 catalog/schema 分支顺序，nullability 集合去重后稳定排序。`--write` 先验证完整清单并渲染全部结果，再原子替换单文件；只允许删除两个固定 generated 目录内、带本生成器受管头且已不在输出清单中的旧文件。遇到其他多余文件报错并保留，不覆写或删除人工文件。`--check` 不写文件，缺失、内容不同或受管目录存在多余生成文件时退出 1，清单/工具输入错误退出 2。所有写入/删除前校验解析后的路径仍在固定输出目录内。
 
@@ -547,4 +586,4 @@ C# 修改后先 build，再串行运行对应聚焦回归。按迁移阶段选�
 | R10 状态/召唤语义 | 来源三种模型、typed radius/anchor 和不可读取结果；阶段 3b |
 | 五组验收补充 | 表现/重入、RNG 归属、外部 kind 消费者、相邻 fact 回归、AttackCheck/TurnEnd 基线均纳入上文 |
 
-本版仅修订提案。静态证据来自已完成的源码、内容 JSON、项目接线与测试断言审查；本次检查文档一致性和链接，未运行 build、Godot、CLI、回归或性能基准，未修改生产代码、数据、存档及既有审查报告。
+“推荐设计”以下的正文定稿于审查修订版，当时仅修订提案，静态证据来自源码、内容 JSON、项目接线与测试断言审查。各阶段的实际改动、偏差与验证以文首各实施记录和测试设计的状态表为准。
