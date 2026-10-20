@@ -24,4 +24,6 @@
     <AdditionalFiles Include="tools/architecture/layer_rules.json" />
     <AdditionalFiles Include="tools/architecture/layer_baseline.json" />
   </ItemGroup>
+  <!-- Fails the build before CoreCompile when the generated equipment-ability contract drifts from its manifest. -->
+  <Import Project="tools/equipment_ability_contract_codegen/EquipmentAbilityContractCodegen.targets" />
 </Project>

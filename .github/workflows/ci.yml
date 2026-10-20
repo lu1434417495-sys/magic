@@ -16,8 +16,34 @@ env:
   GODOT_BIN: /usr/local/bin/godot
 
 jobs:
+  content-contracts:
+    name: Content contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Check generated equipment ability contract
+        run: python tools/equipment_ability_contract_codegen/generate_equipment_ability_contract.py --check
+
+      - name: Test equipment ability contract generator
+        run: python -m unittest discover -s tests/tooling -p 'test_equipment_ability_contract_codegen.py'
+
+      - name: Build content JSON CLI
+        run: dotnet build tools/content_json_validation/Magic.ContentJsonValidation.Cli.csproj
+
+      - name: Test content JSON CLI
+        run: python -m unittest discover -s tests/tooling -p 'test_content_json_validation_cli.py'
+
   regressions:
     name: Regression shard ${{ matrix.shard }}
+    needs: content-contracts
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -108,11 +134,16 @@ jobs:
 
   validate:
     name: Build and Headless Smoke
-    needs: regressions
+    needs: [content-contracts, regressions]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Require content contracts to pass
+        env:
+          CONTRACTS_RESULT: ${{ needs.content-contracts.result }}
+        run: test "${CONTRACTS_RESULT}" = success
+
       - name: Require every regression shard to pass
         env:
           SHARD_RESULT: ${{ needs.regressions.result }}

@@ -15,6 +15,10 @@ dotnet .tmp/content_json_validation/bin/Debug/net8.0/Magic.ContentJsonValidation
 dotnet .tmp/content_json_validation/bin/Debug/net8.0/Magic.ContentJsonValidation.Cli.dll --domain equipment_abilities --input path/to/generated/equipment_abilities --format ndjson
 ```
 
+Building the CLI requires Python 3.9+: like `magic.csproj`, the project imports
+`tools/equipment_ability_contract_codegen/EquipmentAbilityContractCodegen.targets`, which checks the
+generated equipment-ability contract before compiling (see that directory's README).
+
 `--input` accepts one host-filesystem `.json` file or a directory whose direct `.json` children
 form the selected domain. `res://` and `user://` are intentionally rejected because this process
 does not host Godot. `--format` accepts `json` or `ndjson`.

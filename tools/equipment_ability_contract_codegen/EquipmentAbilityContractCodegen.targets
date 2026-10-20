@@ -1,0 +1,27 @@
+<Project>
+  <!--
+    Read-only drift check for the generated equipment-ability contract, shared by magic.csproj
+    and the offline content JSON CLI. Every normal build (including Godot editor builds) runs
+    the generator's check mode before CoreCompile, so Python is a build prerequisite; only
+    IDE design-time builds skip it. The check never writes; fix drift by running the generator
+    in write mode (see README.md next to this file; XML comments cannot spell the double-dash flag).
+    Set MagicEquipmentAbilityContractPython to a Python 3.9+ executable path when "python" on
+    PATH is not the right interpreter.
+  -->
+  <PropertyGroup>
+    <MagicEquipmentAbilityContractPython
+      Condition="'$(MagicEquipmentAbilityContractPython)' == ''">python</MagicEquipmentAbilityContractPython>
+    <_MagicEquipmentAbilityContractRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../..'))</_MagicEquipmentAbilityContractRepoRoot>
+    <_MagicEquipmentAbilityContractScript>$(MSBuildThisFileDirectory)generate_equipment_ability_contract.py</_MagicEquipmentAbilityContractScript>
+  </PropertyGroup>
+
+  <Target
+    Name="CheckEquipmentAbilityContractGeneration"
+    BeforeTargets="CoreCompile"
+    Condition="'$(DesignTimeBuild)' != 'true'">
+    <!-- Forward slashes keep a trailing separator from escaping the closing quote on Windows. -->
+    <Exec
+      Command="&quot;$(MagicEquipmentAbilityContractPython)&quot; &quot;$(_MagicEquipmentAbilityContractScript.Replace('\', '/'))&quot; --check --repo-root &quot;$(_MagicEquipmentAbilityContractRepoRoot.Replace('\', '/'))&quot;"
+      WorkingDirectory="$(_MagicEquipmentAbilityContractRepoRoot)" />
+  </Target>
+</Project>

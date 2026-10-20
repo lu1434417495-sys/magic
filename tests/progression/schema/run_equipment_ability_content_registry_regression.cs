@@ -27,6 +27,7 @@ public partial class run_equipment_ability_content_registry_regression : Lifecyc
             TestCheckAuraAndTemporaryHpContractsFailClosed();
             TestWindupSkillContextSurvivesStatusExpansion();
             TestImmediateWeaponAttackRequiresWeaponDefinitionAfterJsonImport();
+            TestDefinitionsDetachFromMutableImportCollections();
         }
         catch (Exception exception)
         {

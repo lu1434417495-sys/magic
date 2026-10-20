@@ -36,6 +36,10 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
             AssertProductionSnapshotUsesJson();
             AssertDefinitionsDropResourceProvenance();
             AssertWindupContextSurvivesStatusExpansion();
+            AssertActionWrapperNullabilityByContainer(productionJson);
+            AssertMissingNullDefaultAndWrongPayloadRemainDistinct(productionJson);
+            AssertThreeLayerRoundTripPreservesNestedValues();
+            AssertGeneratedRegistrationsAreBijective(production);
         }
         catch (Exception exception)
         {

@@ -819,42 +819,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
                 );
                 continue;
             }
-            if (condition.payload is HasStatusConditionPayloadImportModel statusPayload)
-            {
-                ValidateStatusReference(
-                    statusPayload.status_id,
-                    context,
-                    $"{conditionPath}.payload.status_id",
-                    errors
-                );
-                if (
-                    statusPayload.require_source_binding_match
-                    && !string.Equals(statusPayload.subject, "source", StringComparison.Ordinal)
-                )
-                {
-                    EquipmentAbilityContentRegistry.AddError(
-                        errors,
-                        "EQA_HAS_STATUS_SOURCE_BINDING_SUBJECT_INVALID",
-                        $"{conditionPath}.payload.subject",
-                        "source-owned has_status conditions require subject=source"
-                    );
-                }
-            }
-            else if (condition.payload is CompareFactConditionPayloadImportModel comparePayload)
-            {
-                ValidateFactQuery(
-                    comparePayload.left,
-                    context,
-                    $"{conditionPath}.payload.left",
-                    errors
-                );
-                ValidateFactQuery(
-                    comparePayload.right,
-                    context,
-                    $"{conditionPath}.payload.right",
-                    errors
-                );
-            }
+            ValidateConditionPayload(condition.payload, context, conditionPath, errors);
         }
         foreach (EquipmentAbilityConditionGroupImportModel child in group.groups)
         {
@@ -905,114 +870,83 @@ internal sealed partial class EquipmentAbilityBindingValidator
             return;
         }
         ValidateStateAccessContracts(spec.StateAccess, action.payload, declaredStateKeys, path, errors);
-
-        switch (action.payload)
-        {
-            case AddDamageDiceActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateAddDamageDicePayload(payload, context, path, errors);
-                if (
-                    EquipmentAbilityDamageTypeModeContentRules.ToKind(payload.damage_type_mode)
-                        == EquipmentAbilityDamageTypeModeKind.InheritPrimary
-                    && trigger != EquipmentAbilityTriggerKind.OnDamageRoll
-                )
-                {
-                    EquipmentAbilityContentRegistry.AddError(
-                        errors,
-                        "EQA_DAMAGE_TYPE_MODE_INHERIT_TRIGGER_UNSUPPORTED",
-                        $"{path}.payload.damage_type_mode",
-                        "add_damage_dice damage_type_mode inherit_primary requires the on_damage_roll trigger (main direct effect origin)"
-                    );
-                }
-                break;
-            case ImmediateWeaponAttackActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateImmediateWeaponAttackPayload(payload, context, path, errors);
-                break;
-            case DealDamageActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateDealDamagePayload(payload, context, path, errors);
-                break;
-            case HealActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateHealPayload(payload, path, errors);
-                break;
-            case HealFromFactActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateHealFromFactPayload(payload, context, path, errors);
-                break;
-            case AttackRollBonusActionPayloadImportModel payload:
-                if (payload.required_target_status_at_command_start != "")
-                    ValidateStatusReference(payload.required_target_status_at_command_start, context,
-                        $"{path}.payload.required_target_status_at_command_start", errors);
-                if (payload.required_target_status_at_command_start != "" && !payload.require_active_command)
-                    EquipmentAbilityContentRegistry.AddError(errors, "EQA_COMMAND_STATUS_GATE_INVALID", path,
-                        "command-start status requires active command");
-                EquipmentAbilityPayloadValidators.ValidateAttackRollBonusPayload(payload, path, errors);
-                break;
-            case AttackRollAdvantageActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateAttackRollAdvantagePayload(payload, path, errors);
-                break;
-            case CriticalHitOverrideActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateCriticalHitOverridePayload(payload, path, errors);
-                break;
-            case EquipmentAttackDefenseModifierImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateAttackDefenseModifierPayload(payload, path, errors);
-                break;
-            case DamageRollModeOverrideActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateDamageRollModeOverridePayload(payload, path, errors);
-                break;
-            case DamageReductionActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateDamageReductionPayload(payload, context, path, errors);
-                break;
-            case GrantMitigationTierActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateGrantMitigationTierPayload(payload, context, path, errors);
-                break;
-            case LootQuantityMultiplierActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateLootQuantityMultiplierPayload(payload, path, errors);
-                break;
-            case ApplyStatusActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateApplyStatusPayload(payload, context, path, errors);
-                break;
-            case ModifyActionPointsActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateModifyActionPointsPayload(payload, context, path, errors);
-                break;
-            case ScheduleAreaEffectActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateScheduleAreaEffectPayload(payload, context, path, errors);
-                break;
-            case ApplyBattleTerrainEffectAfterCheckActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateApplyBattleTerrainEffectAfterCheckPayload(payload, path, errors);
-                break;
-            case ApplyEdgeFeatureActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateApplyEdgeFeaturePayload(payload, path, errors);
-                break;
-            case ModifyAbilityStateActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateModifyAbilityStatePayload(payload, path, errors);
-                break;
-            case MarkTargetActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateMarkTargetPayload(payload, context, path, errors);
-                break;
-            case ClearStatusActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateClearStatusPayload(payload, context, path, errors);
-                break;
-            case TriggerSkillActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateTriggerSkillPayload(payload, context, path, errors);
-                break;
-            case SummonUnitsActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateSummonUnitsPayload(payload, context, path, errors);
-                break;
-            case CommandSummonedUnitsActionPayloadImportModel payload:
-                EquipmentAbilityCommandSummonedUnitsValidator.Validate(payload, path, errors);
-                break;
-            case ConsumeSummonedUnitsActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateConsumeSummonedUnitsPayload(payload, path, errors);
-                break;
-            case ConsumeStatusStacksActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateConsumeStatusStacksPayload(payload, context, path, errors);
-                break;
-            case SummonedUnitAttackRollModifierActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateSummonedUnitAttackRollModifierPayload(payload, path, errors);
-                break;
-            case EquipmentDurabilityDamageActionPayloadImportModel payload:
-                EquipmentAbilityPayloadValidators.ValidateDurabilityPayload(payload, context, path, errors);
-                break;
-        }
+        ValidateActionPayload(action.payload, context, path, trigger, errors);
         ValidateConditionGroup(action.condition_group, $"{path}.condition_group", context, errors);
+    }
+
+    // Business validators the generated kind routing (EquipmentAbilityBindingValidator.Generated.cs)
+    // names in the contract manifest; payload-only rules live in EquipmentAbilityPayloadValidators.
+    private static void ValidateHasStatusCondition(
+        HasStatusConditionPayloadImportModel payload,
+        EquipmentAbilityContentValidationContext context,
+        string path,
+        List<string> errors
+    )
+    {
+        ValidateStatusReference(payload.status_id, context, $"{path}.payload.status_id", errors);
+        if (
+            payload.require_source_binding_match
+            && !string.Equals(payload.subject, "source", StringComparison.Ordinal)
+        )
+        {
+            EquipmentAbilityContentRegistry.AddError(
+                errors,
+                "EQA_HAS_STATUS_SOURCE_BINDING_SUBJECT_INVALID",
+                $"{path}.payload.subject",
+                "source-owned has_status conditions require subject=source"
+            );
+        }
+    }
+
+    private static void ValidateCompareFactCondition(
+        CompareFactConditionPayloadImportModel payload,
+        EquipmentAbilityContentValidationContext context,
+        string path,
+        List<string> errors
+    )
+    {
+        ValidateFactQuery(payload.left, context, $"{path}.payload.left", errors);
+        ValidateFactQuery(payload.right, context, $"{path}.payload.right", errors);
+    }
+
+    private static void ValidateAddDamageDiceAction(
+        AddDamageDiceActionPayloadImportModel payload,
+        EquipmentAbilityContentValidationContext context,
+        string path,
+        EquipmentAbilityTriggerKind trigger,
+        List<string> errors
+    )
+    {
+        EquipmentAbilityPayloadValidators.ValidateAddDamageDicePayload(payload, context, path, errors);
+        if (
+            EquipmentAbilityDamageTypeModeContentRules.ToKind(payload.damage_type_mode)
+                == EquipmentAbilityDamageTypeModeKind.InheritPrimary
+            && trigger != EquipmentAbilityTriggerKind.OnDamageRoll
+        )
+        {
+            EquipmentAbilityContentRegistry.AddError(
+                errors,
+                "EQA_DAMAGE_TYPE_MODE_INHERIT_TRIGGER_UNSUPPORTED",
+                $"{path}.payload.damage_type_mode",
+                "add_damage_dice damage_type_mode inherit_primary requires the on_damage_roll trigger (main direct effect origin)"
+            );
+        }
+    }
+
+    private static void ValidateAttackRollBonusAction(
+        AttackRollBonusActionPayloadImportModel payload,
+        EquipmentAbilityContentValidationContext context,
+        string path,
+        List<string> errors
+    )
+    {
+        if (payload.required_target_status_at_command_start != "")
+            ValidateStatusReference(payload.required_target_status_at_command_start, context,
+                $"{path}.payload.required_target_status_at_command_start", errors);
+        if (payload.required_target_status_at_command_start != "" && !payload.require_active_command)
+            EquipmentAbilityContentRegistry.AddError(errors, "EQA_COMMAND_STATUS_GATE_INVALID", path,
+                "command-start status requires active command");
+        EquipmentAbilityPayloadValidators.ValidateAttackRollBonusPayload(payload, path, errors);
     }
 
     private void ValidateOutcomeTable(

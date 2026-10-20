@@ -25,45 +25,9 @@ internal static class EquipmentAbilityContentJsonAuthoringDomain
             contentFileMatch: "/data/configs/json/equipment_abilities/**/*.json"
         );
 
+    // Explicit-null schema paths are expanded from the contract manifest's named shapes.
     private static readonly ContentJsonNullabilityPolicy NullabilityPolicy =
-        new(new[]
-        {
-            "/bindings/*/fatal_intercepts/*/recovery_dice",
-            "/bindings/*/fatal_intercepts/*/recovery_dice/terms/*/count_bonus_fact",
-            "/bindings/*/defense_profiles/*/payload/recovery_dice/terms/*/count_bonus_fact",
-            "/bindings/*/fatal_intercepts/*/roll_gate",
-            "/bindings/*/fatal_intercepts/*/roll_gate/roll/terms/*/count_bonus_fact",
-            "/bindings/*/fatal_intercepts/*/success_actions/*/condition_group",
-            "/bindings/*/fatal_intercepts/*/success_actions/*/roll_gate",
-            "/bindings/*/granted_actions/*/availability_conditions",
-            "/bindings/*/ranged_modifiers/*/first_hit_bonus_dice/terms/*/count_bonus_fact",
-            "/bindings/*/ranged_modifiers/*/mark_bonus_dice/terms/*/count_bonus_fact",
-            "/bindings/*/ranged_modifiers/*/focus_dice/terms/*/count_bonus_fact",
-            "/bindings/*/ranged_modifiers/*/enhanced_focus_dice/terms/*/count_bonus_fact",
-            "/bindings/*/ranged_modifiers/*/scatter_dice/terms/*/count_bonus_fact",
-            "/bindings/*/ranged_modifiers/*/enhanced_scatter_dice/terms/*/count_bonus_fact",
-            "/bindings/*/movement_trails/*/damage_dice/terms/*/count_bonus_fact",
-            "/bindings/*/reactions/*/actions/*/condition_group",
-            "/bindings/*/reactions/*/actions/*/payload/count_dice/terms/*/count_bonus_fact",
-            "/bindings/*/reactions/*/actions/*/payload/dice",
-            "/bindings/*/reactions/*/actions/*/payload/dice/terms/*/count_bonus_fact",
-            "/bindings/*/reactions/*/actions/*/payload/mirror_status_heal_multiplier_percent",
-            "/bindings/*/reactions/*/actions/*/payload/natural_weapon_damage_dice",
-            "/bindings/*/reactions/*/actions/*/payload/natural_weapon_damage_dice/terms/*/count_bonus_fact",
-            "/bindings/*/reactions/*/actions/*/roll_gate",
-            "/bindings/*/reactions/*/actions/*/roll_gate/roll/terms/*/count_bonus_fact",
-            "/bindings/*/reactions/*/condition_group",
-            "/bindings/*/reactions/*/outcome_table",
-            "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/condition_group",
-            "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/payload/dice",
-            "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/payload/dice/terms/*/count_bonus_fact",
-            "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/payload/mirror_status_heal_multiplier_percent",
-            "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/roll_gate",
-            "/bindings/*/reactions/*/outcome_table/entries/*/actions/*/roll_gate/roll/terms/*/count_bonus_fact",
-            "/bindings/*/reactions/*/outcome_table/roll/terms/*/count_bonus_fact",
-            "/bindings/*/reactions/*/roll_gate",
-            "/bindings/*/reactions/*/roll_gate/roll/terms/*/count_bonus_fact",
-        });
+        new(EquipmentAbilityNullabilityPaths.Paths);
 
     internal static JsonContentDomainDescriptor<EquipmentAbilityContentPackImportModel, EquipmentAbilityContentPackImportModel>
         CreateImportDescriptor(string sourceDirectory, IContentJsonSourceReader sourceReader) =>
