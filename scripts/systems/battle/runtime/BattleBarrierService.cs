@@ -677,9 +677,9 @@ internal partial class BattleBarrierService
                 if (crossingUnitCoords.Count == 0 && crossingTerrainCoords.Count == 0)
                     continue;
 
-                bool breaksActiveLayer = _SkillBreaksLayer(skillDefinition, activeLayer);
+                bool breaksActiveLayer = _SkillBreaksLayer(skillDefinition, activeLayer, normalizedUnitEffects);
                 bool breaksDeeperLayer =
-                    !breaksActiveLayer && _SkillBreaksAnyRemainingLayer(skillDefinition, barrier);
+                    !breaksActiveLayer && _SkillBreaksAnyRemainingLayer(skillDefinition, barrier, normalizedUnitEffects);
                 BattleBarrierLayerState unitBlockingLayer = null;
                 BattleBarrierLayerState terrainBlockingLayer = null;
                 List<Vector2I> blockedUnitCoords = new();
@@ -890,7 +890,7 @@ internal partial class BattleBarrierService
             if (activeLayer == null)
                 continue;
             var visualBefore = commit ? CaptureVisual(barrier) : null;
-            if (_SkillBreaksLayer(skillDefinition, activeLayer))
+            if (_SkillBreaksLayer(skillDefinition, activeLayer, normalizedEffects))
             {
                 string activeBreakerPreviewText =
                     $"{sourceUnit.display_name} 的 {(skillDefinition != null ? skillDefinition.DisplayName : "效果")} 会破解{_GetBarrierLabel(barrier)}的 {_GetLayerLabel(activeLayer)}，但本次跨界效果仍被阻挡。";
@@ -919,7 +919,7 @@ internal partial class BattleBarrierService
                         BattleBarrierPresentationKind.LayerBroken, activeLayer.LayerId, blockedCoord.Value, batch) : null
                 );
             }
-            if (_SkillBreaksAnyRemainingLayer(skillDefinition, barrier))
+            if (_SkillBreaksAnyRemainingLayer(skillDefinition, barrier, normalizedEffects))
             {
                 string deeperBreakerPreviewText =
                     $"{sourceUnit.display_name} 试图破解{_GetBarrierLabel(barrier)}，但必须先处理外层 {_GetLayerLabel(activeLayer)}。";
@@ -1093,10 +1093,14 @@ internal partial class BattleBarrierService
         return layer;
     }
 
-    private bool _SkillBreaksLayer(SkillDefinition skillDefinition, BattleBarrierLayerState layer)
+    private bool _SkillBreaksLayer(SkillDefinition skillDefinition, BattleBarrierLayerState layer,
+        IEnumerable<CombatEffectDefinition> effects = null)
     {
         if (skillDefinition == null || layer == null)
             return false;
+        foreach (var effect in effects ?? System.Array.Empty<CombatEffectDefinition>())
+            if (effect?.Payload is DispelMagicEffectPayloadDefinition dispel && dispel.BreaksBarrierLayer == layer.LayerId)
+                return true;
         foreach (StringName breakerSkillId in layer.BreakerSkillIds)
         {
             if (breakerSkillId == skillDefinition.SkillId)
@@ -1107,7 +1111,8 @@ internal partial class BattleBarrierService
 
     private bool _SkillBreaksAnyRemainingLayer(
         SkillDefinition skillDefinition,
-        BattleBarrierInstanceState barrier
+        BattleBarrierInstanceState barrier,
+        IEnumerable<CombatEffectDefinition> effects = null
     )
     {
         if (skillDefinition == null || barrier == null)
@@ -1116,7 +1121,7 @@ internal partial class BattleBarrierService
         {
             if (layer == null || layer.Broken)
                 continue;
-            if (_SkillBreaksLayer(skillDefinition, layer))
+            if (_SkillBreaksLayer(skillDefinition, layer, effects))
                 return true;
         }
         return false;

@@ -166,7 +166,7 @@ internal sealed partial class BattleSkillPreviewService
                 false,
                 effectDefinitions
             );
-        return attackPolicy.BuildAttackPreview(context, flatAttackBonus, 0);
+        return attackPolicy.BuildAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(context), flatAttackBonus, 0);
     }
 
     private static AttackPreviewStage BuildSequentialLineHitStage(
@@ -475,7 +475,7 @@ internal sealed partial class BattleSkillPreviewService
                 false,
                 effectDefinitions
             );
-        return attackPolicy.BuildAttackPreview(context, flatAttackBonus, 0);
+        return attackPolicy.BuildAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(context), flatAttackBonus, 0);
     }
 
     private static AttackPreviewData BuildBlockedLineThroughAttackPreview(string reason)
@@ -654,7 +654,8 @@ internal sealed partial class BattleSkillPreviewService
         BattleUnitReadView active_unit,
         IReadOnlyList<BattleUnitReadView> target_units,
         SkillDefinition skillDefinition,
-        CombatCastVariantDefinition castVariantDefinition
+        CombatCastVariantDefinition castVariantDefinition,
+        BattleState battleStateOverride = null
     )
     {
         if (
@@ -699,7 +700,7 @@ internal sealed partial class BattleSkillPreviewService
                 return null;
             }
             BattleAttackCheckPolicyContext attackContext = attackPolicy.BuildSkillDefinitionAttackContext(
-                Runtime?.GetStateForReadOnlyRules(),
+                battleStateOverride ?? Runtime?.GetStateForReadOnlyRules(),
                 active_unit,
                 targetUnit,
                 skillDefinition,
@@ -708,7 +709,7 @@ internal sealed partial class BattleSkillPreviewService
                 skillResolutionRules.IsForceHitNoCritSkill(skillDefinition, active_unit),
                 effectDefinitions
             );
-            return attackPolicy.BuildAttackPreview(attackContext);
+            return attackPolicy.BuildAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(attackContext));
         }
         List<BattleRepeatAttackStageSpec> stageSpecs =
             BattleRepeatAttackResolver.BuildStageSpecsFromRepeatAttackEffect(
@@ -719,7 +720,7 @@ internal sealed partial class BattleSkillPreviewService
             true
         );
         BattleAttackCheckPolicyContext repeatContext = attackPolicy.BuildRepeatAttackStageContext(
-            Runtime?.GetStateForReadOnlyRules(),
+            battleStateOverride ?? Runtime?.GetStateForReadOnlyRules(),
             active_unit,
             targetUnit,
             skillDefinition,
@@ -727,7 +728,7 @@ internal sealed partial class BattleSkillPreviewService
             new StringName("repeat_attack_preview"),
             new StringName("hud_preview")
         );
-        return attackPolicy.BuildRepeatAttackPreview(repeatContext, stageSpecs);
+        return attackPolicy.BuildRepeatAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(repeatContext), stageSpecs);
     }
 
     internal void _append_damage_preview_line(BattlePreview preview)

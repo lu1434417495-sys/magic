@@ -356,6 +356,7 @@ public partial class run_equipment_damage_recovery_regression : LifecycleTestSce
                     status_id = PreparedStatusId,
                     source_unit_id = Wearer.unit_id,
                     duration = 120,
+                    stacks = 1,
                 }
             );
         }

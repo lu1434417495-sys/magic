@@ -38,7 +38,8 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
         IEnumerable<CombatEffectDefinition> effect_definitions,
         BattleEventBatch batch,
         BattleForcedMoveContext forced_move_context = default,
-        bool attack_succeeded = false
+        bool attack_succeeded = false,
+        bool damage_save_failed = false
     )
     {
         _runtime.AssertRuntimeAvailable();
@@ -50,7 +51,8 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
             effect_definitions ?? Array.Empty<CombatEffectDefinition>(),
             batch,
             forced_move_context,
-            attack_succeeded
+            attack_succeeded,
+            damage_save_failed
         );
     }
 

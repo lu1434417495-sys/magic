@@ -983,6 +983,11 @@ public sealed class GameRuntimeSnapshotBuilder
                 _runtime.GetSelectedEquipmentSpellOption().Selected
                     ? _runtime.GetSelectedEquipmentSpellOption().ModifierId.ToString()
                     : "",
+            ["selected_equipment_insight_target_id"] = _runtime.GetEquipmentInsightSelection().SelectedTargetId.ToString(),
+            ["selected_equipment_prepared_spell_modifier_id"] = _runtime.GetSelectedEquipmentSpellOption().Prepared.Selected
+                ? _runtime.GetSelectedEquipmentSpellOption().Prepared.ModifierId.ToString() : "",
+            ["equipment_prepared_spell_remaining_uses"] = _runtime.GetSelectedEquipmentSpellOption().Prepared.RemainingUses,
+            ["equipment_prepared_spell_available"] = _runtime.GetSelectedEquipmentSpellOption().Prepared.Available,
             ["selected_target_coords"] = CoordEnumerableToDictArray(selectedTargetCoords),
             ["selected_target_unit_ids"] = StringNameArrayToStringArray(
                 selectedTargetUnitIds

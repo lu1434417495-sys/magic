@@ -22,6 +22,10 @@ internal sealed record BattleEquipmentRangedModifierSource(
     internal StringName VolleyStateKey => new(
         $"equipment_ranged_volley::{EffectiveInstanceKey}::{BindingId}::{Modifier?.VolleyUsageKey}"
     );
+
+    internal StringName BurstStateKey => new(
+        $"equipment_ranged_burst::{Modifier?.BurstUsageGroupId}::{Modifier?.BurstUsageKey}"
+    );
 }
 
 internal sealed record BattleEquipmentRangedAugmentOptionSnapshot
@@ -39,6 +43,10 @@ internal sealed record BattleEquipmentRangedAugmentOptionSnapshot
     internal int ScatterRadius { get; init; }
     internal int AdditionalTargetLimit { get; init; }
     internal bool Enhanced { get; init; }
+    internal bool IsBurst { get; init; }
+    internal int BurstWeaponDiceCopies { get; init; }
+    internal DiceExpressionDefinition BurstBonusDice { get; init; }
+    internal int MinimumHeightAdvantage { get; init; }
     internal DiceExpressionDefinition CurrentFocusDice =>
         Enhanced ? EnhancedFocusDice ?? FocusDice : FocusDice;
     internal DiceExpressionDefinition CurrentScatterDice =>
@@ -91,15 +99,21 @@ internal sealed class BattleEquipmentRangedSourceRuntimeState
     internal int MarkCooldownUntilTu { get; set; }
     internal StringName MarkTargetUnitId { get; set; } = "";
     internal int MarkExpiresAtTu { get; set; }
+    internal HashSet<ulong> BurstReservations { get; } = new();
 
-    internal BattleEquipmentRangedSourceRuntimeState Clone() => new()
+    internal BattleEquipmentRangedSourceRuntimeState Clone()
     {
-        VolleyUses = VolleyUses,
-        VolleyReservations = VolleyReservations,
-        MarkCooldownUntilTu = MarkCooldownUntilTu,
-        MarkTargetUnitId = MarkTargetUnitId,
-        MarkExpiresAtTu = MarkExpiresAtTu,
-    };
+        var clone = new BattleEquipmentRangedSourceRuntimeState
+        {
+            VolleyUses = VolleyUses,
+            VolleyReservations = VolleyReservations,
+            MarkCooldownUntilTu = MarkCooldownUntilTu,
+            MarkTargetUnitId = MarkTargetUnitId,
+            MarkExpiresAtTu = MarkExpiresAtTu,
+        };
+        clone.BurstReservations.UnionWith(BurstReservations);
+        return clone;
+    }
 }
 
 internal sealed class BattleEquipmentRangedRuntimeState
@@ -146,9 +160,19 @@ internal sealed class BattleEquipmentRangedRuntimeState
                 ["mark_cooldown_until_tu"] = value?.MarkCooldownUntilTu ?? 0,
                 ["mark_target_unit_id"] = value?.MarkTargetUnitId.ToString() ?? "",
                 ["mark_expires_at_tu"] = value?.MarkExpiresAtTu ?? 0,
+                ["burst_reservations"] = value == null
+                    ? Array.Empty<ulong>()
+                    : SortedReservations(value.BurstReservations),
             };
         }
         return sources;
+    }
+
+    private static ulong[] SortedReservations(HashSet<ulong> reservations)
+    {
+        var result = new List<ulong>(reservations);
+        result.Sort();
+        return result.ToArray();
     }
 }
 
@@ -178,6 +202,7 @@ internal sealed class BattleEquipmentRangedCommandState
     internal StringName AnchorTargetUnitId { get; init; } = "";
     internal StringName ReservedSourceStateKey { get; set; } = "";
     internal bool ReservationHeld { get; set; }
+    internal bool BurstCommitted { get; set; }
     internal bool TransferredToPendingCast { get; set; }
     internal bool ResolutionStarted { get; set; }
     internal bool ResolutionCompleted { get; set; }
@@ -187,6 +212,9 @@ internal sealed class BattleEquipmentRangedCommandState
     internal StringName WeaponItemId { get; init; } = "";
     internal StringName WeaponInstanceId { get; init; } = "";
     internal StringName WeaponProfileTypeId { get; init; } = "";
+    internal int WeaponDiceCount { get; init; }
+    internal int WeaponDiceSides { get; init; }
+    internal bool HasWeaponDamageEffect { get; init; }
     internal Vector2I? AnchorFirstHitCoord { get; set; }
     internal BattleEventBatch EventBatch { get; set; }
 
@@ -252,6 +280,7 @@ internal sealed class BattleEquipmentRangedCommandState
             AnchorTargetUnitId = AnchorTargetUnitId,
             ReservedSourceStateKey = ReservedSourceStateKey,
             ReservationHeld = ReservationHeld,
+            BurstCommitted = BurstCommitted,
             TransferredToPendingCast = TransferredToPendingCast,
             ResolutionStarted = ResolutionStarted,
             ResolutionCompleted = ResolutionCompleted,
@@ -261,6 +290,9 @@ internal sealed class BattleEquipmentRangedCommandState
             WeaponItemId = WeaponItemId,
             WeaponInstanceId = WeaponInstanceId,
             WeaponProfileTypeId = WeaponProfileTypeId,
+            WeaponDiceCount = WeaponDiceCount,
+            WeaponDiceSides = WeaponDiceSides,
+            HasWeaponDamageEffect = HasWeaponDamageEffect,
             AnchorFirstHitCoord = AnchorFirstHitCoord,
             EventBatch = EventBatch,
         };
@@ -284,6 +316,7 @@ internal sealed class BattleEquipmentRangedCommandState
             ["anchor_target_unit_id"] = AnchorTargetUnitId.ToString(),
             ["reserved_source_state_key"] = ReservedSourceStateKey.ToString(),
             ["reservation_held"] = ReservationHeld,
+            ["burst_committed"] = BurstCommitted,
             ["transferred_to_pending_cast"] = TransferredToPendingCast,
             ["resolution_started"] = ResolutionStarted,
             ["resolution_completed"] = ResolutionCompleted,
@@ -293,6 +326,9 @@ internal sealed class BattleEquipmentRangedCommandState
             ["weapon_item_id"] = WeaponItemId.ToString(),
             ["weapon_instance_id"] = WeaponInstanceId.ToString(),
             ["weapon_profile_type_id"] = WeaponProfileTypeId.ToString(),
+            ["weapon_dice_count"] = WeaponDiceCount,
+            ["weapon_dice_sides"] = WeaponDiceSides,
+            ["has_weapon_damage_effect"] = HasWeaponDamageEffect,
             ["anchor_first_hit_coord"] = AnchorFirstHitCoord.HasValue
                 ? AnchorFirstHitCoord.Value
                 : new Vector2I(-1, -1),

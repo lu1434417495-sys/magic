@@ -12,11 +12,15 @@ internal static class BattleEquipmentAmbushRules
             || context.AttackAction.Origin.OriginKind != "player_command"
             || context.SourceUnit.faction_id == "" || context.TargetUnit.faction_id == ""
             || context.SourceUnit.faction_id == context.TargetUnit.faction_id) return;
+        if (BattleInnateTraitRules.HasAmbushQualificationImmunity(context.TargetUnit)) return;
         bool rear = BattleFacingRules.GetAttackSide(new BattleUnitReadView(context.SourceUnit), new BattleUnitReadView(context.TargetUnit)) == BattleAttackSide.Rear;
         foreach (var candidate in plan.Candidates)
         {
-            if (plan.IsReserved(candidate.GroupId) || plan.IsConsumed(context.SourceUnit, candidate.GroupId)
-                || (!plan.WasUnseenBy(context.TargetUnit.faction_id) && !(candidate.Ambush.AllowRear && rear))) continue;
+            if (plan.IsReserved(candidate.GroupId)
+                || (candidate.Ambush.ChecksAcceptedActionBudget && plan.IsConsumed(context.SourceUnit, candidate.GroupId))
+                || (candidate.Ambush.RequireOrdinaryCommand && !plan.OrdinaryMeleeCommand)
+                || (candidate.Ambush.RequireUnseen && !plan.WasUnseenBy(context.TargetUnit.unit_id)
+                    && !(candidate.Ambush.AllowRear && rear))) continue;
             BattleEquipmentAbilityBonusDamageReplacementRules.AddCandidateBundle(result, new[] { new BattleEquipmentAbilityBonusDamageDiceResult
             {
                 SourceKey = candidate.SourceKey, BindingId = candidate.BindingId, ActionId = candidate.ActionId,

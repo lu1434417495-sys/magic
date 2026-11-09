@@ -9,6 +9,9 @@ public enum BattleStatusStackingScope
 internal static class CombatStatusSourceContentRules
 {
     internal static readonly StringName BurningStatusId = "burning";
+    internal static readonly StringName PoisonedStatusId = "poisoned";
+    internal static readonly StringName RootedStatusId = "rooted";
     internal static BattleStatusStackingScope GetStackingScope(StringName statusId) =>
-        statusId == BurningStatusId ? BattleStatusStackingScope.SourceDefinition : BattleStatusStackingScope.Aggregate;
+        statusId == BurningStatusId || statusId == PoisonedStatusId || statusId == RootedStatusId
+            ? BattleStatusStackingScope.SourceDefinition : BattleStatusStackingScope.Aggregate;
 }

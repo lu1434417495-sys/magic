@@ -121,7 +121,9 @@ internal sealed class GameRuntimeServiceWindowCommandHandler
             item_id,
             quantity,
             _owner.GetUniqueEquipmentPoolState(),
-            settlementId
+            settlementId,
+            _owner._GetGearSetDefinitionsTyped(),
+            GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
         );
         if (!result.Success)
         {
@@ -344,7 +346,10 @@ internal sealed class GameRuntimeServiceWindowCommandHandler
                 _owner.GetPartyWarehouseService(),
                 _owner.GetPartyGold(),
                 _owner._GetTraitDefsTyped(),
-                uniqueEquipmentPool
+                uniqueEquipmentPool,
+                _owner.GetPartyState(),
+                _owner._GetGearSetDefinitionsTyped(),
+                GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
             );
         if (!buildResult.HasWindowData)
         {
@@ -516,7 +521,10 @@ internal sealed class GameRuntimeServiceWindowCommandHandler
                 _owner.GetPartyWarehouseService(),
                 _owner.GetPartyGold(),
                 _owner._GetTraitDefsTyped(),
-                uniqueEquipmentPool
+                uniqueEquipmentPool,
+                _owner.GetPartyState(),
+                _owner._GetGearSetDefinitionsTyped(),
+                GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
             );
         if (!buildResult.HasWindowData)
         {

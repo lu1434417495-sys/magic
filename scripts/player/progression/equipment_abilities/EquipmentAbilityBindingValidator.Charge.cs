@@ -45,9 +45,10 @@ internal sealed partial class EquipmentAbilityBindingValidator
         foreach (var p in binding.exploration_modifiers)
             if (p == null || p.modifier_id == "" || !ids.Add(p.modifier_id)
                 || (p.kind != "ability_check_bonus" && p.kind != "weather_forecast")
-                || (p.kind == "weather_forecast" && (p.check_kind != "" || p.bonus != 0 || p.environment_tag != "" || p.replacement_group_id != ""))
+                || (p.required_target_creature_tag != "" && string.IsNullOrWhiteSpace(p.required_target_creature_tag))
+                || (p.kind == "weather_forecast" && (p.check_kind != "" || p.bonus != 0 || p.environment_tag != "" || p.replacement_group_id != "" || p.required_target_creature_tag != ""))
                 || (p.kind == "ability_check_bonus" && p.bonus == 0)
-                || (p.kind == "ability_check_bonus" && p.check_kind is not ("strength" or "athletics" or "perception" or "arcana" or "nature" or "intimidation" or "persuasion" or "religion" or "stealth" or "sleight_of_hand"))
+                || (p.kind == "ability_check_bonus" && p.check_kind is not ("strength" or "athletics" or "perception" or "arcana" or "nature" or "intimidation" or "persuasion" or "religion" or "stealth" or "sleight_of_hand" or "survival" or "medicine" or "insight" or "deception" or "performance"))
                 || (p.replacement_group_id != "" && string.IsNullOrWhiteSpace(p.replacement_group_id))) Error("exploration_modifiers");
         ids.Clear();
         foreach (var p in binding.save_modifiers)
@@ -59,7 +60,20 @@ internal sealed partial class EquipmentAbilityBindingValidator
                 && EquipmentAbilityUsagePeriodKinds.TryParse(p.usage_period,out var period)
                 && ((period == EquipmentAbilityUsagePeriodKind.None && p.max_uses == 0) || p.max_uses > 0)
                 && (!p.reroll_on_failure || period != EquipmentAbilityUsagePeriodKind.None);
-            if (p != null) foreach (var tag in p.required_damage_tags) valid &= Tag(tag);
+            if (p != null)
+            {
+                valid &= p.required_damage_tags != null && p.required_save_tags != null;
+                if (p.required_damage_tags != null)
+                    foreach (var tag in p.required_damage_tags) valid &= Tag(tag);
+                if (p.required_save_tags != null)
+                {
+                    var saveTags = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var tag in p.required_save_tags)
+                        valid &= !string.IsNullOrWhiteSpace(tag)
+                            && saveTags.Add(tag)
+                            && BattleSaveContentRules.IsValidSaveTag(tag);
+                }
+            }
             if (!valid) Error("save_modifiers");
         }
     }

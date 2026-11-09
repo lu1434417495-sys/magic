@@ -44,6 +44,22 @@ public sealed class GearSetThresholdDefinition
     }
 }
 
+public sealed class GearSetMemberAcquisitionGateDefinition
+{
+    internal GearSetMemberAcquisitionGateDefinition(
+        StringName itemId,
+        int minimumMainCharacterHighestProfessionRank
+    )
+    {
+        ItemId = ProgressionDataUtils.to_string_name(itemId);
+        MinimumMainCharacterHighestProfessionRank =
+            minimumMainCharacterHighestProfessionRank;
+    }
+
+    public StringName ItemId { get; }
+    public int MinimumMainCharacterHighestProfessionRank { get; }
+}
+
 public sealed class GearSetDefinition
 {
     internal GearSetDefinition(
@@ -52,7 +68,9 @@ public sealed class GearSetDefinition
         string description,
         IReadOnlyList<StringName> memberItemIds,
         StringName usageAnchorItemId,
-        IReadOnlyList<GearSetThresholdDefinition> thresholds
+        int minimumMainCharacterHighestProfessionRank,
+        IReadOnlyList<GearSetThresholdDefinition> thresholds,
+        IReadOnlyList<GearSetMemberAcquisitionGateDefinition> memberAcquisitionGates = null
     )
     {
         GearSetId = ProgressionDataUtils.to_string_name(gearSetId);
@@ -60,7 +78,10 @@ public sealed class GearSetDefinition
         Description = description ?? "";
         MemberItemIds = Freeze(memberItemIds);
         UsageAnchorItemId = ProgressionDataUtils.to_string_name(usageAnchorItemId);
+        MinimumMainCharacterHighestProfessionRank =
+            minimumMainCharacterHighestProfessionRank;
         Thresholds = Freeze(thresholds);
+        MemberAcquisitionGates = Freeze(memberAcquisitionGates);
     }
 
     public StringName GearSetId { get; }
@@ -68,7 +89,20 @@ public sealed class GearSetDefinition
     public string Description { get; }
     public IReadOnlyList<StringName> MemberItemIds { get; }
     public StringName UsageAnchorItemId { get; }
+    public int MinimumMainCharacterHighestProfessionRank { get; }
     public IReadOnlyList<GearSetThresholdDefinition> Thresholds { get; }
+    public IReadOnlyList<GearSetMemberAcquisitionGateDefinition> MemberAcquisitionGates { get; }
+
+    public int GetMinimumMainCharacterHighestProfessionRankForMember(StringName itemId)
+    {
+        StringName normalized = ProgressionDataUtils.to_string_name(itemId);
+        foreach (GearSetMemberAcquisitionGateDefinition gate in MemberAcquisitionGates)
+        {
+            if (gate?.ItemId == normalized)
+                return gate.MinimumMainCharacterHighestProfessionRank;
+        }
+        return MinimumMainCharacterHighestProfessionRank;
+    }
 
     public GearSetThresholdDefinition GetThresholdById(StringName thresholdId)
     {

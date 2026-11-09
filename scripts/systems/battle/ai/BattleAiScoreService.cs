@@ -330,6 +330,7 @@ public sealed partial class BattleAiScoreService : IDisposable
     )
     {
         using BattleAiTraceSpan overallTrace = new("build_skill_score_input");
+        context = new BattleAiSelectedSkillScoreContext(context, command?.skill_entry_id ?? "");
         ScoreBuildMetadata scoreMetadata;
         using (new BattleAiTraceSpan("score_input:metadata"))
             scoreMetadata = ScoreBuildMetadata.FromMetadata(
@@ -386,8 +387,24 @@ public sealed partial class BattleAiScoreService : IDisposable
             effectiveEffectDefinitions,
             scoringActor
         );
-        PopulateEquipmentTemporaryHitPointMetrics(scoreInput);
+        PopulateEquipmentAuraActivationMetrics(scoreInput, context);
+        PopulateEquipmentTemporaryHitPointMetrics(scoreInput, context);
+        PopulateEquipmentCommandSupportMetrics(scoreInput);
+        PopulateEquipmentPreparedMovementMetrics(scoreInput);
+        if (scoreInput.preview?.HuntDesignation?.CreatesUsefulFocus == true)
+        {
+            scoreInput.estimated_status_count += 1;
+            scoreInput.hit_payoff_score += Math.Max(_scoreProfile?.StatusWeight ?? 0, 0);
+            if (scoringActor != null && scoreInput.CountedEffectiveTargetIdsTyped.Add(scoringActor.unit_id))
+                scoreInput.effective_target_count += 1;
+            if (scoringActor != null && scoreInput.CountedAllyTargetIdsTyped.Add(scoringActor.unit_id))
+                scoreInput.ally_target_count += 1;
+        }
+        PopulateGrantedResourceRecoveryMetrics(scoreInput, context);
+        PopulateCoordinatedWeaponAttackMetrics(scoreInput);
         PopulateEquipmentRangedDamageMetrics(scoreInput, context);
+        PopulateHuntCaptureDamageMetrics(scoreInput, context);
+        PopulateRitualAttackMetrics(scoreInput, context);
         PopulateHealingSuppressionMetrics(scoreInput, context);
         PopulateVulnerabilityMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions);
         PopulateFacingLockMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions);
@@ -427,6 +444,7 @@ public sealed partial class BattleAiScoreService : IDisposable
         );
         PopulateAmbushDamageMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions, scoringActor);
         PopulateStealthBenefitMetrics(scoreInput, context, skillDefinition, scoringActor);
+        PopulateResourceSiphonMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions, scoringActor);
         PopulateCommandEquipmentStatusMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions, scoringActor);
         PopulateSpecialProfileMetrics(scoreInput, context);
         PopulatePathStepAoeMetrics(
@@ -438,12 +456,17 @@ public sealed partial class BattleAiScoreService : IDisposable
             scoringActor
         );
         using (new BattleAiTraceSpan("score_input:resource_cost"))
+        {
             PopulateResourceCostMetrics(
                 scoreInput,
                 skillDefinition,
                 context,
                 candidateScoreFacts
             );
+            ApplyEquipmentSpellResourceCostMetrics(scoreInput, context);
+            PopulateBattleResourceMetrics(scoreInput, context);
+            PopulateHuntCaptureCostMetrics(scoreInput, context);
+        }
         PopulateSelfAppliedMovementPenaltyCost(
             scoreInput,
             context,

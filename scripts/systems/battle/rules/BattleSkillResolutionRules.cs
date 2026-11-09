@@ -1088,7 +1088,7 @@ public sealed class BattleSkillResolutionRules : IDisposable
                 activeUnit != null
             );
         }
-        return effectDefinitions;
+        return ApplySpatialFormUpgrades(effectDefinitions, activeUnit);
     }
 
     private List<CombatEffectDefinition> CollectEffectDefinitions(
@@ -1118,7 +1118,20 @@ public sealed class BattleSkillResolutionRules : IDisposable
                 activeUnit.IsValid
             );
         }
-        return effectDefinitions;
+        return ApplySpatialFormUpgrades(effectDefinitions, activeUnit);
+    }
+
+    private static List<CombatEffectDefinition> ApplySpatialFormUpgrades(List<CombatEffectDefinition> effects, BattleUnitReadView unit) =>
+        ApplySpatialFormUpgrades(effects, unit.UnsafeUnitForReadOnlyRules);
+
+    private static List<CombatEffectDefinition> ApplySpatialFormUpgrades(List<CombatEffectDefinition> effects, BattleUnitState unit)
+    {
+        if (unit == null) return effects;
+        for (int i = 0; i < effects.Count; i++)
+            if (effects[i].SpatialFormUpgrade is SpatialFormUpgradeDefinition upgrade
+                && BattleEquipmentSpatialRules.HasActiveFormGroup(unit, upgrade.GroupId, unit.EquipmentSpatialState.EvaluatedAtTu))
+                effects[i] = effects[i].WithSpatialFormUpgrade();
+        return effects;
     }
 
     private static void AddUnlockedEffectDefinitions(

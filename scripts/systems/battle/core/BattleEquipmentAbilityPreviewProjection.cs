@@ -118,6 +118,17 @@ internal static class BattleEquipmentAbilityPreviewProjection
             entry["conditional"] = action?.Conditional == true;
             entry["supported"] = action?.Supported == true;
             entry["unsupported_reason"] = action?.UnsupportedReason ?? "";
+            entry["mp_recovery"] = action?.MpRecovery ?? 0;
+            GDictionary temporaryGrant = lease.Own(new GDictionary(), $"{reason}[{index}].temporary_skill_grant");
+            if (action?.TemporarySkillGrant is { } skillGrant)
+            {
+                temporaryGrant["skill_id"] = skillGrant.SkillId;
+                temporaryGrant["level"] = skillGrant.SkillLevel;
+                temporaryGrant["remaining_uses"] = skillGrant.RemainingUses;
+                temporaryGrant["expires_at_tu"] = skillGrant.ExpiresAtTu;
+                temporaryGrant["origin"] = skillGrant.OriginLabel;
+            }
+            entry["temporary_skill_grant"] = temporaryGrant;
             GArray damagePreviews = lease.Own(
                 new GArray(),
                 $"{reason}[{index}].damage_previews"
@@ -180,6 +191,88 @@ internal static class BattleEquipmentAbilityPreviewProjection
                 healing.Add(grantEntry);
             }
             entry["healing_grants"] = healing;
+            GArray preparations = lease.Own(
+                new GArray(),
+                $"{reason}[{index}].command_support_preparations"
+            );
+            foreach (
+                BattleEquipmentCommandSupportPreview preparation
+                in action?.CommandSupportPreparations
+                    ?? Array.Empty<BattleEquipmentCommandSupportPreview>()
+            )
+            {
+                GDictionary preparationEntry = lease.Own(
+                    new GDictionary(),
+                    $"{reason}[{index}].command_support_preparations[{preparations.Count}]"
+                );
+                preparationEntry["target_unit_id"] = preparation.TargetUnitId;
+                preparationEntry["preparation_kind"] =
+                    EquipmentCommandSupportKinds.ToWireId(preparation.Kind);
+                preparationEntry["previous_expires_at_tu"] = preparation.PreviousExpiresAtTu;
+                preparationEntry["expires_at_tu"] = preparation.ExpiresAtTu;
+                preparations.Add(preparationEntry);
+            }
+            entry["command_support_preparations"] = preparations;
+            entry["blocks_command"] = action?.BlocksCommand ?? false;
+            entry["legality_reason"] = action?.LegalityReason ?? "";
+            GArray preparedMoves = lease.Own(new GArray(), $"{reason}[{index}].prepared_movements");
+            foreach (var movement in action?.PreparedMovements ?? Array.Empty<BattlePreparedMovementPreview>())
+            {
+                var moveEntry = lease.Own(new GDictionary(), $"{reason}[{index}].prepared_movements[{preparedMoves.Count}]");
+                moveEntry["target_unit_id"] = movement.TargetUnitId;
+                moveEntry["group_id"] = movement.GroupId;
+                moveEntry["expires_at_tu"] = movement.ExpiresAtTu;
+                moveEntry["previous_expires_at_tu"] = movement.PreviousExpiresAtTu;
+                moveEntry["max_distance"] = movement.MaxDistance;
+                moveEntry["previous_max_distance"] = movement.PreviousMaxDistance;
+                preparedMoves.Add(moveEntry);
+            }
+            entry["prepared_movements"] = preparedMoves;
+            GArray coordinatedAttacks = lease.Own(
+                new GArray(),
+                $"{reason}[{index}].coordinated_weapon_attacks"
+            );
+            foreach (
+                BattleCoordinatedWeaponAttackPreview attack
+                in action?.CoordinatedWeaponAttacks
+                    ?? Array.Empty<BattleCoordinatedWeaponAttackPreview>()
+            )
+            {
+                GDictionary attackEntry = lease.Own(
+                    new GDictionary(),
+                    $"{reason}[{index}].coordinated_weapon_attacks[{coordinatedAttacks.Count}]"
+                );
+                attackEntry["actor_unit_id"] = attack.ActorUnitId;
+                attackEntry["target_unit_id"] = attack.TargetUnitId;
+                attackEntry["hit_probability_basis_points"] =
+                    attack.HitProbabilityBasisPoints;
+                attackEntry["continuation_conditional"] =
+                    attack.ContinuationConditional;
+                attackEntry["continuation_reason"] =
+                    attack.ContinuationReason ?? "";
+                GArray attackDamages = lease.Own(
+                    new GArray(),
+                    $"{reason}[{index}].coordinated_weapon_attacks[{coordinatedAttacks.Count}].damage_previews"
+                );
+                int attackDamageIndex = 0;
+                foreach (
+                    BattleDamagePreviewResult damage
+                    in attack.DamagePreviews
+                        ?? Array.Empty<BattleDamagePreviewResult>()
+                )
+                {
+                    attackDamages.Add(
+                        BattleDamagePreviewProjection.WriteOwned(
+                            lease,
+                            damage,
+                            $"{reason}[{index}].coordinated_weapon_attacks[{coordinatedAttacks.Count}].damage_previews[{attackDamageIndex++}]"
+                        )
+                    );
+                }
+                attackEntry["damage_previews"] = attackDamages;
+                coordinatedAttacks.Add(attackEntry);
+            }
+            entry["coordinated_weapon_attacks"] = coordinatedAttacks;
             result.Add(entry);
             index++;
         }

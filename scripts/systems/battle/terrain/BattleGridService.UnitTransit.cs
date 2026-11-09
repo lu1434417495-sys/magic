@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 public sealed partial class BattleGridService
@@ -15,9 +16,29 @@ public sealed partial class BattleGridService
         internal UnitTransitScope(BattleGridService grid, BattleState state, BattleUnitState unit, bool enabled)
         { _grid = grid; _state = state; _unit = unit; Enabled = enabled; _reservedAnchor = unit.GetAnchorCoord(); }
 
+        internal bool ValidateSegment(IReadOnlyList<Vector2I> path, int start)
+        {
+            if (!Enabled || !BattleEquipmentSpatialRules.IsPhaseActive(_unit, BattleObservationRules.Now(_state))) return true;
+            int remaining = BattleEquipmentSpatialRules.WallBudget(_unit, BattleObservationRules.Now(_state));
+            Vector2I from = _unit.GetAnchorCoord();
+            for (int i = start; i < path.Count; i++)
+            {
+                if (!_grid.CanPhaseStep(_state, _unit, from, path[i], remaining, out int used)) return false;
+                remaining -= used;
+                if (_grid.CanPlaceFootprint(_state, path[i], _unit.GetFootprintSize(), _unit.unit_id, _unit)) return true;
+                from = path[i];
+            }
+            return false;
+        }
+
         internal bool Move(Vector2I destination, bool mustLand)
         {
             if (!Enabled) return _grid.MoveUnit(_state, _unit, destination);
+            bool phase = BattleEquipmentSpatialRules.IsPhaseActive(_unit, BattleObservationRules.Now(_state));
+            if (!phase && !BattleEquipmentStealthRules.IgnoreUnitObstacles(_unit)) return false;
+            int used = 0;
+            if (phase && !_grid.CanPhaseStep(_state, _unit, _unit.GetAnchorCoord(), destination,
+                BattleEquipmentSpatialRules.WallBudget(_unit, BattleObservationRules.Now(_state)), out used)) return false;
             if (BattleTemporalStatusService.HasTimeStasis(_unit)
                 || !_grid.CanUnitStepBetweenAnchors(_state, _unit, _unit.GetAnchorCoord(), destination, true)) return false;
             bool free = _grid.CanPlaceFootprint(_state, destination, _unit.GetFootprintSize(), _unit.unit_id, _unit);
@@ -32,6 +53,7 @@ public sealed partial class BattleGridService
                 _reservedAnchor = destination;
             }
             else _unit.SetAnchorCoord(destination);
+            for (int i = 0; i < used; i++) BattleEquipmentSpatialRules.ConsumeWallBudget(_unit, BattleObservationRules.Now(_state));
             _state.MarkMovementGeometryChanged();
             _grid.NotifyUnitPositionCommitted(_state, _unit);
             return true;

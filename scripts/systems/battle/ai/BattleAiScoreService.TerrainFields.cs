@@ -35,7 +35,7 @@ public partial class BattleAiScoreService
                 after.GetCell(coord).timed_terrain_effects.Add(new BattleTerrainEffectState {
                     field_instance_id = new StringName($"ai_candidate_{sequence}"), effect_id = effect.TerrainEffectId,
                     source_unit_id = context.unit_state.unit_id, source_skill_id = input.skill_id,
-                    source_skill_level = context.unit_state.GetKnownSkillLevelTyped(input.skill_id),
+                    source_skill_level = GetContextSkillLevel(context, input.skill_id),
                     field_created_tu = now, field_lifetime_updated_tu = now, field_creation_sequence = sequence,
                     placement_height = after.GetCell(coord).current_height, remaining_tu = effect.DurationTu,
                     lifetime_policy = effect.LifetimePolicy, move_cost_delta = effect.MoveCostDelta,

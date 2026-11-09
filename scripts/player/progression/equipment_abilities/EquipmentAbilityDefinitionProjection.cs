@@ -26,10 +26,21 @@ internal static partial class EquipmentAbilityDefinitionProjection
     {
         return new EquipmentAbilityBindingDefinition
         {
+            HuntProfiles = ProjectHuntProfiles(source.hunt_profiles),
+            IlluminationAuras = ProjectIlluminationAuras(source.illumination_auras),
             MovingAreas = ProjectMovingAreas(source.moving_areas),
+            SpatialProfiles = ProjectSpatialProfiles(source.spatial_profiles),
+            GrantedResourceRecoveries = ProjectGrantedResourceRecoveries(source.granted_resource_recoveries),
+            TemporarySkillProfiles = ProjectTemporarySkillProfiles(source.temporary_skill_profiles),
+            MindReadProfiles = ProjectMindReadProfiles(source.mind_read_profiles),
+            SpellAbsorptionProfiles = ProjectSpellAbsorptionProfiles(source.spell_absorption_profiles),
+            PredeterminedRollProfiles = ProjectPredeterminedRollProfiles(
+                source.predetermined_roll_profiles
+            ),
             ImmunityRecoveries = ProjectImmunityRecoveries(source.immunity_recoveries),
             BindingId = source.binding_id,
             Retaliations = ProjectRetaliations(source.retaliations),
+            AttackAttemptRetaliations = ProjectAttackAttemptRetaliations(source.attack_attempt_retaliations),
             TraitId = source.trait_id,
             OverrideMode = TryParseOverrideMode(source.override_mode, out var mode)
                 ? mode
@@ -38,11 +49,14 @@ internal static partial class EquipmentAbilityDefinitionProjection
             AllowedSourceKinds = ProjectSourceKinds(source.allowed_source_kinds),
             RequiredTraitCategories = CopyStringNameSet(source.required_trait_categories),
             RequiredEffectiveTraitIds = CopyStringNameSet(source.required_effective_trait_ids),
+            ExcludedEffectiveTraitIds = CopyStringNameSet(source.excluded_effective_trait_ids),
             RequiredItemTags = CopyStringNameSet(source.required_item_tags),
             SupportedEquipmentTypeIds = CopyStringNameSet(source.supported_equipment_type_ids),
             ActivationStatusId = source.activation_status_id,
             ChargeRangeBonus = Math.Max(source.charge_range_bonus, 0),
             ChargeProfiles = ProjectChargeProfiles(source.charge_profiles),
+            BattleResourceProfiles = ProjectBattleResourceProfiles(source.battle_resource_profiles),
+            NormalWeaponHitBonuses = ProjectNormalWeaponHitBonuses(source.normal_weapon_hit_bonuses),
             MeleeBursts = ProjectMeleeBursts(source.melee_bursts),
             DamageResonances = ProjectDamageResonances(source.damage_resonances),
             TemporalProfiles = ProjectTemporalProfiles(source.temporal_profiles),
@@ -149,6 +163,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                     DamageTag = value.damage_tag,
                     MitigationTier = value.mitigation_tier,
                     Label = value.label ?? "",
+                    RequireLineOfSight = value.require_line_of_sight,
                 }
             );
         }
@@ -591,7 +606,10 @@ internal static partial class EquipmentAbilityDefinitionProjection
                     SkillLevel = value.skill_level,
                     UsagePeriodKind = usagePeriodKind,
                     MaxUsesPerPeriod = value.max_uses_per_period,
+                    FirstUseApDiscount = value.first_use_ap_discount,
                     UsageGroupId = value.usage_group_id,
+                    UsageOwnerKind = EquipmentAbilityUsageOwnerKinds.TryParse(value.usage_owner_kind, out var usageOwner)
+                        ? usageOwner : throw new InvalidOperationException("Invalid equipment usage owner kind."),
                     DisplayCategory = value.display_category,
                     DisplayPriority = value.display_priority,
                     AvailabilityConditions = ProjectConditionGroup(value.availability_conditions),
@@ -625,6 +643,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                     OneHandedDiceOverlay = ProjectWeaponDiceOverlay(value.one_handed_dice_overlay),
                     TwoHandedDiceOverlay = ProjectWeaponDiceOverlay(value.two_handed_dice_overlay),
                     PhysicalDamageTagOverride = value.physical_damage_tag_override,
+                    MaterialOverride = WeaponMaterialContentRules.Parse(value.material_override),
                     GripOverride = value.grip_override,
                     UsesTwoHandsOverride = value.uses_two_hands_override,
                     IsVersatileOverride = value.is_versatile_override,
@@ -875,6 +894,11 @@ internal static partial class EquipmentAbilityDefinitionProjection
         if (value == "after_skill")
         {
             timing = EquipmentAbilityTimingKind.AfterSkill;
+            return true;
+        }
+        if (value == "after_root_settled")
+        {
+            timing = EquipmentAbilityTimingKind.AfterRootSettled;
             return true;
         }
         if (value == "after_turn")

@@ -155,6 +155,9 @@ internal sealed partial class BattleSkillTargetValidationService
         foreach (StringName targetUnitId in targetUnitIds)
         {
             state.TryGetUnitTyped(targetUnitId, out BattleUnitState targetUnit);
+            var huntProfile = BattleEquipmentHuntRules.FindDesignateProfile(state, active_unit, skillDefinition.SkillId);
+            if (huntProfile != null && !BattleEquipmentHuntRules.CanDesignate(state, Runtime.GetGridService(), active_unit, targetUnit, huntProfile))
+                return BattleUnitSkillValidationResult.Denied("猎物目标不满足锁定条件。");
             string specialValidationMessage = _get_unit_skill_target_validation_message(
                 active_unit,
                 targetUnit,
@@ -373,6 +376,9 @@ internal sealed partial class BattleSkillTargetValidationService
         foreach (StringName targetUnitId in targetUnitIds)
         {
             BattleUnitReadView targetUnit = stateView.GetUnit(targetUnitId);
+            var huntProfile = BattleEquipmentHuntRules.FindDesignateProfile(state, active_unit.UnsafeUnitForReadOnlyRules, skillDefinition.SkillId);
+            if (huntProfile != null && !BattleEquipmentHuntRules.CanDesignate(state, Runtime.GetGridService(), active_unit.UnsafeUnitForReadOnlyRules, targetUnit.UnsafeUnitForReadOnlyRules, huntProfile))
+                return BattleUnitSkillPreviewValidationResult.Denied("猎物目标不满足锁定条件。");
             string specialValidationMessage = _get_unit_skill_target_validation_message(
                 active_unit,
                 targetUnit,
@@ -855,6 +861,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return false;
         }
+        if (!SatisfiesRevivalTarget(active_unit, target_unit, skillDefinition, cast_variant)) return false;
         bool allowDeadTargets = SkillAllowsDeadUnitTargets(skillDefinition, cast_variant);
         if (
             !BattleSkillTargetPlanRules._is_unit_valid_for_effect(
@@ -933,6 +940,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return false;
         }
+        if (!SatisfiesRevivalTarget(active_unit.UnsafeUnitForReadOnlyRules, target_unit.UnsafeUnitForReadOnlyRules, skillDefinition, cast_variant)) return false;
         bool allowDeadTargets = SkillAllowsDeadUnitTargets(skillDefinition, cast_variant);
         if (
             !BattleSkillTargetPlanRules._is_unit_valid_for_effect(
@@ -983,6 +991,14 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return false;
         }
+        return true;
+    }
+
+    private bool SatisfiesRevivalTarget(BattleUnitState source, BattleUnitState target,
+        SkillDefinition skill, CombatCastVariantDefinition variant)
+    {
+        foreach (var effect in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(skill, variant, source))
+            if (effect?.HealFatalDeadOnly == true && !BattleRevivalRules.CanRevive(Runtime?._state, target)) return false;
         return true;
     }
 
@@ -1201,7 +1217,7 @@ internal sealed partial class BattleSkillTargetValidationService
         foreach (CombatEffectDefinition effect in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
             skill, castVariant, source))
         {
-            if (effect?.LockFacing != true) continue;
+            if (effect?.LockFacing != true && effect?.HealFatalDeadOnly != true) continue;
             return BattleSkillLineOfSightRules.HasClearTargetLine(Runtime._state, Runtime.GetGridService(), source, target)
                 ? "" : "墙体或不可通行地形遮挡了目标。";
         }

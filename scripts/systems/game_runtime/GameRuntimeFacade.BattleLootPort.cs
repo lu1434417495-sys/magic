@@ -207,7 +207,9 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
             _world_map_data_context?.RootRuntimeData?.UniqueEquipmentPool;
         if (IsRegisteredUniqueEquipmentMember(requestedItemId))
         {
-            return pool != null && pool.TryTakeReserveByItem(requestedItemId, out instance)
+            return CanAcquireRegisteredUniqueEquipment(requestedItemId)
+                && pool != null
+                && pool.TryTakeReserveByItem(requestedItemId, out instance)
                 ? WorldUniqueEquipmentDropTakeKind.Taken
                 : WorldUniqueEquipmentDropTakeKind.UniqueUnavailable;
         }
@@ -219,9 +221,25 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
         {
             return WorldUniqueEquipmentDropTakeKind.NotSelected;
         }
-        return pool.TryTakeRandomReserve(RollUniqueEquipmentDropRange, out instance)
+        return pool.TryTakeRandomReserve(
+            RollUniqueEquipmentDropRange,
+            candidate => CanAcquireRegisteredUniqueEquipment(candidate.item_id),
+            out instance
+        )
             ? WorldUniqueEquipmentDropTakeKind.Taken
             : WorldUniqueEquipmentDropTakeKind.NotSelected;
+    }
+
+    private bool CanAcquireRegisteredUniqueEquipment(StringName itemId)
+    {
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSets =
+            _content_catalog?.GetGearSetDefinitionsTyped();
+        return WorldUniqueEquipmentAcquisitionRules.Evaluate(
+            itemId,
+            _party_state,
+            gearSets,
+            GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
+        ).Satisfied;
     }
 
     private bool IsRegisteredUniqueEquipmentMember(StringName itemId)

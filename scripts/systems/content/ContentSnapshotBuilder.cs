@@ -107,6 +107,10 @@ internal sealed class ContentSnapshotBuilder
             )
         );
         AppendErrors(validationErrors, recipes.ValidateTyped());
+        AppendErrors(validationErrors, GearSetContentRegistry.ValidateTemporarySkillModeReferences(
+            gearSetDefinitions, itemDefinitions, progression.GetEquipmentAbilityBindingDefinitionsTyped()));
+        AppendErrors(validationErrors, BattleEquipmentResourceContentValidator.Validate(
+            gearSetDefinitions, progression.GetEquipmentAbilityBindingDefinitionsTyped()));
         AppendErrors(validationErrors, faith.GetValidationErrors());
         AppendErrors(validationErrors, specialProfiles.ValidateTyped());
         AppendErrors(validationErrors, enemies.ValidateTyped());

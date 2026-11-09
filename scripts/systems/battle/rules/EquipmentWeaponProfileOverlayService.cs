@@ -73,6 +73,8 @@ internal static class EquipmentWeaponProfileOverlayService
             );
             if (overlay.PhysicalDamageTagOverride != "")
                 working.weapon_physical_damage_tag = overlay.PhysicalDamageTagOverride;
+            if (overlay.MaterialOverride != WeaponMaterialKind.Unspecified)
+                working.weapon_material = overlay.MaterialOverride;
             if (overlay.GripOverride != "")
                 working.weapon_current_grip = overlay.GripOverride;
             if (overlay.UsesTwoHandsOverride)
@@ -123,6 +125,7 @@ internal static class EquipmentWeaponProfileOverlayService
         var entries = new List<OverlayEntry>();
         if (bindingIndex == null || bindingIndex.Count == 0)
             return entries;
+        var includedStatusBindings = new HashSet<StringName>();
         EquipmentState equipmentView = unit.GetEquipmentView();
         foreach (
             BattleEquipmentAbilitySourceReadView source in
@@ -139,8 +142,11 @@ internal static class EquipmentWeaponProfileOverlayService
                         abilityId,
                         out EquipmentAbilityBindingDefinition binding
                     ) || binding?.WeaponProfileOverlays == null
+                    || !RequirementsMet(unit, binding)
+                    || (binding.ActivationStatusId != "" && !HasOwnedActivation(unit, binding))
                 )
                     continue;
+                if (binding.ActivationStatusId != "") includedStatusBindings.Add(binding.BindingId);
                 foreach (
                     EquipmentWeaponProfileOverlayDefinition overlay in
                         binding.WeaponProfileOverlays
@@ -160,7 +166,49 @@ internal static class EquipmentWeaponProfileOverlayService
                 }
             }
         }
+        // Status-derived bindings are not persistent equipment sources. Their
+        // originating source must still exist, and only their activation window
+        // may compose the overlay onto the freshly rebuilt base weapon.
+        foreach (EquipmentAbilityBindingDefinition binding in bindingIndex.Values)
+        {
+            if (binding?.WeaponProfileOverlays.Count is not > 0
+                || binding.ActivationStatusId == ""
+                || includedStatusBindings.Contains(binding.BindingId)
+                || !RequirementsMet(unit, binding) || !HasOwnedActivation(unit, binding)) continue;
+            foreach (EquipmentWeaponProfileOverlayDefinition overlay in binding.WeaponProfileOverlays)
+                if (overlay != null) entries.Add(new OverlayEntry
+                {
+                    Overlay = overlay, BindingId = binding.BindingId,
+                    EffectiveInstanceKey = new StringName($"battle_status:{unit.unit_id}:{binding.BindingId}"),
+                });
+        }
         return entries;
+    }
+
+    internal static bool RequirementsMet(BattleUnitState unit, EquipmentAbilityBindingDefinition binding)
+    {
+        if (unit == null || binding == null) return false;
+        foreach (StringName required in binding.RequiredEffectiveTraitIds)
+            if (!unit.HasEffectiveTrait(required)) return false;
+        foreach (StringName excluded in binding.ExcludedEffectiveTraitIds)
+            if (unit.HasEffectiveTrait(excluded)) return false;
+        return true;
+    }
+
+    internal static bool HasOwnedActivation(BattleUnitState unit, EquipmentAbilityBindingDefinition binding)
+    {
+        BattleStatusEffectState status = unit?.GetStatusEffect(binding?.ActivationStatusId ?? "");
+        if (status == null || status.stacks <= 0 || status.duration == 0
+            || status.source_provenance_unit_id != unit.unit_id) return false;
+        foreach (BattleEquipmentAbilitySourceReadView source in unit.GetEquipmentAbilitySourcesReadViewTyped())
+        {
+            if (source?.AbilityIds == null
+                || source.EffectiveInstanceKey != status.source_provenance_effective_key
+                || source.SourceKind != BattleEquipmentAbilitySourceState.ToSourceKind(status.source_provenance_source_kind)) continue;
+            foreach (StringName id in source.AbilityIds)
+                if (id == status.source_provenance_binding_id) return true;
+        }
+        return false;
     }
 
     private static int CompareEntries(OverlayEntry left, OverlayEntry right)

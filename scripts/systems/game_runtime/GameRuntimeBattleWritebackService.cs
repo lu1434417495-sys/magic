@@ -295,6 +295,9 @@ internal sealed class GameRuntimeBattleWritebackService : IDisposable
                 );
 
             memberState.equipment_state = equipmentCopy;
+            if (memberState.progression != null)
+                memberState.progression.PersistentHpMaxPenalty = Math.Max(
+                    memberState.progression.PersistentHpMaxPenalty, unitState.PersistentHpMaxPenalty);
             committedMemberIds[memberId] = true;
         }
 

@@ -172,6 +172,7 @@ public partial class PartyState
             ("unit_id", progress.unit_id.ToString()),
             ("display_name", progress.display_name),
             ("character_level", progress.character_level),
+            ("persistent_hp_max_penalty", progress.PersistentHpMaxPenalty),
             (
                 "unit_base_attributes",
                 progress.unit_base_attributes != null

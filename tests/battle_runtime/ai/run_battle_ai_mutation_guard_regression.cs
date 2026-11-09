@@ -28,6 +28,8 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
         "weapon_uses_two_hands",
         "weapon_is_heavy",
         "weapon_physical_damage_tag",
+        "weapon_damage_nature",
+        "weapon_material",
     };
     private static readonly string[] WindupStableFieldKeys =
     {
@@ -142,6 +144,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             TestNullableUnitAuthorityFieldsAreDetected();
             TestNullableBattleStateContainersAreDetected();
             TestNullableBattleUnitCoreFieldsAreDetected();
+            TestChallengeRatingMutationIsDetectedWithoutRollback();
             TestNestedAuthorityStructuresAreDetected();
             TestCanonicalContainerKeysAreDetected();
             TestCellAndTerrainRawAuthorityIsDetected();
@@ -1917,7 +1920,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
                     true,
                     true,
                     "physical_pierce"
-                )
+                ) { DamageNature = DamageNatureKind.Nonmagical, Material = WeaponMaterialKind.Ordinary }
             );
         fixture.Actor.RestoreWeaponProjectionForMutationSnapshotExact(
             baseline
@@ -1925,7 +1928,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
         _test.Eq(
             fixture.Actor.CaptureWeaponProjectionForMutationSnapshotExact(),
             baseline,
-            "weapon projection exact restore 应保留14字段与两组 raw dice。"
+            "weapon projection exact restore 应保留16字段与两组 raw dice。"
         );
         AssertWeaponStableFieldContract(fixture.Actor);
         BattleAiMutationSnapshot snapshot = BattleAiMutationSnapshot.Capture(
@@ -1949,12 +1952,12 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
                     false,
                     false,
                     "physical_slash"
-                )
+                ) { DamageNature = DamageNatureKind.Magical, Material = WeaponMaterialKind.Silver }
             )
         );
         AssertDiffContainsAll(
             snapshot.CompareCurrentState(fixture.Context),
-            "weapon projection 14-field raw mutation",
+            "weapon projection 16-field raw mutation",
             WeaponStableFieldKeys
         );
 
@@ -2080,7 +2083,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
         _test.Eq(
             actualKeys.Count,
             WeaponStableFieldKeys.Length,
-            "weapon projection stable contract 应保持恰好当前14个 flat keys。"
+            "weapon projection stable contract 应保持恰好当前16个 flat keys。"
         );
         int comparableCount = Math.Min(
             actualKeys.Count,
@@ -2562,8 +2565,9 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
                     EffectiveInstanceKey = "source_original",
                     EquipmentDefId = "equipment_original",
                     SourceEquipmentInstanceId = "instance_original",
+                    GearSetId = "set_original",
                     SourceKind =
-                        EquipmentAbilitySourceKind.PlayerPersistentEquipment,
+                        EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold,
                     AbilityIds = new List<StringName>
                     {
                         "ability_alpha",
@@ -2680,6 +2684,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             "effective_instance_key",
             "equipment_def_id",
             "source_equipment_instance_id",
+            "gear_set_id",
             "source_kind",
             "ability_ids",
             "temporal_progress_modifiers",
@@ -3191,6 +3196,27 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             unit => unit.pending_cast = new BattlePendingCastState(),
             unit => unit.pending_cast = null,
             unit => unit.pending_cast != null
+        );
+    }
+
+    private void TestChallengeRatingMutationIsDetectedWithoutRollback()
+    {
+        using Fixture fixture = BuildFixture(MakeMutationAction("none"));
+        fixture.Actor.ChallengeRating = 14.5;
+        BattleAiMutationSnapshot snapshot = BattleAiMutationSnapshot.Capture(
+            fixture.Context
+        );
+
+        fixture.Actor.ChallengeRating = null;
+
+        AssertDiffContainsAll(
+            snapshot.CompareCurrentState(fixture.Context),
+            "challenge rating fractional-to-null mutation",
+            "challenge_rating"
+        );
+        _test.True(
+            fixture.Actor.ChallengeRating == null,
+            "mutation snapshot comparison must not restore the live challenge rating"
         );
     }
 
@@ -4930,6 +4956,12 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             value = mutated ? 11 : 7;
         else if (propertyType == typeof(bool))
             value = !mutated;
+        else if (propertyType == typeof(BattleCommandCategory))
+            value = mutated ? BattleCommandCategory.Move : BattleCommandCategory.Spell;
+        else if (propertyType == typeof(SkillProgressionEligibility))
+            value = mutated ? SkillProgressionEligibility.Ineligible : SkillProgressionEligibility.Eligible;
+        else if (propertyType == typeof(WeaponMaterialKind?))
+            value = (WeaponMaterialKind?)(mutated ? WeaponMaterialKind.Silver : WeaponMaterialKind.Ordinary);
         else if (propertyType == typeof(int?))
             value = (int?)(mutated ? 11 : 7);
         else if (propertyType == typeof(double?))

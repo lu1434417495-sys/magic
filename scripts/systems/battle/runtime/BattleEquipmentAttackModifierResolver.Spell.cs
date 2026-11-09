@@ -28,6 +28,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
     private static bool AppliesToAttackCheck(EquipmentSpellModifierDefinition modifier,
         BattleEquipmentSpellCast cast, BattleAttackCheckPolicyContext context)
     {
+        if (BattleEquipmentSpellEffectRules.HasUnion(modifier))
+            return BattleEquipmentSpellEffectRules.AllHostileMatch(modifier, cast.HostilePrimaryEffects);
         if (modifier.DamageTag == "") return true;
         if (context.effective_effect_definitions == null)
             return cast.Tags.Contains(modifier.DamageTag);

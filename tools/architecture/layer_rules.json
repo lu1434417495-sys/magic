@@ -126,7 +126,7 @@
     { "glob": "scripts/systems/settlement/RecruitmentContentRegistry.cs", "layer": "content_authoring" },
 
     { "glob": "scripts/systems/game_runtime/**/*.cs", "layer": "application" },
-    { "glob": "scripts/systems/battle/runtime/BattleMovementQueryService.cs", "layer": "domain_runtime" },
+    { "glob": "scripts/systems/battle/runtime/BattleMovementQueryService*.cs", "layer": "domain_runtime" },
     { "glob": "scripts/systems/battle/runtime/BattleSkillAvailabilityService.cs", "layer": "domain_runtime" },
     { "glob": "scripts/systems/battle/runtime/*PresentationCapture.cs", "layer": "domain_runtime" },
     { "glob": "scripts/systems/battle/runtime/BattlePresentationParticipantCapture.cs", "layer": "domain_runtime" },

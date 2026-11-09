@@ -141,6 +141,7 @@ internal sealed class BattleNineEchoFinalHammerResolver
         batch?.AddLogLine(
             $"{activeUnit.display_name} 引爆九响终槌：追加攻击必中，并独立进行重击判定。"
         );
+        using IDisposable rewardScope = actionContext?.EnterSegmentRole(BattleAttackSegmentRole.SkillMilestoneReward);
         _owner._apply_unit_skill_result(
             activeUnit,
             targetUnit,

@@ -7,9 +7,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
     internal bool ResolveDetachedPreviewBarrier(BattleState state, BattleUnitState actor, BattleUnitState target,
         SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects) =>
         _runtime?._layered_barrier_service?.ResolveDetachedPreviewBarrier(state, actor, target, skill, effects) == true;
-    internal BattleAmbushCommandPlan CaptureAmbushPlan(BattleState state, BattleUnitState actor, IReadOnlyDictionary<Godot.StringName, bool> unseenByFaction, bool ownNormalAction)
+    internal BattleAmbushCommandPlan CaptureAmbushPlan(BattleState state, BattleUnitState actor,
+        IReadOnlyDictionary<Godot.StringName, bool> unseenByFaction, bool ownNormalAction,
+        bool? ordinaryMeleeCommand = null)
     {
-        var winners = new Dictionary<Godot.StringName, BattleAmbushCandidate>();
+        var candidates = new List<BattleAmbushCandidate>();
         if (actor == null || !ownNormalAction) return new(unseenByFaction, false, Array.Empty<BattleAmbushCandidate>());
         var facts = EquipmentAbilityFactContext.FromBattleState(state);
         foreach (var active in CollectActiveBindings(actor))
@@ -23,18 +25,29 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     || !_conditionEvaluator.ConditionGroupPasses(action.ConditionGroup, actor, actor, facts, active)) continue;
                 var term = payload.Dice?.Terms.FirstOrDefault();
                 if (term == null) continue;
+                bool bypass = string.IsNullOrEmpty(payload.Ambush.MitigationBypassRequiredTraitId)
+                    || actor.HasEffectiveTrait(payload.Ambush.MitigationBypassRequiredTraitId);
+                int completionDc = string.IsNullOrEmpty(payload.Ambush.CompletionStatusId) ? 0
+                    : BattleSaveResolver.ResolveSaveDc(actor, BattleRuntimeEffectDefinitions.ScalingSave(0,
+                        "caster_spell", payload.Ambush.CompletionSaveDcSourceAbility, payload.Ambush.CompletionSaveDcBonus,
+                        payload.Ambush.CompletionSaveAbility, payload.Ambush.CompletionSaveTag));
                 var candidate = new BattleAmbushCandidate(ChargeSourceKey(active), active.Binding.BindingId, reaction.ReactionId, action.ActionId,
                     payload.ReplacementGroupId, payload.ReplacementPriority,
                     payload.Ambush.ResolveDiceCount(actor.CharacterLevel, term.DiceCount), term.DiceSides,
                     Math.Max(payload.Dice.FlatBonus, 0) + Math.Max(new BattleUnitReadView(actor).GetAttributeValue("agility_modifier", 0), 0) * payload.Ambush.AgilityModifierMultiplier,
-                    payload.DamageType, payload.DamageTags, payload.MitigationBypassDamageTags, payload.MitigationBypassTiers, payload.Ambush);
-                if (!winners.TryGetValue(candidate.GroupId, out var old) || candidate.Priority > old.Priority
-                    || (candidate.Priority == old.Priority && string.CompareOrdinal(candidate.BindingId.ToString() + candidate.ActionId, old.BindingId.ToString() + old.ActionId) < 0))
-                    winners[candidate.GroupId] = candidate;
+                    payload.DamageType, payload.DamageTags,
+                    bypass ? payload.MitigationBypassDamageTags : Array.Empty<Godot.StringName>(),
+                    bypass ? payload.MitigationBypassTiers : Array.Empty<Godot.StringName>(), payload.Ambush, completionDc);
+                candidates.Add(candidate);
             }
         }
-        return new(unseenByFaction, ownNormalAction, winners.Values.ToArray(), actor.AmbushUsage.AcceptedActionSerial,
-            actor.AmbushUsage.CaptureConsumedGroups());
+        // Qualification and action budgets belong to each candidate. A lower, unconditional
+        // coating remains eligible when an unseen-only higher tier cannot qualify.
+        return new(unseenByFaction, ownNormalAction, candidates.OrderByDescending(c => c.Priority)
+            .ThenBy(c => c.BindingId.ToString(), StringComparer.Ordinal)
+            .ThenBy(c => c.ActionId.ToString(), StringComparer.Ordinal).ToArray(), actor.AmbushUsage.AcceptedActionSerial,
+            actor.AmbushUsage.CaptureConsumedGroups(), ordinaryMeleeCommand
+                ?? _runtime?._attackActionCoordinator?.CurrentRootDamageState?.OrdinaryMeleeCommand ?? true);
     }
 
     internal bool IsAmbushSourceActive(BattleState state, BattleUnitState actor, BattleAmbushCompletionRequest request)

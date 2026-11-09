@@ -95,6 +95,7 @@ public partial class run_character_management_weapon_projection_regression : Lif
         weaponProfile.attack_range = 2;
         weaponProfile.family = "sword";
         weaponProfile.weapon_type_id = "longsword";
+        weaponProfile.damage_nature = DamageNatureKind.Nonmagical;
         weaponProfile.one_handed_dice = new TestWeaponDamageDiceDefinitionBuilder
         {
             dice_count = 1,
@@ -116,6 +117,11 @@ public partial class run_character_management_weapon_projection_regression : Lif
             unarmed.weapon_physical_damage_tag,
             TestItemDefinitionBuilder.ToStringName(WeaponPhysicalDamageTagKind.Blunt),
             "typed unarmed projection should keep the blunt damage tag."
+        );
+        _test.Eq(
+            unarmed.weapon_damage_nature,
+            DamageNatureKind.Nonmagical,
+            "ordinary unarmed projection should explicitly declare nonmagical damage."
         );
 
         EquipMainHand(party.GetMemberState("hero"), longsword.item_id);
@@ -152,6 +158,11 @@ public partial class run_character_management_weapon_projection_regression : Lif
             equipped.weapon_physical_damage_tag,
             TestItemDefinitionBuilder.ToStringName(WeaponPhysicalDamageTagKind.Slash),
             "typed weapon projection should preserve physical damage tag."
+        );
+        _test.Eq(
+            equipped.weapon_damage_nature,
+            DamageNatureKind.Nonmagical,
+            "typed weapon projection should preserve explicit damage nature."
         );
     }
 

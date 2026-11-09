@@ -178,7 +178,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         expectedHeal += ResolveHealAttributeBonus(payload, sourceUnit);
         expectedHeal = BattleStatusModifierRules.ApplyHealMultiplier(
             resolvedTarget,
-            expectedHeal
+            expectedHeal,
+            BattleHealingOriginKind.EquipmentReaction
         );
         int maxHp = Math.Max(
             resolvedTarget.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 1,
@@ -257,7 +258,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         healAmount = Math.Min(healAmount, EquipmentHealingCapRules.ResolveCap(
             payload.CapKind, payload.MaxAmount, payload.MaxHpPercentBasisPoints,
             payload.MinimumCap, resolvedTarget.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0));
-        healAmount = BattleStatusModifierRules.ApplyHealMultiplier(resolvedTarget, healAmount);
+        healAmount = BattleStatusModifierRules.ApplyHealMultiplier(resolvedTarget, healAmount, BattleHealingOriginKind.EquipmentReaction);
         if (healAmount <= 0)
             return null;
 
@@ -428,7 +429,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 statusEffect,
                 sourceUnit.unit_id,
                 target.GetStatusEffect(statusId),
-                statusId
+                statusId,
+                progressionEligibility: SkillProgressionEligibility.Ineligible
             );
             if (statusEntry == null)
                 return null;
@@ -458,8 +460,10 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 || action.Kind != EquipmentAbilityActionKind.AddDamageDice
                 || action.PayloadDefinition is not AddDamageDiceActionPayloadDefinition dicePayload
                 || dicePayload.Ambush != null
+                || (dicePayload.RequirePrimaryAttackSegment && context.AttackAction?.SegmentRole != BattleAttackSegmentRole.Primary)
                 || (dicePayload.RequireWeaponDamage && !context.IncludesWeaponDamage)
                 || dicePayload.RequireActiveCommand
+                || !BonusDamageTargetInReach(dicePayload, context.BattleState, context.SourceUnit, context.TargetUnit)
                 || dicePayload.RequiredTargetStatusAtCommandStart != ""
                 || (dicePayload.OncePerCommandTarget
                     && (context.SourceUnit == context.TargetUnit
@@ -564,11 +568,14 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 || action.Kind != EquipmentAbilityActionKind.AddDamageDice
                 || action.PayloadDefinition is not AddDamageDiceActionPayloadDefinition dicePayload
                 || dicePayload.Ambush != null
+                || (dicePayload.RequirePrimaryAttackSegment && context.AttackAction?.SegmentRole != BattleAttackSegmentRole.Primary)
                 || (dicePayload.RequireWeaponDamage && !context.IncludesWeaponDamage)
                 || (dicePayload.MeleeOnly
                     && context.DeliveryKind != BattleAttackDeliveryKind.MeleeWeapon)
+                || !BonusDamageTargetInReach(dicePayload, context.BattleState, context.SourceUnit, context.TargetUnit)
                 || (dicePayload.RequireActiveCommand
-                    && ((context.AttackAction?.Origin?.OriginKind != "player_command" && !context.IsPreview)
+                    && (((context.AttackAction != null || !context.IsPreview)
+                            && context.AttackAction?.Origin?.OriginKind != "player_command")
                         || context.SourceUnit.EquipmentSpellCast?.IsEquipmentTriggered == true
                         || context.DamageOriginKind != BattleDamageOriginKind.MainDirectEffect))
                 || (dicePayload.RequiredTargetStatusAtCommandStart != ""
@@ -622,6 +629,17 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 result
             );
         }
+    }
+
+    private bool BonusDamageTargetInReach(AddDamageDiceActionPayloadDefinition payload,
+        BattleState state, BattleUnitState source, BattleUnitState target)
+    {
+        if (payload.TargetRadius <= 0) return true;
+        if (source == null || target == null
+            || BattleGridDistanceService.GetDistanceBetweenUnits(source, target) > payload.TargetRadius)
+            return false;
+        return !payload.RequireTargetLineOfSight
+            || BattleEquipmentDefenseRules.InReach(state, _runtime?.GetGridService(), source, target, payload.TargetRadius);
     }
 
     private void ResolveBonusDamageLinkedSetStateActions(

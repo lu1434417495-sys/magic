@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
@@ -72,12 +73,33 @@ public partial class BattleUnitState
             new(key, Scope.DetachedOnly, (context, mode) => encode(accessor(context), mode), null);
 
         // Declaration order is wire order; there is no second root-key list.
+        private static readonly Field<AuthoredMindReadFactsDefinition> MindReadFacts =
+            Detached<AuthoredMindReadFactsDefinition>("mind_read_facts",
+                c => c.Unit.MindReadFacts, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<BattleEquipmentChargeState> EquipmentChargeState =
             Detached<BattleEquipmentChargeState>("equipment_charge_state",
                 c => c.Unit.EquipmentChargeState, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<BattleEquipmentTemporalState> EquipmentTemporalState =
             Detached<BattleEquipmentTemporalState>("equipment_temporal_state",
                 c => c.Unit.EquipmentTemporalState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleEquipmentInsightState> EquipmentInsightState =
+            Detached<BattleEquipmentInsightState>("equipment_insight_state",
+                c => c.Unit.EquipmentInsightState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleEquipmentRitualState> EquipmentRitualState =
+            Detached<BattleEquipmentRitualState>("equipment_ritual_state",
+                c => c.Unit.EquipmentRitualState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleEquipmentSpatialState> EquipmentSpatialState =
+            Detached<BattleEquipmentSpatialState>("equipment_spatial_state",
+                c => c.Unit.EquipmentSpatialState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleEquipmentSpellAbsorptionState> EquipmentSpellAbsorptionState =
+            Detached<BattleEquipmentSpellAbsorptionState>("equipment_spell_absorption_state",
+                c => c.Unit.EquipmentSpellAbsorptionState, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleTemporarySkillState> TemporarySkillState =
+            Shared<BattleTemporarySkillState, BattleTemporarySkillState>("temporary_skills",
+                c => c.Unit.TemporarySkills, (v, _) => v.ToPlainSnapshot(), ReadTemporarySkillState);
+        private static readonly Field<BattleUnitPredeterminedRollState> PredeterminedRollState =
+            Shared<BattleUnitPredeterminedRollState, BattleUnitPredeterminedRollState>("predetermined_rolls",
+                c => c.Unit.PredeterminedRolls, (v, _) => v.ToPlainSnapshot(), ReadPredeterminedRollState);
         private static readonly Field<BattleEquipmentDefenseState> EquipmentDefenseState =
             Detached<BattleEquipmentDefenseState>("equipment_defense_state",
                 c => c.Unit.EquipmentDefenseState, (v, _) => v?.ToPlainSnapshot());
@@ -90,6 +112,13 @@ public partial class BattleUnitState
         private static readonly Field<int> CharacterLevel =
             Shared<int, int>("character_level",
                 c => c.Unit.CharacterLevel, Scalar, ReadInt);
+        private static readonly Field<int> HighestProfessionRank =
+            Shared<int, int>("highest_profession_rank", c => c.Unit.HighestProfessionRank, Scalar, ReadInt);
+        private static readonly Field<int> PersistentHpMaxPenalty =
+            Shared<int, int>("persistent_hp_max_penalty", c => c.Unit.PersistentHpMaxPenalty, Scalar, ReadInt);
+        private static readonly Field<double?> ChallengeRating =
+            Shared<double?, double?>("challenge_rating",
+                c => c.Unit.ChallengeRating, Scalar, ReadChallengeRating);
         private static readonly Field<BattleEquipmentStealthState> EquipmentStealthState =
             Detached<BattleEquipmentStealthState>("equipment_stealth_state",
                 c => c.Unit.EquipmentStealthState, (v, _) => v?.ToPlainSnapshot());
@@ -99,6 +128,17 @@ public partial class BattleUnitState
         private static readonly Field<BattleAmbushCommandPlan> PendingAmbushPlan =
             Detached<BattleAmbushCommandPlan>("pending_ambush_plan",
                 c => c.Unit.pending_cast?.CostTransaction?.AmbushPlan, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<List<BattleHuntRootPlan>> PendingHuntPlans =
+            Detached<List<BattleHuntRootPlan>>("pending_hunt_plans",
+                c => c.Unit.pending_cast?.CostTransaction?.HuntPlans,
+                (v, _) => v?.Select(plan => plan?.Signature()).ToArray());
+        private static readonly Field<Dictionary<StringName, int>> PendingHuntAcceptedLevels =
+            Detached<Dictionary<StringName, int>>("pending_hunt_accepted_character_levels",
+                c => c.Unit.pending_cast?.CostTransaction?.HuntAcceptedCharacterLevels,
+                (v, _) => v?.ToDictionary(pair => pair.Key.ToString(), pair => (object)pair.Value));
+        private static readonly Field<BattleTemporarySkillCastOrigin> PendingTemporarySkillOrigin =
+            Detached<BattleTemporarySkillCastOrigin>("pending_temporary_skill_origin",
+                c => c.Unit.pending_cast?.CostTransaction?.TemporarySkillOrigin, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<StringName> SourceMemberId =
             Shared<StringName, StringName>("source_member_id",
                 c => c.Unit.source_member_id, EncodeName, ReadName);
@@ -303,6 +343,13 @@ public partial class BattleUnitState
         private static readonly Field<StringName> WeaponPhysicalDamageTag =
             Shared<StringName, StringName>("weapon_physical_damage_tag",
                 c => c.weaponProjection.PhysicalDamageTag, EncodeName, ReadName);
+        private static readonly Field<DamageNatureKind> WeaponDamageNature =
+            Shared<DamageNatureKind, DamageNatureKind>("weapon_damage_nature",
+                c => c.weaponProjection.DamageNature,
+                (v, mode) => EncodeName(DamageNatureContentRules.ToStringName(v), mode), ReadDamageNature);
+        private static readonly Field<WeaponMaterialKind> WeaponMaterial =
+            Shared<WeaponMaterialKind, WeaponMaterialKind>("weapon_material", c => c.weaponProjection.Material,
+                (v, mode) => EncodeName(WeaponMaterialContentRules.ToStringName(v), mode), ReadWeaponMaterial);
         private static readonly Field<BattleStringNameIntMap> Cooldowns =
             Shared<BattleStringNameIntMap, BattleStringNameIntMap>("cooldowns",
                 c => c.cooldownState.Cooldowns, (v, _) => StringNameIntMapToStringNameKeyPlain(v), ReadCooldowns);
@@ -440,11 +487,20 @@ public partial class BattleUnitState
             if (!StringNameSetEquals(values.Get(EffectiveTraitIds),
                 BattleUnitEffectiveTraitState.DeriveTraitIds(values.Get(EffectiveTraitInstances))))
                 return null;
+            foreach (PredeterminedCheckKind kind in Enum.GetValues<PredeterminedCheckKind>())
+                if (values.Get(PredeterminedRollState).Get(kind) is { } preparation
+                    && preparation.TargetUnitId != values.Get(UnitId))
+                    return null;
 
             BattleUnitState unitState = new()
             {
                 unit_id = values.Get(UnitId),
+                PredeterminedRolls = values.Get(PredeterminedRollState),
+                TemporarySkills = values.Get(TemporarySkillState),
                 CharacterLevel = values.Get(CharacterLevel),
+                HighestProfessionRank = values.Get(HighestProfessionRank),
+                PersistentHpMaxPenalty = values.Get(PersistentHpMaxPenalty),
+                ChallengeRating = values.Get(ChallengeRating),
                 source_member_id = values.Get(SourceMemberId),
                 enemy_template_id = values.Get(EnemyTemplateId),
                 encounter_actor_id = values.Get(EncounterActorId),
@@ -593,7 +649,7 @@ public partial class BattleUnitState
                             values.Get(WeaponUsesTwoHands),
                             false,
                             values.Get(WeaponPhysicalDamageTag)
-                        )
+                        ) { DamageNature = values.Get(WeaponDamageNature), Material = values.Get(WeaponMaterial) }
                     )
                 ),
                 CooldownState = BattleUnitCooldownState.FromRaw(

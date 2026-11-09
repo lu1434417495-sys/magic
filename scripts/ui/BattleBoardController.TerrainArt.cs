@@ -97,6 +97,14 @@ public sealed partial class BattleBoardController
             top.Patches.Add(new(points, uvs, Colors.White));
             grids[key].Patches.Add(new(points, uvs, Colors.White));
             PaintedSurfaceCount++;
+            if (cell.LocalIllumination.Kind == BattleLocalIlluminationKind.EquipmentLight)
+                AddTerrainArtNode(new Polygon2D
+                {
+                    Name = $"EquipmentLight_{cell.Coord.X}_{cell.Coord.Y}",
+                    Polygon = points,
+                    Color = new Color(1f, 0.86f, 0.4f, 0.18f),
+                    ZIndex = depth + 2,
+                });
             if (cell.LocalIllumination.IsMoonlit)
             {
                 int moonlightSource = _get_source_id(SOURCE_LOCAL_MOONLIGHT, cell.Coord);

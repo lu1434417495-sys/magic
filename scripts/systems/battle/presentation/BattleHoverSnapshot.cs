@@ -84,7 +84,12 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
         int damageMax,
         string damageText,
         BattleHoverTargetUnitSnapshot targetUnit,
-        string terrainText = ""
+        string terrainText = "",
+        string healingText = "",
+        int healingMin = 0,
+        int healingMax = 0,
+        bool revives = false,
+        int reviveRecoveryDelayTu = 0
     )
     {
         HoverCoord = hoverCoord;
@@ -103,6 +108,11 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
         DamageText = damageText ?? "";
         TargetUnit = targetUnit;
         TerrainText = terrainText ?? "";
+        HealingText = healingText ?? "";
+        HealingMin = healingMin;
+        HealingMax = healingMax;
+        Revives = revives;
+        ReviveRecoveryDelayTu = reviveRecoveryDelayTu;
     }
 
     internal Vector2I HoverCoord { get; }
@@ -119,6 +129,11 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
     internal string DamageText { get; }
     internal BattleHoverTargetUnitSnapshot TargetUnit { get; }
     internal string TerrainText { get; }
+    internal string HealingText { get; }
+    internal int HealingMin { get; }
+    internal int HealingMax { get; }
+    internal bool Revives { get; }
+    internal int ReviveRecoveryDelayTu { get; }
 
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
         BattlePresentationSnapshotFacts.Map(
@@ -134,6 +149,11 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
             ("damage_min", DamageMin),
             ("damage_max", DamageMax),
             ("damage_text", DamageText),
+            ("healing_text", HealingText),
+            ("healing_min", HealingMin),
+            ("healing_max", HealingMax),
+            ("revives", Revives),
+            ("revive_recovery_delay_tu", ReviveRecoveryDelayTu),
             ("target_unit", (object)TargetUnit ?? BattlePresentationPayload.Empty),
             ("terrain_text", TerrainText)
         );

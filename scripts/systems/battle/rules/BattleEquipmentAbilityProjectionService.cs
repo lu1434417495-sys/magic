@@ -45,7 +45,8 @@ internal static class BattleEquipmentAbilityProjectionService
         BattleUnitState unit,
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings,
         IReadOnlyDictionary<StringName, TraitDefinition> traitDefs,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null
     )
     {
         List<BattleEquipmentAbilitySourceState> sources =
@@ -126,6 +127,13 @@ internal static class BattleEquipmentAbilityProjectionService
                     EffectiveInstanceKey = traitInstance.EffectiveInstanceKey,
                     EquipmentDefId = equipmentEntry.item_id,
                     SourceEquipmentInstanceId = equipmentEntry.instance_id,
+                    GearSetId = traitSourceKind == TraitSourceKind.GearSetThreshold
+                        ? ResolveGearSetId(
+                            traitInstance.TraitId,
+                            sourceItem?.ItemId ?? new StringName(""),
+                            gearSetDefinitions
+                        )
+                        : new StringName(""),
                     SourceKind = traitSourceKind == TraitSourceKind.GearSetThreshold
                         ? EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold
                         : EquipmentAbilitySourceKind.PlayerPersistentEquipment,
@@ -235,6 +243,7 @@ internal static class BattleEquipmentAbilityProjectionService
                         ),
                         EquipmentDefId = sourceItem.ItemId,
                         SourceEquipmentInstanceId = sourceInstanceId,
+                        GearSetId = "",
                         SourceKind = EquipmentAbilitySourceKind.EnemyBattleOnlyEquipment,
                         AbilityIds = SortedBindingIds(matchedBindings),
                     }
@@ -312,6 +321,13 @@ internal static class BattleEquipmentAbilityProjectionService
                 }
             }
             if (requirementsMet)
+                foreach (StringName excludedTraitId in binding.ExcludedEffectiveTraitIds)
+                    if (effectiveTraitIds?.Contains(excludedTraitId) == true)
+                    {
+                        requirementsMet = false;
+                        break;
+                    }
+            if (requirementsMet)
                 result.Add(binding);
         }
         return result.Count > 0
@@ -359,6 +375,57 @@ internal static class BattleEquipmentAbilityProjectionService
         )
             ? itemDefinition
             : null;
+    }
+
+    private static StringName ResolveGearSetId(
+        StringName traitId,
+        StringName sourceItemId,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions
+    )
+    {
+        StringName resolved = "";
+        foreach (
+            GearSetDefinition gearSet in gearSetDefinitions?.Values
+                ?? Array.Empty<GearSetDefinition>()
+        )
+        {
+            if (
+                gearSet == null
+                || gearSet.GearSetId == ""
+                || !ContainsItemId(gearSet.MemberItemIds, sourceItemId)
+                || gearSet.GetThresholdByTraitId(traitId) == null
+            )
+            {
+                continue;
+            }
+            if (resolved != "" && resolved != gearSet.GearSetId)
+            {
+                throw new InvalidOperationException(
+                    $"gear set trait {traitId} has ambiguous usage owner for anchor {sourceItemId}"
+                );
+            }
+            resolved = gearSet.GearSetId;
+        }
+        if (resolved == "")
+        {
+            throw new InvalidOperationException(
+                $"gear set trait {traitId} has no usage owner for anchor {sourceItemId}"
+            );
+        }
+        return resolved;
+    }
+
+    private static bool ContainsItemId(
+        IReadOnlyList<StringName> itemIds,
+        StringName itemId
+    )
+    {
+        foreach (StringName candidate in itemIds ?? Array.Empty<StringName>())
+        {
+            if (candidate == itemId)
+                return true;
+        }
+        return false;
     }
 
     private static IReadOnlySet<StringName> GetTraitCategories(

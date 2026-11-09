@@ -17,6 +17,7 @@ public partial class run_control_status_contract_regression : LifecycleTestScene
         TestPetrifiedSelfSaveSuccessRemovesStatusAndAllowsAction();
         TestMadnessSelfSaveFailureReturnsAiOverridePolicy();
         TestMadnessSelfSaveSuccessRemovesStatusAndAllowsAction();
+        TestForcedWeaponConfusionHasNoSelfSaveAndTicksAtMostTwice();
         RequestTestExit(_test.Finish("Control status contract regression"));
     }
 
@@ -149,6 +150,98 @@ public partial class run_control_status_contract_regression : LifecycleTestScene
         );
     }
 
+    private void TestForcedWeaponConfusionHasNoSelfSaveAndTicksAtMostTwice()
+    {
+        Fixture fixture = RequireTurnResolver(nameof(TestForcedWeaponConfusionHasNoSelfSaveAndTicksAtMostTwice));
+        if (fixture.Resolver == null)
+            return;
+        BattleUnitState nearestSameFaction = BuildUnit(
+            "nearest_same_faction",
+            "Nearest Same Faction",
+            "enemy",
+            new Vector2I(1, 2)
+        );
+        BattleUnitState fartherOtherFaction = BuildUnit(
+            "farther_other_faction",
+            "Farther Other Faction",
+            "player",
+            new Vector2I(3, 1)
+        );
+        fixture.Runtime._state.SetUnit(nearestSameFaction);
+        fixture.Runtime._state.SetUnit(fartherOtherFaction);
+        fixture.Runtime._grid_service.PlaceUnit(
+            fixture.Runtime._state,
+            nearestSameFaction,
+            nearestSameFaction.GetAnchorCoord(),
+            true
+        );
+        fixture.Runtime._grid_service.PlaceUnit(
+            fixture.Runtime._state,
+            fartherOtherFaction,
+            fartherOtherFaction.GetAnchorCoord(),
+            true
+        );
+        fixture.Target.SetStatusEffect(new BattleStatusEffectState
+        {
+            status_id = "abyss_confusion",
+            source_unit_id = "source",
+            power = 1,
+            stacks = 1,
+            duration = 120,
+            forced_weapon_confusion = true,
+            forced_weapon_confusion_activation_damage_dice_count = 1,
+            forced_weapon_confusion_activation_damage_dice_sides = 10,
+            forced_weapon_confusion_activation_damage_max_triggers = 2,
+            self_save_dc = 99,
+            self_save_roll_override = 20,
+        });
+
+        BattleTurnControlStatusResult control = fixture.Resolver.ResolveTurnControlStatusResult(
+            fixture.Target,
+            new BattleEventBatch()
+        );
+        _test.True(control.AiControlled, "专属混乱应接管当前 activation。");
+        _test.Eq(
+            control.AiTargetPolicy,
+            "nearest_reachable_any_unit_weapon_attack",
+            "专属混乱应只声明最近可达任意阵营普通武器攻击策略。"
+        );
+        _test.True(
+            fixture.Target.HasStatusEffect("abyss_confusion"),
+            "专属混乱不得复用 madness 的每 activation 自救豁免。"
+        );
+        BattleCommand forcedCommand = fixture.Resolver.BuildForcedWeaponConfusionCommand(
+            fixture.Target
+        );
+        _test.Eq(
+            forcedCommand.CommandKind,
+            BattleCommandKind.Skill,
+            "最近单位已在武器范围内时应直接生成普通攻击命令。"
+        );
+        _test.Eq(
+            forcedCommand.target_unit_id,
+            nearestSameFaction.unit_id,
+            "专属混乱应按可达路径距离选最近单位，并允许选择同阵营单位。"
+        );
+
+        fixture.Resolver.ApplyTurnStartStatusesResult(fixture.Target, new BattleEventBatch());
+        fixture.Resolver.ApplyTurnStartStatusesResult(fixture.Target, new BattleEventBatch());
+        int hpAfterTwo = fixture.Target.GetCurrentHp();
+        fixture.Resolver.ApplyTurnStartStatusesResult(fixture.Target, new BattleEventBatch());
+
+        BattleStatusEffectState status = fixture.Target.GetStatusEffect("abyss_confusion");
+        _test.Eq(
+            status?.forced_weapon_confusion_activation_damage_trigger_count ?? 0,
+            2,
+            "activation 伤害总计最多触发两次。"
+        );
+        _test.Eq(
+            fixture.Target.GetCurrentHp(),
+            hpAfterTwo,
+            "第三次及以后 activation 不得再次造成低语伤害。"
+        );
+    }
+
     private Fixture RequireTurnResolver(string scenario)
     {
         Fixture fixture = BuildTurnResolverFixture();
@@ -162,7 +255,7 @@ public partial class run_control_status_contract_regression : LifecycleTestScene
     private static Fixture BuildTurnResolverFixture()
     {
         BattleRuntimeModule runtime = new();
-        runtime.setup();
+        runtime.setup(basic_attack_skill_id: "basic_attack");
         BattleState state = BuildState(new Vector2I(4, 4));
         BattleUnitState target = BuildUnit("target", "Target", "enemy", new Vector2I(1, 1));
         state.SetUnit(target);

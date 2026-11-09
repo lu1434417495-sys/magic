@@ -83,7 +83,8 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                 continue;
             }
 
-            BattleSkillCastBlockReasonKind blockReason = _helper.GetSkillCastBlockReason(
+            BattleSkillCastBlockReasonKind blockReason = skillEntry.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy
+                ? BattleSkillCastBlockReasonKind.None : _helper.GetSkillCastBlockReason(
                 context,
                 skillDefinition
             );
@@ -99,7 +100,8 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
             List<BattleUnitState> sortedTargets = _helper.SortTargetUnits(
                 context,
                 skillDefinition.CombatProfile.TargetTeamFilter,
-                action.TargetSelector
+                action.TargetSelector,
+                allowDeadTargets: BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(skillDefinition)
             );
             if (sortedTargets.Count == 0)
             {
@@ -308,6 +310,21 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                             "equipment_ranged_augment_selected_count",
                             1
                         );
+                    }
+                    BattleAiHuntCaptureChoice captureChoice = BattleAiHuntCapturePolicy.SelectBest(
+                        context, command, preview, scoreInput,
+                        (candidateCommand, candidatePreview) => BuildSkillScoreInput(
+                            action, context, skillDefinition, candidateCommand, candidatePreview,
+                            effectDefinitions, positionMetadata));
+                    if (captureChoice != null)
+                    {
+                        command = captureChoice.Command;
+                        preview = captureChoice.Preview;
+                        scoreInput = captureChoice.ScoreInput;
+                        optionLabel += captureChoice.Quote.Mode == EquipmentHuntCaptureMode.Complete
+                            ? "（完整收网）" : "（简式收网）";
+                        positionMetadata["action_label"] = optionLabel;
+                        TraceCountIncrement(actionTrace, "hunt_capture_selected_count", 1);
                     }
                     int targetCount = preview.TargetUnitIdsTyped.Count;
 
@@ -598,8 +615,12 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                     singlePreview,
                     skillEntry
                 );
+                // Prepared commands can be affordable even when the fast probe's
+                // unmodified MP prefilter fails. Keep the canonical verdict for them.
+                BattlePreview resourceAwarePreview = singleCommand.equipment_prepared_spell_modifier_id != ""
+                    ? barrierAwarePreview : singlePreview;
                 if (
-                    singlePreview?.allowed != true
+                    resourceAwarePreview?.allowed != true
                     || (
                         !BattleTargetSlotCostRules.UsesOrderedTargetSlots(
                             skillDefinition
@@ -741,6 +762,10 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                 skillDefinition,
                 probeCommand
             );
+            // Ranking must not discard a candidate retained by the prepared-cost
+            // pool gate. Use the same selected command and canonical quote here.
+            if (context.SelectPreparedSpellOption(probeCommand))
+                probePreview = context.PreviewCommand(probeCommand) ?? new BattlePreview();
             // int.MinValue means the preview says this target lands nothing, which is the only
             // reason to drop it. A missing score input means scoring is unavailable, not that the
             // target is useless, so those rank neutrally and keep the pool's selector order.
@@ -949,8 +974,8 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                 : null;
             if (
                 candidate == null
-                || !candidate.IsAlive()
-                || !MatchesTargetFilter(context, candidate, combatProfile.TargetTeamFilter)
+                || (!candidate.IsAlive() && !BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(skillDefinition))
+                || !MatchesTargetFilter(context, candidate, combatProfile.TargetTeamFilter, BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(skillDefinition))
                 || !IsFastUnitSkillTargetInRange(context, actor, candidate, skillDefinition)
             )
             {
@@ -1146,7 +1171,8 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
     private static bool MatchesTargetFilter(
         BattleAiContext context,
         BattleUnitState targetUnit,
-        StringName targetFilter
+        StringName targetFilter,
+        bool allowDeadTargets = false
     )
     {
         BattleUnitState actor = context?.unit_state;
@@ -1157,6 +1183,7 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
             targetUnit,
             targetFilter,
             new BattleTargetTeamRules.TargetFilterOptions(
+                AllowDeadTargets: allowDeadTargets,
                 MadnessTargetAnyTeam: actor.ai_blackboard?.madness_target_any_team == true
             )
         );

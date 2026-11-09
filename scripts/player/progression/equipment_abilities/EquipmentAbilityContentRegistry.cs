@@ -45,6 +45,23 @@ internal sealed class EquipmentAbilityContentRegistry : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    private static void ValidateSharedUsageGroups(
+        IEnumerable<EquipmentAbilityBindingDefinition> bindings, List<string> errors)
+    {
+        var contracts = new Dictionary<StringName,
+            (EquipmentAbilityUsagePeriodKind Period, int Maximum, EquipmentAbilityUsageOwnerKind Owner)>();
+        foreach (EquipmentAbilityBindingDefinition binding in bindings)
+        foreach (EquipmentGrantedActionDefinition grant in binding.GrantedActions)
+        {
+            if (grant.UsageGroupId == "") continue;
+            var contract = (grant.UsagePeriodKind, grant.MaxUsesPerPeriod, grant.UsageOwnerKind);
+            if (contracts.TryGetValue(grant.UsageGroupId, out var previous) && previous != contract)
+                AddError(errors, "EQA_GRANTED_USAGE_GROUP_CONTRACT_MISMATCH", binding.BindingId.ToString(),
+                    "grants sharing a usage group across bindings must agree on period, maximum and owner kind");
+            else contracts[grant.UsageGroupId] = contract;
+        }
+    }
+
     public int GetRevision() => _revision;
 
     public EquipmentAbilityRegistryBuildResult GetLastBuildResultTyped() => _lastBuildResult;
@@ -188,6 +205,8 @@ internal sealed class EquipmentAbilityContentRegistry : IDisposable
             }
         }
 
+        ValidateSharedUsageGroups(nextBindings.Values, errors);
+        EquipmentHuntProfileValidation.ValidateGraph(nextBindings, validationContext, errors);
         errors.InsertRange(0, contractErrors);
         bool success = errors.Count == 0;
         if (success)

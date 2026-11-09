@@ -5,6 +5,10 @@ using Godot;
 internal static class BattleTraitPassiveProjectionService
 {
     private static readonly StringName TraitPassiveStatusLayer = "trait_passive_status";
+    private static readonly HashSet<StringName> TraitMovementTagIds = new()
+    {
+        "climb", "water_walk", "water_pressure_adapted", "swim",
+    };
 
     internal static void ProjectEffectiveTraitPassives(
         BattleUnitState unitState,
@@ -15,6 +19,7 @@ internal static class BattleTraitPassiveProjectionService
             return;
 
         ClearTraitPassiveStatuses(unitState);
+        ResetTraitMovementTags(unitState);
         BattleUnitEffectiveTraitReadView effectiveTraits =
             unitState.GetEffectiveTraitsReadViewTyped();
         if (
@@ -36,6 +41,8 @@ internal static class BattleTraitPassiveProjectionService
         int knockbackDistanceBonus = 0;
         int nearbyAllyMeleeAttackBonus = 0;
         int directionalAcPenaltyReduction = 0;
+        bool ambushQualificationImmunity = false;
+        var grantedMovementTags = new HashSet<StringName>();
         foreach (
             BattleEffectiveTraitInstanceReadView instance
             in effectiveTraits.Instances
@@ -60,6 +67,9 @@ internal static class BattleTraitPassiveProjectionService
             knockbackDistanceBonus = Math.Max(knockbackDistanceBonus, traitDef.KnockbackDistanceBonus);
             nearbyAllyMeleeAttackBonus = Math.Max(nearbyAllyMeleeAttackBonus, traitDef.NearbyAllyMeleeAttackBonus);
             directionalAcPenaltyReduction = Math.Max(directionalAcPenaltyReduction, traitDef.DirectionalAcPenaltyReduction);
+            ambushQualificationImmunity |= traitDef.AmbushQualificationImmunity;
+            foreach (StringName movementTag in traitDef.GrantedMovementTags)
+                if (movementTag != "") grantedMovementTags.Add(movementTag);
             CollectSaveTagBonuses(
                 traitDef,
                 saveTagAddBonuses,
@@ -88,6 +98,18 @@ internal static class BattleTraitPassiveProjectionService
             nearbyAllyMeleeAttackBonus, $"邻近协同：近战攻击检定＋{nearbyAllyMeleeAttackBonus}");
         ProjectInnateModifier(unitState, BattleInnateTraitRules.DirectionalAcPenaltyStatusId,
             directionalAcPenaltyReduction, $"侧背方位AC减罚抵消{directionalAcPenaltyReduction}点");
+        ProjectInnateModifier(unitState, BattleInnateTraitRules.AmbushQualificationImmunityStatusId,
+            ambushQualificationImmunity ? 1 : 0, "免疫突袭资格");
+        foreach (StringName movementTag in grantedMovementTags)
+            unitState.AddMovementTagTyped(movementTag);
+    }
+
+    private static void ResetTraitMovementTags(BattleUnitState unitState)
+    {
+        var retained = new List<StringName>();
+        foreach (StringName movementTag in unitState.GetMovementTagsReadViewTyped().Tags)
+            if (!TraitMovementTagIds.Contains(movementTag)) retained.Add(movementTag);
+        unitState.ReplaceMovementTagsTyped(retained);
     }
 
     private static void ProjectInnateModifier(
@@ -149,7 +171,7 @@ internal static class BattleTraitPassiveProjectionService
         {
             StringName saveTag = ProgressionDataUtils.to_string_name(entry?.SaveTag ?? "");
             int bonus = entry?.Bonus ?? 0;
-            if (saveTag == "" || bonus <= 0)
+            if (saveTag == "" || bonus == 0)
                 continue;
 
             switch (entry.StackModeKind)

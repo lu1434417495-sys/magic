@@ -137,6 +137,12 @@ internal static class ItemCanonicalJsonSchema
                     "damage_tag", static value => value.DamageTag, Text
                 ),
                 ContentCanonicalJsonProperty<ItemWeaponProfileImportModel>.Required(
+                    "damage_nature", static value => value.DamageNature, Text
+                ),
+                ContentCanonicalJsonProperty<ItemWeaponProfileImportModel>.Optional(
+                    "material", static value => value.Material, "", Text
+                ),
+                ContentCanonicalJsonProperty<ItemWeaponProfileImportModel>.Required(
                     "attack_range", static value => value.AttackRange,
                     ContentCanonicalJsonValue.Int32
                 ),

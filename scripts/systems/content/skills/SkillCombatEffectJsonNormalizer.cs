@@ -44,6 +44,14 @@ internal static partial class SkillJsonImportParser
         );
         if (payload == null)
             return null;
+        if (kind != CombatEffectImportKind.Damage && (dto.ResourceSiphon != null
+            || dto.SpatialFormUpgrade != null || !string.IsNullOrEmpty(dto.CommandLockCategory)))
+            diagnostics.Add(Diagnostic(SkillJsonImportRules.UnknownEffectKind,
+                "Resource siphon, form damage upgrades and command-lock riders require a damage effect.", context, pointer));
+        if (!string.IsNullOrEmpty(dto.CommandLockCategory)
+            && (string.IsNullOrEmpty(dto.SaveFailureStatusId) || dto.AppliedStatusDurationTu <= 0))
+            diagnostics.Add(Diagnostic(SkillJsonImportRules.UnknownEffectKind,
+                "A command lock requires save_failure_status_id and positive applied_status_duration_tu.", context, pointer));
 
         int minSkillLevel = dto.MinSkillLevel ?? 0;
         int maxSkillLevel = dto.MaxSkillLevel ?? -1;
@@ -99,6 +107,10 @@ internal static partial class SkillJsonImportParser
 
         CombatEffectImportModel model = new(kind, payload)
         {
+            DamageNature = NormalizeDamageNature(dto.DamageNature, context, $"{pointer}/damage_nature", diagnostics),
+            CommandLockCategory = NormalizeCommandLockCategory(dto.CommandLockCategory, context, $"{pointer}/command_lock_category", diagnostics),
+            ResourceSiphon = NormalizeResourceSiphon(dto.ResourceSiphon, context, $"{pointer}/resource_siphon", diagnostics),
+            SpatialFormUpgrade = NormalizeSpatialFormUpgrade(dto.SpatialFormUpgrade, context, $"{pointer}/spatial_form_upgrade", diagnostics),
             MinSkillLevel = minSkillLevel,
             MaxSkillLevel = maxSkillLevel,
             Power = power,
@@ -108,6 +120,13 @@ internal static partial class SkillJsonImportParser
             HealToHpPercentFloor = dto.HealToHpPercentFloor,
             HealMissingHpPercent = dto.HealMissingHpPercent,
             HealMaxHpPercent = dto.HealMaxHpPercent,
+            HealWillpowerModifierCoefficient = dto.HealWillpowerModifierCoefficient,
+            MovePointCapacityDelta = dto.MovePointCapacityDelta,
+            CleanseAllowedStatusIds = Names(dto.CleanseAllowedStatusIds, context, $"{pointer}/cleanse_allowed_status_ids", diagnostics),
+            CleanseMaxStatusKinds = dto.CleanseMaxStatusKinds,
+            CleanseExactStatusIds = dto.CleanseExactStatusIds,
+            HealFatalDeadOnly = dto.HealFatalDeadOnly,
+            RequiredTargetCreatureTypeTags = Names(dto.RequiredTargetCreatureTypeTags, context, $"{pointer}/required_target_creature_type_tags", diagnostics),
             SelfSaveBeforeTimelineTick = dto.SelfSaveBeforeTimelineTick,
             MoveCostDelta = dto.MoveCostDelta,
             RenderOverlayId = Name(dto.RenderOverlayId, context, $"{pointer}/render_overlay_id", diagnostics),
@@ -182,6 +201,7 @@ internal static partial class SkillJsonImportParser
             RequireDamageApplied = dto.RequireDamageApplied,
             RequiredActualHpLossDamageTag = OptionalClosed<DamageTagImportKind>(dto.RequiredActualHpLossDamageTag, SkillRootCombatImportValueRules.TryDamageTag, context, $"{pointer}/required_actual_hp_loss_damage_tag", diagnostics),
             DispelRequiredSaveTag = OptionalClosed<CombatSaveTagImportKind>(dto.DispelRequiredSaveTag, SkillCombatEffectValueRules.TrySaveTag, context, $"{pointer}/dispel_required_save_tag", diagnostics),
+            DispelRequiredStatusId = Name(dto.DispelRequiredStatusId, context, $"{pointer}/dispel_required_status_id", diagnostics),
             MaxStatusRemoved = dto.MaxStatusRemoved,
             MinHpAfterDamage = dto.MinHpAfterDamage ?? 1,
             DeathPreventionPriority = dto.DeathPreventionPriority,
@@ -238,6 +258,7 @@ internal static partial class SkillJsonImportParser
             JumpStrScale = dto.JumpStrScale,
             JumpArcRatio = dto.JumpArcRatio,
             JumpRangeMultiplier = dto.JumpRangeMultiplier ?? 1,
+            JumpMaxHeightDelta = dto.JumpMaxHeightDelta,
             TickIntervalTu = dto.TickIntervalTu,
             StackBehavior = stackBehavior,
             StackLimit = dto.StackLimit,
@@ -249,6 +270,8 @@ internal static partial class SkillJsonImportParser
             TriggerCondition = OptionalClosed<CombatEffectTriggerConditionImportKind>(dto.TriggerCondition, SkillCombatEffectValueRules.TryTriggerCondition, context, $"{pointer}/trigger_condition", diagnostics),
             TriggerStatusId = Name(dto.TriggerStatusId, context, $"{pointer}/trigger_status_id", diagnostics),
             SaveDc = dto.SaveDc,
+            SaveDcLevel11 = dto.SaveDcLevel11,
+            SaveDcLevel17 = dto.SaveDcLevel17,
             SaveDcBonus = dto.SaveDcBonus,
             SaveDcMode = saveDcMode,
             SaveDcSourceAbility = OptionalClosed<CombatSaveAbilityImportKind>(dto.SaveDcSourceAbility, SkillRootCombatImportValueRules.TrySaveAbility, context, $"{pointer}/save_dc_source_ability", diagnostics),
@@ -279,9 +302,16 @@ internal static partial class SkillJsonImportParser
             StatusReapplicationPolicy = Closed<CombatStatusReapplicationPolicy>(dto.StatusReapplicationPolicy ?? "refresh", SkillCombatEffectValueRules.TryStatusReapplicationPolicy, context, $"{pointer}/status_reapplication_policy", diagnostics),
             BreakOnPositiveDamage = dto.BreakOnPositiveDamage,
             OnRemovedStatusId = Name(dto.OnRemovedStatusId, context, $"{pointer}/on_removed_status_id", diagnostics),
+            OnRemovedStatusDurationTu = dto.OnRemovedStatusDurationTu,
+            OnRemovedStatusNaturalExpireOnly = dto.OnRemovedStatusNaturalExpireOnly,
             OnRemovedStatusSaveImmunityTags = ClosedValues<CombatSaveTagImportKind>(dto.OnRemovedStatusSaveImmunityTags, SkillCombatEffectValueRules.TrySaveTag, context, $"{pointer}/on_removed_status_save_immunity_tags", diagnostics),
             OnRemovedStatusUndispellable = dto.OnRemovedStatusUndispellable,
             OnRemovedStatusConsumeAfterNormalTurn = dto.OnRemovedStatusConsumeAfterNormalTurn,
+            ForcedWeaponConfusion = dto.ForcedWeaponConfusion,
+            ForcedWeaponConfusionActivationDamageDiceCount = dto.ForcedWeaponConfusionActivationDamageDiceCount,
+            ForcedWeaponConfusionActivationDamageDiceSides = dto.ForcedWeaponConfusionActivationDamageDiceSides,
+            ForcedWeaponConfusionActivationDamageMaxTriggers = dto.ForcedWeaponConfusionActivationDamageMaxTriggers,
+            GrantsNonlethalDefeatEligibility = dto.GrantsNonlethalDefeatEligibility,
             SaveBonus = dto.SaveBonus,
             ControlSaveBonus = dto.ControlSaveBonus,
             PassiveReduction = dto.PassiveReduction,

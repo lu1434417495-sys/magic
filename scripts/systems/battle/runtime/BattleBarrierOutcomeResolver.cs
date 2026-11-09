@@ -275,6 +275,11 @@ internal sealed class BattleBarrierOutcomeResolver
         BattleEventBatch batch
     )
     {
+        if (!BattleEquipmentSpatialRules.AllowsTeleport(unitState, BattleTeleportReason.Banishment))
+        {
+            _AppendLog(batch, $"{unitState.display_name} 免疫强制传送与放逐。");
+            return new BattleBarrierOutcomeResult(false);
+        }
         var saveResult = _ResolveOutcomeSave(unitState, barrier, layer, outcome, batch);
         if (saveResult.Success)
         {

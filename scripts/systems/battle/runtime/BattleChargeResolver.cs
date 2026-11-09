@@ -764,7 +764,7 @@ internal sealed class BattleChargeResolver
                     false,
                     stageEffects
                 );
-                AttackPreviewData targetPreview = attackPolicy.BuildAttackPreview(context);
+                AttackPreviewData targetPreview = attackPolicy.BuildAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(context));
                 if (targetPreview?.Stages?.Count > 0)
                     stages.Add(targetPreview.Stages[0]);
                 if (targetPreview != null)
@@ -877,7 +877,8 @@ internal sealed class BattleChargeResolver
                 sourceIdentity: BattleStatusSourceIdentity.Skill(
                     activeUnit.unit_id,
                     skillDefinition?.SkillId ?? new StringName("")
-                )
+                ),
+                progressionEligibility: activeUnit.CurrentSkillProgressionEligibility
             );
             if (statusEntry == null)
             {

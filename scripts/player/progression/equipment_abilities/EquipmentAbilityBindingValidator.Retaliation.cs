@@ -65,7 +65,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
                     errors,
                     "EQA_RETALIATION_INVALID",
                     path,
-                    "retaliation requires a unique id, replacement group, melee enemy hit, positive radius/dice, known damage tag, and either a limited usage ledger or positive target cooldown"
+                    "retaliation requires a unique id, replacement group, melee enemy hit, positive radius/dice, known damage tag, and either a limited usage ledger or positive target cooldown; require_actual_hp_loss optionally gates the completed incoming attack's actual HP damage"
                 );
             }
             if (

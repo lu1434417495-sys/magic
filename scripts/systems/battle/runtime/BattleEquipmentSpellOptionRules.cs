@@ -20,6 +20,9 @@ internal static class BattleEquipmentSpellOptionRules
             effects,
             now
         );
+        int baseMp = skill?.CombatProfile == null ? 0 : BattleTargetSlotCostRules.Resolve(
+            skill.CombatProfile, unit?.GetKnownSkillLevelTyped(skill.SkillId) ?? 0, 1).MpCost;
+        var prepared = BattlePreparedSpellRules.Query(owner?.GetBattleState(), unit, cast, cast.NormalMpCost(baseMp));
         foreach (BattleEquipmentSpellSource source in
             cast?.Sources ?? Array.Empty<BattleEquipmentSpellSource>())
         {
@@ -42,7 +45,8 @@ internal static class BattleEquipmentSpellOptionRules
             bool available = BattleEquipmentSpellRules.OptionalAvailable(
                 selected,
                 unit,
-                worldStep
+                worldStep,
+                owner?.GetBattleState()
             );
             EquipmentInstanceState instance = EquipmentAbilityUsageRuntime.FindEquipmentInstance(
                 unit,
@@ -63,9 +67,9 @@ internal static class BattleEquipmentSpellOptionRules
                 modifier.OptionalDamageDiceSides,
                 Math.Max(modifier.OptionalUsesPerDay - used, 0),
                 available
-            );
+            ) { Prepared = prepared };
         }
-        return BattleEquipmentSpellOptionSnapshot.None;
+        return BattleEquipmentSpellOptionSnapshot.None with { Prepared = prepared };
     }
 
     internal static int QueryCastingReductionTu(

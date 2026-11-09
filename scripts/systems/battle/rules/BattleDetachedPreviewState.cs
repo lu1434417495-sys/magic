@@ -31,8 +31,15 @@ internal sealed class BattleDetachedPreviewState
             detached.terrain_field_creation_sequence = sourceState.terrain_field_creation_sequence;
             detached.CopyTerrainMasteryStateFrom(sourceState);
             detached.CopyEquipmentPeriodUsesFrom(sourceState);
+            detached.CopyBonusStepFrom(sourceState);
+            detached.RestoreEquipmentResources(sourceState.CaptureEquipmentResources());
+            detached.EquipmentResourceBindings = sourceState.EquipmentResourceBindings;
+            detached.RestoreNormalWeaponHitBonuses(sourceState.CaptureNormalWeaponHitBonuses());
+            detached.CopyTemporarySkillModesFrom(sourceState);
+            detached.CopyPredeterminedRollsFrom(sourceState);
             detached.CopyEquipmentMovingAreaStateFrom(sourceState);
             detached.CopyEquipmentRetaliationStateFrom(sourceState);
+            detached.ReplaceEquipmentTargetMarksTyped(sourceState.GetEquipmentTargetMarksTyped());
             detached.phase = sourceState.phase;
             detached.map_size = sourceState.map_size;
             detached.world_coord = sourceState.world_coord;

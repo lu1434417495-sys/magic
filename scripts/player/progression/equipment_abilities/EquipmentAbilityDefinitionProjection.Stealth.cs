@@ -10,6 +10,19 @@ internal static partial class EquipmentAbilityDefinitionProjection
             EquipmentStealthOperationKinds.TryParse(value.operation, out var operation);
             result.Add(new EquipmentStealthProfileDefinition
             {
+                SmokeDurationTu = value.smoke_duration_tu,
+                SmokeGroupId = value.smoke_group_id,
+                SmokeSubgroupId = value.smoke_subgroup_id,
+                IgnoreOwnSmokeGroupId = value.ignore_own_smoke_group_id,
+                BonusStep = value.bonus_step == null ? null : new()
+                {
+                    MaxDistance = value.bonus_step.max_distance,
+                    CooldownTu = value.bonus_step.cooldown_tu,
+                    SmokeRadius = value.bonus_step.smoke_radius,
+                    SmokeDurationTu = value.bonus_step.smoke_duration_tu,
+                    SmokeGroupId = value.bonus_step.smoke_group_id,
+                    SmokeSubgroupId = value.bonus_step.smoke_subgroup_id,
+                },
                 ProfileId = value.profile_id,
                 SkillId = value.skill_id,
                 RequiredStatusId = value.required_status_id,

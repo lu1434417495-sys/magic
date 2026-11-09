@@ -931,14 +931,22 @@ public partial class BattleUnitState
     {
         CombatResourceState.SetCurrentHp(value);
         if (!CombatResourceState.IsAlive())
+        {
             TemporaryHitPointState.Clear();
+            PredeterminedRolls.Clear();
+            TemporarySkills.Clear();
+        }
     }
 
     public void SetCurrentHpClamped(int value, int hpMax)
     {
         CombatResourceState.SetCurrentHpClamped(value, hpMax);
         if (!CombatResourceState.IsAlive())
+        {
             TemporaryHitPointState.Clear();
+            PredeterminedRolls.Clear();
+            TemporarySkills.Clear();
+        }
     }
 
     public int ApplyHpDamage(int damage)
@@ -946,7 +954,11 @@ public partial class BattleUnitState
         int applied = CombatResourceState.ApplyHpDamage(damage);
         if (applied > 0) BattleConcealmentRules.Reveal(this);
         if (!CombatResourceState.IsAlive())
+        {
             TemporaryHitPointState.Clear();
+            PredeterminedRolls.Clear();
+            TemporarySkills.Clear();
+        }
         return applied;
     }
 
@@ -959,6 +971,8 @@ public partial class BattleUnitState
     {
         CombatResourceState.MarkDead();
         TemporaryHitPointState.Clear();
+        PredeterminedRolls.Clear();
+        TemporarySkills.Clear();
     }
 
     public void ReviveWithHp(int hp, int hpMax)
@@ -1634,6 +1648,7 @@ public partial class BattleUnitState
             new WeaponProjection
             {
                 weapon_profile_kind = WeaponProfileKindUnarmed,
+                weapon_damage_nature = DamageNatureKind.Nonmagical,
                 weapon_profile_type_id = "unarmed",
                 weapon_range_type = "melee",
                 weapon_family = "unarmed",
@@ -1721,6 +1736,52 @@ public partial class BattleUnitState
 
     public void EraseStatusEffect(StringName status_id)
     {
+        EraseStatusEffectTyped(status_id, naturalExpire: false);
+    }
+
+    internal void RemoveSourceBoundStatusTyped(BattleStatusEffectState status)
+    {
+        if (status == null) return;
+        if (status.HasSourceContributionsTyped())
+        {
+            status.RemoveSourceContributionTyped(BattleStatusSourceIdentity.EquipmentAbility(
+                status.source_provenance_unit_id, status.source_provenance_binding_id));
+            if (status.GetSourceContributionsTyped().Count > 0)
+            {
+                status.RebuildSourceContributionAggregateTyped();
+                status.remove_on_source_deactivated = false;
+                status.source_provenance_unit_id = "";
+                status.source_provenance_source_kind = "";
+                status.source_provenance_effective_key = "";
+                status.source_provenance_binding_id = "";
+                status.source_provenance_action_id = "";
+                return;
+            }
+        }
+        EraseStatusEffect(status.status_id);
+    }
+
+    internal void ClearSourceBoundStatusesFromUnitTyped(StringName sourceUnitId)
+    {
+        var removals = new List<BattleStatusEffectState>();
+        foreach (BattleStatusEffectState status in GetStatusEffectsTyped())
+            if (status.remove_on_source_deactivated
+                && status.source_provenance_unit_id == sourceUnitId
+                && status.source_provenance_binding_id != ""
+                && BattleEquipmentAbilitySourceState.ToSourceKind(status.source_provenance_source_kind)
+                    != EquipmentAbilitySourceKind.Unknown)
+                removals.Add(status);
+        foreach (BattleStatusEffectState status in removals)
+            RemoveSourceBoundStatusTyped(status);
+    }
+
+    internal void EraseStatusEffectOnNaturalExpiryTyped(StringName statusId)
+    {
+        EraseStatusEffectTyped(statusId, naturalExpire: true);
+    }
+
+    private void EraseStatusEffectTyped(StringName status_id, bool naturalExpire)
+    {
         StringName normalized = ToStringName(status_id);
         if (IsEmpty(normalized))
         {
@@ -1729,7 +1790,8 @@ public partial class BattleUnitState
         BattleStatusEffectState removed = _statusEffects.Get(normalized);
         if (removed == null || !_statusEffects.Remove(normalized))
             return;
-        ApplyOnRemovedStatusTransitionTyped(removed);
+        if (!removed.on_removed_status_natural_expire_only || naturalExpire)
+            ApplyOnRemovedStatusTransitionTyped(removed);
     }
 
     internal IReadOnlyList<StringName> BreakStatusEffectsOnPositiveDamageTyped()
@@ -1783,6 +1845,13 @@ public partial class BattleUnitState
             };
         successor.undispellable =
             successor.undispellable || removed.on_removed_status_undispellable;
+        if (removed.on_removed_status_duration_tu > 0)
+        {
+            successor.duration = System.Math.Max(
+                successor.duration,
+                removed.on_removed_status_duration_tu
+            );
+        }
         successor.consume_after_normal_turn =
             successor.consume_after_normal_turn
             || removed.on_removed_status_consume_after_normal_turn;
@@ -1907,6 +1976,10 @@ public partial class BattleUnitState
             unit_id = unit_id,
             source_member_id = source_member_id,
             CharacterLevel = CharacterLevel,
+            HighestProfessionRank = HighestProfessionRank,
+            MindReadFacts = MindReadFacts,
+            PersistentHpMaxPenalty = PersistentHpMaxPenalty,
+            ChallengeRating = ChallengeRating,
             enemy_template_id = enemy_template_id,
             encounter_actor_id = encounter_actor_id,
             display_name = display_name,
@@ -1995,6 +2068,13 @@ public partial class BattleUnitState
             pending_cast = pending_cast?.Clone(),
             EquipmentChargeState = EquipmentChargeState?.Clone() ?? new BattleEquipmentChargeState(),
             EquipmentTemporalState = EquipmentTemporalState?.Clone() ?? new BattleEquipmentTemporalState(),
+            EquipmentSpatialState = EquipmentSpatialState?.Clone() ?? new BattleEquipmentSpatialState(),
+            EquipmentRitualState = EquipmentRitualState?.Clone() ?? new BattleEquipmentRitualState(),
+            EquipmentInsightState = EquipmentInsightState?.Clone() ?? new BattleEquipmentInsightState(),
+            TemporarySkills = TemporarySkills.Clone(),
+            CurrentSkillProgressionEligibility = CurrentSkillProgressionEligibility,
+            EquipmentSpellAbsorptionState = EquipmentSpellAbsorptionState?.Clone() ?? new BattleEquipmentSpellAbsorptionState(),
+            PredeterminedRolls = PredeterminedRolls.Clone(),
             EquipmentDefenseState = EquipmentDefenseState?.Clone() ?? new BattleEquipmentDefenseState(),
             ConcealmentState = ConcealmentState?.Clone() ?? new BattleConcealmentState(),
             EquipmentStealthState = EquipmentStealthState?.Clone() ?? new BattleEquipmentStealthState(),
@@ -2830,6 +2910,7 @@ public partial class BattleUnitState
             ["effective_instance_key"] = entry.EffectiveInstanceKey.ToString(),
             ["equipment_def_id"] = entry.EquipmentDefId.ToString(),
             ["source_equipment_instance_id"] = entry.SourceEquipmentInstanceId.ToString(),
+            ["gear_set_id"] = entry.GearSetId.ToString(),
             ["source_kind"] = BattleEquipmentAbilitySourceState
                 .ToStringName(entry.SourceKind)
                 .ToString(),

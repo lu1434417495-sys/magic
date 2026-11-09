@@ -215,10 +215,21 @@ internal sealed partial class CombatEffectImportModel
     private IReadOnlyList<CombatTargetDamageMultiplierRuleImportModel> _targetDamageMultiplierRules = Array.Empty<CombatTargetDamageMultiplierRuleImportModel>();
 
     internal CombatTickEffectImportKind TickEffectType { get; init; }
+    internal DamageNatureKind DamageNature { get; init; }
+    internal BattleCommandCategory CommandLockCategory { get; init; }
+    internal ResourceSiphonImportModel? ResourceSiphon { get; init; }
+    internal SpatialFormUpgradeImportModel? SpatialFormUpgrade { get; init; }
     internal CombatEffectLifetimeImportKind LifetimePolicy { get; init; } = CombatEffectLifetimeImportKind.Timed;
     internal int HealToHpPercentFloor { get; init; }
     internal int HealMissingHpPercent { get; init; }
     internal int HealMaxHpPercent { get; init; }
+    internal int HealWillpowerModifierCoefficient { get; init; }
+    internal int MovePointCapacityDelta { get; init; }
+    internal IReadOnlyList<SkillImportStringName> CleanseAllowedStatusIds { get; init; } = Array.Empty<SkillImportStringName>();
+    internal int CleanseMaxStatusKinds { get; init; }
+    internal bool CleanseExactStatusIds { get; init; }
+    internal bool HealFatalDeadOnly { get; init; }
+    internal IReadOnlyList<SkillImportStringName> RequiredTargetCreatureTypeTags { get; init; } = Array.Empty<SkillImportStringName>();
     internal bool SelfSaveBeforeTimelineTick { get; init; }
     internal int MoveCostDelta { get; init; }
     internal SkillImportStringName RenderOverlayId { get; init; }
@@ -287,6 +298,7 @@ internal sealed partial class CombatEffectImportModel
     internal bool RequireDamageApplied { get; init; }
     internal DamageTagImportKind? RequiredActualHpLossDamageTag { get; init; }
     internal CombatSaveTagImportKind? DispelRequiredSaveTag { get; init; }
+    internal SkillImportStringName DispelRequiredStatusId { get; init; }
     internal int MaxStatusRemoved { get; init; }
     internal int MinHpAfterDamage { get; init; } = 1;
     internal int DeathPreventionPriority { get; init; }
@@ -343,6 +355,7 @@ internal sealed partial class CombatEffectImportModel
     internal double JumpStrScale { get; init; }
     internal double JumpArcRatio { get; init; }
     internal int JumpRangeMultiplier { get; init; } = 1;
+    internal int JumpMaxHeightDelta { get; init; }
     internal int TickIntervalTu { get; init; }
     internal CombatStackBehaviorImportKind StackBehavior { get; init; } = CombatStackBehaviorImportKind.Refresh;
     internal int StackLimit { get; init; }
@@ -354,6 +367,8 @@ internal sealed partial class CombatEffectImportModel
     internal CombatEffectTriggerConditionImportKind? TriggerCondition { get; init; }
     internal SkillImportStringName TriggerStatusId { get; init; }
     internal int SaveDc { get; init; }
+    internal int SaveDcLevel11 { get; init; }
+    internal int SaveDcLevel17 { get; init; }
     internal int SaveDcBonus { get; init; }
     internal CombatSaveDcModeImportKind SaveDcMode { get; init; } = CombatSaveDcModeImportKind.Static;
     internal CombatSaveAbilityImportKind? SaveDcSourceAbility { get; init; }
@@ -384,9 +399,16 @@ internal sealed partial class CombatEffectImportModel
     internal CombatStatusReapplicationPolicy StatusReapplicationPolicy { get; init; }
     internal bool BreakOnPositiveDamage { get; init; }
     internal SkillImportStringName OnRemovedStatusId { get; init; }
+    internal int OnRemovedStatusDurationTu { get; init; }
+    internal bool OnRemovedStatusNaturalExpireOnly { get; init; }
     internal IReadOnlyList<CombatSaveTagImportKind> OnRemovedStatusSaveImmunityTags { get => _onRemovedStatusSaveImmunityTags; init => _onRemovedStatusSaveImmunityTags = SkillImportCollections.Freeze(value); }
     internal bool OnRemovedStatusUndispellable { get; init; }
     internal bool OnRemovedStatusConsumeAfterNormalTurn { get; init; }
+    internal bool ForcedWeaponConfusion { get; init; }
+    internal int ForcedWeaponConfusionActivationDamageDiceCount { get; init; }
+    internal int ForcedWeaponConfusionActivationDamageDiceSides { get; init; }
+    internal int ForcedWeaponConfusionActivationDamageMaxTriggers { get; init; }
+    internal bool GrantsNonlethalDefeatEligibility { get; init; }
     internal int SaveBonus { get; init; }
     internal int ControlSaveBonus { get; init; }
     internal int PassiveReduction { get; init; }

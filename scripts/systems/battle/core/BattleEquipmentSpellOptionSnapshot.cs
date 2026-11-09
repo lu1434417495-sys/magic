@@ -9,6 +9,7 @@ public sealed record BattleEquipmentSpellOptionSnapshot(
     bool Selected = false
 )
 {
+    public BattlePreparedSpellOptionSnapshot Prepared { get; init; } = BattlePreparedSpellOptionSnapshot.None;
     internal static BattleEquipmentSpellOptionSnapshot None { get; } =
         new("", 0, 0, 0, false, false);
 

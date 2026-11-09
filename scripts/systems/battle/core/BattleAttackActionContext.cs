@@ -1,10 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 internal readonly record struct BattleAttackActionId(long Value)
 {
     internal bool IsValid => Value > 0;
+}
+
+// Orthogonal to damage origin: a skill milestone is still direct skill damage
+// for existing defenses, but must not masquerade as another ordinary attack.
+internal enum BattleAttackSegmentRole
+{
+    Primary,
+    SkillMilestoneReward,
 }
 
 internal sealed class BattleAttackActionContext
@@ -36,6 +45,26 @@ internal sealed class BattleAttackActionContext
     internal BattleAttackDeliveryKind DeliveryKind { get; }
     internal BattleRootDamageCommandState RootDamageState { get; }
     internal BattleEquipmentDefenseEvent DefenseEvent { get; set; }
+    internal BattleAttackSegmentRole SegmentRole { get; private set; }
+
+    internal IDisposable EnterSegmentRole(BattleAttackSegmentRole role)
+    {
+        if (!Enum.IsDefined(role)) throw new ArgumentOutOfRangeException(nameof(role));
+        var scope = new SegmentRoleScope(this, SegmentRole);
+        SegmentRole = role;
+        return scope;
+    }
+
+    private sealed class SegmentRoleScope(BattleAttackActionContext owner, BattleAttackSegmentRole previous) : IDisposable
+    {
+        private BattleAttackActionContext _owner = owner;
+        public void Dispose()
+        {
+            if (_owner == null) return;
+            _owner.SegmentRole = previous;
+            _owner = null;
+        }
+    }
     // Detached expected previews resolve one effect at a time. Preserve its command
     // segment identity so later HP loss cannot qualify an earlier shielded ambush.
     internal int PreviewEffectOrdinalOffset { get; set; }
@@ -50,6 +79,7 @@ internal sealed class BattleAttackActionContext
         _nextDefenseOccurrence = _nextDefenseOccurrence,
         _nextDamagePacketOccurrence = _nextDamagePacketOccurrence,
         PreviewEffectOrdinalOffset = PreviewEffectOrdinalOffset,
+        SegmentRole = SegmentRole,
         ReservedChargeOpportunitySourceKey = ReservedChargeOpportunitySourceKey,
         ReservedChargeOpportunityTargetId = ReservedChargeOpportunityTargetId,
     };
@@ -74,9 +104,78 @@ internal sealed class BattleAttackActionContext
             : "";
 }
 
+internal readonly record struct BattleEquipmentSpellCompletion(StringName OwnerId, BattleEquipmentSpellCast Cast);
+
 internal sealed class BattleRootDamageCommandState
 {
+    internal Dictionary<StringName, int> AcceptedCharacterLevels { get; } = new();
+    internal Dictionary<(StringName, string), BattleHuntRootPlan> HuntPlans { get; } = new();
+    internal bool HuntCaptureRoot { get; set; }
+    internal bool OrdinaryMeleeCommand { get; set; } = true;
+    private readonly Dictionary<(StringName, string), BattlePendingPreyDeath> _preyDeaths = new();
+    private readonly Dictionary<StringName, BattlePendingPreyBounty> _preyBounties = new();
+    internal void RegisterPreyBounty(BattlePendingPreyBounty bounty)
+    {
+        if (!_preyBounties.TryGetValue(bounty.PreyId, out var prior)
+            || bounty.DiceCount * (bounty.DiceSides + 1) > prior.DiceCount * (prior.DiceSides + 1))
+            _preyBounties[bounty.PreyId] = bounty;
+    }
+    internal BattlePendingPreyBounty[] TakePreyBounties()
+    {
+        var result = new List<BattlePendingPreyBounty>(_preyBounties.Values).ToArray();
+        _preyBounties.Clear();
+        return result;
+    }
+    internal void RegisterPreyDeath(BattlePendingPreyDeath death) => _preyDeaths.TryAdd((death.OwnerId, death.GroupId), death);
+    internal void RemovePreyDeathsForTarget(StringName targetId)
+    {
+        foreach (var plan in HuntPlans.Values)
+            if (plan.TargetId == targetId) plan.CaptureLethalFact = false;
+        foreach (var pair in _preyDeaths.ToArray())
+            if (pair.Value.PreyId == targetId
+                && pair.Value.Policy == EquipmentHuntRetargetPolicyKind.PreserveMarkExpiry)
+                _preyDeaths.Remove(pair.Key);
+    }
+    internal BattlePendingPreyDeath[] TakePreyDeaths()
+    {
+        var result = new List<BattlePendingPreyDeath>(_preyDeaths.Values).ToArray();
+        _preyDeaths.Clear();
+        return result;
+    }
+    private readonly List<BattleGrantedSkillSettlementSnapshot> _grantedSkillSettlements = new();
+    internal void RegisterGrantedSkillSettlement(BattleGrantedSkillSettlementSnapshot pending) => _grantedSkillSettlements.Add(pending);
+    internal BattleGrantedSkillSettlementSnapshot[] TakeGrantedSkillSettlements()
+    {
+        var pending = _grantedSkillSettlements.ToArray();
+        _grantedSkillSettlements.Clear();
+        return pending;
+    }
+    internal void ClearPendingSettlements()
+    {
+        _grantedSkillSettlements.Clear();
+        HuntPlans.Clear();
+        _spellCompletions.Clear();
+        _preyDeaths.Clear();
+        _preyBounties.Clear();
+    }
+    private readonly List<BattleEquipmentSpellCompletion> _spellCompletions = new();
+    internal void RegisterSpellCompletion(StringName ownerId, BattleEquipmentSpellCast cast)
+    {
+        if (cast == null || cast.CompletionSettled) return;
+        foreach (var pending in _spellCompletions)
+            if (ReferenceEquals(pending.Cast, cast)) return;
+        // Retain the command-owned snapshot, not the unit's temporary scope property.
+        _spellCompletions.Add(new(ownerId, cast));
+    }
+    internal BattleEquipmentSpellCompletion[] TakeSpellCompletions()
+    {
+        var pending = _spellCompletions.ToArray();
+        _spellCompletions.Clear();
+        return pending;
+    }
+
     private readonly Dictionary<StringName, BattleAmbushCommandPlan> _ambushPlans = new();
+    private readonly List<BattleAttackResolutionFact> _attackResolutions = new();
     internal BattleAmbushCommandPlan GetAmbushPlan(StringName actorId) => _ambushPlans.GetValueOrDefault(actorId);
     internal void RegisterAmbushPlan(StringName actorId, BattleAmbushCommandPlan plan)
     {
@@ -86,6 +185,11 @@ internal sealed class BattleRootDamageCommandState
     {
         foreach (var entry in _ambushPlans) yield return (entry.Key, entry.Value);
     }
+    internal void ObserveAttackResolution(in BattleAttackResolutionFact fact) =>
+        _attackResolutions.Add(fact);
+
+    internal IReadOnlyList<BattleAttackResolutionFact> GetAttackResolutions() =>
+        _attackResolutions.AsReadOnly();
     private readonly HashSet<string> _reservedTargetGroups =
         new(StringComparer.Ordinal);
     private readonly Dictionary<StringName, HashSet<StringName>> _startStatuses = new();
@@ -130,7 +234,9 @@ internal sealed class BattleRootDamageCommandState
 
     internal BattleRootDamageCommandState Clone()
     {
-        var clone = new BattleRootDamageCommandState();
+        var clone = new BattleRootDamageCommandState { OrdinaryMeleeCommand = OrdinaryMeleeCommand, HuntCaptureRoot = HuntCaptureRoot };
+        foreach (var entry in AcceptedCharacterLevels) clone.AcceptedCharacterLevels.Add(entry.Key, entry.Value);
+        foreach (var entry in HuntPlans) clone.HuntPlans.Add(entry.Key, entry.Value.Clone());
         foreach (var entry in _ambushPlans) clone._ambushPlans.Add(entry.Key, entry.Value.Clone());
         foreach (string key in _reservedTargetGroups)
             clone._reservedTargetGroups.Add(key);
@@ -138,12 +244,20 @@ internal sealed class BattleRootDamageCommandState
             clone._startStatuses.Add(entry.Key, new HashSet<StringName>(entry.Value));
         foreach (string key in _reservedCommandReactions)
             clone._reservedCommandReactions.Add(key);
+        clone._attackResolutions.AddRange(_attackResolutions);
+        foreach (var pending in _spellCompletions)
+            clone._spellCompletions.Add(new(pending.OwnerId, pending.Cast.Clone()));
+        foreach (var pair in _preyDeaths) clone._preyDeaths.Add(pair.Key, pair.Value);
+        foreach (var pair in _preyBounties) clone._preyBounties.Add(pair.Key, pair.Value);
         return clone;
     }
 
     internal IReadOnlyList<string> CaptureReservations()
     {
         var result = new List<string>(_reservedTargetGroups);
+        foreach (var pair in AcceptedCharacterLevels) result.Add($"accepted_level::{pair.Key}:{pair.Value}");
+        result.Add($"hunt_capture_root::{HuntCaptureRoot}");
+        foreach (var plan in HuntPlans.Values) result.Add("hunt_root::" + plan.Signature());
         foreach (var entry in _ambushPlans)
             foreach (var reservation in entry.Value.CaptureReservations()) result.Add($"{entry.Key}:{reservation}");
         foreach (var entry in _startStatuses)
@@ -151,6 +265,20 @@ internal sealed class BattleRootDamageCommandState
                 result.Add($"start_status::{entry.Key}::{status}");
         foreach (string key in _reservedCommandReactions)
             result.Add($"reaction::{key}");
+        foreach (BattleAttackResolutionFact fact in _attackResolutions)
+        {
+            string footprint = fact.DefenderOccupiedCoords == null ? "<null>"
+                : string.Join(";", fact.DefenderOccupiedCoords.Select(coord => $"{coord.X},{coord.Y}"));
+            result.Add(
+                $"attack::{fact.ActionId.Value}::{fact.AttackerUnitId}::{fact.DefenderUnitId}::{fact.AttackSucceeded}::{fact.IncludesWeaponDamage}::{fact.Origin?.OriginKind}::{fact.SegmentRole}::{footprint}"
+            );
+        }
+        foreach (var pending in _spellCompletions)
+            result.Add($"spell_completion::{pending.OwnerId}::{System.Text.Json.JsonSerializer.Serialize(pending.Cast.ToPlainSnapshot())}");
+        foreach (var pending in _preyDeaths.Values)
+            result.Add($"prey_death::{pending.OwnerId}::{pending.GroupId}::{pending.PreyId}::{pending.GeneratedActionSerial}::{pending.ContinuityRevision}::{(int)pending.Policy}::{pending.OriginalMarkExpiresAtTu}::{pending.ExpiresAtTu}::{pending.ExpiresAfterNextNormalAction}");
+        foreach (var pending in _preyBounties.Values)
+            result.Add($"prey_bounty::{pending.OwnerId}::{pending.ProfileId}::{pending.SourceKey}::{pending.PreyId}::{pending.KillerId}::{pending.DiceCount}::{pending.DiceSides}");
         result.Sort(StringComparer.Ordinal);
         return result.AsReadOnly();
     }

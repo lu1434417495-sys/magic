@@ -28,6 +28,7 @@ public partial class run_battle_local_writeback_failure_boundary_regression
         {
             member_id = "hero",
             equipment_state = new EquipmentState(),
+            progression = new UnitProgress { unit_id = "hero" },
         };
         _test.True(
             member.equipment_state.SetEquippedEntry(
@@ -45,14 +46,24 @@ public partial class run_battle_local_writeback_failure_boundary_regression
         backpack.AddEquipmentInstance(equippedInstance.DuplicateState());
         BattleState battleState = new();
         battleState.SetPartyBackpackView(backpack);
+        var hero = BattleTestFixture.BuildUnit("battle_hero", "player", Vector2I.Zero);
+        hero.source_member_id = "hero";
+        hero.PersistentHpMaxPenalty = 10;
+        hero.SetEquipmentView(member.equipment_state);
+        battleState.SetUnit(hero);
+        battleState.ally_unit_ids.Add(hero.unit_id);
+        var port = new CapturePort();
 
         using GameRuntimeBattleWritebackService service = new();
+        service.Setup(port);
         try
         {
             GameRuntimeBattleWritebackService.BattleLocalWritebackResult result =
                 service.CommitBattleLocalViewsToPartyStateTyped(battleState, partyState);
 
             _test.False(result.Ok, "背包与装备槽共享 instance_id 时写回应失败。");
+            _test.Eq(member.progression.PersistentHpMaxPenalty, 0, "候选写回失败不得泄漏战斗余痕到正式成员。");
+            _test.True(port.Candidate == null, "失败不得发布含余痕的候选队伍。");
             _test.Eq(
                 result.ErrorCode,
                 "battle_local_writeback_instance_conflict",
@@ -115,11 +126,32 @@ public partial class run_battle_local_writeback_failure_boundary_regression
                 baseline.ActiveOwnerCount,
                 "writeback failure 投影关闭后 owner 应回基线。"
             );
+            battleState.SetPartyBackpackView(new WarehouseState());
+            var retry = service.CommitBattleLocalViewsToPartyStateTyped(battleState, partyState);
+            _test.True(retry.Ok, "修正冲突后应能重试写回。");
+            _test.Eq(port.Candidate?.GetMemberState("hero")?.progression.PersistentHpMaxPenalty ?? -1, 10,
+                "正式写回应发布一次非叠加余痕。");
+            var repeated = service.CommitBattleLocalViewsToPartyStateTyped(battleState, port.Candidate);
+            _test.True(repeated.Ok, "重复写回应保持幂等。");
+            _test.Eq(port.Candidate?.GetMemberState("hero")?.progression.PersistentHpMaxPenalty ?? -1, 10,
+                "重复战斗写回不能把10点余痕累加成20。");
+            hero.PersistentHpMaxPenalty = 0;
+            var ordinaryBattle = service.CommitBattleLocalViewsToPartyStateTyped(battleState, port.Candidate);
+            _test.True(ordinaryBattle.Ok, "普通战斗写回应成功。");
+            _test.Eq(port.Candidate?.GetMemberState("hero")?.progression.PersistentHpMaxPenalty ?? -1, 10,
+                "普通战斗单位没有新余痕也不能清除已有正式余痕。");
         }
         finally
         {
             BattleTestFixture.DisposeBattleState(battleState);
         }
+    }
+
+    private sealed class CapturePort : IGameRuntimeBattleWritebackPort
+    {
+        internal PartyState Candidate;
+        public void ApplyBattleLocalPartyState(PartyState candidateParty) => Candidate = candidateParty;
+        public void ReportBattleLocalWritebackInvariantFailure(string statusMessage, string contextJson) { }
     }
 
     private static string ReadPlainString(

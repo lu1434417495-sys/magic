@@ -9,6 +9,7 @@ public partial class BattleSkillSlotButton : Button
     private BattleSkillTooltipPanel _tooltip;
     private Vector2 _pointerPosition;
     private Viewport _viewport;
+    internal event System.Action<BattleHudTemporarySkillSnapshot> DiscardRequested;
 
     internal void SetSnapshot(BattleHudSkillSlotSnapshot snapshot) => _snapshot = snapshot;
 
@@ -58,7 +59,12 @@ public partial class BattleSkillSlotButton : Button
         Vector2 size = BattleSkillTooltipPanel.ResolveFrameSize(viewportSize);
         Texture2D icon = string.IsNullOrEmpty(_snapshot.IconKey) ? null
             : EngineAssetAccess.ResolveContentAssetBorrowed<Texture2D>(this, _snapshot.IconKey);
-        _tooltip = BattleSkillTooltipPanel.Create(_snapshot, icon, size);
+        _tooltip = BattleSkillTooltipPanel.Create(_snapshot, icon, size, () =>
+        {
+            BattleHudTemporarySkillSnapshot temporary = _snapshot?.Tooltip?.TemporarySkill;
+            CloseTooltip();
+            if (temporary?.CanDiscard == true) DiscardRequested?.Invoke(temporary);
+        });
         // Below battle modals; this layer is owned by this slot and leaves with it.
         _tooltipLayer = new CanvasLayer { Name = "SkillTooltipLayer", Layer = 19 };
         AddChild(_tooltipLayer);

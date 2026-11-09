@@ -48,6 +48,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             return result;
 
         bool enhanced = IsEnhanced(source);
+        CollectBurstOptions(source, effects, anchor, result);
         var selected = new Dictionary<StringName, BattleEquipmentRangedModifierSource>();
         foreach (BattleEquipmentRangedModifierSource candidate in CollectSources(source))
         {
@@ -250,6 +251,9 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             WeaponItemId = weapon.ItemId,
             WeaponInstanceId = weapon.InstanceId,
             WeaponProfileTypeId = weapon.ProfileTypeId,
+            WeaponDiceCount = BurstWeaponDice(weapon).DiceCount,
+            WeaponDiceSides = BurstWeaponDice(weapon).DiceSides,
+            HasWeaponDamageEffect = HasWeaponDamage(effects),
         };
         state.SetScatterTargets(command.EquipmentRangedAugmentTargetUnitIdsTyped);
         state.SetMarksAtCommandStart(CaptureMarksAtCommandStart(source, sources));
@@ -299,6 +303,8 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     )
     {
         ReleaseReservation(source, state);
+        if (state?.Qualified == true)
+            BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?._state, source);
     }
 
     internal void CompleteCommand(BattleUnitState source)
@@ -308,6 +314,8 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             return;
         if (command.PreviewOnly)
         {
+            if (command.Qualified)
+                BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?._state, source);
             source.EquipmentRangedCommandState = null;
             return;
         }
@@ -330,6 +338,8 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         finally
         {
             ReleaseReservation(source, command);
+            if (command.Qualified)
+                BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?._state, source);
             source.EquipmentRangedCommandState = null;
         }
     }
@@ -684,6 +694,8 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     {
         if (!ValidateAugmentSelection(source, command, out BattleEquipmentRangedModifierSource selected))
             return false;
+        if (command.AugmentMode == BattleEquipmentRangedAugmentMode.Burst)
+            return TryReserveBurst(source, command, selected);
         BattleEquipmentRangedSourceRuntimeState state =
             source.EquipmentRangedRuntimeState.GetOrCreate(selected.VolleyStateKey);
         if (
@@ -718,6 +730,8 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             return false;
         if (command.AugmentMode == BattleEquipmentRangedAugmentMode.Focus)
             return command.ScatterTargetUnitIds.Count == 0 && HasAvailableVolleyUse(source, selected);
+        if (command.AugmentMode == BattleEquipmentRangedAugmentMode.Burst)
+            return ValidateBurstSelection(source, command, selected);
         if (command.AugmentMode != BattleEquipmentRangedAugmentMode.Scatter
             || command.ScatterTargetUnitIds.Count > Math.Max(selected.Modifier.ScatterAdditionalTargetLimit, 0))
             return false;
@@ -749,6 +763,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         BattleEquipmentRangedCommandState command
     )
     {
+        if (command.AugmentMode == BattleEquipmentRangedAugmentMode.Burst) return;
         if (
             !command.ReservationHeld
             || command.AnchorTargetUnitId == ""
@@ -1084,7 +1099,9 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         {
             if (
                 candidate.Modifier?.ModifierId != command.AugmentModifierId
-                || candidate.Modifier.VolleyUsesPerBattle <= 0
+                || (command.AugmentMode == BattleEquipmentRangedAugmentMode.Burst
+                    ? candidate.Modifier.BurstUsesPerBattle <= 0
+                    : candidate.Modifier.VolleyUsesPerBattle <= 0)
                 || !IsSourceActive(source, candidate)
             )
             {
@@ -1147,6 +1164,11 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     {
         if (source == null || command?.ReservationHeld != true)
             return;
+        if (command.AugmentMode == BattleEquipmentRangedAugmentMode.Burst)
+        {
+            ReleaseBurstReservation(source, command);
+            return;
+        }
         BattleEquipmentRangedSourceRuntimeState state =
             source.EquipmentRangedRuntimeState.GetOrCreate(command.ReservedSourceStateKey);
         state.VolleyReservations = Math.Max(state.VolleyReservations - 1, 0);

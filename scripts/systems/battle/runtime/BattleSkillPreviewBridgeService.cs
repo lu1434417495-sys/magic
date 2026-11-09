@@ -37,8 +37,9 @@ internal sealed class BattleSkillPreviewBridgeService
     CombatSkillResourceCosts IBattleSkillPreviewRuntimePort.GetEffectiveSkillResourceCosts(
         BattleUnitReadView unit,
         SkillDefinition skill,
-        int targetSlotCount
-    ) => _runtime?._skill_turn_resolver?.GetEffectiveSkillResourceCosts(unit, skill, targetSlotCount)
+        int targetSlotCount,
+        BattleState battleStateOverride
+    ) => _runtime?._skill_turn_resolver?.GetEffectiveSkillResourceCosts(unit, skill, targetSlotCount, battleStateOverride)
         ?? CombatSkillResourceCosts.Zero;
 
     BattlePreparedChainDamage IBattleSkillPreviewRuntimePort.BuildPreparedChainPreviewPlan(
@@ -72,6 +73,19 @@ internal sealed class BattleSkillPreviewBridgeService
         IBattleSkillPreviewRuntimePort.GetEquipmentSaveModifierQuery() =>
             _runtime?._equipment_ability_runtime_service?.SaveModifierQuery;
 
+    BattleEquipmentAuraActivationPreview IBattleSkillPreviewRuntimePort.CaptureEquipmentAuraActivationPreview(
+        BattleUnitState source, BattleCommand command, BattleAvailableSkillEntry entry) =>
+        BattleEquipmentAuraActivationPreviewRules.Build(_runtime, source, command, entry);
+
+    BattleEquipmentSpellCast IBattleSkillPreviewRuntimePort.CaptureHealingPreviewCast(
+        BattleUnitState source, SkillDefinition skill, BattleCommand command)
+    {
+        var cast = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, source, skill);
+        cast.IsEquipmentTriggered = (command?.skill_entry_id.ToString() ?? "").StartsWith("equipment_skill:", System.StringComparison.Ordinal);
+        if (cast.IsEquipmentTriggered) cast.IsSpell = false;
+        return cast;
+    }
+
     SkillDefinition IBattleSkillPreviewRuntimePort.GetSkillDefinition(StringName skillId) =>
         _runtime?.GetSkillDefinitionTyped(skillId);
 
@@ -79,6 +93,21 @@ internal sealed class BattleSkillPreviewBridgeService
         BattleDamagePreviewWorkingSet workingSet, CombatEffectDefinition effect, BattleStatusTickAdvancePreviewMode rollMode) =>
         _runtime?.GetDamageResolver()?.PreviewStatusTickAdvanceOnWorkingSetTyped(workingSet, effect, rollMode)
             ?? BattleStatusTickAdvancePreview.Empty;
+
+    bool IBattleSkillPreviewRuntimePort.TryResolveIncomingAttackSpatialReactionPreview(
+        BattleDamagePreviewWorkingSet workingSet,
+        SkillDefinition skillDefinition,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        DamageResolutionContext context,
+        System.Action<string> limitationSink
+    ) =>
+        _runtime?.GetDamageResolver()?.TryResolveIncomingAttackSpatialReactionPreview(
+            workingSet,
+            skillDefinition,
+            effectDefinitions,
+            context,
+            limitationSink
+        ) != false;
 
     IReadOnlyDictionary<StringName, ItemDefinition> IBattleSkillPreviewRuntimePort.GetItemDefIndex() =>
         _runtime?.GetItemDefIndexTyped();

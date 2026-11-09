@@ -25,6 +25,7 @@ internal sealed class BattleEquipmentAbilityGrantedSkillUsedContext
 {
     public BattleUnitState SourceUnit { get; init; }
     public BattleUnitState TargetUnit { get; init; }
+    public Vector2I? TargetCoord { get; init; }
     public BattleState BattleState { get; init; }
     public BattleEventBatch Batch { get; init; }
     public StringName BindingId { get; init; } = "";
@@ -370,16 +371,29 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         BattleUnitState sourceUnit
     ) => _targetMarkResolver.ClearTargetMarksForRemovedEquipmentSources(state, sourceUnit);
 
+    internal IReadOnlyList<StringName> ClearSourceBoundStatusesForInactiveSources(BattleState state)
+    {
+        var changed = new HashSet<StringName>(
+            _statusActionResolver?.ClearSourceBoundStatusesForInactiveSources(state)
+            ?? Array.Empty<StringName>());
+        changed.UnionWith(BattleEquipmentSpellCompletionGuardRules.Prune(this, state));
+        changed.UnionWith(PruneInactiveTemporaryHitPoints(state));
+        return new List<StringName>(changed).AsReadOnly();
+    }
+
     internal IReadOnlyList<StringName> ClearSourceBoundStatusesForRemovedEquipmentSources(
         BattleState state,
         BattleUnitState sourceUnit
     )
     {
         BattleEquipmentSpellRules.PruneReadiness(this, sourceUnit);
-        return _statusActionResolver?.ClearSourceBoundStatusesForRemovedEquipmentSources(
+        var changed = new HashSet<StringName>(_statusActionResolver?.ClearSourceBoundStatusesForRemovedEquipmentSources(
             state,
             sourceUnit
-        ) ?? Array.Empty<StringName>();
+        ) ?? Array.Empty<StringName>());
+        changed.UnionWith(BattleEquipmentSpellCompletionGuardRules.Prune(this, state));
+        changed.UnionWith(PruneInactiveTemporaryHitPoints(state));
+        return new List<StringName>(changed).AsReadOnly();
     }
 
     internal IReadOnlyList<StringName> RefreshEquipmentProjectionAfterDurabilityDestruction(
@@ -461,6 +475,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     }
 
     internal BattleState GetBattleState() => _runtime?.GetState();
+    internal BattleEquipmentRitualRuntime GetEquipmentRitualRuntime() => _runtime?.GetEquipmentRitualRuntime();
 
     internal BattleGridService GetBattleGridService() => _runtime?._grid_service;
 
@@ -631,7 +646,9 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
     bool IBattleEquipmentCombatReactionSink.ResolveDamageTakenFinalized(
         BattleEquipmentAbilityDamageAppliedContext context
-    ) => ResolveDamageTakenFinalized(context);
+    ) => ResolveResourceDamageTaken(context) | ResolveDamageTakenFinalized(context);
+    bool IBattleEquipmentCombatReactionSink.ResolveBattleResourceDamageTaken(BattleEquipmentAbilityDamageAppliedContext context)
+        => ResolveResourceDamageTaken(context);
 
     BattleFatalInterceptResult IBattleFatalInterceptArbiter.Resolve(
         BattleFatalInterceptContext context
@@ -854,7 +871,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     }
 
     internal bool ResolveDamageApplied(BattleEquipmentAbilityDamageAppliedContext context) =>
-        ResolveFinalizedDamageReaction(
+        ObserveHuntDamage(context) | BattleEquipmentHuntRules.ApplyWound(context) | ResolveFinalizedDamageReaction(
             context,
             EquipmentAbilityTriggerKind.OnDamageApplied,
             requireSourceAlive: false,
@@ -923,7 +940,14 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
         EquipmentAbilityFactContext factContext =
             EquipmentAbilityFactContext.FromGrantedSkillUsed(context);
+        bool hadHuntForm = false;
+        foreach (var hunt in BattleEquipmentHuntRules.GetActiveProfiles(context.BattleState, context.SourceUnit))
+            hadHuntForm |= hunt.Profile.FormStatusId != "";
         bool changed = ResolveGrantedTemporaryHitPoints(context);
+        changed |= ResolveGrantedBattleResource(context);
+        changed |= PreviewTemporarySkillPreparation(context);
+        changed |= ResolveSpellAbsorptionGrantedSkill(context);
+        changed |= ResolveMindReadGrantedSkill(context);
         var phase = new GrantedSkillPhase(this, context, factContext);
         var reactionEvent = new EquipmentReactionEvent
         {
@@ -943,8 +967,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             if (!BindingHasGrantedAction(binding, context.GrantedActionId, context.SkillId))
                 continue;
             RunBindingReactions(activeBinding, reactionEvent, ref phase);
+            changed |= DeferGrantedSkillSettlement(activeBinding, context);
         }
+        if (!context.IsPreview)
+            changed |= BattleEquipmentHuntRules.TryDesignate(context.BattleState, GetBattleGridService(), context.SourceUnit, context.TargetUnit, context.SkillId, out _);
         _runtime?.OnEquipmentTemporalGrantedSkill(context);
+        if (!context.IsPreview && !hadHuntForm) BattleEquipmentHuntRules.ExtendMarkForActiveForm(context.BattleState, context.SourceUnit);
         return changed || phase.Changed;
     }
 
@@ -1389,6 +1417,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
             ResolveRescueExtensions(candidate, context);
             ResolveFatalInterceptSuccessActions(candidate, context);
+            ResolveFatalInterceptTemporaryHitPoints(candidate, context);
 
             attempts.Add(
                 BuildFatalInterceptAttempt(
@@ -1850,6 +1879,14 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                 probability, applyToDetachedState: canApply);
             if (burst != null) results.Add(burst);
         }
+        results.AddRange(
+            PreviewFatalInterceptTemporaryHitPoints(
+                candidate,
+                context,
+                probability,
+                canApply
+            )
+        );
 
         var activeBinding = new ActiveEquipmentAbilityBinding(
             candidate.Source,
@@ -2394,6 +2431,21 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             {
                 continue;
             }
+            bool requirementsMet = true;
+            foreach (StringName requiredTraitId in binding.RequiredEffectiveTraitIds)
+                if (!sourceUnit.HasEffectiveTrait(requiredTraitId))
+                {
+                    requirementsMet = false;
+                    break;
+                }
+            if (requirementsMet)
+                foreach (StringName excludedTraitId in binding.ExcludedEffectiveTraitIds)
+                    if (sourceUnit.HasEffectiveTrait(excludedTraitId))
+                    {
+                        requirementsMet = false;
+                        break;
+                    }
+            if (!requirementsMet) continue;
             var statusSource = new BattleEquipmentAbilitySourceState
             {
                 EffectiveInstanceKey = new StringName(
@@ -2403,6 +2455,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     $"battle_status:{binding.ActivationStatusId}"
                 ),
                 SourceEquipmentInstanceId = "",
+                GearSetId = "",
                 SourceKind = EquipmentAbilitySourceKind.BattleStatusDerived,
                 AbilityIds = new List<StringName> { binding.BindingId },
             };

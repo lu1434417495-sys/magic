@@ -73,6 +73,10 @@ public class BattleAiContext : IBattleAiScoreContext
         BattleAiScoreInput
     > action_score_input_callback { get; set; }
     public Func<BattleCommand, BattlePreview> preview_command_callback { get; set; }
+    internal Func<BattleState, BattleCommand, BattlePreview> detached_preview_command_callback { get; set; }
+    internal StringName RestrictedSkillEntryId { get; set; } = "";
+    internal Func<IReadOnlyList<BattlePredeterminedRollOption>>
+        predetermined_roll_options_callback { get; set; }
     public Func<BattleUnitState, Vector2I, int> move_cost_callback { get; set; }
     public Func<BattleUnitState, Vector2I, Vector2I, int> move_edge_cost_callback { get; set; }
     public Func<
@@ -89,9 +93,7 @@ public class BattleAiContext : IBattleAiScoreContext
     > equipment_spell_option_callback { get; set; }
     internal Func<
         BattleUnitState,
-        SkillDefinition,
-        IReadOnlyList<CombatEffectDefinition>,
-        StringName,
+        BattleCommand,
         BattleEquipmentSpellCast
     > equipment_spell_cast_callback { get; set; }
     internal Func<
@@ -543,6 +545,9 @@ public class BattleAiContext : IBattleAiScoreContext
         move_cost_callback = null;
         move_edge_cost_callback = null;
         preview_command_callback = null;
+        detached_preview_command_callback = null;
+        RestrictedSkillEntryId = "";
+        predetermined_roll_options_callback = null;
         skill_score_input_callback = null;
         action_score_input_callback = null;
         skill_cast_block_reason_callback = null;
@@ -574,6 +579,8 @@ public class BattleAiContext : IBattleAiScoreContext
         || move_cost_callback != null
         || move_edge_cost_callback != null
         || preview_command_callback != null
+        || detached_preview_command_callback != null
+        || predetermined_roll_options_callback != null
         || skill_score_input_callback != null
         || action_score_input_callback != null
         || skill_cast_block_reason_callback != null
@@ -714,7 +721,59 @@ public class BattleAiContext : IBattleAiScoreContext
         {
             return null;
         }
+        SelectPreparedSpellOption(command);
+        FreezeEquipmentInsightTarget(command);
         return preview_command_callback.Invoke(command);
+    }
+
+    // Only the detached candidate command is changed. Canonical preview remains the
+    // authority on selected-entry level, target slots, resources and allowance legality.
+    internal bool SelectPreparedSpellOption(BattleCommand command)
+    {
+        if (command?.IsSkill() != true || equipment_spell_cast_callback == null
+            || equipment_spell_option_callback == null) return false;
+        if (command.equipment_prepared_spell_modifier_id != "") return true;
+        var actor = new BattleAiSelectedSkillScoreContext(this, command.skill_entry_id).unit_state;
+        var skill = GetSkillDefinitionTyped(command.skill_id);
+        if (skill?.CombatProfile == null || equipment_spell_option_callback.Invoke(actor, skill,
+            skill.CombatProfile.EffectDefinitions)?.Prepared.Available != true) return false;
+        var cast = equipment_spell_cast_callback.Invoke(actor, command);
+        if (cast == null) return false;
+        var option = BattlePreparedSpellRules.Query(state, actor, cast, cast.NormalMpCost(cast.PreparedBaseMpCost));
+        if (!option.Available) return false;
+        command.equipment_prepared_spell_modifier_id = option.ModifierId;
+        return true;
+    }
+
+    private void FreezeEquipmentInsightTarget(BattleCommand command)
+    {
+        if (command?.IsSkill() != true || command.equipment_insight_target_id != "")
+        {
+            return;
+        }
+        BattleUnitState commandActor = new BattleAiSelectedSkillScoreContext(this, command.skill_entry_id).unit_state;
+        BattleEquipmentSpellCast cast = equipment_spell_cast_callback?.Invoke(commandActor, command);
+        if (cast != null && cast.InsightTargetId != "")
+        {
+            command.equipment_insight_target_id = cast.InsightTargetId;
+        }
+    }
+
+    internal IReadOnlyList<BattlePredeterminedRollOption> QueryPredeterminedRollOptions()
+    {
+        IReadOnlyList<BattlePredeterminedRollOption> source =
+            predetermined_roll_options_callback?.Invoke()
+            ?? System.Array.Empty<BattlePredeterminedRollOption>();
+        if (source.Count == 0)
+            return System.Array.Empty<BattlePredeterminedRollOption>();
+
+        var detached = new List<BattlePredeterminedRollOption>(source.Count);
+        foreach (BattlePredeterminedRollOption option in source)
+        {
+            if (option != null)
+                detached.Add(option with { });
+        }
+        return detached.AsReadOnly();
     }
 
     internal BattleEquipmentSpellOptionSnapshot QueryEquipmentSpellOption(
@@ -761,14 +820,13 @@ public class BattleAiContext : IBattleAiScoreContext
         {
             return null;
         }
+        FreezeEquipmentInsightTarget(command);
         IReadOnlyList<CombatEffectDefinition> copiedEffects =
             CopyCombatEffectDefinitionList(effectDefinitions);
         BattleEquipmentSpellCast previousCast = _scoringEquipmentSpellCast;
         _scoringEquipmentSpellCast = equipment_spell_cast_callback?.Invoke(
-            unit_state,
-            skillDefinition,
-            copiedEffects,
-            command.equipment_spell_modifier_id
+            new BattleAiSelectedSkillScoreContext(this, command.skill_entry_id).unit_state,
+            command
         );
         try
         {
@@ -1076,7 +1134,6 @@ public class BattleAiContext : IBattleAiScoreContext
                 if (entry?.IsSelectable == true && entry.EntryRef.SkillId == skillId)
                 {
                     results.Add(entry);
-                    break;
                 }
             }
         }

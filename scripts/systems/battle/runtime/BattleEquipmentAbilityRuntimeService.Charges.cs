@@ -213,7 +213,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
 internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEquipmentChargeDamagePort
 {
     public bool HasSequentialDamageSource(BattleUnitState source) => _owner?.CollectActiveBindings(source).Any(a =>
-        a.Binding.ChargeProfiles.Count > 0 || a.Binding.MeleeBursts.Count > 0 || a.Binding.DamageResonances.Count > 0) == true;
+        a.Binding.ChargeProfiles.Count > 0 || a.Binding.MeleeBursts.Count > 0 || a.Binding.DamageResonances.Count > 0
+        || a.Binding.NormalWeaponHitBonuses.Count > 0) == true;
     public bool HasAbsorptionSource(BattleUnitState target) => _owner?.HasChargeAbsorptionSource(target) == true;
     public bool TryAbsorb(BattleUnitState source,BattleUnitState target,DamageResolutionContext context,StringName tag,int hpDamage)
         => _owner?.TryAbsorbChargeDamage(source,target,context,tag,hpDamage) == true;

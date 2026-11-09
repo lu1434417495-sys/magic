@@ -37,6 +37,7 @@ public partial class BattleHoverPreviewOverlay : PanelContainer
     private Label _hitSummaryLabel;
     private HFlowContainer _fateBadgeRow;
     private Label _damageLabel;
+    private Label _healingLabel;
     private Label _invalidLabel;
     private Label _terrainLabel;
 
@@ -84,6 +85,12 @@ public partial class BattleHoverPreviewOverlay : PanelContainer
             preview.DamageMin,
             preview.DamageMax,
             isValidTarget && preview.DamageMax > 0
+                && (string.IsNullOrEmpty(preview.HealingText) || targetUnit?.IsEnemy == true),
+            preview.HealingMin,
+            preview.HealingMax,
+            isValidTarget && (preview.HealingMax > 0 || preview.Revives),
+            preview.Revives,
+            preview.ReviveRecoveryDelayTu
         );
         _refresh_hit_stages(preview.HitStageRates);
         _refresh_fate_badges(preview.FateBadges);
@@ -92,6 +99,8 @@ public partial class BattleHoverPreviewOverlay : PanelContainer
             preview.DamageMax,
             preview.DamageText
         );
+        _healingLabel.Text = preview.HealingText;
+        _healingLabel.Visible = !string.IsNullOrEmpty(preview.HealingText);
         string saveBranchText = preview.SaveBranchPreviewText;
         _refresh_hit_summary(
             !string.IsNullOrEmpty(saveBranchText)
@@ -220,6 +229,9 @@ public partial class BattleHoverPreviewOverlay : PanelContainer
         _damageLabel.AddThemeColorOverride("font_color", BattleUiTheme.TEXT_PRIMARY());
         _layout.AddChild(_damageLabel);
 
+        _healingLabel = DetailLabel("HealingPreviewLabel", PreviewFontCaption, BattleUiTheme.FATE_CALM());
+        _layout.AddChild(_healingLabel);
+
         _invalidLabel = new Label
         {
             Name = "InvalidTargetLabel",
@@ -238,7 +250,12 @@ public partial class BattleHoverPreviewOverlay : PanelContainer
         BattleHoverTargetUnitSnapshot targetUnit,
         int damageMin,
         int damageMax,
-        bool showDamagePredict
+        bool showDamagePredict,
+        int healingMin,
+        int healingMax,
+        bool showHealingPredict,
+        bool revives,
+        int reviveRecoveryDelayTu
     )
     {
         if (targetUnit == null)
@@ -268,13 +285,24 @@ public partial class BattleHoverPreviewOverlay : PanelContainer
         int remainingBest = Mathf.Clamp(hpCurrent - Mathf.Max(damageMin, 0), 0, hpMax);
         _targetHpLossBar.MinValue = 0;
         _targetHpLossBar.MaxValue = hpMax;
-        _targetHpLossBar.Value = hpCurrent;
+        _targetHpLossBar.AddThemeStyleboxOverride("fill", _build_progress_fill_style(
+            showHealingPredict ? BattleUiTheme.FATE_CALM() : BattleUiTheme.FATE_WARNING()));
+        _targetHpLossBar.Value = showHealingPredict ? Mathf.Clamp(hpCurrent + healingMax, 0, hpMax) : hpCurrent;
         _targetHpBar.MinValue = 0;
         _targetHpBar.MaxValue = hpMax;
         _targetHpBar.Value = showDamagePredict ? remainingWorst : hpCurrent;
         string temporaryHpText = targetUnit.TemporaryHpCurrent > 0
             ? $" · 临时生命 {targetUnit.TemporaryHpCurrent}（剩余 {Mathf.Max(targetUnit.TemporaryHpRemainingTu, 0)} TU）"
             : "";
+        if (showHealingPredict)
+        {
+            int afterMin = Mathf.Clamp(hpCurrent + Mathf.Max(healingMin, 0), 0, hpMax);
+            int afterMax = Mathf.Clamp(hpCurrent + Mathf.Max(healingMax, 0), 0, hpMax);
+            string afterText = afterMin == afterMax ? afterMax.ToString() : $"{afterMin}~{afterMax}";
+            string waitText = revives && reviveRecoveryDelayTu > 0 ? $" · 正常等待（行动阈值 {reviveRecoveryDelayTu} TU）" : "";
+            _targetHpLabel.Text = $"HP {hpCurrent}/{hpMax}{temporaryHpText} → {(revives ? "复起后" : "治疗后")} {afterText}{waitText}";
+            return;
+        }
         if (!showDamagePredict)
         {
             _targetHpLabel.Text = $"HP {hpCurrent}/{hpMax}{temporaryHpText}";

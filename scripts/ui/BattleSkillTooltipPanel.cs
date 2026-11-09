@@ -17,7 +17,8 @@ public partial class BattleSkillTooltipPanel : Control
         return new Vector2(Mathf.Round(width * fit), Mathf.Round(height * fit));
     }
 
-    internal static BattleSkillTooltipPanel Create(BattleHudSkillSlotSnapshot slot, Texture2D icon, Vector2 size)
+    internal static BattleSkillTooltipPanel Create(BattleHudSkillSlotSnapshot slot, Texture2D icon, Vector2 size,
+        System.Action discardTemporarySkill = null)
     {
         var root = new BattleSkillTooltipPanel
         {
@@ -76,17 +77,46 @@ public partial class BattleSkillTooltipPanel : Control
         scrollbar.AddThemeStyleboxOverride("grabber_highlight", new StyleBoxFlat { BgColor = Gold });
         scrollbar.Changed += () => scrollHint.Visible = scrollbar.MaxValue > scrollbar.Page + 1;
         body.AddChild(Rule());
-        body.AddChild(BuildMastery(data?.Mastery, slot.SkillLevel));
+        body.AddChild(data?.TemporarySkill != null
+            ? MakeLabel("临时授权 · 固定等级 · 不获得熟练度", 14, Muted, true)
+            : BuildMastery(data?.Mastery, slot.SkillLevel));
         var footer = new VBoxContainer { CustomMinimumSize = new Vector2(0, 42) };
         footer.AddThemeConstantOverride("separation", 3);
         string availability = slot.IsDisabled ? "暂不可用" : "可施放";
         if (slot.Cooldown > 0) availability += $"  ·  剩余冷却 {slot.Cooldown} TU";
         if (data != null) availability += data.CastingTimeTu > 0 ? $"  ·  吟唱 {data.CastingTimeTu} TU" : "  ·  即时施放";
         footer.AddChild(MakeLabel(availability, 14, slot.IsDisabled ? BattleUiTheme.FATE_WARNING() : new Color("91bda7"), true));
+        if (data?.Usage != null)
+        {
+            var usage = data.Usage;
+            string period = usage.Period switch
+            {
+                EquipmentAbilityUsagePeriodKind.PerBattle => "每战",
+                EquipmentAbilityUsagePeriodKind.PerWorldDay => "每日",
+                EquipmentAbilityUsagePeriodKind.PerWorldMonth => "每月",
+                _ => "当前周期",
+            };
+            string remaining = usage.Remaining < 0 ? "不可查询" : $"{usage.Remaining}/{usage.Maximum}";
+            footer.AddChild(MakeLabel($"{period}剩余 {remaining}{(usage.IsShared ? "（同组共享）" : "")}", 13, Muted, true));
+        }
+        Button discardButton = null;
+        if (data?.TemporarySkill != null)
+        {
+            BattleHudTemporarySkillSnapshot temporary = data.TemporarySkill;
+            footer.AddChild(MakeLabel($"{temporary.OriginLabel} · 剩余 {temporary.RemainingUses} 次 · 截止 {temporary.ExpiresAtTu} TU", 13, Muted, true));
+            if (temporary.CanDiscard && discardTemporarySkill != null)
+            {
+                discardButton = new Button { Name = "DiscardTemporarySkill", Text = "丢弃授权（免费，额度不退）",
+                    FocusMode = FocusModeEnum.All, MouseFilter = MouseFilterEnum.Stop };
+                discardButton.Pressed += discardTemporarySkill;
+                footer.AddChild(discardButton);
+            }
+        }
         if (!string.IsNullOrEmpty(slot.DisabledReason))
             footer.AddChild(MakeLabel(slot.DisabledReason, 13, BattleUiTheme.FATE_WARNING(), true));
         body.AddChild(footer);
         IgnoreLayoutMouse(body);
+        if (discardButton != null) discardButton.MouseFilter = MouseFilterEnum.Stop;
         scroll.MouseFilter = MouseFilterEnum.Stop;
         scrollbar.MouseFilter = MouseFilterEnum.Stop;
         return root;
@@ -122,7 +152,8 @@ public partial class BattleSkillTooltipPanel : Control
         heading.AddThemeConstantOverride("separation", 7);
         header.AddChild(heading);
         heading.AddChild(MakeLabel(slot.DisplayName, 28, Ink, true));
-        heading.AddChild(MakeLabel($"主动技能  /  等级 {slot.SkillLevel}" + (slot.IsBattleOnly ? "  /  战斗授予" : ""), 13, Muted));
+        string source = slot.Tooltip?.TemporarySkill?.OriginLabel ?? (slot.IsBattleOnly ? "战斗授予" : "");
+        heading.AddChild(MakeLabel($"主动技能  /  等级 {slot.SkillLevel}" + (string.IsNullOrEmpty(source) ? "" : $"  /  {source}"), 13, Muted, true));
         if (!string.IsNullOrEmpty(slot.Hotkey))
         {
             var hotkey = MakeLabel($"[{slot.Hotkey}]", 14, Gold);

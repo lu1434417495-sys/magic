@@ -29,6 +29,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
     )
     {
         string path = EquipmentAbilityContentRegistry.BindingPath(binding);
+        ValidateTargetedMovementSources(binding, errors);
         if (binding.binding_id == "")
         {
             EquipmentAbilityContentRegistry.AddError(errors, "EQA_BINDING_MISSING_ID", path, "binding_id is required");
@@ -99,6 +100,14 @@ internal sealed partial class EquipmentAbilityBindingValidator
         }
 
         ValidateSourceKinds(binding, errors);
+        ValidateHuntProfiles(binding, errors);
+        ValidateIlluminationAuras(binding, errors);
+        ValidatePredeterminedRollProfiles(binding, errors);
+        ValidateSpatialProfiles(binding, context, errors);
+        ValidateGrantedResourceRecoveries(binding, context, errors);
+        ValidateTemporarySkillProfiles(binding, context, errors);
+        ValidateMindReadProfiles(binding, context, errors);
+        EquipmentSpellAbsorptionProfileRules.ValidateSpellAbsorptionProfiles(binding.spell_absorption_profiles, $"{path}.spell_absorption_profiles", errors);
         if (binding.charge_range_bonus < 0 || binding.charge_range_bonus > 20)
         {
             EquipmentAbilityContentRegistry.AddError(
@@ -109,6 +118,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
             );
         }
         ValidateRequiredEffectiveTraits(binding, context, errors);
+        ValidateExcludedEffectiveTraits(binding, context, errors);
         ValidateActivationSource(binding, context, errors);
         HashSet<StringName> declaredStateKeys = ValidateStateSchemas(binding, errors);
         ValidateReactions(binding, context, declaredStateKeys, errors);
@@ -126,7 +136,9 @@ internal sealed partial class EquipmentAbilityBindingValidator
         ValidateMovingAreas(binding, context, errors);
         ValidateImmunityRecoveries(binding, context, errors);
         ValidateRetaliations(binding, context, errors);
+        ValidateAttackAttemptRetaliations(binding, errors);
         ValidateChargeProfiles(binding, errors);
+        ValidateBattleResourceProfiles(binding, context, errors);
         ValidateStealthProfiles(binding, context, errors);
         ValidateMovementCostAuras(binding, context, errors);
         ValidateIgnoredTerrainMoveCostSurcharges(binding, errors);
@@ -184,6 +196,25 @@ internal sealed partial class EquipmentAbilityBindingValidator
                     $"required effective trait {traitId} is not known"
                 );
             }
+        }
+    }
+
+    private static void ValidateExcludedEffectiveTraits(
+        EquipmentAbilityBindingImportModel binding,
+        EquipmentAbilityContentValidationContext context,
+        List<string> errors
+    )
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var required = new HashSet<string>(binding.required_effective_trait_ids, StringComparer.Ordinal);
+        foreach (string traitId in binding.excluded_effective_trait_ids)
+        {
+            if (string.IsNullOrWhiteSpace(traitId) || !seen.Add(traitId)
+                || required.Contains(traitId)
+                || !EquipmentAbilityContentRegistry.ContainsValue(context.KnownTraitIds, traitId))
+                EquipmentAbilityContentRegistry.AddError(errors, "EQA_EXCLUDED_EFFECTIVE_TRAIT_INVALID",
+                    EquipmentAbilityContentRegistry.BindingPath(binding) + ".excluded_effective_trait_ids",
+                    "excluded effective traits must be known, nonempty, distinct and disjoint from required traits");
         }
     }
 
@@ -1587,7 +1618,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
     {
         string path = EquipmentAbilityContentRegistry.BindingPath(binding);
         var seen = new HashSet<StringName>();
-        var usageGroups = new Dictionary<string, (EquipmentAbilityUsagePeriodKind Period, int Maximum)>(
+        var usageGroups = new Dictionary<string, (EquipmentAbilityUsagePeriodKind Period, int Maximum, string Owner)>(
             StringComparer.Ordinal
         );
         foreach (EquipmentGrantedActionImportModel grant in binding.granted_actions)
@@ -1636,6 +1667,14 @@ internal sealed partial class EquipmentAbilityBindingValidator
                     $"usage_period_kind {grant.usage_period_kind} is not supported in V1"
                 );
             }
+            if (grant.first_use_ap_discount < 0 || grant.first_use_ap_discount > 20
+                || (grant.first_use_ap_discount > 0
+                    && (usagePeriodKind != EquipmentAbilityUsagePeriodKind.PerBattle
+                        || !context.KnownSkillDefinitions.TryGetValue(grant.skill_id, out var discountSkill)
+                        || discountSkill?.CombatProfile == null
+                        || grant.first_use_ap_discount > discountSkill.CombatProfile.ApCost)))
+                EquipmentAbilityContentRegistry.AddError(errors, "EQA_GRANTED_FIRST_USE_AP_DISCOUNT_INVALID",
+                    $"{grantPath}.first_use_ap_discount", "first-use AP discount must be 0..20, require a per-battle grant, and not exceed the skill's base AP cost");
             if (
                 EquipmentAbilityUsagePeriodKinds.IsLimited(usagePeriodKind)
                 && grant.max_uses_per_period <= 0
@@ -1661,6 +1700,14 @@ internal sealed partial class EquipmentAbilityBindingValidator
                 );
             }
             bool hasUsageGroup = !string.IsNullOrEmpty(grant.usage_group_id);
+            if (!EquipmentAbilityUsageOwnerKinds.TryParse(grant.usage_owner_kind, out var usageOwner)
+                || (usageOwner == EquipmentAbilityUsageOwnerKind.GearSetBattle
+                    && (usagePeriodKind != EquipmentAbilityUsagePeriodKind.PerBattle
+                        || binding.allowed_source_kinds.Count != 1
+                        || binding.allowed_source_kinds[0] != "gear_set_threshold"
+                        || !hasUsageGroup)))
+                EquipmentAbilityContentRegistry.AddError(errors, "EQA_GRANTED_USAGE_OWNER_INVALID", grantPath,
+                    "gear_set_battle requires a per-battle grant with an explicit group and only gear_set_threshold sources");
             if (
                 (hasUsageGroup && string.IsNullOrWhiteSpace(grant.usage_group_id))
                 || (hasUsageGroup && !EquipmentAbilityUsagePeriodKinds.IsLimited(usagePeriodKind))
@@ -1675,7 +1722,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
             }
             else if (hasUsageGroup)
             {
-                var contract = (usagePeriodKind, grant.max_uses_per_period);
+                var contract = (usagePeriodKind, grant.max_uses_per_period, grant.usage_owner_kind);
                 if (
                     usageGroups.TryGetValue(grant.usage_group_id, out var existing)
                     && existing != contract
@@ -1714,6 +1761,9 @@ internal sealed partial class EquipmentAbilityBindingValidator
             if (overlay == null)
                 continue;
             string overlayPath = $"{path}.weapon_profile_overlays[{overlay.overlay_id}]";
+            if (!WeaponMaterialContentRules.TryParse(overlay.material_override, out _))
+                EquipmentAbilityContentRegistry.AddError(errors, "EQA_WEAPON_MATERIAL_UNKNOWN", overlayPath + ".material_override",
+                    "Weapon material override must be empty, ordinary, or silver.");
             ValidateConditionGroup(
                 overlay.condition_group,
                 $"{overlayPath}.condition_group",

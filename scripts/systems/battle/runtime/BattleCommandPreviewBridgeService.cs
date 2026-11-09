@@ -17,6 +17,22 @@ internal sealed class BattleCommandPreviewBridgeService
         _runtime?.AssertRuntimeAvailable();
 
     BattleState IBattleCommandPreviewRuntimePort.GetBattleState() => _runtime?._state;
+    BattleBonusStepPathPreview IBattleCommandPreviewRuntimePort.PreviewBonusStepPath(BattleUnitState actor, IReadOnlyList<Vector2I> path)
+    {
+        var detached = BattleDetachedPreviewState.Create(_runtime._state, actor);
+        var unit = detached.GetUnit(actor.unit_id);
+        var saveContext = _runtime.GetDamageResolver().AttachEquipmentSaveModifierPorts(
+            BattleSaveContext.Empty, detached.State, isPreview: true);
+        return BattleBonusStepTerrainPreview.Project(detached.State, new BattleGridService(), unit, path, saveContext);
+    }
+    bool IBattleCommandPreviewRuntimePort.IsTemporarySkillPreparationCommand(BattleCommand command) =>
+        _runtime?.IsTemporarySkillPreparationCommand(command) == true;
+    void IBattleCommandPreviewRuntimePort.PreviewTemporarySkillPreparation(BattleCommand command, BattlePreview preview) =>
+        _runtime?.PreviewTemporarySkillPreparation(command, preview);
+
+    void IBattleCommandPreviewRuntimePort.PreviewPredeterminedRoll(
+        BattleCommand command, BattlePreview preview
+    ) => _runtime?.PreviewPredeterminedRoll(command, preview);
 
     void IBattleCommandPreviewRuntimePort.PreviewCancelCast(
         BattleCommand command,
@@ -78,6 +94,15 @@ internal sealed class BattleCommandPreviewBridgeService
                 "granted_skill_outcome_preview_context_unavailable"
             );
         }
+        if (BattleEquipmentHuntRules.FindDesignateProfile(detachedState.State, source, skillEntry.EntryRef.SkillId) != null)
+        {
+            var prey = detachedState.State.GetUnit(command.target_unit_id);
+            bool designated = BattleEquipmentHuntRules.TryDesignate(detachedState.State, runtime.GetGridService(),
+                source, prey, skillEntry.EntryRef.SkillId, out _);
+            return designated ? new BattleEquipmentSkillUseOutcomePreview(true, "", new BattleEquipmentSkillUseOutcome
+                { TargetUnitIds = new[] { prey.unit_id } })
+                : BattleEquipmentSkillUseOutcomePreview.Unsupported("hunt_designation_target_invalid");
+        }
         CombatSkillDefinition profile = skillEntry.SkillDefinition.CombatProfile;
         if (
             profile.AttackResolutionModeKind != CombatSkillAttackResolutionMode.DirectEffect
@@ -135,6 +160,34 @@ internal sealed class BattleCommandPreviewBridgeService
             );
         }
 
+        DamageResolutionContext damageContext = DamageResolutionContext
+            .ForSkill(skillEntry.EntryRef.SkillId)
+            .WithBattleState(detachedState.State)
+            .WithSourceSkillLevel(Math.Max(skillEntry.SkillLevel, 1))
+            .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
+            .WithDetachedPreviewMode();
+        if (
+            !damageResolver.TryResolveIncomingAttackSpatialReactionPreview(
+                workingSet,
+                skillEntry.SkillDefinition,
+                policy.EffectDefinitions,
+                damageContext,
+                line => preview?.AddLogLine(line)
+            )
+        )
+        {
+            return new BattleEquipmentSkillUseOutcomePreview(
+                true,
+                "",
+                new BattleEquipmentSkillUseOutcome
+                {
+                    TargetUnitIds = new[] { target.unit_id },
+                    DamagedTargetCount = 0,
+                    HpDamageDealt = 0,
+                }
+            );
+        }
+
         long hpDamage = 0;
         foreach (CombatEffectDefinition effect in policy.EffectDefinitions)
         {
@@ -142,12 +195,7 @@ internal sealed class BattleCommandPreviewBridgeService
                 damageResolver.PreviewDamageEffectOnWorkingSetTyped(
                     workingSet,
                     effect,
-                    DamageResolutionContext
-                        .ForSkill(skillEntry.EntryRef.SkillId)
-                        .WithBattleState(detachedState.State)
-                        .WithSourceSkillLevel(Math.Max(skillEntry.SkillLevel, 1))
-                        .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
-                        .WithDetachedPreviewMode(),
+                    damageContext,
                     BattleDamagePreviewRollMode.Average,
                     BattleDamagePreviewSaveMode.Expected
                 );
@@ -192,12 +240,20 @@ internal sealed class BattleCommandPreviewBridgeService
             runtime._equipmentAbilityBindingIndex,
             runtime._itemDefIndex
         );
-        return service.ValidateSkillCommandEntryAccess(
+        var access = service.ValidateSkillCommandEntryAccess(
             runtime._state,
             command,
             consumer,
             runtime.GetBattleWorldStep()
         );
+        if (access.Allowed && runtime._state.TryGetUnitTyped(command.unit_id, out var user))
+        {
+            if (access.Entry?.BattleResourceAction is { } resource)
+                command.BattleResourceStamp ??= resource.Stamp;
+            string reason = runtime._equipment_ability_runtime_service?.GetGrantedTargetBlockReason(user, command, access.Entry) ?? "";
+            if (reason != "") return BattleSkillAccessResult.Deny("equipment_target_invalid", reason);
+        }
+        return access;
     }
 
     void IBattleCommandPreviewRuntimePort.PreviewChangeEquipmentCommand(

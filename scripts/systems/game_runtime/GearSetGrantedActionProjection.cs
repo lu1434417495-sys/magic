@@ -55,6 +55,7 @@ public static class GearSetGrantedActionProjection
 {
     internal static readonly StringName UsageExhaustedReason = "equipment_skill_usage_exhausted";
     internal static readonly StringName UsageUnavailableReason = "equipment_skill_usage_unavailable";
+    internal static readonly StringName CooldownActiveReason = "equipment_skill_cooldown_active";
 
     // Builds one summary per granted skill action of every active threshold, sorted
     // stably by (gear set id, threshold id, granted action id). Persistent-period
@@ -70,7 +71,8 @@ public static class GearSetGrantedActionProjection
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
         int worldStep,
-        BattleState battleState = null
+        BattleState battleState = null,
+        StringName wearerUnitId = default
     )
     {
         var result = new List<GearSetGrantedActionSummary>();
@@ -103,7 +105,15 @@ public static class GearSetGrantedActionProjection
                         continue;
                     }
                     result.Add(
-                        BuildSummary(derived, grant, equipmentView, skillDefinitions, worldStep, battleState)
+                        BuildSummary(
+                            derived,
+                            grant,
+                            equipmentView,
+                            skillDefinitions,
+                            worldStep,
+                            battleState,
+                            wearerUnitId
+                        )
                     );
                 }
             }
@@ -119,7 +129,8 @@ public static class GearSetGrantedActionProjection
         EquipmentState equipmentView,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
         int worldStep,
-        BattleState battleState
+        BattleState battleState,
+        StringName wearerUnitId
     )
     {
         int maxUses = Math.Max(grant.MaxUsesPerPeriod, 0);
@@ -130,15 +141,46 @@ public static class GearSetGrantedActionProjection
         StringName disabledReason = "";
         if (isLimited && grant.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            int usedCount = battleState?.GetEquipmentPeriodUses(
-                derived.SourceEquipmentInstanceId,
-                EquipmentAbilityUsageRuntime.ResolveGrantedUsageAbilityId(grant)
-            ) ?? 0;
-            remainingUses = Math.Max(maxUses - usedCount, 0);
-            if (remainingUses == 0)
+            bool usesGearSetBattleOwner = grant.UsageOwnerKind
+                == EquipmentAbilityUsageOwnerKind.GearSetBattle;
+            BattleEquipmentUsageOwnerKey owner = usesGearSetBattleOwner
+                ? BattleEquipmentUsageOwnerKey.GearSetBattle(
+                    wearerUnitId,
+                    derived.GearSetId
+                )
+                : BattleEquipmentUsageOwnerKey.EquipmentInstance(
+                    derived.SourceEquipmentInstanceId
+                );
+            if (battleState != null && !owner.IsValid)
             {
                 available = false;
-                disabledReason = UsageExhaustedReason;
+                remainingUses = 0;
+                disabledReason = UsageUnavailableReason;
+            }
+            int usedCount = battleState?.GetEquipmentPeriodUses(
+                owner,
+                EquipmentAbilityUsageRuntime.ResolveGrantedUsageAbilityId(grant)
+            ) ?? 0;
+            if (disabledReason == "")
+            {
+                remainingUses = Math.Max(maxUses - usedCount, 0);
+                if (remainingUses == 0)
+                {
+                    available = false;
+                    disabledReason = UsageExhaustedReason;
+                }
+                else if (
+                    battleState != null
+                    && battleState.GetEquipmentPeriodCooldownRemainingTu(
+                        owner,
+                        EquipmentAbilityUsageRuntime.ResolveGrantedUsageAbilityId(grant),
+                        Math.Max(battleState.timeline?.current_tu ?? 0, 0)
+                    ) > 0
+                )
+                {
+                    available = false;
+                    disabledReason = CooldownActiveReason;
+                }
             }
         }
         else if (isLimited)

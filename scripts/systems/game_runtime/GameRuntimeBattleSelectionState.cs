@@ -21,6 +21,8 @@ public sealed class GameRuntimeBattleSelectionState
     public StringName selected_skill_variant_id { get; set; } = "";
 
     public StringName selected_equipment_spell_modifier_id { get; set; } = "";
+    public StringName selected_equipment_prepared_spell_modifier_id { get; set; } = "";
+    public StringName selected_equipment_insight_target_id { get; set; } = "";
 
     public StringName selected_equipment_discharge_pool_id { get; set; } = "";
 
@@ -139,6 +141,8 @@ public sealed class GameRuntimeBattleSelectionState
         selected_skill_variant_id = "";
 
         selected_equipment_spell_modifier_id = "";
+        selected_equipment_prepared_spell_modifier_id = "";
+        selected_equipment_insight_target_id = "";
 
         ClearEquipmentMeleeSelection();
 

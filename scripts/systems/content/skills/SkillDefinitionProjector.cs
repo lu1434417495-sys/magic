@@ -301,6 +301,7 @@ internal static class SkillDefinitionProjector
             jumpStrScale: source.JumpStrScale,
             jumpArcRatio: source.JumpArcRatio,
             jumpRangeMultiplier: source.JumpRangeMultiplier,
+            jumpMaxHeightDelta: source.JumpMaxHeightDelta,
             diceSidesBase: source.DiceSidesBase,
             diceSidesPerConstitutionMod: source.DiceSidesPerConstitutionMod,
             diceSidesPerWillpowerMod: source.DiceSidesPerWillpowerMod,
@@ -483,6 +484,13 @@ internal static class SkillDefinitionProjector
             healToHpPercentFloor: source.HealToHpPercentFloor,
             healMissingHpPercent: source.HealMissingHpPercent,
             healMaxHpPercent: source.HealMaxHpPercent,
+            healWillpowerModifierCoefficient: source.HealWillpowerModifierCoefficient,
+            movePointCapacityDelta: source.MovePointCapacityDelta,
+            cleanseAllowedStatusIds: Names(source.CleanseAllowedStatusIds),
+            cleanseMaxStatusKinds: source.CleanseMaxStatusKinds,
+            cleanseExactStatusIds: source.CleanseExactStatusIds,
+            healFatalDeadOnly: source.HealFatalDeadOnly,
+            requiredTargetCreatureTypeTags: Names(source.RequiredTargetCreatureTypeTags),
             selfSaveBeforeTimelineTick: source.SelfSaveBeforeTimelineTick,
             maxAffectedTargets: source.MaxAffectedTargets,
             excludeSource: source.ExcludeSource,
@@ -525,6 +533,8 @@ internal static class SkillDefinitionProjector
                     source.ChainBacklashHopRangeBonus
                 )
                 : null,
+            saveDcLevel11: source.SaveDcLevel11,
+            saveDcLevel17: source.SaveDcLevel17,
             saveDcBonus: source.SaveDcBonus,
             skipTurn: source.SkipTurn,
             lockFacing: source.LockFacing,
@@ -538,16 +548,37 @@ internal static class SkillDefinitionProjector
                 source.DispelRequiredSaveTag,
                 SkillCombatEffectValueRules.GetWireValue
             ),
+            dispelRequiredStatusId: Name(source.DispelRequiredStatusId),
             breakOnPositiveDamage: source.BreakOnPositiveDamage,
             onRemovedStatusId: Name(source.OnRemovedStatusId),
+            onRemovedStatusDurationTu: source.OnRemovedStatusDurationTu,
+            onRemovedStatusNaturalExpireOnly: source.OnRemovedStatusNaturalExpireOnly,
             onRemovedStatusSaveImmunityTags: Names(
                 source.OnRemovedStatusSaveImmunityTags,
                 SkillCombatEffectValueRules.GetWireValue
             ),
             onRemovedStatusUndispellable: source.OnRemovedStatusUndispellable,
             onRemovedStatusConsumeAfterNormalTurn:
-                source.OnRemovedStatusConsumeAfterNormalTurn
-        );
+                source.OnRemovedStatusConsumeAfterNormalTurn,
+            forcedWeaponConfusion: source.ForcedWeaponConfusion,
+            forcedWeaponConfusionActivationDamageDiceCount:
+                source.ForcedWeaponConfusionActivationDamageDiceCount,
+            forcedWeaponConfusionActivationDamageDiceSides:
+                source.ForcedWeaponConfusionActivationDamageDiceSides,
+            forcedWeaponConfusionActivationDamageMaxTriggers:
+                source.ForcedWeaponConfusionActivationDamageMaxTriggers,
+            grantsNonlethalDefeatEligibility:
+                source.GrantsNonlethalDefeatEligibility
+        )
+        {
+            DamageNature = source.DamageNature,
+            CommandLockCategory = source.CommandLockCategory,
+            ResourceSiphon = source.ResourceSiphon == null ? null : new ResourceSiphonDefinition(
+                source.ResourceSiphon.Kind, source.ResourceSiphon.HealPercent, source.ResourceSiphon.MaxHeal),
+            SpatialFormUpgrade = source.SpatialFormUpgrade == null ? null : new SpatialFormUpgradeDefinition(
+                Name(source.SpatialFormUpgrade.GroupId), source.SpatialFormUpgrade.DiceCount,
+                source.SpatialFormUpgrade.SaveDc, source.SpatialFormUpgrade.StatusDurationTu),
+        };
     }
 
     private static BattleAttackRollModifierSpec? ProjectAccuracyModifier(

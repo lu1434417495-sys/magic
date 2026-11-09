@@ -3,6 +3,7 @@ using Godot;
 public enum EquipmentDefenseProfileKind
 {
     AdjacentArmorClass,
+    RangedWeaponArmorClass,
     StationaryDefense,
     ControlImmunity,
     ControlSaveBonus,
@@ -39,6 +40,12 @@ public sealed record EquipmentAdjacentArmorClassDefenseDefinition : EquipmentDef
     public int MaxUnitCount { get; init; }
     public int BonusPerUnit { get; init; }
     public int MaximumBonus { get; init; }
+}
+
+public sealed record EquipmentRangedWeaponArmorClassDefenseDefinition : EquipmentDefenseProfileDefinition
+{
+    public override EquipmentDefenseProfileKind Kind => EquipmentDefenseProfileKind.RangedWeaponArmorClass;
+    public int ArmorClassBonus { get; init; }
 }
 
 public sealed record EquipmentStationaryDefenseDefinition : EquipmentDefenseProfileDefinition

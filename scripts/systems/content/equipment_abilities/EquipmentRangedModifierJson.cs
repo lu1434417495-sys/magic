@@ -53,6 +53,23 @@ internal sealed class EquipmentRangedModifierJsonDto
     public int ScatterRadius { get; init; } = 0;
     [JsonPropertyName("scatter_additional_target_limit")]
     public int ScatterAdditionalTargetLimit { get; init; } = 0;
+    [JsonPropertyName("minimum_height_advantage")]
+    public int MinimumHeightAdvantage { get; init; } = 0;
+    [JsonPropertyName("burst_usage_group_id")]
+    public string BurstUsageGroupId { get; init; } = "";
+    [JsonPropertyName("burst_usage_key")]
+    public string BurstUsageKey { get; init; } = "";
+    [JsonPropertyName("burst_uses_per_battle")]
+    public int BurstUsesPerBattle { get; init; } = 0;
+    [JsonPropertyName("burst_minimum_height_advantage")]
+    public int BurstMinimumHeightAdvantage { get; init; } = 0;
+    [JsonPropertyName("burst_weapon_dice_copies")]
+    public int BurstWeaponDiceCopies { get; init; } = 0;
+    [JsonPropertyName("burst_bonus_dice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DiceExpressionJsonDto BurstBonusDice { get; init; } = null!;
+    [JsonPropertyName("burst_damage_tag")]
+    public string BurstDamageTag { get; init; } = "";
 }
 
 internal sealed class EquipmentRangedModifierImportModel
@@ -77,6 +94,14 @@ internal sealed class EquipmentRangedModifierImportModel
     internal DiceExpressionImportModel enhanced_scatter_dice { get; init; } = null!;
     internal int scatter_radius { get; init; } = 0;
     internal int scatter_additional_target_limit { get; init; } = 0;
+    internal int minimum_height_advantage { get; init; } = 0;
+    internal string burst_usage_group_id { get; init; } = "";
+    internal string burst_usage_key { get; init; } = "";
+    internal int burst_uses_per_battle { get; init; } = 0;
+    internal int burst_minimum_height_advantage { get; init; } = 0;
+    internal int burst_weapon_dice_copies { get; init; } = 0;
+    internal DiceExpressionImportModel burst_bonus_dice { get; init; } = null!;
+    internal string burst_damage_tag { get; init; } = "";
 }
 
 internal static partial class EquipmentAbilityImportGraphMapper
@@ -85,6 +110,14 @@ internal static partial class EquipmentAbilityImportGraphMapper
         JsonContentEntryContext context, string pointer, List<ContentJsonDiagnostic> diagnostics) => new()
     {
         modifier_id = v.ModifierId ?? "",
+        minimum_height_advantage = v.MinimumHeightAdvantage,
+        burst_usage_group_id = v.BurstUsageGroupId ?? "",
+        burst_usage_key = v.BurstUsageKey ?? "",
+        burst_uses_per_battle = v.BurstUsesPerBattle,
+        burst_minimum_height_advantage = v.BurstMinimumHeightAdvantage,
+        burst_weapon_dice_copies = v.BurstWeaponDiceCopies,
+        burst_bonus_dice = v.BurstBonusDice == null ? null! : FromDto(v.BurstBonusDice, context, $"{pointer}/burst_bonus_dice", diagnostics),
+        burst_damage_tag = v.BurstDamageTag ?? "",
         attack_roll_bonus = v.AttackRollBonus,
         attack_range_bonus = v.AttackRangeBonus,
         natural_d20_crit_threshold_reduction = v.NaturalD20CritThresholdReduction,
@@ -109,6 +142,14 @@ internal static partial class EquipmentAbilityImportGraphMapper
     private static EquipmentRangedModifierJsonDto ToDto(EquipmentRangedModifierImportModel v) => new()
     {
         ModifierId = v.modifier_id,
+        MinimumHeightAdvantage = v.minimum_height_advantage,
+        BurstUsageGroupId = v.burst_usage_group_id,
+        BurstUsageKey = v.burst_usage_key,
+        BurstUsesPerBattle = v.burst_uses_per_battle,
+        BurstMinimumHeightAdvantage = v.burst_minimum_height_advantage,
+        BurstWeaponDiceCopies = v.burst_weapon_dice_copies,
+        BurstBonusDice = v.burst_bonus_dice == null ? null! : ToDto(v.burst_bonus_dice),
+        BurstDamageTag = v.burst_damage_tag,
         AttackRollBonus = v.attack_roll_bonus,
         AttackRangeBonus = v.attack_range_bonus,
         NaturalD20CritThresholdReduction = v.natural_d20_crit_threshold_reduction,

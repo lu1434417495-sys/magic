@@ -16,7 +16,7 @@ or a layer override that does not match the manifest), 2 invalid manifest or too
 
 Generated code only routes to named hand-written conversions and validators, and copies payload
 fields through a closed set of named field codecs; it contains no business algorithm. See
-docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md.
+docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md.
 """
 
 from __future__ import annotations

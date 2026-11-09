@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
@@ -128,6 +129,7 @@ public partial class BattleDamageResolver
             ContentDr = contentDr.Value,
             GuardBlock = guardBlock.Value,
             EquipmentReduction = equipmentReduction.Value,
+            EquipmentFloorLimitedReduction = equipmentReduction.FloorLimitedValue,
         };
         result.Sources.AddRange(buffReduction.Sources);
         result.Sources.AddRange(stanceReduction.Sources);
@@ -163,6 +165,7 @@ public partial class BattleDamageResolver
                 new BattleEquipmentAbilityDamageReductionContext
                 {
                     IncomingConversionRollSnapshot = conversionRollSnapshot,
+                    DamageOriginKind = damageContext?.DamageOriginKind ?? BattleDamageOriginKind.Unknown,
                     IsPreview = damageContext?.IsPreview == true,
                     SourceUnit = sourceUnit,
                     TargetUnit = targetUnit,
@@ -176,24 +179,27 @@ public partial class BattleDamageResolver
             return ZeroSourceResult();
 
         int total = 0;
+        int floorLimitedTotal = 0;
         var sources = new List<MitigationSourceResult>();
         foreach (BattleEquipmentAbilityDamageReductionResult reduction in reductions)
         {
             if (reduction == null || reduction.Amount <= 0)
                 continue;
             total += reduction.Amount;
-            sources.Add(
-                BuildFixedMitigationSource(
-                    conversionRollSnapshot != null && !string.IsNullOrEmpty(reduction.SourceKey)
-                        ? new StringName(reduction.SourceKey)
-                        : reduction.BindingId,
-                    "equipment_reduction",
-                    reduction.Amount
-                )
+            if (reduction.PreservePositiveDamage)
+                floorLimitedTotal += reduction.Amount;
+            var source = BuildFixedMitigationSource(
+                conversionRollSnapshot != null && !string.IsNullOrEmpty(reduction.SourceKey)
+                    ? new StringName(reduction.SourceKey)
+                    : reduction.BindingId,
+                "equipment_reduction",
+                reduction.Amount
             );
+            source.PostSavePositiveFloor = reduction.PreservePositiveDamage;
+            sources.Add(source);
         }
         return total > 0
-            ? new FixedMitigationComponent(total, sources)
+            ? new FixedMitigationComponent(total, sources, floorLimitedTotal)
             : ZeroSourceResult();
     }
 
@@ -298,7 +304,7 @@ public partial class BattleDamageResolver
             StringName sourceSkillId = ProgressionDataUtils.to_string_name(
                 statusEntry.source_skill_id
             );
-            if (sourceSkillId != "" && !skillIds.Contains(sourceSkillId))
+            if (statusEntry.HasEligibleProgression && sourceSkillId != "" && !skillIds.Contains(sourceSkillId))
             {
                 skillIds.Add(sourceSkillId);
             }
@@ -431,6 +437,7 @@ public partial class BattleDamageResolver
             parameters.RemoveBeneficial
             || (!sameFaction && parameters.RemoveBeneficialFromEnemies);
         StringName requiredSaveTag = effectDefinition.DispelRequiredSaveTag;
+        StringName requiredStatusId = effectDefinition.DispelRequiredStatusId;
         int maxRemoved = Math.Max(
             effectDefinition.MaxStatusRemoved > 0
                 ? effectDefinition.MaxStatusRemoved
@@ -445,20 +452,25 @@ public partial class BattleDamageResolver
             {
                 continue;
             }
+            if (requiredStatusId != "" && statusId != requiredStatusId)
+                continue;
             if (requiredSaveTag != "" && statusEntry.self_save_tag != requiredSaveTag)
             {
                 continue;
             }
+            bool preciseSource = requiredStatusId != "" && statusEntry.HasSourceContributionsTyped();
             if (
                 removeHarmful
-                && BattleStatusSemanticTable.IsDispellableHarmfulStatusEntry(statusEntry)
+                && (preciseSource ? statusEntry.GetSourceContributionsTyped().Any(c => c.DispellableHarmful)
+                    : BattleStatusSemanticTable.IsDispellableHarmfulStatusEntry(statusEntry))
             )
             {
                 candidates.Add(statusId);
             }
             else if (
                 removeBeneficial
-                && BattleStatusSemanticTable.IsDispellableBeneficialStatusEntry(statusEntry)
+                && (preciseSource ? statusEntry.GetSourceContributionsTyped().Any(c => c.DispellableBeneficial)
+                    : BattleStatusSemanticTable.IsDispellableBeneficialStatusEntry(statusEntry))
             )
             {
                 candidates.Add(statusId);
@@ -482,6 +494,19 @@ public partial class BattleDamageResolver
             {
                 break;
             }
+            BattleStatusEffectState selected = targetUnit.GetStatusEffect(statusId);
+            if (requiredStatusId != "" && selected?.HasSourceContributionsTyped() == true)
+            {
+                var contribution = selected.GetSourceContributionsTyped().First(c =>
+                    (removeHarmful && c.DispellableHarmful) || (removeBeneficial && c.DispellableBeneficial));
+                selected.RemoveSourceContributionTyped(contribution.Identity);
+                if (selected.HasSourceContributionsTyped())
+                {
+                    selected.RebuildSourceContributionAggregateTyped();
+                    removedStatusIds.Add(statusId);
+                    continue;
+                }
+            }
             targetUnit.EraseStatusEffect(statusId);
             removedStatusIds.Add(statusId);
             BattleTemporalStatusService.HandleTemporalStatusRemoved(
@@ -491,7 +516,7 @@ public partial class BattleDamageResolver
                 sourceUnit != null ? sourceUnit.unit_id : new StringName("")
             );
         }
-        bool removedInvisibility = removeBeneficial && requiredSaveTag == ""
+        bool removedInvisibility = removeBeneficial && requiredSaveTag == "" && requiredStatusId == ""
             && removedStatusIds.Count < maxRemoved && BattleConcealmentRules.IsInvisible(targetUnit);
         if (removedInvisibility) targetUnit.ConcealmentState.Invisible = null;
         if (removedStatusIds.Count == 0 && !removedInvisibility)
@@ -938,13 +963,8 @@ public partial class BattleDamageResolver
                 effectDefinition.HealMissingHpPercent
             );
         }
-        if (effectDefinition?.HealMaxHpPercent > 0)
-        {
-            return BattleCombatEffectTargetRules.ResolveHealMaxHpPercentAmount(
-                targetUnit,
-                effectDefinition.HealMaxHpPercent
-            );
-        }
+        if (effectDefinition?.HealMaxHpPercent > 0 || effectDefinition?.HealWillpowerModifierCoefficient > 0)
+            return BattleHealingRules.ResolveScaledHealing(sourceUnit, targetUnit, effectDefinition);
         int healAmount = Math.Max(effectDefinition?.Power ?? 0, 0);
         DicePoolRollResult healDiceRoll = RollEffectDice(sourceUnit, effectDefinition);
         if (healDiceRoll.HasDice)
@@ -1047,6 +1067,8 @@ public partial class BattleDamageResolver
         {
             return 0;
         }
+        if (effectDefinition.HealFatalDeadOnly)
+            return BattleRevivalRules.CanRevive(context?.BattleState, targetUnit) ? 1 : 0;
         if (effectDefinition.DiceCount > 0 && effectDefinition.DiceSides > 0)
         {
             return ResolveHealAmount(sourceUnit, targetUnit, effectDefinition);
@@ -1075,7 +1097,8 @@ public partial class BattleDamageResolver
         BattleUnitState sourceUnit,
         CombatEffectDefinition effectDefinition,
         StringName statusIdOverride = default,
-        DamageResolutionContext context = null
+        DamageResolutionContext context = null,
+        CombatEffectDefinition insightPrimaryEffect = null
     )
     {
         if (targetUnit == null || effectDefinition == null)
@@ -1089,7 +1112,8 @@ public partial class BattleDamageResolver
         {
             return false;
         }
-        if (!BattleStatusApplicationRules.CanApply(targetUnit, effectDefinition, resolvedStatusId))
+        if (BattleEquipmentResourceRules.IsStatusImmune(context?.BattleState, targetUnit, resolvedStatusId)
+            || !BattleStatusApplicationRules.CanApply(targetUnit, effectDefinition, resolvedStatusId))
             return false;
         if (IsCrownBreakSealStatus(resolvedStatusId))
         {
@@ -1102,12 +1126,18 @@ public partial class BattleDamageResolver
         BattleStatusSourceIdentity sourceIdentity = sourceSkillId != ""
             ? BattleStatusSourceIdentity.Skill(sourceUnitId, sourceSkillId)
             : BattleStatusSourceIdentity.RuntimeEffect(sourceUnitId, resolvedStatusId);
+        var previousInsightStatus = targetUnit.GetStatusEffect(resolvedStatusId);
+        int previousHuntContributionDuration = previousInsightStatus?.GetSourceContributionTyped(sourceIdentity)?.DurationTu ?? 0;
+        int previousInsightPower = previousInsightStatus?.power ?? 0;
+        int previousInsightDuration = previousInsightStatus?.duration ?? 0;
+        int previousInsightStacks = previousInsightStatus?.stacks ?? 0;
         BattleStatusEffectState statusEntry = BattleStatusSemanticTable.MergeStatus(
             effectDefinition,
             sourceUnitId,
             targetUnit.GetStatusEffect(resolvedStatusId),
             resolvedStatusId,
-            sourceIdentity
+            sourceIdentity,
+            sourceUnit?.CurrentSkillProgressionEligibility ?? SkillProgressionEligibility.Eligible
         );
         if (statusEntry == null)
         {
@@ -1117,6 +1147,7 @@ public partial class BattleDamageResolver
         if (!IsEmpty(effectDefinition.SaveTag))
             statusEntry.self_save_tag = effectDefinition.SaveTag;
         statusEntry.self_save_before_timeline_tick = effectDefinition.SelfSaveBeforeTimelineTick;
+        statusEntry.move_point_capacity_delta = effectDefinition.MovePointCapacityDelta;
         statusEntry.timeline_equipment_generated = context?.DamageApplicationHookOrigin?.IsEquipmentGenerated == true
             || context?.DamageOriginKind is BattleDamageOriginKind.EquipmentBonus
                 or BattleDamageOriginKind.EquipmentDirectReaction or BattleDamageOriginKind.EquipmentTriggeredSkill
@@ -1173,6 +1204,17 @@ public partial class BattleDamageResolver
             );
         }
         targetUnit.SetStatusEffect(statusEntry);
+        BattleEquipmentHuntRules.ObserveControl(context?.BattleState, sourceUnit, targetUnit, context?.AttackAction,
+            resolvedStatusId, previousHuntContributionDuration,
+            statusEntry.GetSourceContributionTyped(sourceIdentity)?.DurationTu ?? 0,
+            statusEntry.timeline_equipment_generated, context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown);
+        if ((previousInsightStatus == null || statusEntry.power > previousInsightPower
+                || statusEntry.stacks > previousInsightStacks
+                || (previousInsightDuration >= 0 && (statusEntry.duration < 0 || statusEntry.duration > previousInsightDuration)))
+            && (effectDefinition.EffectCategories.Contains(new StringName("mental_attack"))
+                || insightPrimaryEffect?.EffectCategories.Contains(new StringName("mental_attack")) == true)
+            && (context?.IsPreview != true || context.IsDetachedPreview))
+            BattleEquipmentInsightRules.RecordEffect(sourceUnit, targetUnit, insightPrimaryEffect ?? effectDefinition, context);
         if (statusEntry.skip_turn && statusEntry.stacks > 0)
         {
             targetUnit.SetCurrentAp(0);
@@ -1239,7 +1281,8 @@ public partial class BattleDamageResolver
                 sourceUnit,
                 statusEffectDefinition,
                 resolvedStatusId,
-                context
+                context,
+                effectDefinition
             )
         )
         {

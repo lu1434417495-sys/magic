@@ -15,6 +15,11 @@ public enum AbilityCheckKind
     Athletics,
     Stealth,
     SleightOfHand,
+    Survival,
+    Medicine,
+    Insight,
+    Deception,
+    Performance,
 }
 
 public interface IAbilityCheckD20Roller
@@ -29,6 +34,7 @@ internal sealed class TrueRandomAbilityCheckD20Roller : IAbilityCheckD20Roller
 
 public sealed class AbilityCheckEquipmentBonus
 {
+    public StringName RequiredTargetCreatureTag { get; init; } = "";
     public StringName ModifierId { get; init; } = "";
     public StringName BindingId { get; init; } = "";
     public StringName SourceEquipmentInstanceId { get; init; } = "";
@@ -75,6 +81,11 @@ public static class AbilityCheckService
     private static readonly StringName Athletics = "athletics";
     private static readonly StringName Stealth = "stealth";
     private static readonly StringName SleightOfHand = "sleight_of_hand";
+    private static readonly StringName Survival = "survival";
+    private static readonly StringName Medicine = "medicine";
+    private static readonly StringName Insight = "insight";
+    private static readonly StringName Deception = "deception";
+    private static readonly StringName Performance = "performance";
 
     public static AbilityCheckResult Resolve(
         AbilityCheckKind kind,
@@ -82,7 +93,8 @@ public static class AbilityCheckService
         AttributeSnapshot attributes,
         IEnumerable<AbilityCheckEquipmentBonus> equipmentBonuses,
         IReadOnlyCollection<StringName> environmentTags,
-        IAbilityCheckD20Roller roller = null
+        IAbilityCheckD20Roller roller = null,
+        IReadOnlyCollection<StringName> knownTargetCreatureTags = null
     )
     {
         if (kind == AbilityCheckKind.Unknown || difficultyClass < 1 || attributes == null)
@@ -95,7 +107,7 @@ public static class AbilityCheckService
         int naturalRoll = Math.Clamp((roller ?? new TrueRandomAbilityCheckD20Roller()).RollD20(), 1, 20);
         int attributeModifier = attributes.GetValue(modifierId);
         IReadOnlyList<AbilityCheckEquipmentBonus> applied = GetAppliedEquipmentBonuses(
-            kind, equipmentBonuses, environmentTags);
+            kind, equipmentBonuses, environmentTags, knownTargetCreatureTags);
         int equipmentBonus = 0;
         foreach (AbilityCheckEquipmentBonus bonus in applied)
             equipmentBonus += bonus.Bonus;
@@ -118,13 +130,16 @@ public static class AbilityCheckService
     public static IReadOnlyList<AbilityCheckEquipmentBonus> GetAppliedEquipmentBonuses(
         AbilityCheckKind kind,
         IEnumerable<AbilityCheckEquipmentBonus> equipmentBonuses,
-        IReadOnlyCollection<StringName> environmentTags)
+        IReadOnlyCollection<StringName> environmentTags,
+        IReadOnlyCollection<StringName> knownTargetCreatureTags = null)
     {
         var applicable = new List<AbilityCheckEquipmentBonus>();
         foreach (AbilityCheckEquipmentBonus bonus in equipmentBonuses ?? Array.Empty<AbilityCheckEquipmentBonus>())
         {
             if (bonus == null || bonus.CheckKind != kind || bonus.Bonus == 0)
                 continue;
+            if (bonus.RequiredTargetCreatureTag != ""
+                && !ContainsEnvironmentTag(knownTargetCreatureTags, bonus.RequiredTargetCreatureTag)) continue;
             if (
                 bonus.EnvironmentTag != ""
                 && !ContainsEnvironmentTag(environmentTags, bonus.EnvironmentTag)
@@ -216,6 +231,16 @@ public static class AbilityCheckService
             return AbilityCheckKind.Stealth;
         if (normalized == SleightOfHand)
             return AbilityCheckKind.SleightOfHand;
+        if (normalized == Survival)
+            return AbilityCheckKind.Survival;
+        if (normalized == Medicine)
+            return AbilityCheckKind.Medicine;
+        if (normalized == Insight)
+            return AbilityCheckKind.Insight;
+        if (normalized == Deception)
+            return AbilityCheckKind.Deception;
+        if (normalized == Performance)
+            return AbilityCheckKind.Performance;
         return AbilityCheckKind.Unknown;
     }
 
@@ -232,6 +257,11 @@ public static class AbilityCheckService
             AbilityCheckKind.Athletics => Athletics,
             AbilityCheckKind.Stealth => Stealth,
             AbilityCheckKind.SleightOfHand => SleightOfHand,
+            AbilityCheckKind.Survival => Survival,
+            AbilityCheckKind.Medicine => Medicine,
+            AbilityCheckKind.Insight => Insight,
+            AbilityCheckKind.Deception => Deception,
+            AbilityCheckKind.Performance => Performance,
             _ => "",
         };
 
@@ -248,6 +278,11 @@ public static class AbilityCheckService
             AbilityCheckKind.Athletics => "运动检定",
             AbilityCheckKind.Stealth => "隐匿检定",
             AbilityCheckKind.SleightOfHand => "巧手检定",
+            AbilityCheckKind.Survival => "生存检定",
+            AbilityCheckKind.Medicine => "医疗检定",
+            AbilityCheckKind.Insight => "洞悉检定",
+            AbilityCheckKind.Deception => "欺瞒检定",
+            AbilityCheckKind.Performance => "\u8868\u6f14\u68c0\u5b9a",
             _ => "未知检定",
         };
 
@@ -264,6 +299,11 @@ public static class AbilityCheckService
             AbilityCheckKind.Athletics => AttributeService.STRENGTH_MODIFIER,
             AbilityCheckKind.Stealth => AttributeService.AGILITY_MODIFIER,
             AbilityCheckKind.SleightOfHand => AttributeService.AGILITY_MODIFIER,
+            AbilityCheckKind.Survival => AttributeService.PERCEPTION_MODIFIER,
+            AbilityCheckKind.Medicine => AttributeService.PERCEPTION_MODIFIER,
+            AbilityCheckKind.Insight => AttributeService.PERCEPTION_MODIFIER,
+            AbilityCheckKind.Deception => AttributeService.WILLPOWER_MODIFIER,
+            AbilityCheckKind.Performance => AttributeService.WILLPOWER_MODIFIER,
             _ => "",
         };
 

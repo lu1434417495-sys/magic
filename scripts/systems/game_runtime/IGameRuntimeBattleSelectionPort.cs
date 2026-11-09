@@ -15,6 +15,10 @@ internal interface IGameRuntimeBattleSelectionPort
         GetEquipmentAbilityBindings();
     IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefinitions();
     int GetBattleWorldStep();
+    IReadOnlyList<BattleEquipmentInsightTargetOption> QueryEquipmentInsightTargets(BattleUnitState unit,
+        SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects) => System.Array.Empty<BattleEquipmentInsightTargetOption>();
+    StringName GetSelectedEquipmentInsightTargetId() => "";
+    void SetSelectedEquipmentInsightTargetId(StringName targetId) { }
     BattleEquipmentSpellOptionSnapshot QueryEquipmentSpellOption(
         BattleUnitState unit,
         SkillDefinition skill,
@@ -38,6 +42,8 @@ internal interface IGameRuntimeBattleSelectionPort
     );
     BattlePreview PreviewBattleCommand(BattleCommand command);
     string GetBattleSkillCastBlockMessage(BattleUnitState activeUnit, StringName skillId);
+    string GetBattleSkillSelectionBlockMessage(BattleUnitState activeUnit, StringName skillId) =>
+        GetBattleSkillCastBlockMessage(activeUnit, skillId);
     BattleRefreshMode IssueBattleCommand(BattleCommand command);
     void RefreshBattleSelectionState();
     void UpdateStatus(string message);
@@ -52,6 +58,8 @@ internal interface IGameRuntimeBattleSelectionPort
     void SetSelectedSkillVariantId(StringName variantId);
     StringName GetSelectedEquipmentSpellModifierId();
     void SetSelectedEquipmentSpellModifierId(StringName modifierId);
+    StringName GetSelectedPreparedSpellModifierId() => new StringName("");
+    void SetSelectedPreparedSpellModifierId(StringName modifierId) { }
     StringName GetSelectedEquipmentDischargePoolId() => new StringName("");
     void SetSelectedEquipmentDischargePoolId(StringName poolId) { }
     StringName GetSelectedEquipmentMeleeBurstModifierId() => new StringName("");

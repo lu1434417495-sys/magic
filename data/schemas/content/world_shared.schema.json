@@ -5,6 +5,29 @@
   "description": "Strict shared settlement, facility, wild-spawn, and name-pool content.",
   "$ref": "#/$defs/WorldSharedJsonDocumentDto",
   "$defs": {
+    "AuthoredMindReadFactsJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "emotion": {
+          "type": "string"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "memory_fragments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "emotion",
+        "intent",
+        "memory_fragments"
+      ]
+    },
     "WorldFacilityJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -59,6 +82,22 @@
         },
         "local_slot_id": {
           "type": "string"
+        },
+        "mind_read_facts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuthoredMindReadFactsJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mind_read_save_bonus": {
+          "type": "integer"
+        },
+        "mind_read_willpower": {
+          "type": "integer"
         },
         "npc_id": {
           "type": "string"

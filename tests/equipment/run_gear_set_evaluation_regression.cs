@@ -170,6 +170,7 @@ public partial class run_gear_set_evaluation_regression : LifecycleTestSceneTree
             "Fixture only.",
             new[] { "test_helm" },
             "test_helm",
+            0,
             new[]
             {
                 new GearSetThresholdImportModel(
@@ -317,7 +318,8 @@ public partial class run_gear_set_evaluation_regression : LifecycleTestSceneTree
                 {
                     [twoPieceTrait.TraitId] = twoPieceTrait,
                 },
-                fixture.Items
+                fixture.Items,
+                fixture.GearSets
             );
         _test.Eq(
             abilityProjection.Sources.Count,
@@ -335,6 +337,11 @@ public partial class run_gear_set_evaluation_regression : LifecycleTestSceneTree
                 abilityProjection.Sources[0].SourceEquipmentInstanceId,
                 new StringName("eq_armor_primary"),
                 "Threshold ability writeback should bind to the selected physical equipment instance."
+            );
+            _test.Eq(
+                abilityProjection.Sources[0].GearSetId,
+                new StringName("test_set"),
+                "Threshold abilities should carry the stable gear-set battle owner id."
             );
         }
     }
@@ -449,6 +456,7 @@ public partial class run_gear_set_evaluation_regression : LifecycleTestSceneTree
             "Behavior fixture.",
             new StringName[] { "test_helm", "test_armor", "test_gloves", "test_boots" },
             "test_helm",
+            0,
             new[] { twoPiece, fourPiece }
         );
         var items = new Dictionary<StringName, ItemDefinition>

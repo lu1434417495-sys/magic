@@ -733,6 +733,7 @@ public static class GameTextSnapshotRenderer
             $"selected_skill_id={GetString(battle, "selected_skill_id")}",
             $"selected_skill_variant_id={GetString(battle, "selected_skill_variant_id")}",
             $"selected_equipment_spell_modifier_id={GetString(battle, "selected_equipment_spell_modifier_id")}",
+            $"selected_equipment_insight_target_id={GetString(battle, "selected_equipment_insight_target_id")}",
             $"selected_target_coords={FormatCoordArray(GetArray(battle, "selected_target_coords"))}",
             $"selected_target_unit_ids={FormatArray(GetArray(battle, "selected_target_unit_ids"))}",
             $"selected_target_unit_count={GetInt(battle, "selected_target_unit_count")}",
@@ -870,6 +871,13 @@ public static class GameTextSnapshotRenderer
             ? FormatArray(GetArray(hud, "recent_battle_log_lines"))
             : GetString(hud, "log_text");
         lines.Add($"hud_log={logText}");
+        var preparedMovement = GetDictionary(commandDock, "prepared_movement");
+        if (ReadExactBool(preparedMovement, "visible"))
+        {
+            lines.Add($"hud_prepared_move=enabled={FormatBool(ReadExactBool(preparedMovement, "enabled"))} | target={GetString(preparedMovement, "target_unit_id")} | remaining_tu={GetInt(preparedMovement, "remaining_tu")} | {GetString(preparedMovement, "reason")}");
+            foreach (GDictionary choice in Dictionaries(GetArray(preparedMovement, "choices")))
+                lines.Add($"hud_prepared_move_choice={FormatCoord(GetDictionary(choice, "coord"))} | distance={GetInt(choice, "distance")} | enabled={FormatBool(ReadExactBool(choice, "enabled"))} | {GetString(choice, "reason")}");
+        }
     }
 
     // 焦点单位无状态效果时不输出本行，保持既有 headless 快照文本不变。

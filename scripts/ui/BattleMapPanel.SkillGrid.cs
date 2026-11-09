@@ -270,6 +270,13 @@ public partial class BattleMapPanel
             new Color(0, 0, 0, 0.22f), Colors.Transparent, 0, 0));
         int slotIndex = slot?.Index ?? -1;
         clickTarget.Pressed += () => _on_skill_slot_pressed(slotIndex);
+        clickTarget.DiscardRequested += temporary =>
+        {
+            BattleHudSnapshot refreshed = _hud_adapter.DiscardTemporarySkill(temporary.UnitId, temporary.GrantId);
+            if (refreshed == null) return;
+            ClearSelectedSkillPreviewCache();
+            _apply_snapshot(refreshed);
+        };
         panel.AddChild(clickTarget);
         return panel;
     }

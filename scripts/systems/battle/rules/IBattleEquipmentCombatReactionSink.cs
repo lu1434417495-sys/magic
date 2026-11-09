@@ -13,6 +13,12 @@ internal interface IBattleEquipmentCombatReactionSink
         BattleEquipmentAbilityAfterHitContext context
     );
 
+    // Consumes only a detached branch's cooldown/use ledger; damage remains the
+    // canonical resolver's responsibility, including fatal continuation branches.
+    IReadOnlyList<CombatEffectDefinition> CollectHitReceivedRetaliationPreviewEffects(
+        BattleEquipmentAbilityAfterHitContext context
+    ) => System.Array.Empty<CombatEffectDefinition>();
+
     BattleEquipmentAbilityAfterHitResult ResolveAttackHit(
         BattleEquipmentAbilityAfterHitContext context
     ) => null;
@@ -27,4 +33,5 @@ internal interface IBattleEquipmentCombatReactionSink
     bool ResolveQualifiedCommandDamage(BattleEquipmentAbilityDamageAppliedContext context) => false;
 
     bool ResolveDamageTakenFinalized(BattleEquipmentAbilityDamageAppliedContext context) => false;
+    bool ResolveBattleResourceDamageTaken(BattleEquipmentAbilityDamageAppliedContext context) => false;
 }

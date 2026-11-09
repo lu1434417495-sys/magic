@@ -3,10 +3,21 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
-public class BattlePreview
+internal sealed record BattleHuntDesignationPreview(string GroupId, StringName TargetId,
+    int DurationTu, int ApCost, bool CreatesUsefulFocus);
+
+public partial class BattlePreview
 {
+    public int HuntCaptureExpectedTotalDamage { get; internal set; }
+    public int HuntCaptureExpectedAdditionalDamage { get; internal set; }
+    internal BattleBonusStepPathPreview BonusStepPath { get; set; }
+    internal BattleEquipmentAuraActivationPreview EquipmentAuraActivation { get; set; }
+    internal BattleHuntDesignationPreview HuntDesignation { get; set; }
+    internal IReadOnlyList<BattleHealingPreviewEntry> HealingPreviews { get; set; } = System.Array.Empty<BattleHealingPreviewEntry>();
     internal BattleStealthBenefitPreview StealthBenefit { get; set; }
     internal BattleStealthBenefitPreview AmbushCompletionBenefit { get; set; }
+    internal IReadOnlyList<BattleAmbushStatusPreview> AmbushStatusPreviews { get; set; } = System.Array.Empty<BattleAmbushStatusPreview>();
+    internal BattleAmbushPreparationPreview AmbushPreparationBenefit { get; set; }
     private readonly List<string> _logLines = new();
     private readonly List<StringName> _targetUnitIds = new();
     private readonly List<Vector2I> _targetCoords = new();
@@ -423,7 +434,12 @@ public class BattlePreview
             new List<BattleDamageEffectRange>(
                 preview.DamageRanges
                     ?? System.Array.Empty<BattleDamageEffectRange>()
-            )
+            ),
+            preview.ResourceTransferKind,
+            preview.MinResourceDrained,
+            preview.MaxResourceDrained,
+            preview.MinResourceRestored,
+            preview.MaxResourceRestored
         );
     }
 

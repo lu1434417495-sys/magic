@@ -67,7 +67,8 @@ internal class BattleAttackCheckPolicyService
             filteredSpecs.Add(terrainDisadvantage.Spec);
 
         if (_observationGrid != null && BattleObservationRules.HasVisualAttackDisadvantage(
-            context.battle_state, _observationGrid, context.attacker, context.target))
+            context.battle_state, _observationGrid,
+            context.attacker_view.UnsafeUnitForReadOnlyRules, context.target_view.UnsafeUnitForReadOnlyRules))
             filteredSpecs.Add(new BattleAttackRollModifierSpec
             {
                 source_domain = "observation", source_id = "unseen_target", source_instance_id = "unseen_target",
@@ -197,10 +198,41 @@ internal class BattleAttackCheckPolicyService
         return CopyAttackCheckWithCriticalOverride(context, attackCheck);
     }
 
+    internal static BattleAttackCheckPolicyContext AsPrimaryCommandPreview(BattleAttackCheckPolicyContext context)
+    {
+        if (context != null && context.attack_action == null && context.delivery_kind != BattleAttackDeliveryKind.Unknown)
+            context.attack_action = new BattleAttackActionContext(new BattleAttackActionId(1), 1,
+                BattleEffectOrigin.PlayerCommand(), context.delivery_kind,
+                new BattleRootDamageCommandState(context.battle_state));
+        return context;
+    }
+
     public AttackPreviewData BuildAttackPreview(
         BattleAttackCheckPolicyContext context,
         int flat_bonus = 0,
         int flat_penalty = 0
+    )
+    {
+        var result = BuildAttackPreviewCore(context, flat_bonus, flat_penalty);
+        CompleteDetachedPrecisionPreviewCheck(context, result);
+        return result;
+    }
+
+    private static void CompleteDetachedPrecisionPreviewCheck(BattleAttackCheckPolicyContext context, AttackPreviewData result)
+    {
+        if (context == null) return;
+        var source = context.attacker ?? context.attacker_view.UnsafeUnitForReadOnlyRules;
+        var target = context.target ?? context.target_view.UnsafeUnitForReadOnlyRules;
+        if (source?.EquipmentRangedCommandState?.PreviewOnly == true && source.EquipmentRangedCommandState.Qualified
+            && context.force_hit_no_crit == false && result?.Stages?.Count > 0)
+            BattleEquipmentCommandSupportRules.ConsumePrecisionOnAttackCheck(context.battle_state,
+                source, target, context.attack_action, context.delivery_kind);
+    }
+
+    private AttackPreviewData BuildAttackPreviewCore(
+        BattleAttackCheckPolicyContext context,
+        int flat_bonus,
+        int flat_penalty
     )
     {
         if (_hitResolver == null || context == null)
@@ -299,6 +331,16 @@ internal class BattleAttackCheckPolicyService
         List<BattleRepeatAttackStageSpec> stage_specs
     )
     {
+        var result = BuildRepeatAttackPreviewCore(context, stage_specs);
+        CompleteDetachedPrecisionPreviewCheck(context, result);
+        return result;
+    }
+
+    private AttackPreviewData BuildRepeatAttackPreviewCore(
+        BattleAttackCheckPolicyContext context,
+        List<BattleRepeatAttackStageSpec> stage_specs
+    )
+    {
         if (
             _hitResolver == null
             || context == null
@@ -319,6 +361,18 @@ internal class BattleAttackCheckPolicyService
         var summaryChecks = new List<AttackCheckInput>();
         var stages = new List<AttackPreviewStage>();
         var combinedBreakdown = new List<BattleAttackRollModifierSpec>();
+        BattlePredeterminedRollPreparation prepared = BattlePredeterminedRollRules.Peek(context.battle_state,
+            context.attacker ?? context.battle_state?.GetUnit(context.attacker_view.UnitId), PredeterminedCheckKind.Attack);
+        BattleDetachedPreviewState spentPreview = prepared != null ? BattleDetachedPreviewState.Create(context.battle_state,
+            context.attacker, context.target) : null;
+        if (spentPreview != null)
+        {
+            BattlePredeterminedRollRules.TryConsume(spentPreview.State,
+                spentPreview.GetUnit(context.attacker_view.UnitId), PredeterminedCheckKind.Attack, out var consumed);
+            BattlePredeterminedRollRules.Complete(spentPreview.State, consumed);
+        }
+        double pendingWeight = prepared != null ? 1.0 : 0.0;
+        double spentWeight = prepared != null ? 0.0 : 1.0;
         int stageReachProbabilityBasisPoints = 10000;
         int expectedDamageBasisPoints = 0;
         int potentialDamageBasisPoints = 0;
@@ -333,6 +387,17 @@ internal class BattleAttackCheckPolicyService
                 ROUTE_REPEAT_ATTACK_PREVIEW
             );
             AttackCheckInput attackCheck = BuildFateAwareRepeatAttackStageHitCheck(stageContext);
+            if (spentPreview != null)
+            {
+                BattleAttackCheckPolicyContext ordinaryContext = CopyContextForRepeatStage(stageContext, stageSpec, ROUTE_REPEAT_ATTACK_PREVIEW);
+                ordinaryContext.battle_state = spentPreview.State;
+                ordinaryContext.attacker = spentPreview.GetUnit(context.attacker_view.UnitId);
+                ordinaryContext.target = spentPreview.GetUnit(context.target_view.UnitId);
+                AttackCheckInput ordinaryCheck = BuildFateAwareRepeatAttackStageHitCheck(ordinaryContext);
+                attackCheck = _hitResolver.BlendPredeterminedSequenceCheck(context.battle_state,
+                    context.attacker_view, context.target_view, prepared, attackCheck, ordinaryCheck,
+                    stageSpec.stop_on_miss, stageIndex, ref pendingWeight, ref spentWeight);
+            }
             summaryChecks.Add(attackCheck);
             int stageSuccessRate = attackCheck.SuccessRatePercent;
             stages.Add(

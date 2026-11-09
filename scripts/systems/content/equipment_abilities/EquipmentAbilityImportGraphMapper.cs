@@ -49,16 +49,31 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new EquipmentAbilityBindingImportModel
         {
+            battle_resource_profiles = Map(value.BattleResourceProfiles, static (item, _) => FromDto(item)),
+            normal_weapon_hit_bonuses = Map(value.NormalWeaponHitBonuses, static (item, _) => FromDto(item)),
+            hunt_profiles = Map(value.HuntProfiles, static (item, _) => FromDto(item)),
+            illumination_auras = Map(value.IlluminationAuras, static (item, _) => FromDto(item)),
             moving_areas = Map(value.MovingAreas, static (item, _) => FromDto(item)),
+            spatial_profiles = Map(value.SpatialProfiles, static (item, _) => FromSpatialProfileDto(item)),
+            granted_resource_recoveries = Map(value.GrantedResourceRecoveries, static (item, _) => FromGrantedResourceRecoveryDto(item)),
+            temporary_skill_profiles = Map(value.TemporarySkillProfiles, static (item, _) => FromTemporarySkillProfileDto(item)),
+            mind_read_profiles = Map(value.MindReadProfiles, static (item, _) => FromMindReadProfileDto(item)),
+            spell_absorption_profiles = Map(value.SpellAbsorptionProfiles, static (item, _) => FromSpellAbsorptionProfileDto(item)),
+            predetermined_roll_profiles = Map(
+                value.PredeterminedRollProfiles,
+                static (item, _) => FromDto(item)
+            ),
             immunity_recoveries = Map(value.ImmunityRecoveries, static (item, _) => FromDto(item)),
             binding_id = value.BindingId ?? "",
             retaliations = Map(value.Retaliations, static (item, _) => FromDto(item)),
+            attack_attempt_retaliations = Map(value.AttackAttemptRetaliations, static (item, _) => FromDto(item)),
             trait_id = value.TraitId ?? "",
             override_mode = value.OverrideMode ?? "",
             replaces_binding_id = value.ReplacesBindingId ?? "",
             allowed_source_kinds = MapStringNames(value.AllowedSourceKinds),
             required_trait_categories = MapStringNames(value.RequiredTraitCategories),
             required_effective_trait_ids = MapStringNames(value.RequiredEffectiveTraitIds),
+            excluded_effective_trait_ids = MapStringNames(value.ExcludedEffectiveTraitIds),
             required_item_tags = MapStringNames(value.RequiredItemTags),
             supported_equipment_type_ids = MapStringNames(value.SupportedEquipmentTypeIds),
             activation_status_id = value.ActivationStatusId ?? "",
@@ -98,16 +113,31 @@ internal static partial class EquipmentAbilityImportGraphMapper
         ArgumentNullException.ThrowIfNull(value);
         return new EquipmentAbilityBindingJsonDto
         {
+            BattleResourceProfiles = Map(value.battle_resource_profiles, static (item, _) => ToDto(item)),
+            NormalWeaponHitBonuses = Map(value.normal_weapon_hit_bonuses, static (item, _) => ToDto(item)),
+            HuntProfiles = Map(value.hunt_profiles, static (item, _) => ToDto(item)),
+            IlluminationAuras = Map(value.illumination_auras, static (item, _) => ToDto(item)),
             MovingAreas = Map(value.moving_areas, static (item, _) => ToDto(item)),
+            SpatialProfiles = Map(value.spatial_profiles, static (item, _) => ToSpatialProfileDto(item)),
+            GrantedResourceRecoveries = Map(value.granted_resource_recoveries, static (item, _) => ToGrantedResourceRecoveryDto(item)),
+            TemporarySkillProfiles = Map(value.temporary_skill_profiles, static (item, _) => ToTemporarySkillProfileDto(item)),
+            MindReadProfiles = Map(value.mind_read_profiles, static (item, _) => ToMindReadProfileDto(item)),
+            SpellAbsorptionProfiles = Map(value.spell_absorption_profiles, static (item, _) => ToSpellAbsorptionProfileDto(item)),
+            PredeterminedRollProfiles = Map(
+                value.predetermined_roll_profiles,
+                static (item, _) => ToDto(item)
+            ),
             ImmunityRecoveries = Map(value.immunity_recoveries, static (item, _) => ToDto(item)),
             BindingId = value.binding_id,
             Retaliations = Map(value.retaliations, static (item, _) => ToDto(item)),
+            AttackAttemptRetaliations = Map(value.attack_attempt_retaliations, static (item, _) => ToDto(item)),
             TraitId = value.trait_id,
             OverrideMode = value.override_mode,
             ReplacesBindingId = value.replaces_binding_id,
             AllowedSourceKinds = MapStringNamesToText(value.allowed_source_kinds),
             RequiredTraitCategories = MapStringNamesToText(value.required_trait_categories),
             RequiredEffectiveTraitIds = MapStringNamesToText(value.required_effective_trait_ids),
+            ExcludedEffectiveTraitIds = MapStringNamesToText(value.excluded_effective_trait_ids),
             RequiredItemTags = MapStringNamesToText(value.required_item_tags),
             SupportedEquipmentTypeIds = MapStringNamesToText(value.supported_equipment_type_ids),
             ActivationStatusId = value.activation_status_id,
@@ -533,6 +563,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
             one_handed_dice_overlay = value.OneHandedDiceOverlay == null ? null! : FromDto(value.OneHandedDiceOverlay, context, $"{pointer}/one_handed_dice_overlay", diagnostics),
             two_handed_dice_overlay = value.TwoHandedDiceOverlay == null ? null! : FromDto(value.TwoHandedDiceOverlay, context, $"{pointer}/two_handed_dice_overlay", diagnostics),
             physical_damage_tag_override = value.PhysicalDamageTagOverride ?? "",
+            material_override = value.MaterialOverride ?? "",
             grip_override = value.GripOverride ?? "",
             uses_two_hands_override = value.UsesTwoHandsOverride,
             is_versatile_override = value.IsVersatileOverride,
@@ -556,6 +587,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
             OneHandedDiceOverlay = value.one_handed_dice_overlay == null ? null! : ToDto(value.one_handed_dice_overlay),
             TwoHandedDiceOverlay = value.two_handed_dice_overlay == null ? null! : ToDto(value.two_handed_dice_overlay),
             PhysicalDamageTagOverride = value.physical_damage_tag_override,
+            MaterialOverride = value.material_override,
             GripOverride = value.grip_override,
             UsesTwoHandsOverride = value.uses_two_hands_override,
             IsVersatileOverride = value.is_versatile_override,
@@ -695,6 +727,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
             damage_tag = value.DamageTag ?? "",
             mitigation_tier = value.MitigationTier ?? "",
             label = value.Label,
+            require_line_of_sight = value.RequireLineOfSight,
         };
     }
 
@@ -709,6 +742,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
             DamageTag = value.damage_tag,
             MitigationTier = value.mitigation_tier,
             Label = value.label,
+            RequireLineOfSight = value.require_line_of_sight,
         };
     }
 
@@ -903,7 +937,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
             skill_level = value.SkillLevel,
             usage_period_kind = value.UsagePeriodKind ?? "",
             max_uses_per_period = value.MaxUsesPerPeriod,
+            first_use_ap_discount = value.FirstUseApDiscount,
             usage_group_id = value.UsageGroupId ?? "",
+            usage_owner_kind = value.UsageOwnerKind ?? "equipment_instance",
             display_category = value.DisplayCategory ?? "",
             display_priority = value.DisplayPriority,
             availability_conditions = value.AvailabilityConditions == null ? null! : FromDto(value.AvailabilityConditions, context, $"{pointer}/availability_conditions", diagnostics),
@@ -921,7 +957,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
             SkillLevel = value.skill_level,
             UsagePeriodKind = value.usage_period_kind,
             MaxUsesPerPeriod = value.max_uses_per_period,
+            FirstUseApDiscount = value.first_use_ap_discount,
             UsageGroupId = value.usage_group_id,
+            UsageOwnerKind = value.usage_owner_kind,
             DisplayCategory = value.display_category,
             DisplayPriority = value.display_priority,
             AvailabilityConditions = value.availability_conditions == null ? null! : ToDto(value.availability_conditions),

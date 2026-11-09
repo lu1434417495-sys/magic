@@ -14,6 +14,8 @@ internal readonly struct BattleStateReadView
     internal StringName BattleId => _state?.battle_id ?? "";
     internal Vector2I MapSize => _state?.map_size ?? Vector2I.Zero;
     internal StringName ActiveUnitId => _state?.active_unit_id ?? "";
+    internal BattleBonusStepOpportunity BonusStep => _state?.BonusStep;
+    internal bool BonusStepEndsActivation => _state?.BonusStepEndsActivation ?? false;
     internal BattlePhaseKind PhaseKind => _state?.PhaseKind ?? BattlePhaseKind.Unknown;
     internal BattleModalStateKind ModalStateKind =>
         _state?.ModalStateKind ?? BattleModalStateKind.None;
@@ -85,6 +87,7 @@ internal readonly struct BattleUnitReadView
     internal BattleUnitState UnsafeUnitForReadOnlyRules => _unit;
     internal StringName UnitId => _unit?.unit_id ?? "";
     internal int CharacterLevel => _unit?.CharacterLevel ?? 0;
+    internal double? ChallengeRating => _unit?.ChallengeRating;
     internal StringName SourceMemberId => _unit?.source_member_id ?? "";
     internal string DisplayName => _unit?.display_name ?? "";
     internal StringName FactionId => _unit?.faction_id ?? "";

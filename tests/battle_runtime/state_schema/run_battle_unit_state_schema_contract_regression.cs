@@ -15,6 +15,7 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
     {
         TestValidRoundtripPreservesCurrentPayload();
         TestCharacterLevelIsRequiredSharedState();
+        TestChallengeRatingPreservesMissingZeroAndFractionalValues();
         TestCanonicalDetachedSharedProjectionContract();
         TestEquipmentDefenseDetachedCloneIsolation();
         TestProjectionGraphsAreDeeplyIsolated();
@@ -26,6 +27,7 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         TestClonePreservesAiBlackboardOneShotMarkers();
         TestEffectiveTraitPayloadRoundtripAndClone();
         TestEquipmentAbilitySourcePayloadRoundtripAndClone();
+        TestGearSetSourceIdentityRoundtrip();
         TestClonePreservesPendingCastRuntimeStateWithoutSerialization();
         TestTypedChargeAndFumbleHelpers();
         TestExtendedBodySizeCategoriesRoundtrip();
@@ -368,19 +370,22 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         Dictionary<string, object> detached =
             BattleUnitStatePlainSnapshot.Build(unit);
 
-        _test.Eq(canonical.Count, 75, "canonical unit payload 应包含 75 个 Shared 字段。");
-        _test.Eq(detached.Count, 82, "detached unit snapshot 应包含 75 个 Shared 与七个扩展字段。");
+        _test.Eq(canonical.Count, 82, "canonical unit payload 应包含 82 个 Shared 字段。");
+        _test.Eq(detached.Count, 97, "detached unit snapshot 应包含 82 个 Shared 与十五个扩展字段。");
 
         var extensionKeys = new HashSet<string>(StringComparer.Ordinal)
         {
-            "equipment_charge_state", "equipment_temporal_state", "equipment_defense_state",
+            "mind_read_facts", "equipment_charge_state", "equipment_temporal_state", "equipment_defense_state",
+            "equipment_spatial_state", "equipment_spell_absorption_state", "equipment_ritual_state", "equipment_insight_state",
             "concealment_state", "equipment_stealth_state", "ambush_usage", "pending_ambush_plan",
+            "pending_temporary_skill_origin",
+            "pending_hunt_plans", "pending_hunt_accepted_character_levels",
         };
 
         var detachedKeys = new List<string>(detached.Keys);
         _test.Eq(
-            string.Join(",", detachedKeys.GetRange(0, 10)),
-            "equipment_charge_state,equipment_temporal_state,equipment_defense_state,unit_id,concealment_state,character_level,equipment_stealth_state,ambush_usage,pending_ambush_plan,source_member_id",
+            string.Join(",", detachedKeys.GetRange(0, 11)),
+            "mind_read_facts,equipment_charge_state,equipment_temporal_state,equipment_insight_state,equipment_ritual_state,equipment_spatial_state,equipment_spell_absorption_state,temporary_skills,predetermined_rolls,equipment_defense_state,unit_id",
             "detached 扩展与 Shared 字段应保持当前声明顺序，不能假设扩展全部位于前缀。"
         );
         foreach (string key in extensionKeys)
@@ -390,18 +395,30 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         }
         _test.Eq(
             detachedKeys[0],
-            "equipment_charge_state",
-            "detached snapshot 首项应为 equipment charge 扩展。"
+            "mind_read_facts",
+            "detached snapshot 首项应为 authored mind-read facts 扩展。"
         );
         _test.Eq(
             detachedKeys[1],
-            "equipment_temporal_state",
-            "detached snapshot 第二项应为 equipment temporal 扩展。"
+            "equipment_charge_state",
+            "detached snapshot 第二项应为 equipment charge 扩展。"
         );
         _test.Eq(
-            detachedKeys[2],
+            detachedKeys[7],
+            "temporary_skills",
+            "detached snapshot 第八项应为 Shared 临时法术状态。"
+        );
+        _test.True(canonical.ContainsKey("temporary_skills"), "canonical payload 应包含 Shared 临时法术状态。");
+        _test.Eq(
+            detachedKeys[8],
+            "predetermined_rolls",
+            "detached snapshot 第九项应为 Shared 预兆准备状态。"
+        );
+        _test.True(canonical.ContainsKey("predetermined_rolls"), "canonical payload 应包含 Shared 预兆准备状态。");
+        _test.Eq(
+            detachedKeys[9],
             "equipment_defense_state",
-            "detached snapshot 第三项应为 equipment defense 扩展。"
+            "detached snapshot 第十项应为 equipment defense 扩展。"
         );
         _test.False(
             canonical.ContainsKey("equipment_charge_state"),
@@ -501,8 +518,36 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         unit.EquipmentStealthState = null;
         unit.AmbushUsage = null;
         Dictionary<string, object> absentOwners = BattleUnitStatePlainSnapshot.Build(unit);
-        foreach (string key in new[] { "concealment_state", "equipment_stealth_state", "ambush_usage", "pending_ambush_plan" })
+        foreach (string key in new[] { "concealment_state", "equipment_stealth_state", "ambush_usage", "pending_ambush_plan", "pending_hunt_plans", "pending_hunt_accepted_character_levels" })
             _test.True(absentOwners.ContainsKey(key) && absentOwners[key] == null, $"缺失 owner 的 {key} 应保留显式 null。");
+    }
+
+    private void TestChallengeRatingPreservesMissingZeroAndFractionalValues()
+    {
+        BattleUnitState unit = BuildMinimalUnit();
+        foreach (double? rating in new double?[] { null, 0, 0.25, 14.5, 15, 21.75 })
+        {
+            unit.ChallengeRating = rating;
+            GDictionary payload = Project(unit);
+            BattleUnitState parsed = BattleUnitState.FromDictionary(payload);
+            _test.True(parsed != null && parsed.ChallengeRating == rating,
+                "Canonical CR 必须区分缺值、零和小数，不从角色等级推导。");
+            _test.True(unit.DuplicateForPreview().ChallengeRating == rating,
+                "分离预览必须保留可空 CR。");
+            _test.True(((BattleUnitReadView)unit).ChallengeRating == rating,
+                "规则只读视图必须保留 CR。");
+            _test.True((double?)BattleUnitStatePlainSnapshot.Build(unit)["challenge_rating"] == rating,
+                "纯数据快照必须保留可空 CR。");
+        }
+        foreach (Variant invalid in new Variant[] { "0.25", -1.0, double.NaN, double.PositiveInfinity })
+        {
+            GDictionary payload = Project(unit);
+            payload["challenge_rating"] = invalid;
+            AssertRejected(payload, "CR 拒绝字符串、负数和非有限值。");
+        }
+        GDictionary missing = Project(unit);
+        missing.Remove("challenge_rating");
+        AssertRejected(missing, "CR 字段需显式存在；未声明 CR 用 null 表示。");
     }
 
     private void TestEquipmentDefenseDetachedCloneIsolation()
@@ -1499,6 +1544,38 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         );
     }
 
+    private void TestGearSetSourceIdentityRoundtrip()
+    {
+        BattleUnitState unit = BuildMinimalUnit();
+        unit.ReplaceEquipmentAbilityProjectionTyped(
+            new[]
+            {
+                new BattleEquipmentAbilitySourceState
+                {
+                    EffectiveInstanceKey = "gear_set_threshold::test_set::eight",
+                    EquipmentDefId = "test_crown",
+                    SourceEquipmentInstanceId = "eq_crown",
+                    GearSetId = "test_set",
+                    SourceKind = EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold,
+                    AbilityIds = new List<StringName> { "binding.test_set.eight" },
+                },
+            },
+            Array.Empty<BattleTemporalProgressModifierState>()
+        );
+        BattleUnitState restored = BattleUnitState.FromDictionary(Project(unit));
+        _test.True(restored != null, "套装来源的当前严格 payload 应可 round-trip。");
+        _test.Eq(
+            restored?.GetEquipmentAbilitySourcesReadViewTyped()[0].GearSetId ?? "",
+            new StringName("test_set"),
+            "套装来源必须保存真实 gear_set_id，不能从锚点装备猜测。"
+        );
+        _test.Eq(
+            unit.clone().GetEquipmentAbilitySourcesReadViewTyped()[0].GearSetId,
+            new StringName("test_set"),
+            "clone 必须保留独立于装备锚点的套装标识。"
+        );
+    }
+
     private void TestClonePreservesPendingCastRuntimeStateWithoutSerialization()
     {
         BattleUnitState unit = BuildMinimalUnit();
@@ -1552,7 +1629,7 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         var detachedPlan = (Dictionary<string, object>)BattleUnitStatePlainSnapshot.Build(unit)["pending_ambush_plan"];
         _test.True(detachedPlan != null, "detached 应投影 pending ambush 计划。");
         _test.Eq(((string[])detachedPlan["reservations"]).Length, 1, "detached 应保留 pending ambush 的 reservation。");
-        ((Dictionary<string, object>)detachedPlan["unseen_by_faction"])["enemy"] = false;
+        ((Dictionary<string, object>)detachedPlan["unseen_by_target"])["enemy"] = false;
         _test.True(unit.pending_cast.CostTransaction.AmbushPlan.WasUnseenBy("enemy"), "detached 计划图不能回写冻结资格。");
         _test.True(
             payload["has_taken_action_this_turn"].AsBool(),
@@ -2021,6 +2098,17 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         statusEffects[""] = statusEffects["burning"];
         statusEffects.Remove("burning");
         AssertRejected(emptyKey, "status_effects 空 key 应拒绝。");
+
+        foreach (string field in new[] { "skill_progression_eligibility", "skill_progression_remaining_tu" })
+        {
+            GDictionary missingProgression = Payload();
+            DictDictionary(DictDictionary(missingProgression, "status_effects"), "burning").Remove(field);
+            AssertRejected(missingProgression, $"嵌套状态缺少 {field} 应拒绝整份 unit payload。");
+        }
+
+        GDictionary invalidProgression = Payload();
+        DictDictionary(DictDictionary(invalidProgression, "status_effects"), "burning")["skill_progression_eligibility"] = 2;
+        AssertRejected(invalidProgression, "嵌套状态含未知成长资格枚举值应拒绝整份 unit payload。");
     }
 
     private void TestOwnerInternalStatusMapIgnoresMalformedRawKeys()
@@ -2307,6 +2395,7 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             ["effective_instance_key"] = effectiveInstanceKey.ToString(),
             ["equipment_def_id"] = equipmentDefId.ToString(),
             ["source_equipment_instance_id"] = sourceEquipmentInstanceId.ToString(),
+            ["gear_set_id"] = "",
             ["source_kind"] = sourceKind.ToString(),
             ["ability_ids"] = abilityIds ?? new GArray(),
         };

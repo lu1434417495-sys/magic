@@ -244,6 +244,13 @@ internal sealed class TraitJsonDto
     [ContentJsonSchemaDisallowExplicitNull]
     public int? DirectionalAcPenaltyReduction { get; init; }
 
+    [JsonPropertyName("ambush_qualification_immunity")]
+    [ContentJsonSchemaDisallowExplicitNull]
+    public bool? AmbushQualificationImmunity { get; init; }
+
+    [JsonPropertyName("granted_movement_tags")]
+    public IReadOnlyList<string> GrantedMovementTags { get; init; } = Array.Empty<string>();
+
     [JsonPropertyName("attribute_modifiers")]
     [JsonRequired]
     public IReadOnlyList<TraitAttributeModifierJsonDto> AttributeModifiers { get; init; } = null!;

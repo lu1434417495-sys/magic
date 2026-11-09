@@ -621,6 +621,14 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
         }
     }
 
+    internal static bool IsMovementInterruptContactEligible(BattleState state, BattleUnitState target,
+        BattleTerrainEffectState effect, bool startingInsideCheck) =>
+        effect != null && effect.IsActiveAt(state?.timeline?.current_tu ?? 0)
+        && effect.TerrainContactModeKind == CombatTerrainContactMode.InterruptMovementOnFailedSave
+        && effect.terrain_remaining_effective_triggers > 0
+        && (!startingInsideCheck || effect.terrain_recheck_from_inside)
+        && (!effect.terrain_requires_ground_contact || !target.HasMovementTag(new StringName("fly")));
+
     public BattleTerrainMovementContactResult ResolveMovementContactForUnit(
         BattleUnitState targetUnit,
         BattleSaveContext saveContext,
@@ -662,18 +670,7 @@ internal sealed class BattleTerrainEffectSystem : IDisposable
             }
             foreach (BattleTerrainEffectState effectState in cell.timed_terrain_effects)
             {
-                if (
-                    effectState == null
-                    || !effectState.IsActiveAt(state.timeline?.current_tu ?? 0)
-                    || effectState.TerrainContactModeKind
-                        != CombatTerrainContactMode.InterruptMovementOnFailedSave
-                    || effectState.terrain_remaining_effective_triggers <= 0
-                    || (startingInsideCheck && !effectState.terrain_recheck_from_inside)
-                    || (
-                        effectState.terrain_requires_ground_contact
-                        && targetUnit.HasMovementTag(new StringName("fly"))
-                    )
-                )
+                if (!IsMovementInterruptContactEligible(state, targetUnit, effectState, startingInsideCheck))
                 {
                     continue;
                 }

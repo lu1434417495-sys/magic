@@ -1403,7 +1403,7 @@ public sealed record CombatAdditionalStatusApplicationDefinition(
     int DurationTu
 );
 
-public sealed class CombatEffectDefinition
+public sealed partial class CombatEffectDefinition
 {
     public CombatEffectDefinition(
         StringName effectType,
@@ -1458,6 +1458,7 @@ public sealed class CombatEffectDefinition
         double jumpStrScale = 0.0,
         double jumpArcRatio = 0.0,
         int jumpRangeMultiplier = 1,
+        int jumpMaxHeightDelta = 0,
         int diceSidesBase = 0,
         int diceSidesPerConstitutionMod = 0,
         int diceSidesPerWillpowerMod = 0,
@@ -1592,22 +1593,39 @@ public sealed class CombatEffectDefinition
         int forcedMoveMaxTargetBodySize = 0,
         IReadOnlyList<CombatWeightedStatusOutcomeDefinition> saveFailureStatusOutcomes = null,
         CombatChainDamageDefinition chainDamage = null,
+        int saveDcLevel11 = 0,
+        int saveDcLevel17 = 0,
         int saveDcBonus = 0,
         bool skipTurn = false,
         bool breakOnPositiveDamage = false,
         StringName onRemovedStatusId = default,
+        int onRemovedStatusDurationTu = 0,
+        bool onRemovedStatusNaturalExpireOnly = false,
         IReadOnlyList<StringName> onRemovedStatusSaveImmunityTags = null,
         bool onRemovedStatusUndispellable = false,
         bool onRemovedStatusConsumeAfterNormalTurn = false,
+        bool forcedWeaponConfusion = false,
+        int forcedWeaponConfusionActivationDamageDiceCount = 0,
+        int forcedWeaponConfusionActivationDamageDiceSides = 0,
+        int forcedWeaponConfusionActivationDamageMaxTriggers = 0,
+        bool grantsNonlethalDefeatEligibility = false,
         CombatSourceStatusGrantDefinition sourceStatusGrantOnHit = null,
         bool incomingAttackRollDisadvantage = false,
         bool lockFacing = false,
         bool consumeAfterNormalTurn = false,
         CombatStatusReapplicationPolicy statusReapplicationPolicy = CombatStatusReapplicationPolicy.Refresh,
         int healMaxHpPercent = 0,
+        int healWillpowerModifierCoefficient = 0,
+        int movePointCapacityDelta = 0,
+        IReadOnlyList<StringName> cleanseAllowedStatusIds = null,
+        int cleanseMaxStatusKinds = 0,
+        bool cleanseExactStatusIds = false,
+        bool healFatalDeadOnly = false,
+        IReadOnlyList<StringName> requiredTargetCreatureTypeTags = null,
         StringName mitigationBypassRequiredTraitId = default,
         StringName requiredActualHpLossDamageTag = default,
         StringName dispelRequiredSaveTag = default,
+        StringName dispelRequiredStatusId = default,
         IReadOnlyList<CombatAdditionalStatusApplicationDefinition> additionalStatusApplications = null,
         bool selfSaveBeforeTimelineTick = false
     )
@@ -1684,6 +1702,8 @@ public sealed class CombatEffectDefinition
         SourceBoundWeaponBonusDamageDiceBonus = sourceBoundWeaponBonusDamageDiceBonus;
         ChargeTrapImmunityMinSkillLevel = chargeTrapImmunityMinSkillLevel;
         SaveDc = saveDc;
+        SaveDcLevel11 = saveDcLevel11;
+        SaveDcLevel17 = saveDcLevel17;
         SaveDcBonus = saveDcBonus;
         SaveDcMode = saveDcMode;
         SaveDcSourceAbility = saveDcSourceAbility;
@@ -1707,6 +1727,13 @@ public sealed class CombatEffectDefinition
         HealToHpPercentFloor = healToHpPercentFloor;
         HealMissingHpPercent = healMissingHpPercent;
         HealMaxHpPercent = healMaxHpPercent;
+        HealWillpowerModifierCoefficient = healWillpowerModifierCoefficient;
+        MovePointCapacityDelta = movePointCapacityDelta;
+        CleanseAllowedStatusIds = SkillDefinitionCollectionFreeze.List(cleanseAllowedStatusIds);
+        CleanseMaxStatusKinds = cleanseMaxStatusKinds;
+        CleanseExactStatusIds = cleanseExactStatusIds;
+        HealFatalDeadOnly = healFatalDeadOnly;
+        RequiredTargetCreatureTypeTags = SkillDefinitionCollectionFreeze.List(requiredTargetCreatureTypeTags);
         SelfSaveBeforeTimelineTick = selfSaveBeforeTimelineTick;
         MaxAffectedTargets = maxAffectedTargets;
         ExcludeSource = excludeSource;
@@ -1720,6 +1747,7 @@ public sealed class CombatEffectDefinition
         JumpStrScale = jumpStrScale;
         JumpArcRatio = jumpArcRatio;
         JumpRangeMultiplier = jumpRangeMultiplier;
+        JumpMaxHeightDelta = jumpMaxHeightDelta;
         DiceSidesBase = diceSidesBase;
         DiceSidesPerConstitutionMod = diceSidesPerConstitutionMod;
         DiceSidesPerWillpowerMod = diceSidesPerWillpowerMod;
@@ -1775,6 +1803,7 @@ public sealed class CombatEffectDefinition
         DispelRequiredSaveTag = ProgressionDataUtils.to_string_name(
             dispelRequiredSaveTag
         );
+        DispelRequiredStatusId = ProgressionDataUtils.to_string_name(dispelRequiredStatusId);
         MaxStatusRemoved = maxStatusRemoved;
         MinHpAfterDamage = minHpAfterDamage;
         DeathPreventionPriority = deathPreventionPriority;
@@ -1819,11 +1848,21 @@ public sealed class CombatEffectDefinition
         StatusReapplicationPolicy = statusReapplicationPolicy;
         BreakOnPositiveDamage = breakOnPositiveDamage;
         OnRemovedStatusId = ProgressionDataUtils.to_string_name(onRemovedStatusId);
+        OnRemovedStatusDurationTu = onRemovedStatusDurationTu;
+        OnRemovedStatusNaturalExpireOnly = onRemovedStatusNaturalExpireOnly;
         OnRemovedStatusSaveImmunityTags = SkillDefinitionCollectionFreeze.List(
             onRemovedStatusSaveImmunityTags
         );
         OnRemovedStatusUndispellable = onRemovedStatusUndispellable;
         OnRemovedStatusConsumeAfterNormalTurn = onRemovedStatusConsumeAfterNormalTurn;
+        ForcedWeaponConfusion = forcedWeaponConfusion;
+        ForcedWeaponConfusionActivationDamageDiceCount =
+            forcedWeaponConfusionActivationDamageDiceCount;
+        ForcedWeaponConfusionActivationDamageDiceSides =
+            forcedWeaponConfusionActivationDamageDiceSides;
+        ForcedWeaponConfusionActivationDamageMaxTriggers =
+            forcedWeaponConfusionActivationDamageMaxTriggers;
+        GrantsNonlethalDefeatEligibility = grantsNonlethalDefeatEligibility;
         SourceStatusGrantOnHit = sourceStatusGrantOnHit;
         SaveBonus = saveBonus;
         ControlSaveBonus = controlSaveBonus;
@@ -1897,7 +1936,7 @@ public sealed class CombatEffectDefinition
     public int HpRatioThresholdPercent { get; }
     public StringName DamageCategory { get; }
     public StringName DrBypassTag { get; }
-    public int DiceCount { get; }
+    public int DiceCount { get; private set; }
     public int DiceSides { get; }
     public int DiceBonus { get; }
     public int BonusDamageDiceCount { get; }
@@ -1921,7 +1960,10 @@ public sealed class CombatEffectDefinition
     public int SourceBoundWeaponBonusDamageDiceSides { get; }
     public int SourceBoundWeaponBonusDamageDiceBonus { get; }
     public int ChargeTrapImmunityMinSkillLevel { get; }
-    public int SaveDc { get; }
+    public int SaveDc { get; private set; }
+    public int SaveDcLevel11 { get; }
+    public int SaveDcLevel17 { get; }
+    public int GetSaveDcForCharacterLevel(int level) => level >= 17 ? SaveDcLevel17 : level >= 11 ? SaveDcLevel11 : SaveDc;
     public int SaveDcBonus { get; }
     public StringName SaveDcMode { get; }
     public StringName SaveDcSourceAbility { get; }
@@ -1936,7 +1978,7 @@ public sealed class CombatEffectDefinition
     public int SoulFractureDurationTu { get; }
     public int HealMultiplierPercent { get; }
     public int ShieldGainMultiplierPercent { get; }
-    public int AppliedStatusDurationTu { get; }
+    public int AppliedStatusDurationTu { get; private set; }
     public int DurationTu { get; }
     public int TickIntervalTu { get; }
     public IReadOnlyList<StringName> EffectTags { get; }
@@ -1945,6 +1987,13 @@ public sealed class CombatEffectDefinition
     public int HealToHpPercentFloor { get; }
     public int HealMissingHpPercent { get; }
     public int HealMaxHpPercent { get; }
+    public int HealWillpowerModifierCoefficient { get; }
+    public int MovePointCapacityDelta { get; }
+    public IReadOnlyList<StringName> CleanseAllowedStatusIds { get; }
+    public int CleanseMaxStatusKinds { get; }
+    public bool CleanseExactStatusIds { get; }
+    public bool HealFatalDeadOnly { get; }
+    public IReadOnlyList<StringName> RequiredTargetCreatureTypeTags { get; }
     public bool SelfSaveBeforeTimelineTick { get; }
     public int MaxAffectedTargets { get; }
     public bool ExcludeSource { get; }
@@ -1958,6 +2007,7 @@ public sealed class CombatEffectDefinition
     public double JumpStrScale { get; }
     public double JumpArcRatio { get; }
     public int JumpRangeMultiplier { get; }
+    public int JumpMaxHeightDelta { get; }
     public int DiceSidesBase { get; }
     public int DiceSidesPerConstitutionMod { get; }
     public int DiceSidesPerWillpowerMod { get; }
@@ -2003,6 +2053,7 @@ public sealed class CombatEffectDefinition
     public bool RequireDamageApplied { get; }
     public StringName RequiredActualHpLossDamageTag { get; }
     public StringName DispelRequiredSaveTag { get; }
+    public StringName DispelRequiredStatusId { get; }
     public int MaxStatusRemoved { get; }
     public int MinHpAfterDamage { get; }
     public int DeathPreventionPriority { get; }
@@ -2048,9 +2099,16 @@ public sealed class CombatEffectDefinition
     public CombatStatusReapplicationPolicy StatusReapplicationPolicy { get; }
     public bool BreakOnPositiveDamage { get; }
     public StringName OnRemovedStatusId { get; }
+    public int OnRemovedStatusDurationTu { get; }
+    public bool OnRemovedStatusNaturalExpireOnly { get; }
     public IReadOnlyList<StringName> OnRemovedStatusSaveImmunityTags { get; }
     public bool OnRemovedStatusUndispellable { get; }
     public bool OnRemovedStatusConsumeAfterNormalTurn { get; }
+    public bool ForcedWeaponConfusion { get; }
+    public int ForcedWeaponConfusionActivationDamageDiceCount { get; }
+    public int ForcedWeaponConfusionActivationDamageDiceSides { get; }
+    public int ForcedWeaponConfusionActivationDamageMaxTriggers { get; }
+    public bool GrantsNonlethalDefeatEligibility { get; }
     public CombatSourceStatusGrantDefinition SourceStatusGrantOnHit { get; }
     public int SaveBonus { get; }
     public int ControlSaveBonus { get; }
@@ -2176,6 +2234,7 @@ public sealed class CombatEffectDefinition
             JumpStrScale,
             JumpArcRatio,
             JumpRangeMultiplier,
+            JumpMaxHeightDelta,
             DiceSidesBase,
             DiceSidesPerConstitutionMod,
             DiceSidesPerWillpowerMod,
@@ -2310,26 +2369,46 @@ public sealed class CombatEffectDefinition
             forcedMoveMaxTargetBodySize: ForcedMoveMaxTargetBodySize,
             saveFailureStatusOutcomes: SaveFailureStatusOutcomes,
             chainDamage: ChainDamage,
+            saveDcLevel11: SaveDcLevel11,
+            saveDcLevel17: SaveDcLevel17,
             saveDcBonus: SaveDcBonus,
             skipTurn: SkipTurn,
             lockFacing: LockFacing,
             consumeAfterNormalTurn: ConsumeAfterNormalTurn,
             statusReapplicationPolicy: StatusReapplicationPolicy,
             healMaxHpPercent: HealMaxHpPercent,
+            healWillpowerModifierCoefficient: HealWillpowerModifierCoefficient,
+            movePointCapacityDelta: MovePointCapacityDelta,
+            cleanseAllowedStatusIds: CleanseAllowedStatusIds,
+            cleanseMaxStatusKinds: CleanseMaxStatusKinds,
+            cleanseExactStatusIds: CleanseExactStatusIds,
+            healFatalDeadOnly: HealFatalDeadOnly,
+            requiredTargetCreatureTypeTags: RequiredTargetCreatureTypeTags,
             mitigationBypassRequiredTraitId: MitigationBypassRequiredTraitId,
             requiredActualHpLossDamageTag: RequiredActualHpLossDamageTag,
             dispelRequiredSaveTag: DispelRequiredSaveTag,
+            dispelRequiredStatusId: DispelRequiredStatusId,
             additionalStatusApplications: AdditionalStatusApplications,
             selfSaveBeforeTimelineTick: SelfSaveBeforeTimelineTick,
             breakOnPositiveDamage: BreakOnPositiveDamage,
             onRemovedStatusId: OnRemovedStatusId,
+            onRemovedStatusDurationTu: OnRemovedStatusDurationTu,
+            onRemovedStatusNaturalExpireOnly: OnRemovedStatusNaturalExpireOnly,
             onRemovedStatusSaveImmunityTags: OnRemovedStatusSaveImmunityTags,
             onRemovedStatusUndispellable: OnRemovedStatusUndispellable,
             onRemovedStatusConsumeAfterNormalTurn:
                 OnRemovedStatusConsumeAfterNormalTurn,
+            forcedWeaponConfusion: ForcedWeaponConfusion,
+            forcedWeaponConfusionActivationDamageDiceCount:
+                ForcedWeaponConfusionActivationDamageDiceCount,
+            forcedWeaponConfusionActivationDamageDiceSides:
+                ForcedWeaponConfusionActivationDamageDiceSides,
+            forcedWeaponConfusionActivationDamageMaxTriggers:
+                ForcedWeaponConfusionActivationDamageMaxTriggers,
+            grantsNonlethalDefeatEligibility: GrantsNonlethalDefeatEligibility,
             sourceStatusGrantOnHit: SourceStatusGrantOnHit,
             incomingAttackRollDisadvantage: IncomingAttackRollDisadvantage
-        );
+        ) { DamageNature = DamageNature, CommandLockCategory = CommandLockCategory, ResourceSiphon = ResourceSiphon, SpatialFormUpgrade = SpatialFormUpgrade };
     }
 
     internal CombatEffectDefinition WithWeaponDiceMultiplier(int multiplier) =>
@@ -2396,6 +2475,7 @@ public sealed class CombatEffectDefinition
             JumpStrScale,
             JumpArcRatio,
             JumpRangeMultiplier,
+            JumpMaxHeightDelta,
             DiceSidesBase,
             DiceSidesPerConstitutionMod,
             DiceSidesPerWillpowerMod,
@@ -2531,26 +2611,46 @@ public sealed class CombatEffectDefinition
             forcedMoveMaxTargetBodySize: ForcedMoveMaxTargetBodySize,
             saveFailureStatusOutcomes: SaveFailureStatusOutcomes,
             chainDamage: ChainDamage,
+            saveDcLevel11: SaveDcLevel11,
+            saveDcLevel17: SaveDcLevel17,
             saveDcBonus: SaveDcBonus,
             skipTurn: SkipTurn,
             lockFacing: LockFacing,
             consumeAfterNormalTurn: ConsumeAfterNormalTurn,
             statusReapplicationPolicy: StatusReapplicationPolicy,
             healMaxHpPercent: HealMaxHpPercent,
+            healWillpowerModifierCoefficient: HealWillpowerModifierCoefficient,
+            movePointCapacityDelta: MovePointCapacityDelta,
+            cleanseAllowedStatusIds: CleanseAllowedStatusIds,
+            cleanseMaxStatusKinds: CleanseMaxStatusKinds,
+            cleanseExactStatusIds: CleanseExactStatusIds,
+            healFatalDeadOnly: HealFatalDeadOnly,
+            requiredTargetCreatureTypeTags: RequiredTargetCreatureTypeTags,
             mitigationBypassRequiredTraitId: MitigationBypassRequiredTraitId,
             requiredActualHpLossDamageTag: RequiredActualHpLossDamageTag,
             dispelRequiredSaveTag: DispelRequiredSaveTag,
+            dispelRequiredStatusId: DispelRequiredStatusId,
             additionalStatusApplications: AdditionalStatusApplications,
             selfSaveBeforeTimelineTick: SelfSaveBeforeTimelineTick,
             breakOnPositiveDamage: BreakOnPositiveDamage,
             onRemovedStatusId: OnRemovedStatusId,
+            onRemovedStatusDurationTu: OnRemovedStatusDurationTu,
+            onRemovedStatusNaturalExpireOnly: OnRemovedStatusNaturalExpireOnly,
             onRemovedStatusSaveImmunityTags: OnRemovedStatusSaveImmunityTags,
             onRemovedStatusUndispellable: OnRemovedStatusUndispellable,
             onRemovedStatusConsumeAfterNormalTurn:
                 OnRemovedStatusConsumeAfterNormalTurn,
+            forcedWeaponConfusion: ForcedWeaponConfusion,
+            forcedWeaponConfusionActivationDamageDiceCount:
+                ForcedWeaponConfusionActivationDamageDiceCount,
+            forcedWeaponConfusionActivationDamageDiceSides:
+                ForcedWeaponConfusionActivationDamageDiceSides,
+            forcedWeaponConfusionActivationDamageMaxTriggers:
+                ForcedWeaponConfusionActivationDamageMaxTriggers,
+            grantsNonlethalDefeatEligibility: GrantsNonlethalDefeatEligibility,
             sourceStatusGrantOnHit: SourceStatusGrantOnHit,
             incomingAttackRollDisadvantage: IncomingAttackRollDisadvantage
-        );
+        ) { DamageNature = DamageNature, CommandLockCategory = CommandLockCategory, ResourceSiphon = ResourceSiphon, SpatialFormUpgrade = SpatialFormUpgrade };
     }
 
     internal static CombatEffectDefinition FromDiagnosticFixture(

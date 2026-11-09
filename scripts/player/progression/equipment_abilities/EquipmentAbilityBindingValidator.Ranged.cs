@@ -11,6 +11,8 @@ internal sealed partial class EquipmentAbilityBindingValidator
             bool valid = v != null && !string.IsNullOrWhiteSpace(v.modifier_id) && ids.Add(v.modifier_id)
                 && v.attack_roll_bonus >= 0 && v.attack_roll_bonus <= 20
                 && v.attack_range_bonus >= 0 && v.attack_range_bonus <= 20
+                && v.minimum_height_advantage >= 0 && v.minimum_height_advantage <= 13
+                && (v.minimum_height_advantage == 0 || v.attack_roll_bonus > 0)
                 && v.mark_damage_flat_bonus >= 0 && v.mark_damage_flat_bonus <= 100
                 && v.natural_d20_crit_threshold_reduction >= 0 && v.natural_d20_crit_threshold_reduction <= 4
                 && v.main_direct_damage_multiplier_percent >= 100 && v.main_direct_damage_multiplier_percent <= 500
@@ -27,7 +29,17 @@ internal sealed partial class EquipmentAbilityBindingValidator
                         && ValidRangedDice(v.focus_dice) && ValidRangedDice(v.enhanced_focus_dice)
                         && ValidRangedDice(v.scatter_dice) && ValidRangedDice(v.enhanced_scatter_dice)
                         && v.scatter_radius > 0 && v.scatter_radius <= 20
-                        && v.scatter_additional_target_limit > 0 && v.scatter_additional_target_limit <= 8));
+                        && v.scatter_additional_target_limit > 0 && v.scatter_additional_target_limit <= 8))
+                && ((v.burst_usage_key == "" && v.burst_usage_group_id == "" && v.burst_uses_per_battle == 0
+                        && v.burst_minimum_height_advantage == 0 && v.burst_weapon_dice_copies == 0
+                        && v.burst_bonus_dice == null && v.burst_damage_tag == "")
+                    || (!string.IsNullOrWhiteSpace(v.burst_usage_key) && !string.IsNullOrWhiteSpace(v.burst_usage_group_id)
+                        && v.burst_uses_per_battle > 0 && v.burst_uses_per_battle <= 100
+                        && v.burst_minimum_height_advantage > 0 && v.burst_minimum_height_advantage <= 13
+                        && v.burst_weapon_dice_copies > 0 && v.burst_weapon_dice_copies <= 8
+                        && ValidRangedDice(v.burst_bonus_dice) && KnownRangedDamageTag(v.burst_damage_tag)
+                        && v.volley_uses_per_battle == 0 && v.mark_duration_tu == 0
+                        && v.first_hit_bonus_dice == null && v.main_direct_damage_multiplier_percent == 100));
             if (!valid)
                 EquipmentAbilityContentRegistry.AddError(errors, "EQA_RANGED_MODIFIER_INVALID",
                     EquipmentAbilityContentRegistry.BindingPath(binding) + ".ranged_modifiers",

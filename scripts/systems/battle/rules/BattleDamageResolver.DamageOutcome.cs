@@ -21,7 +21,8 @@ public partial class BattleDamageResolver
         int MinHpAfterDamage,
         bool LowLuckBlackStarWedgeTriggered,
         DamageDiceEventSnapshot DamageDiceEvent,
-        IReadOnlyList<IncomingConversionPlan> IncomingConversions = null
+        IReadOnlyList<IncomingConversionPlan> IncomingConversions = null,
+        int PostSaveFloorLimitedReduction = 0
     )
     {
         public DamageOutcomeResult WithResolvedDamage(int resolvedDamage)
@@ -57,7 +58,8 @@ public partial class BattleDamageResolver
         IReadOnlyList<StringName> MitigationBypassDamageTags,
         IReadOnlyList<StringName> MitigationBypassTiers,
         string SourceKey = "",
-        StringName DamageSourceGroup = default
+        StringName DamageSourceGroup = default,
+        bool FixedSupplement = false
     );
 
     private static DicePoolRollResult FindEquipmentAbilityBonusDamageRoll(
@@ -128,6 +130,38 @@ public partial class BattleDamageResolver
         {
             return BuildInvalidDamageTagOutcome(sourceUnit, effectDefinition);
         }
+        if (
+            effectDefinition?.Power == 0
+            && _equipment_ability_damage_query
+                is IBattleEquipmentPreShieldSpellAbsorptionPort spellAbsorption
+            && spellAbsorption.TryConsumeStoredSpellRelease(
+                sourceUnit,
+                damageContext?.SkillId ?? new StringName(""),
+                damageContext?.BattleState,
+                out BattleStoredSpellRelease storedRelease
+            )
+        )
+        {
+            if (storedRelease.DamageTag != damageTag)
+                throw new InvalidOperationException(
+                    "stored spell release damage tag does not match its authored damage effect"
+                );
+            if (damageContext?.IsPreview != true)
+                damageContext?.DamageApplicationHookBatch?.AddChangedUnitId(
+                    sourceUnit.unit_id
+                );
+            return ResolveStoredSpellReleaseDamageOutcome(
+                sourceUnit,
+                targetUnit,
+                effectDefinition,
+                damageContext.WithDamageSourceFacts(
+                    damageContext.SourceFacts
+                        .WithDamageNature(DamageNatureKind.Magical)
+                        .ExcludingSpellAbsorption()
+                ),
+                storedRelease
+            );
+        }
         StringName rollMode = damageContext.DamageRollMode;
         IBattleEquipmentDamageQuery equipmentAbilityDamageQuery =
             _equipment_ability_damage_query;
@@ -160,6 +194,17 @@ public partial class BattleDamageResolver
             rollMode
         );
         bool criticalHit = damageContext.CriticalHit;
+        BattleEquipmentWeaponBurstPlan burst = _equipmentRangedRuntime?.PrepareWeaponBurst(
+            sourceUnit, targetUnit, effectDefinition, damageContext);
+        DicePoolRollResult burstWeaponRoll = DicePoolRollResult.Empty;
+        if (burst != null)
+        {
+            BattleWeaponDiceValues baseWeaponDice = GetCurrentWeaponDamageDice(sourceUnit);
+            int count = (int)Math.Min((long)Math.Max(baseWeaponDice.DiceCount, 0)
+                * Math.Max(effectDefinition.WeaponDiceMultiplier, 1) * burst.WeaponDiceCopies, int.MaxValue);
+            burstWeaponRoll = RollDicePool(count, baseWeaponDice.DiceSides, 0,
+                "equipment_burst_weapon_dice", rollMode);
+        }
         bool bonusConditionMet = HasBonusCondition(effectDefinition, sourceUnit, targetUnit);
         DicePoolRollResult nativeBonusDamageRoll =
             bonusConditionMet && !effectDefinition.BonusDamageSeparateEvent
@@ -215,6 +260,16 @@ public partial class BattleDamageResolver
             );
         extraEquipmentBonusRolls = FindExtraEquipmentAbilityBonusDamageRolls(
             equipmentBonusRolls, sequentialEquipment ? new StringName("") : damageTag);
+        if (burst?.BonusDice?.Terms.Count > 0)
+        {
+            var burstRolls = new List<EquipmentAbilityTaggedBonusDamageRoll>(extraEquipmentBonusRolls);
+            var term = burst.BonusDice.Terms[0];
+            burstRolls.Add(new EquipmentAbilityTaggedBonusDamageRoll(burst.DamageTag,
+                RollDicePool(term.DiceCount, term.DiceSides, 0, "equipment_burst_fixed_dice", rollMode),
+                false, Array.Empty<StringName>(), Array.Empty<StringName>(), burst.SourceKey,
+                new StringName("equipment_weapon_burst"), FixedSupplement: true));
+            extraEquipmentBonusRolls = burstRolls.AsReadOnly();
+        }
         DicePoolRollResult criticalDamageRoll =
             criticalHit && damageRoll.HasDice
                 ? RollDamageDice(
@@ -270,6 +325,7 @@ public partial class BattleDamageResolver
         int baseDamage =
             Math.Max(effectDefinition?.Power ?? 0, 0)
             + weaponRoll.TotalWithBonus
+            + burstWeaponRoll.Total
             + damageRoll.TotalWithBonus
             + bonusDamageRoll.TotalWithBonus
             + criticalWeaponRoll.Total
@@ -282,6 +338,7 @@ public partial class BattleDamageResolver
         int nativeBaseDamage =
             Math.Max(effectDefinition?.Power ?? 0, 0)
             + weaponRoll.TotalWithBonus
+            + burstWeaponRoll.Total
             + damageRoll.TotalWithBonus
             + nativeBonusDamageRoll.TotalWithBonus
             + criticalWeaponRoll.Total
@@ -396,6 +453,7 @@ public partial class BattleDamageResolver
             CriticalExtraDamageDice = criticalDamageRoll.ToDamageDiceRollDetail(),
             CriticalExtraBonusDamageDice = criticalBonusDamageRoll.ToDamageDiceRollDetail(),
             CriticalExtraWeaponDamageDice = criticalWeaponRoll.ToDamageDiceRollDetail(),
+            WeaponBurstDamageDice = burstWeaponRoll.ToDamageDiceRollDetail(),
             TraitExtraWeaponDamageDice = traitExtraWeaponRoll.ToDamageDiceRollDetail(),
             SourceBoundWeaponBonusSkillIds =
                 sourceBoundWeaponBonusRoll.SkillIds != null
@@ -444,7 +502,126 @@ public partial class BattleDamageResolver
             lowLuckBlackStarWedgeTriggered,
             damageDiceEventFlags.Snapshot,
             BuildIncomingConversionPlans(sourceUnit, targetUnit, effectDefinition, damageContext,
-                damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls)
+                damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls),
+            mitigation.EquipmentFloorLimitedReduction
+        );
+    }
+
+    private DamageOutcomeResult ResolveStoredSpellReleaseDamageOutcome(
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        CombatEffectDefinition effectDefinition,
+        DamageResolutionContext damageContext,
+        BattleStoredSpellRelease release
+    )
+    {
+        int rolledDamage = Math.Max(release.Damage, 0);
+        StringName damageTag = release.DamageTag;
+        BattleIncomingDamageConversionRollSnapshot conversionRolls =
+            CreateIncomingConversionRollSnapshot(
+                sourceUnit,
+                targetUnit,
+                damageContext,
+                damageTag,
+                rolledDamage
+            );
+        MitigationTierResolution tierResult = ResolveMitigationTierResult(
+            targetUnit,
+            damageTag,
+            effectDefinition?.MitigationBypassDamageTags,
+            effectDefinition?.MitigationBypassTiers,
+            damageContext?.BattleState,
+            sourceUnit,
+            damageContext,
+            effectDefinition,
+            conversionRolls
+        );
+        StringName tier = tierResult.Tier;
+        int tierAdjustedDamage = tier == MitigationTierImmune
+            ? 0
+            : tier == MitigationTierHalf
+                ? rolledDamage / 2
+                : rolledDamage;
+        FixedMitigationResult mitigation = BuildFixedMitigation(
+            sourceUnit,
+            targetUnit,
+            effectDefinition,
+            damageTag,
+            damageContext,
+            conversionRolls
+        );
+        FixedMitigationResult conversionMitigation = CopyConversionMitigation(mitigation);
+        int conversionGuardIgnoreBudget = HasStatusEffect(
+            targetUnit,
+            StatusBlackStarBrandEliteGuardWindow
+        )
+            ? BlackStarBrandGuardIgnoreFlat
+            : 0;
+        ApplyBlackStarBrandGuardIgnore(mitigation, targetUnit);
+        bool lowLuckTriggered = ApplyLowLuckBlackStarWedgeGuardIgnore(
+            mitigation,
+            sourceUnit
+        );
+        conversionMitigation.GuardIgnoreApplied = conversionGuardIgnoreBudget
+            + (lowLuckTriggered ? LowLuckRelicRules.BlackStarWedgeGuardIgnoreFlat : 0);
+        TrimFixedMitigationSources(mitigation);
+        int resolvedDamage = Math.Max(
+            tierAdjustedDamage - mitigation.Total,
+            ResolveFixedMitigationDamageFloor(tierAdjustedDamage, mitigation)
+        );
+        DamageEventResult result = new()
+        {
+            DamageTag = damageTag,
+            MitigationTier = AttackEffectResolutionResultReader.ParseMitigationTier(tier),
+            MitigationSources = tierResult.Sources,
+            ImmunityRecoveryTiers = tierResult.ImmunityRecoveryTiers,
+            BaseDamage = rolledDamage,
+            CriticalHit = false,
+            OffenseMultiplier = 1.0,
+            RolledDamage = rolledDamage,
+            TierAdjustedDamage = tierAdjustedDamage,
+            ResolvedDamage = resolvedDamage,
+            BuffReduction = mitigation.BuffReduction,
+            StanceReduction = mitigation.StanceReduction,
+            PassiveReduction = mitigation.PassiveReduction,
+            ContentDr = mitigation.ContentDr,
+            GuardBlock = mitigation.GuardBlock,
+            GuardIgnoreApplied = mitigation.GuardIgnoreApplied,
+            FixedMitigationSourceLabels = mitigation.SourceLabels(),
+            FixedMitigationTotal = mitigation.Total,
+            FullyAbsorbedByMitigation = resolvedDamage <= 0
+                && tier != MitigationTierImmune
+                && tierAdjustedDamage > 0,
+            LowLuckBlackStarWedgeTriggered = lowLuckTriggered,
+            TraitTriggerResults = Array.Empty<TraitTriggerEventResult>(),
+            SourceBoundWeaponBonusSkillIds = Array.Empty<StringName>(),
+        };
+        return new DamageOutcomeResult(
+            result,
+            false,
+            "",
+            "",
+            "stored_spell_release",
+            damageTag,
+            resolvedDamage,
+            false,
+            false,
+            100.0,
+            0,
+            lowLuckTriggered,
+            DamageDiceEventSnapshot.Empty,
+            BuildIncomingConversionPlans(
+                sourceUnit,
+                targetUnit,
+                effectDefinition,
+                damageContext,
+                damageTag,
+                rolledDamage,
+                tierResult,
+                conversionMitigation,
+                conversionRolls
+            ),
+            mitigation.EquipmentFloorLimitedReduction
         );
     }
 
@@ -651,7 +828,8 @@ public partial class BattleDamageResolver
             damageDiceEventFlags.Snapshot,
             BuildIncomingConversionPlans(sourceUnit, targetUnit, effectDefinition, damageContext,
                 damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls,
-                mitigationBypassDamageTags, mitigationBypassTiers)
+                mitigationBypassDamageTags, mitigationBypassTiers),
+            mitigation.EquipmentFloorLimitedReduction
         );
     }
 
@@ -872,7 +1050,8 @@ public partial class BattleDamageResolver
             lowLuckBlackStarWedgeTriggered,
             diceSnapshot,
             BuildIncomingConversionPlans(sourceUnit, targetUnit, effectDefinition, damageContext,
-                damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls)
+                damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls),
+            mitigation.EquipmentFloorLimitedReduction
         );
         return true;
     }
@@ -898,12 +1077,13 @@ public partial class BattleDamageResolver
         DamageResolutionContext bonusDamageContext =
             (damageContext ?? DamageResolutionContext.Empty())
                 .WithDamageOriginKind(BattleDamageOriginKind.EquipmentBonus);
+        if (taggedRoll.FixedSupplement)
+            bonusDamageContext = bonusDamageContext.WithDamageMultiplierPolicy(
+                BattleDamageMultiplierPolicy.FixedEquipmentSupplement);
         int baseDamage = bonusDamageRoll.TotalWithBonus;
-        double offenseMultiplier = BuildOffenseMultiplier(
-            sourceUnit,
-            targetUnit,
-            effectDefinition
-        );
+        double offenseMultiplier = taggedRoll.FixedSupplement
+            ? BuildOffenseMultiplier(sourceUnit, targetUnit, effectDefinition, bonusDamageContext)
+            : BuildOffenseMultiplier(sourceUnit, targetUnit, effectDefinition);
         int rolledDamage = Math.Max(RoundToInt(baseDamage * offenseMultiplier), 0);
         var conversionRolls = CreateIncomingConversionRollSnapshot(
             sourceUnit, targetUnit, bonusDamageContext, damageTag, rolledDamage);
@@ -1022,7 +1202,8 @@ public partial class BattleDamageResolver
             damageDiceEventFlags.Snapshot,
             BuildIncomingConversionPlans(sourceUnit, targetUnit, effectDefinition, bonusDamageContext,
                 damageTag, rolledDamage, mitigationTierResult, conversionMitigation, conversionRolls,
-                taggedRoll.MitigationBypassDamageTags, taggedRoll.MitigationBypassTiers)
+                taggedRoll.MitigationBypassDamageTags, taggedRoll.MitigationBypassTiers),
+            mitigation.EquipmentFloorLimitedReduction
         );
     }
 }

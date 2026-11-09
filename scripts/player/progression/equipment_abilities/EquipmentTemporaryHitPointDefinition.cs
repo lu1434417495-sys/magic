@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-public enum EquipmentTemporaryHitPointTriggerKind { DamageThreshold, GrantedAction }
+public enum EquipmentTemporaryHitPointTriggerKind { DamageThreshold, GrantedAction, FatalIntercept }
 
 public sealed class EquipmentTemporaryHitPointDefinition
 {
@@ -10,6 +10,8 @@ public sealed class EquipmentTemporaryHitPointDefinition
     public EquipmentTemporaryHitPointTriggerKind Trigger { get; init; }
     public int Radius { get; init; }
     public int MaxTargets { get; init; }
+    public bool IncludeSourceFirst { get; init; }
+    public bool SourceBound { get; init; }
     public int ThresholdPercent { get; init; }
     public bool TriggerSelfOnly { get; init; }
     public int TargetMaxHpPercent { get; init; }
@@ -22,6 +24,8 @@ public sealed class EquipmentTemporaryHitPointDefinition
     public StringName ReplacementGroupId { get; init; } = "";
     public int Priority { get; init; }
     public StringName GrantedActionId { get; init; } = "";
+    public bool GrantedSelectedTarget { get; init; }
+    public StringName FatalInterceptId { get; init; } = "";
     public StringName UsageKey { get; init; } = "";
     public EquipmentAbilityUsagePeriodKind UsagePeriod { get; init; }
     public int MaxUses { get; init; }

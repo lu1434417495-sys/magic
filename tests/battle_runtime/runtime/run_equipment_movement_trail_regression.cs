@@ -362,6 +362,8 @@ public partial class run_equipment_movement_trail_regression : LifecycleTestScen
                 isAlive: true
             );
             unit.attribute_snapshot.SetValue(AttributeService.HP_MAX, 100);
+            // Equipment temporal reconciliation clamps current move points to capacity.
+            unit.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 8);
             unit.SetAnchorCoord(coord);
             return unit;
         }

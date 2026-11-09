@@ -18,9 +18,21 @@ internal sealed class EquipmentAbilityContentPackImportModel
 
 internal sealed class EquipmentAbilityBindingImportModel
 {
+    internal IReadOnlyList<EquipmentBattleResourceProfileImportModel> battle_resource_profiles { get; init; } = Array.Empty<EquipmentBattleResourceProfileImportModel>();
+    internal IReadOnlyList<EquipmentNormalWeaponHitBonusImportModel> normal_weapon_hit_bonuses { get; init; } = Array.Empty<EquipmentNormalWeaponHitBonusImportModel>();
+    internal IReadOnlyList<EquipmentHuntProfileImportModel> hunt_profiles { get; init; } = Array.Empty<EquipmentHuntProfileImportModel>();
+    internal IReadOnlyList<EquipmentIlluminationAuraImportModel> illumination_auras { get; init; } = Array.Empty<EquipmentIlluminationAuraImportModel>();
     internal IReadOnlyList<EquipmentRetaliationImportModel> retaliations { get; init; } = Array.Empty<EquipmentRetaliationImportModel>();
+    internal IReadOnlyList<EquipmentAttackAttemptRetaliationImportModel> attack_attempt_retaliations { get; init; } = Array.Empty<EquipmentAttackAttemptRetaliationImportModel>();
     internal IReadOnlyList<EquipmentImmunityRecoveryImportModel> immunity_recoveries { get; init; } = Array.Empty<EquipmentImmunityRecoveryImportModel>();
     internal IReadOnlyList<EquipmentMovingAreaImportModel> moving_areas { get; init; } = Array.Empty<EquipmentMovingAreaImportModel>();
+    internal IReadOnlyList<EquipmentSpatialProfileImportModel> spatial_profiles { get; init; } = Array.Empty<EquipmentSpatialProfileImportModel>();
+    internal IReadOnlyList<EquipmentGrantedResourceRecoveryImportModel> granted_resource_recoveries { get; init; } = Array.Empty<EquipmentGrantedResourceRecoveryImportModel>();
+    internal IReadOnlyList<EquipmentTemporarySkillProfileImportModel> temporary_skill_profiles { get; init; } = Array.Empty<EquipmentTemporarySkillProfileImportModel>();
+    internal IReadOnlyList<EquipmentMindReadProfileImportModel> mind_read_profiles { get; init; } = Array.Empty<EquipmentMindReadProfileImportModel>();
+    internal IReadOnlyList<EquipmentSpellAbsorptionProfileImportModel> spell_absorption_profiles { get; init; } = Array.Empty<EquipmentSpellAbsorptionProfileImportModel>();
+    internal IReadOnlyList<EquipmentPredeterminedRollProfileImportModel> predetermined_roll_profiles { get; init; } =
+        Array.Empty<EquipmentPredeterminedRollProfileImportModel>();
     internal string binding_id { get; init; } = "";
     internal string trait_id { get; init; } = "";
     internal string override_mode { get; init; } = "";
@@ -28,6 +40,7 @@ internal sealed class EquipmentAbilityBindingImportModel
     internal IReadOnlyList<string> allowed_source_kinds { get; init; } = Array.Empty<string>();
     internal IReadOnlyList<string> required_trait_categories { get; init; } = Array.Empty<string>();
     internal IReadOnlyList<string> required_effective_trait_ids { get; init; } = Array.Empty<string>();
+    internal IReadOnlyList<string> excluded_effective_trait_ids { get; init; } = Array.Empty<string>();
     internal IReadOnlyList<string> required_item_tags { get; init; } = Array.Empty<string>();
     internal IReadOnlyList<string> supported_equipment_type_ids { get; init; } = Array.Empty<string>();
     internal string activation_status_id { get; init; } = "";
@@ -161,8 +174,11 @@ internal sealed class EquipmentAbilityActionImportModel
 
 internal sealed class AddDamageDiceActionPayloadImportModel : IEquipmentAbilityActionPayloadImportModel
 {
+    internal int target_radius { get; init; }
+    internal bool require_target_line_of_sight { get; init; }
     internal string required_target_status_at_command_start { get; init; } = "";
     internal bool require_active_command { get; init; }
+    internal bool require_primary_attack_segment { get; init; }
     internal string damage_source_group { get; init; } = "";
 
     internal EquipmentAbilityAmbushImportModel? ambush { get; init; }
@@ -302,6 +318,7 @@ internal sealed class ApplyStatusActionPayloadImportModel : IEquipmentAbilityAct
     internal int attack_roll_penalty { get; init; }
     internal int attack_roll_bonus { get; init; }
     internal int save_bonus { get; init; }
+    internal IReadOnlyDictionary<string, int> save_bonus_by_tag { get; init; } = new Dictionary<string, int>();
     internal int armor_class_bonus_per_stack { get; init; }
     internal int source_bound_attack_roll_penalty { get; init; }
     internal int source_bound_attack_roll_penalty_min_stacks { get; init; } = 1;
@@ -392,6 +409,8 @@ internal sealed class TriggerSkillActionPayloadImportModel : IEquipmentAbilityAc
 
 internal sealed class SummonUnitsActionPayloadImportModel : IEquipmentAbilityActionPayloadImportModel
 {
+    internal EquipmentSummonLevelScalingImportModel? level_scaling { get; init; }
+    internal EquipmentRitualProfileImportModel? ritual_profile { get; init; }
     internal string anchor_selector { get; init; } = "";
     internal string state_key { get; init; } = "";
     internal DiceExpressionImportModel count_dice { get; init; } = null!;
@@ -525,6 +544,7 @@ internal sealed class EquipmentWeaponProfileOverlayImportModel
     internal EquipmentWeaponDiceOverlayImportModel one_handed_dice_overlay { get; init; } = null!;
     internal EquipmentWeaponDiceOverlayImportModel two_handed_dice_overlay { get; init; } = null!;
     internal string physical_damage_tag_override { get; init; } = "";
+    internal string material_override { get; init; } = "";
     internal string grip_override { get; init; } = "";
     internal bool uses_two_hands_override { get; init; }
     internal bool is_versatile_override { get; init; }
@@ -575,6 +595,7 @@ internal sealed class EquipmentMitigationAuraImportModel
     internal string damage_tag { get; init; } = "";
     internal string mitigation_tier { get; init; } = "";
     internal string label { get; init; } = "";
+    internal bool require_line_of_sight { get; init; }
 }
 
 internal sealed class EquipmentMovementCostAuraImportModel
@@ -632,6 +653,8 @@ internal sealed class EquipmentAbilityStateSchemaImportModel
 
 internal sealed class EquipmentGrantedActionImportModel
 {
+    internal int first_use_ap_discount { get; init; }
+    internal string usage_owner_kind { get; init; } = "equipment_instance";
     internal string granted_action_id { get; init; } = "";
     internal string granted_kind { get; init; } = "";
     internal string skill_id { get; init; } = "";
@@ -719,6 +742,7 @@ internal sealed class ApplyEdgeFeatureActionPayloadImportModel : IEquipmentAbili
     internal int render_layers { get; init; }
     internal bool blocks_move { get; init; }
     internal bool blocks_occupancy { get; init; }
+    internal bool phase_passable { get; init; }
     internal bool blocks_los { get; init; }
     internal string interaction_kind { get; init; } = "";
     internal string state_tag { get; init; } = "";

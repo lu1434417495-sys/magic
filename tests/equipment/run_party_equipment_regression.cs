@@ -981,6 +981,8 @@ public partial class run_party_equipment_regression : LifecycleTestSceneTree
         _test.True(bronzeSword.WeaponProfile != null, "bronze_sword should have weapon_profile.");
         _test.Eq(bronzeSword.GetWeaponAttackRange(), 1, "weapon_profile should provide attack range.");
         AssertStringNameEq(bronzeSword.GetWeaponPhysicalDamageTag(), "physical_pierce", "weapon_profile should provide damage tag.");
+        _test.Eq(bronzeSword.WeaponProfile.DamageNature, DamageNatureKind.Nonmagical,
+            "ordinary bronze_sword should declare nonmagical damage nature.");
 
         PartyState partyState = BuildPartyWithMember("hero", "Hero", 8);
         PartyWarehouseService warehouseService = BuildWarehouseService(partyState, itemDefs);

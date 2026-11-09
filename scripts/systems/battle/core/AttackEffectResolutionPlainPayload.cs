@@ -117,6 +117,10 @@ internal static class AttackEffectResolutionPlainPayload
             ["damage_source_group"] = value.DamageSourceGroup?.ToString() ?? "",
             ["converted_type_resolved_damage"] = value.ConvertedTypeResolvedDamage,
             ["equipment_absorbed_hp_damage"] = value.EquipmentAbsorbedHpDamage,
+            ["pre_shield_absorbed_damage"] = value.PreShieldAbsorbedDamage,
+            ["resource_transfer_kind"] = value.ResourceTransferKind?.ToString() ?? "",
+            ["resource_drained"] = value.ResourceDrained,
+            ["resource_restored"] = value.ResourceRestored,
             ["parent_damage_package_id"] = value.ParentDamagePackageId,
             ["damage_packet_root"] = value.DamagePacketId.RootBoundaryId,
             ["damage_packet_action"] = value.DamagePacketId.AttackActionId,
@@ -206,6 +210,7 @@ internal static class AttackEffectResolutionPlainPayload
         AppendDice(payload, "damage_dice", value.DamageDice, includeBonus: true);
         AppendDice(payload, "bonus_damage_dice", value.BonusDamageDice, includeBonus: true);
         AppendDice(payload, "weapon_damage_dice", value.WeaponDamageDice, includeBonus: true);
+        AppendDice(payload, "weapon_burst_damage_dice", value.WeaponBurstDamageDice, includeBonus: false);
         AppendDice(
             payload,
             "critical_extra_damage_dice",

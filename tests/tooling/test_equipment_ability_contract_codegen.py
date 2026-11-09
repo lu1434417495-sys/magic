@@ -1,4 +1,4 @@
-"""EA-G01..G04 of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation_test_cases.md.
+"""EA-G01..G04 of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation-test-cases.md.
 
 Every destructive case runs against a temporary repository root created by the test; the real
 repository is only read (its manifest check, project files and CI workflow).

@@ -15,8 +15,12 @@ internal interface IBattleCommandPreviewRuntimePort
     void EnsureSidecarsReady();
 
     BattleState GetBattleState();
+    BattleBonusStepPathPreview PreviewBonusStepPath(BattleUnitState actor, IReadOnlyList<Vector2I> path) => null;
 
     void PreviewCancelCast(BattleCommand command, BattlePreview preview);
+    void PreviewPredeterminedRoll(BattleCommand command, BattlePreview preview);
+    bool IsTemporarySkillPreparationCommand(BattleCommand command);
+    void PreviewTemporarySkillPreparation(BattleCommand command, BattlePreview preview);
 
     void PreviewObjectiveInteraction(
         BattleUnitReadView activeUnit,

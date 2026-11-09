@@ -125,6 +125,18 @@ public class BattleHitResolver : IDisposable
         );
         var stageChecks = new List<AttackCheckInput>();
         var stages = new List<AttackPreviewStage>();
+        BattlePredeterminedRollPreparation preparedAttack = BattlePredeterminedRollRules.Peek(
+            battle_state, active_unit, PredeterminedCheckKind.Attack);
+        BattleDetachedPreviewState spentPreview = preparedAttack != null
+            ? BattleDetachedPreviewState.Create(battle_state, active_unit, target_unit) : null;
+        if (spentPreview != null)
+        {
+            BattlePredeterminedRollRules.TryConsume(spentPreview.State,
+                spentPreview.GetUnit(active_unit.unit_id), PredeterminedCheckKind.Attack, out var consumed);
+            BattlePredeterminedRollRules.Complete(spentPreview.State, consumed);
+        }
+        double pendingWeight = preparedAttack != null ? 1.0 : 0.0;
+        double spentWeight = preparedAttack != null ? 0.0 : 1.0;
         int stageReachProbabilityBasisPoints = 10000;
         int expectedDamageBasisPoints = 0;
         int potentialDamageBasisPoints = 0;
@@ -147,6 +159,16 @@ public class BattleHitResolver : IDisposable
                     active_unit.GetKnownSkillLevelTyped(skill_definition.SkillId),
                     true
                 );
+            if (spentPreview != null)
+            {
+                AttackCheckInput ordinary = BuildFateAwareRepeatAttackStageHitCheck(spentPreview.State,
+                    spentPreview.GetUnit(active_unit.unit_id), spentPreview.GetUnit(target_unit.unit_id),
+                    skill_definition, repeat_attack_effect, stageIndex);
+                attackCheck = BlendPredeterminedSequenceCheck(battle_state, active_unit, target_unit,
+                    preparedAttack, attackCheck, ordinary, stageSpec.stop_on_miss, stageIndex,
+                    ref pendingWeight, ref spentWeight);
+                stageSuccessRate = attackCheck.SuccessRatePercent;
+            }
             stageChecks.Add(attackCheck);
             stages.Add(
                 new AttackPreviewStage(
@@ -490,11 +512,17 @@ public class BattleHitResolver : IDisposable
             AttributeService.ToStringName(AttributeIdKind.ArmorClass),
             0
         );
-        targetArmorClass = (int)Math.Min(
-            (long)targetArmorClass + (defense_adjustment?.ArmorClassBonus ?? 0),
+        targetArmorClass = (int)Math.Clamp(
+            (long)targetArmorClass
+                + (defense_adjustment?.ArmorClassBonus ?? 0)
+                - (defense_adjustment?.ArmorClassPenalty ?? 0),
+            int.MinValue,
             int.MaxValue
         );
         targetArmorClass -= GetArmorBreakPenalty(target_unit);
+        // A fixed, refreshing armor debuff; independent sources never stack it.
+        foreach (BattleStatusReadView status in target_unit.StatusEffects())
+            if (status.StatusId == "armor_weakened" && status.Stacks > 0) { targetArmorClass--; break; }
         targetArmorClass = _apply_attack_defense_adjustment(
             targetArmorClass,
             target_unit,
@@ -936,6 +964,7 @@ public class BattleHitResolver : IDisposable
             return metadata;
         }
 
+
         if (critGateDie > NATURAL_HIT_ROLL)
         {
             int critGateRoll = _roll_attack_die(
@@ -952,6 +981,46 @@ public class BattleHitResolver : IDisposable
                 metadata.CriticalHit = true;
                 return metadata;
             }
+        }
+
+        if (!forceHitAllowCrit && BattlePredeterminedRollRules.TryConsume(
+            attack_context.BattleState, source_unit, PredeterminedCheckKind.Attack, out var predetermined))
+        {
+            metadata.HitRoll = predetermined.NaturalRoll;
+            metadata.IsAdvantage = false;
+            metadata.IsDisadvantage = false;
+            metadata.TerrainAttackDisadvantage = null;
+            metadata.IncomingDisadvantageStatusId = "";
+            if (predetermined.NaturalRoll <= metadata.FumbleLowEnd)
+            {
+                if (_try_apply_reverse_fate_amulet(source_unit))
+                {
+                    metadata.AttackResolution = ATTACK_RESOLUTION_MISS;
+                    metadata.OrdinaryMiss = true;
+                    metadata.ReverseFateDowngraded = true;
+                }
+                else
+                {
+                    metadata.AttackResolution = ATTACK_RESOLUTION_CRITICAL_FAIL;
+                    metadata.CriticalFail = true;
+                }
+            }
+            else if (BattleFateAttackRules.IsHighThreatCritRoll(predetermined.NaturalRoll,
+                critLocked, critGateDie, metadata.CritThreshold))
+            {
+                metadata.AttackResolution = ATTACK_RESOLUTION_CRITICAL_HIT;
+                metadata.AttackSuccess = true;
+                metadata.CriticalHit = true;
+            }
+            else if (BattleFateAttackRules.DoesAttackRollHit(predetermined.NaturalRoll, attack_check))
+            {
+                metadata.CriticalHit = attack_check.ForceCriticalOnHit && !critLocked;
+                metadata.AttackResolution = metadata.CriticalHit ? ATTACK_RESOLUTION_CRITICAL_HIT : ATTACK_RESOLUTION_HIT;
+                metadata.AttackSuccess = true;
+            }
+            else metadata.OrdinaryMiss = true;
+            BattlePredeterminedRollRules.Complete(attack_context.BattleState, predetermined);
+            return metadata;
         }
 
         int hitRoll = _roll_attack_die(
@@ -1606,7 +1675,22 @@ public class BattleHitResolver : IDisposable
                 faithLuckBonus
             );
         int fumbleLowEnd = FateAttackFormula.CalcFumbleLowEnd(effectiveLuck);
-        bool critLocked = BattleFateAttackRules.IsAttackCritLocked(active_unit);
+        bool critLocked = attack_check.CritLocked || BattleFateAttackRules.IsAttackCritLocked(active_unit);
+        var predetermined = BattlePredeterminedRollRules.Peek(battle_state,
+            battle_state.GetUnit(active_unit.UnitId), PredeterminedCheckKind.Attack);
+        if (predetermined != null && !attack_check.ForceHitNoCrit)
+        {
+            double gateProbability = PredeterminedGateSuccessProbability(battle_state, active_unit,
+                target_unit, attack_check);
+            bool naturalSuccess = _is_d20_attack_success_roll(predetermined.NaturalRoll, attack_check,
+                critLocked, critGateDie, critThreshold, fumbleLowEnd);
+            int rate = Math.Clamp((int)Math.Round(100 * (gateProbability + (1 - gateProbability) * (naturalSuccess ? 1 : 0))), 0, 100);
+            return CopyAttackCheck(attack_check, hitRatePercent: rate, successRatePercent: rate,
+                baseHitRatePercent: baseHitRatePercent, isDisadvantage: false, isAdvantage: false,
+                critGateDie: critGateDie, critThreshold: critThreshold, fumbleLowEnd: fumbleLowEnd,
+                effectiveLuck: effectiveLuck, critLocked: critLocked,
+                previewText: $"{rate}%（固定自然骰 {predetermined.NaturalRoll}；{_format_required_roll_text(attack_check.RequiredRoll)}；重掷锁定）");
+        }
         int successRatePercent = _compute_fate_attack_success_rate_percent(
             attack_check,
             critLocked,
@@ -1633,6 +1717,46 @@ public class BattleHitResolver : IDisposable
             resolvedCheck,
             previewText: FormatFateAwareAttackCheckPreview(resolvedCheck)
         );
+    }
+
+    internal AttackCheckInput BlendPredeterminedSequenceCheck(BattleState state, BattleUnitReadView source,
+        BattleUnitReadView target, BattlePredeterminedRollPreparation preparation, AttackCheckInput fixedCheck,
+        AttackCheckInput ordinary, bool stopOnMiss, int stageIndex, ref double pendingWeight, ref double spentWeight)
+    {
+        double totalWeight = pendingWeight + spentWeight;
+        double combined = totalWeight <= 0 ? 0 :
+            (pendingWeight * fixedCheck.SuccessRatePercent + spentWeight * ordinary.SuccessRatePercent) / totalWeight;
+        int success = Math.Clamp((int)Math.Round(combined), 0, 100);
+        AttackCheckInput result = CopyAttackCheck(fixedCheck, hitRatePercent: success, successRatePercent: success,
+            previewText: stageIndex == 0 ? fixedCheck.PreviewText :
+                $"{success}%（预兆尚存概率 {(totalWeight <= 0 ? 0 : (int)Math.Round(pendingWeight / totalWeight * 100))}%；{_format_required_roll_text(fixedCheck.RequiredRoll)}）");
+        if (fixedCheck.Invalid || fixedCheck.ForceHitNoCrit) return result;
+        double gate = PredeterminedGateSuccessProbability(state, source, target, ordinary);
+        bool fixedHit = _is_d20_attack_success_roll(preparation.NaturalRoll, ordinary,
+            ordinary.CritLocked, ordinary.CritGateDie, ordinary.CritThreshold, ordinary.FumbleLowEnd);
+        double newlySpent = pendingWeight * (1.0 - gate);
+        if (stopOnMiss)
+        {
+            newlySpent *= fixedHit ? 1 : 0;
+            spentWeight *= ordinary.SuccessRatePercent / 100.0;
+        }
+        spentWeight += newlySpent;
+        pendingWeight *= gate;
+        return result;
+    }
+
+    private double PredeterminedGateSuccessProbability(BattleState state, BattleUnitReadView source,
+        BattleUnitReadView target, AttackCheckInput check)
+    {
+        bool disadvantage = check.HasNonTerrainDisadvantage || check.TerrainAttackDisadvantage?.IsValid == true
+            || state.IsAttackDisadvantage(source, target);
+        disadvantage |= BattleIncomingAttackDisadvantageRules.ResolveContributingStatus(target, check, disadvantage) != new StringName("");
+        bool advantage = check.IsAdvantage;
+        NormalizeAdvantageState(ref disadvantage, ref advantage);
+        int die = FateAttackFormula.CalcCritGateDieSize(_get_effective_luck(source), disadvantage);
+        if (die <= NATURAL_HIT_ROLL || check.CritLocked || BattleFateAttackRules.IsAttackCritLocked(source)) return 0;
+        double probability = 1.0 / die;
+        return disadvantage ? probability * probability : advantage ? 1 - (1 - probability) * (1 - probability) : probability;
     }
 
     internal string FormatFateAwareAttackCheckPreview(AttackCheckInput attack_check)

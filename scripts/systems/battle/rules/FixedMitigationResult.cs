@@ -9,6 +9,7 @@ internal sealed class FixedMitigationResult
     public int ContentDr { get; set; }
     public int GuardBlock { get; set; }
     public int EquipmentReduction { get; set; }
+    public int EquipmentFloorLimitedReduction { get; set; }
     public int GuardIgnoreApplied { get; set; }
     public bool LowLuckBlackStarWedgeTriggered { get; set; }
     public List<MitigationSourceResult> Sources { get; } = new();
@@ -19,7 +20,7 @@ internal sealed class FixedMitigationResult
         + Math.Max(PassiveReduction, 0)
         + Math.Max(ContentDr, 0)
         + Math.Max(GuardBlock, 0)
-        + Math.Max(EquipmentReduction, 0);
+        + Math.Max(EquipmentReduction - EquipmentFloorLimitedReduction, 0);
 
     public string[] SourceLabels()
     {

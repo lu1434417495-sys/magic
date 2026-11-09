@@ -109,6 +109,8 @@ internal sealed class EquipmentTemporalProfileJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class EquipmentExplorationModifierJsonDto
 {
+    [JsonPropertyName("required_target_creature_tag")]
+    public string RequiredTargetCreatureTag { get; init; } = "";
     [JsonPropertyName("modifier_id")]
     public string ModifierId { get; init; } = "";
     [JsonPropertyName("kind")]
@@ -130,6 +132,8 @@ internal sealed class EquipmentSaveModifierJsonDto
     public string ModifierId { get; init; } = "";
     [JsonPropertyName("required_damage_tags")]
     public IReadOnlyList<string> RequiredDamageTags { get; init; } = Array.Empty<string>();
+    [JsonPropertyName("required_save_tags")]
+    public IReadOnlyList<string> RequiredSaveTags { get; init; } = Array.Empty<string>();
     [JsonPropertyName("source_team_filter")]
     public string SourceTeamFilter { get; init; } = "";
     [JsonPropertyName("grant_advantage")]

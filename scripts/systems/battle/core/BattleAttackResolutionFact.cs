@@ -11,7 +11,9 @@ internal readonly record struct BattleAttackResolutionFact(
     bool AttackSucceeded,
     bool CriticalHit,
     bool IncludesWeaponDamage,
-    BattleEffectOrigin Origin
+    BattleEffectOrigin Origin,
+    System.Collections.Generic.IReadOnlyList<Vector2I> DefenderOccupiedCoords = null,
+    BattleAttackSegmentRole SegmentRole = BattleAttackSegmentRole.Primary
 );
 
 internal interface IBattleAttackResolutionSink

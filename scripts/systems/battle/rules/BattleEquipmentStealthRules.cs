@@ -40,9 +40,19 @@ internal static class BattleEquipmentStealthRules
                 && actor.EquipmentStealthState.EffectGroups.TryGetValue(p.EffectGroupId, out string key)
                 && actor.ConcealmentState.Invisible?.SourceKey == key)
                 return "当前影遁尚未结束。";
+            if (p.BlockWhileEffectActive && p.Operation == EquipmentStealthOperationKind.SeeInvisible
+                && actor.ConcealmentState.ObservationSenses.Any(sense => sense.SourceKey == source.Key
+                    && sense.ExpiresAtTu > BattleObservationRules.Now(state)))
+                return "当前观察感知尚未结束。";
             if (p.Operation == EquipmentStealthOperationKind.Hide && grid != null
                 && !BattleObservationRules.HasEnvironmentalConcealment(state, grid, actor))
                 return "需要暗光、黑暗、浓烟或完整遮蔽才能隐匿。";
+            if (p.Operation is EquipmentStealthOperationKind.Hide or EquipmentStealthOperationKind.SmokeHide
+                && actor.ConcealmentState.HideAttemptActionSerial == actor.ConcealmentState.AcceptedActionSerial)
+                return "本次行动已经尝试过隐匿。";
+            if (p.Operation == EquipmentStealthOperationKind.SmokeHide
+                && state?.GetCell(actor.GetAnchorCoord())?.passable != true)
+                return "当前地格无法铺设沙幕。";
             if (target != null && p.RequireUnawareTarget
                 && BattleObservationRules.ResolveForFaction(state, grid, target.faction_id, actor).Kind != BattleObservationKind.Unknown)
                 return "目标已经察觉你的存在。";

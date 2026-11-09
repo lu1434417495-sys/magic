@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using Godot;
 
 public sealed class AttackContext
@@ -15,6 +16,9 @@ public sealed class AttackContext
     public bool ForceHitNoCrit;
     public bool ForceHitAllowCrit;
     public BattleEventBatch EventBatch;
+    public bool IsPreview;
+    internal bool IsDetachedPreview;
+    internal Action<string> PreviewLimitationSink;
     public int AttackRollOverride;
     // 伤害生产者入口显式标注的 DamageOriginKind；默认 Unknown 即 fail-closed，
     // 主技能/攻击路径必须显式标 main_direct_effect，equipment/terrain 等来源各自标注。

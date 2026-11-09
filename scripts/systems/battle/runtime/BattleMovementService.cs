@@ -416,6 +416,15 @@ internal partial class BattleMovementService
         state = observed.State;
         Vector2I origin = unit_state.GetAnchorCoord();
         int maxMovePoints = GetAvailableMovePoints(unit_state);
+        if (BattleEquipmentSpatialRules.IsPhaseActive(unit_state, BattleObservationRules.Now(state)))
+        {
+            var phaseCoords = new List<Vector2I>();
+            foreach (var cell in state.Cells())
+                if (cell.coord != origin && gridService.ResolveUnitMovePathTyped(state, unit_state, origin, cell.coord,
+                    maxMovePoints, GetMoveCostForUnitStep).Allowed) phaseCoords.Add(cell.coord);
+            phaseCoords.Sort(CompareCoordsYThenX);
+            return phaseCoords;
+        }
         var bestCoordCosts = new Dictionary<Vector2I, int>
         {
             [origin] = 0,
@@ -1047,7 +1056,7 @@ internal partial class BattleMovementService
 
     internal BattleValidatedMoveExecutionResult MoveUnitAlongValidatedPathTyped(BattleUnitState active_unit, IReadOnlyList<Vector2I> anchor_path, Vector2I target_coord, BattleEventBatch batch,
         BattleMovementFacingPolicy facingPolicy = BattleMovementFacingPolicy.FollowPath,
-        bool captureVoluntaryPayments = false)
+        bool captureVoluntaryPayments = false, BattleSpecialStepKind specialStep = BattleSpecialStepKind.None)
     {
         var result = new BattleValidatedMoveExecutionResult();
         if (active_unit == null || anchor_path == null || anchor_path.Count == 0)
@@ -1086,7 +1095,8 @@ internal partial class BattleMovementService
         }
 
         using var unitTransit = new BattleGridService.UnitTransitScope(gridService, state, active_unit,
-            BattleEquipmentStealthRules.IgnoreUnitObstacles(active_unit));
+            specialStep != BattleSpecialStepKind.PreparedMovement && (BattleEquipmentStealthRules.IgnoreUnitObstacles(active_unit)
+                || BattleEquipmentSpatialRules.IsPhaseActive(active_unit, BattleObservationRules.Now(state))));
         var processedTerrainContactKeys = new HashSet<string>();
         BattleTerrainMovementContactResult startingContact = TerrainEffectSystem
             ?.ResolveMovementContactForUnit(
@@ -1106,7 +1116,10 @@ internal partial class BattleMovementService
         }
         for (int pathIndex = 1; pathIndex < path.Count; pathIndex++)
         {
+            if (specialStep != BattleSpecialStepKind.None && (IsMovementBlocked(active_unit) || BattleStatusSemanticTable.HasSkipTurnControl(active_unit)))
+                return result;
             Vector2I nextCoord = path[pathIndex];
+            if (!unitTransit.ValidateSegment(path, pathIndex)) return result;
             if ((!unitTransit.Enabled || pathIndex == path.Count - 1)
                 && RevealMovementCollision(active_unit, nextCoord, batch))
             {
@@ -1127,7 +1140,7 @@ internal partial class BattleMovementService
                 return result;
             }
 
-            if (!ResolveOpportunityAttacksBeforeStep(active_unit, nextCoord, batch))
+            if (specialStep == BattleSpecialStepKind.None && !ResolveOpportunityAttacksBeforeStep(active_unit, nextCoord, batch))
             {
                 result.MovementAttemptCommitted = true;
                 return result;
@@ -1184,8 +1197,13 @@ internal partial class BattleMovementService
             var payment = new BattleVoluntaryMoveStepPaymentFact(active_unit.unit_id,
                 captureVoluntaryPayments ? state.GetTerrainMoveActivationSequence(active_unit.unit_id) : 0,
                 active_unit.GetAnchorCoord(), nextCoord, stepCost, terrainCost);
+            var pendingBonusStep = specialStep == BattleSpecialStepKind.BonusStep && executedPath.Count == 1 ? state.BonusStep : null;
+            // PositionCommitted observers see a spent opportunity on the first actual
+            // step. A failed placement publishes no position callback and restores it.
+            if (pendingBonusStep != null) state.BonusStep = null;
             if (!unitTransit.Move(nextCoord, mustLand: pathIndex == path.Count - 1))
             {
+                if (pendingBonusStep != null) state.BonusStep = pendingBonusStep;
                 AppendLog(batch, $"{active_unit.display_name} 的移动路径第 {pathIndex} 步执行失败。");
                 return result;
             }

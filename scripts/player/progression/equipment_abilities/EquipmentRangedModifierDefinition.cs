@@ -23,4 +23,12 @@ public sealed class EquipmentRangedModifierDefinition
     public DiceExpressionDefinition EnhancedScatterDice { get; init; } = null;
     public int ScatterRadius { get; init; } = 0;
     public int ScatterAdditionalTargetLimit { get; init; } = 0;
+    public int MinimumHeightAdvantage { get; init; } = 0;
+    public StringName BurstUsageGroupId { get; init; } = "";
+    public StringName BurstUsageKey { get; init; } = "";
+    public int BurstUsesPerBattle { get; init; } = 0;
+    public int BurstMinimumHeightAdvantage { get; init; } = 0;
+    public int BurstWeaponDiceCopies { get; init; } = 0;
+    public DiceExpressionDefinition BurstBonusDice { get; init; } = null;
+    public StringName BurstDamageTag { get; init; } = "";
 }

@@ -181,10 +181,9 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                 continue;
             }
 
-            BattleSkillCastBlockReasonKind blockReason = GetSkillCastBlockReason(
-                context,
-                skillDefinition
-            );
+            BattleSkillCastBlockReasonKind blockReason = skillEntry.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy
+                ? BattleSkillCastBlockReasonKind.None
+                : GetSkillCastBlockReason(context, skillDefinition);
             if (BattleSkillCastBlockReasonKinds.IsBlocked(blockReason))
             {
                 TraceAddBlockReason(
@@ -212,6 +211,7 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                 int effectiveSkillRange = BattleRangeService.GetEffectiveSkillRange(
                     unitState,
                     skillDefinition,
+                    skillEntry.SkillLevel,
                     context.skill_catalog
                 );
                 bool usesRelocationDistance = BattleRangeService.IsGroundRelocationSkill(
@@ -509,6 +509,28 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                         );
                     }
 
+                    BattleAiHuntCaptureChoice captureChoice = BattleAiHuntCapturePolicy.SelectBest(
+                        context, command, preview, scoreInput,
+                        (candidateCommand, candidatePreview) => BuildTypedSkillScoreInput(
+                            context, skillDefinition, candidateCommand, candidatePreview,
+                            effectDefs.Effects, positionMetadata,
+                            combatProfile.DirectionalPiercing != null
+                                ? new BattleAiSkillCandidateScoreFacts(
+                                    BattleDirectionalPiercingRules.CalculateStaminaCost(
+                                        combatProfile.DirectionalPiercing, effectiveSkillRange,
+                                        unitState.attribute_snapshot?.GetValue(new StringName("strength_modifier")) ?? 0),
+                                    0)
+                                : null));
+                    if (captureChoice != null)
+                    {
+                        command = captureChoice.Command;
+                        preview = captureChoice.Preview;
+                        scoreInput = captureChoice.ScoreInput;
+                        rawHitCount = preview.TargetUnitIdsTyped.Count;
+                        positionMetadata["action_label"] += captureChoice.Quote.Mode == EquipmentHuntCaptureMode.Complete
+                            ? "（完整收网）" : "（简式收网）";
+                        TraceCountIncrement(actionTrace, "hunt_capture_selected_count");
+                    }
                     if (scoreInput == null)
                     {
                         if (fallbackDecision == null && rawHitCount > 0)
@@ -727,6 +749,16 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                     result.AllyThreatHitCount += 1;
                 }
             }
+        }
+
+        // Granted source-status activations have no immediate hit set. Canonical
+        // preview and scoring decide their conditional aura benefit instead.
+        if (effectDefs.Effects.Count == 0)
+        {
+            var affordance = new BattleAiSkillAffordanceClassifier().ClassifySkill(skillDefinition, skillLevel,
+                context.skill_catalog, context.unit_state, context.GetEquipmentAbilityBindingIndexTyped());
+            if (affordance.effect_roles.Contains(new StringName("equipment_beneficial_status_activation")))
+                return result;
         }
 
         if (result.RawHitCount == 0 && !allow_empty_ground_control)

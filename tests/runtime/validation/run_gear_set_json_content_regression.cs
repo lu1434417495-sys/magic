@@ -33,6 +33,11 @@ public partial class run_gear_set_json_content_regression : LifecycleTestSceneTr
             _test.Eq(definition.MemberItemIds.Count, 10, "gear-set projector preserves ten members");
             _test.Eq(definition.Thresholds.Count, 4, "gear-set projector preserves four thresholds");
             _test.Eq(definition.Thresholds[1].AttributeModifiers[0].Value, 20, "gear-set projector preserves threshold modifiers");
+            _test.Eq(
+                definition.MinimumMainCharacterHighestProfessionRank,
+                0,
+                "omitted acquisition gate defaults to no rank requirement"
+            );
 
             string canonical = GearSetImportCanonicalJson.WriteDocument(
                 new ContentCanonicalJsonWriter(),
@@ -46,6 +51,23 @@ public partial class run_gear_set_json_content_regression : LifecycleTestSceneTr
                 ).Import();
             _test.False(roundTrip.HasErrors, "canonical gear-set JSON reimports cleanly");
             _test.Eq(roundTrip.Entries[0].Import.Thresholds.Count, 4, "canonical round-trip retains thresholds");
+            _test.False(
+                canonical.Contains("minimum_main_character_highest_profession_rank", StringComparison.Ordinal),
+                "canonical JSON omits the default no-gate value"
+            );
+
+            ContentImportBatch<GearSetImportModel> invalidGate = ImportSingle(
+                "{\"gear_set_id\":\"bad_gate_set\",\"display_name\":\"Bad Gate\",\"description\":\"\"," +
+                "\"member_item_ids\":[\"item_a\",\"item_b\"],\"usage_anchor_item_id\":\"item_a\"," +
+                "\"minimum_main_character_highest_profession_rank\":-1,\"thresholds\":[" +
+                "{\"threshold_id\":\"two\",\"required_piece_count\":2,\"display_name\":\"Two\",\"description\":\"\",\"mandatory_member_item_ids\":[],\"attribute_modifiers\":[],\"granted_trait_ids\":[]}" +
+                "]}"
+            );
+            _test.True(
+                invalidGate.Diagnostics.Any(value =>
+                    value.RuleId == GearSetJsonRules.MinimumMainCharacterHighestProfessionRank),
+                "negative acquisition rank is rejected by a stable rule"
+            );
 
             ContentImportBatch<GearSetImportModel> invalid = ImportSingle(
                 "{\"gear_set_id\":\"bad_set\",\"display_name\":\"Bad\",\"description\":\"\"," +

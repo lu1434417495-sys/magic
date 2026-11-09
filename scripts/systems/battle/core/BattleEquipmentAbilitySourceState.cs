@@ -30,6 +30,7 @@ public sealed class BattleEquipmentAbilitySourceState
         "effective_instance_key",
         "equipment_def_id",
         "source_equipment_instance_id",
+        "gear_set_id",
         "source_kind",
         "ability_ids",
     };
@@ -37,6 +38,7 @@ public sealed class BattleEquipmentAbilitySourceState
     public StringName EffectiveInstanceKey { get; set; } = "";
     public StringName EquipmentDefId { get; set; } = "";
     public StringName SourceEquipmentInstanceId { get; set; } = "";
+    public StringName GearSetId { get; set; } = "";
     public EquipmentAbilitySourceKind SourceKind { get; set; } =
         EquipmentAbilitySourceKind.Unknown;
     public List<StringName> AbilityIds { get; set; } = new();
@@ -48,6 +50,7 @@ public sealed class BattleEquipmentAbilitySourceState
             EffectiveInstanceKey = EffectiveInstanceKey,
             EquipmentDefId = EquipmentDefId,
             SourceEquipmentInstanceId = SourceEquipmentInstanceId,
+            GearSetId = GearSetId,
             SourceKind = SourceKind,
             AbilityIds = new List<StringName>(AbilityIds ?? new List<StringName>()),
         };
@@ -60,6 +63,7 @@ public sealed class BattleEquipmentAbilitySourceState
             ["effective_instance_key"] = EffectiveInstanceKey.ToString(),
             ["equipment_def_id"] = EquipmentDefId.ToString(),
             ["source_equipment_instance_id"] = SourceEquipmentInstanceId.ToString(),
+            ["gear_set_id"] = GearSetId.ToString(),
             ["source_kind"] = ToStringName(SourceKind).ToString(),
             ["ability_ids"] = AbilityIdsToPayloadArray(AbilityIds),
         };
@@ -75,6 +79,7 @@ public sealed class BattleEquipmentAbilitySourceState
             EffectiveInstanceKey = ToStringName(payload["effective_instance_key"]),
             EquipmentDefId = ToStringName(payload["equipment_def_id"]),
             SourceEquipmentInstanceId = ToStringName(payload["source_equipment_instance_id"]),
+            GearSetId = ToStringName(payload["gear_set_id"]),
             SourceKind = ToSourceKind(ToStringName(payload["source_kind"])),
             AbilityIds = AbilityIdsFromPayloadArray(payload["ability_ids"].AsGodotArray()),
         };
@@ -126,6 +131,7 @@ public sealed class BattleEquipmentAbilitySourceState
                 "effective_instance_key",
                 "equipment_def_id",
                 "source_equipment_instance_id",
+                "gear_set_id",
                 "source_kind",
             }
         )
@@ -142,6 +148,7 @@ public sealed class BattleEquipmentAbilitySourceState
         StringName sourceEquipmentInstanceId = ToStringName(
             payload["source_equipment_instance_id"]
         );
+        StringName gearSetId = ToStringName(payload["gear_set_id"]);
         EquipmentAbilitySourceKind sourceKind = ToSourceKind(ToStringName(payload["source_kind"]));
         List<StringName> abilityIds = AbilityIdsFromPayloadArray(
             payload["ability_ids"].AsGodotArray()
@@ -158,6 +165,12 @@ public sealed class BattleEquipmentAbilitySourceState
                 is EquipmentAbilitySourceKind.PlayerPersistentEquipment
                     or EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold
             && sourceEquipmentInstanceId == ""
+        )
+            return false;
+        if (
+            sourceKind == EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold
+                ? gearSetId == ""
+                : gearSetId != ""
         )
             return false;
         if (
@@ -274,6 +287,7 @@ internal sealed class BattleEquipmentAbilitySourceReadView
         EquipmentDefId = source.EquipmentDefId;
         SourceEquipmentInstanceId =
             source.SourceEquipmentInstanceId;
+        GearSetId = source.GearSetId;
         SourceKind = source.SourceKind;
         AbilityIds = source.AbilityIds == null
             ? null
@@ -285,6 +299,7 @@ internal sealed class BattleEquipmentAbilitySourceReadView
     internal StringName EffectiveInstanceKey { get; }
     internal StringName EquipmentDefId { get; }
     internal StringName SourceEquipmentInstanceId { get; }
+    internal StringName GearSetId { get; }
     internal EquipmentAbilitySourceKind SourceKind { get; }
     internal BattleEquipmentAbilityIdReadView AbilityIds { get; }
 }

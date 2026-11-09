@@ -49,6 +49,8 @@ public partial class BattleBoard2D : Node2D
     public Vector2I _pending_selected_coord = new(-1, -1);
     public List<Vector2I> _pending_preview_target_coords = new();
     public List<Vector2I> _pending_valid_target_coords = new();
+    public List<Vector2I> _pending_effect_preview_coords = new();
+    public List<StringName> _pending_coordinated_preview_actor_unit_ids = new();
     public StringName _pending_target_selection_mode = "single_unit";
     public int _pending_target_min_count = 1;
     public int _pending_target_max_count = 1;
@@ -91,6 +93,8 @@ public partial class BattleBoard2D : Node2D
         _pending_snapshot = null;
         _pending_preview_target_coords.Clear();
         _pending_valid_target_coords.Clear();
+        _pending_effect_preview_coords.Clear();
+        _pending_coordinated_preview_actor_unit_ids.Clear();
         _pending_target_hit_badges.Clear();
         input_layer = null;
         top_layers.Clear();
@@ -115,7 +119,9 @@ public partial class BattleBoard2D : Node2D
         StringName target_selection_mode = default,
         int min_target_count = 1,
         int max_target_count = 1,
-        IReadOnlyDictionary<Vector2I, string> target_hit_badges = null
+        IReadOnlyDictionary<Vector2I, string> target_hit_badges = null,
+        IEnumerable<StringName> coordinated_preview_actor_unit_ids = null,
+        IEnumerable<Vector2I> effect_preview_coords = null
     )
     {
         bool changedBattle = _pending_snapshot?.BattleId != snapshot?.BattleId;
@@ -124,6 +130,10 @@ public partial class BattleBoard2D : Node2D
         _pending_selected_coord = selected_coord;
         _pending_preview_target_coords = CloneCoords(preview_target_coords);
         _pending_valid_target_coords = CloneCoords(valid_target_coords);
+        _pending_effect_preview_coords = CloneCoords(effect_preview_coords);
+        _pending_coordinated_preview_actor_unit_ids = CloneUnitIds(
+            coordinated_preview_actor_unit_ids
+        );
         _pending_target_selection_mode = NormalizeTargetSelectionMode(target_selection_mode);
         _pending_target_min_count = Mathf.Max(min_target_count, 1);
         _pending_target_max_count = Mathf.Max(max_target_count, _pending_target_min_count);
@@ -142,16 +152,28 @@ public partial class BattleBoard2D : Node2D
         StringName target_selection_mode = default,
         int min_target_count = 1,
         int max_target_count = 1,
-        IReadOnlyDictionary<Vector2I, string> target_hit_badges = null
+        IReadOnlyDictionary<Vector2I, string> target_hit_badges = null,
+        IEnumerable<StringName> coordinated_preview_actor_unit_ids = null,
+        IEnumerable<Vector2I> effect_preview_coords = null
     )
     {
         _pending_selected_coord = selected_coord;
         _pending_preview_target_coords = CloneCoords(preview_target_coords);
         _pending_valid_target_coords = CloneCoords(valid_target_coords);
+        _pending_effect_preview_coords = CloneCoords(effect_preview_coords);
+        _pending_coordinated_preview_actor_unit_ids = CloneUnitIds(
+            coordinated_preview_actor_unit_ids
+        );
         _pending_target_selection_mode = NormalizeTargetSelectionMode(target_selection_mode);
         _pending_target_min_count = Mathf.Max(min_target_count, 1);
         _pending_target_max_count = Mathf.Max(max_target_count, _pending_target_min_count);
         _pending_target_hit_badges = CloneHitBadges(target_hit_badges);
+        _apply_pending_marker_update();
+    }
+
+    internal void SetEffectPreviewCoords(IEnumerable<Vector2I> coords)
+    {
+        _pending_effect_preview_coords = CloneCoords(coords);
         _apply_pending_marker_update();
     }
 
@@ -308,6 +330,8 @@ public partial class BattleBoard2D : Node2D
         _pending_selected_coord = new Vector2I(-1, -1);
         _pending_preview_target_coords.Clear();
         _pending_valid_target_coords.Clear();
+        _pending_effect_preview_coords.Clear();
+        _pending_coordinated_preview_actor_unit_ids.Clear();
         _pending_target_hit_badges.Clear();
         _pending_target_selection_mode = "single_unit";
         _pending_target_min_count = 1;
@@ -418,7 +442,9 @@ public partial class BattleBoard2D : Node2D
             _pending_target_selection_mode,
             _pending_target_min_count,
             _pending_target_max_count,
-            _pending_target_hit_badges
+            _pending_target_hit_badges,
+            _pending_coordinated_preview_actor_unit_ids,
+            _pending_effect_preview_coords
         );
         _controller.UpdateMarkers(
             _pending_selected_coord,
@@ -427,7 +453,9 @@ public partial class BattleBoard2D : Node2D
             _pending_target_selection_mode,
             _pending_target_min_count,
             _pending_target_max_count,
-            _pending_target_hit_badges
+            _pending_target_hit_badges,
+            _pending_coordinated_preview_actor_unit_ids,
+            _pending_effect_preview_coords
         );
         _refresh_content_bounds();
         _fit_to_viewport();
@@ -445,7 +473,9 @@ public partial class BattleBoard2D : Node2D
             _pending_target_selection_mode,
             _pending_target_min_count,
             _pending_target_max_count,
-            _pending_target_hit_badges
+            _pending_target_hit_badges,
+            _pending_coordinated_preview_actor_unit_ids,
+            _pending_effect_preview_coords
         );
     }
 
@@ -765,6 +795,20 @@ public partial class BattleBoard2D : Node2D
 
     private static List<Vector2I> CloneCoords(IEnumerable<Vector2I> values)
         => values != null ? new List<Vector2I>(values) : new List<Vector2I>();
+
+    private static List<StringName> CloneUnitIds(IEnumerable<StringName> values)
+    {
+        var result = new List<StringName>();
+        if (values == null)
+            return result;
+        var seen = new HashSet<StringName>();
+        foreach (StringName value in values)
+        {
+            if (value != null && value != "" && seen.Add(value))
+                result.Add(value);
+        }
+        return result;
+    }
 
     private static Dictionary<Vector2I, string> CloneHitBadges(
         IReadOnlyDictionary<Vector2I, string> values

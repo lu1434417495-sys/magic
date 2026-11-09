@@ -464,7 +464,8 @@ internal sealed class BattleEquipmentMovingAreaRuntimeService : IDisposable
             source.unit_id,
             source.GetStatusEffect(activation.ActivatedSourceStatusId),
             activation.ActivatedSourceStatusId,
-            identity
+            identity,
+            SkillProgressionEligibility.Ineligible
         );
         if (status == null)
             return;

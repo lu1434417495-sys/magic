@@ -59,6 +59,9 @@ public partial class run_equipment_spell_option_ui_regression : LifecycleTestSce
             HBoxContainer header = panel.GetNode<HBoxContainer>("%SkillHeader");
             int toggleSignals = 0;
             bool lastEnabled = false;
+            CheckButton prepared = panel.GetNode<CheckButton>("%PreparedSpellOptionToggle");
+            int preparedSignals = 0;
+            panel.battle_prepared_spell_option_toggled += _ => preparedSignals++;
             panel.battle_equipment_spell_option_toggled += enabled =>
             {
                 toggleSignals++;
@@ -73,7 +76,7 @@ public partial class run_equipment_spell_option_ui_regression : LifecycleTestSce
                     3,
                     true,
                     false
-                )
+                ) { Prepared = new("prepared-probe", 50, 2, true) }
             );
             await Frames(3);
             _test.True(
@@ -103,8 +106,48 @@ public partial class run_equipment_spell_option_ui_regression : LifecycleTestSce
             toggle.ButtonPressed = true;
             _test.Eq(toggleSignals, 1, "manual checkbox input should emit one typed signal");
             _test.True(lastEnabled, "checkbox signal should carry the selected value");
+            _test.True(prepared.IsVisibleInTree() && viewportRect.Encloses(prepared.GetGlobalRect()),
+                "The independent preparation option fits beside the existing spell option in the production HUD.");
+            _test.True(prepared.Text.Contains("50%") && prepared.Text.Contains("2"),
+                "Preparation explains the discount and remaining battle allowance.");
+            prepared.ButtonPressed = true;
+            _test.Eq(preparedSignals, 1, "Preparation input emits its own typed signal.");
+            _test.True(toggle.ButtonPressed, "Selecting preparation preserves the optional damage selection.");
+            panel.ApplyEquipmentSpellOptionForTest(new("burning_ring_optional", 1, 6, 3, true, true)
+            { Prepared = new("prepared-probe", 50, 0, false, true) });
+            _test.True(prepared.Visible && prepared.Disabled && !prepared.ButtonPressed && prepared.Text.Contains("0"),
+                "Exhausted preparation shows zero remaining and clears only its own selection.");
+            _test.True(toggle.ButtonPressed, "Exhausting preparation preserves optional damage.");
+            panel.ApplyEquipmentSpellOptionForTest(new("burning_ring_optional", 1, 6, 3, true, true)
+            { Prepared = new("prepared-probe", 50, 1, true, true) });
+            _test.Eq(preparedSignals, 1, "Refreshing preparation from its projection does not emit input signals.");
 
+            panel.ApplyEquipmentInsightSelection(new BattleEquipmentInsightSelection(
+                "marked_enemy",
+                new[] { new BattleEquipmentInsightTargetOption("marked_enemy", "被洞见标记的敌人", 80) }
+            ));
+            await Frames(3);
+            OptionButton insight = panel.GetNode<OptionButton>("%EquipmentInsightTarget");
+            _test.True(insight.IsVisibleInTree() && viewportRect.Encloses(insight.GetGlobalRect()),
+                "Insight choice should be visible inside the production skill HUD.");
+            _test.Eq(insight.ItemCount, 2, "Insight offers automatic choice and the observed marked target.");
+            _test.Eq(insight.Selected, 1, "The HUD retains the explicit target selection.");
+            _test.True(insight.GetItemText(1).Contains("80 TU"), "The choice explains mark expiry.");
+            panel.ApplyEquipmentMeleeSelectionForTest(BattleEquipmentMeleeSelectionSnapshot.Empty,
+                new BattleHudEquipmentMeleeStatusSnapshot(true, 0, 0, 0, 0,
+                    "可观察洞见 1 · 最近 80 TU · 洞见返还余 2 次 · 冷却 20 TU · 深渊仪式余 240 TU · "
+                    + "洞察 6 格：位置与阵营共享；仅本人攻击消除隐形劣势；烟雾/墙仍阻挡 · 召唤准备余 60 TU · 准备授权余 2 次"));
+            await Frames(3);
+            Label equipmentStatus = panel.GetNode<Label>("%EquipmentMeleeStatusLabel");
+            _test.True(equipmentStatus.IsVisibleInTree() && viewportRect.Encloses(equipmentStatus.GetGlobalRect()),
+                "Equipment runtime summary stays inside the production skill HUD.");
+            _test.True(equipmentStatus.TooltipText.Contains("深渊仪式余 240 TU")
+                && equipmentStatus.TooltipText.Contains("烟雾/墙仍阻挡")
+                && !equipmentStatus.TooltipText.Contains("当前可放电"),
+                "The tooltip preserves the complete ritual summary without unrelated electric-charge text.");
             await CaptureIfRequested();
+            panel.ApplyEquipmentInsightSelection(BattleEquipmentInsightSelection.Empty);
+            _test.True(!insight.Visible, "Expired or unavailable insight options disappear.");
 
             panel.ApplyEquipmentSpellOptionForTest(
                 new BattleEquipmentSpellOptionSnapshot(

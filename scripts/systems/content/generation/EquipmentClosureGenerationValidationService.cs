@@ -373,6 +373,12 @@ internal sealed class EquipmentClosureGenerationValidationService
             combinedTraits,
             diagnostics
         );
+        AppendEquipmentAbilityDiagnostics(
+            GearSetContentRegistry.ValidateTemporarySkillModeReferences(
+                Combine(_processSnapshot.GearSets, candidateGearSets), combinedItems, combinedBindings),
+            imports.EquipmentAbilities.Entries,
+            diagnostics
+        );
         ValidateRecipeReferences(imports.Recipes.Entries, combinedItems, diagnostics);
 
         if (diagnostics.Count > 0)

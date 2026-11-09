@@ -115,6 +115,66 @@ internal sealed partial class BattleImmediateWeaponAttackService
         );
     }
 
+    internal BattleImmediateWeaponAttackPlan PrepareCoordinatedWeaponAttack(
+        BattleState state,
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        BattleImmediateWeaponAttackEquipmentAttribution attribution
+    )
+    {
+        BattleRuntimeModule runtime = _runtime
+            ?? throw new InvalidOperationException(
+                "immediate attack service is not bound"
+            );
+        if (state == null || sourceUnit == null || targetUnit == null)
+            throw new ArgumentNullException(nameof(state));
+
+        SkillDefinition skillDefinition = runtime.GetSkillDefinitionTyped(
+            runtime.GetBasicAttackSkillId()
+        );
+        int skillLevel = Math.Max(
+            sourceUnit.GetKnownSkillLevelTyped(skillDefinition?.SkillId ?? "", fallback: 1),
+            1
+        );
+        bool weaponAllowed = skillDefinition != null
+            && !BattleSkillCastBlockReasonKinds.IsBlocked(
+                BattleSkillWeaponRequirementRules.GetBlockReason(
+                    sourceUnit,
+                    skillDefinition,
+                    runtime.GetItemDefIndexTyped()
+                )
+            );
+        SkillEffectiveCombatDefinition effective = weaponAllowed
+            ? SkillEffectiveCombatDefinition.BuildUncached(skillDefinition, skillLevel)
+            : null;
+        IReadOnlyList<CombatEffectDefinition> effects =
+            effective?.CombatProfile?.EffectDefinitions
+            ?? Array.Empty<CombatEffectDefinition>();
+        BattleAttackDeliveryKind deliveryKind = weaponAllowed
+            ? BattleAttackDeliveryRules.Resolve(
+                effects,
+                sourceUnit.GetWeaponProjectionReadViewTyped()
+            )
+            : BattleAttackDeliveryKind.Unknown;
+        bool available = weaponAllowed
+            && effects.Count > 0
+            && BattleAttackDeliveryRules.IncludesWeaponDamage(effects)
+            && (
+                deliveryKind == BattleAttackDeliveryKind.MeleeWeapon
+                || deliveryKind == BattleAttackDeliveryKind.RangedWeapon
+            );
+        return new BattleEquipmentReactionWeaponAttackPlan(
+            state,
+            sourceUnit,
+            targetUnit,
+            available,
+            skillDefinition,
+            effects,
+            deliveryKind,
+            attribution
+        );
+    }
+
     internal BattleImmediateWeaponAttackAvailability Query(
         BattleImmediateWeaponAttackPlan plan
     )

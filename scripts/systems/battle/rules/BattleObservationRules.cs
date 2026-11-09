@@ -36,6 +36,18 @@ internal static class BattleObservationRules
             {
                 foreach (var field in unit.ConcealmentState.SmokeFields) actorCopy.ConcealmentState.SmokeFields.Add(field.Clone());
                 foreach (var field in unit.ConcealmentState.DarknessFields) actorCopy.ConcealmentState.DarknessFields.Add(field.Clone());
+                foreach (var entry in source.CellEntries())
+                {
+                    var light = BattleEquipmentIlluminationRules.ResolveOwnerCell(source, grid, unit, entry.Coord);
+                    if (!light.IsBright && !light.SuppressesMagicalDarkness) continue;
+                    actorCopy.ConcealmentState.FrozenIlluminationCells.TryGetValue(entry.Coord, out var previous);
+                    actorCopy.ConcealmentState.FrozenIlluminationCells[entry.Coord] = new(
+                        previous.IsBright || light.IsBright,
+                        previous.SuppressesMagicalDarkness || light.SuppressesMagicalDarkness,
+                        Math.Max(previous.IsBright ? previous.BrightExpiresAtTu : 0, light.IsBright ? light.BrightExpiresAtTu : 0),
+                        Math.Max(previous.SuppressesMagicalDarkness ? previous.SuppressionExpiresAtTu : 0,
+                            light.SuppressesMagicalDarkness ? light.SuppressionExpiresAtTu : 0));
+                }
             }
         }
         foreach (var id in removeIds)
@@ -78,17 +90,20 @@ internal static class BattleObservationRules
         => IsKnown(state, grid, observer, target);
 
     internal static BattleObservationResult ResolveForFaction(BattleState state, BattleGridService grid,
-        StringName faction, BattleUnitState target)
+        StringName faction, BattleUnitState target, bool revealDefeated = true)
     {
         if (target == null) return default;
         if (target.ConcealmentState.FrozenObservationProjection?.TryGetValue(faction, out var frozen) == true)
             return frozen;
         target.ConcealmentState.Observations.TryGetValue(faction, out var memory);
         var unknown = new BattleObservationResult(BattleObservationKind.Unknown, memory?.LastKnownCoord, memory?.LastKnownTu ?? -1);
-        if (target.faction_id == faction || !target.IsAlive())
+        if (target.faction_id == faction || (revealDefeated && !target.IsAlive()))
             return new(BattleObservationKind.Visible, target.GetAnchorCoord(), Now(state));
-        bool invisible = BattleConcealmentRules.IsInvisible(target);
-        bool hidden = BattleConcealmentRules.CaptureQualification(target, faction).HiddenUndetected;
+        // Death qualification queries run after HP reaches zero but before
+        // concealment cleanup. Preserve those facts instead of revealing a corpse.
+        bool invisible = BattleConcealmentRules.IsInvisible(target, includeDefeated: !revealDefeated);
+        bool hidden = BattleConcealmentRules.CaptureQualification(target, faction,
+            includeDefeated: !revealDefeated).HiddenUndetected;
         // Preserve the existing fully observable board when no concealment is active.
         if (!invisible && !hidden) return new(BattleObservationKind.Visible, target.GetAnchorCoord(), Now(state));
         if (state == null || grid == null) return unknown;
@@ -96,10 +111,40 @@ internal static class BattleObservationRules
         {
             if (observer.faction_id != faction || !HasObservablePath(state, grid, observer, target)) continue;
             int distance = grid.GetDistanceBetweenUnits(observer, target);
+            if (BattleEquipmentSpatialRules.HasTrueSight(observer, Now(state), distance)
+                && HasUnobscuredObservationPath(state, grid, observer, target))
+                return new(BattleObservationKind.Visible, target.GetAnchorCoord(), Now(state));
+            if (invisible && !hidden && CanSeeInvisibleWithObservationSense(state, grid, observer, target))
+                return new(BattleObservationKind.Visible, target.GetAnchorCoord(), Now(state));
             if (invisible && (distance <= 1 || (distance <= 6 && memory?.SearchLocatedUntilTu > Now(state))))
                 return new(BattleObservationKind.LocatedInvisible, target.GetAnchorCoord(), Now(state));
         }
         return unknown;
+    }
+
+    // Personal observation never borrows an ally's senses, search memory or corpse reveal.
+    internal static bool CanPersonallyObserve(BattleState state, BattleGridService grid,
+        BattleUnitState observer, BattleUnitState target, bool revealDefeated = false)
+    {
+        if (observer?.IsAlive() != true || target == null
+            || !HasObservablePath(state, grid, observer, target)
+            || !HasUnobscuredObservationPath(state, grid, observer, target)) return false;
+        if (revealDefeated && !target.IsAlive()) return true;
+        int distance = grid.GetDistanceBetweenUnits(observer, target);
+        if (BattleEquipmentSpatialRules.HasTrueSight(observer, Now(state), distance)) return true;
+        if (BattleConcealmentRules.CaptureQualification(target, observer.faction_id,
+            includeDefeated: !revealDefeated).HiddenUndetected) return false;
+        if (BattleConcealmentRules.IsInvisible(target, includeDefeated: !revealDefeated)
+            && !CanSeeInvisibleWithObservationSense(state, grid, observer, target)) return false;
+        bool darkvision = observer.HasVisionTag("darkvision") || observer.HasVisionTag("superior_darkvision");
+        bool ignoreDarkness = CanIgnoreMagicalDarknessWithObservationSense(state, grid, observer, target);
+        foreach (var cell in target.GetOccupiedCoordsTyped())
+        {
+            if (IsSmokeCellForObserver(state, cell, observer)) continue;
+            var light = GetIllumination(state, grid, cell, ignoreDarkness);
+            if (light != BattleIlluminationKind.Dark && (light != BattleIlluminationKind.Dim || darkvision)) return true;
+        }
+        return false;
     }
 
     internal static bool HasObservablePath(BattleState state, BattleGridService grid,
@@ -118,6 +163,29 @@ internal static class BattleObservationRules
         return false;
     }
 
+    // The field retains its original creator even in detached boards and after equipment transfer.
+    // Recognition only removes this field's visual obstruction; concealment/discovery is independent.
+    internal static bool IsSmokeCellForObserver(BattleState state, Vector2I cell, BattleUnitState observer)
+    {
+        if (state == null) return false;
+        foreach (var owner in state.Units())
+            foreach (var field in owner.ConcealmentState.SmokeFields)
+            {
+                if (field.ExpiresAtTu <= Now(state) || !field.Cells.Contains(cell)) continue;
+                bool recognized = observer != null && field.CreatorUnitId == observer.unit_id
+                    && field.SmokeGroupId != "";
+                if (recognized)
+                {
+                    recognized = false;
+                    foreach (var source in BattleEquipmentStealthRules.ActiveSources(observer))
+                        if (source.Profile.IgnoreOwnSmokeGroupId == field.SmokeGroupId)
+                        { recognized = true; break; }
+                }
+                if (!recognized) return true;
+            }
+        return false;
+    }
+
     internal static bool IsUnitInSmoke(BattleState state, BattleUnitState unit)
     {
         if (unit == null) return false;
@@ -125,17 +193,63 @@ internal static class BattleObservationRules
         return false;
     }
 
+    private static bool HasUnobscuredObservationPath(BattleState state, BattleGridService grid,
+        BattleUnitState observer, BattleUnitState target)
+    {
+        foreach (var ray in BattleSkillLineOfSightRules.EnumerateClearTargetLines(state, grid, observer, target))
+        {
+            bool smoke = false;
+            foreach (var cell in ray.SupercoverCells) if (IsSmokeCellForObserver(state, cell, observer)) { smoke = true; break; }
+            if (!smoke) return true;
+        }
+        return false;
+    }
+
+    private static bool HasObservationSense(BattleState state, BattleGridService grid,
+        BattleUnitState observer, BattleUnitState target, Func<BattleObservationSenseSource, bool> capability)
+    {
+        if (state == null || grid == null || observer?.IsAlive() != true || target == null || capability == null)
+            return false;
+        int distance = grid.GetDistanceBetweenUnits(observer, target);
+        foreach (var source in observer.ConcealmentState.ObservationSenses)
+            if (source.OwnerUnitId == observer.unit_id && source.ExpiresAtTu > Now(state)
+                && source.Radius >= distance && capability(source)
+                && HasObservablePath(state, grid, observer, target)
+                && HasUnobscuredObservationPath(state, grid, observer, target)) return true;
+        return false;
+    }
+
+    internal static bool CanSeeInvisibleWithObservationSense(BattleState state, BattleGridService grid,
+        BattleUnitState observer, BattleUnitState target) =>
+        HasObservationSense(state, grid, observer, target, source => source.SeeInvisible);
+
+    private static bool CanIgnoreMagicalDarknessWithObservationSense(BattleState state, BattleGridService grid,
+        BattleUnitState observer, BattleUnitState target) =>
+        HasObservationSense(state, grid, observer, target, source => source.IgnoreMagicalDarkness);
+
     internal static bool HasVisualAttackDisadvantage(BattleState state, BattleGridService grid,
         BattleUnitState attacker, BattleUnitState target)
     {
-        if (BattleConcealmentRules.IsInvisible(target) || IsUnitInSmoke(state, attacker) || IsUnitInSmoke(state, target)) return true;
+        if (state == null || grid == null || attacker == null || target == null) return false;
+        bool invisible = BattleConcealmentRules.IsInvisible(target);
+        if (invisible && CanSeeInvisibleWithObservationSense(state, grid, attacker, target)) invisible = false;
+        if (invisible && state != null)
+            foreach (var observer in state.AliveUnits())
+                if (observer.faction_id == attacker.faction_id
+                    && BattleEquipmentSpatialRules.HasTrueSight(observer, Now(state), grid.GetDistanceBetweenUnits(observer, target))
+                    && HasUnobscuredObservationPath(state, grid, observer, target)) { invisible = false; break; }
+        if (invisible) return true;
+        foreach (var cell in attacker.GetOccupiedCoordsTyped())
+            if (IsSmokeCellForObserver(state, cell, attacker)) return true;
+        foreach (var cell in target.GetOccupiedCoordsTyped())
+            if (IsSmokeCellForObserver(state, cell, attacker)) return true;
         var rays = BattleSkillLineOfSightRules.EnumerateClearTargetLines(state, grid, attacker, target);
         if (rays.Count == 0) return false;
         // At least one unobscured ray is sufficient; overlapping fields remain one disadvantage.
         foreach (var ray in rays)
         {
             bool obscured = false;
-            foreach (var cell in ray.SupercoverCells) if (IsSmokeCell(state, cell)) { obscured = true; break; }
+            foreach (var cell in ray.SupercoverCells) if (IsSmokeCellForObserver(state, cell, attacker)) { obscured = true; break; }
             if (!obscured) return false;
         }
         return true;
@@ -144,24 +258,38 @@ internal static class BattleObservationRules
     internal static bool IsEnvironmentObscuredForObserver(BattleState state, BattleGridService grid,
         BattleUnitState observer, BattleUnitState target)
     {
-        bool darkvision = observer?.HasVisionTag("darkvision") == true || observer?.HasVisionTag("superior_darkvision") == true;
         foreach (var cell in target.GetOccupiedCoordsTyped())
         {
-            if (IsSmokeCell(state, cell)) continue;
-            var light = GetIllumination(state, grid, cell);
-            if (light != BattleIlluminationKind.Dark && (light != BattleIlluminationKind.Dim || darkvision)) return false;
+            if (!IsCellObscuredForObserver(state, grid, observer, target, cell)) return false;
         }
         return true;
     }
 
-    internal static BattleIlluminationKind GetIllumination(BattleState state, BattleGridService grid, Vector2I cell)
+    internal static bool IsCellObscuredForObserver(BattleState state, BattleGridService grid,
+        BattleUnitState observer, BattleUnitState target, Vector2I cell)
+    {
+        if (IsSmokeCell(state, cell)) return true;
+        bool darkvision = observer?.HasVisionTag("darkvision") == true
+            || observer?.HasVisionTag("superior_darkvision") == true;
+        bool ignoreMagicalDarkness = CanIgnoreMagicalDarknessWithObservationSense(state, grid, observer, target);
+        var light = GetIllumination(state, grid, cell, ignoreMagicalDarkness);
+        return light == BattleIlluminationKind.Dark || light == BattleIlluminationKind.Dim && !darkvision;
+    }
+
+    internal static BattleIlluminationKind GetIllumination(BattleState state, BattleGridService grid, Vector2I cell) =>
+        GetIllumination(state, grid, cell, ignoreMagicalDarkness: false);
+
+    private static BattleIlluminationKind GetIllumination(BattleState state, BattleGridService grid,
+        Vector2I cell, bool ignoreMagicalDarkness)
     {
         if (state == null || grid == null || state.GetCell(cell) == null) return BattleIlluminationKind.Unknown;
-        // Explicit magical darkness overrides local illumination; smoke is orthogonal to light.
-        foreach (var owner in state.Units())
-            foreach (var field in owner.ConcealmentState.DarknessFields)
-                if (field.ExpiresAtTu > Now(state) && field.Cells.Contains(cell)) return BattleIlluminationKind.Dark;
-        if (BattleLocalIlluminationRules.IsCellMoonlit(state, grid, cell)) return BattleIlluminationKind.Bright;
+        // Suppression is a cell query; the original darkness field remains intact.
+        var equipmentLight = BattleEquipmentIlluminationRules.ResolveCell(state, grid, cell);
+        if (!ignoreMagicalDarkness && !equipmentLight.SuppressesMagicalDarkness)
+            foreach (var owner in state.Units())
+                foreach (var field in owner.ConcealmentState.DarknessFields)
+                    if (field.ExpiresAtTu > Now(state) && field.Cells.Contains(cell)) return BattleIlluminationKind.Dark;
+        if (equipmentLight.IsBright || BattleLocalIlluminationRules.IsCellMoonlit(state, grid, cell)) return BattleIlluminationKind.Bright;
         var environment = state.GetEnvironmentSnapshot();
         if (environment.HasGlobalTag("night")) return BattleIlluminationKind.Dim;
         if (environment.WorldStep >= 0 || environment.HasGlobalTag("day") || environment.HasGlobalTag("dawn"))

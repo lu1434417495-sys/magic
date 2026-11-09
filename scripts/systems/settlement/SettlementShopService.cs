@@ -58,7 +58,10 @@ public sealed class SettlementShopService : IDisposable
         PartyWarehouseService warehouse,
         int currentGold,
         IReadOnlyDictionary<StringName, TraitDefinition> traitDefs = null,
-        WorldUniqueEquipmentPoolState uniqueEquipmentPool = null)
+        WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
+        PartyState partyState = null,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null,
+        IReadOnlyList<StringName> registeredWorldUniqueSetIds = null)
     {
         SettlementShopDefinition shopDef = ResolveShopDef(interactionScriptId);
         if (shopDef == null || settlementState == null)
@@ -77,7 +80,10 @@ public sealed class SettlementShopService : IDisposable
             itemDefs,
             currentWorldStep,
             settlementId,
-            uniqueEquipmentPool
+            uniqueEquipmentPool,
+            partyState,
+            gearSetDefinitions,
+            registeredWorldUniqueSetIds
         );
         SettlementShopStateData shopState = resolution.ShopState;
         var entries = new List<SettlementServiceWindowEntryData>();
@@ -97,7 +103,19 @@ public sealed class SettlementShopService : IDisposable
                     new StringName(stockEntry.ItemId),
                     out uniqueInstanceId
                 );
-            bool canBuy = stockEntry.Quantity > 0 && currentGold >= stockEntry.UnitPrice;
+            WorldUniqueEquipmentAcquisitionGateResult acquisitionGate =
+                isUniqueOffer
+                    ? EvaluateUniqueAcquisitionGate(
+                        new StringName(stockEntry.ItemId),
+                        partyState,
+                        gearSetDefinitions,
+                        registeredWorldUniqueSetIds
+                    )
+                    : new WorldUniqueEquipmentAcquisitionGateResult(true, 0, 0);
+            bool canBuy =
+                acquisitionGate.Satisfied
+                && stockEntry.Quantity > 0
+                && currentGold >= stockEntry.UnitPrice;
             string stockText = stockEntry.Quantity <= 0
                 ? "售罄"
                 : isUniqueOffer
@@ -115,7 +133,13 @@ public sealed class SettlementShopService : IDisposable
                     canBuy ? "状态：可购" : "状态：不可购",
                     $"单价 {stockEntry.UnitPrice} 金",
                     canBuy,
-                    canBuy ? "" : stockEntry.Quantity <= 0 ? "库存不足" : "金币不足",
+                    canBuy
+                        ? ""
+                        : !acquisitionGate.Satisfied
+                            ? BuildAcquisitionGateFailureMessage(acquisitionGate)
+                            : stockEntry.Quantity <= 0
+                                ? "库存不足"
+                                : "金币不足",
                     new SettlementShopSelectionData(
                         SettlementShopActionKind.Buy,
                         stockEntry.ItemId,
@@ -227,7 +251,9 @@ public sealed class SettlementShopService : IDisposable
         StringName itemId,
         int quantity,
         WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
-        string settlementId = "")
+        string settlementId = "",
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null,
+        IReadOnlyList<StringName> registeredWorldUniqueSetIds = null)
     {
         SettlementShopDefinition shopDef = ResolveShopDef(interactionScriptId);
         if (shopDef == null)
@@ -276,6 +302,18 @@ public sealed class SettlementShopService : IDisposable
                 new StringName(normalizedItemId),
                 out uniqueInstanceId
             );
+        if (isUniqueOffer)
+        {
+            WorldUniqueEquipmentAcquisitionGateResult acquisitionGate =
+                EvaluateUniqueAcquisitionGate(
+                    new StringName(normalizedItemId),
+                    party,
+                    gearSetDefinitions,
+                    registeredWorldUniqueSetIds
+                );
+            if (!acquisitionGate.Satisfied)
+                return BuildFail(BuildAcquisitionGateFailureMessage(acquisitionGate));
+        }
         int actualQuantity = isUniqueOffer
             ? 1
             : Mathf.Min(requestedQuantity, stockEntry.Quantity);
@@ -503,7 +541,10 @@ public sealed class SettlementShopService : IDisposable
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefs,
         int currentWorldStep,
         string settlementId = "",
-        WorldUniqueEquipmentPoolState uniqueEquipmentPool = null)
+        WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
+        PartyState partyState = null,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null,
+        IReadOnlyList<StringName> registeredWorldUniqueSetIds = null)
     {
         SettlementShopStateData shopState = settlementState.GetShopState(shopDef.ShopId);
         int refreshInterval = Mathf.Max(shopDef.RefreshIntervalSteps, 0);
@@ -518,7 +559,10 @@ public sealed class SettlementShopService : IDisposable
                 itemDefs,
                 currentWorldStep,
                 settlementId,
-                uniqueEquipmentPool
+                uniqueEquipmentPool,
+                partyState,
+                gearSetDefinitions,
+                registeredWorldUniqueSetIds
             );
             WorldMapSettlementStateData updated = settlementState.WithShopState(shopState);
             return new ShopStateResolution(updated, shopState, true);
@@ -531,7 +575,10 @@ public sealed class SettlementShopService : IDisposable
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefs,
         int currentWorldStep,
         string settlementId = "",
-        WorldUniqueEquipmentPoolState uniqueEquipmentPool = null
+        WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
+        PartyState partyState = null,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null,
+        IReadOnlyList<StringName> registeredWorldUniqueSetIds = null
     )
     {
         long seed = TrueRandomSeedService.GenerateSeed();
@@ -562,7 +609,10 @@ public sealed class SettlementShopService : IDisposable
             shopDef,
             settlementId,
             itemDefs,
-            uniqueEquipmentPool
+            uniqueEquipmentPool,
+            partyState,
+            gearSetDefinitions,
+            registeredWorldUniqueSetIds
         );
         return SettlementShopStateData.Create(
             shopDef.ShopId,
@@ -577,7 +627,10 @@ public sealed class SettlementShopService : IDisposable
         SettlementShopDefinition shopDef,
         string settlementId,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefs,
-        WorldUniqueEquipmentPoolState uniqueEquipmentPool
+        WorldUniqueEquipmentPoolState uniqueEquipmentPool,
+        PartyState partyState,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions,
+        IReadOnlyList<StringName> registeredWorldUniqueSetIds
     )
     {
         if (uniqueEquipmentPool == null || string.IsNullOrWhiteSpace(settlementId))
@@ -590,6 +643,12 @@ public sealed class SettlementShopService : IDisposable
                 settlementId,
                 shopDef.ShopId,
                 RollUniqueOfferRange,
+                candidate => EvaluateUniqueAcquisitionGate(
+                    candidate.item_id,
+                    partyState,
+                    gearSetDefinitions,
+                    registeredWorldUniqueSetIds
+                ).Satisfied,
                 out StringName itemId,
                 out _
             )
@@ -625,6 +684,24 @@ public sealed class SettlementShopService : IDisposable
         _uniqueOfferRollRangeForTesting != null
             ? _uniqueOfferRollRangeForTesting(minInclusive, maxInclusive)
             : _rng.RandiRange(minInclusive, maxInclusive);
+
+    private static WorldUniqueEquipmentAcquisitionGateResult EvaluateUniqueAcquisitionGate(
+        StringName itemId,
+        PartyState partyState,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions,
+        IReadOnlyList<StringName> registeredWorldUniqueSetIds
+    ) => WorldUniqueEquipmentAcquisitionRules.Evaluate(
+        itemId,
+        partyState,
+        gearSetDefinitions,
+        registeredWorldUniqueSetIds
+    );
+
+    private static string BuildAcquisitionGateFailureMessage(
+        WorldUniqueEquipmentAcquisitionGateResult gate
+    ) => gate.RequiredHighestProfessionRank > 0
+        ? $"主角最高单职业等级需达到 {gate.RequiredHighestProfessionRank}。"
+        : "当前不满足该唯一装备的获取条件。";
 
     private SettlementShopStockEntryData BuildShopEntry(
         SettlementShopItemDefinition source,

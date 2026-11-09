@@ -535,6 +535,12 @@ public sealed partial class GameRuntimeFacade
             () => _battle_session_facade.CommandBattleMoveDirectionTyped(direction)
         );
 
+    internal RuntimeCommandResult CommandBattlePreparedMoveToTyped(Vector2I targetCoord) =>
+        ExecuteLoggedCommandTyped(
+            "battle.prepared_move", "battle", new GDictionary { ["target_coord"] = targetCoord },
+            () => _battle_session_facade.CommandBattlePreparedMoveToTyped(targetCoord)
+        );
+
     internal RuntimeCommandResult CommandBattleWaitOrResolveTyped() =>
         ExecuteLoggedCommandTyped(
             "battle.wait_or_resolve",

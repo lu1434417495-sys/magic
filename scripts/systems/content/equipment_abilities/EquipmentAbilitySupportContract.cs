@@ -82,7 +82,7 @@ internal sealed record EquipmentAbilityLaneContract(
 /// trigger/timing and action kind, fatal success actions, condition domains and fact
 /// types, subjects, use-sites and parameters. Pure CLR so the offline validator links it.
 /// The runtime owners named in each entry decide the facts; see
-/// docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md (stage 3a). The
+/// docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md (stage 3a). The
 /// tables are generated from tools/equipment_ability_contract_codegen/equipment_ability_contract.json.
 /// </summary>
 internal static partial class EquipmentAbilitySupportContract

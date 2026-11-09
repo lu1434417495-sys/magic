@@ -3,14 +3,18 @@ using System.Collections.Generic;
 using Godot;
 
 // Battle-only state. Source keys preserve the equipment instance across projections.
-internal sealed class BattleEquipmentTemporalState
+internal sealed partial class BattleEquipmentTemporalState
 {
+    internal IReadOnlyList<EquipmentAbilityBindingDefinition> HuntBindings { get; set; } = Array.Empty<EquipmentAbilityBindingDefinition>();
+    internal BattleHuntCaptureQuote HuntPreviewQuote { get; set; }
     internal bool InitialEvaluated { get; set; }
     internal int CapacityBonus { get; set; }
     internal int MovingAreaCapacityDelta { get; set; }
     internal Dictionary<string, PreparedEquipmentMove> Moves { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, EquipmentDamageAuraClock> Auras { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, EquipmentBoundStatus> BoundStatuses { get; } = new(StringComparer.Ordinal);
+    internal Dictionary<string, BattleEquipmentCommandSupportPreparation>
+        CommandSupportPreparations { get; } = new(StringComparer.Ordinal);
 
     internal bool HasMovePreparation(StringName skillId)
     {
@@ -26,6 +30,11 @@ internal sealed class BattleEquipmentTemporalState
         Moves.Clear();
         Auras.Clear();
         BoundStatuses.Clear();
+        CommandSupportPreparations.Clear();
+        ClearPreparedMovement();
+        RetargetTokens.Clear();
+        foreach (var ledger in HuntProgress.Values) ledger.Reconcile("", 0, false, false);
+        ReconcileRetargetGroups(Array.Empty<string>());
     }
 
     internal BattleEquipmentTemporalState Clone()
@@ -33,12 +42,24 @@ internal sealed class BattleEquipmentTemporalState
         var copy = new BattleEquipmentTemporalState
         {
             InitialEvaluated = InitialEvaluated,
+            HuntPreviewQuote = HuntPreviewQuote,
             CapacityBonus = CapacityBonus,
             MovingAreaCapacityDelta = MovingAreaCapacityDelta,
+            HuntBindings = HuntBindings,
+            NormalActionSerial = NormalActionSerial,
+            EndedNormalActionSerial = EndedNormalActionSerial,
         };
         foreach (var pair in Moves) copy.Moves.Add(pair.Key, pair.Value with { });
         foreach (var pair in Auras) copy.Auras.Add(pair.Key, pair.Value.Clone());
         foreach (var pair in BoundStatuses) copy.BoundStatuses.Add(pair.Key, pair.Value with { });
+        foreach (var pair in CommandSupportPreparations)
+            copy.CommandSupportPreparations.Add(pair.Key, pair.Value with { });
+        foreach (var pair in RetargetTokens) copy.RetargetTokens.Add(pair.Key, pair.Value with { });
+        foreach (var pair in RetargetLastConsumedAction) copy.RetargetLastConsumedAction.Add(pair.Key, pair.Value);
+        copy.RetargetEnabledGroups.UnionWith(RetargetEnabledGroups);
+        CopyPreparedMovementTo(copy);
+        foreach (var pair in RetargetContinuityRevision) copy.RetargetContinuityRevision.Add(pair.Key, pair.Value);
+        foreach (var pair in HuntProgress) copy.HuntProgress.Add(pair.Key, pair.Value.Clone());
         return copy;
     }
 
@@ -60,7 +81,30 @@ internal sealed class BattleEquipmentTemporalState
         var statuses = new List<object>();
         foreach (string key in SortedKeys(BoundStatuses))
             statuses.Add(new Dictionary<string, object> { ["key"] = key, ["binding_id"] = BoundStatuses[key].BindingId.ToString(), ["status_id"] = BoundStatuses[key].StatusId.ToString(), ["charge_source_key"] = BoundStatuses[key].ChargeSourceKey, ["effective_key"] = BoundStatuses[key].EffectiveKey, ["source_kind"] = (int)BoundStatuses[key].SourceKind, ["expires_at_tu"] = BoundStatuses[key].ExpiresAtTu });
-        return new Dictionary<string, object> { ["initial_evaluated"] = InitialEvaluated, ["capacity_bonus"] = CapacityBonus, ["moving_area_capacity_delta"] = MovingAreaCapacityDelta, ["moves"] = moves, ["auras"] = auras, ["bound_statuses"] = statuses };
+        var commandSupports = new List<object>();
+        foreach (string key in SortedKeys(CommandSupportPreparations))
+        {
+            BattleEquipmentCommandSupportPreparation value =
+                CommandSupportPreparations[key];
+            commandSupports.Add(new Dictionary<string, object>
+            {
+                ["key"] = key,
+                ["preparation_kind"] = EquipmentCommandSupportKinds
+                    .ToWireId(value.Kind).ToString(),
+                ["target_unit_id"] = value.TargetUnitId.ToString(),
+                ["source_unit_id"] = value.SourceUnitId.ToString(),
+                ["source_effective_key"] = value.SourceEffectiveKey.ToString(),
+                ["source_equipment_instance_id"] =
+                    value.SourceEquipmentInstanceId.ToString(),
+                ["trait_id"] = value.TraitId.ToString(),
+                ["binding_id"] = value.BindingId.ToString(),
+                ["action_id"] = value.ActionId.ToString(),
+                ["replacement_group_id"] = value.ReplacementGroupId.ToString(),
+                ["expires_at_tu"] = value.ExpiresAtTu,
+                ["attack_roll_bonus"] = value.AttackRollBonus,
+            });
+        }
+        return new Dictionary<string, object> { ["initial_evaluated"] = InitialEvaluated, ["capacity_bonus"] = CapacityBonus, ["moving_area_capacity_delta"] = MovingAreaCapacityDelta, ["moves"] = moves, ["auras"] = auras, ["bound_statuses"] = statuses, ["command_support_preparations"] = commandSupports, ["hunt"] = HuntPlainSnapshot(), ["prepared_movement"] = PreparedMovementSnapshot() };
     }
 
     private static List<string> SortedKeys<T>(Dictionary<string, T> values)
@@ -73,6 +117,19 @@ internal sealed class BattleEquipmentTemporalState
 
 internal sealed record PreparedEquipmentMove(StringName SkillId, int Bonus, bool Active);
 internal sealed record EquipmentBoundStatus(StringName BindingId, StringName StatusId, string ChargeSourceKey, string EffectiveKey, EquipmentAbilitySourceKind SourceKind, int ExpiresAtTu);
+internal sealed record BattleEquipmentCommandSupportPreparation(
+    EquipmentCommandSupportKind Kind,
+    StringName TargetUnitId,
+    StringName SourceUnitId,
+    StringName SourceEffectiveKey,
+    StringName SourceEquipmentInstanceId,
+    StringName TraitId,
+    StringName BindingId,
+    StringName ActionId,
+    StringName ReplacementGroupId,
+    int ExpiresAtTu,
+    int AttackRollBonus = 0
+);
 internal sealed class EquipmentDamageAuraClock
 {
     internal Dictionary<string, int> NextTargetTu { get; } = new(StringComparer.Ordinal);

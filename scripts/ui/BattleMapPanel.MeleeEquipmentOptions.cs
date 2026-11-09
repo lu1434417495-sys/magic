@@ -34,7 +34,7 @@ public partial class BattleMapPanel
         _equipment_melee_status_label.Text = status.Visible
             ? status.SummaryText
             : $"蓄电 {selection.AvailableCharges} 可用 · {selection.PendingCharges} 待成熟";
-        _equipment_melee_status_label.TooltipText =
+        string chargeTooltip =
             $"当前可放电 {Math.Max(selection.AvailableCharges, status.AvailableCharges)} 次；"
             + $"{Math.Max(selection.PendingCharges, status.PendingCharges)} 层将在下一次自身行动开始时成熟。"
             + (status.PreparedMoveBonus > 0
@@ -43,6 +43,10 @@ public partial class BattleMapPanel
             + (status.ActiveMoveBonus > 0
                 ? $" 当前装备移动加成 +{status.ActiveMoveBonus} 已生效。"
                 : "");
+        _equipment_melee_status_label.TooltipText = status.Visible && !string.IsNullOrEmpty(status.SummaryText)
+            ? status.SummaryText + (selection.HasDischarge || status.AvailableCharges > 0 || status.PendingCharges > 0
+                ? "\n" + chargeTooltip : "")
+            : chargeTooltip;
 
         _equipment_discharge_toggle.Visible = selection.HasDischarge;
         _equipment_discharge_toggle.SetPressedNoSignal(selection.DischargeSelected);

@@ -44,6 +44,13 @@ internal sealed class EquipmentAdjacentArmorClassDefenseJsonDto
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class EquipmentRangedWeaponArmorClassDefenseJsonDto
+{
+    [JsonPropertyName("armor_class_bonus"), JsonRequired]
+    public int ArmorClassBonus { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class EquipmentStationaryDefenseJsonDto
 {
     [JsonPropertyName("armor_class_bonus"), JsonRequired]
@@ -233,6 +240,11 @@ internal sealed class EquipmentAdjacentArmorClassDefenseImportModel : EquipmentD
     internal int maximum_bonus { get; init; }
 }
 
+internal sealed class EquipmentRangedWeaponArmorClassDefenseImportModel : EquipmentDefenseProfileImportModel
+{
+    internal int armor_class_bonus { get; init; }
+}
+
 internal sealed class EquipmentStationaryDefenseImportModel : EquipmentDefenseProfileImportModel
 {
     internal int armor_class_bonus { get; init; }
@@ -339,6 +351,7 @@ internal sealed class EquipmentLowHpRecoveryDefenseImportModel : EquipmentDefens
 internal static class EquipmentDefenseProfileKindCatalog
 {
     internal const string AdjacentArmorClass = "adjacent_armor_class";
+    internal const string RangedWeaponArmorClass = "ranged_weapon_armor_class";
     internal const string StationaryDefense = "stationary_defense";
     internal const string ControlImmunity = "control_immunity";
     internal const string ControlSaveBonus = "control_save_bonus";
@@ -355,6 +368,7 @@ internal static class EquipmentDefenseProfileKindCatalog
         new ReadOnlyCollection<ContentJsonSchemaClosedKindBranch>(new[]
         {
             new ContentJsonSchemaClosedKindBranch(AdjacentArmorClass, typeof(EquipmentAdjacentArmorClassDefenseJsonDto)),
+            new ContentJsonSchemaClosedKindBranch(RangedWeaponArmorClass, typeof(EquipmentRangedWeaponArmorClassDefenseJsonDto)),
             new ContentJsonSchemaClosedKindBranch(StationaryDefense, typeof(EquipmentStationaryDefenseJsonDto)),
             new ContentJsonSchemaClosedKindBranch(ControlImmunity, typeof(EquipmentControlImmunityDefenseJsonDto)),
             new ContentJsonSchemaClosedKindBranch(ControlSaveBonus, typeof(EquipmentControlSaveBonusDefenseJsonDto)),
@@ -398,6 +412,8 @@ internal static partial class EquipmentAbilityImportGraphMapper
             {
                 EquipmentDefenseProfileKindCatalog.AdjacentArmorClass =>
                     MapAdjacent(value, payload.Deserialize(EquipmentAbilityJsonSerializerContext.Default.EquipmentAdjacentArmorClassDefenseJsonDto)),
+                EquipmentDefenseProfileKindCatalog.RangedWeaponArmorClass =>
+                    MapRangedWeaponArmorClass(value, payload.Deserialize(EquipmentAbilityJsonSerializerContext.Default.EquipmentRangedWeaponArmorClassDefenseJsonDto)),
                 EquipmentDefenseProfileKindCatalog.StationaryDefense =>
                     MapStationary(value, payload.Deserialize(EquipmentAbilityJsonSerializerContext.Default.EquipmentStationaryDefenseJsonDto)),
                 EquipmentDefenseProfileKindCatalog.ControlImmunity =>
@@ -440,6 +456,8 @@ internal static partial class EquipmentAbilityImportGraphMapper
         {
             EquipmentAdjacentArmorClassDefenseImportModel v => Wrap(value, EquipmentDefenseProfileKindCatalog.AdjacentArmorClass,
                 JsonSerializer.SerializeToElement(new EquipmentAdjacentArmorClassDefenseJsonDto { TeamFilter = v.team_filter, Radius = v.radius, MinUnitCount = v.min_unit_count, MaxUnitCount = v.max_unit_count, BonusPerUnit = v.bonus_per_unit, MaximumBonus = v.maximum_bonus }, EquipmentAbilityJsonSerializerContext.Default.EquipmentAdjacentArmorClassDefenseJsonDto)),
+            EquipmentRangedWeaponArmorClassDefenseImportModel v => Wrap(value, EquipmentDefenseProfileKindCatalog.RangedWeaponArmorClass,
+                JsonSerializer.SerializeToElement(new EquipmentRangedWeaponArmorClassDefenseJsonDto { ArmorClassBonus = v.armor_class_bonus }, EquipmentAbilityJsonSerializerContext.Default.EquipmentRangedWeaponArmorClassDefenseJsonDto)),
             EquipmentStationaryDefenseImportModel v => Wrap(value, EquipmentDefenseProfileKindCatalog.StationaryDefense,
                 JsonSerializer.SerializeToElement(new EquipmentStationaryDefenseJsonDto { ArmorClassBonus = v.armor_class_bonus, ForcedMoveImmune = v.forced_move_immune, ProneImmune = v.prone_immune }, EquipmentAbilityJsonSerializerContext.Default.EquipmentStationaryDefenseJsonDto)),
             EquipmentControlImmunityDefenseImportModel v => Wrap(value, EquipmentDefenseProfileKindCatalog.ControlImmunity,
@@ -506,6 +524,8 @@ internal static partial class EquipmentAbilityImportGraphMapper
 
     private static EquipmentAdjacentArmorClassDefenseImportModel MapAdjacent(EquipmentDefenseProfileJsonDto v, EquipmentAdjacentArmorClassDefenseJsonDto? p) =>
         p == null ? throw new JsonException("Payload is null.") : new EquipmentAdjacentArmorClassDefenseImportModel { profile_id = v.ProfileId ?? "", replacement_group_id = v.ReplacementGroupId ?? "", replacement_priority = v.ReplacementPriority, team_filter = p.TeamFilter ?? "", radius = p.Radius, min_unit_count = p.MinUnitCount, max_unit_count = p.MaxUnitCount, bonus_per_unit = p.BonusPerUnit, maximum_bonus = p.MaximumBonus };
+    private static EquipmentRangedWeaponArmorClassDefenseImportModel MapRangedWeaponArmorClass(EquipmentDefenseProfileJsonDto v, EquipmentRangedWeaponArmorClassDefenseJsonDto? p) =>
+        p == null ? throw new JsonException("Payload is null.") : new EquipmentRangedWeaponArmorClassDefenseImportModel { profile_id = v.ProfileId ?? "", replacement_group_id = v.ReplacementGroupId ?? "", replacement_priority = v.ReplacementPriority, armor_class_bonus = p.ArmorClassBonus };
     private static EquipmentStationaryDefenseImportModel MapStationary(EquipmentDefenseProfileJsonDto v, EquipmentStationaryDefenseJsonDto? p) =>
         p == null ? throw new JsonException("Payload is null.") : new EquipmentStationaryDefenseImportModel { profile_id = v.ProfileId ?? "", replacement_group_id = v.ReplacementGroupId ?? "", replacement_priority = v.ReplacementPriority, armor_class_bonus = p.ArmorClassBonus, forced_move_immune = p.ForcedMoveImmune, prone_immune = p.ProneImmune };
     private static EquipmentControlImmunityDefenseImportModel MapControlImmunity(EquipmentDefenseProfileJsonDto v, EquipmentControlImmunityDefenseJsonDto? p) =>

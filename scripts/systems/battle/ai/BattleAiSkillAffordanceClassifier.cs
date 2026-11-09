@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 internal sealed class BattleAiSkillAffordanceClassifier
@@ -45,7 +46,8 @@ internal sealed class BattleAiSkillAffordanceClassifier
             equipmentAbilityBindings
         );
         foreach (var source in BattleEquipmentStealthRules.ForSkill(unitState, skillDefinition.SkillId))
-            if (source.Profile.Operation is EquipmentStealthOperationKind.Hide or EquipmentStealthOperationKind.Invisibility)
+            if (source.Profile.Operation is EquipmentStealthOperationKind.Hide or EquipmentStealthOperationKind.SmokeHide
+                or EquipmentStealthOperationKind.Invisibility)
             {
                 record.AddEffectRole("equipment_stealth_activation");
                 record.AddAffordance("self_or_ally_buff");
@@ -118,6 +120,47 @@ internal sealed class BattleAiSkillAffordanceClassifier
                     {
                         continue;
                     }
+
+                    if (BattleAmbushPreparationRules.FindPreparation(binding, skillId) != null
+                        || BattleTemporarySkillRules.TryGetPreparation(binding, grant.GrantedActionId, out _, out _)
+                        || HasGrantedResourceRecovery(binding, grant.GrantedActionId))
+                    {
+                        record.AddEffectRole("equipment_skill_preparation");
+                        record.AddAffordance("self_or_ally_buff");
+                        record.AddActionFamily("use_unit_skill");
+                        return;
+                    }
+
+                    if (HasGrantedTargetedMovementPreparation(binding, skillId))
+                    {
+                        record.AddEffectRole("equipment_movement_preparation");
+                        record.AddAffordance("self_or_ally_buff");
+                        record.AddActionFamily("use_unit_skill");
+                        // The chosen enemy is an approach anchor. The granted opportunity benefits allies.
+                        if (record.affordances.Count == 1)
+                            record.team_intent = "support";
+                        return;
+                    }
+
+                    foreach (EquipmentBattleResourceProfileDefinition resource in binding.BattleResourceProfiles)
+                        foreach (EquipmentBattleResourceActionDefinition resourceAction in resource.Actions)
+                            if (resourceAction.GrantedActionId == grant.GrantedActionId
+                                && resourceAction.Kind != EquipmentBattleResourceActionKind.Damage)
+                            {
+                                record.AddEffectRole("equipment_battle_resource");
+                                record.AddAffordance("self_or_ally_buff");
+                                record.AddActionFamily("use_unit_skill");
+                                return;
+                            }
+
+                    foreach (var hunt in binding.HuntProfiles)
+                        if (hunt.DesignateSkillId == skillId.ToString())
+                        {
+                            record.AddEffectRole("equipment_hunt_designation");
+                            record.AddAffordance("unit_hostile.control");
+                            record.AddActionFamily("use_unit_skill");
+                            return;
+                        }
 
                     bool grantsTemporaryHitPoints = false;
                     foreach (
@@ -198,11 +241,37 @@ internal sealed class BattleAiSkillAffordanceClassifier
                         );
                     }
                     record.AddAffordance(new StringName("self_or_ally_buff"));
-                    record.AddActionFamily(new StringName("use_unit_skill"));
+                    record.AddActionFamily(record.target_mode == BattleTargetMode.Ground
+                        ? new StringName("use_ground_skill") : new StringName("use_unit_skill"));
                     return;
                 }
             }
         }
+    }
+
+    private static bool HasGrantedResourceRecovery(EquipmentAbilityBindingDefinition binding, StringName grantedActionId)
+    {
+        foreach (EquipmentGrantedResourceRecoveryDefinition recovery in binding.GrantedResourceRecoveries)
+            if (recovery.GrantedActionId == grantedActionId)
+                return true;
+        return false;
+    }
+
+    internal static bool HasGrantedTargetedMovementPreparation(
+        EquipmentAbilityBindingDefinition binding, StringName skillId)
+    {
+        // An unqualified granted-skill reaction can only identify its skill unambiguously
+        // when the binding owns one grant. Multi-grant bindings require an explicit future contract.
+        if (binding == null
+            || binding.GrantedActions.Count(grant => grant.GrantedKind == EquipmentGrantedActionKind.Skill) != 1
+            || !binding.GrantedActions.Any(grant => grant.GrantedKind == EquipmentGrantedActionKind.Skill
+                && grant.SkillId == skillId)) return false;
+        return binding.Reactions.Any(reaction => reaction.Trigger == EquipmentAbilityTriggerKind.OnGrantedSkillUsed
+            && reaction.Timing == EquipmentAbilityTimingKind.AfterSkill
+            && reaction.ConditionGroup == null && reaction.RollGate == null && reaction.OutcomeTable == null
+            && reaction.Actions.Any(action => action.Kind == EquipmentAbilityActionKind.PrepareTargetedMovement
+                && action.ConditionGroup == null && action.RollGate == null
+                && action.PayloadDefinition is PrepareTargetedMovementActionPayloadDefinition));
     }
 
     private static void ClassifyEquipmentDefenseActivation(

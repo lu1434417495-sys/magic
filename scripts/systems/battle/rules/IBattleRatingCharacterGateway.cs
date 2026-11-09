@@ -124,6 +124,9 @@ public interface IBattleRuntimeCharacterGateway : IBattleRatingCharacterGateway
 
     IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefsTyped();
 
+    IReadOnlyDictionary<StringName, GearSetDefinition> GetGearSetDefinitionsTyped() =>
+        new Dictionary<StringName, GearSetDefinition>();
+
     bool HasItemDefCatalog();
 
     ItemDefinition GetItemDef(StringName item_id);

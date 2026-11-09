@@ -18,6 +18,7 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
     private const string FastPreviewRejectOutOfRange = "fast_preview_reject_out_of_range";
 
     private readonly BattleAiTypedActionHelper _helper = new();
+    private readonly BattleAiTemporarySkillPreparationEvaluator _temporaryPreparationEvaluator = new();
 
     internal BattleAiDecision Evaluate(
         UseUnitSkillActionDefinition action,
@@ -82,10 +83,21 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
                 continue;
             }
 
-            BattleSkillCastBlockReasonKind blockReason = _helper.GetSkillCastBlockReason(
-                context,
-                skillDefinition
-            );
+            if (_temporaryPreparationEvaluator.TryEvaluate(action, context, skillEntry,
+                out BattleAiDecision preparationDecision))
+            {
+                BattleAiScoreInput preparationScore = preparationDecision?.score_input;
+                if (preparationScore != null && BattleAiDecisionEngine.IsBetterScoreInputTyped(preparationScore, bestScoreInput))
+                {
+                    bestScoreInput = preparationScore;
+                    bestDecision = preparationDecision;
+                }
+                continue;
+            }
+
+            BattleSkillCastBlockReasonKind blockReason = skillEntry.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy
+                ? BattleSkillCastBlockReasonKind.None
+                : _helper.GetSkillCastBlockReason(context, skillDefinition);
             if (BattleSkillCastBlockReasonKinds.IsBlocked(blockReason))
             {
                 TraceAddBlockReason(
@@ -99,7 +111,8 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
             List<BattleUnitState> targets = _helper.SortTargetUnits(
                 context,
                 skillDefinition.CombatProfile.TargetTeamFilter,
-                hasPositionSwap ? new StringName("") : action.TargetSelector
+                hasPositionSwap ? new StringName("") : action.TargetSelector,
+                allowDeadTargets: BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(skillDefinition)
             );
             if (targets.Count == 0)
             {
@@ -402,6 +415,28 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
                                     "equipment_ranged_augment_selected_count",
                                     1
                                 );
+                            }
+                            BattleAiHuntCaptureChoice captureChoice = BattleAiHuntCapturePolicy.SelectBest(
+                                context, command, preview, scoreInput,
+                                (candidateCommand, candidatePreview) =>
+                                {
+                                    BattleAiScoreInput candidateScore = BuildSkillScoreInput(
+                                        action, context, skillDefinition, candidateCommand, candidatePreview,
+                                        effectDefinitions, positionMetadata, candidateScoreFacts);
+                                    return candidateScore != null
+                                        && candidateScore.effective_target_count >= action.MinimumEffectiveTargetCount
+                                        && PassesFriendlyFireLimits(action, candidateScore)
+                                            ? candidateScore : null;
+                                });
+                            if (captureChoice != null)
+                            {
+                                command = captureChoice.Command;
+                                preview = captureChoice.Preview;
+                                scoreInput = captureChoice.ScoreInput;
+                                candidateLabel += captureChoice.Quote.Mode == EquipmentHuntCaptureMode.Complete
+                                    ? "（完整收网）" : "（简式收网）";
+                                positionMetadata["action_label"] = candidateLabel;
+                                TraceCountIncrement(actionTrace, "hunt_capture_selected_count", 1);
                             }
                             Dictionary<string, object> candidateExtra = actionTrace != null
                                 ? BuildCandidateExtra(
@@ -793,7 +828,8 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
             rejectCounterKey = FastPreviewRejectMissingContext;
             return preview;
         }
-        if (target == null || !target.IsAlive())
+        bool allowDeadTargets = BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(skillDefinition);
+        if (target == null || (!target.IsAlive() && !allowDeadTargets))
         {
             rejectCounterKey = FastPreviewRejectInvalidTarget;
             return preview;
@@ -804,6 +840,7 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
                 target,
                 skillDefinition.CombatProfile.TargetTeamFilter,
                 new BattleTargetTeamRules.TargetFilterOptions(
+                    AllowDeadTargets: allowDeadTargets,
                     MadnessTargetAnyTeam: actor.ai_blackboard?.madness_target_any_team == true
                 )
             )

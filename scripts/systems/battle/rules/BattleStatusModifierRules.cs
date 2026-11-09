@@ -16,8 +16,12 @@ public static class BattleStatusModifierRules
 
     public static int ApplyHealMultiplier(BattleUnitState unitState, int amount)
     {
-        return ApplyMultiplier(amount, ResolveHealMultiplierPercent(unitState));
+        return ApplyHealMultiplier(unitState, amount, BattleHealingOriginKind.Direct, 0);
     }
+
+    public static int ApplyHealMultiplier(BattleUnitState unitState, int amount,
+        BattleHealingOriginKind originKind, int currentTu = 0) =>
+        ApplyMultiplier(amount, ResolveHealMultiplierPercent(unitState, originKind, currentTu));
 
     public static int ApplyShieldGainMultiplier(BattleUnitState unitState, int amount)
     {
@@ -28,6 +32,11 @@ public static class BattleStatusModifierRules
     {
         return ResolveMinHealMultiplierPercent(unitState);
     }
+
+    public static int ResolveHealMultiplierPercent(BattleUnitState unitState,
+        BattleHealingOriginKind originKind, int currentTu = 0) =>
+        Math.Min(ResolveMinHealMultiplierPercent(unitState),
+            BattlePeriodicHealingSuppressionRules.ResolveMultiplier(unitState, originKind, currentTu));
 
     public static int ResolveShieldGainMultiplierPercent(BattleUnitState unitState)
     {
@@ -149,7 +158,7 @@ public static class BattleStatusModifierRules
         return rawInt;
     }
 
-    private static int ApplyMultiplier(int amount, int multiplierPercent)
+    internal static int ApplyMultiplier(int amount, int multiplierPercent)
     {
         if (amount <= 0)
         {

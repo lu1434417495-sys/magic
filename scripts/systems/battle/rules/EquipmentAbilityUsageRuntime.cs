@@ -20,6 +20,28 @@ internal static partial class EquipmentAbilityUsageRuntime
     )
     {
         disabledReason = "";
+        if (grant != null && binding != null)
+        {
+            int now = battleState?.timeline?.current_tu ?? 0;
+            foreach (var profile in binding.SpatialProfiles)
+                if (profile.EndSkillId == grant.SkillId && !BattleEquipmentSpatialRules.CanEndForm(unit, grant.SkillId, now))
+                { disabledReason = "equipment_form_inactive"; return false; }
+            foreach (var profile in binding.SpellAbsorptionProfiles)
+            {
+                if (profile.ReleaseSkillId != grant.SkillId) continue;
+                var energy = unit?.EquipmentSpellAbsorptionState.Energy;
+                bool available = energy != null && energy.Value > 0 && energy.ExpiresAtTu > now;
+                if (available)
+                {
+                    available = false;
+                    foreach (var active in unit.EquipmentSpellAbsorptionState.Sources)
+                        if (active.SourceKey == energy.SourceKey && active.BindingId == binding.BindingId
+                            && active.EquipmentInstanceId == source.SourceEquipmentInstanceId && active.Profile.ReleaseSkillId == grant.SkillId)
+                        { available = true; break; }
+                }
+                if (!available) { disabledReason = "stored_spell_energy_unavailable"; return false; }
+            }
+        }
         if (
             !AvailabilityConditionsPass(
                 grant?.AvailabilityConditions,
@@ -47,15 +69,20 @@ internal static partial class EquipmentAbilityUsageRuntime
         }
         if (grant.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName instanceId = ResolveOwnerSourceKey(source);
+            BattleEquipmentUsageOwnerKey owner = ResolveOwner(
+                unit,
+                source,
+                grant.UsageOwnerKind
+            );
             StringName usageId = ResolveGrantedUsageAbilityId(grant);
-            if (battleState == null || instanceId == "" || usageId == "")
+            if (battleState == null || !owner.IsValid || usageId == "")
             {
                 disabledReason = "equipment_skill_usage_unavailable";
                 return false;
             }
-            bool available = battleState.GetEquipmentPeriodUses(instanceId, usageId)
-                < Math.Max(grant.MaxUsesPerPeriod, 1);
+            bool available = battleState.GetEquipmentPeriodUses(owner, usageId)
+                < Math.Max(grant.MaxUsesPerPeriod, 1)
+                || BattleEquipmentRetargetRules.CanBypassDesignationUsage(battleState, unit, grant.SkillId);
             if (!available)
                 disabledReason = "equipment_skill_usage_exhausted";
             if (!available)
@@ -334,12 +361,12 @@ internal static partial class EquipmentAbilityUsageRuntime
 
         if (intercept.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName instanceId = ResolveOwnerSourceKey(source);
+            BattleEquipmentUsageOwnerKey owner = ResolveOwner(unit, source);
             StringName usageId = BuildFatalInterceptUsageAbilityId(binding, intercept);
             return battleState != null
-                && instanceId != ""
+                && owner.IsValid
                 && usageId != ""
-                && battleState.GetEquipmentPeriodUses(instanceId, usageId)
+                && battleState.GetEquipmentPeriodUses(owner, usageId)
                     < intercept.MaxAttemptsPerPeriod;
         }
 
@@ -383,12 +410,14 @@ internal static partial class EquipmentAbilityUsageRuntime
 
         if (intercept.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName instanceId = ResolveOwnerSourceKey(source);
+            BattleEquipmentUsageOwnerKey owner = ResolveOwner(unit, source);
             StringName usageId = BuildFatalInterceptUsageAbilityId(binding, intercept);
             return battleState.TryCommitEquipmentPeriodUse(
-                instanceId,
+                owner,
                 usageId,
-                intercept.MaxAttemptsPerPeriod
+                intercept.MaxAttemptsPerPeriod,
+                battleState?.timeline?.current_tu ?? 0,
+                0
             );
         }
 
@@ -439,11 +468,11 @@ internal static partial class EquipmentAbilityUsageRuntime
             return 0;
         if (intercept.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName instanceId = ResolveOwnerSourceKey(source);
+            BattleEquipmentUsageOwnerKey owner = ResolveOwner(unit, source);
             StringName usageId = BuildFatalInterceptUsageAbilityId(binding, intercept);
-            return battleState == null || instanceId == "" || usageId == ""
+            return battleState == null || !owner.IsValid || usageId == ""
                 ? 0
-                : battleState.GetEquipmentPeriodUses(instanceId, usageId);
+                : battleState.GetEquipmentPeriodUses(owner, usageId);
         }
 
         int periodIndex = ResolvePeriodIndex(intercept.UsagePeriodKind, worldStep);
@@ -482,7 +511,11 @@ internal static partial class EquipmentAbilityUsageRuntime
             && entry.EquipmentMaxUsesPerPeriod > 0
         )
         {
-            if (!TryCommitLimitedUsage(unit, entry, worldStep, battleState))
+            bool bypassPeriod = entry.EquipmentUsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle
+                && ResolveOwner(unit, entry).IsValid
+                && ResolveGrantedUsageAbilityId(entry) != ""
+                && BattleEquipmentRetargetRules.CanBypassDesignationUsage(battleState, unit, entry.EntryRef.SkillId);
+            if (!bypassPeriod && !TryCommitLimitedUsage(unit, entry, worldStep, battleState))
                 return false;
             committedPeriodUsage = true;
         }
@@ -500,18 +533,26 @@ internal static partial class EquipmentAbilityUsageRuntime
     {
         if (entry.EquipmentUsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
         {
-            StringName instanceId = ResolveOwnerSourceKey(entry);
+            BattleEquipmentUsageOwnerKey owner = ResolveOwner(unit, entry);
             StringName usageId = ResolveGrantedUsageAbilityId(entry);
             int maxUses = Math.Max(entry.EquipmentMaxUsesPerPeriod, 1);
-            if (battleState == null || instanceId == "" || usageId == "")
+            if (battleState == null || !owner.IsValid || usageId == "")
                 return false;
-            if (!battleState.TryCommitEquipmentPeriodUse(instanceId, usageId, maxUses))
+            int currentTu = Math.Max(battleState.timeline?.current_tu ?? 0, 0);
+            int cooldownTu = ResolveGrantedSkillCooldownTu(entry);
+            if (!battleState.TryCommitEquipmentPeriodUse(
+                owner,
+                usageId,
+                maxUses,
+                currentTu,
+                cooldownTu
+            ))
                 return false;
-            StringName chargeKey = BuildPerBattleChargeKey(entry);
+            StringName chargeKey = BuildPerBattleChargeKey(unit, entry);
             if (chargeKey != "")
                 unit.SetPerBattleChargeTyped(
                     chargeKey,
-                    Math.Max(maxUses - battleState.GetEquipmentPeriodUses(instanceId, usageId), 0)
+                    Math.Max(maxUses - battleState.GetEquipmentPeriodUses(owner, usageId), 0)
                 );
             return true;
         }
@@ -615,6 +656,71 @@ internal static partial class EquipmentAbilityUsageRuntime
             : entry.EquipmentGrantedActionId;
     }
 
+    internal static int GetPerBattleCooldownRemainingTu(
+        BattleUnitState unit,
+        BattleEquipmentAbilitySourceReadView source,
+        EquipmentGrantedActionDefinition grant,
+        BattleState battleState
+    )
+    {
+        if (
+            grant?.UsagePeriodKind != EquipmentAbilityUsagePeriodKind.PerBattle
+            || battleState == null
+        )
+        {
+            return 0;
+        }
+        BattleEquipmentUsageOwnerKey owner = ResolveOwner(
+            unit,
+            source,
+            grant.UsageOwnerKind
+        );
+        StringName usageId = ResolveGrantedUsageAbilityId(grant);
+        if (!owner.IsValid || usageId == "")
+            return 0;
+        return battleState.GetEquipmentPeriodCooldownRemainingTu(
+            owner,
+            usageId,
+            Math.Max(battleState.timeline?.current_tu ?? 0, 0)
+        );
+    }
+
+    internal static int GetPerBattleCooldownRemainingTu(
+        BattleUnitState unit,
+        BattleAvailableSkillEntry entry,
+        BattleState battleState
+    )
+    {
+        if (
+            entry?.EquipmentUsagePeriodKind != EquipmentAbilityUsagePeriodKind.PerBattle
+            || battleState == null
+        )
+        {
+            return 0;
+        }
+        BattleEquipmentUsageOwnerKey owner = ResolveOwner(unit, entry);
+        StringName usageId = ResolveGrantedUsageAbilityId(entry);
+        if (!owner.IsValid || usageId == "")
+            return 0;
+        return battleState.GetEquipmentPeriodCooldownRemainingTu(
+            owner,
+            usageId,
+            Math.Max(battleState.timeline?.current_tu ?? 0, 0)
+        );
+    }
+
+    private static int ResolveGrantedSkillCooldownTu(BattleAvailableSkillEntry entry)
+    {
+        if (entry?.SkillDefinition == null)
+            return 0;
+        SkillEffectiveCombatDefinition effective =
+            SkillEffectiveCombatDefinition.BuildUncached(
+                entry.SkillDefinition,
+                Math.Max(entry.SkillLevel, 0)
+            );
+        return Math.Max(effective.ResourceCosts.CooldownTu, 0);
+    }
+
     private static bool IsLimited(EquipmentGrantedActionDefinition grant) =>
         grant != null
         && EquipmentAbilityUsagePeriodKinds.IsLimited(grant.UsagePeriodKind)
@@ -626,7 +732,7 @@ internal static partial class EquipmentAbilityUsageRuntime
         EquipmentGrantedActionDefinition grant
     )
     {
-        StringName chargeKey = BuildPerActionTurnUseKey(source, grant);
+        StringName chargeKey = BuildPerActionTurnUseKey(unit, source, grant);
         return unit != null && chargeKey != "" && unit.HasPerTurnChargeTyped(chargeKey);
     }
 
@@ -635,7 +741,7 @@ internal static partial class EquipmentAbilityUsageRuntime
         BattleAvailableSkillEntry entry
     )
     {
-        StringName chargeKey = BuildPerActionTurnUseKey(entry);
+        StringName chargeKey = BuildPerActionTurnUseKey(unit, entry);
         return unit != null && chargeKey != "" && unit.HasPerTurnChargeTyped(chargeKey);
     }
 
@@ -644,7 +750,7 @@ internal static partial class EquipmentAbilityUsageRuntime
         BattleAvailableSkillEntry entry
     )
     {
-        StringName chargeKey = BuildPerActionTurnUseKey(entry);
+        StringName chargeKey = BuildPerActionTurnUseKey(unit, entry);
         if (unit == null || chargeKey == "" || unit.HasPerTurnChargeTyped(chargeKey))
             return false;
         unit.SetPerTurnChargeTyped(chargeKey, 1);
@@ -652,6 +758,7 @@ internal static partial class EquipmentAbilityUsageRuntime
     }
 
     private static StringName BuildPerBattleChargeKey(
+        BattleUnitState unit,
         BattleEquipmentAbilitySourceReadView source,
         EquipmentGrantedActionDefinition grant
     )
@@ -659,8 +766,12 @@ internal static partial class EquipmentAbilityUsageRuntime
         StringName usageAbilityId = ResolveGrantedUsageAbilityId(grant);
         if (source == null || usageAbilityId == "")
             return "";
-        StringName ownerSourceKey = ResolveOwnerSourceKey(source);
-        if (ownerSourceKey == "")
+        string ownerSourceKey = ResolveOwner(
+            unit,
+            source,
+            grant.UsageOwnerKind
+        ).StableKey;
+        if (string.IsNullOrEmpty(ownerSourceKey))
             return "";
         return new StringName(
             $"equipment_skill:{ownerSourceKey}:{usageAbilityId}"
@@ -679,13 +790,16 @@ internal static partial class EquipmentAbilityUsageRuntime
         );
     }
 
-    private static StringName BuildPerBattleChargeKey(BattleAvailableSkillEntry entry)
+    private static StringName BuildPerBattleChargeKey(
+        BattleUnitState unit,
+        BattleAvailableSkillEntry entry
+    )
     {
         StringName usageAbilityId = ResolveGrantedUsageAbilityId(entry);
         if (entry?.EntryRef == null || usageAbilityId == "")
             return "";
-        StringName ownerSourceKey = ResolveOwnerSourceKey(entry);
-        if (ownerSourceKey == "")
+        string ownerSourceKey = ResolveOwner(unit, entry).StableKey;
+        if (string.IsNullOrEmpty(ownerSourceKey))
             return "";
         return new StringName(
             $"equipment_skill:{ownerSourceKey}:{usageAbilityId}"
@@ -693,54 +807,86 @@ internal static partial class EquipmentAbilityUsageRuntime
     }
 
     private static StringName BuildPerActionTurnUseKey(
+        BattleUnitState unit,
         BattleEquipmentAbilitySourceReadView source,
         EquipmentGrantedActionDefinition grant
     )
     {
         if (source == null || grant == null || grant.GrantedActionId == "")
             return "";
-        StringName ownerSourceKey = ResolveOwnerSourceKey(source);
-        if (ownerSourceKey == "")
+        string ownerSourceKey = ResolveOwner(
+            unit,
+            source,
+            grant.UsageOwnerKind
+        ).StableKey;
+        if (string.IsNullOrEmpty(ownerSourceKey))
             return "";
         return new StringName(
             $"equipment_skill_turn_use:{ownerSourceKey}:{grant.GrantedActionId}"
         );
     }
 
-    private static StringName BuildPerActionTurnUseKey(BattleAvailableSkillEntry entry)
+    private static StringName BuildPerActionTurnUseKey(
+        BattleUnitState unit,
+        BattleAvailableSkillEntry entry
+    )
     {
         if (entry?.EntryRef == null || entry.EquipmentGrantedActionId == "")
             return "";
-        StringName ownerSourceKey = ResolveOwnerSourceKey(entry);
-        if (ownerSourceKey == "")
+        string ownerSourceKey = ResolveOwner(unit, entry).StableKey;
+        if (string.IsNullOrEmpty(ownerSourceKey))
             return "";
         return new StringName(
             $"equipment_skill_turn_use:{ownerSourceKey}:{entry.EquipmentGrantedActionId}"
         );
     }
 
-    private static StringName ResolveOwnerSourceKey(
-        BattleEquipmentAbilitySourceReadView source
+    internal static BattleEquipmentUsageOwnerKey ResolveOwner(
+        BattleUnitState unit,
+        BattleEquipmentAbilitySourceReadView source,
+        EquipmentAbilityUsageOwnerKind usageOwnerKind =
+            EquipmentAbilityUsageOwnerKind.EquipmentInstance
     )
     {
         if (source == null)
-            return "";
+            return default;
+        if (
+            usageOwnerKind == EquipmentAbilityUsageOwnerKind.GearSetBattle
+            && source.SourceKind
+                == EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold
+        )
+            return BattleEquipmentUsageOwnerKey.GearSetBattle(
+                unit?.unit_id ?? new StringName(""),
+                source.GearSetId
+            );
         StringName ownerSourceKey = source.SourceEquipmentInstanceId;
         if (ownerSourceKey == "")
             ownerSourceKey = source.EffectiveInstanceKey;
         if (ownerSourceKey == "")
             ownerSourceKey = source.EquipmentDefId;
-        return ownerSourceKey;
+        return BattleEquipmentUsageOwnerKey.EquipmentInstance(ownerSourceKey);
     }
 
-    private static StringName ResolveOwnerSourceKey(BattleAvailableSkillEntry entry)
+    internal static BattleEquipmentUsageOwnerKey ResolveOwner(
+        BattleUnitState unit,
+        BattleAvailableSkillEntry entry
+    )
     {
         if (entry?.EntryRef == null)
-            return "";
+            return default;
+        if (
+            entry.EquipmentUsageOwnerKind
+                == EquipmentAbilityUsageOwnerKind.GearSetBattle
+            && entry.EquipmentGearSetId != ""
+        )
+            return BattleEquipmentUsageOwnerKey.GearSetBattle(
+                unit?.unit_id ?? new StringName(""),
+                entry.EquipmentGearSetId
+            );
         StringName ownerSourceKey = entry.EntryRef.SourceEquipmentInstanceId;
         if (ownerSourceKey == "")
             ownerSourceKey = entry.EntryRef.SourceEquipmentEffectiveInstanceKey;
-        return ownerSourceKey;
+        return BattleEquipmentUsageOwnerKey.EquipmentInstance(ownerSourceKey);
     }
 
     private static EquipmentAbilityUsagePeriodState FindUsagePeriod(

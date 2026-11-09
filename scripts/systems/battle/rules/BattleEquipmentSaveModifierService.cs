@@ -19,7 +19,8 @@ internal static class BattleEquipmentSaveModifierService
             ?? Array.Empty<BattleEquipmentSaveModifierCandidate>();
         foreach (BattleEquipmentSaveModifierCandidate candidate in candidates)
         {
-            if (candidate?.Definition?.GrantAdvantage != true)
+            if (candidate?.Definition?.GrantAdvantage != true
+                || !MatchesRequiredSaveTag(context, candidate.Definition))
                 continue;
 
             if (commitUsage && (sink == null || !sink.TryCommitSaveModifier(context, candidate)))
@@ -45,7 +46,8 @@ internal static class BattleEquipmentSaveModifierService
             ?? Array.Empty<BattleEquipmentSaveModifierCandidate>();
         foreach (BattleEquipmentSaveModifierCandidate candidate in candidates)
         {
-            if (candidate?.Definition?.RerollOnFailure != true)
+            if (candidate?.Definition?.RerollOnFailure != true
+                || !MatchesRequiredSaveTag(context, candidate.Definition))
                 continue;
 
             if (commitUsage && (sink == null || !sink.TryCommitSaveModifier(context, candidate)))
@@ -54,5 +56,24 @@ internal static class BattleEquipmentSaveModifierService
             return new BattleEquipmentSaveModifierResolution(false, true, candidate);
         }
         return BattleEquipmentSaveModifierResolution.None;
+    }
+
+    private static bool MatchesRequiredSaveTag(
+        BattleEquipmentSaveModifierContext context,
+        EquipmentSaveModifierDefinition definition
+    )
+    {
+        IReadOnlyList<Godot.StringName> required = definition?.RequiredSaveTags;
+        if (required == null)
+            return false;
+        if (required.Count == 0)
+            return true;
+        Godot.StringName actual = context?.SaveTag ?? new Godot.StringName("");
+        if (actual == "")
+            return false;
+        foreach (Godot.StringName candidate in required)
+            if (candidate == actual)
+                return true;
+        return false;
     }
 }

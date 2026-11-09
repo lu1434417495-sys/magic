@@ -46,6 +46,8 @@ public sealed class BattleAiScoreInput
     public int estimated_post_save_damage { get; set; } = 0;
     public int estimated_shield_absorbed { get; set; } = 0;
     public int estimated_healing { get; set; } = 0;
+    public int estimated_enemy_mp_drained { get; set; } = 0;
+    public int estimated_self_mp_restored { get; set; } = 0;
     public int estimated_temporary_hp_granted { get; set; } = 0;
     public int estimated_shield_gain_basis_points { get; set; } = 0;
     public int estimated_equipment_durability_loss_basis_points { get; set; } = 0;
@@ -299,6 +301,8 @@ public sealed class BattleAiScoreInput
             ["estimated_post_save_damage"] = estimated_post_save_damage,
             ["estimated_shield_absorbed"] = estimated_shield_absorbed,
             ["estimated_healing"] = estimated_healing,
+            ["estimated_enemy_mp_drained"] = estimated_enemy_mp_drained,
+            ["estimated_self_mp_restored"] = estimated_self_mp_restored,
             ["estimated_temporary_hp_granted"] = estimated_temporary_hp_granted,
             ["estimated_shield_gain_basis_points"] = estimated_shield_gain_basis_points,
             ["estimated_equipment_durability_loss_basis_points"] =
@@ -526,6 +530,8 @@ public sealed class BattleAiScoreInput
             estimated_shield_absorbed
         );
         AppendNamedValueFingerprint(builder, "estimated_healing", estimated_healing);
+        AppendNamedValueFingerprint(builder, "estimated_enemy_mp_drained", estimated_enemy_mp_drained);
+        AppendNamedValueFingerprint(builder, "estimated_self_mp_restored", estimated_self_mp_restored);
         AppendNamedValueFingerprint(
             builder,
             "estimated_temporary_hp_granted",

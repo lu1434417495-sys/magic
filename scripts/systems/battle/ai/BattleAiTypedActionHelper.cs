@@ -30,6 +30,10 @@ internal sealed class BattleAiTypedActionHelper
         BattleAvailableSkillEntry skillEntry = null
     )
     {
+        if (context?.SelectPreparedSpellOption(command) == true)
+            return context.PreviewCommand(command) ?? new BattlePreview();
+        if (skillEntry?.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy)
+            return context?.PreviewCommand(command) ?? new BattlePreview();
         if (
             fastPreview?.allowed != true
             || context?.state == null
@@ -50,13 +54,15 @@ internal sealed class BattleAiTypedActionHelper
         BattleAvailableSkillEntry skillEntry
     )
     {
-        if (skillEntry?.EntryRef.SourceKind == BattleSkillEntrySourceKind.EquipmentSkill)
+        if (skillEntry?.EntryRef.SourceKind is BattleSkillEntrySourceKind.EquipmentSkill
+            or BattleSkillEntrySourceKind.TemporaryStudy)
             return true;
         SkillDefinition skillDefinition = context?.GetSkillDefinitionTyped(
             command?.skill_id ?? new StringName("")
         );
         if (skillDefinition?.CombatProfile == null)
             return false;
+        if (BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(skillDefinition)) return true;
         if (
             skillDefinition.CombatProfile.TargetSelectionModeKind
             == BattleTargetSelectionMode.NearbyUnits
@@ -177,7 +183,8 @@ internal sealed class BattleAiTypedActionHelper
         {
             foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
             {
-                if (entry?.IsSelectable == true)
+                if (entry?.IsSelectable == true
+                    && (context.RestrictedSkillEntryId == "" || entry.EntryRef.SkillEntryId == context.RestrictedSkillEntryId))
                     results.Add(entry);
             }
             return results;
@@ -192,10 +199,10 @@ internal sealed class BattleAiTypedActionHelper
             seen.Add(skillId);
             foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
             {
-                if (entry?.IsSelectable == true && entry.EntryRef.SkillId == skillId)
+                if (entry?.IsSelectable == true && entry.EntryRef.SkillId == skillId
+                    && (context.RestrictedSkillEntryId == "" || entry.EntryRef.SkillEntryId == context.RestrictedSkillEntryId))
                 {
                     results.Add(entry);
-                    break;
                 }
             }
         }
@@ -238,15 +245,22 @@ internal sealed class BattleAiTypedActionHelper
         if (unitState == null || skillDefinition?.CombatProfile == null)
             return BattleSkillCastBlockReasonKind.InvalidSkillOrTarget;
 
-        return context.skill_cast_block_reason_callback == null
+        BattleSkillCastBlockReasonKind reason = context.skill_cast_block_reason_callback == null
             ? BattleSkillCastBlockReasonKind.SkillCastCheckUnbound
             : context.skill_cast_block_reason_callback.Invoke(unitState, skillDefinition);
+        // A full-price resource prefilter must not hide a legal discounted candidate.
+        // Other block reasons remain intact, and canonical preview validates the final cost.
+        if (reason == BattleSkillCastBlockReasonKind.InsufficientMp
+            && context.QueryEquipmentSpellOption(skillDefinition, skillDefinition.CombatProfile.EffectDefinitions).Prepared.Available)
+            return BattleSkillCastBlockReasonKind.None;
+        return reason;
     }
 
     public List<BattleUnitState> SortTargetUnits(
         BattleAiContext context,
         StringName targetFilter,
-        StringName selector
+        StringName selector,
+        bool allowDeadTargets = false
     )
     {
         StringName effectiveFilter = targetFilter;
@@ -276,7 +290,7 @@ internal sealed class BattleAiTypedActionHelper
             effectiveFilter = TargetFilterSelf;
         }
 
-        List<BattleUnitState> units = CollectUnitsByFilter(context, effectiveFilter);
+        List<BattleUnitState> units = CollectUnitsByFilter(context, effectiveFilter, allowDeadTargets);
         BattleUnitState forcedTarget = context?.ResolveForcedTargetUnit(effectiveFilter);
         if (forcedTarget != null)
             return new List<BattleUnitState> { forcedTarget };
@@ -599,7 +613,7 @@ internal sealed class BattleAiTypedActionHelper
         return decision;
     }
 
-    private List<BattleUnitState> CollectUnitsByFilter(BattleAiContext context, StringName targetFilter)
+    private List<BattleUnitState> CollectUnitsByFilter(BattleAiContext context, StringName targetFilter, bool allowDeadTargets)
     {
         var results = new List<BattleUnitState>();
         BattleState state = context?.state;
@@ -608,9 +622,9 @@ internal sealed class BattleAiTypedActionHelper
             return results;
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
-            if (unit == null || !unit.IsAlive())
+            if (unit == null || (!unit.IsAlive() && !allowDeadTargets))
                 continue;
-            if (!MatchesTargetFilter(context, unit, targetFilter))
+            if (!MatchesTargetFilter(context, unit, targetFilter, allowDeadTargets))
                 continue;
             results.Add(unit);
         }
@@ -620,7 +634,8 @@ internal sealed class BattleAiTypedActionHelper
     private static bool MatchesTargetFilter(
         BattleAiContext context,
         BattleUnitState targetUnit,
-        StringName targetFilter
+        StringName targetFilter,
+        bool allowDeadTargets = false
     )
     {
         BattleUnitState actor = context?.unit_state;
@@ -631,6 +646,7 @@ internal sealed class BattleAiTypedActionHelper
             targetUnit,
             targetFilter,
             new BattleTargetTeamRules.TargetFilterOptions(
+                AllowDeadTargets: allowDeadTargets,
                 MadnessTargetAnyTeam: actor.ai_blackboard?.madness_target_any_team == true
             )
         );

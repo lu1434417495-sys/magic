@@ -55,6 +55,7 @@ internal static class TraitValidationRules
     internal const string SaveTagBonusDuplicate = "trait.validation.save_tag_bonus_duplicate";
     internal const string SaveTagBonusPositive = "trait.validation.save_tag_bonus_positive";
     internal const string SaveTagBonusStackMode = "trait.validation.save_tag_bonus_stack_mode";
+    internal const string GrantedMovementTag = "trait.validation.granted_movement_tag";
     internal const string PassiveStatusRequired = "trait.validation.passive_status_required";
     internal const string PassiveStatusDuplicate = "trait.validation.passive_status_duplicate";
     internal const string PassivePowerPositive = "trait.validation.passive_power_positive";
@@ -120,8 +121,9 @@ internal static class TraitValidationRules
                 new(SaveBonusNonzero, "save bonus is nonzero"),
                 new(SaveTagBonusTag, "save-tag bonus references a registered save tag"),
                 new(SaveTagBonusDuplicate, "save-tag bonus key is unique"),
-                new(SaveTagBonusPositive, "save-tag bonus is positive"),
+                new(SaveTagBonusPositive, "save-tag bonus is nonzero; negative values use add stacking"),
                 new(SaveTagBonusStackMode, "save-tag bonus stack mode is add or highest"),
+                new(GrantedMovementTag, "granted movement tag is registered and unique"),
                 new(PassiveStatusRequired, "passive status_id is nonempty"),
                 new(PassiveStatusDuplicate, "passive status_id is unique"),
                 new(PassivePowerPositive, "passive status power is positive"),
@@ -251,6 +253,21 @@ internal sealed class TraitImportModelValidator
             context,
             diagnostics
         );
+        var movementTags = new HashSet<string>(StringComparer.Ordinal);
+        for (int index = 0; index < import.GrantedMovementTags.Count; index += 1)
+        {
+            string tag = import.GrantedMovementTags[index];
+            if (!TraitImportValueRules.IsGrantedMovementTag(tag) || !movementTags.Add(tag))
+            {
+                Add(
+                    diagnostics,
+                    TraitValidationRules.GrantedMovementTag,
+                    context,
+                    $"/granted_movement_tags/{index}",
+                    $"{owner}.granted_movement_tags[{index}] must be a unique registered movement tag."
+                );
+            }
+        }
 
         ValidateTypedRoot(context, import, owner, diagnostics);
         ValidateSourcesAndModifiers(context, import, owner, diagnostics);
@@ -479,14 +496,14 @@ internal sealed class TraitImportModelValidator
                     $"{owner}.save_tag_bonus_entries[{index}] duplicates save tag bonus {entry.SaveTag}/{entry.StackMode}."
                 );
             }
-            if (entry.Bonus <= 0)
+            if (entry.Bonus == 0 || (entry.Bonus < 0 && entry.StackMode != "add"))
             {
                 Add(
                     diagnostics,
                     TraitValidationRules.SaveTagBonusPositive,
                     context,
                     pointer + "/bonus",
-                    $"{owner}.save_tag_bonus_entries[{index}].bonus must be positive."
+                    $"{owner}.save_tag_bonus_entries[{index}].bonus must be non-zero; negative penalties require stack_mode add."
                 );
             }
             if (entry.StackMode != "add" && entry.StackMode != "highest")

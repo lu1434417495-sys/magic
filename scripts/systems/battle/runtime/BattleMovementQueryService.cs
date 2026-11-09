@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using Godot.Collections;
 
-internal sealed class BattleMovementQueryService : IDisposable
+internal sealed partial class BattleMovementQueryService : IDisposable
 {
     private static readonly StringName QueryReachable = "reachable_anchors";
     private static readonly StringName QueryDistanceBand = "distance_band_destinations";
@@ -426,6 +426,7 @@ internal sealed class BattleMovementQueryService : IDisposable
             return MovementReachabilityResult.Failure(QueryReachable, "invalid_options");
         }
 
+        if (HasSpatialMovement(unit)) return CollectSpatialReachable(unit, from_coord, max_cost, overlay, budget);
         bool includeOrigin = budget.IncludeOrigin;
         int maxDestinations = budget.MaxDestinations;
         int costLimit = Math.Max(max_cost, 0);
@@ -703,7 +704,7 @@ internal sealed class BattleMovementQueryService : IDisposable
             preferProgress
         );
         PathTargetQueryCacheKey cacheKey = default;
-        bool canUseCache = overlay == null;
+        bool canUseCache = overlay == null && !HasSpatialMovement(unit);
         long moveCostSignature = 0;
         if (canUseCache)
         {
@@ -788,7 +789,9 @@ internal sealed class BattleMovementQueryService : IDisposable
         // the actor tree. Focus target stays out of that key because it only filters
         // destinations; overlays and bounded searches retain the isolated legacy path.
         PathTargetSearchResult searchResult =
-            useActorPathWorkspace
+            HasSpatialMovement(unit)
+                ? BuildSpatialPathTargets(unit, target, destinations, maxCost, overlay, budget, resolvedMin, resolvedMax)
+                : useActorPathWorkspace
                 ? BuildPathTargetCandidatesFromActorWorkspace(
                     unit,
                     target,
@@ -1014,6 +1017,11 @@ internal sealed class BattleMovementQueryService : IDisposable
             return MovementReachabilityResult.Failure(QueryPathTarget, pathResult.RejectReason);
         }
         List<Vector2I> path = pathResult.Path;
+        if (HasSpatialMovement(unit))
+        {
+            var prefix = SpatialReachablePrefix(unit, path, max_cost, overlay);
+            return ReachabilitySuccess(QueryPathTarget, new(), prefix.Target, path, pathResult.Cost, pathResult.VisitedCount, true, overlay);
+        }
         int spent = 0;
         Vector2I targetCoord = from_coord;
         for (int index = 1; index < path.Count; index++)
@@ -1469,6 +1477,7 @@ internal sealed class BattleMovementQueryService : IDisposable
             return PathSearchResult.Failure("invalid_options");
         }
         int maxNodes = budget.MaxNodes;
+        if (HasSpatialMovement(unit)) return FindSpatialPath(unit, fromCoord, destinationCoord, overlay, maxNodes);
         // 最优键是 (总代价, 步数) 的字典序：先最小总代价，再最少步数。每条边代价 >= 1、
         // 步数 +1，所以沿路径延伸时该键严格递增，出队即定型（带权图上 FIFO 队列配合
         // 终点首次出队返回会给出非最小代价路径）。上层
@@ -1553,6 +1562,17 @@ internal sealed class BattleMovementQueryService : IDisposable
         if (unit == null || target == null)
         {
             return PathSearchResult.Failure("missing_unit");
+        }
+        if (HasSpatialMovement(unit))
+        {
+            var destinations = CollectDistanceBandDestinationList(unit, target, minDistance, maxDistance, 0, overlay, out _);
+            var best = PathSearchResult.Failure("unreachable");
+            foreach (var destination in destinations)
+            {
+                var path = FindSpatialPath(unit, unit.Coord, destination, overlay, maxNodes);
+                if (path.Ok && (!best.Ok || path.Cost < best.Cost || path.Cost == best.Cost && path.Path.Count < best.Path.Count)) best = path;
+            }
+            return best;
         }
         int startDistance = DistanceFromAnchorToTarget(unit.Coord, unit.FootprintSize, target);
         if (startDistance >= minDistance && startDistance <= maxDistance)
@@ -2675,7 +2695,9 @@ internal sealed class BattleMovementQueryService : IDisposable
             return true;
         }
         return NormalizeTerrain(terrain) != (StringName)"deep_water"
-            || movementTags.Contains("amphibious");
+            || movementTags.Contains("amphibious")
+            || movementTags.Contains("swim")
+            || movementTags.Contains("water_walk");
     }
 
     private static StringName NormalizeTerrain(StringName terrain)

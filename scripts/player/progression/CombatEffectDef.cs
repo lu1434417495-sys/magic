@@ -11,6 +11,7 @@ internal enum CombatEffectTriggerEvent
     OrdinaryHit,
     SecondaryHit,
     ForcedMoveApplied,
+    DamageSaveFailed,
 }
 
 internal enum CombatEffectTriggerCondition
@@ -76,6 +77,14 @@ public partial class CombatEffectDef : RefCounted
 
     [Export]
     public int heal_missing_hp_percent { get; set; }
+    [Export] public int heal_max_hp_percent { get; set; }
+    [Export] public int heal_willpower_modifier_coefficient { get; set; }
+    [Export] public int move_point_capacity_delta { get; set; }
+    [Export] public Godot.Collections.Array<StringName> cleanse_allowed_status_ids { get; set; } = new();
+    [Export] public int cleanse_max_status_kinds { get; set; }
+    [Export] public bool cleanse_exact_status_ids { get; set; }
+    [Export] public bool heal_fatal_dead_only { get; set; }
+    [Export] public Godot.Collections.Array<StringName> required_target_creature_type_tags { get; set; } = new();
 
     [Export]
     public int move_cost_delta { get; set; }
@@ -479,6 +488,9 @@ public partial class CombatEffectDef : RefCounted
     public int jump_range_multiplier { get; set; } = 1;
 
     [Export]
+    public int jump_max_height_delta { get; set; }
+
+    [Export]
     public int duration_tu { get; set; }
 
     [Export]
@@ -528,6 +540,12 @@ public partial class CombatEffectDef : RefCounted
 
     [Export]
     public int save_dc { get; set; }
+
+    [Export]
+    public int save_dc_level_11 { get; set; }
+
+    [Export]
+    public int save_dc_level_17 { get; set; }
 
     [Export]
     public int save_dc_bonus { get; set; }

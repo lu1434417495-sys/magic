@@ -255,7 +255,7 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
         AssertWireInventory(
             GetObjectSchema(SkillCanonicalJsonSchema.EffectValueSchema),
             typeof(CombatEffectJsonDto),
-            207,
+            225,
             "combat effect"
         );
     }

@@ -34,6 +34,10 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 BonusPerUnit = v.bonus_per_unit,
                 MaximumBonus = v.maximum_bonus,
             },
+            EquipmentRangedWeaponArmorClassDefenseImportModel v => new EquipmentRangedWeaponArmorClassDefenseDefinition
+            {
+                ArmorClassBonus = v.armor_class_bonus,
+            },
             EquipmentStationaryDefenseImportModel v => new EquipmentStationaryDefenseDefinition
             {
                 ArmorClassBonus = v.armor_class_bonus,

@@ -281,6 +281,8 @@ public sealed class AttributeService
             }
 
             int resolvedValue = ApplyModifierPipeline(attributeId, derivedValue, modifierEntries);
+            if (attributeId == HP_MAX)
+                resolvedValue = Mathf.Max(1, resolvedValue - Mathf.Max(_unit_progress?.PersistentHpMaxPenalty ?? 0, 0));
             if (attributeId == MP_MAX)
             {
                 int unreservedMpMax = Mathf.Max(resolvedValue, 0);

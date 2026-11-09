@@ -13,9 +13,16 @@ internal static partial class EquipmentAbilityDefinitionProjection
             result.Add(new EquipmentTemporaryHitPointDefinition
             {
                 ProfileId = v.profile_id,
-                Trigger = v.trigger == "damage_threshold" ? EquipmentTemporaryHitPointTriggerKind.DamageThreshold : EquipmentTemporaryHitPointTriggerKind.GrantedAction,
+                Trigger = v.trigger switch
+                {
+                    "damage_threshold" => EquipmentTemporaryHitPointTriggerKind.DamageThreshold,
+                    "fatal_intercept" => EquipmentTemporaryHitPointTriggerKind.FatalIntercept,
+                    _ => EquipmentTemporaryHitPointTriggerKind.GrantedAction,
+                },
                 Radius = v.radius,
                 MaxTargets = v.max_targets,
+                IncludeSourceFirst = v.include_source_first,
+                SourceBound = v.source_bound,
                 ThresholdPercent = v.threshold_percent,
                 TriggerSelfOnly = v.trigger_self_only,
                 TargetMaxHpPercent = v.target_max_hp_percent,
@@ -28,6 +35,8 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 ReplacementGroupId = v.replacement_group_id,
                 Priority = v.priority,
                 GrantedActionId = v.granted_action_id,
+                GrantedSelectedTarget = v.granted_selected_target,
+                FatalInterceptId = v.fatal_intercept_id,
                 UsageKey = v.usage_key,
                 UsagePeriod = period,
                 MaxUses = v.max_uses,

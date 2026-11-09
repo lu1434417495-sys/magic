@@ -96,6 +96,12 @@ public partial class run_enemy_template_attribute_projection_regression : Lifecy
         }
 
         AttributeSnapshot snapshot = unit.attribute_snapshot;
+        _test.True(unit.ChallengeRating == 14.5,
+            "敌方模板的分数 CR 必须通过 roster canonical payload 保留。");
+        BattleSimUnitDefinition simulationSeed = BattleSimUnitDefinition.FromProjectedState(
+            unit, "enemy-cr-projection-regression");
+        _test.True(simulationSeed.CreateRuntimeState().ChallengeRating == 14.5,
+            "已投影敌人的 CR 必须随模拟种子传递，不退回未知值或整数。");
         _test.Eq(snapshot.GetValue("strength"), 14, "敌方单位 snapshot 应使用 typed base attribute strength。");
         _test.Eq(snapshot.GetValue("agility"), 11, "敌方单位 snapshot 应使用 typed base attribute agility。");
         _test.Eq(snapshot.GetValue("constitution"), 12, "敌方单位 snapshot 应使用 typed base attribute constitution。");
@@ -224,6 +230,7 @@ public partial class run_enemy_template_attribute_projection_regression : Lifecy
             CognitionKind = "sapient",
             EnemyCount = 1,
             TargetRank = "elite",
+            ChallengeRating = 14.5,
         };
         template.BaseAttributeOverrides["strength"] = 14;
         template.BaseAttributeOverrides["agility"] = 11;

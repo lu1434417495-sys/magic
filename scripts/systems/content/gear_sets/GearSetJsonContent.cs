@@ -17,6 +17,11 @@ internal sealed record GearSetAttributeModifierImportModel(
     int ValuePerRank
 );
 
+internal sealed record GearSetMemberAcquisitionGateImportModel(
+    string ItemId,
+    int MinimumMainCharacterHighestProfessionRank
+);
+
 internal sealed class GearSetThresholdImportModel
 {
     internal GearSetThresholdImportModel(
@@ -61,7 +66,9 @@ internal sealed class GearSetImportModel
         string description,
         IReadOnlyList<string> memberItemIds,
         string usageAnchorItemId,
-        IReadOnlyList<GearSetThresholdImportModel> thresholds
+        int minimumMainCharacterHighestProfessionRank,
+        IReadOnlyList<GearSetThresholdImportModel> thresholds,
+        IReadOnlyList<GearSetMemberAcquisitionGateImportModel>? memberAcquisitionGates = null
     )
     {
         GearSetId = gearSetId ?? throw new ArgumentNullException(nameof(gearSetId));
@@ -69,7 +76,12 @@ internal sealed class GearSetImportModel
         Description = description ?? throw new ArgumentNullException(nameof(description));
         MemberItemIds = Freeze(memberItemIds, nameof(memberItemIds));
         UsageAnchorItemId = usageAnchorItemId ?? throw new ArgumentNullException(nameof(usageAnchorItemId));
+        MinimumMainCharacterHighestProfessionRank = minimumMainCharacterHighestProfessionRank;
         Thresholds = Freeze(thresholds, nameof(thresholds));
+        MemberAcquisitionGates = Freeze(
+            memberAcquisitionGates ?? Array.Empty<GearSetMemberAcquisitionGateImportModel>(),
+            nameof(memberAcquisitionGates)
+        );
     }
 
     internal string GearSetId { get; }
@@ -77,7 +89,9 @@ internal sealed class GearSetImportModel
     internal string Description { get; }
     internal IReadOnlyList<string> MemberItemIds { get; }
     internal string UsageAnchorItemId { get; }
+    internal int MinimumMainCharacterHighestProfessionRank { get; }
     internal IReadOnlyList<GearSetThresholdImportModel> Thresholds { get; }
+    internal IReadOnlyList<GearSetMemberAcquisitionGateImportModel> MemberAcquisitionGates { get; }
 
     private static IReadOnlyList<T> Freeze<T>(IReadOnlyList<T> values, string name)
     {
@@ -145,6 +159,18 @@ internal sealed class GearSetThresholdJsonDto
     public IReadOnlyList<string> GrantedTraitIds { get; init; } = Array.Empty<string>();
 }
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class GearSetMemberAcquisitionGateJsonDto
+{
+    [JsonPropertyName("item_id")]
+    [JsonRequired]
+    public string ItemId { get; init; } = "";
+
+    [JsonPropertyName("minimum_main_character_highest_profession_rank")]
+    [JsonRequired]
+    public int MinimumMainCharacterHighestProfessionRank { get; init; }
+}
+
 [Description("Strict expanded gear-set entry with stable item and trait references.")]
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class GearSetJsonDto
@@ -168,6 +194,13 @@ internal sealed class GearSetJsonDto
     [JsonPropertyName("usage_anchor_item_id")]
     [JsonRequired]
     public string UsageAnchorItemId { get; init; } = "";
+
+    [JsonPropertyName("minimum_main_character_highest_profession_rank")]
+    public int MinimumMainCharacterHighestProfessionRank { get; init; }
+
+    [JsonPropertyName("member_acquisition_gates")]
+    public IReadOnlyList<GearSetMemberAcquisitionGateJsonDto> MemberAcquisitionGates { get; init; } =
+        Array.Empty<GearSetMemberAcquisitionGateJsonDto>();
 
     [JsonPropertyName("thresholds")]
     [JsonRequired]
@@ -224,6 +257,14 @@ internal static class GearSetJsonRules
     internal const string MemberRequired = "gear_set.validation.member_required";
     internal const string DuplicateMember = "gear_set.validation.duplicate_member";
     internal const string UsageAnchor = "gear_set.validation.usage_anchor";
+    internal const string MinimumMainCharacterHighestProfessionRank =
+        "gear_set.validation.minimum_main_character_highest_profession_rank";
+    internal const string MemberAcquisitionGateItem =
+        "gear_set.validation.member_acquisition_gate_item";
+    internal const string DuplicateMemberAcquisitionGate =
+        "gear_set.validation.duplicate_member_acquisition_gate";
+    internal const string MemberAcquisitionGateRank =
+        "gear_set.validation.member_acquisition_gate_rank";
     internal const string ThresholdRequired = "gear_set.validation.threshold_required";
     internal const string ThresholdOrder = "gear_set.validation.threshold_order";
     internal const string DuplicateThreshold = "gear_set.validation.duplicate_threshold";
@@ -263,6 +304,17 @@ internal static class GearSetJsonImportParser
 
         GearSetJsonDto dto = dtoResult.Value;
         var members = new List<string>(dto.MemberItemIds ?? Array.Empty<string>());
+        var memberAcquisitionGates = new List<GearSetMemberAcquisitionGateImportModel>();
+        foreach (
+            GearSetMemberAcquisitionGateJsonDto? gate in
+            dto.MemberAcquisitionGates ?? Array.Empty<GearSetMemberAcquisitionGateJsonDto>()
+        )
+        {
+            memberAcquisitionGates.Add(new GearSetMemberAcquisitionGateImportModel(
+                gate?.ItemId ?? "",
+                gate?.MinimumMainCharacterHighestProfessionRank ?? 0
+            ));
+        }
         var thresholds = new List<GearSetThresholdImportModel>();
         foreach (GearSetThresholdJsonDto? threshold in dto.Thresholds ?? Array.Empty<GearSetThresholdJsonDto>())
         {
@@ -308,7 +360,9 @@ internal static class GearSetJsonImportParser
                 dto.Description ?? "",
                 members,
                 dto.UsageAnchorItemId ?? "",
-                thresholds
+                dto.MinimumMainCharacterHighestProfessionRank,
+                thresholds,
+                memberAcquisitionGates
             )
         );
     }
@@ -340,6 +394,53 @@ internal sealed class GearSetImportModelValidator
         ValidateId(context, "/usage_anchor_item_id", import.UsageAnchorItemId, diagnostics);
         if (!import.MemberItemIds.Contains(import.UsageAnchorItemId, StringComparer.Ordinal))
             Add(GearSetJsonRules.UsageAnchor, context, "/usage_anchor_item_id", diagnostics);
+        if (import.MinimumMainCharacterHighestProfessionRank < 0)
+        {
+            Add(
+                GearSetJsonRules.MinimumMainCharacterHighestProfessionRank,
+                context,
+                "/minimum_main_character_highest_profession_rank",
+                diagnostics
+            );
+        }
+        var acquisitionGateMembers = new HashSet<string>(StringComparer.Ordinal);
+        for (int index = 0; index < import.MemberAcquisitionGates.Count; index += 1)
+        {
+            GearSetMemberAcquisitionGateImportModel gate = import.MemberAcquisitionGates[index];
+            string pointer = $"/member_acquisition_gates/{index}";
+            ValidateId(context, pointer + "/item_id", gate.ItemId, diagnostics);
+            if (!import.MemberItemIds.Contains(gate.ItemId, StringComparer.Ordinal))
+            {
+                Add(
+                    GearSetJsonRules.MemberAcquisitionGateItem,
+                    context,
+                    pointer + "/item_id",
+                    diagnostics
+                );
+            }
+            if (!acquisitionGateMembers.Add(gate.ItemId))
+            {
+                Add(
+                    GearSetJsonRules.DuplicateMemberAcquisitionGate,
+                    context,
+                    pointer + "/item_id",
+                    diagnostics
+                );
+            }
+            if (
+                gate.MinimumMainCharacterHighestProfessionRank is < 1 or > 20
+                || gate.MinimumMainCharacterHighestProfessionRank
+                    < import.MinimumMainCharacterHighestProfessionRank
+            )
+            {
+                Add(
+                    GearSetJsonRules.MemberAcquisitionGateRank,
+                    context,
+                    pointer + "/minimum_main_character_highest_profession_rank",
+                    diagnostics
+                );
+            }
+        }
 
         if (import.Thresholds.Count == 0)
             Add(GearSetJsonRules.ThresholdRequired, context, "/thresholds", diagnostics);
@@ -547,6 +648,14 @@ internal static class GearSetDefinitionProjector
     {
         ArgumentNullException.ThrowIfNull(import);
         var members = ToStringNames(import.MemberItemIds);
+        var memberAcquisitionGates = new List<GearSetMemberAcquisitionGateDefinition>();
+        foreach (GearSetMemberAcquisitionGateImportModel gate in import.MemberAcquisitionGates)
+        {
+            memberAcquisitionGates.Add(new GearSetMemberAcquisitionGateDefinition(
+                new StringName(gate.ItemId),
+                gate.MinimumMainCharacterHighestProfessionRank
+            ));
+        }
         var thresholds = new List<GearSetThresholdDefinition>();
         foreach (GearSetThresholdImportModel threshold in import.Thresholds)
         {
@@ -578,7 +687,9 @@ internal static class GearSetDefinitionProjector
             import.Description,
             members,
             new StringName(import.UsageAnchorItemId),
-            thresholds
+            import.MinimumMainCharacterHighestProfessionRank,
+            thresholds,
+            memberAcquisitionGates
         );
     }
 
@@ -605,6 +716,10 @@ internal static class GearSetImportCanonicalJson
         ContentCanonicalJsonProperty<GearSetAttributeModifierImportModel>.Required("value", value => value.Value, ContentCanonicalJsonValue.Int32),
         ContentCanonicalJsonProperty<GearSetAttributeModifierImportModel>.Required("value_per_rank", value => value.ValuePerRank, ContentCanonicalJsonValue.Int32)
     );
+    private static readonly ContentCanonicalJsonObjectSchema<GearSetMemberAcquisitionGateImportModel> MemberAcquisitionGate = new(
+        ContentCanonicalJsonProperty<GearSetMemberAcquisitionGateImportModel>.Required("item_id", value => value.ItemId, Text),
+        ContentCanonicalJsonProperty<GearSetMemberAcquisitionGateImportModel>.Required("minimum_main_character_highest_profession_rank", value => value.MinimumMainCharacterHighestProfessionRank, ContentCanonicalJsonValue.Int32)
+    );
     private static readonly ContentCanonicalJsonObjectSchema<GearSetThresholdImportModel> Threshold = new(
         ContentCanonicalJsonProperty<GearSetThresholdImportModel>.Required("threshold_id", value => value.ThresholdId, Text),
         ContentCanonicalJsonProperty<GearSetThresholdImportModel>.Required("required_piece_count", value => value.RequiredPieceCount, ContentCanonicalJsonValue.Int32),
@@ -620,8 +735,27 @@ internal static class GearSetImportCanonicalJson
         ContentCanonicalJsonProperty<GearSetImportModel>.Required("description", value => value.Description, Text),
         ContentCanonicalJsonProperty<GearSetImportModel>.Required("member_item_ids", value => value.MemberItemIds, ContentCanonicalJsonValue.Array(Text)),
         ContentCanonicalJsonProperty<GearSetImportModel>.Required("usage_anchor_item_id", value => value.UsageAnchorItemId, Text),
+        ContentCanonicalJsonProperty<GearSetImportModel>.Optional("minimum_main_character_highest_profession_rank", value => value.MinimumMainCharacterHighestProfessionRank, 0, ContentCanonicalJsonValue.Int32),
+        ContentCanonicalJsonProperty<GearSetImportModel>.Optional(
+            "member_acquisition_gates",
+            value => value.MemberAcquisitionGates,
+            Array.Empty<GearSetMemberAcquisitionGateImportModel>(),
+            ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(MemberAcquisitionGate)),
+            EmptyMemberAcquisitionGateListComparer.Instance
+        ),
         ContentCanonicalJsonProperty<GearSetImportModel>.Required("thresholds", value => value.Thresholds, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(Threshold)))
     );
+    private sealed class EmptyMemberAcquisitionGateListComparer : IEqualityComparer<IReadOnlyList<GearSetMemberAcquisitionGateImportModel>>
+    {
+        internal static EmptyMemberAcquisitionGateListComparer Instance { get; } = new();
+
+        public bool Equals(
+            IReadOnlyList<GearSetMemberAcquisitionGateImportModel>? left,
+            IReadOnlyList<GearSetMemberAcquisitionGateImportModel>? right
+        ) => (left?.Count ?? 0) == 0 && (right?.Count ?? 0) == 0;
+
+        public int GetHashCode(IReadOnlyList<GearSetMemberAcquisitionGateImportModel> value) => 0;
+    }
     private static readonly ContentCanonicalJsonValueSchema<EmptyTemplates> EmptyTemplateSchema = ContentCanonicalJsonValue.Object(new ContentCanonicalJsonObjectSchema<EmptyTemplates>());
     private static readonly ContentCanonicalJsonObjectSchema<Document> DocumentSchema = new(
         ContentCanonicalJsonProperty<Document>.Required("schema", _ => GearSetContentJsonAuthoringDomain.SchemaVersion, ContentCanonicalJsonValue.Int32),

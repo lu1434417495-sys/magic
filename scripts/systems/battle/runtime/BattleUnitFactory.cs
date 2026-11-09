@@ -340,6 +340,7 @@ internal sealed class BattleUnitFactory
         _apply_member_identity_projection(us, ms);
         us.attribute_snapshot = snap;
         us.CharacterLevel = ms.progression.character_level;
+        ApplyRitualCharacterFacts(us, ms.progression);
         _apply_member_effective_trait_projection(us, us.source_member_id, ev);
         _apply_player_equipment_ability_projection(us);
         RefreshWeaponProjection(us);
@@ -392,6 +393,15 @@ internal sealed class BattleUnitFactory
     {
         if (us == null)
             return;
+        if (us.source_member_id == "")
+        {
+            EnemyTemplateDefinition template = _runtime?.GetEnemyTemplateTyped(us.enemy_template_id);
+            WeaponProjection baseline = template?.Weapon?.ToRuntimeProjection();
+            if (baseline == null || baseline.IsEmpty()) return;
+            us.ApplyWeaponProjectionTyped(EquipmentWeaponProfileOverlayService.ApplyOverlays(
+                us, baseline, GetEquipmentAbilityBindingIndex(), _runtime.GetItemDefIndexTyped()));
+            return;
+        }
         _apply_member_weapon_projection(us, us.source_member_id, us.GetEquipmentView());
         _runtime?._equipmentRangedRuntimeService?.ReconcileActiveSources(us);
     }
@@ -433,6 +443,7 @@ internal sealed class BattleUnitFactory
         us.attribute_snapshot = snap;
         _apply_member_effective_trait_projection(us, us.source_member_id, us.GetEquipmentView());
         us.CharacterLevel = ms.progression.character_level;
+        ApplyRitualCharacterFacts(us, ms.progression);
         _apply_player_equipment_ability_projection(us);
         IReadOnlyList<StringName> changedUnitIds = _runtime
             .GetEquipmentAbilityRuntimeService()
@@ -513,6 +524,8 @@ internal sealed class BattleUnitFactory
         );
         unit.attribute_snapshot = snapshot;
         unit.CharacterLevel = template.CreatureLevel;
+        unit.ChallengeRating = template.ChallengeRating;
+        unit.MindReadFacts = template.MindReadFacts;
         BattleEquipmentAbilityProjectionResult equipmentAbilityProjection =
             BattleEquipmentAbilityProjectionService.ProjectEnemyBattleOnly(
                 unit,
@@ -526,6 +539,8 @@ internal sealed class BattleUnitFactory
             equipmentAbilityProjection.TemporalProgressModifiers,
             equipmentAbilityProjection.CognitionCeilingModifiers
         );
+        BattleEquipmentIlluminationRules.ProjectBindings(unit, GetEquipmentAbilityBindingIndex());
+        BattleEquipmentHuntRules.ProjectBindings(unit, GetEquipmentAbilityBindingIndex());
         IReadOnlyList<StringName> changedUnitIds = _runtime
             .GetEquipmentAbilityRuntimeService()
             ?.ClearTargetMarksForRemovedEquipmentSources(_runtime.GetState(), unit)
@@ -751,6 +766,7 @@ internal sealed class BattleUnitFactory
         us.SetEquipmentView(_get_member_equipment_state(ms));
         var snap = _build_member_attribute_snapshot(ms, ctx, us.GetEquipmentView());
         us.attribute_snapshot = snap;
+        ApplyRitualCharacterFacts(us, ms?.progression);
         _apply_member_effective_trait_projection(us, mid, us.GetEquipmentView());
         _apply_player_equipment_ability_projection(us);
         _apply_member_weapon_projection(us, mid, us.GetEquipmentView());
@@ -1176,13 +1192,16 @@ internal sealed class BattleUnitFactory
                     GetTraitDefIndex(),
                     BuildItemDefIndexSnapshotWithEquipmentView(
                         us.GetEquipmentView()
-                    )
+                    ),
+                    GetCharacterGateway()?.GetGearSetDefinitionsTyped()
                 );
         us.ReplaceEquipmentAbilityProjectionTyped(
             projection.Sources,
             projection.TemporalProgressModifiers,
             projection.CognitionCeilingModifiers
         );
+        BattleEquipmentIlluminationRules.ProjectBindings(us, GetEquipmentAbilityBindingIndex());
+        BattleEquipmentHuntRules.ProjectBindings(us, GetEquipmentAbilityBindingIndex());
     }
 
     private static void _apply_member_identity_projection(BattleUnitState us, PartyMemberState ms)
@@ -1490,6 +1509,20 @@ internal sealed class BattleUnitFactory
             return fallback;
         StringName value = ProgressionDataUtils.to_string_name(source[key]);
         return value == "" ? fallback : value;
+    }
+
+    private static void ApplyRitualCharacterFacts(BattleUnitState unit, UnitProgress progress)
+    {
+        if (unit == null || progress == null) return;
+        int rank = 0;
+        foreach (var profession in progress.ProfessionsTyped.Values)
+            rank = Math.Max(rank, profession?.rank ?? 0);
+        unit.HighestProfessionRank = Math.Clamp(rank, 0, 20);
+        unit.PersistentHpMaxPenalty = Math.Max(unit.PersistentHpMaxPenalty, progress.PersistentHpMaxPenalty);
+        int uncommittedPenalty = Math.Max(unit.PersistentHpMaxPenalty - progress.PersistentHpMaxPenalty, 0);
+        if (uncommittedPenalty > 0)
+            unit.attribute_snapshot.SetValue(AttributeService.HP_MAX,
+                BattleEquipmentRitualRules.ApplyHpMaxPenalty(unit.attribute_snapshot.GetValue(AttributeService.HP_MAX), uncommittedPenalty));
     }
 
 }

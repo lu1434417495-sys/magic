@@ -646,6 +646,9 @@
         "attack_range": {
           "type": "integer"
         },
+        "damage_nature": {
+          "type": "string"
+        },
         "damage_tag": {
           "type": "string",
           "enum": [
@@ -655,6 +658,9 @@
           ]
         },
         "family": {
+          "type": "string"
+        },
+        "material": {
           "type": "string"
         },
         "one_handed_dice": {
@@ -695,6 +701,7 @@
       },
       "required": [
         "attack_range",
+        "damage_nature",
         "damage_tag",
         "family",
         "one_handed_dice",
@@ -712,6 +719,9 @@
         "attack_range": {
           "type": "integer"
         },
+        "damage_nature": {
+          "type": "string"
+        },
         "damage_tag": {
           "type": "string",
           "enum": [
@@ -721,6 +731,9 @@
           ]
         },
         "family": {
+          "type": "string"
+        },
+        "material": {
           "type": "string"
         },
         "one_handed_dice": {

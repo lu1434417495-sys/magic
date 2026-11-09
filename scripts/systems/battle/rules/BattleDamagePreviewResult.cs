@@ -171,11 +171,18 @@ internal static class BattleDamagePreviewBranchSignature
         BattleEnvironmentSnapshot environment = state.GetEnvironmentSnapshot();
         AppendText(builder, state.battle_id.ToString());
         AppendInt(builder, environment?.WorldStep ?? -1);
+        AppendValue(builder, state.PredeterminedRolls.ToPlainSnapshot());
+        AppendValue(builder, state.CaptureTemporarySkillModes());
+        AppendValue(builder, state.CaptureEquipmentResourcePlainSnapshot());
+        AppendValue(builder, state.EquipmentRetaliationState.ToPlainSnapshot());
         foreach (var usage in state.CaptureEquipmentPeriodUses())
         {
-            AppendText(builder, usage.Key.InstanceId.ToString());
+            AppendInt(builder, (int)usage.Key.Owner.Kind);
+            AppendText(builder, usage.Key.Owner.PrimaryId.ToString());
+            AppendText(builder, usage.Key.Owner.SecondaryId.ToString());
             AppendText(builder, usage.Key.UsageId.ToString());
             AppendInt(builder, usage.UsedCount);
+            AppendInt(builder, usage.CooldownUntilTu);
         }
         foreach (
             string reservation in branch.RootDamageState?.CaptureReservations()
@@ -326,6 +333,9 @@ internal sealed class BattleDamagePreviewScoreResult
     internal int IncomingBudgetDamage { get; private set; }
     internal int ShieldAbsorbed { get; private set; }
     internal int TemporaryHpAbsorbed { get; private set; }
+    internal StringName ResourceTransferKind { get; private set; }
+    internal int ResourceDrained { get; private set; }
+    internal int ResourceRestored { get; private set; }
     internal bool ShieldBroken { get; private set; }
     internal int ShieldHpBefore { get; private set; }
     internal int ShieldHpAfter { get; private set; }
@@ -351,6 +361,9 @@ internal sealed class BattleDamagePreviewScoreResult
         int incomingBudgetDamage = 0,
         int shieldAbsorbed = 0,
         int temporaryHpAbsorbed = 0,
+        StringName resourceTransferKind = default,
+        int resourceDrained = 0,
+        int resourceRestored = 0,
         bool shieldBroken = false,
         int shieldHpBefore = 0,
         int shieldHpAfter = 0,
@@ -376,6 +389,9 @@ internal sealed class BattleDamagePreviewScoreResult
             IncomingBudgetDamage = Math.Max(incomingBudgetDamage, 0),
             ShieldAbsorbed = Math.Max(shieldAbsorbed, 0),
             TemporaryHpAbsorbed = Math.Max(temporaryHpAbsorbed, 0),
+            ResourceTransferKind = resourceTransferKind,
+            ResourceDrained = Math.Max(resourceDrained, 0),
+            ResourceRestored = Math.Max(resourceRestored, 0),
             ShieldBroken = shieldBroken,
             ShieldHpBefore = Math.Max(shieldHpBefore, 0),
             ShieldHpAfter = Math.Max(shieldHpAfter, 0),
@@ -437,6 +453,8 @@ public sealed class BattleDamagePreviewSaveEstimate
     public int AbilityModifier { get; private set; }
     public int Bonus { get; private set; }
     public bool Immune { get; private set; }
+    public int PredeterminedNaturalRoll { get; private set; }
+    public bool RerollLockedByPredetermined => PredeterminedNaturalRoll > 0;
     public IReadOnlyList<BattleSaveSource> Sources { get; private set; } =
         Array.Empty<BattleSaveSource>();
     public IReadOnlyList<BattleWeightedStatusOutcomePreviewData> SaveFailureStatusOutcomes
@@ -466,7 +484,8 @@ public sealed class BattleDamagePreviewSaveEstimate
         int bonus,
         bool immune,
         IReadOnlyList<BattleSaveSource> sources,
-        IReadOnlyList<BattleWeightedStatusOutcomePreviewData> saveFailureStatusOutcomes = null
+        IReadOnlyList<BattleWeightedStatusOutcomePreviewData> saveFailureStatusOutcomes = null,
+        int predeterminedNaturalRoll = 0
     )
     {
         return new BattleDamagePreviewSaveEstimate
@@ -490,6 +509,7 @@ public sealed class BattleDamagePreviewSaveEstimate
             AbilityModifier = abilityModifier,
             Bonus = bonus,
             Immune = immune,
+            PredeterminedNaturalRoll = Math.Clamp(predeterminedNaturalRoll, 0, 20),
             Sources = sources ?? Array.Empty<BattleSaveSource>(),
             SaveFailureStatusOutcomes = saveFailureStatusOutcomes != null
                 ? new List<BattleWeightedStatusOutcomePreviewData>(
@@ -554,6 +574,8 @@ public sealed class BattleDamagePreviewSaveEstimate
         result["ability_modifier"] = AbilityModifier;
         result["bonus"] = Bonus;
         result["immune"] = Immune;
+        result["predetermined_natural_roll"] = PredeterminedNaturalRoll;
+        result["reroll_locked_by_predetermined"] = RerollLockedByPredetermined;
         result["sources"] = BuildTraceSaveSourceList(Sources);
         result["save_failure_status_outcomes"] =
             BuildTraceWeightedStatusOutcomeList(SaveFailureStatusOutcomes);
@@ -624,6 +646,9 @@ public sealed class BattleDamagePreviewResult
     public int IncomingBudgetDamage { get; private set; }
     public int ShieldAbsorbed { get; private set; }
     public int TemporaryHpAbsorbed { get; private set; }
+    public StringName ResourceTransferKind { get; private set; }
+    public int ResourceDrained { get; private set; }
+    public int ResourceRestored { get; private set; }
     public bool ShieldBroken { get; private set; }
     public int ShieldHpBefore { get; private set; }
     public int ShieldHpAfter { get; private set; }
@@ -666,6 +691,9 @@ public sealed class BattleDamagePreviewResult
         int incomingBudgetDamage = 0,
         int shieldAbsorbed = 0,
         int temporaryHpAbsorbed = 0,
+        StringName resourceTransferKind = default,
+        int resourceDrained = 0,
+        int resourceRestored = 0,
         bool shieldBroken = false,
         int shieldHpBefore = 0,
         int shieldHpAfter = 0,
@@ -699,6 +727,9 @@ public sealed class BattleDamagePreviewResult
             IncomingBudgetDamage = Math.Max(incomingBudgetDamage, 0),
             ShieldAbsorbed = Math.Max(shieldAbsorbed, 0),
             TemporaryHpAbsorbed = Math.Max(temporaryHpAbsorbed, 0),
+            ResourceTransferKind = resourceTransferKind,
+            ResourceDrained = Math.Max(resourceDrained, 0),
+            ResourceRestored = Math.Max(resourceRestored, 0),
             ShieldBroken = shieldBroken,
             ShieldHpBefore = Math.Max(shieldHpBefore, 0),
             ShieldHpAfter = Math.Max(shieldHpAfter, 0),

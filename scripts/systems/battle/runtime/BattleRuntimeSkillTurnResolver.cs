@@ -22,7 +22,7 @@ internal readonly record struct BattleTurnControlStatusResult(
         new(false, false, false, "", false, false);
 }
 
-internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRuntimeHooks
+internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRuntimeHooks
 {
     private static readonly StringName STATUS_PINNED = "pinned";
     private static readonly StringName STATUS_ROOTED = "rooted";
@@ -82,6 +82,24 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         if (unit_state == null || !unit_state.IsAlive())
         {
             return BattleTurnControlStatusResult.Empty();
+        }
+        if (HasForcedWeaponConfusion(unit_state))
+        {
+            unit_state.ai_blackboard.madness_ai_control = true;
+            unit_state.ai_blackboard.madness_target_any_team = true;
+            _append_changed_unit(batch, unit_state);
+            _append_log(
+                batch,
+                $"{DisplayName(unit_state)} 陷入混乱，本次行动只会以普通武器攻击最近可达单位。"
+            );
+            return new BattleTurnControlStatusResult(
+                false,
+                true,
+                true,
+                "nearest_reachable_any_unit_weapon_attack",
+                true,
+                false
+            );
         }
         foreach (BattleStatusEffectState status in unit_state.GetStatusEffectsTyped())
         {
@@ -217,6 +235,8 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
 
     internal BattleCommand BuildMadnessFallbackCommand(BattleUnitState unit_state)
     {
+        if (HasForcedWeaponConfusion(unit_state))
+            return BuildForcedWeaponConfusionCommand(unit_state);
         BattleUnitState activeUnit = unit_state;
         BattleState state = _runtime?._state;
         if (_runtime == null || state == null || activeUnit == null)
@@ -314,6 +334,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             skillLevel
         );
         var spellSource = active_unit.UnsafeUnitForReadOnlyRules;
+        costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(_runtime?._state, spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
         var spell = spellSource?.EquipmentSpellCast;
         if (spell == null || spell.SkillId != skillDefinition.SkillId)
             spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
@@ -591,6 +612,11 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         string stealthReason = BattleEquipmentStealthRules.GetBlockReason(_runtime?._state, _runtime?._grid_service,
             active_unit.UnsafeUnitForReadOnlyRules, skillDefinition?.SkillId ?? Empty);
         if (stealthReason != "") return stealthReason;
+        string categoryReason = BattleCommandCategoryLockRules.GetBlockReason(active_unit.UnsafeUnitForReadOnlyRules, skillDefinition, castVariant);
+        if (categoryReason != "") return categoryReason;
+        string spatialReason = BattleEquipmentSpatialRules.GetGrantedSkillBlockReason(_runtime?._state,
+            active_unit.UnsafeUnitForReadOnlyRules, skillDefinition?.SkillId ?? Empty);
+        if (spatialReason != "") return spatialReason;
         if (BattleSkillCastBlockReasonKinds.IsBlocked(blockReason))
         {
             return FormatSkillCastBlockReason(active_unit, skillDefinition, blockReason);
@@ -689,6 +715,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             );
             return false;
         }
+        if (_runtime?._skill_orchestrator.ValidateHuntCost(active_unit, skillDefinition, batch) == false) return false;
         if (
             _is_black_contract_push_skill(skillDefinition.SkillId)
             && !ConsumeBlackContractPushCast(active_unit, castVariant, batch)
@@ -704,8 +731,10 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         {
             return false;
         }
-        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?._state?.GetEnvironmentSnapshot()?.WorldStep ?? -1))
+        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?._state?.GetEnvironmentSnapshot()?.WorldStep ?? -1, _runtime?._state))
             return false;
+        if (_runtime?._skill_orchestrator.CommitBattleResourceCost(active_unit, skillDefinition, batch) == false) return false;
+        _runtime?._skill_orchestrator.CommitHuntCost(active_unit);
         active_unit.SetCurrentAp(active_unit.GetCurrentAp() - costs.ApCost);
         active_unit.SetCurrentMp(active_unit.GetCurrentMp() - costs.MpCost);
         active_unit.SetCurrentStamina(active_unit.GetCurrentStamina() - costs.StaminaCost);
@@ -758,6 +787,8 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             skillDefinition,
             additionalStaminaCost
         );
+        if (_runtime?._skill_orchestrator.TemporarySkillCostAvailable(active_unit, skillDefinition) == false) return false;
+        transaction.TemporarySkillOrigin = _runtime?._skill_orchestrator.CaptureTemporarySkillOrigin(active_unit, skillDefinition);
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
         if (active_unit == null || skillDefinition == null || combatProfile == null)
         {
@@ -785,6 +816,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             );
             return false;
         }
+        if (_runtime?._skill_orchestrator.ValidateHuntCost(active_unit, skillDefinition, batch) == false) return false;
         if (
             _is_black_contract_push_skill(skillDefinition.SkillId)
             && !ConsumeBlackContractPushCast(active_unit, castVariant, batch)
@@ -800,12 +832,21 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         {
             return false;
         }
-        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?._state?.GetEnvironmentSnapshot()?.WorldStep ?? -1))
+        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?._state?.GetEnvironmentSnapshot()?.WorldStep ?? -1, _runtime?._state))
             return false;
         active_unit.SetCurrentMp(active_unit.GetCurrentMp() - costs.MpCost);
+        _runtime?._skill_orchestrator.CommitHuntCost(active_unit);
+        var huntRoot = _runtime?._attackActionCoordinator.CurrentRootDamageState;
+        if (huntRoot != null)
+        {
+            foreach (var plan in huntRoot.HuntPlans.Values) transaction.HuntPlans.Add(plan.Clone());
+            foreach (var pair in huntRoot.AcceptedCharacterLevels) transaction.HuntAcceptedCharacterLevels.Add(pair.Key, pair.Value);
+        }
         active_unit.SetCurrentStamina(active_unit.GetCurrentStamina() - totalStaminaCost);
         active_unit.SetCurrentAura(active_unit.GetCurrentAura() - costs.AuraCost);
+        _runtime?._skill_orchestrator.CaptureCommittedTemporarySkillObservations(active_unit, skillDefinition);
         transaction.EquipmentSpellCast = active_unit.EquipmentSpellCast?.Clone();
+        _runtime?._skill_orchestrator.CommitTemporarySkillCost(active_unit, skillDefinition);
         return true;
     }
 
@@ -1128,7 +1169,8 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
     internal CombatSkillResourceCosts GetEffectiveSkillResourceCosts(
         BattleUnitState active_unit,
         SkillDefinition skillDefinition,
-        int targetSlotCount = 1
+        int targetSlotCount = 1,
+        BattleState battleStateOverride = null
     )
     {
         CombatSkillResourceCosts costs = GetEffectiveSkillResourceCosts(
@@ -1137,7 +1179,9 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             targetSlotCount
         );
         BattleUnitState spellSource = active_unit;
+        costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
         costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(spellSource, skillDefinition.SkillId, costs.ApCost) };
+        costs = costs with { ApCost = BattleEquipmentRetargetRules.ApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition.SkillId, costs.ApCost) };
         var spell = spellSource?.EquipmentSpellCast;
         if (spell == null || spell.SkillId != skillDefinition?.SkillId)
             spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
@@ -1166,7 +1210,8 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
     internal CombatSkillResourceCosts GetEffectiveSkillResourceCosts(
         BattleUnitReadView active_unit,
         SkillDefinition skillDefinition,
-        int targetSlotCount = 1
+        int targetSlotCount = 1,
+        BattleState battleStateOverride = null
     )
     {
         CombatSkillResourceCosts costs = GetEffectiveSkillResourceCosts(
@@ -1175,7 +1220,9 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             targetSlotCount
         );
         BattleUnitState spellSource = active_unit.UnsafeUnitForReadOnlyRules;
+        costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
         costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(spellSource, skillDefinition.SkillId, costs.ApCost) };
+        costs = costs with { ApCost = BattleEquipmentRetargetRules.ApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition.SkillId, costs.ApCost) };
         var spell = spellSource?.EquipmentSpellCast;
         if (spell == null || spell.SkillId != skillDefinition?.SkillId)
             spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
@@ -1674,6 +1721,10 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         {
             return BattleStatusTickResult.Empty();
         }
+        BattleStatusTickResult confusionDamage =
+            ApplyForcedWeaponConfusionActivationDamage(unit_state, batch);
+        if (!unit_state.IsAlive())
+            return confusionDamage;
         bool changed =
             _runtime?._skill_orchestrator.ExpireSpellReactionStatusesAtTurnStart(
                 unit_state,
@@ -1758,7 +1809,10 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
                 unit_state.unit_id
             );
         }
-        return new BattleStatusTickResult(changed, "");
+        return new BattleStatusTickResult(
+            changed || confusionDamage.Changed,
+            confusionDamage.DefeatSourceUnitId
+        );
     }
 
     internal BattleStatusTickResult ApplyUnitStatusPeriodicTicksResult(
@@ -1782,6 +1836,15 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             if (!unit_state.IsAlive())
             {
                 break;
+            }
+            if (statusEntry.PeriodicHealing.HasValue)
+            {
+                int previousTick = statusEntry.next_tick_at_tu;
+                int healed = BattlePeriodicHealingRules.Tick(unit_state, statusEntry, previousTu, currentTu);
+                changed |= healed > 0 || previousTick != statusEntry.next_tick_at_tu;
+                if (healed > 0)
+                    AppendLog(batch, $"{DisplayName(unit_state)} 恢复 {healed} 点生命。");
+                continue;
             }
             if (statusEntry.HasSourceContributionsTyped())
             {
@@ -2231,6 +2294,8 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             batch,
             _runtime != null ? this : null
         );
+        if (_runtime?._state?.timeline is BattleTimelineState timeline)
+            changed |= BattlePeriodicHealingSuppressionRules.AdvanceAbsoluteClock(unit_state, timeline.current_tu);
         return changed;
     }
 
@@ -2365,14 +2430,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
     }
 
     internal bool IsMovementBlocked(BattleUnitState unit_state)
-    {
-        return HasUnitStatus(unit_state, STATUS_PINNED)
-            || HasUnitStatus(unit_state, STATUS_ROOTED)
-            || HasUnitStatus(unit_state, STATUS_TENDON_CUT)
-            || HasUnitStatus(unit_state, STATUS_PETRIFIED)
-            || HasUnitStatus(unit_state, STATUS_PARALYZED)
-            || BattleTemporalStatusService.HasTimeStasis(unit_state);
-    }
+        => BattleMovementLegalityRules.IsMovementBlocked(unit_state);
 
     private static bool IsMovementBlockedForSkill(BattleUnitReadView unitView)
     {
@@ -2438,6 +2496,12 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
         {
             return reactionAnchorChanged;
         }
+        bool healingTimerChanged = false;
+        foreach (var status in unit_state.GetStatusEffectsTyped())
+            healingTimerChanged |= BattlePeriodicHealingRules.AdvanceFrozenTimer(status, elapsed_tu);
+        // Silver-wound contributions explicitly use battle-time deadlines, unlike
+        // the personal periodic-heal clocks that are frozen above.
+        healingTimerChanged |= BattlePeriodicHealingSuppressionRules.AdvanceAbsoluteClock(unit_state, currentTu);
         BattleStatusDurationAdvanceResult durationResult =
             BattleStatusSemanticTable.AdvanceTimelineDurationResult(stasisEntry, elapsed_tu);
         if (durationResult.Expired)
@@ -2456,7 +2520,7 @@ internal sealed class BattleRuntimeSkillTurnResolver : IBattleStatusDurationRunt
             unit_state.SetStatusEffect(stasisEntry);
             return true;
         }
-        return reactionAnchorChanged;
+        return reactionAnchorChanged || healingTimerChanged;
     }
 
     internal bool HasUnitStatus(BattleUnitState unit_state, StringName status_id)

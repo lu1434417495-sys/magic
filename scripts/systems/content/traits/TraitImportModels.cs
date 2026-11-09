@@ -127,7 +127,9 @@ internal sealed class TraitImportModel
         int fallDamageLayerReduction = 0,
         int knockbackDistanceBonus = 0,
         int nearbyAllyMeleeAttackBonus = 0,
-        int directionalAcPenaltyReduction = 0
+        int directionalAcPenaltyReduction = 0,
+        bool ambushQualificationImmunity = false,
+        IReadOnlyList<string>? grantedMovementTags = null
     )
     {
         TraitId = RequireString(traitId, nameof(traitId));
@@ -155,6 +157,8 @@ internal sealed class TraitImportModel
         KnockbackDistanceBonus = knockbackDistanceBonus;
         NearbyAllyMeleeAttackBonus = nearbyAllyMeleeAttackBonus;
         DirectionalAcPenaltyReduction = directionalAcPenaltyReduction;
+        AmbushQualificationImmunity = ambushQualificationImmunity;
+        GrantedMovementTags = Freeze(grantedMovementTags ?? Array.Empty<string>(), nameof(grantedMovementTags));
         AttributeModifiers = Freeze(attributeModifiers, nameof(attributeModifiers));
         SaveAdvantageTags = Freeze(saveAdvantageTags, nameof(saveAdvantageTags));
         SaveDisadvantageTags = Freeze(saveDisadvantageTags, nameof(saveDisadvantageTags));
@@ -191,6 +195,8 @@ internal sealed class TraitImportModel
     internal int KnockbackDistanceBonus { get; }
     internal int NearbyAllyMeleeAttackBonus { get; }
     internal int DirectionalAcPenaltyReduction { get; }
+    internal bool AmbushQualificationImmunity { get; }
+    internal IReadOnlyList<string> GrantedMovementTags { get; }
     internal IReadOnlyList<TraitAttributeModifierImportModel> AttributeModifiers { get; }
     internal IReadOnlyList<string> SaveAdvantageTags { get; }
     internal IReadOnlyList<string> SaveDisadvantageTags { get; }

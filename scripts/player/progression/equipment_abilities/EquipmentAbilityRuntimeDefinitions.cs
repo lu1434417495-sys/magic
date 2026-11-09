@@ -33,6 +33,7 @@ public enum EquipmentAbilityTimingKind
     AfterHit,
     AfterKill,
     AfterSkill,
+    AfterRootSettled,
     AfterTurn,
     BeforeDamage,
     AfterDamage,
@@ -45,6 +46,22 @@ public enum EquipmentAbilityTimingKind
 public enum EquipmentGrantedActionKind
 {
     Skill,
+}
+
+public enum EquipmentAbilityUsageOwnerKind
+{
+    EquipmentInstance,
+    GearSetBattle,
+}
+
+internal static class EquipmentAbilityUsageOwnerKinds
+{
+    internal static bool TryParse(string value, out EquipmentAbilityUsageOwnerKind kind)
+    {
+        kind = value == "gear_set_battle"
+            ? EquipmentAbilityUsageOwnerKind.GearSetBattle : EquipmentAbilityUsageOwnerKind.EquipmentInstance;
+        return value is "equipment_instance" or "gear_set_battle";
+    }
 }
 
 public enum EquipmentAbilityUsagePeriodKind
@@ -191,9 +208,19 @@ public sealed class EquipmentAbilityContentPackDefinition
 
 public sealed record EquipmentAbilityBindingDefinition
 {
+    public IReadOnlyList<EquipmentHuntProfileDefinition> HuntProfiles { get; init; } = Array.Empty<EquipmentHuntProfileDefinition>();
+    public IReadOnlyList<EquipmentIlluminationAuraDefinition> IlluminationAuras { get; init; } = Array.Empty<EquipmentIlluminationAuraDefinition>();
+    public IReadOnlySet<StringName> ExcludedEffectiveTraitIds { get; init; } =
+        EquipmentAbilityReadOnlySet<StringName>.Empty;
     public IReadOnlyList<EquipmentRetaliationDefinition> Retaliations { get; init; } = Array.Empty<EquipmentRetaliationDefinition>();
+    public IReadOnlyList<EquipmentAttackAttemptRetaliationDefinition> AttackAttemptRetaliations { get; init; } = Array.Empty<EquipmentAttackAttemptRetaliationDefinition>();
     public IReadOnlyList<EquipmentImmunityRecoveryDefinition> ImmunityRecoveries { get; init; } = Array.Empty<EquipmentImmunityRecoveryDefinition>();
     public IReadOnlyList<EquipmentMovingAreaDefinition> MovingAreas { get; init; } = Array.Empty<EquipmentMovingAreaDefinition>();
+    public IReadOnlyList<EquipmentSpatialProfileDefinition> SpatialProfiles { get; init; } = Array.Empty<EquipmentSpatialProfileDefinition>();
+    public IReadOnlyList<EquipmentGrantedResourceRecoveryDefinition> GrantedResourceRecoveries { get; init; } = Array.Empty<EquipmentGrantedResourceRecoveryDefinition>();
+    public IReadOnlyList<EquipmentTemporarySkillProfileDefinition> TemporarySkillProfiles { get; init; } = Array.Empty<EquipmentTemporarySkillProfileDefinition>();
+    public IReadOnlyList<EquipmentMindReadProfileDefinition> MindReadProfiles { get; init; } = Array.Empty<EquipmentMindReadProfileDefinition>();
+    public IReadOnlyList<EquipmentSpellAbsorptionProfileDefinition> SpellAbsorptionProfiles { get; init; } = Array.Empty<EquipmentSpellAbsorptionProfileDefinition>();
     public StringName BindingId { get; init; } = "";
     public StringName TraitId { get; init; } = "";
     public EquipmentAbilityBindingOverrideMode OverrideMode { get; init; }
@@ -211,9 +238,13 @@ public sealed record EquipmentAbilityBindingDefinition
     public StringName ActivationStatusId { get; init; } = "";
     public int ChargeRangeBonus { get; init; }
     public IReadOnlyList<EquipmentChargeProfileDefinition> ChargeProfiles { get; init; } = Array.Empty<EquipmentChargeProfileDefinition>();
+    public IReadOnlyList<EquipmentBattleResourceProfileDefinition> BattleResourceProfiles { get; init; } = Array.Empty<EquipmentBattleResourceProfileDefinition>();
+    public IReadOnlyList<EquipmentNormalWeaponHitBonusDefinition> NormalWeaponHitBonuses { get; init; } = Array.Empty<EquipmentNormalWeaponHitBonusDefinition>();
     public IReadOnlyList<EquipmentMeleeBurstDefinition> MeleeBursts { get; init; } = Array.Empty<EquipmentMeleeBurstDefinition>();
     public IReadOnlyList<EquipmentDamageResonanceDefinition> DamageResonances { get; init; } = Array.Empty<EquipmentDamageResonanceDefinition>();
     public IReadOnlyList<EquipmentTemporalProfileDefinition> TemporalProfiles { get; init; } = Array.Empty<EquipmentTemporalProfileDefinition>();
+    public IReadOnlyList<EquipmentPredeterminedRollProfileDefinition> PredeterminedRollProfiles { get; init; } =
+        Array.Empty<EquipmentPredeterminedRollProfileDefinition>();
     public IReadOnlyList<EquipmentStealthProfileDefinition> StealthProfiles { get; init; } = Array.Empty<EquipmentStealthProfileDefinition>();
     public IReadOnlyList<EquipmentExplorationModifierDefinition> ExplorationModifiers { get; init; } = Array.Empty<EquipmentExplorationModifierDefinition>();
     public IReadOnlyList<EquipmentSaveModifierDefinition> SaveModifiers { get; init; } = Array.Empty<EquipmentSaveModifierDefinition>();
@@ -304,6 +335,7 @@ public sealed class EquipmentMitigationAuraDefinition
     public StringName DamageTag { get; init; } = "";
     public StringName MitigationTier { get; init; } = "";
     public string Label { get; init; } = "";
+    public bool RequireLineOfSight { get; init; }
 }
 
 public sealed class EquipmentMovementCostAuraDefinition
@@ -408,8 +440,11 @@ public abstract class EquipmentAbilityActionPayloadDefinition { }
 public sealed class AddDamageDiceActionPayloadDefinition
     : EquipmentAbilityActionPayloadDefinition
 {
+    public int TargetRadius { get; init; }
+    public bool RequireTargetLineOfSight { get; init; }
     public StringName RequiredTargetStatusAtCommandStart { get; init; } = "";
     public bool RequireActiveCommand { get; init; }
+    public bool RequirePrimaryAttackSegment { get; init; }
     public StringName DamageSourceGroup { get; init; } = "";
 
     public EquipmentAbilityAmbushDefinition Ambush { get; init; }
@@ -590,6 +625,7 @@ public sealed class ApplyStatusActionPayloadDefinition
     public int AttackRollPenalty { get; init; } = -1;
     public int AttackRollBonus { get; init; }
     public int SaveBonus { get; init; }
+    public IReadOnlyDictionary<string, int> SaveBonusByTag { get; init; } = new Dictionary<string, int>();
     public int ArmorClassBonusPerStack { get; init; }
     public int SourceBoundAttackRollPenalty { get; init; }
     public int SourceBoundAttackRollPenaltyMinStacks { get; init; } = 1;
@@ -701,6 +737,7 @@ public sealed class ApplyEdgeFeatureActionPayloadDefinition
     public int RenderLayers { get; init; }
     public bool BlocksMove { get; init; }
     public bool BlocksOccupancy { get; init; }
+    public bool PhasePassable { get; init; }
     public bool BlocksLos { get; init; }
     public StringName InteractionKind { get; init; } = "";
     public StringName StateTag { get; init; } = "";
@@ -771,6 +808,8 @@ public sealed class ConsumeStatusStacksActionPayloadDefinition
 public sealed class SummonUnitsActionPayloadDefinition
     : EquipmentAbilityActionPayloadDefinition
 {
+    public EquipmentSummonLevelScalingDefinition LevelScaling { get; init; }
+    public EquipmentRitualProfileDefinition RitualProfile { get; init; }
     public StringName AnchorSelector { get; init; } = "";
     public StringName StateKey { get; init; } = "";
     public DiceExpressionDefinition CountDice { get; init; }
@@ -882,6 +921,7 @@ public sealed class DiceExpressionTermDefinition
 
 public sealed class EquipmentGrantedActionDefinition
 {
+    public EquipmentAbilityUsageOwnerKind UsageOwnerKind { get; init; }
     public StringName GrantedActionId { get; init; } = "";
     public EquipmentGrantedActionKind GrantedKind { get; init; }
     public StringName SkillId { get; init; } = "";
@@ -889,6 +929,7 @@ public sealed class EquipmentGrantedActionDefinition
     public EquipmentAbilityUsagePeriodKind UsagePeriodKind { get; init; } =
         EquipmentAbilityUsagePeriodKind.None;
     public int MaxUsesPerPeriod { get; init; }
+    public int FirstUseApDiscount { get; init; }
     public StringName UsageGroupId { get; init; } = "";
     public StringName DisplayCategory { get; init; } = "";
     public int DisplayPriority { get; init; }
@@ -911,6 +952,7 @@ public sealed class EquipmentWeaponProfileOverlayDefinition
     public EquipmentWeaponDiceOverlayDefinition OneHandedDiceOverlay { get; init; }
     public EquipmentWeaponDiceOverlayDefinition TwoHandedDiceOverlay { get; init; }
     public StringName PhysicalDamageTagOverride { get; init; } = "";
+    public WeaponMaterialKind MaterialOverride { get; init; }
     public StringName GripOverride { get; init; } = "";
     public bool UsesTwoHandsOverride { get; init; }
     public bool IsVersatileOverride { get; init; }

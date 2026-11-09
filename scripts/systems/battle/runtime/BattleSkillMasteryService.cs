@@ -48,7 +48,8 @@ internal sealed class BattleSkillMasteryService : IDisposable
     {
         if (sourceUnit == null || targetUnit == null || result == null)
             return;
-        if (sourceUnit.source_member_id == "")
+        if (sourceUnit.source_member_id == ""
+            || sourceUnit.CurrentSkillProgressionEligibility == SkillProgressionEligibility.Ineligible)
             return;
         var resultSnapshot = SkillMasteryResultSnapshot.FromDictionary(result);
         if (!_IsSkillMasteryQualifyingResult(resultSnapshot, skillDefinition))
@@ -78,7 +79,8 @@ internal sealed class BattleSkillMasteryService : IDisposable
     {
         if (sourceUnit == null || targetUnit == null)
             return;
-        if (sourceUnit.source_member_id == "")
+        if (sourceUnit.source_member_id == ""
+            || sourceUnit.CurrentSkillProgressionEligibility == SkillProgressionEligibility.Ineligible)
             return;
         if (
             !_IsSkillMasteryQualifyingResult(
@@ -109,7 +111,8 @@ internal sealed class BattleSkillMasteryService : IDisposable
         int baseAmount
     )
     {
-        if (baseAmount <= 0 || sourceUnit == null || targetUnit == null || skillDefinition == null)
+        if (baseAmount <= 0 || sourceUnit == null || targetUnit == null || skillDefinition == null
+            || sourceUnit.CurrentSkillProgressionEligibility == SkillProgressionEligibility.Ineligible)
             return;
         int amount =
             baseAmount * _ResolveSkillMasteryTargetAmount(sourceUnit, targetUnit, skillDefinition);
@@ -148,7 +151,7 @@ internal sealed class BattleSkillMasteryService : IDisposable
     {
         if (owner?.IsAlive() != true || attacker?.IsAlive() != true
             || owner.source_member_id == "" || !_AreOpposingFactions(owner, attacker)
-            || status?.incoming_attack_roll_disadvantage != true || status.duration == 0
+            || status?.incoming_attack_roll_disadvantage != true || !status.HasEligibleProgression
             || status.source_unit_id != owner.unit_id
             || !UnitHasLearnedActiveSkill(owner, status.source_skill_id)
             || !TryGetSkillDefinition(definitions, status.source_skill_id, out SkillDefinition skill)
@@ -388,7 +391,7 @@ internal sealed class BattleSkillMasteryService : IDisposable
         if (sourceUnit.faction_id.ToString() == targetUnit.faction_id.ToString())
             return null;
         var statusEntry = targetUnit.GetStatusEffect(StatusVajraBody);
-        if (statusEntry == null)
+        if (statusEntry?.HasEligibleProgression != true)
             return null;
         var masterySourceIds = _CollectVajraBodyMasterySourceIds(
             sourceUnit,
@@ -439,7 +442,7 @@ internal sealed class BattleSkillMasteryService : IDisposable
             return null;
         if (targetUnit.source_member_id == "")
             return null;
-        if (!targetUnit.HasStatusEffect("guarding"))
+        if (targetUnit.GetStatusEffect("guarding")?.HasEligibleProgression != true)
             return null;
         if (!_EffectDefsHavePhysicalDamage(effectDefinitions))
             return null;

@@ -118,6 +118,7 @@ public static class BattleStatusSemanticTable
 
     private static readonly Dictionary<StringName, BattleStatusDescriptor> StatusTable = new()
     {
+        ["armor_weakened"] = new() { Semantic = RefreshSemantic(displayLabel: "装甲削弱"), Harmful = true, DispellableHarmful = true },
         [STATUS_FACING_LOCKED] = new()
         {
             Semantic = RefreshSemantic(displayLabel: "锁向"),
@@ -169,8 +170,8 @@ public static class BattleStatusSemanticTable
         [STATUS_MARKED] = new() { Semantic = RefreshSemantic(displayLabel: "标记"), Harmful = true, DispellableHarmful = true },
         [STATUS_PARALYZED] = new() { Semantic = RefreshSemantic(displayLabel: "麻痹"), Harmful = true, DispellableHarmful = true, BlocksPendingCast = true, DispelPriority = 90 },
         [STATUS_PINNED] = new() { Semantic = RefreshSemantic(), Harmful = true, DispellableHarmful = true, DispelPriority = 70 },
-        [STATUS_ROOTED] = new() { Semantic = RefreshSemantic(displayLabel: "束缚"), Harmful = true, DispellableHarmful = true, DispelPriority = 90 },
-        [STATUS_POISONED] = new() { Semantic = RefreshSemantic(attackRollPenalty: 2, displayLabel: "中毒"), Harmful = true, DispellableHarmful = true, DispelPriority = 70 },
+        [STATUS_ROOTED] = new() { Semantic = RefreshSemantic(displayLabel: "束缚", stackingScope: CombatStatusSourceContentRules.GetStackingScope(STATUS_ROOTED)), Harmful = true, DispellableHarmful = true, DispelPriority = 90 },
+        [STATUS_POISONED] = new() { Semantic = RefreshSemantic(attackRollPenalty: 2, displayLabel: "中毒", stackingScope: CombatStatusSourceContentRules.GetStackingScope(STATUS_POISONED)), Harmful = true, DispellableHarmful = true, DispelPriority = 70 },
         [STATUS_SHOCKED] = new() { Semantic = RefreshSemantic(displayLabel: "感电"), Harmful = true, DispellableHarmful = true, DispelPriority = 70 },
         [STATUS_TAUNTED] = new() { Semantic = RefreshSemantic(), Harmful = true, DispellableHarmful = true, DispelPriority = 70 },
         [STATUS_HEX_OF_FRAILTY] = new() { Semantic = RefreshSemantic(displayLabel: "衰弱诅咒"), Harmful = true, DispellableHarmful = true, DispelPriority = 70 },
@@ -424,7 +425,8 @@ public static class BattleStatusSemanticTable
         StringName sourceUnitId,
         BattleStatusEffectState existingEntry = null,
         StringName statusIdOverride = default,
-        BattleStatusSourceIdentity sourceIdentity = default
+        BattleStatusSourceIdentity sourceIdentity = default,
+        SkillProgressionEligibility progressionEligibility = SkillProgressionEligibility.Eligible
     )
     {
         if (effectDefinition == null)
@@ -452,7 +454,8 @@ public static class BattleStatusSemanticTable
                 statusEntry,
                 effectDefinition,
                 semantic,
-                ResolveSourceIdentity(sourceIdentity, sourceUnitId, resolvedStatusId)
+                ResolveSourceIdentity(sourceIdentity, sourceUnitId, resolvedStatusId),
+                progressionEligibility
             );
         }
         int incomingPower = Mathf.Max(effectDefinition.Power, 1);
@@ -482,6 +485,7 @@ public static class BattleStatusSemanticTable
             int durationTu = ResolveDurationTu(effectDefinition);
             if (durationTu >= 0)
                 statusEntry.duration = durationTu;
+            MergeProgressionWindow(statusEntry, existingEntry, sourceIdentity, effectDefinition, progressionEligibility);
             return statusEntry;
         }
 
@@ -514,14 +518,34 @@ public static class BattleStatusSemanticTable
             if (statusEntry.next_tick_at_tu <= 0)
                 statusEntry.next_tick_at_tu = tickIntervalTu;
         }
+        MergeProgressionWindow(statusEntry, existingEntry, sourceIdentity, effectDefinition, progressionEligibility);
         return statusEntry;
+    }
+
+    private static void MergeProgressionWindow(BattleStatusEffectState status,
+        BattleStatusEffectState previous, BattleStatusSourceIdentity identity,
+        CombatEffectDefinition effect, SkillProgressionEligibility eligibility)
+    {
+        bool sameSource = previous != null && previous.duration != 0
+            && previous.source_unit_id == status.source_unit_id
+            && (!identity.IsValid || (identity.Kind == BattleStatusSourceKind.Skill
+                ? previous.source_skill_id == identity.SourceDefinitionId
+                : previous.source_skill_id == ""));
+        if (identity.IsValid)
+            status.source_skill_id = identity.Kind == BattleStatusSourceKind.Skill
+                ? identity.SourceDefinitionId : new StringName("");
+        status.ProgressionEligibility = eligibility;
+        status.ProgressionEligibleRemainingTu = SkillProgressionWindow.Merge(
+            sameSource ? previous.ProgressionEligibleRemainingTu : 0,
+            ResolveDurationTu(effect), status.duration, eligibility);
     }
 
     private static BattleStatusEffectState MergeSourceScopedStatus(
         BattleStatusEffectState statusEntry,
         CombatEffectDefinition effectDefinition,
         BattleStatusSemantic semantic,
-        BattleStatusSourceIdentity sourceIdentity
+        BattleStatusSourceIdentity sourceIdentity,
+        SkillProgressionEligibility progressionEligibility
     )
     {
         if (statusEntry == null || effectDefinition == null || !sourceIdentity.IsValid)
@@ -539,12 +563,18 @@ public static class BattleStatusSemanticTable
             Identity = sourceIdentity,
             DurationTu = -1,
         };
+        contribution.DispellableHarmful = IsDispellableHarmfulStatusEntry(statusEntry);
+        contribution.DispellableBeneficial = IsDispellableBeneficialStatusEntry(statusEntry);
+        contribution.ProgressionEligibility = progressionEligibility;
         contribution.Power = Math.Max(previousPower, incomingPower);
         contribution.Stacks = maxStacks > 0
             ? Math.Min(Math.Max(previousStacks + 1, 1), maxStacks)
             : Math.Max(previousStacks + 1, 1);
         if (incomingDurationTu >= 0)
             contribution.DurationTu = Math.Max(incomingDurationTu, contribution.DurationTu);
+        contribution.ProgressionEligibleRemainingTu = SkillProgressionWindow.Merge(
+            existing?.DurationTu != 0 ? existing?.ProgressionEligibleRemainingTu ?? 0 : 0,
+            incomingDurationTu, contribution.DurationTu, progressionEligibility);
         if (incomingTickIntervalTu > 0)
         {
             contribution.TickIntervalTu = incomingTickIntervalTu;
@@ -650,6 +680,10 @@ public static class BattleStatusSemanticTable
         statusEntry.consume_after_normal_turn = effectDefinition.ConsumeAfterNormalTurn;
         statusEntry.break_on_positive_damage = effectDefinition.BreakOnPositiveDamage;
         statusEntry.on_removed_status_id = effectDefinition.OnRemovedStatusId;
+        statusEntry.on_removed_status_duration_tu =
+            effectDefinition.OnRemovedStatusDurationTu;
+        statusEntry.on_removed_status_natural_expire_only =
+            effectDefinition.OnRemovedStatusNaturalExpireOnly;
         statusEntry.on_removed_status_save_immunity_tags = BuildStringNameList(
             effectDefinition.OnRemovedStatusSaveImmunityTags
         );
@@ -657,6 +691,15 @@ public static class BattleStatusSemanticTable
             effectDefinition.OnRemovedStatusUndispellable;
         statusEntry.on_removed_status_consume_after_normal_turn =
             effectDefinition.OnRemovedStatusConsumeAfterNormalTurn;
+        statusEntry.forced_weapon_confusion = effectDefinition.ForcedWeaponConfusion;
+        statusEntry.forced_weapon_confusion_activation_damage_dice_count =
+            effectDefinition.ForcedWeaponConfusionActivationDamageDiceCount;
+        statusEntry.forced_weapon_confusion_activation_damage_dice_sides =
+            effectDefinition.ForcedWeaponConfusionActivationDamageDiceSides;
+        statusEntry.forced_weapon_confusion_activation_damage_max_triggers =
+            effectDefinition.ForcedWeaponConfusionActivationDamageMaxTriggers;
+        statusEntry.grants_nonlethal_defeat_eligibility =
+            effectDefinition.GrantsNonlethalDefeatEligibility;
         statusEntry.save_bonus = effectDefinition.SaveBonus;
         statusEntry.control_save_bonus = effectDefinition.ControlSaveBonus;
         statusEntry.heal_multiplier_percent = effectDefinition.HealMultiplierPercent;
@@ -978,15 +1021,20 @@ public static class BattleStatusSemanticTable
     {
         if (statusEntry == null || elapsedTu <= 0)
             return new BattleStatusDurationAdvanceResult(false, false);
+        int previousEligible = statusEntry.ProgressionEligibleRemainingTu;
+        statusEntry.ProgressionEligibleRemainingTu = SkillProgressionWindow.Advance(previousEligible, elapsedTu);
         if (statusEntry.HasSourceContributionsTyped())
         {
-            bool changed = false;
+            bool changed = previousEligible != statusEntry.ProgressionEligibleRemainingTu;
             var expiredIdentities = new List<BattleStatusSourceIdentity>();
             foreach (
                 BattleStatusSourceContributionState contribution
                 in statusEntry.GetSourceContributionsTyped()
             )
             {
+                int previousContributionEligible = contribution.ProgressionEligibleRemainingTu;
+                contribution.ProgressionEligibleRemainingTu = SkillProgressionWindow.Advance(previousContributionEligible, elapsedTu);
+                changed |= previousContributionEligible != contribution.ProgressionEligibleRemainingTu;
                 if (contribution.DurationTu < 0)
                     continue;
                 int nextDuration = Math.Max(contribution.DurationTu - elapsedTu, 0);
@@ -1012,7 +1060,7 @@ public static class BattleStatusSemanticTable
             );
         }
         if (statusEntry.duration < 0)
-            return new BattleStatusDurationAdvanceResult(false, false);
+            return new BattleStatusDurationAdvanceResult(false, previousEligible != statusEntry.ProgressionEligibleRemainingTu);
         int previousDuration = statusEntry.duration;
         int remainingDuration = Mathf.Max(previousDuration - elapsedTu, 0);
         if (remainingDuration <= 0)

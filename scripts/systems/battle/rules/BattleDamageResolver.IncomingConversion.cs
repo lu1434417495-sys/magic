@@ -8,6 +8,13 @@ public partial class BattleDamageResolver
         BattleUnitState source, BattleUnitState target, DamageResolutionContext context,
         StringName damageTag, int rawDamage)
     {
+        if (
+            context?.IsPreview == true
+            && HasGuardCandidateOrWinner(source, target, context)
+        )
+        {
+            return null;
+        }
         if (context?.IncomingConversionRollSnapshot != null)
             return context.IncomingConversionRollSnapshot;
         if (rawDamage < 2 || context?.IsPreview == true
@@ -30,7 +37,8 @@ public partial class BattleDamageResolver
         MitigationTierKind PrimaryTier,
         MitigationTierKind ConvertedTier,
         int TierAdjustedDamage,
-        int FixedMitigationTotal
+        int FixedMitigationTotal,
+        IReadOnlyList<IncomingConversionBudget> PostSaveBudgets
     )
     {
         public int PreSaveDamage => PrimaryDamage + ConvertedDamage;
@@ -42,6 +50,7 @@ public partial class BattleDamageResolver
         public int PrimaryAmount;
         public int ConvertedAmount;
         public bool Stance;
+        public bool PostSavePositiveFloor;
         public int CategoryOrder;
         public int SourceOrder;
     }
@@ -58,6 +67,13 @@ public partial class BattleDamageResolver
         if (rawDamage < 2 || target == null
             || _equipment_ability_damage_query is not IBattleEquipmentIncomingDamageConversionQuery query)
             return null;
+        if (
+            context?.IsPreview == true
+            && HasGuardCandidateOrWinner(source, target, context)
+        )
+        {
+            return null;
+        }
         var queryContext = new BattleIncomingDamageConversionContext
         {
             SourceUnit = source, TargetUnit = target, BattleState = context?.BattleState,
@@ -113,9 +129,9 @@ public partial class BattleDamageResolver
             int converted = ApplyConversionResistance(convertedRaw, convertedTier);
             int tierAdjusted = primary + converted;
             int fixedTotal = ApplyConversionBudgets(ref primary, ref converted,
-                primaryTier, convertedTier, originalMitigation, defense.Fixed);
+                primaryTier, convertedTier, originalMitigation, defense.Fixed, out var postSaveBudgets);
             plans.Add(new IncomingConversionPlan(queryContext, candidate, primary, converted,
-                primaryTier, convertedTier, tierAdjusted, fixedTotal));
+                primaryTier, convertedTier, tierAdjusted, fixedTotal, postSaveBudgets));
         }
         return plans.Count == 0 ? null : plans;
     }
@@ -129,7 +145,8 @@ public partial class BattleDamageResolver
 
     private static int ApplyConversionBudgets(ref int primary, ref int converted,
         MitigationTierKind primaryTier, MitigationTierKind convertedTier,
-        FixedMitigationResult original, FixedMitigationResult secondary)
+        FixedMitigationResult original, FixedMitigationResult secondary,
+        out IReadOnlyList<IncomingConversionBudget> postSaveBudgets)
     {
         var budgets = new List<IncomingConversionBudget>();
         AddConversionBudgets(budgets, original, false);
@@ -151,12 +168,14 @@ public partial class BattleDamageResolver
                 remainingIgnore -= ignored;
             }
         }
+        postSaveBudgets = budgets.FindAll(budget => budget.PostSavePositiveFloor);
         int tierAdjusted = primary + converted;
         int nonStanceTotal = 0;
         int total = 0;
         int stanceTotal = 0;
         foreach (var budget in budgets)
         {
+            if (budget.PostSavePositiveFloor) continue;
             int amount = Math.Max(budget.PrimaryAmount, budget.ConvertedAmount);
             total += amount;
             if (budget.Stance) stanceTotal += amount;
@@ -204,6 +223,7 @@ public partial class BattleDamageResolver
                 budget = new IncomingConversionBudget
                 {
                     Key = key, Stance = source.Type == "stance_reduction", SourceOrder = budgets.Count,
+                    PostSavePositiveFloor = source.PostSavePositiveFloor,
                     CategoryOrder = source.Type switch
                     {
                         "buff_reduction" => 0, "stance_reduction" => 1, "passive_reduction" => 2,
@@ -223,7 +243,7 @@ public partial class BattleDamageResolver
         return (int)Math.Min((long)components.Primary + components.Converted,int.MaxValue);
     }
 
-    private static (int Primary,int Converted) ConversionComponentsAfterSave(IncomingConversionPlan plan, bool success, bool partial)
+    private static (int Primary,int Converted) ConversionComponentsAfterSave(IncomingConversionPlan plan, bool success, bool partial, bool applyPostSave = true)
     {
         int primary = plan.PrimaryDamage;
         int converted = plan.ConvertedDamage;
@@ -242,15 +262,26 @@ public partial class BattleDamageResolver
             primary = primaryHalf;
             converted = convertedHalf;
         }
-        return (ApplyPostSaveVulnerability(primary, plan.PrimaryTier),
-            ApplyPostSaveVulnerability(converted, plan.ConvertedTier));
+        primary = ApplyPostSaveVulnerability(primary, plan.PrimaryTier);
+        converted = ApplyPostSaveVulnerability(converted, plan.ConvertedTier);
+        if (!applyPostSave) return (primary, converted);
+        foreach (var budget in plan.PostSaveBudgets)
+        {
+            int allowance = Math.Max(primary + converted - 1, 0);
+            int available = Math.Min(Math.Max(budget.PrimaryAmount, budget.ConvertedAmount), allowance);
+            int primarySpent = Math.Min(primary, Math.Min(budget.PrimaryAmount, available));
+            primary -= primarySpent;
+            converted -= Math.Min(converted, Math.Min(budget.ConvertedAmount, available - primarySpent));
+        }
+        return (primary, converted);
     }
 
     private static IncomingConversionPlan SelectBeneficialIncomingConversion(
         DamageOutcomeResult outcome, bool success, bool partial)
     {
         int original = success ? (partial ? outcome.ResolvedDamage / 2 : 0) : outcome.ResolvedDamage;
-        original = ApplyPostSaveVulnerability(original, outcome.Event.MitigationTier);
+        original = ApplyPostSaveFloorReduction(
+            ApplyPostSaveVulnerability(original, outcome.Event.MitigationTier), outcome.PostSaveFloorLimitedReduction);
         foreach (var plan in outcome.IncomingConversions ?? Array.Empty<IncomingConversionPlan>())
             if (ConversionDamageAfterSave(plan, success, partial) < original)
                 return plan;
@@ -263,11 +294,81 @@ public partial class BattleDamageResolver
         bool success = save.HasSave && save.Success;
         bool partial = effect?.SavePartialOnSuccess == true && !save.Immune;
         var plan = SelectBeneficialIncomingConversion(original, success, partial);
+        DamageOutcomeResult originalOutcome = FinalizeOriginalIncomingDamage(
+            original,
+            save,
+            effect
+        );
         if (plan == null || plan.Context.IsPreview
-            || _equipment_ability_damage_query is not IBattleEquipmentIncomingDamageConversionSink sink
-            || !sink.TryCommitIncomingDamageConversion(plan.Context, plan.Candidate))
-            return FinalizeOriginalIncomingDamage(original, save, effect);
+            || _equipment_ability_damage_query is not IBattleEquipmentIncomingDamageConversionSink sink)
+            return originalOutcome;
+        if (
+            _defensePacket?.GuardActivated == true
+            && ReferenceEquals(_defensePacket.Attacker, plan.Context.SourceUnit)
+            && ReferenceEquals(_defensePacket.Target, plan.Context.TargetUnit)
+            && ReferenceEquals(
+                _defensePacket.Context?.BattleState,
+                plan.Context.BattleState
+            )
+        )
+        {
+            return originalOutcome;
+        }
+        if (
+            _defensePacket?.GuardCandidate == true
+            && ReferenceEquals(_defensePacket.Attacker, plan.Context.SourceUnit)
+            && ReferenceEquals(_defensePacket.Target, plan.Context.TargetUnit)
+            && ReferenceEquals(
+                _defensePacket.Context?.BattleState,
+                plan.Context.BattleState
+            )
+        )
+        {
+            if (!sink.TryPrepareIncomingDamageConversion(plan.Context, plan.Candidate))
+                return originalOutcome;
+            _defensePacket.EnqueueIncomingConversion(
+                new PendingIncomingConversion(originalOutcome, plan.Context, plan.Candidate)
+            );
+            return FinalizeConvertedIncomingDamage(original, plan, save, effect);
+        }
+        if (!sink.TryCommitIncomingDamageConversion(plan.Context, plan.Candidate))
+            return originalOutcome;
         return FinalizeConvertedIncomingDamage(original, plan, save, effect);
+    }
+
+    private bool CommitPreparedIncomingDamageConversion(
+        PendingIncomingConversion pending
+    ) => pending != null
+        && _equipment_ability_damage_query
+            is IBattleEquipmentIncomingDamageConversionSink sink
+        && sink.CommitPreparedIncomingDamageConversion(
+            pending.Context,
+            pending.Candidate
+        );
+
+    private static DamageApplicationInput RestoreOriginalIncomingDamage(
+        PendingIncomingConversion pending,
+        bool suppressDamageApplicationHook,
+        int defenseReduction,
+        bool hookModifiedDamage,
+        int hookResolvedDamage
+    )
+    {
+        DamageApplicationInput fallback = pending.OriginalOutcome
+            .ToDamageApplicationInput(suppressDamageApplicationHook);
+        int appliedDefenseReduction = Math.Min(
+            Math.Max(defenseReduction, 0),
+            fallback.ResolvedDamage
+        );
+        DamageEventResult fallbackEvent = fallback.Event;
+        fallbackEvent.DefenseReduction = checked(
+            fallbackEvent.DefenseReduction + appliedDefenseReduction
+        );
+        fallback = fallback with { Event = fallbackEvent };
+        int resolvedDamage = hookModifiedDamage
+            ? Math.Max(hookResolvedDamage, 0)
+            : Math.Max(fallback.ResolvedDamage - appliedDefenseReduction, 0);
+        return fallback.WithResolvedDamage(resolvedDamage);
     }
 
     private static DamageOutcomeResult FinalizeOriginalIncomingDamage(
@@ -289,6 +390,9 @@ public partial class BattleDamageResolver
         int damage = ConversionDamageAfterSave(plan, save.HasSave && save.Success,
             effect?.SavePartialOnSuccess == true && !save.Immune);
         result.ResolvedDamage = damage;
+        var before = ConversionComponentsAfterSave(plan, save.HasSave && save.Success,
+            effect?.SavePartialOnSuccess == true && !save.Immune, applyPostSave: false);
+        result.FixedMitigationTotal += Math.Max(before.Primary + before.Converted - damage, 0);
         var components = ConversionComponentsAfterSave(plan,save.HasSave && save.Success,
             effect?.SavePartialOnSuccess == true && !save.Immune);
         result.ConvertedDamageTag = plan.Candidate.Definition.ToDamageTag;
@@ -304,6 +408,7 @@ public partial class BattleDamageResolver
             BuffReduction = source.BuffReduction, StanceReduction = source.StanceReduction,
             PassiveReduction = source.PassiveReduction, ContentDr = source.ContentDr,
             GuardBlock = source.GuardBlock, EquipmentReduction = source.EquipmentReduction,
+            EquipmentFloorLimitedReduction = source.EquipmentFloorLimitedReduction,
             GuardIgnoreApplied = source.GuardIgnoreApplied,
         };
         copy.Sources.AddRange(source.Sources);

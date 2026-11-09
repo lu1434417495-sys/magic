@@ -40,6 +40,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
     internal BattleEventBatch CurrentRootBatch => _rootBatch;
     internal BattleRootDamageCommandState CurrentRootDamageState => _rootDamageState;
     internal Action<BattleRootDamageCommandState, BattleEventBatch> RootCompleted { get; set; }
+    internal Action<BattleRootDamageCommandState, BattleEventBatch> RootSettled { get; set; }
 
     internal bool HasActiveBoundary => _boundaries.Count > 0;
 
@@ -282,6 +283,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
     {
         _accepting = false;
         _rootFailed = true;
+        _rootDamageState?.ClearPendingSettlements();
         _drainOwner?.AbortBoundary();
         foreach (var logical in _logicalAttacks)
             while (logical.Context.DefenseEvent != null) logical.Context.DefenseEvent.Dispose();
@@ -317,6 +319,7 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
         StopAcceptingAndAbort();
         _drainOwner = null;
         RootCompleted = null;
+        RootSettled = null;
     }
 
     internal void CompleteBoundary(
@@ -363,7 +366,13 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
             try
             {
                 drainOwner.Drain(_rootBatch);
-                RootCompleted?.Invoke(_rootDamageState, _rootBatch);
+                if (RootCompleted != null)
+                {
+                    RootCompleted.Invoke(_rootDamageState, _rootBatch);
+                    // Root retaliation/pursuit may enqueue more reactions. Rewards are final only after these drain.
+                    drainOwner.Drain(_rootBatch);
+                }
+                RootSettled?.Invoke(_rootDamageState, _rootBatch);
             }
             catch
             {
@@ -510,12 +519,14 @@ internal sealed class BattleAttackActionCoordinator : IDisposable
     private void FailRoot()
     {
         _rootFailed = true;
+        _rootDamageState?.ClearPendingSettlements();
         _drainOwner?.AbortBoundary();
     }
 
     private void ResetRootFields()
     {
         _rootBatch = null;
+        _rootDamageState?.ClearPendingSettlements();
         _rootDamageState = null;
         _activeRootBoundaryId = 0;
         _workItemCount = 0;

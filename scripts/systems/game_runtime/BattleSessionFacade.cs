@@ -59,6 +59,33 @@ public sealed class BattleSessionFacade : IDisposable
     internal BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption() =>
         GetBattleSelection()?.GetSelectedEquipmentSpellOption()
         ?? BattleEquipmentSpellOptionSnapshot.None;
+    internal BattleEquipmentInsightSelection GetEquipmentInsightSelection() =>
+        GetBattleSelection()?.GetEquipmentInsightSelection() ?? BattleEquipmentInsightSelection.Empty;
+    internal BattleHuntCaptureSelectionSnapshot GetHuntCaptureSelection() =>
+        GetBattleSelection()?.GetHuntCaptureSelection() ?? BattleHuntCaptureSelectionSnapshot.Empty;
+    internal RuntimeCommandResult CommandBattleSetHuntCaptureModeTyped(EquipmentHuntCaptureMode mode)
+    {
+        if (!IsBattleReady() || !IsBattleActive()) return RuntimeUnavailableTypedResult();
+        GetBattleSelection()?.SetHuntCaptureMode(mode);
+        return CommandOkTyped("", BattleRefreshMode.Overlay);
+    }
+    internal RuntimeCommandResult CommandBattleSetInsightTargetTyped(StringName targetId)
+    {
+        if (!IsBattleReady() || !IsBattleActive()) return RuntimeUnavailableTypedResult();
+        GetBattleSelection()?.SetEquipmentInsightTarget(targetId);
+        return CommandOkTyped("", BattleRefreshMode.Overlay);
+    }
+
+    internal IReadOnlyList<BattlePredeterminedRollOption> GetPredeterminedRollOptions() =>
+        IsBattleReady()
+            ? Port.GetPredeterminedRollOptions()
+            : System.Array.Empty<BattlePredeterminedRollOption>();
+
+    internal IReadOnlyList<BattlePredeterminedRollAssignmentView>
+        GetPredeterminedRollAssignments(StringName targetUnitId) =>
+            IsBattleReady()
+                ? Port.GetPredeterminedRollAssignments(targetUnitId)
+                : System.Array.Empty<BattlePredeterminedRollAssignmentView>();
 
     internal RuntimeCommandResult CommandBattleSetEquipmentSpellOptionTyped(bool enabled)
     {
@@ -68,6 +95,15 @@ public sealed class BattleSessionFacade : IDisposable
         if (selection == null)
             return RuntimeUnavailableTypedResult();
         selection.SetSelectedEquipmentSpellOptionEnabled(enabled);
+        return CommandOkTyped("", BattleRefreshMode.Overlay);
+    }
+
+    internal RuntimeCommandResult CommandBattleSetPreparedSpellOptionTyped(bool enabled)
+    {
+        if (!IsBattleReady() || !IsBattleActive()) return RuntimeUnavailableTypedResult();
+        var selection = GetBattleSelection();
+        if (selection == null) return RuntimeUnavailableTypedResult();
+        selection.SetSelectedPreparedSpellOptionEnabled(enabled);
         return CommandOkTyped("", BattleRefreshMode.Overlay);
     }
 
@@ -346,6 +382,9 @@ public sealed class BattleSessionFacade : IDisposable
         var blockReason = GetBattleInteractionBlockReason();
         if (!string.IsNullOrEmpty(blockReason))
             return CommandErrorTyped(blockReason);
+        if (GetRuntimeBattleState()?.PhaseKind == BattlePhaseKind.ChoosingBonusStep)
+            return CommandOkTyped("", IssueBattleCommand(new BattleCommand
+            { CommandKind = BattleCommandKind.SkipBonusStep, unit_id = GetRuntimeBattleState().active_unit_id }));
         if (GetRuntimeBattleState()?.PhaseKind == BattlePhaseKind.ChoosingFacing)
         {
             BattleUnitState unit = GetRuntimeActiveUnit();
@@ -370,6 +409,9 @@ public sealed class BattleSessionFacade : IDisposable
         var blockReason = GetBattleInteractionBlockReason();
         if (!string.IsNullOrEmpty(blockReason))
             return CommandErrorTyped(blockReason);
+        if (GetRuntimeBattleState()?.PhaseKind == BattlePhaseKind.ChoosingBonusStep)
+            return CommandOkTyped("", IssueBattleCommand(new BattleCommand
+            { CommandKind = BattleCommandKind.BonusStep, unit_id = GetRuntimeBattleState().active_unit_id, target_coord = targetCoord }));
         if (GetRuntimeBattleState()?.PhaseKind == BattlePhaseKind.ChoosingFacing)
         {
             BattleUnitState unit = GetRuntimeActiveUnit();
@@ -384,6 +426,22 @@ public sealed class BattleSessionFacade : IDisposable
         return CommandOkTyped("", battleRefreshMode);
     }
 
+    internal RuntimeCommandResult CommandBattlePreparedMoveToTyped(Vector2I destination)
+    {
+        if (!IsBattleReady()) return RuntimeUnavailableTypedResult();
+        if (!IsBattleActive()) return CommandErrorTyped("当前没有进行中的战斗。");
+        string blockReason = GetBattleInteractionBlockReason();
+        if (!string.IsNullOrEmpty(blockReason)) return CommandErrorTyped(blockReason);
+        BattleUnitState actor = GetManualActiveUnit();
+        if (actor == null) return CommandErrorTyped("登船步需要自身正常行动。");
+        var command = new BattleCommand { CommandKind = BattleCommandKind.PreparedMove,
+            unit_id = actor.unit_id, target_coord = destination };
+        BattlePreview preview = Port.PreviewBattleCommand(command);
+        if (preview?.allowed != true)
+            return CommandErrorTyped("当前登船落点不可用。");
+        return CommandOkTyped("", IssueBattleCommand(command));
+    }
+
     internal RuntimeCommandResult CommandBattleMoveDirectionTyped(Vector2I direction)
     {
         if (!IsBattleReady())
@@ -395,6 +453,12 @@ public sealed class BattleSessionFacade : IDisposable
         var blockReason = GetBattleInteractionBlockReason();
         if (!string.IsNullOrEmpty(blockReason))
             return CommandErrorTyped(blockReason);
+        if (GetRuntimeBattleState()?.PhaseKind == BattlePhaseKind.ChoosingBonusStep)
+        {
+            var actor = GetRuntimeActiveUnit();
+            return CommandOkTyped("", IssueBattleCommand(new BattleCommand
+            { CommandKind = BattleCommandKind.BonusStep, unit_id = actor.unit_id, target_coord = actor.GetAnchorCoord() + direction }));
+        }
         if (GetRuntimeBattleState()?.PhaseKind == BattlePhaseKind.ChoosingFacing)
             return ConfirmBattleFacing(direction);
         var battleRefreshMode = AttemptBattleMove(direction);
@@ -776,12 +840,14 @@ public sealed class BattleSessionFacade : IDisposable
     public BattleCommand BuildWaitCommand()
     {
         bool choosingFacing = GetRuntimeBattleState()?.PhaseKind == BattlePhaseKind.ChoosingFacing;
-        var activeUnit = choosingFacing ? GetRuntimeActiveUnit() : GetManualActiveUnit();
+        bool choosingBonusStep = GetRuntimeBattleState()?.PhaseKind == BattlePhaseKind.ChoosingBonusStep;
+        var activeUnit = choosingFacing || choosingBonusStep ? GetRuntimeActiveUnit() : GetManualActiveUnit();
         if (activeUnit == null)
             return null;
         return new BattleCommand
         {
-            CommandKind = choosingFacing ? BattleCommandKind.ConfirmFacing : BattleCommandKind.Wait,
+            CommandKind = choosingBonusStep ? BattleCommandKind.SkipBonusStep
+                : choosingFacing ? BattleCommandKind.ConfirmFacing : BattleCommandKind.Wait,
             unit_id = activeUnit.unit_id,
             Facing = activeUnit.Facing,
         };

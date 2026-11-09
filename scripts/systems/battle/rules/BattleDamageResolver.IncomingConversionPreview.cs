@@ -126,7 +126,8 @@ public partial class BattleDamageResolver
         DamageResolutionContext context, DamageOutcomeResult original,
         DamagePreviewSaveEstimate saveEstimate, BattleDamagePreviewRollMode rollMode,
         BattleDamagePreviewSaveMode saveMode,
-        IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls = null)
+        IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls = null,
+        bool conditionalBonusOnly = false)
     {
         var cores = new List<(DamagePreviewCoreResult Core, int Probability)>();
         var continuations = new List<BattleFatalInterceptPreviewBranch>();
@@ -214,10 +215,12 @@ public partial class BattleDamageResolver
                 };
                 int shieldBefore = branch.TargetPreview.GetShieldStateTyped().CurrentHp;
                 using var commandDamageScope = new CommandDamageReactionScope(this);
+                var normalBonuses = conditionalBonusOnly ? Array.Empty<BattleNormalWeaponHitPacket>()
+                    : ConsumeNormalWeaponHitBonuses(branch.SourcePreview, branch.TargetPreview, effect, branchContext);
                 var damage = ApplyDamageToTargetResult(branch.TargetPreview,
                     outcome.ToDamageApplicationInput(suppressDamageApplicationHook: true),
                     branch.SourcePreview, branchContext);
-                damage = MergeEquipmentFollowupPreview(branch.SourcePreview,branch.TargetPreview,effect,branchContext,damage,equipmentBaseRolls,out int followupBudget);
+                damage = MergeEquipmentFollowupPreview(branch.SourcePreview,branch.TargetPreview,effect,branchContext,damage,equipmentBaseRolls,out int followupBudget,normalBonuses);
                 commandDamageScope.Dispose();
                 outcome = outcome.WithResolvedDamage(outcome.ResolvedDamage + followupBudget);
                 branchEstimate = AddEquipmentFollowupPreviewBudget(branchEstimate,followupBudget);

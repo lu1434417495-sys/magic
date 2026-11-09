@@ -1143,6 +1143,39 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 actionApplied = true;
             }
         }
+        else if (
+            action.Kind == EquipmentAbilityActionKind.CoordinatedWeaponAttacks
+            && action.PayloadDefinition
+                is CoordinatedWeaponAttacksActionPayloadDefinition coordinatedPayload
+        )
+        {
+            return ResolveCoordinatedWeaponAttacksAction(
+                activeBinding,
+                binding,
+                action,
+                coordinatedPayload,
+                context
+            );
+        }
+        else if (
+            action.Kind == EquipmentAbilityActionKind.PrepareCommandSupport
+            && action.PayloadDefinition
+                is PrepareCommandSupportActionPayloadDefinition preparePayload
+        )
+        {
+            return ResolvePrepareCommandSupportAction(
+                activeBinding,
+                binding,
+                action,
+                preparePayload,
+                context
+            );
+        }
+        else if (action.Kind == EquipmentAbilityActionKind.PrepareTargetedMovement
+            && action.PayloadDefinition is PrepareTargetedMovementActionPayloadDefinition movementPayload)
+        {
+            return ResolvePrepareTargetedMovementAction(activeBinding, binding, action, movementPayload, context);
+        }
         if (context.IsPreview)
         {
             context.PreviewActionSink?.Invoke(

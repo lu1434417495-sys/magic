@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 // §8.7：opt-in source-bound buff 清除。
@@ -375,7 +376,7 @@ public partial class run_equipment_source_bound_status_cleanup_regression : Life
                 statusId: "test_prov_other_unit"
             )
         );
-        // 7) battle_status_derived：activation status 仍在即视为活跃。
+        // 7) battle_status_derived：由 canonical active binding 获取合成来源身份。
         fixture.UnitA.SetStatusEffect(
             new BattleStatusEffectState
             {
@@ -385,19 +386,40 @@ public partial class run_equipment_source_bound_status_cleanup_regression : Life
                 duration = 60,
             }
         );
+        StringName derivedEffectiveKey = fixture.Runtime.GetEquipmentAbilityRuntimeService()
+            .CollectActiveBindings(fixture.UnitA)
+            .Single(active => active.Binding.BindingId == DerivedBindingId
+                && active.Source.SourceKind == EquipmentAbilitySourceKind.BattleStatusDerived)
+            .Source.EffectiveInstanceKey;
         fixture.UnitA.SetStatusEffect(
             BuildProvenancedStatus(
                 fixture.UnitA.unit_id,
                 DerivedSourceKindName,
-                "battle_status:test",
+                derivedEffectiveKey,
                 DerivedBindingId,
                 OptInActionId,
                 optIn: true,
                 statusId: "test_prov_derived_alive"
             )
         );
+        fixture.UnitA.SetStatusEffect(
+            BuildProvenancedStatus(
+                fixture.UnitA.unit_id,
+                DerivedSourceKindName,
+                "battle_status:wrong_key",
+                DerivedBindingId,
+                OptInActionId,
+                optIn: true,
+                statusId: "test_prov_derived_key_mismatch"
+            )
+        );
 
         fixture.Cleanup(fixture.UnitA);
+
+        _test.False(
+            fixture.UnitA.HasStatusEffect("test_prov_derived_key_mismatch"),
+            "activation status 存活也不能使错误 effective key 的 derived provenance 成为活跃来源。"
+        );
 
         _test.False(
             fixture.UnitA.HasStatusEffect("test_prov_kind_mismatch"),
@@ -980,6 +1002,7 @@ public partial class run_equipment_source_bound_status_cleanup_regression : Life
                 "Fixture gear set.",
                 new[] { BodyItemId, HeadItemId },
                 BodyItemId,
+                0,
                 new[]
                 {
                     new GearSetThresholdDefinition(

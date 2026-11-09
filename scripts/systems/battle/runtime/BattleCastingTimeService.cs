@@ -413,6 +413,11 @@ internal sealed class BattleCastingTimeService
                 ClearPendingCastNoCooldown(runtime, unitState, batch, "施法者已倒下，读条中断。");
                 continue;
             }
+            if (pendingCast.CostTransaction?.TemporarySkillOrigin is { } temporaryOrigin && !temporaryOrigin.SourceIsPresent(unitState))
+            {
+                InterruptPendingCastWithCooldown(runtime, unitState, pendingCast, batch, "研习来源失效，读条中断。");
+                continue;
+            }
             if (unitState.GetAnchorCoord() != pendingCast.StartedCoord)
             {
                 InterruptPendingCastWithCooldown(
@@ -793,6 +798,13 @@ internal sealed class BattleCastingTimeService
         batch?.AddLogLine(reason);
         RecordWindupLifecycle(runtime, unitState, pendingCast, batch,
             BattleWindupPresentationKind.Interrupted, stopReason, reason);
+    }
+
+    internal void CancelForDeath(BattleUnitState unitState, BattleEventBatch batch)
+    {
+        BattleRuntimeModule runtime = ResolveRuntime();
+        if (runtime == null || unitState?.IsAlive() != false || !unitState.HasPendingCast()) return;
+        ClearPendingCastNoCooldown(runtime, unitState, batch, "施法者已倒下，读条中断。");
     }
 
     private void ClearPendingCastNoCooldown(

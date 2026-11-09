@@ -438,20 +438,60 @@ internal sealed record BattleHudSkillMasterySnapshot(
         ("max_level", MaxLevel), ("is_at_max_level", IsAtMaxLevel));
 }
 
+internal sealed record BattleHudEquipmentSkillUsageSnapshot(
+    EquipmentAbilityUsagePeriodKind Period, int Remaining, int Maximum, bool IsShared
+) : IBattlePresentationSnapshotValue
+{
+    public IReadOnlyDictionary<string, object> CanonicalFacts => BattlePresentationSnapshotFacts.Map(
+        ("period", EquipmentAbilityUsagePeriodKinds.ToStringName(Period).ToString()),
+        ("remaining", Remaining), ("maximum", Maximum), ("is_shared", IsShared));
+}
+
 internal sealed record BattleHudSkillTooltipSnapshot(
     CombatSkillResourceCosts Costs,
     int Range,
     int CastingTimeTu,
     string LevelEffect,
     bool UsesTargetSlotCosts,
-    BattleHudSkillMasterySnapshot Mastery
+    BattleHudSkillMasterySnapshot Mastery,
+    BattleHudEquipmentSkillUsageSnapshot Usage = null,
+    BattleHudTemporarySkillSnapshot TemporarySkill = null,
+    BattleHudTemporarySkillPreparationSnapshot TemporaryPreparation = null
 ) : IBattlePresentationSnapshotValue
 {
     public IReadOnlyDictionary<string, object> CanonicalFacts => BattlePresentationSnapshotFacts.Map(
         ("ap_cost", Costs.ApCost), ("mp_cost", Costs.MpCost), ("stamina_cost", Costs.StaminaCost),
         ("aura_cost", Costs.AuraCost), ("cooldown_tu", Costs.CooldownTu), ("range", Range),
         ("casting_time_tu", CastingTimeTu), ("level_effect", LevelEffect),
-        ("uses_target_slot_costs", UsesTargetSlotCosts), ("mastery", Mastery));
+        ("uses_target_slot_costs", UsesTargetSlotCosts), ("mastery", Mastery), ("usage", Usage),
+        ("temporary_skill", TemporarySkill), ("temporary_preparation", TemporaryPreparation));
+}
+
+internal sealed record BattleHudTemporarySkillSnapshot(
+    string OriginLabel, int RemainingUses, int ExpiresAtTu,
+    string UnitId = "", string GrantId = "", bool CanDiscard = false
+) : IBattlePresentationSnapshotValue
+{
+    public IReadOnlyDictionary<string, object> CanonicalFacts => BattlePresentationSnapshotFacts.Map(
+        ("origin_label", OriginLabel ?? ""), ("remaining_uses", RemainingUses), ("expires_at_tu", ExpiresAtTu),
+        ("unit_id", UnitId), ("grant_id", GrantId), ("can_discard", CanDiscard));
+}
+
+internal sealed record BattleHudTemporarySkillPreparationSnapshot(
+    EquipmentTemporarySkillActionKind Kind, string TargetSkillName, int FrozenLevel,
+    bool HasObservedLevel, int MaximumUses, int DurationTu, int MpRecovery,
+    string ModeLabel = "", int RemainingPages = -1, int MaximumPages = 0
+) : IBattlePresentationSnapshotValue
+{
+    internal string SummaryText => Kind == EquipmentTemporarySkillActionKind.Review
+        ? $"温故：恢复至多 {MpRecovery} MP，与研习共用本战额度；不创建临时法术。"
+        : $"{ModeLabel} {RemainingPages}/{MaximumPages}页；{(Kind == EquipmentTemporarySkillActionKind.Copy ? "实际观察" : "预置工具")}：{TargetSkillName}；"
+            + (HasObservedLevel ? $"冻结等级 {FrozenLevel}" : $"等级上限 {FrozenLevel}（尚未观察）")
+            + $"；可施放 {MaximumUses} 次；授权持续 {DurationTu} TU。免费确认消耗一页，弃置不返还；不获得熟练度。";
+    public IReadOnlyDictionary<string, object> CanonicalFacts => BattlePresentationSnapshotFacts.Map(
+        ("kind", Kind.ToString()), ("target_skill_name", TargetSkillName), ("frozen_level", FrozenLevel),
+        ("has_observed_level", HasObservedLevel), ("maximum_uses", MaximumUses), ("duration_tu", DurationTu),
+        ("mp_recovery", MpRecovery), ("mode", ModeLabel), ("remaining_pages", RemainingPages), ("maximum_pages", MaximumPages), ("summary_text", SummaryText));
 }
 
 internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotValue
@@ -588,7 +628,9 @@ internal sealed record BattleHudCommandDockSnapshot(
     bool ChoosingFacing = false,
     BattleFacing Facing = BattleFacing.East,
     StringName FacingUnitId = null,
-    Vector2I FacingCoord = default
+    Vector2I FacingCoord = default,
+    BattleHudBonusStepSnapshot BonusStep = null,
+    BattlePreparedMovementView PreparedMovement = null
 ) : IBattlePresentationSnapshotValue
 {
     internal static BattleHudCommandDockSnapshot Empty { get; } = new(false, false, false, false);
@@ -602,7 +644,9 @@ internal sealed record BattleHudCommandDockSnapshot(
             ("choosing_facing", ChoosingFacing),
             ("facing", (int)Facing),
             ("facing_unit_id", FacingUnitId ?? new StringName("")),
-            ("facing_coord", FacingCoord)
+            ("facing_coord", FacingCoord),
+            ("bonus_step", BonusStep ?? BattleHudBonusStepSnapshot.Empty),
+            ("prepared_movement", PreparedMovement ?? BattlePreparedMovementView.Empty)
         );
 }
 
@@ -1286,6 +1330,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
     private readonly ReadOnlyCollection<BattleHudSkillSlotSnapshot> _skillSlots;
     private readonly ReadOnlyCollection<int> _selectedSkillHitStageRates;
     private readonly ReadOnlyCollection<BattleHudFateBadgeSnapshot> _selectedSkillFateBadges;
+    private readonly ReadOnlyCollection<StringName> _selectedSkillCoordinatedActorUnitIds;
     private readonly ReadOnlyCollection<string> _recentBattleLogLines;
     private readonly ReadOnlyCollection<BattleHudBarrierSnapshot> _barriers;
     private readonly ReadOnlyCollection<BattleHudGearSetSummarySnapshot> _gearSetSummaries;
@@ -1300,6 +1345,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
         _skillSlots = new List<BattleHudSkillSlotSnapshot>().AsReadOnly();
         _selectedSkillHitStageRates = new List<int>().AsReadOnly();
         _selectedSkillFateBadges = new List<BattleHudFateBadgeSnapshot>().AsReadOnly();
+        _selectedSkillCoordinatedActorUnitIds = new List<StringName>().AsReadOnly();
         _recentBattleLogLines = new List<string>().AsReadOnly();
         _barriers = new List<BattleHudBarrierSnapshot>().AsReadOnly();
         _gearSetSummaries = new List<BattleHudGearSetSummarySnapshot>().AsReadOnly();
@@ -1351,7 +1397,8 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
         string barrierSummaryText = "",
         BattleHudObjectiveProgressSnapshot objectiveProgress = null,
         IEnumerable<BattleHudGearSetSummarySnapshot> gearSetSummaries = null,
-        BattleHudEquipmentMeleeStatusSnapshot equipmentMeleeStatus = null
+        BattleHudEquipmentMeleeStatusSnapshot equipmentMeleeStatus = null,
+        IEnumerable<StringName> selectedSkillCoordinatedActorUnitIds = null
     )
     {
         HeaderTitle = headerTitle ?? "";
@@ -1384,6 +1431,9 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
         SelectedSkillFatePreviewText = selectedSkillFatePreviewText ?? "";
         _selectedSkillFateBadges = new List<BattleHudFateBadgeSnapshot>(
             selectedSkillFateBadges ?? Array.Empty<BattleHudFateBadgeSnapshot>()
+        ).AsReadOnly();
+        _selectedSkillCoordinatedActorUnitIds = new List<StringName>(
+            selectedSkillCoordinatedActorUnitIds ?? Array.Empty<StringName>()
         ).AsReadOnly();
         SelectedSkillPreviewTooltipText = selectedSkillPreviewTooltipText ?? "";
         SelectedSkillTargetSelectionMode = selectedSkillTargetSelectionMode ?? "";
@@ -1435,7 +1485,10 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
     internal string SelectedSkillFatePreviewText { get; } = "";
     internal IReadOnlyList<BattleHudFateBadgeSnapshot> SelectedSkillFateBadges =>
         _selectedSkillFateBadges;
+    internal IReadOnlyList<StringName> SelectedSkillCoordinatedActorUnitIds =>
+        _selectedSkillCoordinatedActorUnitIds;
     internal string SelectedSkillPreviewTooltipText { get; } = "";
+    internal IReadOnlyList<BattlePresentationPayload> AmbushStatusPreviews { get; init; } = Array.Empty<BattlePresentationPayload>();
     internal string SelectedSkillTargetSelectionMode { get; } = "";
     internal int SelectedSkillTargetMinCount { get; }
     internal int SelectedSkillTargetMaxCount { get; }
@@ -1482,6 +1535,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
                 ("selected_skill_fate_preview_text", SelectedSkillFatePreviewText),
                 ("selected_skill_fate_badges", _selectedSkillFateBadges),
                 ("selected_skill_preview_tooltip_text", SelectedSkillPreviewTooltipText),
+                ("ambush_status_previews", AmbushStatusPreviews),
                 ("selected_skill_target_selection_mode", SelectedSkillTargetSelectionMode),
                 ("selected_skill_target_min_count", SelectedSkillTargetMinCount),
                 ("selected_skill_target_max_count", SelectedSkillTargetMaxCount),

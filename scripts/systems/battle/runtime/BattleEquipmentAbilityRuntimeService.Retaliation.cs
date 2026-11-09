@@ -11,8 +11,20 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
     )
     {
         result ??= new BattleEquipmentAbilityAfterHitResult();
+        foreach (var candidate in SelectAndCommitRetaliations(context))
+            ResolveRetaliationDamage(context, candidate);
+        return result;
+    }
+
+    IReadOnlyList<CombatEffectDefinition> IBattleEquipmentCombatReactionSink.CollectHitReceivedRetaliationPreviewEffects(
+        BattleEquipmentAbilityAfterHitContext context) => context?.IsDetachedPreview == true
+            ? SelectAndCommitRetaliations(context).Select(candidate => BuildRetaliationEffect(context.SourceUnit, candidate.Definition)).ToArray()
+            : Array.Empty<CombatEffectDefinition>();
+
+    private IEnumerable<RetaliationCandidate> SelectAndCommitRetaliations(BattleEquipmentAbilityAfterHitContext context)
+    {
         if (!IsQualifiedRetaliationHit(context))
-            return result;
+            yield break;
 
         List<RetaliationCandidate> candidates = CollectRetaliationCandidates(context).ToList();
         foreach (
@@ -32,9 +44,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 continue;
 
             ClaimReplacementGroupCooldowns(context, group, winner.Definition.ReplacementGroupId);
-            ResolveRetaliationDamage(context, winner);
+            yield return winner;
         }
-        return result;
     }
 
     private IEnumerable<RetaliationCandidate> CollectRetaliationCandidates(
@@ -68,6 +79,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
     )
     {
         EquipmentRetaliationDefinition definition = candidate.Definition;
+        if (definition.RequireActualHpLoss && context.ActualAttackHpDamage <= 0)
+            return false;
         if (
             definition.RequiresMeleeHit
             && context.DeliveryKind != BattleAttackDeliveryKind.MeleeWeapon
@@ -163,26 +176,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         RetaliationCandidate candidate
     )
     {
-        EquipmentRetaliationDefinition definition = candidate.Definition;
-        bool bypassHalf = definition.MitigationBypassRequiredTraitId != ""
-            && context.SourceUnit.HasEffectiveTrait(
-                definition.MitigationBypassRequiredTraitId
-            );
-        IReadOnlyList<StringName> bypassDamageTags = bypassHalf
-            ? new[] { definition.DamageTag }
-            : Array.Empty<StringName>();
-        IReadOnlyList<StringName> bypassTiers = bypassHalf
-            ? new[] { new StringName("half") }
-            : Array.Empty<StringName>();
-        CombatEffectDefinition effect = BattleRuntimeEffectDefinitions.Create(
-            effectType: "damage",
-            damageTag: definition.DamageTag,
-            diceCount: definition.DamageDiceCount,
-            diceSides: definition.DamageDiceSides,
-            mitigationBypassDamageTags: bypassDamageTags,
-            mitigationBypassTiers: bypassTiers,
-            payload: EmptyCombatEffectPayloadDefinition.Instance
-        );
+        CombatEffectDefinition effect = BuildRetaliationEffect(context.SourceUnit, candidate.Definition);
         AttackEffectResolutionResult damageResult = _damageResolver.ResolveEffects(
             context.SourceUnit,
             context.TargetUnit,
@@ -213,12 +207,36 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         );
     }
 
+    private static CombatEffectDefinition BuildRetaliationEffect(BattleUnitState source,
+        EquipmentRetaliationDefinition definition)
+    {
+        bool bypassHalf = definition.MitigationBypassRequiredTraitId != ""
+            && source.HasEffectiveTrait(
+                definition.MitigationBypassRequiredTraitId
+            );
+        IReadOnlyList<StringName> bypassDamageTags = bypassHalf
+            ? new[] { definition.DamageTag }
+            : Array.Empty<StringName>();
+        IReadOnlyList<StringName> bypassTiers = bypassHalf
+            ? new[] { new StringName("half") }
+            : Array.Empty<StringName>();
+        return BattleRuntimeEffectDefinitions.Create(
+            effectType: "damage",
+            damageTag: definition.DamageTag,
+            diceCount: definition.DamageDiceCount,
+            diceSides: definition.DamageDiceSides,
+            mitigationBypassDamageTags: bypassDamageTags,
+            mitigationBypassTiers: bypassTiers,
+            payload: EmptyCombatEffectPayloadDefinition.Instance
+        );
+    }
+
     private static bool IsQualifiedRetaliationHit(BattleEquipmentAbilityAfterHitContext context) =>
         context?.AttackSucceeded == true
         && context.SourceUnit?.IsAlive() == true
         && context.TargetUnit?.IsAlive() == true
         && context.BattleState != null
-        && context.Batch != null
+        && (context.Batch != null || context.IsDetachedPreview)
         && context.DeliveryKind == BattleAttackDeliveryKind.MeleeWeapon
         && context.DamageOriginKind != BattleDamageOriginKind.Unknown
         && context.DamageOriginKind

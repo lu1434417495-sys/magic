@@ -136,6 +136,9 @@
             ]
           }
         },
+        "ambush_qualification_immunity": {
+          "type": "boolean"
+        },
         "attribute_modifiers": {
           "type": "array",
           "items": {
@@ -234,6 +237,12 @@
         },
         "forced_move_distance_reduction": {
           "type": "integer"
+        },
+        "granted_movement_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "highest_roll_compare_key": {
           "type": "string"
@@ -378,6 +387,9 @@
             ]
           }
         },
+        "ambush_qualification_immunity": {
+          "type": "boolean"
+        },
         "attribute_modifiers": {
           "type": "array",
           "items": {
@@ -476,6 +488,12 @@
         },
         "forced_move_distance_reduction": {
           "type": "integer"
+        },
+        "granted_movement_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "highest_roll_compare_key": {
           "type": "string"
@@ -591,6 +609,9 @@
             ]
           }
         },
+        "ambush_qualification_immunity": {
+          "type": "boolean"
+        },
         "attribute_modifiers": {
           "type": "array",
           "items": {
@@ -689,6 +710,12 @@
         },
         "forced_move_distance_reduction": {
           "type": "integer"
+        },
+        "granted_movement_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "highest_roll_compare_key": {
           "type": "string"

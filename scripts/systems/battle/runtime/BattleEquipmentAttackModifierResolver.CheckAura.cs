@@ -4,15 +4,48 @@ using Godot;
 
 internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEquipmentCheckAuraQuery
 {
+    private enum CheckAuraBenefit { Attack, Save, ArmorClass, DamageReduction }
+
     public IReadOnlyList<BattleEquipmentCheckAuraBonus> CollectSaveAuras(BattleEquipmentSaveModifierContext context)
         => CollectCheckAuras(context?.BattleState, context?.TargetUnit, context?.SourceUnit,
-            context?.SaveTag ?? new StringName(""), forAttack: false);
+            context?.SaveTag ?? new StringName(""), CheckAuraBenefit.Save);
+
+    private int CollectCheckAuraArmorClassBonus(BattleAttackCheckPolicyContext context, BattleUnitState target)
+    {
+        int total = 0;
+        foreach (var value in BattleEquipmentCheckAuraRules.SelectHighestPerGroup(
+            CollectCheckAuras(context?.battle_state, target, null, "", CheckAuraBenefit.ArmorClass)))
+            total += value.Bonus;
+        return total;
+    }
+
+    private void CollectCheckAuraDamageReductions(BattleEquipmentAbilityDamageReductionContext context,
+        List<BattleEquipmentAbilityDamageReductionResult> result)
+    {
+        // A damage aura participates in the canonical fixed-mitigation budget once per main packet.
+        // Secondary equipment damage, DOT, terrain, reflection and direct HP changes never enter it.
+        if (context?.DamageOriginKind != BattleDamageOriginKind.MainDirectEffect) return;
+        foreach (var value in BattleEquipmentCheckAuraRules.SelectHighestPerGroup(
+            CollectCheckAuras(context.BattleState, context.TargetUnit, context.SourceUnit,
+                context.DamageTag, CheckAuraBenefit.DamageReduction)))
+        {
+            result.Add(new BattleEquipmentAbilityDamageReductionResult
+            {
+                SourceKey = $"aura_group::{value.ReplacementGroupId}",
+                BindingId = value.BindingId,
+                ActionId = value.AuraId,
+                Amount = value.Bonus,
+                PreservePositiveDamage = true,
+                Label = value.AuraId.ToString(),
+            });
+        }
+    }
 
     private void CollectCheckAuraAttackBonuses(BattleAttackCheckPolicyContext context,
         BattleUnitState attacker, BattleUnitState target, List<BattleAttackRollModifierSpec> result)
     {
         foreach (var value in BattleEquipmentCheckAuraRules.SelectHighestPerGroup(
-            CollectCheckAuras(context.battle_state, attacker, target, "", forAttack: true)))
+            CollectCheckAuras(context.battle_state, attacker, target, "", CheckAuraBenefit.Attack)))
         {
             result.Add(new BattleAttackRollModifierSpec
             {
@@ -29,10 +62,122 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
                 applies_to = "attack_roll",
             });
         }
+        foreach (BattleEquipmentCheckAuraBonus value in
+            BattleEquipmentCheckAuraRules.SelectHighestPerSourceAndGroup(
+                CollectHostileAttackPenaltyAuras(context?.battle_state, attacker),
+                maximumSourcesPerGroup: 2
+            ))
+        {
+            result.Add(new BattleAttackRollModifierSpec
+            {
+                source_domain = "equipment_ability_aura",
+                source_id = value.BindingId,
+                source_instance_id = value.SourceUnitId.ToString(),
+                label = value.AuraId.ToString(),
+                modifier_delta = -value.Bonus,
+                stack_key = $"{value.ReplacementGroupId}:{value.SourceUnitId}",
+                stack_mode = "max",
+                target_team_filter = "enemy",
+                endpoint_mode = "attacker",
+                footprint_mode = "any_cell",
+                applies_to = "attack_roll",
+            });
+        }
+    }
+
+    private IReadOnlyList<BattleEquipmentCheckAuraBonus> CollectHostileAttackPenaltyAuras(
+        BattleState state,
+        BattleUnitState attacker
+    )
+    {
+        var result = new List<BattleEquipmentCheckAuraBonus>();
+        if (_owner == null || state == null || attacker?.IsAlive() != true)
+            return result;
+        foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
+        {
+            if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source)
+                || source?.IsAlive() != true
+                || !BattleTargetTeamRules.IsUnitValidForFilter(source, attacker, "enemy"))
+            {
+                continue;
+            }
+            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
+                in _owner.CollectActiveBindings(source))
+            foreach (EquipmentCheckAuraDefinition aura in active.Binding.CheckAuras)
+            {
+                if (aura.HostileAttackPenalty <= 0
+                    || (aura.HostileCreatureTags.Count > 0
+                        && !MatchesCreatureType(attacker, aura.HostileCreatureTags))
+                    || !AuraReaches(state, source, attacker, aura)
+                    || (aura.EnvironmentTag != ""
+                        && state.GetEnvironmentSnapshot()?.HasGlobalTag(aura.EnvironmentTag) != true)
+                    || !HasRequiredOwnedStatus(state, source, active, aura.RequiredStatusId))
+                {
+                    continue;
+                }
+                result.Add(new BattleEquipmentCheckAuraBonus
+                {
+                    SourceUnitId = source.unit_id,
+                    BindingId = active.Binding.BindingId,
+                    AuraId = aura.AuraId,
+                    ReplacementGroupId = aura.ReplacementGroupId,
+                    Bonus = aura.HostileAttackPenalty,
+                });
+            }
+        }
+        return result.AsReadOnly();
+    }
+
+    private int CollectCheckAuraArmorClassPenalty(
+        BattleAttackCheckPolicyContext context,
+        BattleUnitState target
+    )
+    {
+        var candidates = new List<BattleEquipmentCheckAuraBonus>();
+        BattleState state = context?.battle_state;
+        if (_owner == null || state == null || target?.IsAlive() != true)
+            return 0;
+        foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
+        {
+            if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source)
+                || source?.IsAlive() != true
+                || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "enemy"))
+            {
+                continue;
+            }
+            foreach (var active in _owner.CollectActiveBindings(source))
+            foreach (var aura in active.Binding.CheckAuras)
+            {
+                if (aura.HostileArmorClassPenalty <= 0
+                    || (aura.HostileCreatureTags.Count > 0
+                        && !MatchesCreatureType(target, aura.HostileCreatureTags))
+                    || (aura.HostileTargetLowerCr
+                        && !BattleChallengeRatingRules.IsLowerThanSourceLevel(target, source))
+                    || !AuraReaches(state, source, target, aura)
+                    || (aura.EnvironmentTag != ""
+                        && state.GetEnvironmentSnapshot()?.HasGlobalTag(aura.EnvironmentTag) != true)
+                    || !HasRequiredOwnedStatus(state, source, active, aura.RequiredStatusId))
+                {
+                    continue;
+                }
+                candidates.Add(new BattleEquipmentCheckAuraBonus
+                {
+                    SourceUnitId = source.unit_id,
+                    BindingId = active.Binding.BindingId,
+                    AuraId = aura.AuraId,
+                    ReplacementGroupId = aura.ReplacementGroupId,
+                    Bonus = aura.HostileArmorClassPenalty,
+                });
+            }
+        }
+        int total = 0;
+        foreach (var selected in BattleEquipmentCheckAuraRules.SelectHighestPerGroup(candidates))
+            total += selected.Bonus;
+        return total;
     }
 
     private IReadOnlyList<BattleEquipmentCheckAuraBonus> CollectCheckAuras(BattleState state,
-        BattleUnitState beneficiary, BattleUnitState opponent, StringName saveTag, bool forAttack)
+        BattleUnitState beneficiary, BattleUnitState opponent, StringName conditionTag, CheckAuraBenefit benefit)
     {
         var result = new List<BattleEquipmentCheckAuraBonus>();
         if (_owner == null || state == null || beneficiary?.IsAlive() != true) return result;
@@ -43,14 +188,27 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
             foreach (var active in _owner.CollectActiveBindings(source))
             foreach (var aura in active.Binding.CheckAuras)
             {
-                int bonus = forAttack ? aura.AttackBonus : aura.SaveBonus;
+                int bonus = benefit switch
+                {
+                    CheckAuraBenefit.Attack => aura.AttackBonus,
+                    CheckAuraBenefit.Save => aura.SaveBonus,
+                    CheckAuraBenefit.ArmorClass => aura.ArmorClassBonus,
+                    CheckAuraBenefit.DamageReduction => aura.DamageReduction,
+                    _ => 0,
+                };
                 if (bonus <= 0 || (aura.SelfOnly && source.unit_id != beneficiary.unit_id)
-                    || BattleGridDistanceService.GetDistanceBetweenUnits(source, beneficiary) > aura.Radius
+                    || (aura.ExcludeSourceUnit && source.unit_id == beneficiary.unit_id)
+                    || !AuraReaches(state, source, beneficiary, aura)
                     || (aura.EnvironmentTag != "" && state.GetEnvironmentSnapshot()?.HasGlobalTag(aura.EnvironmentTag) != true)
                     || !HasRequiredOwnedStatus(state, source, active, aura.RequiredStatusId)) continue;
-                if (forAttack && aura.AttackTargetCreatureTags.Count > 0
+                if (benefit == CheckAuraBenefit.Attack && aura.AttackTargetLowerCr
+                    && !BattleChallengeRatingRules.IsLowerThanSourceLevel(opponent, source)) continue;
+                if (benefit == CheckAuraBenefit.Attack && aura.AttackTargetCreatureTags.Count > 0
                     && !MatchesCreatureType(opponent, aura.AttackTargetCreatureTags)) continue;
-                if (!forAttack && aura.SaveTags.Count > 0 && !ContainsTag(aura.SaveTags, saveTag)) continue;
+                if (benefit == CheckAuraBenefit.Save && aura.SaveTags.Count > 0
+                    && !ContainsTag(aura.SaveTags, conditionTag)) continue;
+                if (benefit == CheckAuraBenefit.DamageReduction && aura.DamageTags.Count > 0
+                    && !ContainsTag(aura.DamageTags, conditionTag)) continue;
                 result.Add(new BattleEquipmentCheckAuraBonus
                 {
                     SourceUnitId = source.unit_id, BindingId = active.Binding.BindingId,
@@ -59,6 +217,16 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
             }
         }
         return result.AsReadOnly();
+    }
+
+    private bool AuraReaches(
+        BattleState state,
+        BattleUnitState source,
+        BattleUnitState target,
+        EquipmentCheckAuraDefinition aura
+    )
+    {
+        return BattleEquipmentCheckAuraRules.CoversTarget(state, _owner.GetBattleGridService(), source, target, aura);
     }
 
     private static bool MatchesCreatureType(BattleUnitState unit, IReadOnlyList<StringName> tags)
@@ -80,23 +248,6 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active,
         StringName requiredStatusId)
     {
-        if (requiredStatusId == "") return true;
-        BattleStatusEffectState status = source?.GetStatusEffect(requiredStatusId);
-        if (status == null || status.stacks <= 0
-            || status.source_provenance_unit_id != source.unit_id
-            || status.source_provenance_binding_id != active.Binding.BindingId
-            || status.source_provenance_effective_key != active.Source.EffectiveInstanceKey
-            || BattleEquipmentAbilitySourceState.ToSourceKind(status.source_provenance_source_kind)
-                != active.Source.SourceKind) return false;
-        int now = state?.timeline?.current_tu ?? 0;
-        foreach (EquipmentBoundStatus bound in source.EquipmentTemporalState.BoundStatuses.Values)
-        {
-            if (bound.StatusId == requiredStatusId
-                && bound.BindingId == active.Binding.BindingId
-                && bound.EffectiveKey == active.Source.EffectiveInstanceKey
-                && bound.SourceKind == active.Source.SourceKind)
-                return now < bound.ExpiresAtTu;
-        }
-        return false;
+        return BattleEquipmentCheckAuraRules.HasRequiredOwnedStatus(state, source, active.Source, active.Binding, requiredStatusId);
     }
 }

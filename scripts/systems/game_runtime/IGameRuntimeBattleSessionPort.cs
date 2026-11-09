@@ -8,6 +8,11 @@ internal interface IBattleSelectionSessionSurface
     string GetSelectedBattleSkillVariantName();
     BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption();
     void SetSelectedEquipmentSpellOptionEnabled(bool enabled);
+    void SetSelectedPreparedSpellOptionEnabled(bool enabled) { }
+    BattleEquipmentInsightSelection GetEquipmentInsightSelection() => BattleEquipmentInsightSelection.Empty;
+    void SetEquipmentInsightTarget(StringName targetId) { }
+    BattleHuntCaptureSelectionSnapshot GetHuntCaptureSelection() => BattleHuntCaptureSelectionSnapshot.Empty;
+    void SetHuntCaptureMode(EquipmentHuntCaptureMode mode) { }
     BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection();
     void SetSelectedEquipmentDischargeEnabled(bool enabled);
     void SetSelectedEquipmentMeleeBurstSegments(int segments);
@@ -39,6 +44,10 @@ internal interface IGameRuntimeBattleSessionPort
     BattleEventBatch AdvanceBattle(int tickCount);
     BattlePreview PreviewBattleCommand(BattleCommand command);
     BattleEventBatch IssueBattleCommand(BattleCommand command);
+    IReadOnlyList<BattlePredeterminedRollOption> GetPredeterminedRollOptions();
+    IReadOnlyList<BattlePredeterminedRollAssignmentView> GetPredeterminedRollAssignments(
+        StringName targetUnitId
+    );
     BattleResolutionResult GetBattleResolutionResult();
     BattleResolutionResult ConsumeBattleResolutionResult();
 

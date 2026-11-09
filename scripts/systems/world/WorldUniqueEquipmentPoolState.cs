@@ -161,6 +161,22 @@ public sealed class WorldUniqueEquipmentPoolState
         Func<int, int, int> rollRange,
         out StringName itemId,
         out StringName instanceId
+    ) => TryAssignRandomReserveToShop(
+        settlementId,
+        shopId,
+        rollRange,
+        null,
+        out itemId,
+        out instanceId
+    );
+
+    internal bool TryAssignRandomReserveToShop(
+        string settlementId,
+        string shopId,
+        Func<int, int, int> rollRange,
+        Func<EquipmentInstanceState, bool> eligibility,
+        out StringName itemId,
+        out StringName instanceId
     )
     {
         itemId = "";
@@ -183,6 +199,7 @@ public sealed class WorldUniqueEquipmentPoolState
             if (
                 candidate?.Instance != null
                 && candidate.LocationKind == WorldUniqueEquipmentLocationKind.Reserve
+                && (eligibility == null || eligibility(candidate.Instance))
             )
             {
                 reserveIndices.Add(index);
@@ -249,6 +266,12 @@ public sealed class WorldUniqueEquipmentPoolState
     internal bool TryTakeRandomReserve(
         Func<int, int, int> rollRange,
         out EquipmentInstanceState instance
+    ) => TryTakeRandomReserve(rollRange, null, out instance);
+
+    internal bool TryTakeRandomReserve(
+        Func<int, int, int> rollRange,
+        Func<EquipmentInstanceState, bool> eligibility,
+        out EquipmentInstanceState instance
     )
     {
         instance = null;
@@ -261,6 +284,7 @@ public sealed class WorldUniqueEquipmentPoolState
             if (
                 entry?.Instance != null
                 && entry.LocationKind == WorldUniqueEquipmentLocationKind.Reserve
+                && (eligibility == null || eligibility(entry.Instance))
             )
             {
                 reserveIndices.Add(index);

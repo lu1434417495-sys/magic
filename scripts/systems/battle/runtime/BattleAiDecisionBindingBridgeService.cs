@@ -112,17 +112,8 @@ internal sealed class BattleAiDecisionBindingBridgeService
                 ),
                 EquipmentSpellCastCallback = (
                     actor,
-                    skill,
-                    effects,
-                    optionalModifier
-                ) => BattleEquipmentSpellRules.Capture(
-                    runtime._equipment_ability_runtime_service,
-                    actor,
-                    skill,
-                    effects,
-                    runtime._state?.timeline?.current_tu ?? 0,
-                    optionalModifier
-                ),
+                    command
+                ) => runtime.CaptureEquipmentInsightCommandCast(actor, command),
                 EquipmentRangedAugmentOptionsCallback = (
                     actor,
                     skill,
@@ -147,6 +138,8 @@ internal sealed class BattleAiDecisionBindingBridgeService
                     selectedIds,
                     radius
                 ),
+                PredeterminedRollOptionsCallback = runtime.GetPredeterminedRollOptions,
+                DetachedPreviewCommandCallback = runtime.PreviewDetachedCommand,
             },
             aiContext
         );
@@ -198,17 +191,8 @@ internal sealed class BattleAiDecisionBindingBridgeService
                 ),
                 EquipmentSpellCastCallback = (
                     actor,
-                    skill,
-                    effects,
-                    optionalModifier
-                ) => BattleEquipmentSpellRules.Capture(
-                    runtime._equipment_ability_runtime_service,
-                    actor,
-                    skill,
-                    effects,
-                    runtime._state?.timeline?.current_tu ?? 0,
-                    optionalModifier
-                ),
+                    command
+                ) => runtime.CaptureEquipmentInsightCommandCast(actor, command),
                 EquipmentRangedAugmentOptionsCallback = (
                     actor,
                     skill,
@@ -233,6 +217,8 @@ internal sealed class BattleAiDecisionBindingBridgeService
                     selectedIds,
                     radius
                 ),
+                PredeterminedRollOptionsCallback = runtime.GetPredeterminedRollOptions,
+                DetachedPreviewCommandCallback = runtime.PreviewDetachedCommand,
             }
         );
     }

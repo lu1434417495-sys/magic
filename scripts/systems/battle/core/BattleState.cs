@@ -637,9 +637,17 @@ public partial class BattleState
         StringName normalized = NormalizeUnitId(unitId);
         if (normalized == "")
             return false;
+        _unitsById.TryGetValue(normalized, out BattleUnitState removedUnit);
         bool removed = _unitsById.Remove(normalized);
         if (removed)
+        {
+            // Clear before a detached unit can be reinserted with stale source-bound effects.
+            removedUnit?.ClearSourceBoundStatusesFromUnitTyped(normalized);
+            removedUnit?.TemporarySkills.Clear();
+            foreach (BattleUnitState target in _unitsById.Values)
+                target.ClearSourceBoundStatusesFromUnitTyped(normalized);
             MarkMovementGeometryChanged();
+        }
         return removed;
     }
 
@@ -647,6 +655,7 @@ public partial class BattleState
     {
         if (_unitsById.Count == 0)
             return;
+        foreach (var unit in _unitsById.Values) unit.TemporarySkills.Clear();
         _unitsById.Clear();
         MarkMovementGeometryChanged();
     }

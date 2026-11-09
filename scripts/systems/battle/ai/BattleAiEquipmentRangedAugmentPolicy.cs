@@ -46,15 +46,18 @@ internal static class BattleAiEquipmentRangedAugmentPolicy
                 if (option?.Available != true || option.ModifierId == "")
                     continue;
                 Evaluate(
-                    BattleEquipmentRangedAugmentMode.Focus,
+                    option.IsBurst ? BattleEquipmentRangedAugmentMode.Burst : BattleEquipmentRangedAugmentMode.Focus,
                     Array.Empty<StringName>()
                 );
-                foreach (
-                    IReadOnlyList<StringName> scatterTargets
-                    in CollectScatterTargetSets(context, anchor, option, baselinePreview)
-                )
+                if (!option.IsBurst)
                 {
-                    Evaluate(BattleEquipmentRangedAugmentMode.Scatter, scatterTargets);
+                    foreach (
+                        IReadOnlyList<StringName> scatterTargets
+                        in CollectScatterTargetSets(context, anchor, option, baselinePreview)
+                    )
+                    {
+                        Evaluate(BattleEquipmentRangedAugmentMode.Scatter, scatterTargets);
+                    }
                 }
 
                 void Evaluate(

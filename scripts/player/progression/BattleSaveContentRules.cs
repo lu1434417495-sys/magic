@@ -5,6 +5,7 @@ internal enum BattleSaveDcMode
     Unknown = 0,
     Static,
     CasterSpell,
+    CharacterLevel,
 }
 
 internal enum BattleSaveAdvantageStateKind
@@ -18,6 +19,7 @@ internal enum BattleSaveAdvantageStateKind
 internal enum BattleSaveTagKind
 {
     Unknown = 0,
+    ForcedMove,
     Sleep,
     FacingLock,
     Paralysis,
@@ -111,6 +113,7 @@ internal static class BattleSaveContentRules
     private static readonly StringName SaveDcModeStatic = "static";
 
     private static readonly StringName SaveDcModeCasterSpell = "caster_spell";
+    private static readonly StringName SaveDcModeCharacterLevel = "character_level";
 
     internal static bool IsValidSaveTag(StringName value) =>
         ToSaveTagKind(value) != BattleSaveTagKind.Unknown;
@@ -120,7 +123,8 @@ internal static class BattleSaveContentRules
 
     internal static bool IsControlSaveTag(StringName value) =>
         ToSaveTagKind(value)
-        is BattleSaveTagKind.Sleep
+        is BattleSaveTagKind.ForcedMove
+            or BattleSaveTagKind.Sleep
             or BattleSaveTagKind.FacingLock
             or BattleSaveTagKind.Paralysis
             or BattleSaveTagKind.Charm
@@ -138,11 +142,14 @@ internal static class BattleSaveContentRules
             return BattleSaveDcMode.Static;
         if (value == SaveDcModeCasterSpell)
             return BattleSaveDcMode.CasterSpell;
+        if (value == SaveDcModeCharacterLevel)
+            return BattleSaveDcMode.CharacterLevel;
         return BattleSaveDcMode.Unknown;
     }
 
     internal static BattleSaveTagKind ToSaveTagKind(StringName value)
     {
+        if (value == "forced_move") return BattleSaveTagKind.ForcedMove;
         if (value == SaveTagSleep)
             return BattleSaveTagKind.Sleep;
         if (value == SaveTagFacingLock)
@@ -215,6 +222,7 @@ internal static class BattleSaveContentRules
         {
             BattleSaveDcMode.Static => SaveDcModeStatic,
             BattleSaveDcMode.CasterSpell => SaveDcModeCasterSpell,
+            BattleSaveDcMode.CharacterLevel => SaveDcModeCharacterLevel,
             _ => "",
         };
     }

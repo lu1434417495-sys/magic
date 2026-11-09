@@ -244,6 +244,7 @@ public sealed class BattleEdgeService
         edgeFace.feature_layers = Math.Max(featureState.render_layers, 0);
         edgeFace.feature_blocks_move = featureState.blocks_move;
         edgeFace.feature_blocks_occupancy = featureState.blocks_occupancy;
+        edgeFace.feature_climbable = featureState.climbable;
         edgeFace.feature_blocks_los = featureState.blocks_los;
         edgeFace.feature_interaction_kind = featureState.interaction_kind;
         edgeFace.feature_state_tag = featureState.state_tag;

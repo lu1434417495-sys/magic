@@ -178,6 +178,11 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeSettlementCommandPor
         _game_session?.GetItemDefsTyped()
         ?? new Dictionary<StringName, ItemDefinition>();
 
+    IReadOnlyDictionary<StringName, GearSetDefinition>
+        IGameRuntimeSettlementContentPort.GetGearSetDefinitions() =>
+        GetContentCatalogTyped()?.GetGearSetDefinitionsTyped()
+        ?? new Dictionary<StringName, GearSetDefinition>();
+
     IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition>
         IGameRuntimeSettlementContentPort.GetRecruitmentCandidates() =>
         GetContentCatalogTyped()?.GetRecruitmentCandidates()

@@ -93,7 +93,13 @@ internal static class EnemyContentDefinitionProjector
             projectedFacts.Weapon,
             projectedFacts.DerivedHpMax,
             projectedFacts.DerivedAttackBonus
-        );
+        )
+        {
+            MindReadFacts = source.MindReadFacts?.Project(),
+            Regeneration = source.Regeneration == null ? null : new EnemyRegenerationDefinition(
+                source.Regeneration.Amount, source.Regeneration.TickIntervalTu),
+            NonSilverPhysicalResistance = DamageTagContentRules.ToMitigationTierKind(source.NonSilverPhysicalResistance ?? ""),
+        };
     }
 
     internal static WildEncounterRosterDefinition ProjectRoster(EncounterRosterJsonDto source)

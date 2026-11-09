@@ -4,7 +4,7 @@ using System.Linq;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
-// Stage 0b of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md:
+// Stage 0b of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md:
 // manual selection and HUD skill slots must consume granted-skill availability with the
 // same item definitions that preview, commit and AI use.
 public partial class run_equipment_granted_skill_selection_regression : LifecycleTestSceneTree

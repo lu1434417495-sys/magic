@@ -111,7 +111,9 @@ internal static class EnemyTemplateProjectionRules
             isVersatile,
             usesTwoHands,
             isHeavy,
-            itemDefinition.GetWeaponPhysicalDamageTag()
+            itemDefinition.GetWeaponPhysicalDamageTag(),
+            profile.DamageNature,
+            profile.Material
         );
     }
 
@@ -156,7 +158,8 @@ internal static class EnemyTemplateProjectionRules
             false,
             false,
             false,
-            "physical_blunt"
+            "physical_blunt",
+            DamageNatureKind.Nonmagical
         );
 
     internal static int ResolveFootprintCellCount(int bodySize)

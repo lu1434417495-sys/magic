@@ -37,7 +37,9 @@ public sealed class TraitDefinition
         int fallDamageLayerReduction = 0,
         int knockbackDistanceBonus = 0,
         int nearbyAllyMeleeAttackBonus = 0,
-        int directionalAcPenaltyReduction = 0
+        int directionalAcPenaltyReduction = 0,
+        bool ambushQualificationImmunity = false,
+        IReadOnlyList<StringName> grantedMovementTags = null
     )
     {
         TraitId = traitId;
@@ -74,6 +76,11 @@ public sealed class TraitDefinition
         KnockbackDistanceBonus = knockbackDistanceBonus;
         NearbyAllyMeleeAttackBonus = nearbyAllyMeleeAttackBonus;
         DirectionalAcPenaltyReduction = directionalAcPenaltyReduction;
+        AmbushQualificationImmunity = ambushQualificationImmunity;
+        GrantedMovementTags = ProgressionDefinitionProjection.FreezeValues(
+            grantedMovementTags ?? Array.Empty<StringName>(),
+            "TraitDefinition.GrantedMovementTags"
+        );
         AttributeModifiers = ProgressionDefinitionProjection.FreezeValues(
             attributeModifiers,
             "TraitDefinition.AttributeModifiers"
@@ -156,6 +163,8 @@ public sealed class TraitDefinition
     public int KnockbackDistanceBonus { get; }
     public int NearbyAllyMeleeAttackBonus { get; }
     public int DirectionalAcPenaltyReduction { get; }
+    public bool AmbushQualificationImmunity { get; }
+    public IReadOnlyList<StringName> GrantedMovementTags { get; }
     public IReadOnlyList<AttributeModifierDefinition> AttributeModifiers { get; }
     public IReadOnlyList<StringName> SaveAdvantageTags { get; }
     public IReadOnlyList<StringName> SaveDisadvantageTags { get; }

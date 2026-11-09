@@ -11,6 +11,21 @@ public partial class BattleAiScoreService
     {
         BattleState state = ContextState(context);
         BattleUnitState actor = ContextUnitState(context);
+        if (scoreInput?.preview != null && state != null && actor != null)
+            foreach (var pair in scoreInput.damage_estimates_by_target_id)
+            {
+                int benefit = 0;
+                foreach (var estimate in pair.Value) benefit = Math.Max(benefit, estimate?.PeriodicHealingDenied ?? 0);
+                benefit = RoundToInt(benefit * Math.Clamp(scoreInput.estimated_hit_rate_percent, 0, 100) / 100.0);
+                if (benefit <= 0) continue;
+                var target = state.GetUnit(pair.Key);
+                if (target == null) continue;
+                if (target.faction_id == actor.faction_id)
+                { scoreInput.estimated_ally_healing_denied += benefit; scoreInput.hit_payoff_score -= benefit * _scoreProfile.HealWeight; }
+                else
+                { scoreInput.estimated_enemy_healing_denied += benefit; scoreInput.hit_payoff_score += benefit * _scoreProfile.HealWeight; }
+            }
+
         if (
             scoreInput?.preview == null
             || state == null

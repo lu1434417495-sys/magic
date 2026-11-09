@@ -5,6 +5,47 @@
   "description": "Strict enemy template contract using content IDs and battle sprite asset IDs.",
   "$ref": "#/$defs/EnemyTemplateJsonDocumentDto",
   "$defs": {
+    "AuthoredMindReadFactsJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "emotion": {
+          "type": "string"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "memory_fragments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "emotion",
+        "intent",
+        "memory_fragments"
+      ]
+    },
+    "AuthoredMindReadFactsJsonDto__partial": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "emotion": {
+          "type": "string"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "memory_fragments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "EnemyBattleEquipmentJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -52,6 +93,34 @@
         "item_id",
         "quantity"
       ]
+    },
+    "EnemyRegenerationJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "integer"
+        },
+        "tick_interval_tu": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "amount",
+        "tick_interval_tu"
+      ]
+    },
+    "EnemyRegenerationJsonDto__partial": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "integer"
+        },
+        "tick_interval_tu": {
+          "type": "integer"
+        }
+      }
     },
     "EnemyTemplateJsonDocumentDto": {
       "description": "Enemy template document envelope.",
@@ -161,11 +230,34 @@
         "initial_state_id": {
           "type": "string"
         },
+        "mind_read_facts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuthoredMindReadFactsJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "natural_weapon_attack_range": {
           "type": "integer"
         },
         "natural_weapon_damage_tag": {
           "type": "string"
+        },
+        "non_silver_physical_resistance": {
+          "type": "string"
+        },
+        "regeneration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnemyRegenerationJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "save_advantage_tags": {
           "type": "array",
@@ -321,11 +413,34 @@
         "initial_state_id": {
           "type": "string"
         },
+        "mind_read_facts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuthoredMindReadFactsJsonDto__partial"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "natural_weapon_attack_range": {
           "type": "integer"
         },
         "natural_weapon_damage_tag": {
           "type": "string"
+        },
+        "non_silver_physical_resistance": {
+          "type": "string"
+        },
+        "regeneration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnemyRegenerationJsonDto__partial"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "save_advantage_tags": {
           "type": "array",
@@ -447,11 +562,34 @@
         "initial_state_id": {
           "type": "string"
         },
+        "mind_read_facts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuthoredMindReadFactsJsonDto__partial"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "natural_weapon_attack_range": {
           "type": "integer"
         },
         "natural_weapon_damage_tag": {
           "type": "string"
+        },
+        "non_silver_physical_resistance": {
+          "type": "string"
+        },
+        "regeneration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnemyRegenerationJsonDto__partial"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "save_advantage_tags": {
           "type": "array",

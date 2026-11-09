@@ -10,6 +10,8 @@ internal class BattleGroundRelocationService
     private WeakReference<IBattleGroundEffectRuntimePort> _runtimeRef;
     private BattleGroundEffectService _owner;
     private BattleGroundEffectCoordService _coordService;
+    internal Action<BattleUnitState, Vector2I, BattleEventBatch> VoluntaryTeleportLanding { get; set; }
+    internal Action<BattleSuccessfulTeleportFact, BattleEventBatch> VoluntaryTeleportCompleted { get; set; }
 
     private IBattleGroundEffectRuntimePort _runtime
     {
@@ -35,6 +37,8 @@ internal class BattleGroundRelocationService
 
     internal void DisposeRuntime()
     {
+        VoluntaryTeleportLanding = null;
+        VoluntaryTeleportCompleted = null;
         _coordService = null;
         _owner = null;
         _runtime = null;
@@ -134,6 +138,19 @@ internal class BattleGroundRelocationService
             return true;
         }
         Vector2I previousAnchor = active_unit.GetAnchorCoord();
+        if (move_mode == BattleForcedMoveMode.Jump && effectDefinition != null
+            && !gridService.CanJumpArc(state, active_unit, landingCoord, effectDefinition))
+            return false;
+        if (move_mode == BattleForcedMoveMode.Blink)
+        {
+            BattleSuccessfulTeleportFact fact = ExecuteVoluntaryTeleport(state, gridService, active_unit, landingCoord,
+                BattleTeleportReason.SelfVoluntary, batch,
+                (unit, origin, destination, events) => LayeredBarrierService?.ResolveUnitBoundaryCrossingResult(unit, origin, destination, events).Blocked != true,
+                VoluntaryTeleportLanding);
+            if (!fact.PositionCommitted) { Runtime.RevealRelocationCollision(active_unit, landingCoord, batch); return false; }
+            VoluntaryTeleportCompleted?.Invoke(fact, batch);
+            return true;
+        }
         using BattleTeleportPresentationCapture teleportPresentation = move_mode == BattleForcedMoveMode.Blink && batch != null
             ? new BattleTeleportPresentationCapture(state, active_unit, batch) : null;
         using BattleJumpPresentationCapture jumpPresentation =
@@ -178,6 +195,9 @@ internal class BattleGroundRelocationService
         }
         teleportPresentation?.CaptureBoundary();
         jumpPresentation?.CaptureBoundary();
+        if (move_mode == BattleForcedMoveMode.Jump && effectDefinition != null
+            && !gridService.CanJumpArc(state, active_unit, landingCoord, effectDefinition))
+            return false;
         if (!gridService.MoveUnitForce(state, active_unit, landingCoord))
         {
             Runtime.RevealRelocationCollision(active_unit, landingCoord, batch);
@@ -199,6 +219,34 @@ internal class BattleGroundRelocationService
             $"{BattleGroundEffectService.DisplayName(active_unit)} 从 ({previousAnchor.X}, {previousAnchor.Y}) {moveLabel} ({landingCoord.X}, {landingCoord.Y})。"
         );
         return true;
+    }
+
+    internal static BattleSuccessfulTeleportFact ExecuteVoluntaryTeleport(BattleState state, BattleGridService grid,
+        BattleUnitState unit, Vector2I landing, BattleTeleportReason reason, BattleEventBatch batch,
+        Func<BattleUnitState, Vector2I, Vector2I, BattleEventBatch, bool> resolveBoundary,
+        Action<BattleUnitState, Vector2I, BattleEventBatch> resolveLanding, Action onPositionCommitted = null)
+    {
+        if (unit == null || state == null || grid == null) return default;
+        Vector2I origin = unit.GetAnchorCoord();
+        long id = ++unit.EquipmentSpatialState.NextDisplacementId;
+        BattleSuccessfulTeleportFact Result(bool committed) => new(id, unit.unit_id, reason, origin, landing,
+            unit.GetAnchorCoord(), committed, unit.IsAlive(), unit.IsAlive());
+        if (origin == landing || !BattleEquipmentSpatialRules.AllowsTeleport(unit, reason)
+            || BattleTemporalStatusService.HasTimeStasis(unit)) return Result(false);
+        using BattleTeleportPresentationCapture presentation = batch != null ? new(state, unit, batch) : null;
+        if (resolveBoundary?.Invoke(unit, origin, landing, batch) == false || !unit.IsAlive() || unit.GetAnchorCoord() != origin)
+            return Result(false);
+        presentation?.CaptureBoundary();
+        if (!grid.PlaceUnit(state, unit, landing, true, notifyPosition: false)) return Result(false);
+        onPositionCommitted?.Invoke();
+        grid.NotifyUnitPositionCommitted(state, unit);
+        presentation?.CaptureLanding();
+        batch?.AddChangedUnitId(unit.unit_id);
+        foreach (var coord in grid.GetUnitTargetCoords(unit, origin)) batch?.AddChangedCoord(coord);
+        foreach (var coord in unit.GetOccupiedCoordsTyped()) batch?.AddChangedCoord(coord);
+        resolveLanding?.Invoke(unit, origin, batch);
+        BattleGroundEffectService.AppendLog(batch, $"{BattleGroundEffectService.DisplayName(unit)} 从 ({origin.X}, {origin.Y}) 闪现至 ({landing.X}, {landing.Y})。");
+        return Result(true);
     }
 
     internal bool ApplyGroundJumpRelocation(

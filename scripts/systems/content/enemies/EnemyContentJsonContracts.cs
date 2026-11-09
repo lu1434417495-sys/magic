@@ -450,6 +450,10 @@ internal sealed class EnemyAiTransitionConditionJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class EnemyTemplateJsonDto
 {
+    [JsonPropertyName("regeneration")] public EnemyRegenerationJsonDto? Regeneration { get; init; }
+    [JsonPropertyName("non_silver_physical_resistance")]
+    public string NonSilverPhysicalResistance { get; init; } = "";
+    [JsonPropertyName("mind_read_facts")] public AuthoredMindReadFactsJsonDto? MindReadFacts { get; init; }
     [JsonPropertyName("template_id"), JsonRequired] public string TemplateId { get; init; } = "";
     [JsonPropertyName("display_name"), JsonRequired] public string DisplayName { get; init; } = "";
     [JsonPropertyName("battle_sprite_asset_id"), JsonRequired] public string BattleSpriteAssetId { get; init; } = "";
@@ -487,6 +491,13 @@ internal sealed class EnemyBattleEquipmentJsonDto
     [JsonPropertyName("item_id"), JsonRequired] public string ItemId { get; init; } = "";
     [JsonPropertyName("rarity"), JsonRequired] public int Rarity { get; init; }
     [JsonPropertyName("current_durability"), JsonRequired] public int CurrentDurability { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class EnemyRegenerationJsonDto
+{
+    [JsonPropertyName("amount"), JsonRequired] public int Amount { get; init; }
+    [JsonPropertyName("tick_interval_tu"), JsonRequired] public int TickIntervalTu { get; init; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

@@ -228,6 +228,7 @@ internal sealed class TestWeaponProfileDefinitionBuilder
     internal StringName range_type = "";
     internal StringName family = "";
     internal StringName damage_tag = "";
+    internal DamageNatureKind damage_nature;
     internal int attack_range = 1;
     internal TestWeaponDamageDiceDefinitionBuilder? one_handed_dice;
     internal TestWeaponDamageDiceDefinitionBuilder? two_handed_dice;
@@ -240,6 +241,7 @@ internal sealed class TestWeaponProfileDefinitionBuilder
             range_type.ToString(),
             family.ToString(),
             damage_tag.ToString(),
+            DamageNatureContentRules.ToStringName(damage_nature).ToString(),
             attack_range,
             one_handed_dice?.ToImportModel(),
             two_handed_dice?.ToImportModel(),

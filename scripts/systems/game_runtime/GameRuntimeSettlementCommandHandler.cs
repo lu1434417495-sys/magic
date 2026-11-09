@@ -1004,6 +1004,12 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         return $"{serviceLabel} 当前不可用：{disabledReason}。";
     }
 
+    internal SettlementServiceMetadata BuildMindReadMetadata(GDictionary serviceData)
+    {
+        var read = Port.ReadNpcMind("", ReadString(serviceData, "facility_template_id"), ReadString(serviceData, "npc_template_id"), false);
+        return new SettlementServiceMetadata("读心：消耗一次装备次数", read.Available, read.Available ? "" : read.Message);
+    }
+
     internal StringName ResolveDefaultSettlementMemberId()
     {
         PartyState partyState = GetPartyState();
@@ -1046,6 +1052,12 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             return BuildSettlementServiceResultTyped(false, "未找到据点数据。");
         }
         string interactionScriptId = ReadString(payload, "interaction_script_id");
+        if (interactionScriptId == "service_mind_read")
+        {
+            var read = Port.ReadNpcMind(ReadString(payload, "member_id"), ReadString(payload, "facility_template_id"),
+                ReadString(payload, "npc_template_id"), true);
+            return BuildSettlementServiceResultTyped(read.Available, read.Message, persist_party_state: read.Available);
+        }
         if (interactionScriptId == "service_rest_basic")
         {
             return ExecuteRestBasicTyped(settlement, action_id, payload);
@@ -1402,6 +1414,12 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         if (!partyState.SpendGold(REST_FULL_COST))
         {
             return BuildSettlementServiceResultTyped(false, "金币不足，无法在旅店整备。");
+        }
+        foreach (StringName restingId in partyState.active_member_ids)
+        {
+            PartyMemberState resting = partyState.GetMemberState(restingId);
+            if (resting != null && !resting.IsDead() && resting.progression != null)
+                resting.progression.PersistentHpMaxPenalty = 0;
         }
         GDictionary memberEffects = RestorePartyResources(1.0f, true);
         AdvanceWorldTimeBySteps(1);
@@ -2149,6 +2167,10 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         return Port?.GetItemDefinitions()
             ?? new Dictionary<StringName, ItemDefinition>();
     }
+
+    internal IReadOnlyDictionary<StringName, GearSetDefinition> _GetGearSetDefinitionsTyped() =>
+        Port?.GetGearSetDefinitions()
+        ?? new Dictionary<StringName, GearSetDefinition>();
 
     internal IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition>
         GetRecruitmentCandidatesTyped() =>

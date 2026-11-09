@@ -7,9 +7,11 @@ public sealed class FacilityNpcDefinition
         string displayName,
         string serviceType,
         string interactionScriptId,
-        string localSlotId
+        string localSlotId,
+        AuthoredMindReadFactsDefinition mindReadFacts = null, int mindReadWillpower = 0, int mindReadSaveBonus = 0
     )
     {
+        MindReadFacts = mindReadFacts; MindReadWillpower = mindReadWillpower; MindReadSaveBonus = mindReadSaveBonus;
         TemplateId = templateId ?? throw new ArgumentNullException(nameof(templateId));
         DisplayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
         ServiceType = serviceType ?? throw new ArgumentNullException(nameof(serviceType));
@@ -18,6 +20,9 @@ public sealed class FacilityNpcDefinition
         LocalSlotId = localSlotId ?? throw new ArgumentNullException(nameof(localSlotId));
     }
 
+    public AuthoredMindReadFactsDefinition MindReadFacts { get; }
+    public int MindReadWillpower { get; }
+    public int MindReadSaveBonus { get; }
     public string TemplateId { get; }
     public string DisplayName { get; }
     public string ServiceType { get; }

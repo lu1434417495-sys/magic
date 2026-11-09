@@ -247,6 +247,11 @@ internal static class PhantasmalKillExecutionRules
         }
 
         GradeCountAccumulator counts = new();
+        if (probability.PredeterminedNaturalRoll > 0)
+        {
+            counts.Add(ResolveNaturalRollGrade(probability.PredeterminedNaturalRoll, probability));
+            return BuildDistribution(counts, totalCount: 1);
+        }
         IReadOnlyList<int> rollOverrides = context.SaveRollOverrides;
         if (rollOverrides.Count > 0)
         {

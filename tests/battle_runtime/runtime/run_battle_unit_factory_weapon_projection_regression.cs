@@ -101,6 +101,11 @@ public partial class run_battle_unit_factory_weapon_projection_regression : Life
             "unarmed player should project blunt damage tag."
         );
         _test.Eq(
+            unarmedWeapon.DamageNature,
+            DamageNatureKind.Nonmagical,
+            "ordinary unarmed player attacks should explicitly project nonmagical damage."
+        );
+        _test.Eq(
             unarmedWeapon.AttackRange,
             1,
             "unarmed player should project range 1."

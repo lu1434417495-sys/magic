@@ -16,6 +16,7 @@ internal sealed class EquipmentAttackDefenseAdjustment
     internal bool LockAgilityBonus { get; private set; }
     internal bool LockDodgeBonus { get; private set; }
     internal int ArmorClassBonus { get; private set; }
+    internal int ArmorClassPenalty { get; private set; }
     internal int NaturalD20CritThresholdReduction { get; private set; }
     internal IReadOnlyList<StringName> IgnoredAcComponents => _ignoredAcComponents;
 
@@ -23,6 +24,7 @@ internal sealed class EquipmentAttackDefenseAdjustment
         !LockAgilityBonus
         && !LockDodgeBonus
         && ArmorClassBonus == 0
+        && ArmorClassPenalty == 0
         && NaturalD20CritThresholdReduction == 0
         && _ignoredAcComponents.Count == 0
         && _componentMultipliers.Count == 0;
@@ -69,6 +71,11 @@ internal sealed class EquipmentAttackDefenseAdjustment
     internal void AddArmorClassBonus(int bonus)
     {
         ArmorClassBonus = checked(ArmorClassBonus + Math.Max(bonus, 0));
+    }
+
+    internal void AddArmorClassPenalty(int penalty)
+    {
+        ArmorClassPenalty = checked(ArmorClassPenalty + Math.Max(penalty, 0));
     }
 
     internal void AddNaturalD20CritThresholdReduction(int reduction)

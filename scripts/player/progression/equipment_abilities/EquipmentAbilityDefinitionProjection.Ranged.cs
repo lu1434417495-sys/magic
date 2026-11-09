@@ -10,6 +10,14 @@ internal static partial class EquipmentAbilityDefinitionProjection
             result.Add(new EquipmentRangedModifierDefinition
             {
                 ModifierId = v.modifier_id,
+                MinimumHeightAdvantage = v.minimum_height_advantage,
+                BurstUsageGroupId = v.burst_usage_group_id,
+                BurstUsageKey = v.burst_usage_key,
+                BurstUsesPerBattle = v.burst_uses_per_battle,
+                BurstMinimumHeightAdvantage = v.burst_minimum_height_advantage,
+                BurstWeaponDiceCopies = v.burst_weapon_dice_copies,
+                BurstBonusDice = ProjectDice(v.burst_bonus_dice),
+                BurstDamageTag = v.burst_damage_tag,
                 AttackRollBonus = v.attack_roll_bonus,
                 AttackRangeBonus = v.attack_range_bonus,
                 NaturalD20CritThresholdReduction = v.natural_d20_crit_threshold_reduction,

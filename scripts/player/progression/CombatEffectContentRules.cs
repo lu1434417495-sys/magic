@@ -7,6 +7,7 @@ internal static class CombatEffectContentRules
     private static readonly StringName TriggerEventOrdinaryHit = "ordinary_hit";
     private static readonly StringName TriggerEventSecondaryHit = "secondary_hit";
     private static readonly StringName TriggerEventForcedMoveApplied = "forced_move_applied";
+    private static readonly StringName TriggerEventDamageSaveFailed = "damage_save_failed";
     private static readonly StringName TriggerConditionBattleStart = "battle_start";
     private static readonly StringName TriggerConditionOnFatalDamage = "on_fatal_damage";
     private static readonly StringName LifetimePolicyTimed = "timed";
@@ -30,6 +31,8 @@ internal static class CombatEffectContentRules
             return CombatEffectTriggerEvent.SecondaryHit;
         if (value == TriggerEventForcedMoveApplied)
             return CombatEffectTriggerEvent.ForcedMoveApplied;
+        if (value == TriggerEventDamageSaveFailed)
+            return CombatEffectTriggerEvent.DamageSaveFailed;
         return CombatEffectTriggerEvent.Unknown;
     }
 
@@ -59,6 +62,8 @@ internal static class CombatEffectContentRules
             return CombatEffectTargetOrder.None;
         if (value == TargetOrderLowestHpPercentThenUnitId)
             return CombatEffectTargetOrder.LowestHpPercentThenUnitId;
+        if (value == "frightened_then_lowest_hp_percent_then_unit_id")
+            return CombatEffectTargetOrder.FrightenedThenLowestHpPercentThenUnitId;
         return CombatEffectTargetOrder.Unknown;
     }
 
@@ -72,6 +77,7 @@ internal static class CombatEffectContentRules
             CombatEffectTriggerEvent.OrdinaryHit => TriggerEventOrdinaryHit,
             CombatEffectTriggerEvent.SecondaryHit => TriggerEventSecondaryHit,
             CombatEffectTriggerEvent.ForcedMoveApplied => TriggerEventForcedMoveApplied,
+            CombatEffectTriggerEvent.DamageSaveFailed => TriggerEventDamageSaveFailed,
             _ => "",
         };
     }
@@ -103,6 +109,7 @@ internal static class CombatEffectContentRules
         return targetOrder switch
         {
             CombatEffectTargetOrder.None => "",
+            CombatEffectTargetOrder.FrightenedThenLowestHpPercentThenUnitId => "frightened_then_lowest_hp_percent_then_unit_id",
             CombatEffectTargetOrder.LowestHpPercentThenUnitId =>
                 TargetOrderLowestHpPercentThenUnitId,
             _ => "",

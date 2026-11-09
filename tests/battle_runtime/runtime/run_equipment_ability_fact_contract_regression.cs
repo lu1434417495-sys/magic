@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// Fact and condition contracts of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md.
+// Fact and condition contracts of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md.
 // Every condition is evaluated through both production evaluators: the reaction path
 // (BattleEquipmentAbilityConditionEvaluator via ResolveAfterHit) and granted availability
 // (EquipmentAbilityUsageRuntime.IsAvailableForGrant). EA-F04 additionally reads the same

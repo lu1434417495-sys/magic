@@ -17,6 +17,7 @@ public sealed partial class BattleGridService : IDisposable
     internal Action<BattleState, BattleUnitState> UnitPositionCommitted { get; set; }
     internal void NotifyUnitPositionCommitted(BattleState state, BattleUnitState unit) => UnitPositionCommitted?.Invoke(state, unit);
     private static readonly StringName JumpStrengthAttribute = "strength";
+    private static readonly StringName ClimbMovementTag = "climb";
     private const int MinRuntimeHeight = BattleCellState.MinRuntimeHeight;
     private const int MaxRuntimeHeight = BattleCellState.MaxRuntimeHeight;
     private const double JumpRedistributionFactor = 0.7;
@@ -852,7 +853,13 @@ public sealed partial class BattleGridService : IDisposable
         }
         if (GetDistance(Vector2I.Zero, delta) == 1)
         {
-            return CanAnchorStepAcrossEdges(state, unitView.FootprintSize, unitView.Coord, delta);
+            return CanAnchorStepAcrossEdges(
+                state,
+                unitView.FootprintSize,
+                unitView.Coord,
+                delta,
+                unitView.HasMovementTag(ClimbMovementTag)
+            );
         }
         var currentCoords = new HashSet<Vector2I>();
         foreach (Vector2I occupiedCoord in unitView.GetOccupiedCoords())
@@ -909,7 +916,8 @@ public sealed partial class BattleGridService : IDisposable
             state,
             unit_state.GetFootprintSize(),
             unit_state.GetAnchorCoord(),
-            delta
+            delta,
+            unit_state.HasMovementTag(ClimbMovementTag)
         );
     }
 
@@ -917,7 +925,8 @@ public sealed partial class BattleGridService : IDisposable
         BattleState state,
         Vector2I footprint_size,
         Vector2I anchor_coord,
-        Vector2I delta
+        Vector2I delta,
+        bool allowClimb = false
     )
     {
         if (delta == Vector2I.Right)
@@ -925,7 +934,7 @@ public sealed partial class BattleGridService : IDisposable
             for (int y = 0; y < footprint_size.Y; y++)
             {
                 Vector2I fromCoord = anchor_coord + new Vector2I(footprint_size.X - 1, y);
-                if (!EdgeIsTraversableBetween(state, fromCoord, fromCoord + Vector2I.Right))
+                if (!CanCrossEdgeForMovement(state, fromCoord, fromCoord + Vector2I.Right, allowClimb))
                 {
                     return false;
                 }
@@ -936,7 +945,7 @@ public sealed partial class BattleGridService : IDisposable
             for (int y = 0; y < footprint_size.Y; y++)
             {
                 Vector2I fromCoord = anchor_coord + new Vector2I(0, y);
-                if (!EdgeIsTraversableBetween(state, fromCoord, fromCoord + Vector2I.Left))
+                if (!CanCrossEdgeForMovement(state, fromCoord, fromCoord + Vector2I.Left, allowClimb))
                 {
                     return false;
                 }
@@ -947,7 +956,7 @@ public sealed partial class BattleGridService : IDisposable
             for (int x = 0; x < footprint_size.X; x++)
             {
                 Vector2I fromCoord = anchor_coord + new Vector2I(x, footprint_size.Y - 1);
-                if (!EdgeIsTraversableBetween(state, fromCoord, fromCoord + Vector2I.Down))
+                if (!CanCrossEdgeForMovement(state, fromCoord, fromCoord + Vector2I.Down, allowClimb))
                 {
                     return false;
                 }
@@ -958,7 +967,7 @@ public sealed partial class BattleGridService : IDisposable
             for (int x = 0; x < footprint_size.X; x++)
             {
                 Vector2I fromCoord = anchor_coord + new Vector2I(x, 0);
-                if (!EdgeIsTraversableBetween(state, fromCoord, fromCoord + Vector2I.Up))
+                if (!CanCrossEdgeForMovement(state, fromCoord, fromCoord + Vector2I.Up, allowClimb))
                 {
                     return false;
                 }
@@ -991,14 +1000,12 @@ public sealed partial class BattleGridService : IDisposable
         {
             return false;
         }
-        if (EdgeFeatureBlocksMoveBetween(state, from_coord, to_coord))
-        {
-            return false;
-        }
         if (unit_state != null)
         {
-            return CanPlaceUnit(state, unit_state, to_coord);
+            return CanUnitStepBetweenAnchors(state, unit_state, from_coord, to_coord);
         }
+        if (EdgeFeatureBlocksMoveBetween(state, from_coord, to_coord))
+            return false;
         if (!IsInside(state, to_coord) || !CanEnterCell(state, to_coord))
         {
             return false;
@@ -1029,7 +1036,11 @@ public sealed partial class BattleGridService : IDisposable
         {
             return false;
         }
+        if (BattleEquipmentSpatialRules.IsPhaseActive(unit_state, BattleObservationRules.Now(state)))
+            return CanPhaseStep(state, unit_state, from_anchor, to_anchor,
+                BattleEquipmentSpatialRules.WallBudget(unit_state, BattleObservationRules.Now(state)), out _);
         Vector2I delta = to_anchor - from_anchor;
+        bool canClimb = unit_state.HasMovementTag(ClimbMovementTag);
         if (GetDistance(from_anchor, to_anchor) != 1)
         {
             return false;
@@ -1047,7 +1058,8 @@ public sealed partial class BattleGridService : IDisposable
                 state,
                 unit_state.GetFootprintSize(),
                 from_anchor,
-                delta
+                delta,
+                canClimb
             )
         )
         {
@@ -1062,7 +1074,10 @@ public sealed partial class BattleGridService : IDisposable
             {
                 return false;
             }
-            if (Math.Abs(referenceCell.current_height - targetCell.current_height) > 1)
+            if (
+                Math.Abs(referenceCell.current_height - targetCell.current_height) > 1
+                && !(canClimb && EdgeIsClimbableBetween(state, referenceCell.coord, targetCell.coord))
+            )
             {
                 return false;
             }
@@ -1081,7 +1096,12 @@ public sealed partial class BattleGridService : IDisposable
         {
             return false;
         }
+        BattleUnitState phaseUnit = state.GetUnit(unitView.UnitId);
+        if (BattleEquipmentSpatialRules.IsPhaseActive(phaseUnit, BattleObservationRules.Now(state)))
+            return CanPhaseStep(state, phaseUnit, from_anchor, to_anchor,
+                BattleEquipmentSpatialRules.WallBudget(phaseUnit, BattleObservationRules.Now(state)), out _);
         Vector2I delta = to_anchor - from_anchor;
+        bool canClimb = unitView.HasMovementTag(ClimbMovementTag);
         if (GetDistance(from_anchor, to_anchor) != 1)
         {
             return false;
@@ -1093,7 +1113,7 @@ public sealed partial class BattleGridService : IDisposable
         {
             return false;
         }
-        if (!CanAnchorStepAcrossEdges(state, unitView.FootprintSize, from_anchor, delta))
+        if (!CanAnchorStepAcrossEdges(state, unitView.FootprintSize, from_anchor, delta, canClimb))
         {
             return false;
         }
@@ -1106,7 +1126,10 @@ public sealed partial class BattleGridService : IDisposable
             {
                 return false;
             }
-            if (Math.Abs(referenceCell.current_height - targetCell.current_height) > 1)
+            if (
+                Math.Abs(referenceCell.current_height - targetCell.current_height) > 1
+                && !(canClimb && EdgeIsClimbableBetween(state, referenceCell.coord, targetCell.coord))
+            )
             {
                 return false;
             }
@@ -1237,6 +1260,10 @@ public sealed partial class BattleGridService : IDisposable
             return MovePathResult(true, 0, new[] { from_coord }, "可移动。");
         }
 
+        BattleUnitState phaseUnit = state.GetUnit(unitView.UnitId);
+        if (BattleEquipmentSpatialRules.IsPhaseActive(phaseUnit, BattleObservationRules.Now(state)))
+            return ResolvePhaseMovePath(state, phaseUnit, from_coord, to_coord, Math.Max(max_move_points, 0),
+                move_cost_provider == null ? null : (_, a, b) => move_cost_provider(unitView, a, b));
         int sanitizedMaxMovePoints = Math.Max(max_move_points, 0);
         var bestCosts = new Dictionary<Vector2I, int> { [from_coord] = 0 };
         var previous = new Dictionary<Vector2I, Vector2I>();
@@ -1382,6 +1409,8 @@ public sealed partial class BattleGridService : IDisposable
             return MovePathResult(true, 0, new[] { from_coord }, "可移动。");
         }
 
+        if (BattleEquipmentSpatialRules.IsPhaseActive(unit_state, BattleObservationRules.Now(state)))
+            return ResolvePhaseMovePath(state, unit_state, from_coord, to_coord, Math.Max(max_move_points, 0), move_cost_provider);
         int sanitizedMaxMovePoints = Math.Max(max_move_points, 0);
         var bestCosts = new Dictionary<Vector2I, int> { [from_coord] = 0 };
         var previous = new Dictionary<Vector2I, Vector2I>();
@@ -1626,6 +1655,20 @@ public sealed partial class BattleGridService : IDisposable
             return new BattleMovePathTreeResult();
         }
 
+        if (BattleEquipmentSpatialRules.IsPhaseActive(unit_state, BattleObservationRules.Now(state)))
+        {
+            var tree = new BattleMovePathTreeResult();
+            foreach (var cell in state.Cells())
+            {
+                var path = ResolvePhaseMovePath(state, unit_state, from_coord, cell.coord, Math.Max(max_path_cost, 0), move_cost_provider);
+                if (!path.Allowed) continue;
+                tree.Costs[cell.coord] = path.Cost;
+                tree.Steps[cell.coord] = Math.Max(path.Path.Count - 1, 0);
+            }
+            // A coordinate-only parent map cannot represent different remaining-wall states.
+            // Consumers requiring a path use ResolveUnitMovePathTyped for this qualification.
+            return tree;
+        }
         int sanitizedMaxPathCost = Math.Max(max_path_cost, 0);
         var bestCosts = new Dictionary<Vector2I, int> { [from_coord] = 0 };
         var previous = new Dictionary<Vector2I, Vector2I>();
@@ -1715,11 +1758,6 @@ public sealed partial class BattleGridService : IDisposable
         {
             return MoveEvaluationResult.Blocked("普通移动只能前往相邻地格。");
         }
-        if (EdgeFeatureBlocksMoveBetween(state, from_coord, to_coord))
-        {
-            return MoveEvaluationResult.Blocked("通道被墙壁阻挡。");
-        }
-
         BattleUnitState moveUnit = unit_state ?? GetUnitAtCoord(state, from_coord);
         if (moveUnit == null)
         {
@@ -1737,9 +1775,9 @@ public sealed partial class BattleGridService : IDisposable
         {
             return MoveEvaluationResult.Blocked("目标区域不可放置当前单位。");
         }
-        if (!CanPlaceUnit(state, moveUnit, to_coord))
+        if (!CanUnitStepBetweenAnchors(state, moveUnit, from_coord, to_coord))
         {
-            return MoveEvaluationResult.Blocked("目标区域高度差超过 1，无法通行。");
+            return MoveEvaluationResult.Blocked("目标区域或相邻地形边不可通行。");
         }
         int moveCost = GetUnitMoveCost(state, moveUnit, to_coord);
         return MoveEvaluationResult.Permitted(moveCost, "可移动。");
@@ -2203,6 +2241,20 @@ public sealed partial class BattleGridService : IDisposable
         return total >= int.MaxValue ? int.MaxValue : (int)total;
     }
 
+    private bool IsJumpLandingHeightAllowed(BattleState state, Vector2I origin, Vector2I landing,
+        Vector2I footprint, int maximumDelta)
+    {
+        if (maximumDelta <= 0) return true;
+        foreach (var coord in GetFootprintCoords(origin, footprint))
+        {
+            var from = GetCell(state, coord);
+            var to = GetCell(state, landing + coord - origin);
+            if (from == null || to == null || Math.Abs((long)from.current_height - to.current_height) > maximumDelta)
+                return false;
+        }
+        return true;
+    }
+
     internal bool CanJumpArc(
         BattleState state,
         BattleUnitState unit_state,
@@ -2239,6 +2291,8 @@ public sealed partial class BattleGridService : IDisposable
         {
             return false;
         }
+        if (!IsJumpLandingHeightAllowed(state, unit_state.GetAnchorCoord(), target_coord, unit_state.GetFootprintSize(), effectDefinition.JumpMaxHeightDelta))
+            return false;
         BattleCellState fromCell = GetCell(
             state,
             unit_state.GetAnchorCoord()
@@ -2318,6 +2372,8 @@ public sealed partial class BattleGridService : IDisposable
         {
             return false;
         }
+        if (!IsJumpLandingHeightAllowed(state, unitView.Coord, target_coord, unitView.FootprintSize, effectDefinition.JumpMaxHeightDelta))
+            return false;
         BattleCellState fromCell = GetCell(state, unitView.Coord);
         BattleCellState toCell = GetCell(state, target_coord);
         if (fromCell == null || toCell == null)
@@ -2776,6 +2832,22 @@ public sealed partial class BattleGridService : IDisposable
     {
         return _edgeService != null
             && _edgeService.IsTraversableBetween(state, fromCoord, toCoord);
+    }
+
+    private bool EdgeIsClimbableBetween(BattleState state, Vector2I fromCoord, Vector2I toCoord)
+    {
+        return _edgeService?.GetEdgeFace(state, fromCoord, toCoord)?.IsClimbable() == true;
+    }
+
+    private bool CanCrossEdgeForMovement(
+        BattleState state,
+        Vector2I fromCoord,
+        Vector2I toCoord,
+        bool allowClimb
+    )
+    {
+        return EdgeIsTraversableBetween(state, fromCoord, toCoord)
+            || (allowClimb && EdgeIsClimbableBetween(state, fromCoord, toCoord));
     }
 
     private void MarkRuntimeEdgeFacesDirty(BattleState state)

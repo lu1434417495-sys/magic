@@ -34,8 +34,17 @@ public partial class BattleDamageResolver
     private static int ApplyPostSaveVulnerability(int damage, MitigationTierKind tier) =>
         (int)Math.Min((long)Math.Max(damage, 0) * (tier == MitigationTierKind.Double ? 2 : 1), int.MaxValue);
 
-    private static DamageOutcomeResult WithPostSaveVulnerability(DamageOutcomeResult outcome) =>
-        outcome.WithResolvedDamage(ApplyPostSaveVulnerability(outcome.ResolvedDamage, outcome.Event.MitigationTier));
+    private static int ApplyPostSaveFloorReduction(int damage, int budget) =>
+        damage <= 0 ? 0 : Math.Max(damage - Math.Max(budget, 0), 1);
+
+    private static DamageOutcomeResult WithPostSaveVulnerability(DamageOutcomeResult outcome)
+    {
+        int before = ApplyPostSaveVulnerability(outcome.ResolvedDamage, outcome.Event.MitigationTier);
+        int after = ApplyPostSaveFloorReduction(before, outcome.PostSaveFloorLimitedReduction);
+        var result = outcome.Event;
+        result.FixedMitigationTotal += before - after;
+        return (outcome with { Event = result, PostSaveFloorLimitedReduction = 0 }).WithResolvedDamage(after);
+    }
 
     private static int ApplySaveResultToDamageEvent(
         ref DamageEventResult damageEvent,

@@ -434,6 +434,15 @@ internal static partial class EnemyContentImportValidator
         EnemyTemplateJsonDto import
     )
     {
+        if (import.Regeneration != null)
+        {
+            RequireAtLeast(diagnostics, context, import.Regeneration.Amount, 1, "/regeneration/amount");
+            RequireAtLeast(diagnostics, context, import.Regeneration.TickIntervalTu, 1, "/regeneration/tick_interval_tu");
+            if (import.Regeneration.TickIntervalTu % BattleTimeRules.TuGranularity != 0)
+                Unsupported(diagnostics, context, "regeneration tick_interval_tu must use the battle TU granularity.", "/regeneration/tick_interval_tu");
+        }
+        if ((import.NonSilverPhysicalResistance ?? "") is not ("" or "half" or "immune"))
+            Unsupported(diagnostics, context, "non_silver_physical_resistance must be empty, half, or immune.", "/non_silver_physical_resistance");
         if (import.BattleSpriteAssetId.StartsWith("res://", StringComparison.OrdinalIgnoreCase))
             Unsupported(diagnostics, context, "battle_sprite_asset_id must be a catalog ID, not a resource path.", "/battle_sprite_asset_id");
         RequireId(diagnostics, context, import.BrainId, "/brain_id", "brain_id");

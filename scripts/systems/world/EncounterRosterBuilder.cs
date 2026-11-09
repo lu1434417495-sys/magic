@@ -760,6 +760,8 @@ public sealed class EncounterRosterBuilder : IDisposable
             {
                 unit_id = BuildEnemyUnitId(encounterAnchor, globalIndex),
                 CharacterLevel = template?.CreatureLevel ?? 0,
+                ChallengeRating = template?.ChallengeRating,
+                MindReadFacts = template?.MindReadFacts,
                 enemy_template_id = template != null ? template.TemplateId : new StringName(""),
                 encounter_actor_id = encounterActorId,
                 display_name = ResolveEnemyUnitDisplayName(
@@ -877,6 +879,18 @@ public sealed class EncounterRosterBuilder : IDisposable
                 _basicAttackSkillId
             );
             SyncEnemyUnlockedResources(unitState, buildContext.SkillDefinitions);
+            if (template?.Regeneration is EnemyRegenerationDefinition regeneration)
+                BattlePeriodicHealingRules.Apply(unitState, "innate_regeneration", unitState.unit_id,
+                    BattleHealingOriginKind.RegenerationTick, regeneration.Amount, 0, -1, regeneration.TickIntervalTu);
+            if (template?.NonSilverPhysicalResistance is DamageMitigationTierKind.Half or DamageMitigationTierKind.Immune)
+                unitState.SetStatusEffect(new BattleStatusEffectState
+                {
+                    status_id = "non_silver_physical_resistance", source_unit_id = unitState.unit_id,
+                    stacks = 1, duration = -1, damage_category = "physical",
+                    mitigation_tier = template.NonSilverPhysicalResistance == DamageMitigationTierKind.Half ? "half" : "immune",
+                    MitigationBypassWeaponMaterial = WeaponMaterialKind.Silver,
+                    undispellable = true,
+                });
             enemyUnits.Add(unitState);
         }
         return enemyUnits;

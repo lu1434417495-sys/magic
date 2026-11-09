@@ -26,6 +26,12 @@ internal static class BattleEquipmentSummonAvailabilityRules
             return false;
         }
 
+        if (payload.RitualProfile != null && sourceUnit.EquipmentRitualState.Phase
+            is BattleEquipmentRitualPhase.Active or BattleEquipmentRitualPhase.Ending)
+        {
+            disabledReason = "ritual_already_active";
+            return false;
+        }
         int living = 0;
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
@@ -67,7 +73,7 @@ internal static class BattleEquipmentSummonAvailabilityRules
         return false;
     }
 
-    private static SummonUnitsActionPayloadDefinition FindSummonPayload(
+    internal static SummonUnitsActionPayloadDefinition FindSummonPayload(
         EquipmentAbilityBindingDefinition binding,
         StringName skillId
     )

@@ -244,6 +244,11 @@ internal sealed class BattleEquipmentSummonResolver
             context.TargetUnit
         ) ?? context.SourceUnit;
 
+        if (payload.RitualProfile != null
+            && (context.SourceUnit.EquipmentRitualState.Phase is BattleEquipmentRitualPhase.Active or BattleEquipmentRitualPhase.Ending
+                || context.TargetCoord == null))
+            return false;
+
         int currentCount = CountLivingSummonedUnits(
             state,
             context.SourceUnit,
@@ -272,12 +277,36 @@ internal sealed class BattleEquipmentSummonResolver
             binding,
             payload,
             anchorUnit,
-            toCreate
+            toCreate,
+            payload.RitualProfile != null ? context.TargetCoord : null
         );
         int created = createdUnits.Count;
 
         if (created <= 0)
             return false;
+
+        if (payload.RitualProfile != null)
+        {
+            int frozenDc = BattleSaveResolver.ResolveSaveDc(context.SourceUnit,
+                BattleRuntimeEffectDefinitions.Create("status", saveDcMode: "caster_spell",
+                    saveDcSourceAbility: "intelligence", saveDcBonus: payload.RitualProfile.OnHitSaveDcBonus));
+            using BattleGridService previewGrid = context.IsPreview ? new BattleGridService() : null;
+            BattleEquipmentRitualRuntime ritualRuntime = context.IsPreview
+                ? new BattleEquipmentRitualRuntime(state,
+                    new BattleConcealmentService(state, previewGrid, () => throw new InvalidOperationException("Preview cannot roll.")),
+                    null, null)
+                : _runtime?.GetEquipmentRitualRuntime();
+            if (ritualRuntime?.Begin(context.SourceUnit, createdUnits[0],
+                activeBinding.Source, binding, payload.RitualProfile,
+                createdUnits[0].ai_blackboard.summon_expires_at_tu, frozenDc,
+                _runtime.GetDamageResolver()?.AttachEquipmentSaveModifierPorts(
+                    BattleSaveContext.Empty, state, true, BattleDamageOriginKind.EquipmentDirectReaction)
+                    ?? BattleSaveContext.Empty) != true)
+            {
+                RollBackCreatedSummons(state, createdUnits);
+                return false;
+            }
+        }
 
         AppendSummonChanges(context.Batch, createdUnits);
         context.Batch?.AddLogLine(
@@ -421,6 +450,7 @@ internal sealed class BattleEquipmentSummonResolver
         int currentTu = Math.Max(state?.timeline?.current_tu ?? -1, -1);
         if (state == null || currentTu < 0)
             return false;
+        _runtime?.GetEquipmentRitualRuntime()?.Refresh(batch);
         bool changed = false;
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
@@ -499,7 +529,8 @@ internal sealed class BattleEquipmentSummonResolver
         EquipmentAbilityBindingDefinition binding,
         SummonUnitsActionPayloadDefinition payload,
         BattleUnitState anchorUnit,
-        int count
+        int count,
+        Vector2I? requestedCoord = null
     )
     {
         if (
@@ -515,8 +546,14 @@ internal sealed class BattleEquipmentSummonResolver
         }
 
         var spawnCoords = new List<Vector2I>();
-        foreach (Vector2I coord in CollectSummonSpawnCoords(state, anchorUnit, payload.SpawnRadius))
+        IEnumerable<Vector2I> candidates = requestedCoord.HasValue
+            ? new[] { requestedCoord.Value }
+            : CollectSummonSpawnCoords(state, anchorUnit, payload.SpawnRadius);
+        foreach (Vector2I coord in candidates)
         {
+            if (requestedCoord.HasValue && (_runtime._grid_service.GetDistance(sourceUnit.GetAnchorCoord(), coord) > payload.SpawnRadius
+                || BattleSkillLineOfSightRules.EnumerateClearTargetLines(state, _runtime._grid_service, sourceUnit, coord).Count == 0))
+                continue;
             BattleUnitState probe = BuildSummonedUnit(
                 state,
                 sourceUnit,
@@ -555,6 +592,8 @@ internal sealed class BattleEquipmentSummonResolver
                 return Array.Empty<BattleUnitState>();
             }
             BattleReactionBudgetRules.InitializeUnitForAdmission(state, summoned);
+            BattleEquipmentIlluminationRules.ProjectBindings(summoned, _runtime.GetEquipmentAbilityBindingIndexTyped());
+            BattleEquipmentHuntRules.ProjectBindings(summoned, _runtime.GetEquipmentAbilityBindingIndexTyped());
             state.SetUnit(summoned);
             if (!_runtime._grid_service.PlaceUnit(state, summoned, coord, true))
             {
@@ -612,7 +651,9 @@ internal sealed class BattleEquipmentSummonResolver
     {
         if (state == null || sourceUnit == null || binding == null || payload == null)
             return null;
-        int hpMax = Math.Max(payload.HpMax, 1);
+        EquipmentSummonLevelScalingDefinition scaling = payload.LevelScaling;
+        int rank = BattleEquipmentRitualRules.ResolveRank(sourceUnit.HighestProfessionRank);
+        int hpMax = Math.Max(payload.HpMax + (scaling?.HpPerRank ?? 0) * rank, 1);
         int actionPoints = Math.Max(payload.ActionPoints, 0);
         int movePoints = Math.Max(payload.MovePoints, 0);
         StringName unitId = BuildSummonedUnitId(
@@ -639,11 +680,31 @@ internal sealed class BattleEquipmentSummonResolver
         );
         unit.SetBaseCognitionKindTyped(payload.CognitionKind);
         unit.attribute_snapshot.SetValue(AttributeService.HP_MAX, hpMax);
-        unit.attribute_snapshot.SetValue(AttributeService.ARMOR_CLASS, Math.Max(payload.ArmorClass, 1));
-        unit.attribute_snapshot.SetValue(AttributeService.ATTACK_BONUS, payload.AttackBonus);
+        unit.attribute_snapshot.SetValue(AttributeService.ARMOR_CLASS, Math.Max(payload.ArmorClass + BattleEquipmentRitualRules.RankQuotient(rank, scaling?.ArmorClassRankDivisor ?? 0), 1));
+        unit.attribute_snapshot.SetValue(AttributeService.ATTACK_BONUS, payload.AttackBonus + BattleEquipmentRitualRules.RankQuotient(rank, scaling?.AttackBonusRankDivisor ?? 0));
         unit.attribute_snapshot.SetValue(AttributeService.BASE_ATTACK_BONUS, payload.BaseAttackBonus);
         unit.attribute_snapshot.SetValue(AttributeService.ACTION_POINTS, actionPoints);
         unit.SetCombatResources(hpMax, 0, 0, 0, actionPoints, movePoints);
+        if (scaling != null)
+        {
+            unit.attribute_snapshot.SetValue("strength", scaling.Strength);
+            unit.attribute_snapshot.SetValue("agility", scaling.Agility);
+            unit.attribute_snapshot.SetValue("constitution", scaling.Constitution);
+            unit.attribute_snapshot.SetValue("intelligence", scaling.Intelligence);
+            unit.attribute_snapshot.SetValue("willpower", scaling.Willpower);
+            unit.attribute_snapshot.SetValue("perception", scaling.Perception);
+            unit.attribute_snapshot.SetValue("strength_modifier", AttributeSnapshot.CalculateScoreModifier(scaling.Strength));
+            unit.attribute_snapshot.SetValue("agility_modifier", AttributeSnapshot.CalculateScoreModifier(scaling.Agility));
+            unit.attribute_snapshot.SetValue("constitution_modifier", AttributeSnapshot.CalculateScoreModifier(scaling.Constitution));
+            unit.attribute_snapshot.SetValue("intelligence_modifier", AttributeSnapshot.CalculateScoreModifier(scaling.Intelligence));
+            unit.attribute_snapshot.SetValue("willpower_modifier", AttributeSnapshot.CalculateScoreModifier(scaling.Willpower));
+            unit.attribute_snapshot.SetValue("perception_modifier", AttributeSnapshot.CalculateScoreModifier(scaling.Perception));
+            unit.SetActionThresholdTyped(scaling.ActionThresholdTu);
+            unit.SetActionProgressTyped(0);
+            unit.attribute_snapshot.SetValue(AttributeService.ACTION_THRESHOLD, scaling.ActionThresholdTu);
+            if (scaling.ResistanceDamageTag != "")
+                unit.SetDamageResistanceTyped(scaling.ResistanceDamageTag, scaling.ResistanceKind);
+        }
         foreach (StringName tag in payload.CreatureTypeTags ?? Array.Empty<StringName>())
             unit.AddCreatureTypeTagTyped(tag);
         foreach (StringName tag in payload.MovementTags ?? Array.Empty<StringName>())
@@ -661,6 +722,8 @@ internal sealed class BattleEquipmentSummonResolver
             );
         }
         WeaponDice naturalWeaponDice = BuildNaturalWeaponDice(payload.NaturalWeaponDamageDice);
+        if (naturalWeaponDice != null && scaling != null)
+            naturalWeaponDice.flat_bonus += BattleEquipmentRitualRules.RankQuotient(rank, scaling.WeaponDamageRankDivisor);
         if (
             naturalWeaponDice != null
             && payload.NaturalWeaponProfileTypeId != ""

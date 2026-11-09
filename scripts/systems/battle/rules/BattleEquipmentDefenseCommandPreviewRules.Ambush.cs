@@ -5,6 +5,77 @@ using Godot;
 
 internal static partial class BattleEquipmentDefenseCommandPreviewRules
 {
+    private sealed record AmbushStatusOutcome(BattleAmbushHitCompletion Hit, bool Applied, bool AdditionalApplied);
+
+    private static void ResolveExpectedAmbushStatusCompletions(ref List<ExpectedBranch> branches,
+        StringName sourceId, BattleDamageResolver resolver, ref int peakBranches)
+    {
+        int count = branches.Select(b => resolver.GetAmbushStatusCompletions(b.State,
+            b.State.GetUnit(sourceId), b.Action.RootDamageState.GetAmbushPlan(sourceId)).Count).DefaultIfEmpty(0).Max();
+        for (int index = 0; index < count; index++)
+        {
+            var next = new List<ExpectedBranch>();
+            foreach (var branch in branches)
+            {
+                var hits = resolver.GetAmbushStatusCompletions(branch.State, branch.State.GetUnit(sourceId),
+                    branch.Action.RootDamageState.GetAmbushPlan(sourceId));
+                if (index >= hits.Count) { next.Add(branch); continue; }
+                var hit = hits[index];
+                var effect = BattleAmbushCompletionRules.BuildEffect(hit.Candidate);
+                var context = DamageResolutionContext.Empty().WithBattleState(branch.State)
+                    .WithDamageCommandState(branch.Action.RootDamageState)
+                    .WithDamageOriginKind(BattleDamageOriginKind.EquipmentDirectReaction).WithDetachedPreviewMode();
+                var choices = resolver.BuildDefenseSavePreviewBranches(branch.State.GetUnit(sourceId),
+                    branch.State.GetUnit(hit.TargetUnitId), effect, context);
+                int remaining = branch.Weight;
+                for (int choiceIndex = 0; choiceIndex < choices.Count; choiceIndex++)
+                {
+                    var choice = choices[choiceIndex];
+                    int weight = choiceIndex == choices.Count - 1 ? remaining
+                        : Math.Clamp((int)Math.Round(branch.Weight * choice.ProbabilityBasisPoints / 10000.0), 0, remaining);
+                    remaining -= weight;
+                    if (weight <= 0) continue;
+                    var fork = choices.Count == 1 ? branch : CloneExpectedBranch(branch);
+                    fork.Weight = weight;
+                    var actor = fork.State.GetUnit(sourceId);
+                    var target = fork.State.GetUnit(hit.TargetUnitId);
+                    var result = resolver.ResolveEffects(actor, target, new[] { effect },
+                        context.WithBattleState(fork.State).WithDamageCommandState(fork.Action.RootDamageState)
+                            .WithSaveRollOverrides(choice.Rolls));
+                    resolver.CommitDefensePreviewReroll(actor, target, fork.State, fork.Action.RootDamageState, choice);
+                    fork.AmbushStatusOutcomes.Add(new(hit,
+                        result.StatusEffectIds.Contains((StringName)hit.Candidate.Ambush.CompletionStatusId),
+                        !string.IsNullOrEmpty(hit.Candidate.Ambush.CompletionAdditionalStatusId)
+                            && result.StatusEffectIds.Contains((StringName)hit.Candidate.Ambush.CompletionAdditionalStatusId)));
+                    next.Add(fork);
+                }
+                if (choices.Count > 1) branch.Action.DefenseEvent?.Dispose();
+            }
+            branches = next;
+            peakBranches = Math.Max(peakBranches, branches.Count);
+        }
+    }
+
+    private static IReadOnlyList<BattleAmbushStatusPreview> AggregateAmbushStatusOutcomes(List<ExpectedBranch> branches)
+    {
+        var result = new List<BattleAmbushStatusPreview>();
+        var weighted = branches.SelectMany(branch => branch.AmbushStatusOutcomes.Select(outcome => (branch.Weight, Outcome: outcome)));
+        foreach (var group in weighted.GroupBy(entry => (entry.Outcome.Hit.TargetUnitId,
+            entry.Outcome.Hit.Candidate.BindingId, entry.Outcome.Hit.Candidate.ActionId)))
+        {
+            var candidate = group.First().Outcome.Hit.Candidate;
+            var profile = candidate.Ambush;
+            result.Add(new(group.Key.TargetUnitId, candidate.BindingId, candidate.ActionId,
+                profile.CompletionStatusId, profile.CompletionDurationTu,
+                Math.Clamp(group.Where(e => e.Outcome.Applied).Sum(e => e.Weight), 0, 10000),
+                profile.CompletionAdditionalStatusId, profile.CompletionAdditionalDurationTu,
+                Math.Clamp(group.Where(e => e.Outcome.AdditionalApplied).Sum(e => e.Weight), 0, 10000),
+                Math.Clamp(group.Sum(e => e.Weight), 0, 10000), candidate.CompletionSaveDc,
+                profile.CompletionSaveAbility, profile.CompletionSaveTag));
+        }
+        return result.AsReadOnly();
+    }
+
     private static int ReadExpectedHitProbability(AttackPreviewData preview, int stage)
     {
         if (preview.ForceHitNoCrit) return 10000;

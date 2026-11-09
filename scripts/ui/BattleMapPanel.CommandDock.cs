@@ -18,6 +18,9 @@ public partial class BattleMapPanel
             _searchButton.TooltipText = "搜索 6 格内有视线的隐藏目标；成功后定位 60 TU。";
             _searchButton.Pressed += SubmitSearch;
             rightCell.AddChild(_searchButton);
+            CreatePredeterminedRollControls(rightCell);
+            CreateBonusStepControls(rightCell);
+            CreatePreparedMovementControls(rightCell);
             resolve_button = _create_dock_button("ResolveBattleButton", "结算 ⏎");
             resolve_button.Pressed += _on_resolve_pressed;
             rightCell.AddChild(resolve_button);
@@ -198,6 +201,10 @@ public partial class BattleMapPanel
     {
         BattleHudCommandDockSnapshot dock = snapshot?.CommandDock
             ?? BattleHudCommandDockSnapshot.Empty;
+        _bonusStepDock = dock.BonusStep ?? BattleHudBonusStepSnapshot.Empty;
+        if (_preparedMovementDock.ActorId != dock.PreparedMovement?.ActorId)
+            _choosingPreparedMovement = false;
+        _preparedMovementDock = dock.PreparedMovement ?? BattlePreparedMovementView.Empty;
         if (resolve_button != null)
         {
             resolve_button.Disabled = !dock.ResolveEnabled;
@@ -246,6 +253,8 @@ public partial class BattleMapPanel
             skill_panel.Visible = !dock.ChoosingFacing
                 && (skill_grid.GetChildCount() > 0 || _command_dock_row?.Visible == true);
         ApplyFacingChooser(dock);
+        RefreshBonusStepControls();
+        RefreshPreparedMovementControls();
         _update_hud_layout();
     }
 

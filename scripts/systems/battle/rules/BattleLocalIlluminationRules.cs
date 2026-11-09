@@ -11,6 +11,17 @@ internal static class BattleLocalIlluminationRules
 {
     internal static readonly StringName MoonlightEffectTag = "moonlight";
 
+    internal static BattleLocalIlluminationResult ResolveCellLight(BattleState state,
+        BattleGridService grid, Vector2I coord)
+    {
+        if (BattleObservationRules.GetIllumination(state, grid, coord) != BattleIlluminationKind.Bright)
+            return BattleLocalIlluminationResult.None;
+        var equipment = BattleEquipmentIlluminationRules.ResolveCell(state, grid, coord);
+        if (equipment.IsBright)
+            return new(BattleLocalIlluminationKind.EquipmentLight, new(-1, -1), "", "", 0, 0);
+        return ResolveCellMoonlight(state, grid, coord);
+    }
+
     internal static bool IsUnitMoonlit(
         BattleState state,
         BattleGridService grid,
@@ -106,14 +117,16 @@ internal static class BattleLocalIlluminationRules
         return false;
     }
 
-    private static bool HasClearLightLine(
+    internal static bool HasClearLightLine(
         BattleState state,
         BattleGridService grid,
         Vector2I from,
-        Vector2I to
+        Vector2I to,
+        bool requireSameLayer = false
     )
     {
         Vector2I current = from;
+        int? requiredLayer = requireSameLayer ? grid.GetCellState(state, from)?.stack_layer : null;
         int dx = Math.Abs(to.X - from.X);
         int dy = Math.Abs(to.Y - from.Y);
         Vector2I xStep = new(Math.Sign(to.X - from.X), 0);
@@ -129,10 +142,10 @@ internal static class BattleLocalIlluminationRules
                 Vector2I y = current + yStep;
                 Vector2I diagonal = x + yStep;
                 if (
-                    !ClearLightStep(state, grid, current, x, to)
-                    || !ClearLightStep(state, grid, current, y, to)
-                    || !ClearLightStep(state, grid, x, diagonal, to)
-                    || !ClearLightStep(state, grid, y, diagonal, to)
+                    !ClearLightStep(state, grid, current, x, to, requiredLayer)
+                    || !ClearLightStep(state, grid, current, y, to, requiredLayer)
+                    || !ClearLightStep(state, grid, x, diagonal, to, requiredLayer)
+                    || !ClearLightStep(state, grid, y, diagonal, to, requiredLayer)
                 )
                 {
                     return false;
@@ -144,7 +157,7 @@ internal static class BattleLocalIlluminationRules
             else
             {
                 Vector2I next = current + (decision < 0 ? xStep : yStep);
-                if (!ClearLightStep(state, grid, current, next, to))
+                if (!ClearLightStep(state, grid, current, next, to, requiredLayer))
                     return false;
                 current = next;
                 if (decision < 0)
@@ -161,11 +174,13 @@ internal static class BattleLocalIlluminationRules
         BattleGridService grid,
         Vector2I from,
         Vector2I to,
-        Vector2I finalCoord
+        Vector2I finalCoord,
+        int? requiredLayer = null
     )
     {
         BattleCellState cell = grid.GetCellState(state, to);
-        if (cell == null || (to != finalCoord && !cell.passable))
+        if (cell == null || (to != finalCoord && !cell.passable)
+            || (requiredLayer.HasValue && cell.stack_layer != requiredLayer.Value))
             return false;
         BattleEdgeFaceState edge = grid.GetEdgeFace(state, from, to);
         return edge?.feature_blocks_los != true;

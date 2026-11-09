@@ -55,6 +55,8 @@ internal sealed class BattleEffectOrigin
             canTriggerContingencies: true,
             canTriggerReactions: true
         );
+    internal static BattleEffectOrigin ReproducedSpell() =>
+        new("reproduced_spell", canTriggerContingencies: true, canTriggerReactions: true);
 
     internal static BattleEffectOrigin OpportunityAttack() =>
         new("opportunity_attack", canTriggerContingencies: true, canTriggerReactions: true);

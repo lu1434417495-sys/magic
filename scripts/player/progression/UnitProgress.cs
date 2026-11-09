@@ -10,6 +10,7 @@ public partial class UnitProgress
         "unit_id",
         "display_name",
         "character_level",
+        "persistent_hp_max_penalty",
         "unit_base_attributes",
         "reputation_state",
         "skills",
@@ -34,7 +35,8 @@ public partial class UnitProgress
     private readonly List<StringName> _unlockedCombatResourceIds =
         new(CombatResourceIds.DefaultUnlocked);
 
-    public int version = 2;
+    public int version = 3;
+    public int PersistentHpMaxPenalty { get; set; }
     public StringName unit_id = "";
     public string display_name = "";
     public int character_level;
@@ -461,6 +463,7 @@ public partial class UnitProgress
             unit_id = unit_id,
             display_name = display_name,
             character_level = character_level,
+            PersistentHpMaxPenalty = PersistentHpMaxPenalty,
             unit_base_attributes = unit_base_attributes?.DuplicateState() ?? new UnitBaseAttributes(),
             reputation_state = reputation_state?.DuplicateState() ?? new UnitReputationState(),
         };
@@ -509,6 +512,7 @@ public partial class UnitProgress
             { "unit_id", (string)unit_id },
             { "display_name", display_name },
             { "character_level", character_level },
+            { "persistent_hp_max_penalty", PersistentHpMaxPenalty },
             {
                 "unit_base_attributes",
                 unit_base_attributes?.ToDictionary() ?? new Godot.Collections.Dictionary()
@@ -633,9 +637,9 @@ public partial class UnitProgress
             )
         )
             return null;
-        if (!TryGetStrictInt(data, "version", out int versionValue) || versionValue != 2)
+        if (!TryGetStrictInt(data, "version", out int versionValue) || versionValue != 3)
         {
-            failureReason = "version: expected 2";
+            failureReason = "version: expected 3";
             return null;
         }
 
@@ -691,6 +695,8 @@ public partial class UnitProgress
         var reputationState = UnitReputationState.FromDictionary(reputationStateData);
         if (unitBaseAttributes == null || reputationState == null)
             return null;
+        if (!TryGetStrictInt(data, "persistent_hp_max_penalty", out int hpMaxPenalty) || hpMaxPenalty < 0)
+            return null;
 
         var progress = new UnitProgress
         {
@@ -698,6 +704,7 @@ public partial class UnitProgress
             unit_id = parsedUnitId,
             display_name = parsedDisplayName,
             character_level = characterLevelValue,
+            PersistentHpMaxPenalty = hpMaxPenalty,
             unit_base_attributes = unitBaseAttributes,
             reputation_state = reputationState,
         };

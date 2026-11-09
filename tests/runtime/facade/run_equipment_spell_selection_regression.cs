@@ -227,18 +227,17 @@ public partial class run_equipment_spell_selection_regression : LifecycleTestSce
         );
         context.equipment_spell_cast_callback = (
             _,
-            definition,
-            effects,
-            optionalModifier
+            candidateCommand
         ) => new BattleEquipmentSpellCast
         {
-            SkillId = definition.SkillId,
+            SkillId = skill.SkillId,
             IsSpell = true,
             IsDirectSpell = true,
             Tags = new HashSet<StringName> { "fire" },
             DirectTags = new HashSet<StringName> { "fire" },
+            HostilePrimaryEffects = new[] { effect },
             Sources = new[] { source },
-            OptionalModifierId = optionalModifier,
+            OptionalModifierId = candidateCommand?.equipment_spell_modifier_id ?? "",
         };
         var preview = new BattlePreview { allowed = true };
         preview.AddTargetUnitId(target.unit_id);

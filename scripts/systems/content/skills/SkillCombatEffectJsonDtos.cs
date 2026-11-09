@@ -14,6 +14,13 @@ internal sealed partial class CombatEffectJsonDto
     [JsonPropertyName("heal_to_hp_percent_floor")] public int HealToHpPercentFloor { get; init; }
     [JsonPropertyName("heal_missing_hp_percent")] public int HealMissingHpPercent { get; init; }
     [JsonPropertyName("heal_max_hp_percent")] public int HealMaxHpPercent { get; init; }
+    [JsonPropertyName("move_point_capacity_delta")] public int MovePointCapacityDelta { get; init; }
+    [JsonPropertyName("heal_willpower_modifier_coefficient")] public int HealWillpowerModifierCoefficient { get; init; }
+    [JsonPropertyName("cleanse_allowed_status_ids")] public IReadOnlyList<string> CleanseAllowedStatusIds { get; init; } = Array.Empty<string>();
+    [JsonPropertyName("cleanse_max_status_kinds")] public int CleanseMaxStatusKinds { get; init; }
+    [JsonPropertyName("cleanse_exact_status_ids")] public bool CleanseExactStatusIds { get; init; }
+    [JsonPropertyName("heal_fatal_dead_only")] public bool HealFatalDeadOnly { get; init; }
+    [JsonPropertyName("required_target_creature_type_tags")] public IReadOnlyList<string> RequiredTargetCreatureTypeTags { get; init; } = Array.Empty<string>();
     [JsonPropertyName("self_save_before_timeline_tick")] public bool SelfSaveBeforeTimelineTick { get; init; }
     [JsonPropertyName("move_cost_delta")] public int MoveCostDelta { get; init; }
     [JsonPropertyName("render_overlay_id")] public string RenderOverlayId { get; init; } = "";
@@ -116,6 +123,7 @@ internal sealed partial class CombatEffectJsonDto
     [JsonPropertyName("required_actual_hp_loss_damage_tag")] public string RequiredActualHpLossDamageTag { get; init; } = "";
     [ContentJsonSchemaStableStringValues(typeof(CombatSaveTagSchemaValues))]
     [JsonPropertyName("dispel_required_save_tag")] public string DispelRequiredSaveTag { get; init; } = "";
+    [JsonPropertyName("dispel_required_status_id")] public string DispelRequiredStatusId { get; init; } = "";
     [JsonPropertyName("max_status_removed")] public int MaxStatusRemoved { get; init; }
     [JsonPropertyName("min_hp_after_damage")]
     [ContentJsonSchemaDisallowExplicitNull]
@@ -215,6 +223,7 @@ internal sealed partial class CombatEffectJsonDto
     [JsonPropertyName("jump_range_multiplier")]
     [ContentJsonSchemaDisallowExplicitNull]
     public int? JumpRangeMultiplier { get; init; }
+    [JsonPropertyName("jump_max_height_delta")] public int JumpMaxHeightDelta { get; init; }
     [JsonPropertyName("tick_interval_tu")] public int TickIntervalTu { get; init; }
     [ContentJsonSchemaStableStringValues(typeof(CombatStackBehaviorSchemaValues))]
     [JsonPropertyName("stack_behavior")] public string StackBehavior { get; init; } = "refresh";
@@ -230,6 +239,8 @@ internal sealed partial class CombatEffectJsonDto
     [JsonPropertyName("trigger_condition")] public string TriggerCondition { get; init; } = "";
     [JsonPropertyName("trigger_status_id")] public string TriggerStatusId { get; init; } = "";
     [JsonPropertyName("save_dc")] public int SaveDc { get; init; }
+    [JsonPropertyName("save_dc_level_11")] public int SaveDcLevel11 { get; init; }
+    [JsonPropertyName("save_dc_level_17")] public int SaveDcLevel17 { get; init; }
     [JsonPropertyName("save_dc_bonus")] public int SaveDcBonus { get; init; }
     [ContentJsonSchemaStableStringValues(typeof(CombatSaveDcModeSchemaValues))]
     [JsonPropertyName("save_dc_mode")] public string SaveDcMode { get; init; } = "static";
@@ -269,10 +280,17 @@ internal sealed partial class CombatEffectJsonDto
     [JsonPropertyName("status_reapplication_policy")] public string StatusReapplicationPolicy { get; init; } = "refresh";
     [JsonPropertyName("break_on_positive_damage")] public bool BreakOnPositiveDamage { get; init; }
     [JsonPropertyName("on_removed_status_id")] public string OnRemovedStatusId { get; init; } = "";
+    [JsonPropertyName("on_removed_status_duration_tu")] public int OnRemovedStatusDurationTu { get; init; }
+    [JsonPropertyName("on_removed_status_natural_expire_only")] public bool OnRemovedStatusNaturalExpireOnly { get; init; }
     [ContentJsonSchemaStableStringValues(typeof(CombatSaveTagSchemaValues))]
     [JsonPropertyName("on_removed_status_save_immunity_tags")] public IReadOnlyList<string> OnRemovedStatusSaveImmunityTags { get; init; } = Array.Empty<string>();
     [JsonPropertyName("on_removed_status_undispellable")] public bool OnRemovedStatusUndispellable { get; init; }
     [JsonPropertyName("on_removed_status_consume_after_normal_turn")] public bool OnRemovedStatusConsumeAfterNormalTurn { get; init; }
+    [JsonPropertyName("forced_weapon_confusion")] public bool ForcedWeaponConfusion { get; init; }
+    [JsonPropertyName("forced_weapon_confusion_activation_damage_dice_count")] public int ForcedWeaponConfusionActivationDamageDiceCount { get; init; }
+    [JsonPropertyName("forced_weapon_confusion_activation_damage_dice_sides")] public int ForcedWeaponConfusionActivationDamageDiceSides { get; init; }
+    [JsonPropertyName("forced_weapon_confusion_activation_damage_max_triggers")] public int ForcedWeaponConfusionActivationDamageMaxTriggers { get; init; }
+    [JsonPropertyName("grants_nonlethal_defeat_eligibility")] public bool GrantsNonlethalDefeatEligibility { get; init; }
     [JsonPropertyName("save_bonus")] public int SaveBonus { get; init; }
     [JsonPropertyName("control_save_bonus")] public int ControlSaveBonus { get; init; }
     [JsonPropertyName("passive_reduction")] public int PassiveReduction { get; init; }

@@ -399,7 +399,11 @@ internal sealed class BattleStateFieldsSnapshot
     private List<string> _terrainMasteryState = new();
     private IReadOnlyList<BattleEquipmentPeriodUsageSnapshot> _equipmentPeriodUses = Array.Empty<BattleEquipmentPeriodUsageSnapshot>();
     private StableValue _equipmentMovingAreas = StableValue.Nil();
+    private StableValue _predeterminedRolls = StableValue.Nil();
+    private StableValue _temporarySkillModes = StableValue.Nil();
     private StableValue _equipmentRetaliations = StableValue.Nil();
+    private StableValue _equipmentResources = StableValue.Nil();
+    private StableValue _bonusStep = StableValue.Nil();
     private StringName _phase = "";
     private Vector2I _mapSize = Vector2I.Zero;
     private Vector2I _worldCoord = Vector2I.Zero;
@@ -439,6 +443,10 @@ internal sealed class BattleStateFieldsSnapshot
         snapshot._terrainFieldCreationSequence = state.terrain_field_creation_sequence;
         snapshot._terrainMasteryState = new List<string>(state.CaptureTerrainMasteryStateForMutation());
         snapshot._equipmentPeriodUses = state.CaptureEquipmentPeriodUses();
+        snapshot._equipmentResources = StableValue.FromMap(StableMap.FromTypedDictionary(state.CaptureEquipmentResourcePlainSnapshot()));
+        snapshot._bonusStep = StableValue.FromMap(StableMap.FromTypedDictionary(state.CaptureBonusStep()));
+        snapshot._temporarySkillModes = StableValue.FromMap(StableMap.FromTypedDictionary(state.CaptureTemporarySkillModes()));
+        snapshot._predeterminedRolls = StableValue.FromMap(StableMap.FromTypedDictionary(state.PredeterminedRolls.ToPlainSnapshot()));
         snapshot._equipmentMovingAreas = StableValue.FromMap(StableMap.FromTypedDictionary(state.EquipmentMovingAreaState.ToPlainSnapshot()));
         snapshot._equipmentRetaliations = StableValue.FromMap(StableMap.FromTypedDictionary(state.EquipmentRetaliationState.ToPlainSnapshot()));
         snapshot._phase = state.phase;
@@ -509,12 +517,19 @@ internal sealed class BattleStateFieldsSnapshot
         foreach (var usage in _equipmentPeriodUses)
         {
             var entry = new StableMap();
-            entry.Set("instance_id", StableValue.FromText(usage.Key.InstanceId.ToString()));
+            entry.Set("owner_kind", StableValue.FromInteger((int)usage.Key.Owner.Kind));
+            entry.Set("owner_primary_id", StableValue.FromText(usage.Key.Owner.PrimaryId.ToString()));
+            entry.Set("owner_secondary_id", StableValue.FromText(usage.Key.Owner.SecondaryId.ToString()));
             entry.Set("usage_id", StableValue.FromText(usage.Key.UsageId.ToString()));
             entry.Set("used_count", StableValue.FromInteger(usage.UsedCount));
+            entry.Set("cooldown_until_tu", StableValue.FromInteger(usage.CooldownUntilTu));
             usageEntries.Add(StableValue.FromMap(entry));
         }
         result.Set("equipment_period_uses", StableValue.FromArray(usageEntries));
+        result.Set("equipment_resources", _equipmentResources);
+        result.Set("bonus_step", _bonusStep);
+        result.Set("temporary_skill_modes", _temporarySkillModes);
+        result.Set("predetermined_rolls", _predeterminedRolls);
         result.Set("phase", BattleAiMutationStableProjection.StableNullableStringName(_phase));
         result.Set("map_size", StableValue.FromVector2I(_mapSize));
         result.Set("world_coord", StableValue.FromVector2I(_worldCoord));
@@ -746,6 +761,8 @@ internal sealed class BattleUnitFieldsSnapshot
     private bool _weaponUsesTwoHands;
     private bool _weaponIsHeavy;
     private StringName _weaponPhysicalDamageTag = "";
+    private DamageNatureKind _weaponDamageNature;
+    private WeaponMaterialKind _weaponMaterial;
     private BattleUnitReactionSnapshot _reactionSnapshot =
         BattleUnitReactionSnapshot.MissingOwner;
     private BattleUnitCounterattackCapabilitySnapshot
@@ -762,10 +779,21 @@ internal sealed class BattleUnitFieldsSnapshot
     private BattleEquipmentSpellCast _equipmentSpellCast;
     private IReadOnlyDictionary<string, object> _equipmentChargeState;
     private IReadOnlyDictionary<string, object> _equipmentTemporalState;
+    private IReadOnlyDictionary<string, object> _equipmentSpatialState;
+    private IReadOnlyDictionary<string, object> _equipmentSpellAbsorptionState;
+    private StableValue _predeterminedRollState = StableValue.Nil();
     private IReadOnlyDictionary<string, object> _equipmentDefenseState;
     private int _characterLevel;
+    private int _highestProfessionRank;
+    private int _persistentHpMaxPenalty;
+    private IReadOnlyDictionary<string, object> _equipmentRitualState;
+    private IReadOnlyDictionary<string, object> _equipmentInsightState;
+    private IReadOnlyDictionary<string, object> _mindReadFacts;
+    private double? _challengeRating;
     private IReadOnlyDictionary<string, object> _concealmentState;
     private IReadOnlyDictionary<string, object> _equipmentStealthState;
+    private IReadOnlyDictionary<string, object> _temporarySkillState;
+    private SkillProgressionEligibility _skillProgressionEligibility;
     private IReadOnlyList<string> _ambushConsumedGroups;
     private IReadOnlyDictionary<string, object> _equipmentRangedRuntimeState;
     private IReadOnlyDictionary<string, object> _equipmentRangedCommandState;
@@ -787,8 +815,16 @@ internal sealed class BattleUnitFieldsSnapshot
 
         snapshot._unitId = unit.unit_id;
         snapshot._characterLevel = unit.CharacterLevel;
+        snapshot._highestProfessionRank = unit.HighestProfessionRank;
+        snapshot._persistentHpMaxPenalty = unit.PersistentHpMaxPenalty;
+        snapshot._equipmentRitualState = unit.EquipmentRitualState?.ToPlainSnapshot();
+        snapshot._equipmentInsightState = unit.EquipmentInsightState?.ToPlainSnapshot();
+        snapshot._mindReadFacts = unit.MindReadFacts?.ToPlainSnapshot();
+        snapshot._challengeRating = unit.ChallengeRating;
         snapshot._concealmentState = unit.ConcealmentState?.ToPlainSnapshot();
         snapshot._equipmentStealthState = unit.EquipmentStealthState?.ToPlainSnapshot();
+        snapshot._temporarySkillState = unit.TemporarySkills?.ToPlainSnapshot();
+        snapshot._skillProgressionEligibility = unit.CurrentSkillProgressionEligibility;
         snapshot._ambushConsumedGroups = unit.AmbushUsage.CaptureSnapshotTokens();
         snapshot._sourceMemberId = unit.source_member_id;
         snapshot._enemyTemplateId = unit.enemy_template_id;
@@ -996,6 +1032,8 @@ internal sealed class BattleUnitFieldsSnapshot
         snapshot._weaponIsHeavy = weaponValues.IsHeavy;
         snapshot._weaponPhysicalDamageTag =
             weaponValues.PhysicalDamageTag;
+        snapshot._weaponDamageNature = weaponValues.DamageNature;
+        snapshot._weaponMaterial = weaponValues.Material;
         snapshot._reactionSnapshot =
             unit.CaptureReactionRawTyped();
         snapshot._counterattackCapabilitySnapshot =
@@ -1027,6 +1065,10 @@ internal sealed class BattleUnitFieldsSnapshot
         snapshot._equipmentSpellCast = unit.EquipmentSpellCast?.Clone();
         snapshot._equipmentChargeState = unit.EquipmentChargeState?.ToPlainSnapshot();
         snapshot._equipmentTemporalState = unit.EquipmentTemporalState?.ToPlainSnapshot();
+        snapshot._equipmentSpatialState = unit.EquipmentSpatialState?.ToPlainSnapshot();
+        snapshot._equipmentSpellAbsorptionState = unit.EquipmentSpellAbsorptionState?.ToPlainSnapshot();
+        snapshot._predeterminedRollState = StableValue.FromArray(unit.PredeterminedRolls.ToPlainSnapshot().ConvertAll(value =>
+            StableValue.FromMap(StableMap.FromTypedDictionary((IReadOnlyDictionary<string, object>)value))));
         snapshot._equipmentDefenseState = unit.EquipmentDefenseState?.ToPlainSnapshot();
         snapshot._equipmentRangedRuntimeState =
             unit.EquipmentRangedRuntimeState?.ToPlainSnapshot();
@@ -1053,8 +1095,19 @@ internal sealed class BattleUnitFieldsSnapshot
         StableMap result = new();
         result.Set("unit_id", BattleAiMutationStableProjection.StableNullableStringName(_unitId));
         result.Set("character_level", StableValue.FromInteger(_characterLevel));
+        result.Set("highest_profession_rank", StableValue.FromInteger(_highestProfessionRank));
+        result.Set("persistent_hp_max_penalty", StableValue.FromInteger(_persistentHpMaxPenalty));
+        result.Set("equipment_ritual_state", _equipmentRitualState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentRitualState)));
+        result.Set("mind_read_facts", _mindReadFacts == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_mindReadFacts)));
+        result.Set("equipment_insight_state", _equipmentInsightState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentInsightState)));
+        result.Set("challenge_rating", _challengeRating.HasValue
+            ? StableValue.FromFloat(_challengeRating.Value) : StableValue.Nil());
         result.Set("concealment_state", _concealmentState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_concealmentState)));
         result.Set("equipment_stealth_state", _equipmentStealthState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentStealthState)));
+        result.Set("temporary_skill_state", _temporarySkillState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_temporarySkillState)));
+        result.Set("skill_progression_eligibility", StableValue.FromInteger((int)_skillProgressionEligibility));
+        result.Set("equipment_spatial_state", _equipmentSpatialState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentSpatialState)));
+        result.Set("equipment_spell_absorption_state", _equipmentSpellAbsorptionState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentSpellAbsorptionState)));
         result.Set("ambush_consumed_groups", StableValue.FromArray(BattleAiMutationStableProjection.StableTextList(_ambushConsumedGroups)));
         result.Set("source_member_id", BattleAiMutationStableProjection.StableNullableStringName(_sourceMemberId));
         result.Set("enemy_template_id", BattleAiMutationStableProjection.StableNullableStringName(_enemyTemplateId));
@@ -1287,6 +1340,8 @@ internal sealed class BattleUnitFieldsSnapshot
         result.Set("weapon_uses_two_hands", StableValue.FromBool(_weaponUsesTwoHands));
         result.Set("weapon_is_heavy", StableValue.FromBool(_weaponIsHeavy));
         result.Set("weapon_physical_damage_tag", BattleAiMutationStableProjection.StableNullableStringName(_weaponPhysicalDamageTag));
+        result.Set("weapon_damage_nature", StableValue.FromText(DamageNatureContentRules.ToStringName(_weaponDamageNature).ToString()));
+        result.Set("weapon_material", StableValue.FromText(WeaponMaterialContentRules.ToStringName(_weaponMaterial).ToString()));
         result.Set(
             "reaction_state_owner_present",
             StableValue.FromBool(
@@ -1341,6 +1396,7 @@ internal sealed class BattleUnitFieldsSnapshot
             "equipment_temporal_state",
             _equipmentTemporalState == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(_equipmentTemporalState))
         );
+        result.Set("predetermined_rolls", _predeterminedRollState);
         result.Set(
             "equipment_ranged_runtime_state",
             _equipmentRangedRuntimeState == null

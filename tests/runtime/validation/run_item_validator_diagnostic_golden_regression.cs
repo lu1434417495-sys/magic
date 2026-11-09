@@ -155,6 +155,7 @@ public partial class run_item_validator_diagnostic_golden_regression : Lifecycle
         var diceSides = ItemBuilder.Weapon("dice_sides").MutateProfile(profile => profile.OneHandedDice!.DiceSides = 0).Build();
         var flatBonus = ItemBuilder.Weapon("flat_bonus").MutateProfile(profile => profile.OneHandedDice!.FlatBonus = 1000).Build();
         var damageTag = ItemBuilder.Weapon("damage_tag").MutateProfile(profile => profile.DamageTag = "fire").Build();
+        var damageNature = ItemBuilder.Weapon("damage_nature").MutateProfile(profile => profile.DamageNature = "enchanted").Build();
         var attributeId = ItemBuilder.Equipment("attribute_id", "armor")
             .WithModifier("", "flat").Build();
         var attributeMode = ItemBuilder.Equipment("attribute_mode", "armor")
@@ -194,6 +195,7 @@ public partial class run_item_validator_diagnostic_golden_regression : Lifecycle
             new GoldenCase(ItemImportModelValidator.WeaponDiceSidesRule, "/weapon_profile/one_handed_dice/dice_sides", diceSides),
             new GoldenCase(ItemImportModelValidator.WeaponDiceFlatBonusRule, "/weapon_profile/one_handed_dice/flat_bonus", flatBonus),
             new GoldenCase(ItemImportModelValidator.WeaponDamageTagRule, "/weapon_profile/damage_tag", damageTag),
+            new GoldenCase(ItemImportModelValidator.WeaponDamageNatureRule, "/weapon_profile/damage_nature", damageNature),
             new GoldenCase(ItemImportModelValidator.AttributeModifierIdRule, "/attribute_modifiers/0/attribute_id", attributeId),
             new GoldenCase(ItemImportModelValidator.AttributeModifierModeRule, "/attribute_modifiers/0/mode", attributeMode),
             new GoldenCase(ItemImportModelValidator.OccupiedSlotEntryShapeRule, "/equipment_slot_ids", occupiedShape),
@@ -312,6 +314,7 @@ public partial class run_item_validator_diagnostic_golden_regression : Lifecycle
         internal string RangeType = "melee";
         internal string Family = "sword";
         internal string DamageTag = ItemImportValueRules.DamageTagSlash;
+        internal string DamageNature = "";
         internal int AttackRange = 1;
         internal DiceBuilder? OneHandedDice = new();
         internal DiceBuilder? TwoHandedDice;
@@ -322,6 +325,7 @@ public partial class run_item_validator_diagnostic_golden_regression : Lifecycle
             RangeType,
             Family,
             DamageTag,
+            DamageNature,
             AttackRange,
             OneHandedDice?.Build(),
             TwoHandedDice?.Build(),

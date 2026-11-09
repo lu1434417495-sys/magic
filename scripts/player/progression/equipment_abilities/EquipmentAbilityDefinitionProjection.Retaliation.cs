@@ -26,6 +26,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                     ReplacementGroupId = value.replacement_group_id,
                     Priority = value.priority,
                     RequiresMeleeHit = value.requires_melee_hit,
+                    RequireActualHpLoss = value.require_actual_hp_loss,
                     Radius = value.radius,
                     TargetTeamFilter = value.target_team_filter,
                     DamageDiceCount = value.damage_dice_count,

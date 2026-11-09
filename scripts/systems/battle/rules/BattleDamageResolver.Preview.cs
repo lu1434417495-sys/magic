@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using Godot;
 using GArray = Godot.Collections.Array;
@@ -30,6 +31,7 @@ public partial class BattleDamageResolver
         int SingleRollSuccessProbabilityBasisPoints,
         int RerollSuccessProbabilityBasisPoints,
         BattleEquipmentSaveModifierCandidate RerollCandidate,
+        int PredeterminedNaturalRoll,
         IReadOnlyList<BattleSaveSource> Sources,
         IReadOnlyList<BattleWeightedStatusOutcomePreviewData> SaveFailureStatusOutcomes
     )
@@ -59,6 +61,7 @@ public partial class BattleDamageResolver
                 0,
                 0,
                 null,
+                0,
                 Array.Empty<BattleSaveSource>(),
                 Array.Empty<BattleWeightedStatusOutcomePreviewData>()
             );
@@ -87,7 +90,8 @@ public partial class BattleDamageResolver
                 Bonus,
                 Immune,
                 Sources,
-                SaveFailureStatusOutcomes
+                SaveFailureStatusOutcomes,
+                PredeterminedNaturalRoll
             );
         }
     }
@@ -210,7 +214,18 @@ public partial class BattleDamageResolver
                 damageContext?.DamageApplicationHookOrigin ?? BattleEffectOrigin.PlayerCommand(), delivery,
                 workingSet.RootDamageState);
         }
-        previewContextFlags = previewContextFlags.WithAttackAction(previewAction);
+        BattleEquipmentHuntRules.PreparePreviewRoot(workingSet.BattleState, sourcePreview, previewAction.RootDamageState);
+        if (previewAction.RootDamageState.HuntPlans.Values.All(p => p.FirstWeaponActionId == 0))
+            BattleEquipmentHuntRules.BeginWeaponStage(sourcePreview, targetPreview, previewAction,
+                BattleAttackDeliveryRules.IncludesWeaponDamage(new[] { effectDefinition }));
+        previewContextFlags = ResolveCanonicalDamageSourceFacts(
+            previewContextFlags.WithAttackAction(previewAction)
+        );
+        previewContextFlags = previewContextFlags.WithDamageSourceFacts(previewContextFlags.SourceFacts with
+        {
+            HuntPlan = BattleEquipmentHuntRules.CaptureSegment(previewContextFlags.BattleState, sourcePreview, targetPreview, previewAction, previewContextFlags.DamageOriginKind),
+            WeaponMaterial = sourcePreview.GetWeaponProjectionReadViewTyped().Values.Material,
+        });
         IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls = Array.Empty<EquipmentAbilityTaggedBonusDamageRoll>();
         DamageOutcomeResult damageOutcome;
         if (conditionalBonusOnly)
@@ -253,7 +268,13 @@ public partial class BattleDamageResolver
             );
         }
 
-        int preSaveDamage = damageOutcome.ResolvedDamage;
+        bool resourceSiphonMp = IsResourceSiphonMpTarget(
+            targetPreview,
+            effectDefinition
+        );
+        int preSaveDamage = resourceSiphonMp
+            ? Math.Max(damageOutcome.Event.RolledDamage, 0)
+            : damageOutcome.ResolvedDamage;
         DamagePreviewSaveEstimate saveEstimate = BuildDamagePreviewSaveEstimate(
             sourcePreview,
             targetPreview,
@@ -262,14 +283,22 @@ public partial class BattleDamageResolver
             preSaveDamage,
             resolvedSaveMode
         );
-        if ((damageOutcome.IncomingConversions?.Count ?? 0) > 0
+        if (!resourceSiphonMp && ((damageOutcome.IncomingConversions?.Count ?? 0) > 0
             || (saveEstimate.HasSave && (HasIncomingDamageConversionSource(targetPreview) || HasSequentialEquipmentSource(sourcePreview) || equipmentBaseRolls.Count > 0
-                || (damageOutcome.Event.ImmunityRecoveryTiers?.Count ?? 0) > 0)))
+                || (damageOutcome.Event.ImmunityRecoveryTiers?.Count ?? 0) > 0))))
             return ResolveIncomingConversionPreview(workingSet, effectDefinition,
-                previewContextFlags, damageOutcome, saveEstimate, resolvedRollMode, resolvedSaveMode,equipmentBaseRolls);
+                previewContextFlags, damageOutcome, saveEstimate, resolvedRollMode, resolvedSaveMode,equipmentBaseRolls,conditionalBonusOnly);
         damageOutcome = WithDamagePreviewSaveEstimate(damageOutcome, saveEstimate, resolvedSaveMode);
+        if (resourceSiphonMp)
+            damageOutcome = ResolveResourceSiphonMpPreview(
+                sourcePreview,
+                targetPreview,
+                damageOutcome,
+                saveEstimate
+            );
+        bool hasHpSaveBranches = saveEstimate.HasSave && !resourceSiphonMp;
         DamagePreviewBranchLethalEstimate branchLethalEstimate =
-            saveEstimate.HasSave
+            hasHpSaveBranches
                 ? BuildSaveBranchLethalEstimate(
                     targetPreview,
                     damageOutcome,
@@ -281,7 +310,7 @@ public partial class BattleDamageResolver
         DamageApplicationInput expectedDamageInput =
             damageOutcome.ToDamageApplicationInput(suppressDamageApplicationHook: true);
         if (
-            saveEstimate.HasSave
+            hasHpSaveBranches
             && saveEstimate.SaveFailureProbabilityBasisPoints > 0
             && saveEstimate.SaveSuccessProbabilityBasisPoints > 0
             && branchLethalEstimate.FatalInterceptPreview != null
@@ -293,18 +322,52 @@ public partial class BattleDamageResolver
             );
         }
         using var commandDamageScope = new CommandDamageReactionScope(this);
+        var normalBonuses = !conditionalBonusOnly && !resourceSiphonMp
+            ? ConsumeNormalWeaponHitBonuses(sourcePreview, targetPreview, effectDefinition, previewContextFlags)
+            : Array.Empty<BattleNormalWeaponHitPacket>();
         AppliedDamageResult damageResult = ApplyDamageToTargetResult(
             targetPreview,
             expectedDamageInput,
             sourcePreview,
             previewContextFlags.WithDetachedPreviewMode()
         );
-        damageResult = MergeEquipmentFollowupPreview(sourcePreview,targetPreview,effectDefinition,previewContextFlags,damageResult,equipmentBaseRolls,out int followupBudget);
+        if (
+            !resourceSiphonMp
+            && effectDefinition?.ResourceSiphon?.Kind == ResourceSiphonKind.MpOrLife
+        )
+        {
+            int previewHealing = ResolveResourceSiphonLifeHeal(
+                sourcePreview,
+                effectDefinition,
+                damageResult.HpDamage,
+                previewContextFlags.WithDetachedPreviewMode()
+            );
+            if (previewHealing > 0)
+            {
+                DamageEventResult siphonEvent = damageResult.Event;
+                siphonEvent.ResourceTransferKind = "hp";
+                siphonEvent.ResourceDrained = damageResult.HpDamage;
+                siphonEvent.ResourceRestored = previewHealing;
+                damageResult = damageResult with { Event = siphonEvent };
+            }
+        }
+        int followupBudget = 0;
+        if (!resourceSiphonMp)
+            damageResult = MergeEquipmentFollowupPreview(
+                sourcePreview,
+                targetPreview,
+                effectDefinition,
+                previewContextFlags,
+                damageResult,
+                equipmentBaseRolls,
+                out followupBudget,
+                normalBonuses
+            );
         commandDamageScope.Dispose();
         preSaveDamage += followupBudget;
         damageOutcome = damageOutcome.WithResolvedDamage(damageOutcome.ResolvedDamage + followupBudget);
         saveEstimate = AddEquipmentFollowupPreviewBudget(saveEstimate,followupBudget);
-        if (saveEstimate.HasSave)
+        if (hasHpSaveBranches)
         {
             damageResult = damageResult.WithFatalInterceptPreview(
                 branchLethalEstimate.FatalInterceptPreview
@@ -335,19 +398,19 @@ public partial class BattleDamageResolver
             damageOutcome,
             saveEstimate,
             damageResult,
-            saveEstimate.HasSave
+            hasHpSaveBranches
                 ? branchLethalEstimate.StableLethal
                 : ResolveDamagePreviewLethalProbabilityBasisPoints(
                     targetPreview,
                     damageResult
                 ) >= 10000,
-            saveEstimate.HasSave
+            hasHpSaveBranches
                 ? branchLethalEstimate.LethalProbabilityBasisPoints
                 : ResolveDamagePreviewLethalProbabilityBasisPoints(
                     targetPreview,
                     damageResult
                 ),
-            saveEstimate.HasSave
+            hasHpSaveBranches
                 ? branchLethalEstimate.FatalInterceptProbabilityBasisPoints
                 : Math.Clamp(
                     damageResult.FatalInterceptPreview
@@ -355,7 +418,7 @@ public partial class BattleDamageResolver
                     0,
                     10000
                 ),
-            saveEstimate.HasSave
+            hasHpSaveBranches
                 ? branchLethalEstimate.ExpectedSurvivalHp
                 : Math.Max(
                     damageResult.FatalInterceptPreview?.ExpectedSurvivalHp ?? targetPreview.GetCurrentHp(),
@@ -475,6 +538,14 @@ public partial class BattleDamageResolver
             weightedCores,
             core => core.DamageResult.TemporaryHpAbsorbed
         );
+        StringName resourceTransferKind = "";
+        foreach ((DamagePreviewCoreResult core, int probability) in weightedCores)
+        {
+            if (probability <= 0 || core.DamageResult.Event.ResourceTransferKind == "")
+                continue;
+            resourceTransferKind = core.DamageResult.Event.ResourceTransferKind;
+            break;
+        }
         int lethalProbability = WeightedCoreValue(
             weightedCores,
             core => core.LethalProbabilityBasisPoints
@@ -504,6 +575,15 @@ public partial class BattleDamageResolver
         aggregateEvent.HpDamage = hpDamage;
         aggregateEvent.ShieldAbsorbed = shieldAbsorbed;
         aggregateEvent.TemporaryHpAbsorbed = temporaryHpAbsorbed;
+        aggregateEvent.ResourceTransferKind = resourceTransferKind;
+        aggregateEvent.ResourceDrained = WeightedCoreValue(
+            weightedCores,
+            core => core.DamageResult.Event.ResourceDrained
+        );
+        aggregateEvent.ResourceRestored = WeightedCoreValue(
+            weightedCores,
+            core => core.DamageResult.Event.ResourceRestored
+        );
         aggregateEvent.ShieldBroken = weightedCores.Exists(
             entry => entry.Probability > 0 && entry.Core.DamageResult.ShieldBroken
         );
@@ -1744,12 +1824,15 @@ public partial class BattleDamageResolver
                 sourceUnit,
                 targetUnit,
                 effectDefinition,
-                EquipmentSaveContext(damageContext)
+                EquipmentDamagePreviewSaveContext(damageContext, effectDefinition)
             );
         if (!probability.HasSave)
         {
             return DamagePreviewSaveEstimate.None(damageBeforeSave);
         }
+        if (!probability.Immune && BattlePredeterminedRollRules.TryConsume(damageContext.BattleState,
+            targetUnit, PredeterminedCheckKind.SavingThrow, out var predetermined))
+            BattlePredeterminedRollRules.Complete(damageContext.BattleState, predetermined);
         int successBasisPoints = Math.Clamp(probability.SuccessProbabilityBasisPoints, 0, 10000);
         int failureBasisPoints = Math.Clamp(probability.FailureProbabilityBasisPoints, 0, 10000);
         int damageOnSaveSuccess =
@@ -1788,6 +1871,7 @@ public partial class BattleDamageResolver
             probability.SingleRollSuccessProbabilityBasisPoints,
             probability.RerollSuccessProbabilityBasisPoints,
             probability.RerollCandidate,
+            probability.PredeterminedNaturalRoll,
             probability.Sources ?? Array.Empty<BattleSaveSource>(),
             BattleWeightedStatusOutcomeRules.BuildPreview(
                 effectDefinition?.SaveFailureStatusOutcomes,
@@ -1842,15 +1926,16 @@ public partial class BattleDamageResolver
         // branch damage. Doubling a rounded expectation loses odd-damage parity.
         @event.ResolvedDamage = saveEstimate.HasSave && saveMode != BattleDamagePreviewSaveMode.Worst
             ? RoundToInt((
-                (double)ApplyPostSaveVulnerability(saveEstimate.DamageOnSaveFailure, @event.MitigationTier)
+                (double)ApplyPostSaveFloorReduction(ApplyPostSaveVulnerability(saveEstimate.DamageOnSaveFailure, @event.MitigationTier), damageOutcome.PostSaveFloorLimitedReduction)
                     * saveEstimate.SaveFailureProbabilityBasisPoints
-                + (double)ApplyPostSaveVulnerability(saveEstimate.DamageOnSaveSuccess, @event.MitigationTier)
+                + (double)ApplyPostSaveFloorReduction(ApplyPostSaveVulnerability(saveEstimate.DamageOnSaveSuccess, @event.MitigationTier), damageOutcome.PostSaveFloorLimitedReduction)
                     * saveEstimate.SaveSuccessProbabilityBasisPoints) / 10000.0)
-            : ApplyPostSaveVulnerability(saveEstimate.DamageAfterSave, @event.MitigationTier);
+            : ApplyPostSaveFloorReduction(ApplyPostSaveVulnerability(saveEstimate.DamageAfterSave, @event.MitigationTier), damageOutcome.PostSaveFloorLimitedReduction);
         return damageOutcome with
         {
             Event = @event,
             ResolvedDamage = Math.Max(@event.ResolvedDamage, 0),
+            PostSaveFloorLimitedReduction = 0,
         };
     }
 

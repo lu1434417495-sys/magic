@@ -11,6 +11,7 @@ internal static class BattleInnateTraitRules
     internal static readonly StringName KnockbackDistanceStatusId = "trait_knockback_distance_bonus";
     internal static readonly StringName NearbyAllyMeleeAttackStatusId = "trait_nearby_ally_melee_attack_bonus";
     internal static readonly StringName DirectionalAcPenaltyStatusId = "trait_directional_ac_penalty_reduction";
+    internal static readonly StringName AmbushQualificationImmunityStatusId = "trait_ambush_qualification_immunity";
 
     internal static int GetJumpDistanceBonus(BattleUnitState unit) => GetMagnitude(unit, JumpDistanceStatusId);
     internal static int GetJumpDistanceBonus(BattleUnitReadView unit) => GetMagnitude(unit, JumpDistanceStatusId);
@@ -24,6 +25,8 @@ internal static class BattleInnateTraitRules
     internal static int GetNearbyAllyMeleeAttackBonus(BattleUnitReadView unit) => GetMagnitude(unit, NearbyAllyMeleeAttackStatusId);
     internal static int GetDirectionalAcPenaltyReduction(BattleUnitState unit) => GetMagnitude(unit, DirectionalAcPenaltyStatusId);
     internal static int GetDirectionalAcPenaltyReduction(BattleUnitReadView unit) => GetMagnitude(unit, DirectionalAcPenaltyStatusId);
+    internal static bool HasAmbushQualificationImmunity(BattleUnitState unit) => GetMagnitude(unit, AmbushQualificationImmunityStatusId) > 0;
+    internal static bool HasAmbushQualificationImmunity(BattleUnitReadView unit) => GetMagnitude(unit, AmbushQualificationImmunityStatusId) > 0;
 
     private static int GetMagnitude(BattleUnitState unit, StringName statusId)
     {

@@ -1709,7 +1709,8 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
             distanceContract
         );
         MovePathTreeCosts pathTreeCosts = new();
-        if (destinations.Count >= PathTreeFilterMinDestinations)
+        if (destinations.Count >= PathTreeFilterMinDestinations
+            && !BattleEquipmentSpatialRules.IsPhaseActive(actor, BattleObservationRules.Now(state)))
         {
             BattleMovePathTreeResult pathTree;
             using (new BattleAiTraceSpan("grid_service.build_unit_move_path_tree"))
@@ -2017,7 +2018,8 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
                 break;
             }
             spentCost += stepCost;
-            bestCoord = nextCoord;
+            if (!BattleEquipmentSpatialRules.IsPhaseActive(actor, BattleObservationRules.Now(state))
+                || grid.CanPlaceUnit(state, actor, nextCoord, ignore_height: true)) bestCoord = nextCoord;
         }
         return bestCoord;
     }

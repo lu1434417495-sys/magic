@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-// Stage 3b typed condition results of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md.
+// Stage 3b typed condition results of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md.
 // Reaction results come from BattleEquipmentAbilityConditionEvaluator.EvaluateConditionGroup
 // with an explicit fact context; availability results from
 // EquipmentAbilityUsageRuntime.EvaluateAvailabilityConditions with explicit battle state and

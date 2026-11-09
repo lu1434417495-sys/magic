@@ -1,5 +1,10 @@
 internal sealed class EquipmentStealthProfileImportModel
 {
+    internal int smoke_duration_tu { get; init; } = 0;
+    internal string smoke_group_id { get; init; } = "";
+    internal string smoke_subgroup_id { get; init; } = "";
+    internal string ignore_own_smoke_group_id { get; init; } = "";
+    internal EquipmentBonusStepImportModel bonus_step { get; init; }
     internal string profile_id { get; init; } = "";
     internal string skill_id { get; init; } = "";
     internal string required_status_id { get; init; } = "";
@@ -21,4 +26,14 @@ internal sealed class EquipmentStealthProfileImportModel
     internal int target_hp_percent_exclusive { get; init; } = 0;
     internal bool ordinary_execution { get; init; } = false;
     internal bool require_observed_landing { get; init; } = false;
+}
+
+internal sealed class EquipmentBonusStepImportModel
+{
+    internal int max_distance { get; init; } = 0;
+    internal int cooldown_tu { get; init; } = 0;
+    internal int smoke_radius { get; init; } = 0;
+    internal int smoke_duration_tu { get; init; } = 0;
+    internal string smoke_group_id { get; init; } = "";
+    internal string smoke_subgroup_id { get; init; } = "";
 }

@@ -36,6 +36,16 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleSessionPort
     BattleEventBatch IGameRuntimeBattleSessionPort.IssueBattleCommand(BattleCommand command) =>
         _battle_runtime?.IssueCommand(command);
 
+    IReadOnlyList<BattlePredeterminedRollOption>
+        IGameRuntimeBattleSessionPort.GetPredeterminedRollOptions() =>
+            _battle_runtime?.GetPredeterminedRollOptions()
+            ?? System.Array.Empty<BattlePredeterminedRollOption>();
+
+    IReadOnlyList<BattlePredeterminedRollAssignmentView>
+        IGameRuntimeBattleSessionPort.GetPredeterminedRollAssignments(StringName targetUnitId) =>
+            _battle_runtime?.GetPredeterminedRollAssignments(targetUnitId)
+            ?? System.Array.Empty<BattlePredeterminedRollAssignmentView>();
+
     BattleResolutionResult IGameRuntimeBattleSessionPort.GetBattleResolutionResult() =>
         _battle_runtime?.GetBattleResolutionResult();
 

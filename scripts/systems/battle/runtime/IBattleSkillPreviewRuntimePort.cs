@@ -22,7 +22,8 @@ internal interface IBattleSkillPreviewRuntimePort
     CombatSkillResourceCosts GetEffectiveSkillResourceCosts(
         BattleUnitReadView unit,
         SkillDefinition skill,
-        int targetSlotCount = 1
+        int targetSlotCount = 1,
+        BattleState battleStateOverride = null
     );
     BattlePreparedChainDamage BuildPreparedChainPreviewPlan(
         BattleUnitReadView source,
@@ -43,9 +44,19 @@ internal interface IBattleSkillPreviewRuntimePort
     IBattleEquipmentSaveModifierQuery GetEquipmentSaveModifierQuery();
 
     SkillDefinition GetSkillDefinition(StringName skillId);
+    BattleEquipmentAuraActivationPreview CaptureEquipmentAuraActivationPreview(BattleUnitState source, BattleCommand command, BattleAvailableSkillEntry entry) => null;
+    BattleEquipmentSpellCast CaptureHealingPreviewCast(BattleUnitState source, SkillDefinition skill, BattleCommand command);
 
     BattleStatusTickAdvancePreview PreviewStatusTickAdvance(
         BattleDamagePreviewWorkingSet workingSet, CombatEffectDefinition effect, BattleStatusTickAdvancePreviewMode rollMode);
+
+    bool TryResolveIncomingAttackSpatialReactionPreview(
+        BattleDamagePreviewWorkingSet workingSet,
+        SkillDefinition skillDefinition,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        DamageResolutionContext context,
+        System.Action<string> limitationSink
+    );
 
     IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefIndex();
 

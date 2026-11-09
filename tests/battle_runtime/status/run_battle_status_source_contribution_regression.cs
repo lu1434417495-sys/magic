@@ -178,6 +178,8 @@ public partial class run_battle_status_source_contribution_regression
             "快照往返必须保留每来源强度。"
         );
 
+        _test.True(restored?.GetSourceContributionTyped(sourceA)?.DispellableHarmful == true, "来源权限应随战斗状态快照往返。");
+
         original.GetSourceContributionTyped(sourceA).Stacks = 3;
         original.RebuildSourceContributionAggregateTyped();
         _test.Eq(

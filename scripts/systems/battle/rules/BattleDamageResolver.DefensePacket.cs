@@ -5,6 +5,14 @@ using Godot;
 
 public partial class BattleDamageResolver
 {
+    [Flags]
+    private enum DefensePacketBufferMode
+    {
+        None = 0,
+        RedirectAfterAbsorption = 1 << 0,
+        GuardBeforeAbsorption = 1 << 1,
+    }
+
     private readonly BattleGridService _defenseGrid = new();
     private DefensePacketFrame _defensePacket;
     private bool _committingDefensePacket;
@@ -18,8 +26,43 @@ public partial class BattleDamageResolver
     {
         var id = context?.AttackAction?.AllocateDamagePacketId(target.unit_id)
             ?? new DamagePacketId(0, 0, checked(++_nextDefensePacketId), target.unit_id);
-        var frame = new DefensePacketFrame(this, _defensePacket, attacker, target, context, id,
-            FindRedirect(context?.BattleState, attacker, target) != null);
+        var absorptionContext = new BattlePreShieldSpellAbsorptionContext
+        {
+            SourceUnit = attacker,
+            TargetUnit = target,
+            BattleState = context?.BattleState,
+            DamagePacketId = id,
+            SkillId = context?.SkillId ?? new StringName(""),
+            SourceFacts = context?.SourceFacts ?? BattleDamageSourceFacts.Unknown,
+            IsPreview = context?.IsPreview == true,
+            DamageOriginKind = context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown,
+        };
+        BattlePreShieldSpellAbsorptionReservation spellAbsorption =
+            (_equipment_ability_damage_query as IBattleEquipmentPreShieldSpellAbsorptionPort)
+                ?.TryReserveSpellAbsorption(absorptionContext);
+        bool hasRedirect = FindRedirect(context?.BattleState, attacker, target) != null;
+        bool hasGuard = BattleEquipmentCommandSupportRules.HasEligibleGuard(
+            context?.BattleState,
+            attacker,
+            target,
+            context
+        );
+        DefensePacketBufferMode bufferMode = DefensePacketBufferMode.None;
+        if (hasRedirect)
+            bufferMode |= DefensePacketBufferMode.RedirectAfterAbsorption;
+        if (hasGuard)
+            bufferMode |= DefensePacketBufferMode.GuardBeforeAbsorption;
+        var frame = new DefensePacketFrame(
+            this,
+            _defensePacket,
+            attacker,
+            target,
+            context,
+            id,
+            bufferMode,
+            absorptionContext,
+            spellAbsorption
+        );
         _defensePacket = frame;
         return frame;
     }
@@ -42,17 +85,129 @@ public partial class BattleDamageResolver
         return null;
     }
 
+    private bool HasGuardCandidateOrWinner(
+        BattleUnitState attacker,
+        BattleUnitState target,
+        DamageResolutionContext context
+    ) =>
+        (
+            _defensePacket?.GuardActivated == true
+            && ReferenceEquals(_defensePacket.Attacker, attacker)
+            && ReferenceEquals(_defensePacket.Target, target)
+            && ReferenceEquals(_defensePacket.Context, context)
+        )
+        || BattleEquipmentCommandSupportRules.HasEligibleGuard(
+            context?.BattleState,
+            attacker,
+            target,
+            context
+        );
+
     private AppliedDamageResult? CompleteDefensePacket(DefensePacketFrame packet)
     {
+        CommitPreShieldSpellAbsorption(packet);
         AppliedDamageResult? result = CommitDefensePacket(packet);
         CompleteImmunityRecovery(packet);
         CompleteCommandDamagePacketReactions(packet);
+        if (packet?.ResourceTemporaryHpAbsorbed > 0 && packet.Target?.IsAlive() == true)
+            _equipment_ability_reaction_sink?.ResolveBattleResourceDamageTaken(new BattleEquipmentAbilityDamageAppliedContext
+            {
+                SourceUnit = packet.Target, TargetUnit = packet.Attacker, BattleState = packet.Context?.BattleState,
+                Batch = packet.Context?.DamageApplicationHookBatch, AttackAction = packet.Context?.AttackAction,
+                DamageOriginKind = packet.Context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown,
+                TemporaryHpAbsorbed = packet.ResourceTemporaryHpAbsorbed, IsPreview = packet.Context?.IsPreview == true,
+                IsBranchLocalProjection = packet.Context?.IsDetachedPreview == true,
+                IsEquipmentGenerated = packet.Context?.DamageApplicationHookOrigin?.IsEquipmentGenerated == true,
+            });
         return result;
     }
+
+    private void CommitPreShieldSpellAbsorption(DefensePacketFrame packet)
+    {
+        if (packet?.SpellAbsorption == null || packet.PreShieldAbsorbedDamage <= 0 || packet.AbsorptionCommitted)
+            return;
+        if (
+            _equipment_ability_damage_query
+                is not IBattleEquipmentPreShieldSpellAbsorptionPort absorption
+            || !absorption.CommitReservedSpellAbsorption(
+                packet.SpellAbsorptionContext,
+                packet.SpellAbsorption,
+                packet.PreShieldAbsorbedDamage
+            )
+        )
+            throw new InvalidOperationException(
+                "reserved pre-shield spell absorption could not be committed"
+            );
+        if (packet.Context?.IsPreview != true)
+        {
+            packet.Context?.DamageApplicationHookBatch?.AddChangedUnitId(packet.Target.unit_id);
+            packet.Context?.DamageApplicationHookBatch?.AddLogLine(
+                $"{packet.Target.display_name} 吸收了 {packet.PreShieldAbsorbedDamage} 点法术伤害。"
+            );
+        }
+    }
+
+    private sealed record PendingIncomingConversion(
+        DamageOutcomeResult OriginalOutcome,
+        BattleIncomingDamageConversionContext Context,
+        BattleIncomingDamageConversionCandidate Candidate
+    );
 
     private AppliedDamageResult? CommitDefensePacket(DefensePacketFrame packet)
     {
         if (packet == null || !packet.Buffering || packet.Budget <= 0) return null;
+        if (packet.GuardActivated)
+        {
+            DamageEventResult guardedEvent = packet.FirstEvent;
+            guardedEvent.DamagePacketId = packet.Id;
+            guardedEvent.PacketSegments = packet.Segments.ToArray();
+            guardedEvent.DefenseReduction = checked(
+                guardedEvent.DefenseReduction + packet.Budget
+            );
+            guardedEvent.OriginalTypeResolvedDamage = packet.Budget;
+            guardedEvent.ConvertedTypeResolvedDamage = 0;
+            guardedEvent.ConvertedDamageTag = "";
+            var guardedInput = DamageApplicationInput.Create(
+                guardedEvent,
+                0,
+                bypassShield: true,
+                suppressDamageApplicationHook: true
+            );
+            bool guardPreviousCommit = _committingDefensePacket;
+            BattleUnitState guardPreviousTarget = _defensePacketOriginalTarget;
+            BattleUnitState guardPreviousCommitTarget = _defensePacketCommitTarget;
+            DamageResolutionContext guardPreviousContext = _defensePacketCommitContext;
+            _committingDefensePacket = true;
+            _defensePacketOriginalTarget = packet.Target;
+            _defensePacketCommitTarget = packet.Target;
+            _defensePacketCommitContext = packet.Context;
+            try
+            {
+                AppliedDamageResult result = ApplyDamageToTargetResult(
+                    packet.Target,
+                    guardedInput,
+                    packet.Attacker,
+                    packet.Context
+                );
+                if (packet.Context?.IsPreview != true)
+                {
+                    packet.Context?.DamageApplicationHookBatch?.AddChangedUnitId(
+                        packet.Target.unit_id
+                    );
+                    packet.Context?.DamageApplicationHookBatch?.AddLogLine(
+                        $"{packet.Target.display_name} 的命令保护免疫了本次伤害包。"
+                    );
+                }
+                return result;
+            }
+            finally
+            {
+                _committingDefensePacket = guardPreviousCommit;
+                _defensePacketOriginalTarget = guardPreviousTarget;
+                _defensePacketCommitTarget = guardPreviousCommitTarget;
+                _defensePacketCommitContext = guardPreviousContext;
+            }
+        }
         var redirect = FindRedirect(packet.Context?.BattleState, packet.Attacker, packet.Target);
         BattleUnitState receiver = redirect?.Unit ?? packet.Target;
         bool transferring = redirect.HasValue;
@@ -144,13 +299,24 @@ public partial class BattleDamageResolver
 
     private sealed class DefensePacketFrame : IDisposable
     {
+        internal int ResourceTemporaryHpAbsorbed;
         private readonly BattleDamageResolver _owner;
         private readonly DefensePacketFrame _previous;
         internal BattleUnitState Attacker { get; }
         internal BattleUnitState Target { get; }
         internal DamageResolutionContext Context { get; }
         internal DamagePacketId Id { get; }
-        internal bool Buffering { get; }
+        internal BattlePreShieldSpellAbsorptionContext SpellAbsorptionContext { get; }
+        internal BattlePreShieldSpellAbsorptionReservation SpellAbsorption { get; }
+        internal int PreShieldAbsorbedDamage { get; private set; }
+        internal bool AbsorptionCommitted { get; private set; }
+        internal DefensePacketBufferMode BufferMode { get; }
+        internal bool Buffering => BufferMode != DefensePacketBufferMode.None;
+        internal bool RedirectAfterAbsorption =>
+            (BufferMode & DefensePacketBufferMode.RedirectAfterAbsorption) != 0;
+        internal bool GuardActivated { get; private set; }
+        internal bool GuardCandidate =>
+            (BufferMode & DefensePacketBufferMode.GuardBeforeAbsorption) != 0;
         internal int Budget { get; private set; }
         internal DamageEventResult FirstEvent { get; private set; }
         internal List<BattleDamagePacketSegment> Segments { get; } = new();
@@ -158,10 +324,58 @@ public partial class BattleDamageResolver
         internal Dictionary<string, (EquipmentImmunityRecoveryDefinition Definition, int Prevented)> ImmunityRecoveries { get; } = new(StringComparer.Ordinal);
         internal bool ImmunityRecoveryCompleted { get; set; }
         internal List<BattleEquipmentAbilityActionPreviewResult> RecoveryPreviews { get; } = new();
+        private readonly Queue<PendingIncomingConversion> _pendingIncomingConversions = new();
         internal DefensePacketFrame(BattleDamageResolver owner, DefensePacketFrame previous, BattleUnitState attacker,
-            BattleUnitState target, DamageResolutionContext context, DamagePacketId id, bool buffering)
+            BattleUnitState target, DamageResolutionContext context, DamagePacketId id,
+            DefensePacketBufferMode bufferMode,
+            BattlePreShieldSpellAbsorptionContext spellAbsorptionContext,
+            BattlePreShieldSpellAbsorptionReservation spellAbsorption)
         { _owner = owner; _previous = previous; Attacker = attacker; Target = target; Context = context; Id = id;
-            Buffering = buffering && context?.DamageOriginKind != BattleDamageOriginKind.SelfDamage; }
+            SpellAbsorptionContext = spellAbsorptionContext;
+            SpellAbsorption = spellAbsorption;
+            BufferMode = context?.DamageOriginKind != BattleDamageOriginKind.SelfDamage
+                ? bufferMode
+                : DefensePacketBufferMode.None; }
+        internal int AbsorbBeforeShield(int damage, StringName damageTag = default)
+        {
+            if (damage <= 0 || SpellAbsorption == null)
+                return 0;
+            if (SpellAbsorption.FirstPositiveSegmentOnly)
+            {
+                if (PreShieldAbsorbedDamage > 0 || damageTag != SpellAbsorption.DamageTag) return 0;
+                if (_owner._equipment_ability_damage_query is not IBattleEquipmentPreShieldSpellAbsorptionPort port
+                    || !port.CommitReservedSpellAbsorption(SpellAbsorptionContext, SpellAbsorption, damage)) return 0;
+                AbsorptionCommitted = true;
+            }
+            int remaining = Math.Max(SpellAbsorption.Capacity - PreShieldAbsorbedDamage, 0);
+            int absorbed = Math.Min(damage, remaining);
+            PreShieldAbsorbedDamage = checked(PreShieldAbsorbedDamage + absorbed);
+            return absorbed;
+        }
+        internal bool TryActivateGuard()
+        {
+            if (GuardActivated)
+                return true;
+            if ((BufferMode & DefensePacketBufferMode.GuardBeforeAbsorption) == 0)
+                return false;
+            GuardActivated = BattleEquipmentCommandSupportRules.TryConsumeGuard(
+                Context?.BattleState,
+                Attacker,
+                Target,
+                Context,
+                out _
+            );
+            return GuardActivated;
+        }
+        internal void EnqueueIncomingConversion(PendingIncomingConversion pending)
+        {
+            if (pending != null)
+                _pendingIncomingConversions.Enqueue(pending);
+        }
+        internal PendingIncomingConversion TakeIncomingConversion() =>
+            _pendingIncomingConversions.Count > 0
+                ? _pendingIncomingConversions.Dequeue()
+                : null;
         internal void Add(DamageEventResult damage, int hpBudget, int originalTypeHpBudget)
         {
             if (Segments.Count == 0) FirstEvent = damage;

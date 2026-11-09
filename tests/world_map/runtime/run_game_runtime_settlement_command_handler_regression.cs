@@ -659,8 +659,22 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
             _test.Eq(DictString(legacyReward, "source_id", ""), "training", "旧 mastery_source_type 不应回退成奖励 source_id。");
 
             runtime.GetPartyState().SetGold(200);
-            runtime.GetPartyState().GetMemberState("hero").current_hp = 10;
+            PartyMemberState scarredHero = runtime.GetPartyState().GetMemberState("hero");
+            scarredHero.progression.PersistentHpMaxPenalty = 10;
+            scarredHero.current_hp = 10;
             runtime._character_management.SetPartyState(runtime.GetPartyState());
+            _test.Eq(runtime._character_management.GetMemberAttributeSnapshot("hero").GetValue(AttributeService.HP_MAX), 30,
+                "仪式余痕应进入正式角色属性上限。");
+            using (GDictionary ordinaryRecovery = handler.RestorePartyResources(1.0f, true))
+            {
+                _test.Eq(scarredHero.current_hp, 30, "普通资源恢复仍受余痕上限约束。");
+                _test.Eq(scarredHero.progression.PersistentHpMaxPenalty, 10, "普通资源恢复不清除余痕。");
+            }
+            runtime._character_management.ClampMemberVitalsToCurrentAttributes("hero");
+            _test.Eq(scarredHero.progression.PersistentHpMaxPenalty, 10, "换装所用属性重算和生命钳制不清除余痕。");
+            runtime.AdvanceWorldTimeBySteps(15);
+            _test.Eq(scarredHero.progression.PersistentHpMaxPenalty, 10, "跨越世界日不清除角色余痕。");
+            scarredHero.current_hp = 10;
             GDictionary restResult = SettlementServiceResultProjection.Project(
                 handler.ExecuteSettlementActionTyped("spring_village_01", "service:rest_full", new GDictionary
                 {
@@ -673,8 +687,10 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
             );
             _test.True(DictBool(restResult, "success", false), "整备服务应执行成功。");
             _test.Eq(runtime.GetPartyState().gold, 150, "整备服务应扣除 50 金。");
-            _test.Eq(runtime.GetWorldStep(), 1, "整备服务应推进 1 点 world_step。");
+            _test.Eq(runtime.GetWorldStep(), 16, "整备服务应在跨日后再推进 5 点 world_step。");
             _test.Eq(runtime.GetPartyState().GetMemberState("hero").current_hp, 40, "整备服务应把当前生命恢复到上限。");
+            _test.Eq(runtime.GetPartyState().GetMemberState("hero").progression.PersistentHpMaxPenalty, 0,
+                "正式整备必须清除余痕，且同次恢复到无罚的40生命上限。");
             _test.Eq(DictInt(restResult, "gold_delta", 0), -50, "整备服务结果应记录金币变化。");
             _test.True(DictDictionary(restResult, "service_side_effects").ContainsKey("world_step_advanced"), "整备服务结果应记录 world_step_advanced。");
             _test.False(restResult.ContainsKey("effects"), "整备服务结果不应再输出 legacy effects。");

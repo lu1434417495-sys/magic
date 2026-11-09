@@ -17,6 +17,8 @@ public sealed class WeaponProjection
     public bool weapon_uses_two_hands { get; set; }
     public bool weapon_is_heavy { get; set; }
     public StringName weapon_physical_damage_tag { get; set; } = "";
+    public DamageNatureKind weapon_damage_nature { get; set; }
+    public WeaponMaterialKind weapon_material { get; set; }
 
     public WeaponProjection() { }
 
@@ -63,6 +65,10 @@ public sealed class WeaponProjection
                 projection,
                 "weapon_physical_damage_tag"
             ),
+            weapon_damage_nature = DamageNatureContentRules.ToDamageNatureKind(
+                ReadStringName(projection, "weapon_damage_nature")
+            ),
+            weapon_material = WeaponMaterialContentRules.Parse(ReadStringName(projection, "weapon_material").ToString()),
         };
     }
 
@@ -84,6 +90,8 @@ public sealed class WeaponProjection
             weapon_uses_two_hands = weapon_uses_two_hands,
             weapon_is_heavy = weapon_is_heavy,
             weapon_physical_damage_tag = weapon_physical_damage_tag,
+            weapon_damage_nature = weapon_damage_nature,
+            weapon_material = weapon_material,
         };
     }
 
@@ -110,6 +118,10 @@ public sealed class WeaponProjection
             ["weapon_uses_two_hands"] = weapon_uses_two_hands,
             ["weapon_is_heavy"] = weapon_is_heavy,
             ["weapon_physical_damage_tag"] = weapon_physical_damage_tag.ToString(),
+            ["weapon_damage_nature"] = DamageNatureContentRules
+                .ToStringName(weapon_damage_nature)
+                .ToString(),
+            ["weapon_material"] = WeaponMaterialContentRules.ToStringName(weapon_material).ToString(),
         };
     }
 

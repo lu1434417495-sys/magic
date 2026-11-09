@@ -52,9 +52,7 @@ internal readonly struct BattleAiDecisionContextSetup
     > EquipmentSpellOptionCallback { get; init; }
     internal Func<
         BattleUnitState,
-        SkillDefinition,
-        IReadOnlyList<CombatEffectDefinition>,
-        StringName,
+        BattleCommand,
         BattleEquipmentSpellCast
     > EquipmentSpellCastCallback { get; init; }
     internal Func<
@@ -72,6 +70,9 @@ internal readonly struct BattleAiDecisionContextSetup
         int,
         bool
     > EquipmentRangedScatterTargetAllowedCallback { get; init; }
+    internal Func<BattleState, BattleCommand, BattlePreview> DetachedPreviewCommandCallback { get; init; }
+    internal Func<IReadOnlyList<BattlePredeterminedRollOption>>
+        PredeterminedRollOptionsCallback { get; init; }
 
     internal BattleAiDecisionContextSetup(
         BattleState state,
@@ -191,9 +192,7 @@ internal readonly struct BattleAiHelperBindingContext
     > EquipmentSpellOptionCallback { get; init; }
     internal Func<
         BattleUnitState,
-        SkillDefinition,
-        IReadOnlyList<CombatEffectDefinition>,
-        StringName,
+        BattleCommand,
         BattleEquipmentSpellCast
     > EquipmentSpellCastCallback { get; init; }
     internal Func<
@@ -211,6 +210,9 @@ internal readonly struct BattleAiHelperBindingContext
         int,
         bool
     > EquipmentRangedScatterTargetAllowedCallback { get; init; }
+    internal Func<BattleState, BattleCommand, BattlePreview> DetachedPreviewCommandCallback { get; init; }
+    internal Func<IReadOnlyList<BattlePredeterminedRollOption>>
+        PredeterminedRollOptionsCallback { get; init; }
 
     internal BattleAiHelperBindingContext(
         BattleState state,
@@ -522,6 +524,9 @@ internal sealed class BattleRuntimeServices : IDisposable
         aiContext.move_cost_callback = context.MoveCostCallback;
         aiContext.move_edge_cost_callback = context.MoveEdgeCostCallback;
         aiContext.preview_command_callback = context.PreviewCommandCallback;
+        aiContext.detached_preview_command_callback = context.DetachedPreviewCommandCallback;
+        aiContext.predetermined_roll_options_callback =
+            context.PredeterminedRollOptionsCallback;
         aiContext.skill_score_input_callback = context.SkillScoreInputCallback;
         aiContext.action_score_input_callback = context.ActionScoreInputCallback;
         aiContext.skill_cast_block_reason_callback = context.SkillCastBlockReasonCallback;
@@ -545,6 +550,9 @@ internal sealed class BattleRuntimeServices : IDisposable
             : (unitState, fromCoord, toCoord) =>
                 context.MoveQueryCostCallback(unitState?.unit_id ?? new StringName(""), fromCoord, toCoord);
         aiContext.preview_command_callback = context.PreviewCommandCallback;
+        aiContext.detached_preview_command_callback = context.DetachedPreviewCommandCallback;
+        aiContext.predetermined_roll_options_callback =
+            context.PredeterminedRollOptionsCallback;
         aiContext.skill_score_input_callback = context.SkillScoreInputCallback;
         aiContext.action_score_input_callback = context.ActionScoreInputCallback;
         aiContext.skill_cast_block_reason_callback = context.SkillCastBlockReasonCallback;

@@ -4,6 +4,7 @@ using Godot;
 
 internal sealed partial class BattleEquipmentAbilityRuntimeService
 {
+    private const string EquipmentTemporaryHpSourcePrefix = "equipment_temporary_hp::";
     private sealed record TemporaryHpTarget(BattleUnitState Unit, int Amount);
     private sealed record TemporaryHpCandidate(BattleUnitState Holder, ActiveEquipmentAbilityBinding Active,
         EquipmentTemporaryHitPointDefinition Profile, IReadOnlyList<TemporaryHpTarget> Targets, int ExpiresTu);
@@ -67,7 +68,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 if (profile.Trigger != EquipmentTemporaryHitPointTriggerKind.GrantedAction
                     || profile.GrantedActionId != context.GrantedActionId) continue;
                 int expires = checked(context.BattleState.timeline.current_tu + profile.DurationTu);
-                var targets = SelectTemporaryHpTargets(context.BattleState, context.SourceUnit, active, profile, expires, null);
+                var targets = SelectTemporaryHpTargets(context.BattleState, context.SourceUnit, active, profile,
+                    expires, profile.GrantedSelectedTarget ? context.TargetUnit : null);
                 var previews = context.IsPreview
                     ? new List<BattleTemporaryHitPointGrantPreviewResult>()
                     : null;
@@ -97,6 +99,143 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         return changed;
     }
 
+    private bool ResolveFatalInterceptTemporaryHitPoints(
+        ActiveFatalInterceptCandidate candidate,
+        BattleFatalInterceptContext context
+    )
+    {
+        if (candidate.Binding == null || candidate.Intercept == null
+            || context?.TargetUnit?.IsAlive() != true || context.BattleState == null)
+            return false;
+        bool changed = false;
+        foreach (EquipmentTemporaryHitPointDefinition profile in candidate.Binding.TemporaryHitPoints)
+        {
+            if (profile.Trigger != EquipmentTemporaryHitPointTriggerKind.FatalIntercept
+                || profile.FatalInterceptId != candidate.Intercept.InterceptId)
+                continue;
+            int expires = checked(context.BattleState.timeline.current_tu + profile.DurationTu);
+            int amount = ResolveTemporaryHitPointAmount(context.TargetUnit, profile);
+            var targets = new List<TemporaryHpTarget>();
+            var active = new ActiveEquipmentAbilityBinding(candidate.Source, candidate.Binding);
+            BattleTemporaryHitPointSourceIdentity identity = TemporaryHpIdentity(
+                context.TargetUnit,
+                active,
+                profile
+            );
+            if (BattleTemporaryHitPointService.CanImprove(
+                context.TargetUnit,
+                amount,
+                expires,
+                identity,
+                context.BattleState.timeline.current_tu
+            ))
+                targets.Add(new TemporaryHpTarget(context.TargetUnit, amount));
+            changed |= GrantTemporaryHpTargets(
+                new TemporaryHpCandidate(context.TargetUnit, active, profile, targets, expires),
+                context.BattleState,
+                context.Batch
+            );
+        }
+        return changed;
+    }
+
+    private IReadOnlyList<BattleEquipmentAbilityActionPreviewResult>
+        PreviewFatalInterceptTemporaryHitPoints(
+            ActiveFatalInterceptCandidate candidate,
+            BattleFatalInterceptContext context,
+            int triggerProbabilityBasisPoints,
+            bool applyToBranchState
+        )
+    {
+        var results = new List<BattleEquipmentAbilityActionPreviewResult>();
+        if (candidate.Binding == null || candidate.Intercept == null
+            || context?.TargetUnit == null || context.BattleState == null)
+            return results.AsReadOnly();
+        foreach (EquipmentTemporaryHitPointDefinition profile in candidate.Binding.TemporaryHitPoints)
+        {
+            if (profile.Trigger != EquipmentTemporaryHitPointTriggerKind.FatalIntercept
+                || profile.FatalInterceptId != candidate.Intercept.InterceptId)
+                continue;
+            int expires = checked(context.BattleState.timeline.current_tu + profile.DurationTu);
+            int amount = ResolveTemporaryHitPointAmount(context.TargetUnit, profile);
+            int previous = BattleTemporaryHitPointService.Read(
+                context.TargetUnit,
+                context.BattleState.timeline.current_tu
+            ).Remaining;
+            var active = new ActiveEquipmentAbilityBinding(candidate.Source, candidate.Binding);
+            BattleTemporaryHitPointSourceIdentity identity = TemporaryHpIdentity(
+                context.TargetUnit,
+                active,
+                profile
+            );
+            bool canImprove = BattleTemporaryHitPointService.CanImprove(
+                context.TargetUnit,
+                amount,
+                expires,
+                identity,
+                context.BattleState.timeline.current_tu
+            );
+            bool applied = false;
+            if (applyToBranchState && canImprove)
+            {
+                applied = BattleTemporaryHitPointService.Grant(
+                    context.TargetUnit,
+                    amount,
+                    expires,
+                    identity,
+                    context.BattleState.timeline.current_tu
+                );
+            }
+            int projected = applyToBranchState
+                ? BattleTemporaryHitPointService.Read(
+                    context.TargetUnit,
+                    context.BattleState.timeline.current_tu
+                ).Remaining
+                : canImprove ? amount : previous;
+            results.Add(new BattleEquipmentAbilityActionPreviewResult
+            {
+                BindingId = candidate.Binding.BindingId,
+                ActionId = profile.ProfileId,
+                ActionKind = "temporary_hit_points",
+                TriggerProbabilityBasisPoints = Math.Clamp(triggerProbabilityBasisPoints, 0, 10000),
+                Guaranteed = triggerProbabilityBasisPoints >= 10000,
+                Applied = applyToBranchState ? applied : canImprove,
+                Conditional = triggerProbabilityBasisPoints > 0
+                    && triggerProbabilityBasisPoints < 10000,
+                Supported = true,
+                TemporaryHitPointGrants = new[]
+                {
+                    new BattleTemporaryHitPointGrantPreviewResult(
+                        context.TargetUnit.unit_id,
+                        previous,
+                        amount,
+                        projected,
+                        expires
+                    ),
+                },
+            });
+        }
+        return results.AsReadOnly();
+    }
+
+    private static int ResolveTemporaryHitPointAmount(
+        BattleUnitState target,
+        EquipmentTemporaryHitPointDefinition profile
+    )
+    {
+        int attribute = Math.Clamp(
+            target?.attribute_snapshot?.GetValue(profile.AttributeModifierId) ?? 0,
+            0,
+            profile.AttributeMaximum
+        );
+        return (int)Math.Clamp(
+            (long)MaxHp(target) * profile.TargetMaxHpPercent / 100
+                + (long)attribute * profile.AttributeMultiplier,
+            profile.Minimum,
+            profile.Maximum
+        );
+    }
+
     private static IReadOnlyList<TemporaryHpTarget> SelectTemporaryHpTargets(BattleState state,
         BattleUnitState holder, ActiveEquipmentAbilityBinding active, EquipmentTemporaryHitPointDefinition profile,
         int expires, BattleUnitState preferred)
@@ -107,15 +246,22 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             0, profile.AttributeMaximum);
         foreach (BattleUnitState target in state.GetUnitsTyped())
         {
+            if (profile.GrantedSelectedTarget && target?.unit_id != preferred?.unit_id) continue;
             if (target?.IsAlive() != true || !BattleTargetTeamRules.IsUnitValidForFilter(holder, target, "ally")
                 || BattleGridDistanceService.GetDistanceBetweenUnits(holder, target) > profile.Radius) continue;
             int amount = (int)Math.Clamp((long)MaxHp(target) * profile.TargetMaxHpPercent / 100
                 + (long)attribute * profile.AttributeMultiplier, profile.Minimum, profile.Maximum);
-            if (BattleTemporaryHitPointService.CanImprove(target, amount, expires, identity, state.timeline.current_tu))
+            if (profile.IncludeSourceFirst
+                || BattleTemporaryHitPointService.CanImprove(target, amount, expires, identity, state.timeline.current_tu))
                 result.Add(new(target, amount));
         }
         result.Sort((a,b) =>
         {
+            if (profile.IncludeSourceFirst)
+            {
+                if (a.Unit.unit_id == holder.unit_id && b.Unit.unit_id != holder.unit_id) return -1;
+                if (b.Unit.unit_id == holder.unit_id && a.Unit.unit_id != holder.unit_id) return 1;
+            }
             if (a.Unit.unit_id == preferred?.unit_id && b.Unit.unit_id != preferred?.unit_id) return -1;
             if (b.Unit.unit_id == preferred?.unit_id && a.Unit.unit_id != preferred?.unit_id) return 1;
             long left = (long)a.Unit.GetCurrentHp() * MaxHp(b.Unit);
@@ -124,13 +270,43 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             return c != 0 ? c : string.CompareOrdinal(a.Unit.unit_id.ToString(), b.Unit.unit_id.ToString());
         });
         if (result.Count > profile.MaxTargets) result.RemoveRange(profile.MaxTargets, result.Count - profile.MaxTargets);
+        if (profile.IncludeSourceFirst)
+            result.RemoveAll(target => !BattleTemporaryHitPointService.CanImprove(
+                target.Unit, target.Amount, expires, identity, state.timeline.current_tu));
         return result.AsReadOnly();
     }
 
     private static int MaxHp(BattleUnitState unit) => Math.Max(1, unit.attribute_snapshot?.GetValue("hp_max") ?? 1);
     private static BattleTemporaryHitPointSourceIdentity TemporaryHpIdentity(BattleUnitState holder,
         ActiveEquipmentAbilityBinding active, EquipmentTemporaryHitPointDefinition profile)
-        => new(holder.unit_id, active.Source.SourceEquipmentInstanceId, profile.ProfileId);
+        => new(holder.unit_id, active.Source.SourceEquipmentInstanceId,
+            profile.SourceBound ? new StringName($"{EquipmentTemporaryHpSourcePrefix}{active.Binding.BindingId}::{profile.ProfileId}") : profile.ProfileId);
+
+    private IReadOnlyList<StringName> PruneInactiveTemporaryHitPoints(BattleState state)
+    {
+        var changed = new List<StringName>();
+        if (state == null) return changed;
+        var activeIdentities = new HashSet<BattleTemporaryHitPointSourceIdentity>();
+        foreach (var holder in state.GetUnitsTyped())
+        {
+            if (holder?.IsAlive() != true) continue;
+            foreach (var active in CollectActiveBindings(holder))
+                foreach (var profile in active.Binding.TemporaryHitPoints)
+                    if (profile.SourceBound)
+                        activeIdentities.Add(TemporaryHpIdentity(holder, active, profile));
+        }
+        foreach (var target in state.GetUnitsTyped())
+        {
+            var source = target.GetTemporaryHitPointStateRawTyped().SourceIdentity;
+            if (!(source.SourceAbilityId?.ToString() ?? "").StartsWith(EquipmentTemporaryHpSourcePrefix, StringComparison.Ordinal)
+                || activeIdentities.Contains(source)) continue;
+            // The pool may have been replaced by a spell or another equipment source;
+            // only the exact surviving equipment-profile identity participates here.
+            BattleTemporaryHitPointService.Clear(target);
+            changed.Add(target.unit_id);
+        }
+        return changed.AsReadOnly();
+    }
 
     private static bool GrantTemporaryHpTargets(
         TemporaryHpCandidate candidate,

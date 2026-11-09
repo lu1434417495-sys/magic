@@ -96,6 +96,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
         {
             result.Add(new EquipmentExplorationModifierDefinition
             {
+                RequiredTargetCreatureTag = value.required_target_creature_tag,
                 ModifierId = value.modifier_id,
                 Kind = value.kind,
                 CheckKind = value.check_kind,
@@ -116,6 +117,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
             {
                 ModifierId = value.modifier_id,
                 RequiredDamageTags = CopyStringNames(value.required_damage_tags),
+                RequiredSaveTags = CopyStringNames(value.required_save_tags),
                 SourceTeamFilter = value.source_team_filter,
                 GrantAdvantage = value.grant_advantage,
                 RerollOnFailure = value.reroll_on_failure,

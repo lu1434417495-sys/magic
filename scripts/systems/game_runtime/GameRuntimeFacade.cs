@@ -1232,13 +1232,39 @@ public sealed partial class GameRuntimeFacade
             ? _battle_runtime.PreviewCommand(command)
             : null;
 
+    internal IReadOnlyList<BattlePredeterminedRollOption> GetPredeterminedRollOptions() =>
+        _battle_session_facade?.GetPredeterminedRollOptions()
+        ?? System.Array.Empty<BattlePredeterminedRollOption>();
+
+    internal IReadOnlyList<BattlePredeterminedRollAssignmentView>
+        GetPredeterminedRollAssignments(StringName targetUnitId) =>
+            _battle_session_facade?.GetPredeterminedRollAssignments(targetUnitId)
+            ?? System.Array.Empty<BattlePredeterminedRollAssignmentView>();
+
     internal string GetBattleSkillCastBlockMessage(
         BattleUnitState active_unit,
-        StringName skill_id
-    ) =>
-        _battle_runtime != null
-            ? _battle_runtime.GetSkillCastBlockMessage(active_unit, skill_id)
-            : "正式技能检查未绑定，无法施放该技能。";
+        StringName skill_id,
+        bool allowPreparationSelection = false
+    )
+    {
+        if (_battle_runtime == null) return "正式技能检查未绑定，无法施放该技能。";
+        var skill = _battle_runtime.GetSkillDefinitionTyped(skill_id);
+        if (active_unit == null || skill?.CombatProfile == null)
+            return _battle_runtime.GetSkillCastBlockMessage(active_unit, skill_id);
+        var detached = active_unit.DuplicateForPreview();
+        var cast = BattleEquipmentSpellRules.Capture(_battle_runtime.GetEquipmentAbilityRuntimeService(), detached, skill);
+        cast.PreparedBaseMpCost = BattleTargetSlotCostRules.Resolve(skill.CombatProfile,
+            detached.GetKnownSkillLevelTyped(skill_id), 1).MpCost;
+        var option = BattlePreparedSpellRules.Query(_battle_runtime.GetState(), detached, cast,
+            cast.NormalMpCost(cast.PreparedBaseMpCost));
+        // A spell that can be afforded using preparation must remain selectable.
+        // Once selected, the explicit checkbox controls the actual command quote.
+        if (option.Available && (allowPreparationSelection || _battle_selection_state.selected_skill_id != skill_id
+                || _battle_selection_state.selected_equipment_prepared_spell_modifier_id == option.ModifierId))
+            cast.PreparedModifierId = option.ModifierId;
+        detached.EquipmentSpellCast = cast;
+        return _battle_runtime.GetSkillCastBlockMessage(detached, skill_id);
+    }
 
     internal BattleRefreshMode IssueBattleCommand(BattleCommand command) =>
         _issue_battle_command(command);
@@ -1356,7 +1382,11 @@ public sealed partial class GameRuntimeFacade
             catalog.GetItemDefsTyped(),
             catalog.GetSkillDefinitionsTyped(),
             _battle_runtime?.GetBattleWorldStep() ?? GetWorldStep(),
-            equipmentStateOverride != null ? _battle_state : null
+            equipmentStateOverride != null ? _battle_state : null,
+            equipmentStateOverride != null
+                ? _battle_runtime?._find_unit_by_member_id(memberId)?.unit_id
+                    ?? new StringName("")
+                : new StringName("")
         );
     }
 
@@ -1374,9 +1404,18 @@ public sealed partial class GameRuntimeFacade
 
     public BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption() =>
         _battle_session_facade.GetSelectedEquipmentSpellOption();
+    public BattleEquipmentInsightSelection GetEquipmentInsightSelection() => _battle_session_facade.GetEquipmentInsightSelection();
+    public BattleHuntCaptureSelectionSnapshot GetHuntCaptureSelection() => _battle_session_facade.GetHuntCaptureSelection();
+    internal RuntimeCommandResult CommandBattleSetHuntCaptureModeTyped(EquipmentHuntCaptureMode mode) =>
+        _battle_session_facade.CommandBattleSetHuntCaptureModeTyped(mode);
+    internal RuntimeCommandResult CommandBattleSetInsightTargetTyped(StringName targetId) =>
+        _battle_session_facade.CommandBattleSetInsightTargetTyped(targetId);
 
     internal RuntimeCommandResult CommandBattleSetEquipmentSpellOptionTyped(bool enabled) =>
         _battle_session_facade.CommandBattleSetEquipmentSpellOptionTyped(enabled);
+
+    internal RuntimeCommandResult CommandBattleSetPreparedSpellOptionTyped(bool enabled) =>
+        _battle_session_facade.CommandBattleSetPreparedSpellOptionTyped(enabled);
 
     internal BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection() =>
         _battle_session_facade.GetSelectedEquipmentMeleeSelection();

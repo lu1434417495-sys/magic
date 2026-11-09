@@ -99,6 +99,16 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
         }
     }
 
+    internal void BindGrantedStatusLifetimes(BattleEquipmentAbilityGrantedSkillUsedContext context)
+    {
+        if (context?.SourceUnit == null || (context.IsPreview && !context.IsDetachedPreview)) return;
+        foreach (var entry in Profiles(context.SourceUnit, context.BattleState, requireStatus: false))
+            if (entry.Binding.BindingId == context.BindingId && entry.Profile.RequiredStatusId != ""
+                && HasOwnedStatus(context.SourceUnit, entry))
+                context.SourceUnit.EquipmentTemporalState.BoundStatuses[entry.Key] =
+                    BuildBoundStatus(context.SourceUnit, entry, context.BattleState.timeline.current_tu);
+    }
+
     internal void OnGrantedSkill(BattleEquipmentAbilityGrantedSkillUsedContext context)
     {
         if (
@@ -107,7 +117,11 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
         ) return;
         foreach (var entry in Profiles(context.SourceUnit, context.BattleState, requireStatus: false))
         {
-            if (entry.Binding.BindingId != context.BindingId) continue;
+            bool resourceMove = context.BattleState.EquipmentResourceBindings?.TryGetValue(context.BindingId, out var resourceBinding) == true
+                && BattleEquipmentResourceRules.ResolveAction(context.BattleState, context.SourceUnit, resourceBinding, context.GrantedActionId)
+                    ?.Action.Kind == EquipmentBattleResourceActionKind.MovementPreparation
+                && entry.Profile.PreparedMoveSkillId == context.SkillId;
+            if (entry.Binding.BindingId != context.BindingId && !resourceMove) continue;
             if (entry.Profile.RequiredStatusId != "" && HasOwnedStatus(context.SourceUnit, entry))
                 context.SourceUnit.EquipmentTemporalState.BoundStatuses[entry.Key] = BuildBoundStatus(context.SourceUnit, entry, context.BattleState.timeline.current_tu);
             if (entry.Profile.PreparedMoveSkillId == context.SkillId && entry.Profile.PreparedMoveBonus > 0)

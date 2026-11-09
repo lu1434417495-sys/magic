@@ -89,7 +89,13 @@ public partial class run_equipment_spell_modifiers_regression : LifecycleTestSce
             saveAbility: "constitution", saveTag: "magic", saveDcMode: "caster_spell", saveDcSourceAbility: "intelligence");
         var fixedEffect = TestSkillDefinitionProjection.BuildEffect("damage", damageTag: "fire", power: 1,
             saveAbility: "constitution", saveTag: "magic", saveDc: 12);
-        _test.Eq(BattleSaveResolver.ResolveSaveDc(source, dynamicEffect, BattleSaveContext.ForSkill("test_spell")), 16, "dynamic fire DC gains3");
+        var normalSaveContext = BattleSaveContext.ForSkill("test_spell").WithEquipmentSaveModifierPorts(
+            null, null, null, false, BattleDamageOriginKind.MainDirectEffect);
+        _test.Eq(BattleSaveResolver.ResolveSaveDc(source, dynamicEffect, normalSaveContext), 16, "dynamic fire DC gains3");
+        var equipmentSaveContext = BattleSaveContext.ForSkill("test_spell").WithEquipmentSaveModifierPorts(
+            null, null, null, false, BattleDamageOriginKind.EquipmentDirectReaction);
+        _test.Eq(BattleSaveResolver.ResolveSaveDc(source, dynamicEffect, equipmentSaveContext), 13,
+            "A nested equipment reaction with the same skill id cannot borrow normal-spell DC bonuses.");
         _test.Eq(BattleSaveResolver.ResolveSaveDc(source, fixedEffect, BattleSaveContext.ForSkill("test_spell")), 12, "fixed DC remains fixed");
         var damageOnly = new EquipmentSpellModifierDefinition { ModifierId="damage_only", DamageTag="fire", DynamicSaveDcBonus=1, DamageSaveOnly=true };
         var general = new EquipmentSpellModifierDefinition { ModifierId="general", DynamicSaveDcBonus=1 };

@@ -44,6 +44,7 @@ internal static class BattleForcedMoveResistanceRules
                 BattleForcedMoveMode.Knockback
                 or BattleForcedMoveMode.WindPush
                 or BattleForcedMoveMode.AirbornePull
+                or BattleForcedMoveMode.PullTowardSource
             )
         )
         {

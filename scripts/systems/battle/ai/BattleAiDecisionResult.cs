@@ -533,7 +533,8 @@ internal sealed class BattleAiDecisionResult
                 ? new List<BattleWeightedStatusOutcomePreviewData>(
                     source.SaveFailureStatusOutcomes
                 )
-                : Array.Empty<BattleWeightedStatusOutcomePreviewData>()
+                : Array.Empty<BattleWeightedStatusOutcomePreviewData>(),
+            source.PredeterminedNaturalRoll
         );
     }
 

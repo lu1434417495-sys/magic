@@ -44,6 +44,7 @@ public partial class run_equipment_ability_preview_integrity_regression
             TestSaveBranchesThatBothKillMergeFatalSurfaceOnce();
             TestAiUsesMonthlyFatalProbabilityForEnemyAndFriendlyDamage();
             TestRequiredPreviewUnitsOverrideCanonicalStateClone();
+            TestDetachedStateCarriesEquipmentTargetMarks();
         }
         catch (Exception exception)
         {
@@ -1264,6 +1265,57 @@ public partial class run_equipment_ability_preview_integrity_regression
         BattleTestFixture.DisposeBattleUnit(source);
         BattleTestFixture.DisposeBattleUnit(canonical);
         BattleTestFixture.DisposeBattleUnit(projected);
+    }
+
+    // Command preview runs on a detached observed copy; target-mark queries such as
+    // critical overrides must read the same marks as formal execution.
+    private void TestDetachedStateCarriesEquipmentTargetMarks()
+    {
+        BattleUnitState source = BuildUnit("mark_source", "heroes", Vector2I.Zero, 20, 20);
+        BattleUnitState target = BuildUnit("mark_target", "enemy", new Vector2I(1, 0), 30, 30);
+        var state = new BattleState { battle_id = "detached_target_mark_state" };
+        state.SetUnit(source);
+        state.SetUnit(target);
+        StringName instanceId = "eq_test_preview_mark";
+        StringName bindingId = "binding.test.preview.mark";
+        StringName stateKey = "marked_target";
+        _test.True(
+            state.SetEquipmentTargetMark(
+                new BattleEquipmentTargetMarkState
+                {
+                    SourceUnitId = source.unit_id,
+                    TargetUnitId = target.unit_id,
+                    SourceEquipmentInstanceId = instanceId,
+                    BindingId = bindingId,
+                    StateKey = stateKey,
+                    Stacks = 1,
+                    RemainingDurationTu = 60,
+                },
+                uniquePerSource: true,
+                out _
+            ),
+            "fixture 应能在 canonical state 上建立装备目标标记。"
+        );
+
+        BattleDetachedPreviewState detached = BattleDetachedPreviewState.Create(state);
+        _test.True(
+            detached.State.TryGetEquipmentTargetMark(
+                source.unit_id,
+                instanceId,
+                bindingId,
+                stateKey,
+                out BattleEquipmentTargetMarkState copied
+            ),
+            "detached preview state 应携带 canonical 装备目标标记。"
+        );
+        _test.Eq(copied?.TargetUnitId ?? new StringName(""), target.unit_id, "复制的标记应指向原目标。");
+        _test.Eq(copied?.RemainingDurationTu ?? -1, 60, "复制的标记应保留剩余时长。");
+
+        detached.State.RemoveEquipmentTargetMark(source.unit_id, instanceId, bindingId, stateKey);
+        _test.Eq(state.EquipmentTargetMarkCount, 1, "preview 中消费标记不得写回 canonical state。");
+
+        BattleTestFixture.DisposeBattleFixture(null, detached.State);
+        BattleTestFixture.DisposeBattleFixture(null, state);
     }
 
     private static BattleAiContext BuildMutationOracleContext(

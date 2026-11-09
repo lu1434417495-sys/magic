@@ -173,6 +173,10 @@ public struct DamageEventResult
     public string EquipmentSourceKey;
     public bool IsEquipmentFollowup;
     public int EquipmentAbsorbedHpDamage;
+    public int PreShieldAbsorbedDamage;
+    public StringName ResourceTransferKind;
+    public int ResourceDrained;
+    public int ResourceRestored;
     public StringName ConvertedDamageTag;
     public int OriginalTypeResolvedDamage;
     public int OriginalTypeHpDamage;
@@ -199,6 +203,7 @@ public struct DamageEventResult
     public bool BonusConditionMet;
     public DamageDiceRollDetail BonusDamageDice;
     public DamageDiceRollDetail WeaponDamageDice;
+    public DamageDiceRollDetail WeaponBurstDamageDice;
     public DamageDiceRollDetail CriticalExtraDamageDice;
     public DamageDiceRollDetail CriticalExtraBonusDamageDice;
     public DamageDiceRollDetail CriticalExtraWeaponDamageDice;
@@ -247,6 +252,7 @@ public struct DamageEventResult
 public struct MitigationSourceResult
 {
     internal StringName EquipmentBindingId;
+    internal bool PostSavePositiveFloor;
     public string StatusId;
     public string Type;
     public int Value;
@@ -803,6 +809,10 @@ internal static class AttackEffectResolutionResultReader
             ["damage_source_group"] = value.DamageSourceGroup ?? new StringName(""),
             ["converted_type_resolved_damage"] = value.ConvertedTypeResolvedDamage,
             ["equipment_absorbed_hp_damage"] = value.EquipmentAbsorbedHpDamage,
+            ["pre_shield_absorbed_damage"] = value.PreShieldAbsorbedDamage,
+            ["resource_transfer_kind"] = value.ResourceTransferKind?.ToString() ?? "",
+            ["resource_drained"] = value.ResourceDrained,
+            ["resource_restored"] = value.ResourceRestored,
             ["parent_damage_package_id"] = value.ParentDamagePackageId,
             ["damage_packet_segments"] = BuildPacketSegments(value.PacketSegments),
             ["damage_packet_root"] = value.DamagePacketId.RootBoundaryId,
@@ -1248,6 +1258,10 @@ internal static class AttackEffectResolutionResultReader
             DamageSourceGroup = PayloadReader.ReadStringName(evt, "damage_source_group"),
             ConvertedTypeResolvedDamage = evt.ContainsKey("converted_type_resolved_damage") ? evt["converted_type_resolved_damage"].AsInt32() : 0,
             EquipmentAbsorbedHpDamage = evt.ContainsKey("equipment_absorbed_hp_damage") ? evt["equipment_absorbed_hp_damage"].AsInt32() : 0,
+            PreShieldAbsorbedDamage = PayloadReader.ReadInt(evt, "pre_shield_absorbed_damage", 0),
+            ResourceTransferKind = PayloadReader.ReadStringName(evt, "resource_transfer_kind"),
+            ResourceDrained = PayloadReader.ReadInt(evt, "resource_drained", 0),
+            ResourceRestored = PayloadReader.ReadInt(evt, "resource_restored", 0),
             ParentDamagePackageId = evt.ContainsKey("parent_damage_package_id") ? evt["parent_damage_package_id"].AsInt64() : 0,
             PacketSegments = ReadPacketSegments(evt),
             DamagePacketId = new DamagePacketId(ReadPacketLong(evt,"damage_packet_root"), ReadPacketLong(evt,"damage_packet_action"),

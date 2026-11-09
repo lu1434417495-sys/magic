@@ -97,6 +97,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleSelectionPort
         BattleUnitState activeUnit,
         StringName skillId
     ) => GetBattleSkillCastBlockMessage(activeUnit, skillId);
+    string IGameRuntimeBattleSelectionPort.GetBattleSkillSelectionBlockMessage(BattleUnitState activeUnit, StringName skillId) =>
+        GetBattleSkillCastBlockMessage(activeUnit, skillId, allowPreparationSelection: true);
 
     BattleRefreshMode IGameRuntimeBattleSelectionPort.IssueBattleCommand(BattleCommand command) =>
         IssueBattleCommand(command);
@@ -142,6 +144,17 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleSelectionPort
 
     StringName IGameRuntimeBattleSelectionPort.GetSelectedEquipmentSpellModifierId() =>
         _battle_selection_state.selected_equipment_spell_modifier_id;
+    StringName IGameRuntimeBattleSelectionPort.GetSelectedPreparedSpellModifierId() =>
+        _battle_selection_state.selected_equipment_prepared_spell_modifier_id;
+    void IGameRuntimeBattleSelectionPort.SetSelectedPreparedSpellModifierId(StringName modifierId) =>
+        _battle_selection_state.selected_equipment_prepared_spell_modifier_id = modifierId;
+    StringName IGameRuntimeBattleSelectionPort.GetSelectedEquipmentInsightTargetId() =>
+        _battle_selection_state.selected_equipment_insight_target_id;
+    void IGameRuntimeBattleSelectionPort.SetSelectedEquipmentInsightTargetId(StringName targetId) =>
+        _battle_selection_state.selected_equipment_insight_target_id = targetId;
+    IReadOnlyList<BattleEquipmentInsightTargetOption> IGameRuntimeBattleSelectionPort.QueryEquipmentInsightTargets(
+        BattleUnitState unit, SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects) =>
+        BattleEquipmentInsightOptions.Query(_battle_runtime?.GetEquipmentAbilityRuntimeService(), unit, skill, effects);
 
     void IGameRuntimeBattleSelectionPort.SetSelectedEquipmentSpellModifierId(StringName modifierId) =>
         _battle_selection_state.selected_equipment_spell_modifier_id = modifierId;

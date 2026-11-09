@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-// Stage 3b semantic fixes of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md,
+// Stage 3b semantic fixes of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md,
 // observed only through the production bool entry points: the after-hit reaction
 // (ResolveAfterHit applies a marker when its condition passes) and granted availability
 // (IsAvailableForGrant). Each case failed on the pre-3b evaluators; the old result is noted

@@ -37,7 +37,11 @@ internal static class EquipmentAbilityPayloadValidators
         List<string> errors
     )
     {
-        EquipmentAbilityAmbushValidator.Validate(payload, path, errors);
+        EquipmentAbilityAmbushValidator.Validate(payload, path, errors, context);
+        if (payload.target_radius < 0 || payload.target_radius > 100
+            || (payload.require_target_line_of_sight && payload.target_radius <= 0))
+            EquipmentAbilityContentRegistry.AddError(errors, "EQA_DAMAGE_TARGET_RADIUS_INVALID", path,
+                "target_radius must be 0..100; a line-of-sight gate requires a positive radius");
         if (payload.required_target_status_at_command_start != "")
             EquipmentAbilityBindingValidator.ValidateStatusReference(payload.required_target_status_at_command_start,
                 context, $"{path}.payload.required_target_status_at_command_start", errors);
@@ -787,6 +791,18 @@ internal static class EquipmentAbilityPayloadValidators
                 "apply_status requires target_selector and status_id"
             );
         }
+        foreach ((string tag, int bonus) in payload.save_bonus_by_tag ?? new Dictionary<string, int>())
+        {
+            if (!BattleSaveContentRules.IsValidSaveTag(ProgressionDataUtils.to_string_name(tag)) || bonus < 1 || bonus > 2)
+            {
+                EquipmentAbilityContentRegistry.AddError(
+                    errors,
+                    "EQA_STATUS_SAVE_BONUS_BY_TAG_INVALID",
+                    $"{path}.payload.save_bonus_by_tag",
+                    $"save bonus tag {tag} must be known and its bonus must be between 1 and 2"
+                );
+            }
+        }
         EquipmentAbilityBindingValidator.ValidateStatusReference(payload.status_id, context, $"{path}.payload.status_id", errors);
         StringName mitigationDamageTag = ProgressionDataUtils.to_string_name(payload.damage_tag);
         if (
@@ -1111,6 +1127,7 @@ internal static class EquipmentAbilityPayloadValidators
         List<string> errors
     )
     {
+        EquipmentSummonRitualProfileValidator.Validate(payload, context, path, errors);
         if (
             payload == null
             || payload.state_key == ""

@@ -44,7 +44,9 @@ internal static class TraitDefinitionProjector
             source.FallDamageLayerReduction,
             source.KnockbackDistanceBonus,
             source.NearbyAllyMeleeAttackBonus,
-            source.DirectionalAcPenaltyReduction
+            source.DirectionalAcPenaltyReduction,
+            source.AmbushQualificationImmunity,
+            Names(source.GrantedMovementTags)
         );
     }
 
@@ -89,7 +91,8 @@ internal static class TraitDefinitionProjector
             source.EquippedBodyArmorAcBonus, source.JumpDistanceBonus,
             source.JumpArcHeightBonus, source.FallDamageLayerReduction,
             source.KnockbackDistanceBonus, source.NearbyAllyMeleeAttackBonus,
-            source.DirectionalAcPenaltyReduction
+            source.DirectionalAcPenaltyReduction, source.AmbushQualificationImmunity,
+            Texts(source.GrantedMovementTags)
         );
     }
 

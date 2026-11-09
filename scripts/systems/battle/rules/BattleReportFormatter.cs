@@ -365,17 +365,25 @@ public sealed class BattleReportFormatter
     {
         if (batch == null)
             return;
+        AttackEffectResolutionResult resolvedResult =
+            AttackEffectResolutionResultReader.ReadResolverResult(result, default);
+        ResourceTransferSummary resourceTransfer = SummarizeResourceTransfer(resolvedResult);
         AppendSaveRerollLogLines(
             batch,
             targetDisplayName,
-            AttackEffectResolutionResultReader
-                .ReadResolverResult(result, default)
-                .SaveResults
+            resolvedResult.SaveResults
         );
         var executeOutcome = ReadStringName(result, "execute_outcome");
         if (executeOutcome == "resisted")
         {
             batch.AddLogLine("目标抵抗死亡律令。");
+            return;
+        }
+        if (resourceTransfer.Kind == new StringName("mp"))
+        {
+            batch.AddLogLine(
+                $"{subjectLabel} 使 {targetDisplayName} 流失 {resourceTransfer.Drained} 点魔力，自身恢复 {resourceTransfer.Restored} 点魔力。"
+            );
             return;
         }
         BattleDamageResultSummary summary = BuildDamageResultSummary(result);
@@ -445,6 +453,13 @@ public sealed class BattleReportFormatter
         }
         if (summary.ShieldBroken)
             batch.AddLogLine($"{targetDisplayName} 的护盾被击碎。");
+        if (
+            resourceTransfer.Kind == new StringName("hp")
+            && resourceTransfer.Restored > 0
+        )
+            batch.AddLogLine(
+                $"{subjectLabel} 从生命虹吸中恢复了 {resourceTransfer.Restored} 点生命。"
+            );
     }
 
     internal void AppendDamageResultLogLines(
@@ -456,10 +471,18 @@ public sealed class BattleReportFormatter
     {
         if (batch == null)
             return;
+        ResourceTransferSummary resourceTransfer = SummarizeResourceTransfer(result);
         AppendSaveRerollLogLines(batch, targetDisplayName, result.SaveResults);
         if (result.ExecuteOutcome == ExecuteOutcomeKind.Resisted)
         {
             batch.AddLogLine("目标抵抗死亡律令。");
+            return;
+        }
+        if (resourceTransfer.Kind == new StringName("mp"))
+        {
+            batch.AddLogLine(
+                $"{subjectLabel} 使 {targetDisplayName} 流失 {resourceTransfer.Drained} 点魔力，自身恢复 {resourceTransfer.Restored} 点魔力。"
+            );
             return;
         }
         if (!result.HasDamageEvent)
@@ -530,6 +553,48 @@ public sealed class BattleReportFormatter
         }
         if (result.ShieldBroken)
             batch.AddLogLine($"{targetDisplayName} 的护盾被击碎。");
+        if (
+            resourceTransfer.Kind == new StringName("hp")
+            && resourceTransfer.Restored > 0
+        )
+            batch.AddLogLine(
+                $"{subjectLabel} 从生命虹吸中恢复了 {resourceTransfer.Restored} 点生命。"
+            );
+    }
+
+    private readonly record struct ResourceTransferSummary(
+        StringName Kind,
+        int Drained,
+        int Restored
+    );
+
+    private static ResourceTransferSummary SummarizeResourceTransfer(
+        AttackEffectResolutionResult result
+    )
+    {
+        StringName kind = "";
+        int drained = 0;
+        int restored = 0;
+        foreach (
+            DamageEventResult damageEvent
+            in result.DamageEvents ?? System.Array.Empty<DamageEventResult>()
+        )
+        {
+            if (damageEvent.ResourceTransferKind == "")
+                continue;
+            if (kind != "" && kind != damageEvent.ResourceTransferKind)
+                continue;
+            kind = damageEvent.ResourceTransferKind;
+            drained = (int)Math.Min(
+                (long)drained + Math.Max(damageEvent.ResourceDrained, 0),
+                int.MaxValue
+            );
+            restored = (int)Math.Min(
+                (long)restored + Math.Max(damageEvent.ResourceRestored, 0),
+                int.MaxValue
+            );
+        }
+        return new ResourceTransferSummary(kind, drained, restored);
     }
 
     internal void AppendSaveRerollLogLines(

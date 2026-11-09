@@ -6,6 +6,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService : IBattleEqui
         {
             var binding = active.Binding;
             if (binding.Reactions.Count > 0 || binding.FatalIntercepts.Count > 0
+                || binding.BattleResourceProfiles.Count > 0 || binding.NormalWeaponHitBonuses.Count > 0
                 || binding.MitigationAuras.Count > 0 || binding.RescueRelocations.Count > 0
                 || binding.IncomingDamageConversions.Count > 0 || binding.CheckAuras.Count > 0
                 || binding.ChargeProfiles.Count > 0 || binding.MeleeBursts.Count > 0

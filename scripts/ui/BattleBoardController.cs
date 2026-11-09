@@ -57,6 +57,7 @@ public sealed partial class BattleBoardController : IDisposable
         1.0f
     );
     private static readonly Color VALID_TARGET_HIGHLIGHT_COLOR = new(0.92f, 0.12f, 0.08f, 0.42f);
+    private static readonly Color EFFECT_PREVIEW_HIGHLIGHT_COLOR = new(1.0f, 0.48f, 0.1f, 0.34f);
     private static readonly Color LOCKED_TARGET_HIGHLIGHT_COLOR = new(0.96f, 0.82f, 0.28f, 0.54f);
     private static readonly Color CONFIRM_READY_TARGET_HIGHLIGHT_COLOR = new(
         0.28f,
@@ -65,6 +66,18 @@ public sealed partial class BattleBoardController : IDisposable
         0.5f
     );
     private static readonly Color CONFIRM_READY_FOCUS_HALO_COLOR = new(0.98f, 0.9f, 0.34f, 0.35f);
+    private static readonly Color COORDINATED_ACTOR_HIGHLIGHT_COLOR = new(
+        0.28f,
+        0.72f,
+        1.0f,
+        0.2f
+    );
+    private static readonly Color COORDINATED_ACTOR_HIGHLIGHT_EDGE_COLOR = new(
+        0.38f,
+        0.88f,
+        1.0f,
+        0.92f
+    );
     private static readonly Vector2 HIT_BADGE_SIZE = new(82.0f, 26.0f);
     private static readonly Vector2 HIT_BADGE_OFFSET = new(-41.0f, -76.0f);
     private static readonly Color HIT_BADGE_BG_COLOR = new(0.08f, 0.04f, 0.02f, 0.9f);
@@ -130,6 +143,8 @@ public sealed partial class BattleBoardController : IDisposable
     public Vector2I _selected_coord = new(-1, -1);
     public readonly List<Vector2I> _preview_target_coords = new();
     public readonly List<Vector2I> _valid_target_coords = new();
+    public readonly List<Vector2I> _effect_preview_coords = new();
+    public readonly List<StringName> _coordinated_preview_actor_unit_ids = new();
     public StringName _target_selection_mode = "single_unit";
     public int _target_min_count = 1;
     public int _target_max_count = 1;
@@ -196,7 +211,9 @@ public sealed partial class BattleBoardController : IDisposable
         StringName target_selection_mode,
         int min_target_count,
         int max_target_count,
-        IReadOnlyDictionary<Vector2I, string> target_hit_badges
+        IReadOnlyDictionary<Vector2I, string> target_hit_badges,
+        IEnumerable<StringName> coordinated_preview_actor_unit_ids = null,
+        IEnumerable<Vector2I> effect_preview_coords = null
     )
     {
         ThrowIfDisposed();
@@ -204,6 +221,11 @@ public sealed partial class BattleBoardController : IDisposable
         _snapshot = snapshot;
         _selected_coord = selected_coord;
         ReplaceCoords(_preview_target_coords, preview_target_coords);
+        ReplaceCoords(_effect_preview_coords, effect_preview_coords);
+        ReplaceUnitIds(
+            _coordinated_preview_actor_unit_ids,
+            coordinated_preview_actor_unit_ids
+        );
         _target_selection_mode =
             target_selection_mode == "" ? new StringName("single_unit") : target_selection_mode;
         _target_min_count = Mathf.Max(min_target_count, 1);
@@ -221,13 +243,20 @@ public sealed partial class BattleBoardController : IDisposable
         StringName target_selection_mode,
         int min_target_count,
         int max_target_count,
-        IReadOnlyDictionary<Vector2I, string> target_hit_badges
+        IReadOnlyDictionary<Vector2I, string> target_hit_badges,
+        IEnumerable<StringName> coordinated_preview_actor_unit_ids = null,
+        IEnumerable<Vector2I> effect_preview_coords = null
     )
     {
         ThrowIfDisposed();
         _selected_coord = selected_coord;
         ReplaceCoords(_preview_target_coords, preview_target_coords);
         ReplaceCoords(_valid_target_coords, valid_target_coords);
+        ReplaceCoords(_effect_preview_coords, effect_preview_coords);
+        ReplaceUnitIds(
+            _coordinated_preview_actor_unit_ids,
+            coordinated_preview_actor_unit_ids
+        );
         _target_selection_mode =
             target_selection_mode == "" ? new StringName("single_unit") : target_selection_mode;
         _target_min_count = Mathf.Max(min_target_count, 1);
@@ -248,7 +277,20 @@ public sealed partial class BattleBoardController : IDisposable
             return;
 
         List<BattleBoardUnitSnapshot> releasedLocks = CollectReleasedFacingLocks(_snapshot, snapshot);
+        bool illuminationChanged = false;
+        foreach (var cell in snapshot.Cells.Values)
+            if (_snapshot?.GetCell(cell.Coord)?.LocalIllumination.Kind != cell.LocalIllumination.Kind)
+            {
+                illuminationChanged = true;
+                break;
+            }
         _snapshot = snapshot;
+        if (illuminationChanged)
+        {
+            _redraw();
+            ShowReleasedFacingLocks(releasedLocks);
+            return;
+        }
         var requestedUnitIds = new HashSet<StringName>();
         foreach (StringName unitId in requested_unit_ids)
         {
@@ -292,6 +334,7 @@ public sealed partial class BattleBoardController : IDisposable
         }
         SyncBarrierVisuals();
         SyncTerrainFieldVisuals();
+        _draw_target_highlights();
         ShowReleasedFacingLocks(releasedLocks);
     }
 
@@ -354,6 +397,8 @@ public sealed partial class BattleBoardController : IDisposable
         _selected_coord = new Vector2I(-1, -1);
         _preview_target_coords.Clear();
         _valid_target_coords.Clear();
+        _effect_preview_coords.Clear();
+        _coordinated_preview_actor_unit_ids.Clear();
         _target_hit_badges.Clear();
         _source_ids.Clear();
         _unitHealthBarStyle = null;
@@ -1047,6 +1092,23 @@ public sealed partial class BattleBoardController : IDisposable
         if (_target_highlight_layer == null)
             return;
         _clear_child_nodes(_target_highlight_layer);
+        foreach (Vector2I coord in _effect_preview_coords)
+        {
+            if (!_is_cell_inside_battle(coord)) continue;
+            Polygon2D highlight = _create_target_highlight(coord, EFFECT_PREVIEW_HIGHLIGHT_COLOR, 0.96f, 0.0f);
+            if (highlight == null) continue;
+            Vector2I tileSize = _get_board_tile_size();
+            float halfWidth = tileSize.X * 0.47f;
+            float halfHeight = tileSize.Y * 0.47f;
+            highlight.Polygon = new[]
+            {
+                new Vector2(0, -halfHeight), new Vector2(halfWidth, 0),
+                new Vector2(0, halfHeight), new Vector2(-halfWidth, 0),
+            };
+            highlight.Name = $"EffectPreview_{coord.X}_{coord.Y}";
+            _target_highlight_layer.AddChild(highlight);
+        }
+        _draw_coordinated_preview_actor_highlights();
         if (
             _target_selection_mode == "movement"
             || _target_selection_mode == "source_retreat_direction"
@@ -1119,6 +1181,84 @@ public sealed partial class BattleBoardController : IDisposable
             }
         }
         _draw_target_hit_badges();
+    }
+
+    private void _draw_coordinated_preview_actor_highlights()
+    {
+        if (_target_highlight_layer == null || _snapshot == null)
+            return;
+        var highlightedCoords = new HashSet<Vector2I>();
+        foreach (StringName actorUnitId in _coordinated_preview_actor_unit_ids)
+        {
+            BattleBoardUnitSnapshot actor = _snapshot.GetUnit(actorUnitId);
+            if (actor?.IsAlive != true)
+                continue;
+            foreach (Vector2I occupiedCoord in actor.OccupiedCoords)
+            {
+                if (!highlightedCoords.Add(occupiedCoord))
+                    continue;
+                Polygon2D highlight = _create_coordinated_actor_highlight(occupiedCoord);
+                if (highlight == null)
+                    continue;
+                highlight.Name =
+                    $"CoordinatedActor_{actorUnitId}_{occupiedCoord.X}_{occupiedCoord.Y}";
+                highlight.SetMeta("coordinated_actor_unit_id", actorUnitId);
+                _target_highlight_layer.AddChild(highlight);
+                Line2D outline = _create_coordinated_actor_highlight_outline(
+                    occupiedCoord
+                );
+                if (outline != null)
+                {
+                    outline.Name =
+                        $"CoordinatedActorOutline_{actorUnitId}_{occupiedCoord.X}_{occupiedCoord.Y}";
+                    _target_highlight_layer.AddChild(outline);
+                }
+            }
+        }
+    }
+
+    private Polygon2D _create_coordinated_actor_highlight(Vector2I coord)
+    {
+        if (!_is_cell_inside_battle(coord))
+            return null;
+        var highlight = new Polygon2D
+        {
+            Position = _get_cell_anchor_position(coord, _get_cell_height(coord)),
+            Polygon = _build_coordinated_actor_highlight_polygon(),
+            Color = COORDINATED_ACTOR_HIGHLIGHT_COLOR,
+            Antialiased = true,
+        };
+        highlight.SetMeta("board_coord", coord);
+        return highlight;
+    }
+
+    private Line2D _create_coordinated_actor_highlight_outline(Vector2I coord)
+    {
+        if (!_is_cell_inside_battle(coord))
+            return null;
+        Vector2I tileSize = _get_board_tile_size();
+        return new Line2D
+        {
+            Position = _get_cell_anchor_position(coord, _get_cell_height(coord)),
+            Points = _build_coordinated_actor_highlight_polygon(),
+            Width = Mathf.Max(tileSize.Y * 0.028f, 2.0f),
+            DefaultColor = COORDINATED_ACTOR_HIGHLIGHT_EDGE_COLOR,
+            Closed = true,
+            Antialiased = true,
+        };
+    }
+
+    private Vector2[] _build_coordinated_actor_highlight_polygon()
+    {
+        Vector2I tileSize = _get_board_tile_size();
+        var half = new Vector2(tileSize.X * 0.47f, tileSize.Y * 0.47f);
+        return new[]
+        {
+            new Vector2(0.0f, -half.Y),
+            new Vector2(half.X, 0.0f),
+            new Vector2(0.0f, half.Y),
+            new Vector2(-half.X, 0.0f),
+        };
     }
 
     private void _set_target_hit_badges(IReadOnlyDictionary<Vector2I, string> target_hit_badges)
@@ -2186,6 +2326,22 @@ public sealed partial class BattleBoardController : IDisposable
         if (values == null)
             return;
         destination.AddRange(values);
+    }
+
+    private static void ReplaceUnitIds(
+        List<StringName> destination,
+        IEnumerable<StringName> values
+    )
+    {
+        destination.Clear();
+        if (values == null)
+            return;
+        var seen = new HashSet<StringName>();
+        foreach (StringName value in values)
+        {
+            if (value != null && value != "" && seen.Add(value))
+                destination.Add(value);
+        }
     }
 
     private static void ClearLayers(

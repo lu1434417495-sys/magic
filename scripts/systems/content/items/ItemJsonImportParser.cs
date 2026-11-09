@@ -202,10 +202,12 @@ internal static class ItemJsonImportParser
             RequireString(value.RangeType, pointer + "/range_type"),
             RequireString(value.Family, pointer + "/family"),
             RequireString(value.DamageTag, pointer + "/damage_tag"),
+            RequireString(value.DamageNature, pointer + "/damage_nature"),
             value.AttackRange,
             CopyDice(value.OneHandedDice),
             CopyDice(value.TwoHandedDice),
-            CopyStrings(value.Properties, pointer + "/properties")
+            CopyStrings(value.Properties, pointer + "/properties"),
+            value.Material ?? ""
         );
     }
 

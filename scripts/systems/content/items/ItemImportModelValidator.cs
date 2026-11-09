@@ -30,6 +30,8 @@ internal sealed class ItemImportModelValidator
     internal const string WeaponDiceSidesRule = "item.validation.weapon_dice_sides";
     internal const string WeaponDiceFlatBonusRule = "item.validation.weapon_dice_flat_bonus";
     internal const string WeaponDamageTagRule = "item.validation.weapon_damage_tag";
+    internal const string WeaponDamageNatureRule = "item.validation.weapon_damage_nature";
+    internal const string WeaponMaterialRule = "item.validation.weapon_material";
     internal const string AttributeModifierIdRule = "item.validation.attribute_modifier_id";
     internal const string AttributeModifierModeRule = "item.validation.attribute_modifier_mode";
     internal const string OccupiedSlotEntryShapeRule = "item.validation.occupied_slot_entry_shape";
@@ -65,6 +67,8 @@ internal sealed class ItemImportModelValidator
                 WeaponDiceSidesRule,
                 WeaponDiceFlatBonusRule,
                 WeaponDamageTagRule,
+                WeaponDamageNatureRule,
+                WeaponMaterialRule,
                 AttributeModifierIdRule,
                 AttributeModifierModeRule,
                 OccupiedSlotEntryShapeRule,
@@ -230,6 +234,10 @@ internal sealed class ItemImportModelValidator
 
         if (profile.DamageTag.Length > 0 && !ItemImportValueRules.IsKnownWeaponDamageTag(profile.DamageTag))
             add(WeaponDamageTagRule, $"Weapon item {item.ItemId} must declare one valid weapon_profile.damage_tag.", "/weapon_profile/damage_tag", "physical_slash|physical_pierce|physical_blunt", profile.DamageTag);
+        if (!ItemImportValueRules.IsKnownWeaponDamageNature(profile.DamageNature))
+            add(WeaponDamageNatureRule, $"Weapon item {item.ItemId} weapon_profile.damage_nature is unsupported.", "/weapon_profile/damage_nature", "empty|nonmagical|magical", profile.DamageNature);
+        if (!WeaponMaterialContentRules.TryParse(profile.Material, out _))
+            add(WeaponMaterialRule, $"Weapon item {item.ItemId} weapon_profile.material is unsupported.", "/weapon_profile/material", "empty|ordinary|silver", profile.Material);
     }
 
     private static void ValidateDice(

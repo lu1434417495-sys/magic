@@ -102,6 +102,7 @@ public partial class BattleDamageResolver
             _equipment_ability_damage_query.CollectBonusDamageDiceOnHit(
                 new BattleEquipmentAbilityBonusDamageDiceContext
                 {
+                    AttackAction = damageContext.AttackAction,
                     SourceUnit = sourceUnit,
                     TargetUnit = targetUnit,
                     BattleState = damageContext?.BattleState,
@@ -157,6 +158,7 @@ public partial class BattleDamageResolver
             equipmentAbilityDamageQuery.CollectBonusDamageDiceForEffect(
                 new BattleEquipmentAbilityDirectDamageContext
                 {
+                    HuntPlan = damageContext.SourceFacts.HuntPlan,
                     DamageCommandState = damageContext.DamageCommandState,
                     IsPreview = damageContext.IsPreview,
                     SourceUnit = sourceUnit,
@@ -199,6 +201,7 @@ public partial class BattleDamageResolver
             targetUnit,
             damageContext.DamageCommandState
         );
+        BattleEquipmentHuntRules.ReserveHuntDamage(sourceUnit, targetUnit, damageContext.AttackAction, diceResults);
         return AggregateEquipmentAbilityBonusDiceResults(
             diceResults,
             primaryDamageTag,

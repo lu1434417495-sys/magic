@@ -87,7 +87,7 @@ public partial class BattleDamageResolver
                 value.Definition.MinimumCap, maxHp));
             baseHeal = Math.Max(baseHeal, amount);
         }
-        int healed = packet.Target.ApplyHealing(BattleStatusModifierRules.ApplyHealMultiplier(packet.Target, baseHeal), maxHp);
+        int healed = packet.Target.ApplyHealing(BattleStatusModifierRules.ApplyHealMultiplier(packet.Target, baseHeal, BattleHealingOriginKind.DamageConversion), maxHp);
         if (healed <= 0) return;
         if (packet.Context?.IsPreview == true)
             packet.RecoveryPreviews.Add(new BattleEquipmentAbilityActionPreviewResult

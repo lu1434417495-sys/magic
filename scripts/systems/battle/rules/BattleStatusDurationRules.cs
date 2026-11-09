@@ -84,7 +84,7 @@ internal static class BattleStatusDurationRules
             if (shouldEraseStatus)
             {
                 hooks?.ResolveTargetMarkExpired(unit, expiredStatusEntry, batch);
-                unit.EraseStatusEffect(expiredStatusId);
+                unit.EraseStatusEffectOnNaturalExpiryTyped(expiredStatusId);
             }
         }
         return changed;

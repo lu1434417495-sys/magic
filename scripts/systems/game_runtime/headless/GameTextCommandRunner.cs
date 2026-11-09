@@ -719,7 +719,7 @@ public sealed class GameTextCommandRunner : IDisposable
         if (tokens.Count < 2)
             return Result(
                 false,
-                "用法: battle start/confirm/tick/skill/option/spell-option/move/equip/unequip/wait/cancel-cast/inspect/finish ..."
+                "用法: battle start/confirm/tick/skill/option/spell-option/prepared-spell-option/prepared-move/move/equip/unequip/wait/cancel-cast/inspect/finish ..."
             );
 
         switch (tokens[1])
@@ -774,6 +774,20 @@ public sealed class GameTextCommandRunner : IDisposable
                 return ResultFromRuntimeOutcome(
                     runtime.CommandBattleSetEquipmentSpellOptionTyped(tokens[2] == "on")
                 );
+            case "insight":
+                if (tokens.Count != 3) return Result(false, "用法: battle insight <unit_id|auto>", RuntimeCommandCode.InvalidArgument);
+                return ResultFromRuntimeOutcome(runtime.CommandBattleSetInsightTargetTyped(tokens[2] == "auto" ? "" : tokens[2]));
+            case "prepared-spell-option":
+                if (tokens.Count != 3 || (tokens[2] != "on" && tokens[2] != "off"))
+                    return Result(false, "用法: battle prepared-spell-option <on|off>", RuntimeCommandCode.InvalidArgument);
+                return ResultFromRuntimeOutcome(runtime.CommandBattleSetPreparedSpellOptionTyped(tokens[2] == "on"));
+            case "prepared-move":
+                if (tokens.Count != 4)
+                    return Result(false, "用法: battle prepared-move <x> <y>", RuntimeCommandCode.InvalidArgument);
+                CoordParseResult preparedCoord = ParseCoordArgument(tokens[2], tokens[3], "登船落点");
+                return preparedCoord.Ok
+                    ? ResultFromRuntimeOutcome(runtime.CommandBattlePreparedMoveToTyped(preparedCoord.Value))
+                    : Result(false, preparedCoord.ErrorMessage, RuntimeCommandCode.InvalidArgument);
             case "move":
                 if (tokens.Count == 3)
                     return ResultFromRuntimeOutcome(

@@ -28,6 +28,11 @@ internal sealed class BattleCommandPreviewService
         var preview = new BattlePreview();
         if (!CanPreviewCommand(command))
             return preview;
+        if (command.CommandKind == BattleCommandKind.PrepareTemporarySkill || Runtime.IsTemporarySkillPreparationCommand(command))
+        {
+            Runtime.PreviewTemporarySkillPreparation(command, preview);
+            return preview;
+        }
         if (!command.IsSkill() && (command.equipment_discharge_pool_id != ""
             || command.equipment_melee_burst_modifier_id != "" || command.equipment_melee_burst_segments != 0))
         {
@@ -43,6 +48,36 @@ internal sealed class BattleCommandPreviewService
         if (!activeUnit.IsValid || !activeUnit.IsAlive)
             return preview;
         BattleState state = Runtime.GetBattleState();
+        if (state.PhaseKind == BattlePhaseKind.ChoosingBonusStep
+            || command.CommandKind is BattleCommandKind.BonusStep or BattleCommandKind.SkipBonusStep)
+        {
+            if (state.active_unit_id != command.unit_id) return preview;
+            if (command.CommandKind == BattleCommandKind.SkipBonusStep)
+                preview.allowed = state.BonusStep != null || state.PhaseKind == BattlePhaseKind.ChoosingBonusStep;
+            else if (command.CommandKind == BattleCommandKind.BonusStep)
+            {
+                var plan = BattleBonusStepRules.BuildPlan(state, new BattleGridService(),
+                    activeUnit.UnsafeUnitForReadOnlyRules, command.target_coord, Runtime.IsMovementBlocked(activeUnit));
+                preview.allowed = plan.Allowed;
+                if (plan.Allowed) preview.BonusStepPath = Runtime.PreviewBonusStepPath(activeUnit.UnsafeUnitForReadOnlyRules, plan.Path);
+                preview.resolved_anchor_coord = plan.FinalCoord;
+                preview.SetSourceRetreatPath(plan.Path);
+                foreach (var coord in plan.Path) preview.AddTargetCoord(coord);
+                preview.AddLogLine(plan.Allowed ? "撤步不消耗 AP 或移动力，且仅此次撤步免借机；逐格承受地形。" : plan.Message);
+            }
+            return preview;
+        }
+        if (command.CommandKind == BattleCommandKind.PreparedMove)
+        {
+            var plan = BattlePreparedMovementRules.BuildPlan(state, new BattleGridService(), activeUnit.UnsafeUnitForReadOnlyRules, command.target_coord);
+            preview.allowed = plan.Allowed;
+            preview.resolved_anchor_coord = plan.FinalCoord;
+            preview.SetSourceRetreatPath(plan.Path);
+            foreach (var coord in plan.Path) preview.AddTargetCoord(coord);
+            if (plan.Allowed) preview.BonusStepPath = Runtime.PreviewBonusStepPath(activeUnit.UnsafeUnitForReadOnlyRules, plan.Path);
+            preview.AddLogLine(plan.Allowed ? "登船步不消耗AP或普通移动点，仅此次命令免借机；逐格承受地形，提交时重验。" : plan.Message);
+            return preview;
+        }
         if (state.PhaseKind == BattlePhaseKind.ChoosingFacing)
         {
             preview.allowed = state.active_unit_id == command.unit_id
@@ -59,7 +94,9 @@ internal sealed class BattleCommandPreviewService
             return preview;
         }
 
-        if (command.IsMove())
+        if (command.CommandKind == BattleCommandKind.PrepareRoll)
+            Runtime.PreviewPredeterminedRoll(command, preview);
+        else if (command.IsMove())
             PreviewMoveCommand(activeUnit, command, preview);
         else if (command.IsSkill())
             PreviewSkillCommand(activeUnit, command, preview);
@@ -230,6 +267,7 @@ internal sealed class BattleCommandPreviewService
             {
                 SourceUnit = sourcePreview,
                 TargetUnit = targetPreview,
+                TargetCoord = command.target_coord == new Vector2I(-1, -1) ? null : command.target_coord,
                 BattleState = detached.State,
                 Batch = null,
                 BindingId = entry.EquipmentBindingId,
@@ -244,6 +282,24 @@ internal sealed class BattleCommandPreviewService
                 PreviewActionSink = actions.Add,
             }
         );
+        foreach (BattleEquipmentAbilityActionPreviewResult action in actions)
+        {
+            if (action?.BlocksCommand == true)
+            {
+                preview.allowed = false;
+                preview.AddLogLine(action.LegalityReason);
+                break;
+            }
+            if (
+                action?.ActionKind == new StringName("coordinated_weapon_attacks")
+                && !action.Applied
+            )
+            {
+                preview.allowed = false;
+                preview.AddLogLine("没有可执行号令的友军。");
+                break;
+            }
+        }
         preview.SetEquipmentAbilityPreview(
             new BattleEquipmentAbilityCommandPreviewResult
             {

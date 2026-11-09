@@ -400,6 +400,9 @@ internal sealed class WorldFacilitySlotJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class WorldFacilityNpcJsonDto
 {
+    [JsonPropertyName("mind_read_facts")] public AuthoredMindReadFactsJsonDto? MindReadFacts { get; init; }
+    [JsonPropertyName("mind_read_willpower")] public int MindReadWillpower { get; init; }
+    [JsonPropertyName("mind_read_save_bonus")] public int MindReadSaveBonus { get; init; }
     [JsonPropertyName("npc_id"), JsonRequired]
     public string NpcId { get; init; } = "";
 
@@ -629,7 +632,10 @@ internal sealed record WorldFacilityNpcImportModel(
     string DisplayName,
     string ServiceType,
     string InteractionScriptId,
-    string LocalSlotId
+    string LocalSlotId,
+    AuthoredMindReadFactsJsonDto? MindReadFacts = null,
+    int MindReadWillpower = 0,
+    int MindReadSaveBonus = 0
 );
 internal sealed record WorldWeightedFacilityImportModel(string FacilityId, int Weight);
 internal sealed record WorldSettlementDistributionImportModel(

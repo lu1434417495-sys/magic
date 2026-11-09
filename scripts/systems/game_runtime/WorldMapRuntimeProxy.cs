@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Godot.Collections;
 
@@ -235,6 +236,23 @@ internal sealed class WorldMapRuntimeProxy
 
     internal BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption() =>
         _runtime?.GetSelectedEquipmentSpellOption() ?? BattleEquipmentSpellOptionSnapshot.None;
+    internal BattleEquipmentInsightSelection GetEquipmentInsightSelection() =>
+        _runtime?.GetEquipmentInsightSelection() ?? BattleEquipmentInsightSelection.Empty;
+    internal BattleHuntCaptureSelectionSnapshot GetHuntCaptureSelection() =>
+        _runtime?.GetHuntCaptureSelection() ?? BattleHuntCaptureSelectionSnapshot.Empty;
+    internal RuntimeCommandResult CommandBattleSetHuntCaptureMode(EquipmentHuntCaptureMode mode) =>
+        RunRuntimeCommand(() => _runtime.CommandBattleSetHuntCaptureModeTyped(mode));
+    internal RuntimeCommandResult CommandBattleSetInsightTarget(StringName targetId) =>
+        RunRuntimeCommand(() => _runtime.CommandBattleSetInsightTargetTyped(targetId));
+
+    internal IReadOnlyList<BattlePredeterminedRollOption> GetPredeterminedRollOptions() =>
+        _runtime?.GetPredeterminedRollOptions()
+        ?? System.Array.Empty<BattlePredeterminedRollOption>();
+
+    internal IReadOnlyList<BattlePredeterminedRollAssignmentView>
+        GetPredeterminedRollAssignments(StringName targetUnitId) =>
+            _runtime?.GetPredeterminedRollAssignments(targetUnitId)
+            ?? System.Array.Empty<BattlePredeterminedRollAssignmentView>();
 
     internal BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection() =>
         _runtime?.GetSelectedEquipmentMeleeSelection()
@@ -607,6 +625,9 @@ internal sealed class WorldMapRuntimeProxy
     internal RuntimeCommandResult CommandBattleSetEquipmentSpellOption(bool enabled) =>
         RunRuntimeCommand(() => _runtime.CommandBattleSetEquipmentSpellOptionTyped(enabled));
 
+    internal RuntimeCommandResult CommandBattleSetPreparedSpellOption(bool enabled) =>
+        RunRuntimeCommand(() => _runtime.CommandBattleSetPreparedSpellOptionTyped(enabled));
+
     internal RuntimeCommandResult CommandBattleSetEquipmentDischarge(bool enabled) =>
         RunRuntimeCommand(() => _runtime.CommandBattleSetEquipmentDischargeTyped(enabled));
 
@@ -839,7 +860,10 @@ internal sealed class WorldMapRuntimeProxy
         return true;
     }
 
-    private bool IsPresentationBusy => _renderTarget?.IsBattlePresentationBusy == true;
+    internal bool IsBattlePresentationBusy =>
+        _renderTarget?.IsBattlePresentationBusy == true;
+
+    private bool IsPresentationBusy => IsBattlePresentationBusy;
 
     private static RuntimeCommandResult PresentationBusyError() =>
         RuntimeCommandResult.Failure("请等待动作播放完成。", RuntimeCommandCode.InvalidState);

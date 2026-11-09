@@ -30,6 +30,7 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
                 ).Import();
 
             AssertProductionJsonInventory(production);
+            AssertSpellModifierOmittedDefaults(production);
             AssertCanonicalRoundTrip(production);
             AssertPayloadKindAndSchemaCoverage();
             AssertIndependentSchemaAndDomainDiagnostics(productionJson);
@@ -102,15 +103,35 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
         );
     }
 
+    private void AssertSpellModifierOmittedDefaults(
+        ContentImportBatch<EquipmentAbilityContentPackImportModel> production
+    )
+    {
+        EquipmentSpellModifierImportModel modifier = production.Entries
+            .SelectMany(entry => entry.Import.bindings)
+            .SelectMany(binding => binding.spell_modifiers)
+            .Single(value => value.modifier_id == "flame_head_attack");
+        _test.Eq(
+            modifier.refund_trigger,
+            "damaged_enemies",
+            "omitted spell refund_trigger imports its runtime default"
+        );
+        _test.Eq(
+            modifier.refund_cap_kind,
+            "fixed_amount",
+            "omitted spell refund_cap_kind imports its runtime default"
+        );
+    }
+
     private void AssertPayloadKindAndSchemaCoverage()
     {
         _test.Eq(EquipmentAbilityPayloadKindCatalog.Conditions.Count, 3, "three condition kinds are closed");
-        _test.Eq(EquipmentAbilityPayloadKindCatalog.Actions.Count, 28, "28 executable action kinds remain after command summon landing");
+        _test.Eq(EquipmentAbilityPayloadKindCatalog.Actions.Count, 30, "30 executable action kinds include coordinated attacks and command support");
         _test.Eq(
             EquipmentAbilityPayloadKindCatalog.Conditions.Count
                 + EquipmentAbilityPayloadKindCatalog.Actions.Count,
-            31,
-            "schema covers 31 valid payload kinds after removing grant_skill"
+            33,
+            "schema covers 33 valid payload kinds including coordinated attacks and command support"
         );
 
         using var registry = new EquipmentAbilityContentRegistry();
@@ -119,7 +140,7 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
         IReadOnlyDictionary<StringName, EquipmentAbilityHandlerSpec> actionHandlers =
             registry.GetActionHandlerSpecsTyped();
         _test.Eq(conditionHandlers.Count, 3, "every condition kind has a runtime handler");
-        _test.Eq(actionHandlers.Count, 28, "every action kind has a runtime handler");
+        _test.Eq(actionHandlers.Count, 30, "every action kind has a runtime handler");
         _test.False(actionHandlers.ContainsKey("grant_skill"), "grant_skill is absent from runtime handlers");
 
         foreach ((string kind, EquipmentAbilityPayloadKindSpec spec) in EquipmentAbilityPayloadKindCatalog.Conditions)

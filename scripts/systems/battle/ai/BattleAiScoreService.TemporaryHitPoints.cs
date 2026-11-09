@@ -2,11 +2,12 @@ using System;
 
 public partial class BattleAiScoreService
 {
-    internal void PopulateEquipmentTemporaryHitPointMetrics(BattleAiScoreInput scoreInput)
+    internal void PopulateEquipmentTemporaryHitPointMetrics(BattleAiScoreInput scoreInput, IBattleAiScoreContext context = null)
     {
         if (scoreInput?.preview == null)
             return;
         int improvement = 0;
+        BattleEquipmentResourceActionView resource = ResolveBattleResourceAction(scoreInput, context);
         foreach (
             BattleEquipmentAbilityActionPreviewResult action
             in scoreInput.preview.EquipmentAbilityPreviewTyped.Actions
@@ -27,6 +28,10 @@ public partial class BattleAiScoreService
                     grant.ResultingAmount - grant.PreviousAmount,
                     0
                 );
+                if (resource != null)
+                    targetImprovement = Math.Min(targetImprovement,
+                        EstimateBattleResourceProtectionBudget(context, grant.TargetUnitId,
+                            Math.Max(grant.ExpiresTu - (context?.state?.timeline?.current_tu ?? 0), 0)));
                 improvement += targetImprovement;
                 if (targetImprovement <= 0 || grant.TargetUnitId == "")
                     continue;

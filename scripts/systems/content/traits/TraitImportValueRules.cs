@@ -83,6 +83,9 @@ internal static class TraitImportValueRules
     );
 
     private static readonly HashSet<string> MitigationTiers = Set("double", "half", "immune", "normal");
+    private static readonly HashSet<string> GrantedMovementTags = Set(
+        "climb", "water_walk", "water_pressure_adapted", "swim"
+    );
 
     internal static bool IsEffectType(string value) => EffectTypes.Contains(value ?? "");
     internal static bool IsTriggerType(string value) => TriggerTypes.Contains(value ?? "");
@@ -98,6 +101,7 @@ internal static class TraitImportValueRules
     internal static bool IsSaveTag(string value) => SaveTags.Contains(value ?? "");
     internal static bool IsDamageTag(string value) => DamageTags.Contains(value ?? "");
     internal static bool IsMitigationTier(string value) => MitigationTiers.Contains(value ?? "");
+    internal static bool IsGrantedMovementTag(string value) => GrantedMovementTags.Contains(value ?? "");
 
     internal static bool IsInstanceSource(string value) =>
         value == CharacterSource || value == EquipmentRollSource;

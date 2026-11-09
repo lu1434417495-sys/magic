@@ -386,6 +386,7 @@ public sealed partial class BattleRuntimeModule
         BattleEventBatch batch
     )
     {
+        if (active_unit?.CurrentSkillProgressionEligibility == SkillProgressionEligibility.Ineligible) return;
         if (skillId == "")
             return;
         _record_skill_success(active_unit, skillId);

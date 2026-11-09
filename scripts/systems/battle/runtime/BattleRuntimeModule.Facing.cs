@@ -28,8 +28,22 @@ public sealed partial class BattleRuntimeModule
         BattleUnitState unit = _state.GetUnit(_state.active_unit_id);
         if (unit == null || command.unit_id != unit.unit_id) return;
         if (!unit.IsAlive()) { _end_active_turn(batch); return; }
-        if (unit.GetCurrentAp() > 0 && !command.IsWait()) return;
+        if (unit.GetCurrentAp() > 0 && !command.IsWait() && !_state.BonusStepEndsActivation) return;
         if (_state.ModalStateKind != BattleModalStateKind.None) return;
+        ReconcileBonusStep();
+        if (_state.BonusStep != null)
+        {
+            _state.BonusStepEndRequestedByWait |= command.IsWait();
+            _state.BonusStepEndsActivation = true;
+            _state.PhaseKind = BattlePhaseKind.ChoosingBonusStep;
+            batch.phase_changed = true;
+            batch.AddChangedUnitId(unit.unit_id);
+            return;
+        }
+        bool explicitEndRequested = command.IsWait() || _state.BonusStepEndRequestedByWait;
+        _state.BonusStepEndsActivation = false;
+        _state.BonusStepEndRequestedByWait = false;
+        if (!explicitEndRequested && HasUsablePreparedMovement(unit)) return;
         if (unit.ControlModeKind == BattleUnitControlMode.Manual
             && !_skill_turn_resolver.IsFacingSelectionBlocked(unit)
             && !_skill_turn_resolver.IsTurnAiOverrideActive(unit))

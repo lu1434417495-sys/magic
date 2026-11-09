@@ -32,6 +32,7 @@ internal static class EquipmentAbilityPureContractValidator
     internal const string ConditionSubjectUnsupported = "equipment_ability.contract.condition.subject_unsupported";
     internal const string ConditionCompareUnsupported = "equipment_ability.contract.condition.compare_unsupported";
     internal const string ConditionParameterInvalid = "equipment_ability.contract.condition.parameter_invalid";
+    internal const string ConditionParameterUnsupported = "equipment_ability.contract.condition.parameter_unsupported";
     internal const string FactDomainUnsupported = "equipment_ability.contract.fact.domain_unsupported";
     internal const string FactSubjectUnsupported = "equipment_ability.contract.fact.subject_unsupported";
     internal const string FactValueTypeMismatch = "equipment_ability.contract.fact.value_type_mismatch";
@@ -552,6 +553,17 @@ internal static class EquipmentAbilityPureContractValidator
                     break;
                 case HasStatusConditionPayloadImportModel status when condition.kind == "has_status":
                     LeafSubject(status.subject, $"{pointer}/payload/subject", domain);
+                    // Only the reaction leaf matches the status against the binding that
+                    // applied it; granted availability tests presence and would ignore it.
+                    if (status.require_source_binding_match && domain != EquipmentAbilityConditionDomain.Reaction)
+                    {
+                        Add(
+                            ConditionParameterUnsupported,
+                            $"require_source_binding_match is not evaluated in the {domain} condition domain.",
+                            $"{pointer}/payload/require_source_binding_match",
+                            "true"
+                        );
+                    }
                     break;
                 case CompareFactConditionPayloadImportModel compare when condition.kind == "compare_fact":
                     Compare(compare, $"{pointer}/payload", domain, lanes);

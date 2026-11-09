@@ -191,7 +191,8 @@ internal interface IBattleGroundEffectRuntimePort
         CombatCastVariantDefinition castVariantDefinition,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
         BattleEventBatch batch,
-        BattleForcedMoveContext forcedMoveContext
+        BattleForcedMoveContext forcedMoveContext,
+        bool damageSaveFailed = false
     );
 
     void HandleUnitDefeatedByRuntimeEffect(

@@ -53,6 +53,31 @@ internal sealed partial class BattleSkillPreviewService
     {
         using BattleAiTraceSpan trace = new("preview:skill.orchestrator");
         _preview_skill_command_impl(active_unit, command, preview, skillEntry);
+        if (preview.allowed)
+        {
+            var huntState = Runtime?.GetStateForReadOnlyRules();
+            var huntSkill = Runtime?.GetSkillDefinition(command.skill_id);
+            preview.HuntDesignation = BattleEquipmentHuntPresentation.Preview(huntState, Runtime?.GetGridService(),
+                active_unit.UnsafeUnitForReadOnlyRules, huntState?.GetUnit(command.target_unit_id), command.skill_id,
+                huntSkill == null ? 0 : Runtime.GetEffectiveSkillResourceCosts(active_unit, huntSkill, battleStateOverride: huntState).ApCost);
+            if (preview.HuntDesignation is { } hunt)
+                preview.AddLogLine($"锁定该猎物 {hunt.DurationTu} TU，消耗 {hunt.ApCost} AP；标记不揭示隐藏信息。");
+            preview.EquipmentAuraActivation = Runtime?.CaptureEquipmentAuraActivationPreview(
+                active_unit.UnsafeUnitForReadOnlyRules, command, skillEntry);
+            if (preview.EquipmentAuraActivation is { } aura)
+            {
+                preview.AddLogLine($"领域在根命令结算后、来源仍有效时建立，持续 {aura.DurationTu} TU；以下为当前位置防护变化。");
+                foreach (var benefit in aura.Benefits)
+                {
+                    if (benefit.ActivatedReduction > benefit.PreviousReduction)
+                        preview.AddLogLine($"{benefit.TargetUnitId}：{benefit.DamageTag} 主直接段 DR {benefit.PreviousReduction}→{benefit.ActivatedReduction}。");
+                    if (benefit.ActivatedDamageAt100 < benefit.PreviousDamageAt100)
+                        preview.AddLogLine($"{benefit.TargetUnitId}：100 点 {benefit.DamageTag} 主直接段预计承受 {benefit.PreviousDamageAt100}→{benefit.ActivatedDamageAt100}（含既有抗性与固定减伤）。");
+                    if (benefit.ActivatedSaveBonus > benefit.PreviousSaveBonus)
+                        preview.AddLogLine($"{benefit.TargetUnitId}：{benefit.SaveTag} 光环豁免 +{benefit.PreviousSaveBonus}→+{benefit.ActivatedSaveBonus}。");
+                }
+            }
+        }
     }
 
     internal void _preview_skill_command_impl(
@@ -642,6 +667,17 @@ internal sealed partial class BattleSkillPreviewService
                 skillDefinition,
                 castVariantDefinition
             );
+            var pullPreview = BattlePullTowardSourceRules.BuildPreview(
+                RtState(), Runtime?.GetGridService(),
+                active_unit.UnsafeUnitForReadOnlyRules,
+                previewTargetUnits[0].UnsafeUnitForReadOnlyRules,
+                CollectUnitSkillEffectDefinitions(skillDefinition, castVariantDefinition, active_unit),
+                BuildPreviewSaveContext(skillDefinition.SkillId).WithForcedMoveRider());
+            if (pullPreview != null)
+            {
+                preview.SetForcedMovePreview(pullPreview);
+                preview.AddLogLine(pullPreview.SummaryText);
+            }
             AppendApproachAttackPreview(
                 preview,
                 active_unit,
@@ -664,41 +700,125 @@ internal sealed partial class BattleSkillPreviewService
             preview.ClearSaveBranchPreview();
             if (hasPreviewImpactTargets)
             {
-                using (new BattleAiTraceSpan("preview:unit_skill.hit_preview"))
+                BattleUnitReadView resolutionSource = active_unit;
+                IReadOnlyList<BattleUnitReadView> resolutionTargets = previewTargetUnits;
+                BattleState resolutionState = null;
+                bool incomingAttackStillLegal = true;
+                if (
+                    previewTargetUnits.Count == 1
+                    && Runtime?.GetSkillResolutionRules()
+                        ?.ShouldResolveUnitSkillAsFateAttack(
+                            active_unit,
+                            previewTargetUnits[0],
+                            skillDefinition,
+                            previewEffectDefinitions
+                        ) == true
+                )
                 {
-                    IReadOnlyList<BattleUnitReadView> hitPreviewTargets =
-                        BattleTargetSlotCostRules.UsesOrderedTargetSlots(
-                            skillDefinition
+                    BattleDetachedPreviewState detachedAttack =
+                        BattleDetachedPreviewState.Create(
+                            RtState(),
+                            active_unit.UnsafeUnitForReadOnlyRules,
+                            previewTargetUnits[0].UnsafeUnitForReadOnlyRules
+                        );
+                    BattleUnitState detachedSource = detachedAttack?.GetUnit(
+                        active_unit.UnitId
+                    );
+                    BattleUnitState detachedTarget = detachedAttack?.GetUnit(
+                        previewTargetUnits[0].UnitId
+                    );
+                    BattleDamagePreviewWorkingSet reactionWorkingSet =
+                        BattleDamagePreviewWorkingSet.FromDetachedState(
+                            detachedSource,
+                            detachedTarget,
+                            detachedAttack?.State
+                        );
+                    if (reactionWorkingSet != null)
+                    {
+                        DamageResolutionContext reactionContext =
+                            DamageResolutionContext.ForSkill(skillDefinition.SkillId)
+                                .WithBattleState(detachedAttack.State)
+                                .WithDamageOriginKind(
+                                    BattleDamageOriginKind.MainDirectEffect
+                                )
+                                .WithDetachedPreviewMode();
+                        incomingAttackStillLegal = Runtime
+                            ?.TryResolveIncomingAttackSpatialReactionPreview(
+                                reactionWorkingSet,
+                                skillDefinition,
+                                previewEffectDefinitions,
+                                reactionContext,
+                                line => preview.AddLogLine(line)
+                            ) != false;
+                        resolutionSource = new BattleUnitReadView(
+                            reactionWorkingSet.SourcePreview
+                        );
+                        resolutionTargets = new[]
+                        {
+                            new BattleUnitReadView(reactionWorkingSet.TargetPreview),
+                        };
+                        resolutionState = reactionWorkingSet.BattleState;
+                    }
+                }
+                if (!incomingAttackStillLegal)
+                {
+                    preview.hit_preview = new AttackPreviewData
+                    {
+                        SummaryText = "目标闪离后，本次攻击命中率为 0%。",
+                        HitRatePercent = 0,
+                        SuccessRatePercent = 0,
+                        BaseHitRatePercent = 0,
+                    };
+                    preview.SetDamagePreview(
+                        new BattleSkillDamagePreview(
+                            true,
+                            0,
+                            0,
+                            Array.Empty<BattleDamageEffectRange>()
                         )
-                        && previewTargetUnits.Count > 0
-                            ? new[] { previewTargetUnits[0] }
-                            : previewTargetUnits;
-                    preview.hit_preview = _build_unit_skill_hit_preview(
-                        active_unit,
-                        hitPreviewTargets,
-                        skillDefinition,
-                        castVariantDefinition
                     );
                 }
-                using (new BattleAiTraceSpan("preview:unit_skill.damage_preview"))
+                else
                 {
-                    preview.SetDamagePreview(
-                        BuildUnitSkillDamagePreviewTyped(
-                            active_unit,
+                    using (new BattleAiTraceSpan("preview:unit_skill.hit_preview"))
+                    {
+                        IReadOnlyList<BattleUnitReadView> hitPreviewTargets =
+                            BattleTargetSlotCostRules.UsesOrderedTargetSlots(
+                                skillDefinition
+                            )
+                            && resolutionTargets.Count > 0
+                                ? new[] { resolutionTargets[0] }
+                                : resolutionTargets;
+                        preview.hit_preview = _build_unit_skill_hit_preview(
+                            resolutionSource,
+                            hitPreviewTargets,
                             skillDefinition,
                             castVariantDefinition,
-                            windupQuote,
-                            previewTargetUnits.Count == 1 ? previewTargetUnits[0] : default
-                        )
-                    );
-                    preview.SetSaveBranchPreview(
-                        BuildUnitSkillSaveBranchPreview(
-                            active_unit,
-                            previewTargetUnits,
-                            skillDefinition,
-                            castVariantDefinition
-                        )
-                    );
+                            resolutionState
+                        );
+                    }
+                    using (new BattleAiTraceSpan("preview:unit_skill.damage_preview"))
+                    {
+                        preview.SetDamagePreview(
+                            BuildUnitSkillDamagePreviewTyped(
+                                resolutionSource,
+                                skillDefinition,
+                                castVariantDefinition,
+                                windupQuote,
+                                resolutionTargets.Count == 1
+                                    ? resolutionTargets[0]
+                                    : default
+                            )
+                        );
+                        preview.SetSaveBranchPreview(
+                            BuildUnitSkillSaveBranchPreview(
+                                resolutionSource,
+                                resolutionTargets,
+                                skillDefinition,
+                                castVariantDefinition
+                            )
+                        );
+                    }
                 }
             }
             preview.SetShieldPreview(
@@ -709,6 +829,7 @@ internal sealed partial class BattleSkillPreviewService
                     previewTargetUnitIds
                 )
             );
+            AppendHealingPreview(preview, active_unit, command, skillDefinition, previewEffectDefinitions, previewTargetUnitIds);
             preview.SetEquipmentDurabilityPreview(
                 BuildEquipmentDurabilityPreviewTyped(
                     active_unit,
@@ -1528,6 +1649,7 @@ internal sealed partial class BattleSkillPreviewService
         preview.allowed = allowed;
         if (preview.allowed)
         {
+            AppendHealingPreview(preview, active_unit, command, skillDefinition, previewUnitEffectDefinitions, preview.TargetUnitIdsTyped);
             AppendGroundWindPushPreview(
                 preview,
                 active_unit,
@@ -1535,6 +1657,14 @@ internal sealed partial class BattleSkillPreviewService
                 previewUnitEffectDefinitions,
                 validation.TargetCoords
             );
+            if (validation.TargetCoords.Count > 0)
+            {
+                var pullPreview = BattlePullTowardCoordRules.BuildPreview(
+                    RtState(), Runtime?.GetGridService(), active_unit.UnsafeUnitForReadOnlyRules,
+                    preview.TargetUnitIdsTyped, validation.TargetCoords[0], previewUnitEffectDefinitions,
+                    BuildPreviewSaveContext(skillDefinition.SkillId).WithForcedMoveRider());
+                if (pullPreview != null) preview.SetForcedMovePreview(pullPreview);
+            }
             preview.SetDamagePreview(
                 BattleDamagePreviewRangeService.BuildSkillDamagePreview(
                     active_unit,
@@ -2138,7 +2268,8 @@ internal sealed partial class BattleSkillPreviewService
                     activeUnit.UnitId,
                     existing,
                     statusId,
-                    sourceIdentity
+                    sourceIdentity,
+                    activeUnit.UnsafeUnitForReadOnlyRules.CurrentSkillProgressionEligibility
                 );
                 if (
                     semantic.StackingScope != BattleStatusStackingScope.SourceDefinition
@@ -2277,6 +2408,15 @@ internal sealed partial class BattleSkillPreviewService
             return null;
         }
 
+        BattleSaveBranchPreviewData predeterminedSavePreview =
+            BuildPredeterminedDamageSaveBranchPreview(
+                state,
+                sourceState,
+                targetState,
+                skillDefinition.SkillId,
+                effectDefinitions
+            );
+
         foreach (
             CombatEffectDefinition effectDefinition in
                 effectDefinitions ?? Array.Empty<CombatEffectDefinition>()
@@ -2326,8 +2466,10 @@ internal sealed partial class BattleSkillPreviewService
                 HitChanceBasisPoints = saveFailureBps,
                 FailureBranchText = $"全额伤害并随机施加：{outcomeText}",
                 SuccessBranchText = "半额伤害且不施加控制",
-                SummaryText =
-                    $"豁免成功 {FormatBasisPointPercent(weightedSaveSuccessBps)} · 失败：全伤 + 随机控制（{outcomeText}） · 成功：半伤、无控制",
+                SummaryText = PrefixPredeterminedSaveSummary(
+                    predeterminedSavePreview,
+                    $"豁免成功 {FormatBasisPointPercent(weightedSaveSuccessBps)} · 失败：全伤 + 随机控制（{outcomeText}） · 成功：半伤、无控制"
+                ),
                 ResidualValues = BuildWeightedStatusOutcomePreviewPayload(outcomes),
             };
         }
@@ -2335,7 +2477,7 @@ internal sealed partial class BattleSkillPreviewService
         var lookup = _targetValidationService.FindSingleExecuteEffect(effectDefinitions);
         if (lookup.Effect == null || !string.IsNullOrEmpty(lookup.ErrorMessage))
         {
-            return null;
+            return predeterminedSavePreview;
         }
 
         BattleExecutePlan plan = BattleExecutionRules.BuildExecutePlan(
@@ -2376,9 +2518,114 @@ internal sealed partial class BattleSkillPreviewService
             MaxHp = plan.MaxHp,
             FailureBranchText = "死亡律令",
             SuccessBranchText = successBranchText,
-            SummaryText = summaryText,
+            SummaryText = PrefixPredeterminedSaveSummary(
+                predeterminedSavePreview,
+                summaryText
+            ),
         };
     }
+
+    private BattleSaveBranchPreviewData BuildPredeterminedDamageSaveBranchPreview(
+        BattleState state,
+        BattleUnitState source,
+        BattleUnitState target,
+        StringName skillId,
+        IReadOnlyList<CombatEffectDefinition> effects
+    )
+    {
+        if (state == null || source == null || target == null || Runtime == null)
+            return null;
+        BattleSaveContext saveContext = BuildPreviewSaveContext(skillId).WithForcedMoveRider(
+            effects?.Any(effect =>
+                effect?.TriggerEventKind == CombatEffectTriggerEvent.DamageSaveFailed
+                && effect.EffectKind == BattleEffectKind.ForcedMove
+            ) == true
+        );
+        foreach (CombatEffectDefinition effect in effects ?? Array.Empty<CombatEffectDefinition>())
+        {
+            if (effect?.EffectKind != BattleEffectKind.Damage)
+                continue;
+            BattleSaveProbabilityResult probability =
+                BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
+                    source,
+                    target,
+                    effect,
+                    saveContext
+                );
+            BattleDamagePreviewSaveEstimate estimate = probability.HasSave
+                ? BattleDamagePreviewSaveEstimate.Create(
+                    hasSave: true,
+                    damageBeforeSave: 0,
+                    damageAfterSave: 0,
+                    damageAfterSaveEstimate: 0,
+                    damageAfterSaveWorst: 0,
+                    damageOnSaveFailure: 0,
+                    damageOnSaveSuccess: 0,
+                    savePartialOnSuccess: effect.SavePartialOnSuccess,
+                    saveSuccessProbabilityBasisPoints:
+                        probability.SuccessProbabilityBasisPoints,
+                    saveSuccessRatePercent:
+                        Mathf.RoundToInt(probability.SuccessProbabilityBasisPoints / 100.0f),
+                    saveFailureProbabilityBasisPoints:
+                        probability.FailureProbabilityBasisPoints,
+                    dc: probability.Dc,
+                    ability: probability.Ability.ToString(),
+                    saveTag: probability.SaveTag.ToString(),
+                    advantageState: probability.AdvantageState.ToString(),
+                    abilityValue: probability.AbilityValue,
+                    abilityModifier: probability.AbilityModifier,
+                    bonus: probability.Bonus,
+                    immune: probability.Immune,
+                    sources: probability.Sources,
+                    predeterminedNaturalRoll: probability.PredeterminedNaturalRoll
+                )
+                : null;
+            if (
+                estimate?.HasSave != true
+                || estimate.PredeterminedNaturalRoll <= 0
+            )
+            {
+                continue;
+            }
+
+            int totalBonus = estimate.AbilityModifier + estimate.Bonus;
+            int total = estimate.PredeterminedNaturalRoll + totalBonus;
+            string outcome = estimate.SaveSuccessProbabilityBasisPoints >= 10000
+                ? "成功"
+                : "失败";
+            string summary =
+                $"固定豁免：自然骰 {estimate.PredeterminedNaturalRoll}，加值 {FormatPredeterminedSaveBonus(totalBonus)}，总计 {total}，对抗 DC {estimate.Dc}（{outcome}）"
+                + (estimate.RerollLockedByPredetermined ? " · 重掷锁定" : "");
+            return new BattleSaveBranchPreviewData
+            {
+                Kind = "predetermined_save",
+                Branch = outcome == "成功" ? "save_success" : "save_failure",
+                SaveTag = estimate.SaveTag,
+                SaveAbility = estimate.Ability,
+                SaveDc = estimate.Dc,
+                SaveAdvantageState = estimate.AdvantageState,
+                SaveSuccessChanceBasisPoints = estimate.SaveSuccessProbabilityBasisPoints,
+                HitChanceBasisPoints = estimate.SaveFailureProbabilityBasisPoints,
+                FailureBranchText = outcome == "失败" ? "固定豁免失败" : "",
+                SuccessBranchText = outcome == "成功" ? "固定豁免成功" : "",
+                SummaryText = summary,
+            };
+        }
+        return null;
+    }
+
+    private static string PrefixPredeterminedSaveSummary(
+        BattleSaveBranchPreviewData predetermined,
+        string summary
+    ) =>
+        string.IsNullOrEmpty(predetermined?.SummaryText)
+            ? summary ?? ""
+            : string.IsNullOrEmpty(summary)
+                ? predetermined.SummaryText
+                : $"{predetermined.SummaryText} · {summary}";
+
+    private static string FormatPredeterminedSaveBonus(int bonus) =>
+        bonus >= 0 ? $"+{bonus}" : bonus.ToString();
 
     private static IReadOnlyDictionary<string, object> BuildWeightedStatusOutcomePreviewPayload(
         IReadOnlyList<BattleWeightedStatusOutcomePreviewData> outcomes

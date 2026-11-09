@@ -15,6 +15,11 @@ internal static class CombatEffectCategoryContentRules
     internal static readonly StringName ForceEffect = "force_effect";
     internal static readonly StringName Antimagic = "antimagic";
 
+    internal static bool IsKnownCategory(StringName value) => value == Spell || value == Projectile
+        || value == NonmagicalProjectile || value == MagicalProjectile || value == Poison
+        || value == Petrification || value == BreathWeapon || value == MentalAttack
+        || value == Psychic || value == ForceEffect || value == Antimagic;
+
     internal static IReadOnlyList<StringName> RequiredDeliveryCategories(
         bool isMageMagic,
         bool isDragonBreath

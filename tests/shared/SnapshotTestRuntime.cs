@@ -139,6 +139,19 @@ public sealed class SnapshotTestRuntime : IGameRuntimeSnapshotSource, IBattleHud
 
     public string GetBattleSkillCastBlockMessage(BattleUnitState activeUnit, StringName skillId) => "";
 
+    string IBattleHudContext.GetBattleSkillEntryCastBlockMessage(BattleUnitState activeUnit, BattleAvailableSkillEntry entry) =>
+        BattleRuntime?.GetBattleSkillEntryCastBlockMessage(activeUnit, entry) ?? "";
+
+    BattleEquipmentSpellCast IBattleHudContext.CaptureHudEquipmentSpellCast(BattleUnitState unit,
+        SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects, BattleAvailableSkillEntry entry) =>
+        BattleRuntime?.CaptureHudEquipmentSpellCast(unit, skill, effects, entry);
+
+    bool IBattleHudContext.CanDiscardTemporarySkill(StringName unitId, StringName grantId) =>
+        BattleRuntime?.CanDiscardTemporarySkill(unitId, grantId) == true;
+
+    bool IBattleHudContext.TryDiscardTemporarySkill(StringName unitId, StringName grantId) =>
+        BattleRuntime?.TryDiscardTemporarySkill(unitId, grantId) == true;
+
     public GearSetEvaluationSnapshot EvaluateUnitGearSets(BattleUnitState unit) =>
         unit == null
             ? GearSetEvaluationSnapshot.Empty

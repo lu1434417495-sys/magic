@@ -18,6 +18,7 @@ public static class BattleRangeService
         public BattleUnitState UnitState;
         public BattleUnitReadView UnitView;
         public bool HasUnitView;
+        public int? ExplicitSkillLevel;
         public int MovePointCapacity;
         public int WeaponAttackRange;
         public StringName WeaponProfileKind = EmptyStringName;
@@ -323,6 +324,14 @@ public static class BattleRangeService
     {
         return skillDefinition?.CombatProfile?.AllowsNaturalWeapon == true
             && UnitHasNaturalWeapon(unitInfo);
+    }
+
+    public static int GetEffectiveSkillRange(BattleUnitState unitState, SkillDefinition skillDefinition,
+        int skillLevel, ISkillCatalog skillCatalog = null)
+    {
+        var info = BuildUnitRangeInfo(unitState);
+        info.ExplicitSkillLevel = Math.Max(0, skillLevel);
+        return GetEffectiveSkillRange(info, skillDefinition, skillCatalog);
     }
 
     public static int GetEffectiveSkillRange(
@@ -785,6 +794,7 @@ public static class BattleRangeService
 
     private static int GetUnitSkillLevel(UnitRangeInfo unitInfo, StringName skillId)
     {
+        if (unitInfo?.ExplicitSkillLevel is int explicitLevel) return explicitLevel;
         if (unitInfo == null || IsEmpty(skillId))
         {
             return 0;

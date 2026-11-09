@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// Stage 0a baselines for docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md.
+// Stage 0a baselines for docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md.
 // They lock the current dispatch order, candidate snapshot, RNG ownership, phase return
 // values and per-chain gate sequence (once_scope / cooldown) before any runner refactor.
 // Cases marked B† record current behavior that stage 2/3 is expected to replace.

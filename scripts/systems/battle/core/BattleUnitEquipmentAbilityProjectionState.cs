@@ -489,6 +489,7 @@ internal sealed class BattleUnitEquipmentAbilityProjectionState
                     EquipmentDefId = source.EquipmentDefId,
                     SourceEquipmentInstanceId =
                         source.SourceEquipmentInstanceId,
+                    GearSetId = source.GearSetId,
                     SourceKind = source.SourceKind,
                     AbilityIds = source.AbilityIds == null
                         ? null

@@ -211,6 +211,7 @@ internal static class BattleAiMutationStableProjection
                 statusEffect.BuildSourceContributionSnapshotsPlain()
             )
         );
+        result.Set("healing_state", BattleAiMutationSnapshotModel.ReadStableTypedValue(statusEffect.BuildHealingSnapshotPlain()));
         return result;
     }
 
@@ -404,6 +405,8 @@ internal static class BattleAiMutationStableProjection
         result.Set("render_layers", StableValue.FromInteger(feature.render_layers));
         result.Set("blocks_move", StableValue.FromBool(feature.blocks_move));
         result.Set("blocks_occupancy", StableValue.FromBool(feature.blocks_occupancy));
+        result.Set("climbable", StableValue.FromBool(feature.climbable));
+        result.Set("phase_passable", StableValue.FromBool(feature.phase_passable));
         result.Set("blocks_los", StableValue.FromBool(feature.blocks_los));
         result.Set("interaction_kind", StableNullableStringName(feature.interaction_kind));
         result.Set("state_tag", StableNullableStringName(feature.state_tag));
@@ -707,6 +710,10 @@ internal static class BattleAiMutationStableProjection
                 StableNullableStringName(source.SourceEquipmentInstanceId)
             );
             entry.Set(
+                "gear_set_id",
+                StableNullableStringName(source.GearSetId)
+            );
+            entry.Set(
                 "source_kind",
                 StableValue.FromInteger((int)source.SourceKind)
             );
@@ -845,6 +852,8 @@ internal static class BattleAiMutationStableProjection
             );
             entry.Set("binding_id", StableNullableStringName(mark.BindingId));
             entry.Set("state_key", StableNullableStringName(mark.StateKey));
+            entry.Set("logical_group_id", StableValue.FromText(mark.LogicalGroupId));
+            entry.Set("expires_at_tu", StableValue.FromInteger(mark.ExpiresAtTu));
             entry.Set("stacks", StableValue.FromInteger(mark.Stacks));
             entry.Set(
                 "remaining_duration_tu",
@@ -889,6 +898,8 @@ internal static class BattleAiMutationStableProjection
             "weapon_physical_damage_tag",
             StableNullableStringName(projection.weapon_physical_damage_tag)
         );
+        result.Set("weapon_damage_nature", StableValue.FromText(DamageNatureContentRules.ToStringName(projection.weapon_damage_nature).ToString()));
+        result.Set("weapon_material", StableValue.FromText(WeaponMaterialContentRules.ToStringName(projection.weapon_material).ToString()));
         return result;
     }
 
@@ -1149,7 +1160,17 @@ internal static class BattleAiMutationStableProjection
         result.Set("equipment_melee_command_id", StableValue.FromInteger(transaction.EquipmentMeleeCommandId));
         result.Set("ambush_plan", transaction.AmbushPlan == null ? StableValue.Nil()
             : StableValue.FromMap(StableMap.FromTypedDictionary(transaction.AmbushPlan.ToPlainSnapshot())));
+        var huntPlans = new List<StableValue>();
+        foreach (BattleHuntRootPlan plan in transaction.HuntPlans)
+            huntPlans.Add(plan == null ? StableValue.Nil() : StableValue.FromText(plan.Signature()));
+        result.Set("hunt_plans", StableValue.FromArray(huntPlans));
+        var acceptedLevels = new StableMap();
+        foreach (var pair in transaction.HuntAcceptedCharacterLevels)
+            acceptedLevels.Set(pair.Key.ToString(), StableValue.FromInteger(pair.Value));
+        result.Set("hunt_accepted_character_levels", StableValue.FromMap(acceptedLevels));
         result.Set("equipment_spell_cast", transaction.EquipmentSpellCast == null ? StableValue.Nil() : StableValue.FromMap(StableMap.FromTypedDictionary(transaction.EquipmentSpellCast.ToPlainSnapshot())));
+        result.Set("temporary_skill_origin", transaction.TemporarySkillOrigin == null ? StableValue.Nil()
+            : StableValue.FromMap(StableMap.FromTypedDictionary(transaction.TemporarySkillOrigin.ToPlainSnapshot())));
         result.Set(
             "equipment_ranged_command_state",
             transaction.EquipmentRangedCommandState == null

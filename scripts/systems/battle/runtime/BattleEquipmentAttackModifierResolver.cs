@@ -137,8 +137,24 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 result
             );
         }
+        var huntGroups = new HashSet<string>(StringComparer.Ordinal);
+        if (context.battle_state != null)
+            foreach (var unit in context.battle_state.Units())
+                foreach (var hunt in BattleEquipmentHuntRules.GetActiveProfiles(context.battle_state, unit))
+                    huntGroups.Add(BattleEquipmentHuntRules.AttackGroup(hunt.Profile));
+        foreach (string group in huntGroups)
+        {
+            int huntBonus = BattleEquipmentHuntRules.AttackBonus(context.battle_state, _owner.GetBattleGridService(), attacker, target, context.attack_action, context.delivery_kind, group, !context.has_repeat_stage_spec || context.repeat_stage_spec.stage_index == 0);
+            if (huntBonus > 0) result.Add(new BattleAttackRollModifierSpec
+            { source_domain = "equipment_hunt", source_id = "hunt_focus", label = "猎物专注", modifier_delta = huntBonus, stack_key = group, stack_mode = "max", target_team_filter = "enemy", endpoint_mode = "target", footprint_mode = "any_cell", applies_to = "attack_roll" });
+        }
         CollectRangedModifierAttackRollBonus(context, attacker, result);
+        CollectPrecisionAttackRollBonus(context, attacker, target, result);
         CollectSpellAttackBonus(context, attacker, result);
+        int resourceAttackBonus = BattleEquipmentResourceRules.AttackBonus(context.battle_state, attacker);
+        if (resourceAttackBonus > 0) result.Add(new BattleAttackRollModifierSpec
+        { source_domain = "equipment_resource", source_id = "resource_form_attack", label = "过载", modifier_delta = resourceAttackBonus,
+            stack_key = "equipment_resource_form_attack", stack_mode = "max", target_team_filter = "enemy", endpoint_mode = "target", footprint_mode = "any_cell", applies_to = "attack_roll" });
         int defenseAttackBonus = BattleEquipmentDefenseRules.TimedAttackBonus(attacker, context.battle_state?.timeline?.current_tu ?? 0);
         if (defenseAttackBonus > 0) result.Add(new BattleAttackRollModifierSpec
         { source_domain = "equipment_defense", source_id = "defense_attack_bonus", label = "鼓舞与牺牲", modifier_delta = defenseAttackBonus, stack_key = "equipment_defense_attack", stack_mode = "max", target_team_filter = "enemy", endpoint_mode = "target", footprint_mode = "any_cell", applies_to = "attack_roll" });
@@ -181,7 +197,16 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 targetBindings
             )
         );
-        adjustment.AddArmorClassBonus(BattleEquipmentDefenseRules.ArmorClassBonus(context.battle_state, target, _owner.GetBattleGridService()));
+        adjustment.AddArmorClassBonus(BattleEquipmentDefenseRules.ArmorClassBonus(
+            context.battle_state,
+            target,
+            _owner.GetBattleGridService(),
+            context.delivery_kind
+        ));
+        adjustment.AddArmorClassBonus(BattleEquipmentHuntRules.ArmorClassBonus(context.battle_state, _owner.GetBattleGridService(), target, attacker));
+        adjustment.AddArmorClassPenalty(CollectCheckAuraArmorClassPenalty(context, target));
+        adjustment.AddArmorClassBonus(BattleEquipmentResourceRules.ArmorClassBonus(context.battle_state, target));
+        adjustment.AddArmorClassBonus(CollectCheckAuraArmorClassBonus(context, target));
         return adjustment;
     }
 
@@ -199,6 +224,9 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         {
             foreach (EquipmentRangedModifierDefinition modifier in active.Binding?.RangedModifiers ?? Array.Empty<EquipmentRangedModifierDefinition>())
             {
+                if (modifier == null || !BattleEquipmentHeightRules.HasMinimumHeightAdvantage(
+                    context.battle_state, attacker, ResolveContextTarget(context), modifier.MinimumHeightAdvantage))
+                    continue;
                 int candidate = Math.Max(modifier?.AttackRollBonus ?? 0, 0);
                 if (candidate > bonus)
                 {
@@ -881,6 +909,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             }
         }
         BattleEquipmentAmbushRules.Collect(context, result);
+        BattleEquipmentHuntRules.CollectBonusDamage(context, result);
         return result;
     }
 
@@ -1035,6 +1064,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 }
             }
         }
+        CollectCheckAuraDamageReductions(context, result);
         return result;
     }
 
@@ -1217,6 +1247,15 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             sourceUnit,
                             targetUnit
                         ) > aura.Radius
+                        || (aura.RequireLineOfSight
+                            && sourceUnit.unit_id != targetUnit.unit_id
+                            && !BattleEquipmentDefenseRules.InReach(
+                                state,
+                                _owner.GetBattleGridService(),
+                                sourceUnit,
+                                targetUnit,
+                                aura.Radius
+                            ))
                         || !seen.Add((sourceUnit.unit_id, binding.BindingId, aura.AuraId))
                     )
                     {

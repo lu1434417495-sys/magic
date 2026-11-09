@@ -22,6 +22,7 @@ public partial class run_battle_loot_settlement_regression : LifecycleTestSceneT
 
     private void Run()
     {
+        TestRitualForcedSettlementAndPersistenceRetry();
         TestSelectionCapacityDiscardAndReload();
         TestDefaultSettlementReturnsLeftUniqueAndRollsBackOnPersistFailure();
         RequestTestExit(_test.Finish("Battle loot settlement regression"));
@@ -176,6 +177,67 @@ public partial class run_battle_loot_settlement_regression : LifecycleTestSceneT
             gameSession.fail_payload_write = false;
             facade?.Dispose();
             CleanupSession(gameSession);
+        }
+    }
+
+    private void TestRitualForcedSettlementAndPersistenceRetry()
+    {
+        GameSession session = CreateTestSession();
+        if (session == null) return;
+        GameRuntimeFacade facade = null;
+        try
+        {
+            facade = new GameRuntimeFacade();
+            facade.Setup(session);
+            PartyState party = facade.GetPartyState();
+            var state = new BattleState { phase = "battle_ended", timeline = new BattleTimelineState() };
+            var hero = BattleTestFixture.BuildUnit("ritual_owner", "player", Vector2I.Zero);
+            hero.source_member_id = MainMemberId;
+            hero.attribute_snapshot.SetValue(AttributeService.HP_MAX, 100);
+            hero.SetCurrentHp(100);
+            hero.SetEquipmentView(party.GetMemberState(MainMemberId).equipment_state);
+            state.SetUnit(hero);
+            state.ally_unit_ids.Add(hero.unit_id);
+            state.SetPartyBackpackView(party.warehouse_state);
+            facade.PrepareBattleStart(new EncounterAnchorData { entity_id = "ritual_end_test", display_name = "仪式结算测试" });
+            facade.GetBattleRuntime().SetupStateForTests(state);
+            facade.SetRuntimeBattleState(state);
+            hero.EquipmentRitualState = new BattleEquipmentRitualState
+            {
+                Phase = BattleEquipmentRitualPhase.Active, Token = "ritual-end-test", ExpiresAtTu = 300,
+                FrozenSaveAbilityValue = 10, FrozenSaveAbilityModifier = 0, FrozenSaveBonus = 0,
+                Profile = new EquipmentRitualProfileDefinition
+                {
+                    OrdinaryAttackSkillId = "equipment_abyss_gazer_tentacle",
+                    EndSaveAbility = "constitution", EndSaveDc = 15, HpMaxPenalty = 10,
+                },
+            };
+            BattleResolutionResult result = BattleObjectiveTestFactory.CreateEliminationResolution("player");
+            result.battle_id = "ritual_finalization_retry";
+            // Seed 1 begins with a natural 6, so the real frozen Con DC15 end save fails.
+            TrueRandomSeedService.ConfigureDeterministicForTests(1);
+            session.fail_payload_write = true;
+            bool first = facade.FinalizeBattleResolution(result);
+            _test.False(first, "持久化失败应保留可重试的战后结算。");
+            _test.Eq(hero.EquipmentRitualState.Phase, BattleEquipmentRitualPhase.Settled,
+                "即使持久化失败，战斗结束也必须已经强制完成仪式结算。");
+            _test.Eq(hero.PersistentHpMaxPenalty, 10, "强制结束必须通过真实Con失败产生余痕。");
+            _test.Eq(hero.attribute_snapshot.GetValue(AttributeService.HP_MAX), 90, "仪式结束只扣一次生命上限。");
+            _test.Eq(facade.GetPartyState().GetMemberState(MainMemberId).progression.PersistentHpMaxPenalty, 0,
+                "持久化失败应回滚正式角色余痕写回。");
+            session.fail_payload_write = false;
+            bool retry = facade.FinalizeBattleResolution(result);
+            _test.True(retry, $"同一战后结算应能重试成功：{facade.GetStatusText()}");
+            _test.Eq(facade.GetPartyState().GetMemberState(MainMemberId).progression.PersistentHpMaxPenalty, 10,
+                "仪式强制settle必须先于正式writeback，重试应发布该余痕。");
+            _test.Eq(hero.attribute_snapshot.GetValue(AttributeService.HP_MAX), 90, "重试不能再次扣除生命上限。");
+        }
+        finally
+        {
+            TrueRandomSeedService.ClearDeterministicForTests();
+            if (session != null) session.fail_payload_write = false;
+            facade?.Dispose();
+            CleanupSession(session);
         }
     }
 

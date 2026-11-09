@@ -1,11 +1,16 @@
 using Godot;
+using System.Collections.Generic;
+using System.Linq;
 
 internal sealed class SkillCostTransaction
 {
+    internal List<BattleHuntRootPlan> HuntPlans { get; set; } = new();
+    internal Dictionary<StringName, int> HuntAcceptedCharacterLevels { get; set; } = new();
     internal StringName SkillId { get; set; } = "";
     internal int SkillLevel { get; set; } = 1;
     internal int ApCost { get; set; }
     internal BattleEquipmentSpellCast EquipmentSpellCast { get; set; }
+    internal BattleTemporarySkillCastOrigin TemporarySkillOrigin { get; set; }
     internal BattleEquipmentRangedCommandState EquipmentRangedCommandState { get; set; }
     internal long EquipmentMeleeCommandId { get; set; }
     internal BattleAmbushCommandPlan AmbushPlan { get; set; }
@@ -21,7 +26,10 @@ internal sealed class SkillCostTransaction
     {
         return new SkillCostTransaction
         {
+            HuntPlans = HuntPlans.Select(p => p.Clone()).ToList(),
+            HuntAcceptedCharacterLevels = new(HuntAcceptedCharacterLevels),
             EquipmentSpellCast = EquipmentSpellCast?.Clone(),
+            TemporarySkillOrigin = TemporarySkillOrigin,
             EquipmentRangedCommandState = EquipmentRangedCommandState?.Clone(),
             EquipmentMeleeCommandId = EquipmentMeleeCommandId,
             AmbushPlan = AmbushPlan?.Clone(),

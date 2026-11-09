@@ -348,12 +348,52 @@ size_flags_horizontal = 3
 text = "等待战斗数据"
 autowrap_mode = 3
 
-[node name="EquipmentSpellOptionToggle" type="CheckButton" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/SkillHeader"]
+[node name="EquipmentSpellOptions" type="VBoxContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/SkillHeader"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="EquipmentSpellOptionToggle" type="CheckButton" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/SkillHeader/EquipmentSpellOptions"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "燃烧戒指强化"
 tooltip_text = "当前技能没有可用的燃烧戒指强化。"
+
+[node name="PreparedSpellOptionToggle" type="CheckButton" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/SkillHeader/EquipmentSpellOptions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+text = "预习减耗"
+
+[node name="EquipmentInsightTarget" type="OptionButton" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "选择本次施放要消费洞见的目标。只影响该目标第一次符合条件的意志豁免；免疫不消耗洞见。"
+
+[node name="HuntCaptureRow" type="VBoxContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="HuntCaptureSummary" type="Label" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/HuntCaptureRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="HuntCaptureSelector" type="OptionButton" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/HuntCaptureRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+fit_to_longest_item = false
+clip_text = true
+tooltip_text = "只作用首阶段，落空不后移。"
 
 [node name="EquipmentRangedAugmentRow" type="VBoxContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout"]
 unique_name_in_owner = true
@@ -429,8 +469,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "蓄电 0 可用 · 0 待成熟"
-clip_text = true
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="EquipmentMeleeOptionButtons" type="HBoxContainer" parent="HudRoot/BottomPanel/BottomBand/SkillPanel/SkillLayout/EquipmentMeleeOptionRow"]
 layout_mode = 2

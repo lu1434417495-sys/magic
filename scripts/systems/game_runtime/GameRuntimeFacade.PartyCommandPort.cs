@@ -122,6 +122,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimePartyCommandPort
         if (!result.Success)
             return ToPartyEquipmentCommandResult(result);
 
+        _character_management?.ClampMemberVitalsToCurrentAttributes(memberId);
         _party_selected_member_id = memberId;
         string memberDisplayName = GetMemberDisplayNameInternal(memberId);
         string itemDisplayName = GetItemDisplayName(result.ItemId);
@@ -157,6 +158,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimePartyCommandPort
         if (!result.Success)
             return ToPartyEquipmentCommandResult(result);
 
+        _character_management?.ClampMemberVitalsToCurrentAttributes(memberId);
         _party_selected_member_id = memberId;
         string memberDisplayName = GetMemberDisplayNameInternal(memberId);
         string itemDisplayName = GetItemDisplayName(result.ItemId);

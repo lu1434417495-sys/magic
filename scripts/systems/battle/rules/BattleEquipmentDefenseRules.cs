@@ -34,7 +34,12 @@ internal static class BattleEquipmentDefenseRules
         unit?.EquipmentDefenseState.FormExpiresAtTu.TryGetValue(source.Key, out int expiry) == true
             && expiry > (state?.timeline?.current_tu ?? 0);
 
-    internal static int ArmorClassBonus(BattleState state, BattleUnitState unit, BattleGridService grid)
+    internal static int ArmorClassBonus(
+        BattleState state,
+        BattleUnitState unit,
+        BattleGridService grid,
+        BattleAttackDeliveryKind attackDeliveryKind = BattleAttackDeliveryKind.Unknown
+    )
     {
         var groups = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var source in ActiveSources(unit))
@@ -42,6 +47,9 @@ internal static class BattleEquipmentDefenseRules
             int bonus = 0;
             if (source.Profile is EquipmentStationaryDefenseDefinition stationary && unit.EquipmentDefenseState.Stationary)
                 bonus = stationary.ArmorClassBonus;
+            if (source.Profile is EquipmentRangedWeaponArmorClassDefenseDefinition rangedWeapon
+                && attackDeliveryKind == BattleAttackDeliveryKind.RangedWeapon)
+                bonus = rangedWeapon.ArmorClassBonus;
             if (source.Profile is EquipmentAdjacentArmorClassDefenseDefinition adjacent && state != null)
             {
                 string filter = adjacent.TeamFilter == EquipmentDefenseTeamFilterKind.Ally ? "ally" : "enemy";

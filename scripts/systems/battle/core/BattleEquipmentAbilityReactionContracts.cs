@@ -15,7 +15,9 @@ internal sealed class BattleEquipmentAbilityAfterHitContext
     public bool ApplyDamageDiceActions { get; init; } = true;
     public int ForcedRollValue { get; init; }
     public int WeaponHpDamage { get; init; }
+    public int ActualAttackHpDamage { get; init; }
     public BattleEventBatch Batch { get; init; }
+    public bool IsDetachedPreview { get; init; }
     public BattleSaveContext SaveContext { get; init; } = BattleSaveContext.Empty;
     // on_attack_hit 携带的 skill/effect origin provenance；旧 on_hit 调用方保持默认空值。
     public StringName SkillId { get; init; } = "";
@@ -37,6 +39,7 @@ internal sealed class BattleEquipmentAbilityAttackCheckContext
 
 internal sealed class BattleEquipmentAbilityBonusDamageDiceContext
 {
+    internal BattleAttackActionContext AttackAction { get; init; }
     public BattleUnitState SourceUnit { get; init; }
     public BattleUnitState TargetUnit { get; init; }
     public BattleState BattleState { get; init; }
@@ -57,6 +60,7 @@ internal sealed class BattleEquipmentAbilityDamageRollModeContext
 
 internal sealed class BattleEquipmentAbilityDamageReductionContext
 {
+    public BattleDamageOriginKind DamageOriginKind { get; init; }
     public BattleIncomingDamageConversionRollSnapshot IncomingConversionRollSnapshot { get; init; }
     public bool IsPreview { get; init; }
     public BattleUnitState SourceUnit { get; init; }
@@ -95,6 +99,7 @@ internal sealed class BattleEquipmentAbilityMitigationTierContext
 // provenance，不作为跨段去重键。
 internal sealed class BattleEquipmentAbilityDirectDamageContext
 {
+    internal BattleHuntSegmentPlan HuntPlan { get; init; }
     public bool IsPreview { get; init; }
     public BattleRootDamageCommandState DamageCommandState { get; init; }
     public BattleUnitState SourceUnit { get; init; }
@@ -120,6 +125,11 @@ internal sealed class BattleEquipmentAbilityDirectDamageContext
 
 internal sealed class BattleEquipmentAbilityDamageAppliedContext
 {
+    internal bool IncludesWeaponDamage { get; init; }
+    internal int TemporaryHpAbsorbed { get; init; }
+    internal bool IsTransferredDamage { get; init; }
+    internal bool IsSupplementalSegment { get; init; }
+    internal BattleHuntSegmentPlan HuntPlan { get; init; }
     public BattleAttackActionContext AttackAction { get; init; }
     public BattleDamageOriginKind DamageOriginKind { get; init; }
     public int OriginalTypeHpDamage { get; init; }
@@ -198,6 +208,7 @@ internal sealed class BattleEquipmentAbilityDamageReductionResult
     public StringName BindingId { get; init; } = "";
     public StringName ActionId { get; init; } = "";
     public int Amount { get; init; }
+    public bool PreservePositiveDamage { get; init; }
     public string Label { get; init; } = "";
 }
 

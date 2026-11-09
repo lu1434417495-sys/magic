@@ -4,6 +4,9 @@ using Godot;
 
 internal sealed class EnemyTemplateDefinition
 {
+    internal EnemyRegenerationDefinition Regeneration { get; init; }
+    internal DamageMitigationTierKind NonSilverPhysicalResistance { get; init; }
+    internal AuthoredMindReadFactsDefinition MindReadFacts { get; init; }
     internal sealed record EnemyWeaponDiceDefinition(int DiceCount, int DiceSides, int FlatBonus)
     {
         internal bool IsEmpty() => DiceCount <= 0 || DiceSides <= 0;
@@ -33,7 +36,9 @@ internal sealed class EnemyTemplateDefinition
                 source?.weapon_is_versatile ?? false,
                 source?.weapon_uses_two_hands ?? false,
                 source?.weapon_is_heavy ?? false,
-                source?.weapon_physical_damage_tag ?? ""
+                source?.weapon_physical_damage_tag ?? "",
+                source?.weapon_damage_nature ?? DamageNatureKind.Unknown,
+                source?.weapon_material ?? WeaponMaterialKind.Unspecified
             ) { }
 
         internal EnemyWeaponProjectionDefinition(
@@ -50,7 +55,9 @@ internal sealed class EnemyTemplateDefinition
             bool weaponIsVersatile,
             bool weaponUsesTwoHands,
             bool weaponIsHeavy,
-            StringName weaponPhysicalDamageTag
+            StringName weaponPhysicalDamageTag,
+            DamageNatureKind weaponDamageNature = DamageNatureKind.Unknown,
+            WeaponMaterialKind weaponMaterial = WeaponMaterialKind.Unspecified
         )
         {
             WeaponProfileKind = weaponProfileKind ?? "";
@@ -67,6 +74,10 @@ internal sealed class EnemyTemplateDefinition
             WeaponUsesTwoHands = weaponUsesTwoHands;
             WeaponIsHeavy = weaponIsHeavy;
             WeaponPhysicalDamageTag = weaponPhysicalDamageTag ?? "";
+            WeaponDamageNature = DamageNatureContentRules.IsValid(weaponDamageNature)
+                ? weaponDamageNature
+                : DamageNatureKind.Unknown;
+            WeaponMaterial = weaponMaterial;
         }
 
         internal StringName WeaponProfileKind { get; }
@@ -83,6 +94,8 @@ internal sealed class EnemyTemplateDefinition
         internal bool WeaponUsesTwoHands { get; }
         internal bool WeaponIsHeavy { get; }
         internal StringName WeaponPhysicalDamageTag { get; }
+        internal DamageNatureKind WeaponDamageNature { get; }
+        internal WeaponMaterialKind WeaponMaterial { get; }
 
         internal bool IsEmpty() => WeaponProfileKind == "";
 
@@ -102,6 +115,8 @@ internal sealed class EnemyTemplateDefinition
             weapon_uses_two_hands = WeaponUsesTwoHands,
             weapon_is_heavy = WeaponIsHeavy,
             weapon_physical_damage_tag = WeaponPhysicalDamageTag,
+            weapon_damage_nature = WeaponDamageNature,
+            weapon_material = WeaponMaterial,
         };
 
         private static EnemyWeaponDiceDefinition CopyDice(WeaponDice source) =>
@@ -242,3 +257,5 @@ internal sealed class EnemyTemplateDefinition
         GetSkillLevel(skillId, fallback);
 
 }
+
+internal sealed record EnemyRegenerationDefinition(int Amount, int TickIntervalTu);

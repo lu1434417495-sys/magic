@@ -97,6 +97,9 @@ internal static class BattleDamagePreviewProjection
         target["ability_modifier"] = estimate.AbilityModifier;
         target["bonus"] = estimate.Bonus;
         target["immune"] = estimate.Immune;
+        target["predetermined_natural_roll"] = estimate.PredeterminedNaturalRoll;
+        target["reroll_locked_by_predetermined"] =
+            estimate.RerollLockedByPredetermined;
         target["sources"] = WriteSaveSources(
             lease,
             estimate.Sources,
@@ -168,6 +171,9 @@ internal static class BattleDamagePreviewProjection
         target["incoming_budget_damage"] = preview.IncomingBudgetDamage;
         target["shield_absorbed"] = preview.ShieldAbsorbed;
         target["temporary_hp_absorbed"] = preview.TemporaryHpAbsorbed;
+        target["resource_transfer_kind"] = preview.ResourceTransferKind;
+        target["resource_drained"] = preview.ResourceDrained;
+        target["resource_restored"] = preview.ResourceRestored;
         target["shield_broken"] = preview.ShieldBroken;
         target["shield_hp_before"] = preview.ShieldHpBefore;
         target["shield_hp_after"] = preview.ShieldHpAfter;

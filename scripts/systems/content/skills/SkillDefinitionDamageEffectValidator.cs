@@ -729,6 +729,8 @@ internal sealed class SkillDefinitionDamageEffectValidator
             errors.Add(
                 $"Skill {skillId} jump effect in {contextLabel} must have jump_str_scale >= 0."
             );
+        if (effectDef.JumpMaxHeightDelta < 0)
+            errors.Add($"Skill {skillId} jump effect in {contextLabel} requires jump_max_height_delta >= 0.");
         if (effectDef.JumpRangeMultiplier < 1)
             errors.Add(
                 $"Skill {skillId} jump effect in {contextLabel} must have jump_range_multiplier >= 1."

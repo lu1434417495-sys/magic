@@ -7,7 +7,8 @@ public partial class BattleDamageResolver
 {
     private readonly record struct FixedMitigationComponent(
         int Value,
-        IReadOnlyList<MitigationSourceResult> Sources
+        IReadOnlyList<MitigationSourceResult> Sources,
+        int FloorLimitedValue = 0
     );
 
     private readonly record struct MitigationTierResolution(
@@ -58,6 +59,8 @@ public partial class BattleDamageResolver
             {
                 continue;
             }
+            if (BattleWeaponMaterialRules.Bypasses(statusEntry, damageTag, effectDefinition, damageContext))
+                continue;
             StringName mitigationTier = statusEntry.mitigation_tier;
             if (
                 ShouldBypassMitigationTier(
@@ -122,6 +125,18 @@ public partial class BattleDamageResolver
             mitigationBypassDamageTags,
             mitigationBypassTiers
         );
+        AppendVoidWalkerSpatialMitigationSource(
+            targetUnit,
+            sourceUnit,
+            damageTag,
+            battleState,
+            damageContext,
+            effectDefinition,
+            halfSources,
+            immuneSources,
+            mitigationBypassDamageTags,
+            mitigationBypassTiers
+        );
         if (immuneSources.Count > 0)
             return new MitigationTierResolution(MitigationTierImmune, immuneSources.ToArray())
             {
@@ -145,6 +160,93 @@ public partial class BattleDamageResolver
             MitigationTierNormal,
             Array.Empty<MitigationSourceResult>()
         );
+    }
+
+    private void AppendVoidWalkerSpatialMitigationSource(
+        BattleUnitState targetUnit,
+        BattleUnitState sourceUnit,
+        StringName damageTag,
+        BattleState battleState,
+        DamageResolutionContext damageContext,
+        CombatEffectDefinition effectDefinition,
+        List<MitigationSourceResult> halfSources,
+        List<MitigationSourceResult> immuneSources,
+        IReadOnlyList<StringName> mitigationBypassDamageTags,
+        IReadOnlyList<StringName> mitigationBypassTiers
+    )
+    {
+        if (targetUnit == null)
+            return;
+        int now = BattleObservationRules.Now(battleState);
+        if (
+            DamageTagContentRules.ToDamageTagKind(damageTag) == DamageTagKind.Force
+            && BattleEquipmentSpatialRules.ForceShelterActive(targetUnit, now)
+            && !ShouldBypassMitigationTier(
+                damageTag,
+                MitigationTierHalf,
+                mitigationBypassDamageTags,
+                mitigationBypassTiers
+            )
+        )
+        {
+            halfSources.Add(
+                BuildMitigationSource(
+                    "void_walker_force_shelter",
+                    "equipment_spatial_force_shelter",
+                    0,
+                    MitigationTierHalf
+                )
+            );
+        }
+        if (
+            damageContext?.DamageOriginKind != BattleDamageOriginKind.MainDirectEffect
+            || !DamageTagContentRules.IsPhysicalDamageTag(
+                DamageTagContentRules.ToDamageTagKind(damageTag)
+            )
+            || ResolveDamageNature(sourceUnit, effectDefinition, damageContext)
+                != DamageNatureKind.Nonmagical
+        )
+            return;
+
+        if (
+            BattleEquipmentSpatialRules.IsFormActive(targetUnit, now)
+            && !ShouldBypassMitigationTier(
+                damageTag,
+                MitigationTierImmune,
+                mitigationBypassDamageTags,
+                mitigationBypassTiers
+            )
+        )
+        {
+            immuneSources.Add(
+                BuildMitigationSource(
+                    "void_walker_form",
+                    "equipment_spatial_form",
+                    0,
+                    MitigationTierImmune
+                )
+            );
+            return;
+        }
+        if (
+            BattleEquipmentSpatialRules.IsPhaseActive(targetUnit, now)
+            && !ShouldBypassMitigationTier(
+                damageTag,
+                MitigationTierHalf,
+                mitigationBypassDamageTags,
+                mitigationBypassTiers
+            )
+        )
+        {
+            halfSources.Add(
+                BuildMitigationSource(
+                    "void_walker_phase",
+                    "equipment_spatial_phase",
+                    0,
+                    MitigationTierHalf
+                )
+            );
+        }
     }
 
     private void AppendEquipmentAbilityMitigationAuraSources(
@@ -525,16 +627,16 @@ public partial class BattleDamageResolver
         {
             return MinDamageFloor;
         }
-        int stanceReduction = Math.Max(mitigation?.StanceReduction ?? 0, 0);
-        if (stanceReduction <= 0)
+        int floorLimitedReduction = Math.Max(mitigation?.StanceReduction ?? 0, 0);
+        if (floorLimitedReduction <= 0)
         {
             return MinDamageFloor;
         }
-        int nonStanceMitigation = Math.Max(
-            (mitigation?.Total ?? 0) - stanceReduction,
+        int unrestrictedMitigation = Math.Max(
+            (mitigation?.Total ?? 0) - floorLimitedReduction,
             0
         );
-        return tierAdjustedDamage > nonStanceMitigation ? 1 : MinDamageFloor;
+        return tierAdjustedDamage > unrestrictedMitigation ? 1 : MinDamageFloor;
     }
 
     private FixedMitigationComponent ResolvePassiveReductionResult(BattleUnitState targetUnit)

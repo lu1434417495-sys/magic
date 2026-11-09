@@ -48,6 +48,11 @@ internal sealed partial class EquipmentAbilityBindingValidator
                 case EquipmentAdjacentArmorClassDefenseImportModel adjacent:
                     ValidateAdjacentArmorClass(adjacent, profilePath, errors);
                     break;
+                case EquipmentRangedWeaponArmorClassDefenseImportModel rangedWeapon:
+                    if (rangedWeapon.armor_class_bonus <= 0 || rangedWeapon.armor_class_bonus > 100)
+                        AddDefenseError(errors, "EQA_DEFENSE_RANGED_WEAPON_AC_INVALID", profilePath,
+                            "ranged weapon armor class requires armor_class_bonus 1..100");
+                    break;
                 case EquipmentStationaryDefenseImportModel stationary:
                     ValidateStationaryDefense(stationary, profilePath, errors);
                     break;

@@ -1115,11 +1115,34 @@ public partial class BattleAiScoreService
             BuildCombatEffectSignature(effectDefinitions),
             HashCode.Combine(
                 BuildUnitEffectSignature(sourceUnit),
-                BuildEquipmentSpellCastSignature(sourceUnit?.EquipmentSpellCast)
+                BuildEquipmentSpellCastSignature(sourceUnit?.EquipmentSpellCast),
+                BuildHuntEffectSignature(ContextState(context), sourceUnit)
             ),
             HashCode.Combine(BuildUnitEffectSignature(targetUnit),
                 targetUnit == null ? 0 : ResolveThreatReadyInTu(ContextState(context), targetUnit))
         );
+    }
+
+    private static int BuildHuntEffectSignature(BattleState state, BattleUnitState owner)
+    {
+        if (state == null || owner == null) return 0;
+        unchecked
+        {
+            int hash = 17;
+            foreach (BattleHuntProfileSource source in BattleEquipmentHuntRules.GetActiveProfiles(state, owner))
+            {
+                hash = hash * 31 + source.BindingId.GetHashCode();
+                hash = hash * 31 + source.SourceKey.GetHashCode();
+                hash = hash * 31 + source.Profile.GetHashCode();
+                var mark = BattleEquipmentHuntRules.GetActiveMark(state, owner, source.Profile.LogicalGroupId);
+                hash = hash * 31 + (mark?.TargetUnitId.GetHashCode() ?? 0);
+                hash = hash * 31 + (mark?.ExpiresAtTu ?? 0);
+                BattleHuntProgressView progress = BattleEquipmentHuntRules.GetProgress(state, owner, source.Profile.LogicalGroupId);
+                hash = hash * 31 + progress.Points;
+                hash = hash * 31 + progress.MarkEpoch.GetHashCode();
+            }
+            return hash;
+        }
     }
 
     private static int BuildCombatEffectSignature(
@@ -1163,6 +1186,12 @@ public partial class BattleAiScoreService
                 hash = hash * 31 + (effectDefinition?.HealToHpPercentFloor ?? 0);
                 hash = hash * 31 + (effectDefinition?.HealMissingHpPercent ?? 0);
                 hash = hash * 31 + (effectDefinition?.HealMaxHpPercent ?? 0);
+                hash = hash * 31 + (effectDefinition?.HealWillpowerModifierCoefficient ?? 0);
+                hash = hash * 31 + (effectDefinition?.HealFatalDeadOnly == true ? 1 : 0);
+                hash = hash * 31 + (effectDefinition?.CleanseMaxStatusKinds ?? 0);
+                hash = hash * 31 + (effectDefinition?.CleanseExactStatusIds == true ? 1 : 0);
+                hash = hash * 31 + BuildStringNameListSignature(effectDefinition?.CleanseAllowedStatusIds);
+                hash = hash * 31 + BuildStringNameListSignature(effectDefinition?.RequiredTargetCreatureTypeTags);
                 hash = hash * 31 + (effectDefinition?.MaxAffectedTargets ?? 0);
                 hash = hash * 31 + (effectDefinition?.ExcludeSource == true ? 1 : 0);
                 hash = hash * 31 + ProgressionDataUtils.to_string_name(
@@ -1174,6 +1203,9 @@ public partial class BattleAiScoreService
                 hash = hash * 31 + (effectDefinition?.DamageRatioPercent ?? 0);
                 hash = hash * 31 + (effectDefinition?.HeightDelta ?? 0);
                 hash = hash * 31 + (effectDefinition?.SaveDc ?? 0);
+                hash = hash * 31 + (effectDefinition?.SaveDcLevel11 ?? 0);
+                hash = hash * 31 + (effectDefinition?.SaveDcLevel17 ?? 0);
+                hash = hash * 31 + (effectDefinition?.SaveDcMode.GetHashCode() ?? 0);
                 hash = hash * 31 + (effectDefinition?.SaveDcBonus ?? 0);
                 hash = hash * 31 + (effectDefinition?.SavePartialOnSuccess == true ? 1 : 0);
                 hash = hash * 31 + BuildStringNameListSignature(effectDefinition?.EffectTags);
@@ -1197,6 +1229,7 @@ public partial class BattleAiScoreService
             hash = hash * 31 + ProgressionDataUtils.to_string_name(unitState.unit_id).GetHashCode();
             hash = hash * 31 + unitState.GetAnchorCoord().GetHashCode();
             hash = hash * 31 + (int)unitState.Facing;
+            hash = hash * 31 + unitState.CharacterLevel;
             hash = hash * 31 + unitState.GetCurrentHp();
             hash = hash * 31 + unitState.GetShieldStateTyped().CurrentHp;
             hash = hash * 31 + unitState.GetCurrentStamina();
@@ -1258,6 +1291,8 @@ public partial class BattleAiScoreService
             hash = hash * 31 + (cast.IsSpell ? 1 : 0);
             hash = hash * 31 + (cast.IsDirectSpell ? 1 : 0);
             hash = hash * 31 + cast.OptionalModifierId.GetHashCode();
+            hash = hash * 31 + cast.PreparedModifierId.GetHashCode();
+            hash = hash * 31 + cast.PreparedBaseMpCost;
             hash = hash * 31 + BuildStringNameArraySignature(cast.DirectTags);
             hash = hash * 31 + BuildStringNameArraySignature(cast.ReadySources);
             hash = hash * 31 + BuildStringNameArraySignature(cast.BonusTargets);
@@ -1278,6 +1313,7 @@ public partial class BattleAiScoreService
                 hash = hash * 31 + (modifier?.OptionalDamageDiceCount ?? 0);
                 hash = hash * 31 + (modifier?.OptionalDamageDiceSides ?? 0);
                 hash = hash * 31 + (modifier?.IgnoreHalfResistance == true ? 1 : 0);
+                hash = hash * 31 + (modifier?.PreparedMpCostReductionPercent ?? 0);
             }
             return hash;
         }
@@ -1451,7 +1487,8 @@ public partial class BattleAiScoreService
                         effectDefinition,
                         BuildAiSaveContext(
                             ContextState(context),
-                            ResolveSkillId(skillDefinition)
+                            ResolveSkillId(skillDefinition),
+                            sourceUnit
                         )
                     ).FailureProbabilityBasisPoints > 0
                     && WouldAddSourceScopedStatusContribution(
@@ -1499,11 +1536,22 @@ public partial class BattleAiScoreService
             else if (effectKind == BattleEffectKind.Heal)
             {
                 metrics.IsEmpty = false;
-                metrics.Healing += EstimateRecoveryAmount(
-                    effectDefinition,
-                    sourceUnit,
-                    targetUnit
-                ) * hitCount;
+                metrics.Healing += BattleHealingRules.ResolveEffectiveDirectHealing(sourceUnit, targetUnit,
+                    EstimateRecoveryAmount(effectDefinition, sourceUnit, targetUnit)) * hitCount;
+            }
+            else if (effectKind == BattleEffectKind.HealFatal && effectDefinition.HealFatalDeadOnly)
+            {
+                if (BattleRevivalRules.CanRevive(ContextState(context), targetUnit))
+                {
+                    metrics.IsEmpty = false;
+                    metrics.Healing += 1;
+                }
+            }
+            else if (effectKind == BattleEffectKind.CleanseHarmful)
+            {
+                int cleansed = BattleHealingRules.SelectCleanseStatuses(targetUnit, effectDefinition).Count;
+                metrics.IsEmpty &= cleansed == 0;
+                metrics.BeneficialControlCount += cleansed;
             }
             else if (
                 effectKind == BattleEffectKind.Status
@@ -1578,7 +1626,8 @@ public partial class BattleAiScoreService
                             effectDefinition,
                             BuildAiSaveContext(
                                 ContextState(context),
-                                ResolveSkillId(skillDefinition)
+                                ResolveSkillId(skillDefinition),
+                                sourceUnit
                             )
                         );
                     if (saveProbability.HasSave)
@@ -1766,7 +1815,8 @@ public partial class BattleAiScoreService
                         damageEffect,
                         BuildAiSaveContext(
                             ContextState(context),
-                            ResolveSkillId(skillDefinition)
+                            ResolveSkillId(skillDefinition),
+                            sourceUnit
                         )
                     );
                     if (probability.HasSave)
@@ -1783,7 +1833,8 @@ public partial class BattleAiScoreService
                         damageEffect,
                         BuildAiSaveContext(
                             ContextState(context),
-                            ResolveSkillId(skillDefinition)
+                            ResolveSkillId(skillDefinition),
+                            sourceUnit
                         )
                     );
                 if (!controlProbability.HasSave)
@@ -1832,7 +1883,8 @@ public partial class BattleAiScoreService
             effectDefinition,
             sourceUnit?.unit_id ?? new StringName(""),
             existingStatus,
-            statusId
+            statusId,
+            progressionEligibility: sourceUnit?.CurrentSkillProgressionEligibility ?? SkillProgressionEligibility.Eligible
         );
         if (mergedStatus == null)
         {
@@ -1896,7 +1948,8 @@ public partial class BattleAiScoreService
             sourceUnit.unit_id,
             existingStatus,
             statusId,
-            sourceIdentity
+            sourceIdentity,
+            sourceUnit.CurrentSkillProgressionEligibility
         );
         BattleStatusSourceContributionState after =
             mergedStatus?.GetSourceContributionTyped(sourceIdentity);
@@ -2114,7 +2167,7 @@ public partial class BattleAiScoreService
         }
 
         StringName skillId = ResolveSkillId(skillDefinition);
-        BattleSaveContext saveContext = BuildAiSaveContext(battleState, skillId);
+        BattleSaveContext saveContext = BuildAiSaveContext(battleState, skillId, sourceUnit);
         BattleGradedSaveGradeDistribution distribution =
             PhantasmalKillExecutionRules.EstimateGradeDistribution(
                 sourceUnit,
@@ -2230,7 +2283,7 @@ public partial class BattleAiScoreService
                 sourceUnit,
                 targetUnit,
                 effectDefinition,
-                BuildAiSaveContext(battleState, skillId)
+                BuildAiSaveContext(battleState, skillId, sourceUnit)
             );
         if (!probability.HasSave)
         {
@@ -2316,13 +2369,8 @@ public partial class BattleAiScoreService
                 effectDefinition.HealMissingHpPercent
             );
         }
-        if (effectDefinition.HealMaxHpPercent > 0)
-        {
-            return BattleCombatEffectTargetRules.ResolveHealMaxHpPercentAmount(
-                targetUnit,
-                effectDefinition.HealMaxHpPercent
-            );
-        }
+        if (effectDefinition.HealMaxHpPercent > 0 || effectDefinition.HealWillpowerModifierCoefficient > 0)
+            return BattleHealingRules.ResolveScaledHealing(sourceUnit, targetUnit, effectDefinition);
         if (HasAttributeScaledDiceConfig(effectDefinition))
         {
             int diceCount = Math.Max(effectDefinition.DiceCount, 1);
@@ -2433,7 +2481,8 @@ public partial class BattleAiScoreService
                 sourceUnit,
                 targetUnit,
                 targetFilter,
-                default
+                new BattleTargetTeamRules.TargetFilterOptions(
+                    AllowDeadTargets: BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(effectDefinition))
             )
             && BattleEffectTargetRequirementRules.IsSatisfied(
                 effectDefinition,

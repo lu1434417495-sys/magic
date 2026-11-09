@@ -1026,6 +1026,38 @@ internal sealed class SkillDefinitionCombatProfileValidator
             skillDef,
             combatProfile
         );
+        AppendDamageSaveFollowUpValidationErrors(errors, skillId, skillDef, combatProfile);
+    }
+
+    private static void AppendDamageSaveFollowUpValidationErrors(
+        Godot.Collections.Array<string> errors, StringName skillId,
+        SkillDefinition skill, CombatSkillDefinition profile)
+    {
+        bool IsFollowUp(CombatEffectDefinition effect) =>
+            effect?.TriggerEventKind == CombatEffectTriggerEvent.DamageSaveFailed;
+        if (profile.PassiveEffectDefinitions.Any(IsFollowUp)
+            || profile.CastVariants.Any(v => v.EffectDefinitions.Any(IsFollowUp)))
+            errors.Add($"Skill {skillId} damage_save_failed must be a root active effect.");
+        var followUps = profile.EffectDefinitions.Where(IsFollowUp).ToArray();
+        if (followUps.Length == 0) return;
+        var damage = profile.EffectDefinitions.Where(e => e.EffectKind == BattleEffectKind.Damage).ToArray();
+        bool groundPull = profile.TargetMode == "ground"
+            && followUps.All(e => e.ForcedMoveModeKind == BattleForcedMoveMode.PullTowardCoord);
+        if ((!groundPull && (profile.TargetMode != "unit" || profile.TargetSelectionMode != "single_unit"))
+            || profile.TargetTeamFilter != "enemy" || profile.AttackResolutionMode != "direct_effect"
+            || profile.SpecialResolutionProfileId != "" || profile.Windup != null
+            || skill?.ContingencyAutomationProfile?.CanBeStoredInContingency == true)
+            errors.Add($"Skill {skillId} damage_save_failed requires an ordinary single enemy direct-effect skill.");
+        if (followUps.Length != 1 || profile.EffectDefinitions.Count != 2
+            || damage.Length != 1 || damage[0].SaveAbility == ""
+            || damage[0].SaveDc <= 0 && damage[0].SaveDcModeKind != BattleSaveDcMode.CasterSpell)
+            errors.Add($"Skill {skillId} damage_save_failed requires exactly one damage save and one follow-up effect.");
+        foreach (var followUp in followUps)
+            if (followUp.EffectKind != BattleEffectKind.ForcedMove
+                || followUp.ForcedMoveModeKind is not (BattleForcedMoveMode.PullTowardSource or BattleForcedMoveMode.PullTowardCoord or BattleForcedMoveMode.Knockback)
+                || followUp.ForcedMoveDistance <= 0 || followUp.SaveDc != 0 || followUp.SaveAbility != ""
+                || followUp.SaveDcModeKind == BattleSaveDcMode.CasterSpell)
+                errors.Add($"Skill {skillId} damage_save_failed requires a forced push/pull without a second save.");
     }
 
     private static void AppendDirectionalPiercingValidationErrors(
@@ -1844,6 +1876,9 @@ internal sealed class SkillDefinitionCombatProfileValidator
             return;
         }
         BattleEffectKind effectKind = effectDef.EffectKind;
+        if (effectDef.JumpMaxHeightDelta < 0 || (effectDef.JumpMaxHeightDelta != 0
+            && (effectKind != BattleEffectKind.ForcedMove || effectDef.ForcedMoveModeKind != BattleForcedMoveMode.Jump)))
+            errors.Add($"Skill {skillId} effect {contextLabel} jump_max_height_delta must be nonnegative and belongs only to jump.");
         SkillAccuracyModifierDefinitionValidationRules.AppendValidationErrors(errors, skillId, effectDef, contextLabel);
         if (effectDef.IncomingAttackRollDisadvantage
             && (effectKind is not BattleEffectKind.Status and not BattleEffectKind.ApplyStatus
@@ -1897,8 +1932,8 @@ internal sealed class SkillDefinitionCombatProfileValidator
             );
         if (
             effectDef.MaxAffectedTargets > 0
-            && effectDef.TargetOrderKind
-                != CombatEffectTargetOrder.LowestHpPercentThenUnitId
+            && effectDef.TargetOrderKind is not (CombatEffectTargetOrder.LowestHpPercentThenUnitId
+                or CombatEffectTargetOrder.FrightenedThenLowestHpPercentThenUnitId)
         )
             errors.Add(
                 $"Skill {skillId} effect {contextLabel} max_affected_targets requires target_order lowest_hp_percent_then_unit_id."
@@ -1955,6 +1990,26 @@ internal sealed class SkillDefinitionCombatProfileValidator
             errors.Add(
                 $"Skill {skillId} effect {contextLabel} heal_missing_hp_percent is only supported on heal effects."
             );
+        AppendUniqueStringNameArrayValidationErrors(errors, skillId,
+            $"{contextLabel}.cleanse_allowed_status_ids", effectDef.CleanseAllowedStatusIds);
+        AppendUniqueStringNameArrayValidationErrors(errors, skillId,
+            $"{contextLabel}.required_target_creature_type_tags", effectDef.RequiredTargetCreatureTypeTags);
+        if (effectDef.RequiredTargetCreatureTypeTag != "" && effectDef.RequiredTargetCreatureTypeTags.Count > 0)
+            errors.Add($"Skill {skillId} effect {contextLabel} must use singular or plural creature requirement, not both.");
+        if (effectDef.HealWillpowerModifierCoefficient < 0 || effectDef.HealWillpowerModifierCoefficient > 100
+            || (effectDef.HealWillpowerModifierCoefficient > 0 && (effectKind != BattleEffectKind.Heal
+                || effectDef.HealMaxHpPercent <= 0 || effectDef.HealMissingHpPercent != 0 || effectDef.HealToHpPercentFloor != 0)))
+            errors.Add($"Skill {skillId} effect {contextLabel} heal_willpower_modifier_coefficient requires max-HP heal and a coefficient from 0 to 100.");
+        if (effectDef.CleanseExactStatusIds && (effectKind != BattleEffectKind.CleanseHarmful
+            || effectDef.CleanseAllowedStatusIds.Count == 0 || effectDef.CleanseMaxStatusKinds != 0))
+            errors.Add($"Skill {skillId} effect {contextLabel} cleanse_exact_status_ids requires cleanse_harmful, explicit ids and no kind limit.");
+        if (effectDef.CleanseMaxStatusKinds < 0
+            || ((effectDef.CleanseAllowedStatusIds.Count > 0 || effectDef.CleanseMaxStatusKinds > 0) && effectKind != BattleEffectKind.CleanseHarmful))
+            errors.Add($"Skill {skillId} effect {contextLabel} cleanse selector requires cleanse_harmful and nonnegative limit.");
+        if (effectDef.MovePointCapacityDelta != 0 && effectKind is not (BattleEffectKind.Status or BattleEffectKind.ApplyStatus))
+            errors.Add($"Skill {skillId} effect {contextLabel} move_point_capacity_delta requires a status effect.");
+        if (effectDef.HealFatalDeadOnly && effectKind != BattleEffectKind.HealFatal)
+            errors.Add($"Skill {skillId} effect {contextLabel} heal_fatal_dead_only requires heal_fatal.");
         if (effectDef.HealMaxHpPercent < 0 || effectDef.HealMaxHpPercent > 100)
             errors.Add(
                 $"Skill {skillId} effect {contextLabel} heal_max_hp_percent must be between 0 and 100."
@@ -1987,6 +2042,8 @@ internal sealed class SkillDefinitionCombatProfileValidator
             errors.Add(
                 $"Skill {skillId} effect {contextLabel} dispel_required_save_tag is only supported on dispel_magic effects."
             );
+        if (effectDef.DispelRequiredStatusId != "" && effectKind != BattleEffectKind.DispelMagic)
+            errors.Add($"Skill {skillId} effect {contextLabel} dispel_required_status_id is only supported on dispel_magic effects.");
         if (
             effectDef.AdditionalStatusApplications.Count > 0
             && effectKind is not (BattleEffectKind.Status or BattleEffectKind.ApplyStatus)
@@ -2165,9 +2222,16 @@ internal sealed class SkillDefinitionCombatProfileValidator
             || effectDef.StatusReapplicationPolicy != CombatStatusReapplicationPolicy.Refresh
             || effectDef.BreakOnPositiveDamage
             || ProgressionDataUtils.to_string_name(effectDef.OnRemovedStatusId) != ""
+            || effectDef.OnRemovedStatusDurationTu != 0
+            || effectDef.OnRemovedStatusNaturalExpireOnly
             || (effectDef.OnRemovedStatusSaveImmunityTags?.Count ?? 0) > 0
             || effectDef.OnRemovedStatusUndispellable
-            || effectDef.OnRemovedStatusConsumeAfterNormalTurn;
+            || effectDef.OnRemovedStatusConsumeAfterNormalTurn
+            || effectDef.ForcedWeaponConfusion
+            || effectDef.ForcedWeaponConfusionActivationDamageDiceCount != 0
+            || effectDef.ForcedWeaponConfusionActivationDamageDiceSides != 0
+            || effectDef.ForcedWeaponConfusionActivationDamageMaxTriggers != 0
+            || (effectDef.GrantsNonlethalDefeatEligibility && !attachedDamageControl);
         bool isStatusEffect =
             effectKind == BattleEffectKind.Status
             || effectKind == BattleEffectKind.ApplyStatus;
@@ -2215,12 +2279,33 @@ internal sealed class SkillDefinitionCombatProfileValidator
             );
             bool hasOnRemovedStatusConfiguration =
                 onRemovedStatusId != ""
+                || effectDef.OnRemovedStatusDurationTu != 0
+                || effectDef.OnRemovedStatusNaturalExpireOnly
                 || (effectDef.OnRemovedStatusSaveImmunityTags?.Count ?? 0) > 0
                 || effectDef.OnRemovedStatusUndispellable
                 || effectDef.OnRemovedStatusConsumeAfterNormalTurn;
             if (hasOnRemovedStatusConfiguration && onRemovedStatusId == "")
                 errors.Add(
                     $"Skill {skillId} status effect in {contextLabel} on-removed status configuration requires on_removed_status_id."
+                );
+            if (
+                effectDef.OnRemovedStatusDurationTu < 0
+                || (
+                    effectDef.OnRemovedStatusDurationTu > 0
+                    && !SkillDefinitionValidationRules.IsValidTuValue(
+                        effectDef.OnRemovedStatusDurationTu
+                    )
+                )
+            )
+                errors.Add(
+                    $"Skill {skillId} status effect in {contextLabel} on_removed_status_duration_tu must be zero or a positive TU value."
+                );
+            if (
+                effectDef.OnRemovedStatusNaturalExpireOnly
+                && effectDef.DurationTu <= 0
+            )
+                errors.Add(
+                    $"Skill {skillId} status effect in {contextLabel} on_removed_status_natural_expire_only requires positive duration_tu."
                 );
             if (
                 onRemovedStatusId != ""
@@ -2247,6 +2332,25 @@ internal sealed class SkillDefinitionCombatProfileValidator
                         $"Skill {skillId} status effect in {contextLabel} on_removed_status_save_immunity_tags contains unsupported save tag {saveImmunityTag}."
                     );
             }
+            bool hasForcedWeaponConfusionDamage =
+                effectDef.ForcedWeaponConfusionActivationDamageDiceCount != 0
+                || effectDef.ForcedWeaponConfusionActivationDamageDiceSides != 0
+                || effectDef.ForcedWeaponConfusionActivationDamageMaxTriggers != 0;
+            if (hasForcedWeaponConfusionDamage && !effectDef.ForcedWeaponConfusion)
+                errors.Add(
+                    $"Skill {skillId} status effect in {contextLabel} forced weapon confusion damage fields require forced_weapon_confusion=true."
+                );
+            if (
+                effectDef.ForcedWeaponConfusion && hasForcedWeaponConfusionDamage
+                && (
+                    effectDef.ForcedWeaponConfusionActivationDamageDiceCount <= 0
+                    || effectDef.ForcedWeaponConfusionActivationDamageDiceSides <= 0
+                    || effectDef.ForcedWeaponConfusionActivationDamageMaxTriggers <= 0
+                )
+            )
+                errors.Add(
+                    $"Skill {skillId} status effect in {contextLabel} forced_weapon_confusion requires positive activation damage dice and max triggers."
+                );
             bool hasSourceBoundWeaponBonusDice =
                 effectDef.SourceBoundWeaponBonusDamageDiceCount > 0
                 || effectDef.SourceBoundWeaponBonusDamageDiceSides > 0
@@ -2835,6 +2939,10 @@ internal sealed class SkillDefinitionCombatProfileValidator
             errors.Add(
                 $"Skill {skillId} effect {contextLabel} uses unsupported save_dc_mode {effectDef.SaveDcMode}."
             );
+        if (saveDcMode == BattleSaveDcMode.CharacterLevel
+            ? saveDc <= 0 || effectDef.SaveDcLevel11 <= 0 || effectDef.SaveDcLevel17 <= 0
+            : effectDef.SaveDcLevel11 != 0 || effectDef.SaveDcLevel17 != 0)
+            errors.Add($"Skill {skillId} effect {contextLabel} has invalid character-level save DC ladder.");
         if (saveDc < 0)
             errors.Add($"Skill {skillId} effect {contextLabel} save_dc must be >= 0.");
         if (effectDef.SaveDcBonus < 0)

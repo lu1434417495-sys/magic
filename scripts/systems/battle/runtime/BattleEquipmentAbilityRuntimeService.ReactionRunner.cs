@@ -6,7 +6,7 @@ using Godot;
 // outcome-table selection. Each chain supplies a phase adapter that dispatches action
 // kinds to the existing resolvers. Gate order and consume/commit points follow the
 // gate-sequence contract (P2) in
-// docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md.
+// docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md.
 internal sealed partial class BattleEquipmentAbilityRuntimeService
 {
     /// <summary>Gate sequence of one reaction chain.</summary>

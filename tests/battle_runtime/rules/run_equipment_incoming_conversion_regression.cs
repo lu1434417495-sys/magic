@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 public partial class run_equipment_incoming_conversion_regression : LifecycleTestSceneTree
@@ -12,6 +13,7 @@ public partial class run_equipment_incoming_conversion_regression : LifecycleTes
         try
         {
             TestIntegerBudgetsAndSaves();
+            TestPostSaveParentBudget();
             TestBenefitAndPriority();
             TestConditionalPreviewAndContinuation();
             TestRandomDefenseSnapshot();
@@ -65,6 +67,27 @@ public partial class run_equipment_incoming_conversion_regression : LifecycleTes
         var rounded = shared.ResolveEffects(source, vulnerable, new[] { Effect(6, save: true) },
             Context().WithSaveRollOverrides(new[] { 20 }));
         _test.Eq(rounded.Damage, 5, "3火3冰豁免后余量火优先为2火1冰，再施火弱点得5");
+    }
+
+    private void TestPostSaveParentBudget()
+    {
+        using var resolver = new FixedHitMaxDamageResolver();
+        var port = Port();
+        port.SharedReduction = 5;
+        port.SharedPostSave = true;
+        resolver.SetEquipmentAbilityPorts(port, null);
+        var source = Unit("source");
+        var target = Unit("target", "half");
+        var result = resolver.ResolveEffects(source, target, new[] { Effect(40, save: true) },
+            Context().WithSaveRollOverrides(new[] { 20 }));
+        _test.Eq(result.Damage, 10, "Converted 20 fire + 10 cold is saved to 15, then one shared DR5 applies.");
+        _test.Eq(port.Commits, 1, "A beneficial conversion is committed once.");
+        var zero = Unit("immune", "immune");
+        zero.SetDamageResistanceTyped("fire", "immune");
+        _test.Eq(resolver.ResolveEffects(source, zero, new[] { Effect(40) }, Context()).Damage, 0,
+            "Post-save floor never raises immunity damage from zero.");
+        var preview = resolver.PreviewDamageEffectTyped(source, Unit("preview", "half"), Effect(40), Context());
+        _test.Eq(preview.HpDamage, 25, "Preview shares a single DR5 after converted resistance.");
     }
 
     private void TestBenefitAndPriority()
@@ -261,7 +284,7 @@ public partial class run_equipment_incoming_conversion_regression : LifecycleTes
     {
         public readonly List<BattleIncomingDamageConversionCandidate> Candidates = new();
         public int SharedReduction, PrimaryReduction, ConvertedReduction, Commits, DefenseRolls;
-        public bool ConversionRollSuccess = true, RandomReduction;
+        public bool ConversionRollSuccess = true, RandomReduction, SharedPostSave;
         public string LastCommitted = "";
         public bool HasIncomingDamageConversionSource(BattleUnitState targetUnit) =>
             targetUnit != null && Candidates.Count > 0;
@@ -276,6 +299,20 @@ public partial class run_equipment_incoming_conversion_regression : LifecycleTes
             if (!ConversionRollSuccess) return false;
             return Consume(context, candidate);
         }
+        public bool TryPrepareIncomingDamageConversion(
+            BattleIncomingDamageConversionContext context,
+            BattleIncomingDamageConversionCandidate candidate
+        ) => ConversionRollSuccess
+            && CollectIncomingDamageConversions(context).Any(current =>
+                current.SourceKey == candidate.SourceKey
+            );
+        public bool CommitPreparedIncomingDamageConversion(
+            BattleIncomingDamageConversionContext context,
+            BattleIncomingDamageConversionCandidate candidate
+        ) => CollectIncomingDamageConversions(context).Any(current =>
+                current.SourceKey == candidate.SourceKey
+            )
+            && Consume(context, candidate);
         public bool ApplyIncomingDamageConversionPreviewUsage(BattleIncomingDamageConversionContext context, BattleIncomingDamageConversionCandidate candidate)
             => Consume(context, candidate);
         private static bool Consume(BattleIncomingDamageConversionContext context, BattleIncomingDamageConversionCandidate candidate)
@@ -298,7 +335,7 @@ public partial class run_equipment_incoming_conversion_regression : LifecycleTes
                         : context.IncomingConversionRollSnapshot.GetOrEvaluate("shared-defense", Roll);
             }
             if (gate && SharedReduction > 0)
-                reductions.Add(new() { BindingId = "shared", SourceKey = "shared", Amount = SharedReduction });
+                reductions.Add(new() { BindingId = "shared", SourceKey = "shared", Amount = SharedReduction, PreservePositiveDamage = SharedPostSave });
             int typed = context.DamageTag == "fire" ? PrimaryReduction : ConvertedReduction;
             if (typed > 0)
                 reductions.Add(new() { BindingId = context.DamageTag, SourceKey = context.DamageTag.ToString(), Amount = typed });

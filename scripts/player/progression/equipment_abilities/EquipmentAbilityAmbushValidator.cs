@@ -26,13 +26,15 @@ internal static class EquipmentAbilityAmbushValidator
         foreach (var child in group.groups) ValidateConditions(child, path + ".groups", errors);
     }
 
-    internal static void Validate(AddDamageDiceActionPayloadImportModel payload, string path, List<string> errors)
+    internal static void Validate(AddDamageDiceActionPayloadImportModel payload, string path, List<string> errors,
+        EquipmentAbilityContentValidationContext context = null)
     {
         var ambush = payload.ambush;
         if (ambush == null) return;
         bool invalid = string.IsNullOrWhiteSpace(payload.replacement_group_id) || !payload.melee_only
             || payload.allow_equipment_triggered_skill || payload.once_per_command_target || payload.require_charge_opportunity
             || payload.subtract || payload.dice?.terms.Count != 1
+            || (ambush.IgnoreAcceptedActionGroupConsumption && ambush.OncePerAcceptedAction)
             || ambush.AgilityModifierMultiplier < 0 || ambush.CompletionInvisibilityDurationTu < 0
             || ambush.CompletionInvisibilityDurationTu % 5 != 0
             || ((ambush.CompletionInvisibilityDurationTu > 0) != !string.IsNullOrWhiteSpace(ambush.CompletionEffectGroupId))
@@ -44,6 +46,30 @@ internal static class EquipmentAbilityAmbushValidator
             previousLevel = step.MinCharacterLevel;
         }
         if (ambush.LevelDiceSteps.Count > 0) invalid |= ambush.LevelDiceSteps[0].MinCharacterLevel != 1;
+        bool hasStatus = !string.IsNullOrWhiteSpace(ambush.CompletionStatusId);
+        invalid |= ambush.CompletionDurationTu < 0 || ambush.CompletionDurationTu % 5 != 0
+            || ambush.CompletionAdditionalDurationTu < 0 || ambush.CompletionAdditionalDurationTu % 5 != 0
+            || ambush.CompletionSaveDcBonus < 0
+            || (hasStatus != (ambush.CompletionDurationTu > 0))
+            || (!string.IsNullOrEmpty(ambush.CompletionAdditionalStatusId) != (ambush.CompletionAdditionalDurationTu > 0));
+        if (hasStatus)
+            invalid |= DamageTagContentRules.ToDamageTagKind(ambush.CompletionDamageTag) == DamageTagKind.Unknown
+                || !BattleSaveContentRules.IsValidSaveAbility(ambush.CompletionSaveAbility)
+                || !BattleSaveContentRules.IsValidSaveAbility(ambush.CompletionSaveDcSourceAbility)
+                || string.IsNullOrWhiteSpace(ambush.CompletionSaveTag);
+        else
+            invalid |= ambush.CompletionDamageTag != "" || ambush.CompletionSaveAbility != ""
+                || ambush.CompletionSaveTag != "" || ambush.CompletionSaveDcSourceAbility != ""
+                || ambush.CompletionSaveDcBonus != 0 || ambush.CompletionAdditionalStatusId != "";
+        if (context != null)
+        {
+            foreach (string statusId in new[] { ambush.ConsumeSourceStatusId, ambush.CompletionStatusId, ambush.CompletionAdditionalStatusId })
+                if (!string.IsNullOrEmpty(statusId))
+                    EquipmentAbilityBindingValidator.ValidateStatusReference(statusId, context, path + ".payload.ambush", errors);
+            if (ambush.MitigationBypassRequiredTraitId != ""
+                && !EquipmentAbilityContentRegistry.ContainsValue(context.KnownTraitIds, ambush.MitigationBypassRequiredTraitId))
+                invalid = true;
+        }
         if (invalid) EquipmentAbilityContentRegistry.AddError(errors, "EQA_AMBUSH_INVALID", $"{path}.payload.ambush", "ambush requires a melee primary-damage replacement group, one dice term, ordered level steps starting at 1, nonnegative agility scaling and a valid completion duration/group");
     }
 }

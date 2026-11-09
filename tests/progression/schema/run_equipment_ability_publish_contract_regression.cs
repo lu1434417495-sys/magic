@@ -6,7 +6,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Stage 3a of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md:
+/// Stage 3a of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md:
 /// the catalog-free publish contract (EA-C01..C07 in the test-case design). Every
 /// negative is a single violation on an otherwise valid pack and is checked through the
 /// pure validator (<c>/packs/0</c>), JSON import (<c>/entries/0</c>) and a direct
@@ -309,6 +309,13 @@ public partial class run_equipment_ability_publish_contract_regression : Lifecyc
             EquipmentAbilityPureContractValidator.FactParameterInvalid, $"{GrantConditionPointer}/left/value_kind");
         AssertSingleViolation("availability string equality", GrantPack(Group(Compare(StringLiteral("a"), "eq", StringLiteral("a")))),
             EquipmentAbilityPureContractValidator.FactValueTypeMismatch, $"{GrantConditionPointer}/left/value_kind");
+        // Only the reaction leaf matches a status against the binding that applied it;
+        // granted availability tests presence on the holder and would ignore the flag.
+        AssertValid("availability holder status", GrantPack(Group(HasStatus("source", StatusId))));
+        AssertSingleViolation("availability source-bound status", GrantPack(Group(HasStatus("source", StatusId, requireSourceBindingMatch: true))),
+            EquipmentAbilityPureContractValidator.ConditionParameterUnsupported, $"{GrantConditionPointer}/require_source_binding_match");
+        AssertValid("reaction source-bound status", ReactionPack(Reaction("on_hit", "after_hit",
+            Heal("action.heal", condition: Group(HasStatus("source", StatusId, requireSourceBindingMatch: true))))));
 
         string summonPointer = $"{ReactionPointer}/actions/0/condition_group/conditions/0/payload/left";
         AssertValid("summon radius with anchor", ReactionPack(Reaction("on_hit", "after_hit",
@@ -758,11 +765,20 @@ public partial class run_equipment_ability_publish_contract_regression : Lifecyc
         },
     };
 
-    private EquipmentAbilityConditionImportModel HasStatus(string subject, string statusId) => new()
+    private EquipmentAbilityConditionImportModel HasStatus(
+        string subject,
+        string statusId,
+        bool requireSourceBindingMatch = false
+    ) => new()
     {
         condition_id = $"condition.contract.{++_conditionSequence}",
         kind = "has_status",
-        payload = new HasStatusConditionPayloadImportModel { subject = subject, status_id = statusId },
+        payload = new HasStatusConditionPayloadImportModel
+        {
+            subject = subject,
+            status_id = statusId,
+            require_source_binding_match = requireSourceBindingMatch,
+        },
     };
 
     private static EquipmentAbilityFactQueryImportModel Fact(

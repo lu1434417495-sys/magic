@@ -58,7 +58,9 @@ internal static class TraitJsonImportParser
                 dto.FallDamageLayerReduction ?? 0,
                 dto.KnockbackDistanceBonus ?? 0,
                 dto.NearbyAllyMeleeAttackBonus ?? 0,
-                dto.DirectionalAcPenaltyReduction ?? 0
+                dto.DirectionalAcPenaltyReduction ?? 0,
+                dto.AmbushQualificationImmunity ?? false,
+                CopyStrings(dto.GrantedMovementTags)
             )
         );
     }

@@ -145,6 +145,8 @@ internal sealed class BattleBoardUnitSnapshot
 
 public sealed class BattleBoardUnitUpdateSnapshot
 {
+    internal IReadOnlyDictionary<Vector2I, BattleLocalIlluminationResult> CellIllumination { get; init; }
+        = new Dictionary<Vector2I, BattleLocalIlluminationResult>();
     internal IReadOnlyList<BattleEquipmentAreaVisualSnapshot> EquipmentAreas { get; init; } = Array.Empty<BattleEquipmentAreaVisualSnapshot>();
     internal IReadOnlyList<Vector2I> SmokeCells { get; init; } = Array.Empty<Vector2I>();
     internal IReadOnlyList<BattleTerrainFieldVisualSnapshot> TerrainFields { get; init; }
@@ -312,12 +314,18 @@ public sealed class BattleBoardRenderSnapshot
         )
             nextUnits[unitId] = unit;
 
+        var nextCells = new Dictionary<Vector2I, BattleBoardCellSnapshot>(_cells);
+        foreach (var entry in update.CellIllumination)
+            if (nextCells.TryGetValue(entry.Key, out var cell))
+                nextCells[entry.Key] = new(cell.Coord, cell.Height, cell.BaseTerrain, cell.PropIds,
+                    cell.TerrainOverlayIds, entry.Value);
+
         return new BattleBoardRenderSnapshot(
             BattleId,
             MapSize,
             TerrainProfileId,
             update.ActiveUnitId,
-            _cells,
+            nextCells,
             nextUnits,
             _edges,
             _objectiveMarkerCoords,
@@ -329,6 +337,7 @@ public sealed class BattleBoardRenderSnapshot
 
 internal sealed class BattleBoardSnapshotBuilder
 {
+    internal IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> EquipmentAbilityBindings { get; set; }
     private static readonly StringName HpMaxAttributeId = "hp_max";
     private readonly BattleEdgeService _edgeService = new();
 
@@ -393,7 +402,7 @@ internal sealed class BattleBoardSnapshotBuilder
             BuildObjectiveMarkerCoords(new BattleStateReadView(battleState).ObjectiveProgress),
             battleState.GetAllyUnitIdsTyped(),
             BattleBarrierVisualSnapshotCapture.CaptureAll(battleState)
-        ) { TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState), SmokeCells = BuildSmokeCells(battleState), EquipmentAreas = BattleEquipmentAreaVisualSnapshotCapture.Capture(battleState) };
+        ) { TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState), SmokeCells = BuildSmokeCells(battleState), EquipmentAreas = BattleEquipmentAreaVisualSnapshotCapture.Capture(battleState, EquipmentAbilityBindings) };
     }
 
     internal BattleBoardUnitUpdateSnapshot BuildUnitUpdate(
@@ -444,7 +453,22 @@ internal sealed class BattleBoardSnapshotBuilder
             battleState.GetAllyUnitIdsTyped(),
             units,
             BattleBarrierVisualSnapshotCapture.CaptureAll(battleState)
-        ) { TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState), SmokeCells = BuildSmokeCells(battleState), EquipmentAreas = BattleEquipmentAreaVisualSnapshotCapture.Capture(battleState) };
+        )
+        {
+            TerrainFields = BattleTerrainFieldVisualSnapshotCapture.CaptureAll(battleState),
+            SmokeCells = BuildSmokeCells(battleState),
+            EquipmentAreas = BattleEquipmentAreaVisualSnapshotCapture.Capture(battleState, EquipmentAbilityBindings),
+            CellIllumination = BuildCellIllumination(battleState, observationGrid),
+        };
+    }
+
+    private static IReadOnlyDictionary<Vector2I, BattleLocalIlluminationResult> BuildCellIllumination(
+        BattleState state, BattleGridService grid)
+    {
+        var result = new Dictionary<Vector2I, BattleLocalIlluminationResult>();
+        foreach (var cell in state.Cells())
+            result[cell.coord] = BattleLocalIlluminationRules.ResolveCellLight(state, grid, cell.coord);
+        return new ReadOnlyDictionary<Vector2I, BattleLocalIlluminationResult>(result);
     }
 
     private static IReadOnlyList<Vector2I> BuildSmokeCells(BattleState state)
@@ -465,7 +489,7 @@ internal sealed class BattleBoardSnapshotBuilder
             cell.base_terrain,
             cell.prop_ids,
             ResolveTerrainOverlayIds(cell),
-            BattleLocalIlluminationRules.ResolveCellMoonlight(
+            BattleLocalIlluminationRules.ResolveCellLight(
                 battleState,
                 grid,
                 cell.coord

@@ -12,6 +12,8 @@ internal sealed class EquipmentRetaliationJsonDto
     public int Priority { get; init; }
     [JsonPropertyName("requires_melee_hit")]
     public bool RequiresMeleeHit { get; init; }
+    [JsonPropertyName("require_actual_hp_loss")]
+    public bool RequireActualHpLoss { get; init; }
     [JsonPropertyName("radius")]
     public int Radius { get; init; }
     [JsonPropertyName("target_team_filter")]
@@ -40,6 +42,7 @@ internal sealed class EquipmentRetaliationImportModel
     internal string replacement_group_id { get; init; } = "";
     internal int priority { get; init; }
     internal bool requires_melee_hit { get; init; }
+    internal bool require_actual_hp_loss { get; init; }
     internal int radius { get; init; }
     internal string target_team_filter { get; init; } = "";
     internal int damage_dice_count { get; init; }
@@ -61,6 +64,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
             replacement_group_id = value.ReplacementGroupId ?? "",
             priority = value.Priority,
             requires_melee_hit = value.RequiresMeleeHit,
+            require_actual_hp_loss = value.RequireActualHpLoss,
             radius = value.Radius,
             target_team_filter = value.TargetTeamFilter ?? "",
             damage_dice_count = value.DamageDiceCount,
@@ -80,6 +84,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
             ReplacementGroupId = value.replacement_group_id,
             Priority = value.priority,
             RequiresMeleeHit = value.requires_melee_hit,
+            RequireActualHpLoss = value.require_actual_hp_loss,
             Radius = value.radius,
             TargetTeamFilter = value.target_team_filter,
             DamageDiceCount = value.damage_dice_count,

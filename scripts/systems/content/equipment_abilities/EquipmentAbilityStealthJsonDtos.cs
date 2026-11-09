@@ -4,6 +4,16 @@ using System.Text.Json.Serialization;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class EquipmentStealthProfileJsonDto
 {
+    [JsonPropertyName("smoke_duration_tu")]
+    public int SmokeDurationTu { get; set; } = 0;
+    [JsonPropertyName("smoke_group_id")]
+    public string SmokeGroupId { get; set; } = "";
+    [JsonPropertyName("smoke_subgroup_id")]
+    public string SmokeSubgroupId { get; set; } = "";
+    [JsonPropertyName("ignore_own_smoke_group_id")]
+    public string IgnoreOwnSmokeGroupId { get; set; } = "";
+    [JsonPropertyName("bonus_step")]
+    public EquipmentBonusStepJsonDto? BonusStep { get; set; }
     [JsonPropertyName("profile_id")]
     public string ProfileId { get; set; } = "";
     [JsonPropertyName("skill_id")]
@@ -46,4 +56,21 @@ internal sealed class EquipmentStealthProfileJsonDto
     public bool OrdinaryExecution { get; set; } = false;
     [JsonPropertyName("require_observed_landing")]
     public bool RequireObservedLanding { get; set; } = false;
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class EquipmentBonusStepJsonDto
+{
+    [JsonPropertyName("max_distance")]
+    public int MaxDistance { get; set; } = 0;
+    [JsonPropertyName("cooldown_tu")]
+    public int CooldownTu { get; set; } = 0;
+    [JsonPropertyName("smoke_radius")]
+    public int SmokeRadius { get; set; } = 0;
+    [JsonPropertyName("smoke_duration_tu")]
+    public int SmokeDurationTu { get; set; } = 0;
+    [JsonPropertyName("smoke_group_id")]
+    public string SmokeGroupId { get; set; } = "";
+    [JsonPropertyName("smoke_subgroup_id")]
+    public string SmokeSubgroupId { get; set; } = "";
 }

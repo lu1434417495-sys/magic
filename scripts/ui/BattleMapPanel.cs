@@ -31,6 +31,9 @@ public partial class BattleMapPanel : Control
     public delegate void battle_equipment_spell_option_toggledEventHandler(bool enabled);
 
     [Signal]
+    public delegate void battle_prepared_spell_option_toggledEventHandler(bool enabled);
+
+    [Signal]
     public delegate void battle_equipment_discharge_toggledEventHandler(bool enabled);
 
     [Signal]
@@ -97,6 +100,7 @@ public partial class BattleMapPanel : Control
     private StringName _pending_selected_skill_id = "";
     private List<Vector2I> _pending_selected_skill_target_coords = new();
     private List<Vector2I> _pending_selected_skill_valid_target_coords = new();
+    private List<Vector2I> _pending_effect_preview_coords = new();
 
     private BattleHudEquipmentPanelSnapshot _battleEquipmentSnapshot;
     private string _battle_equipment_feedback_text = "";
@@ -173,6 +177,7 @@ public partial class BattleMapPanel : Control
     private Button _equipment_ranged_augment_confirm_button;
     private bool _show_equipment_spell_option;
     private bool _show_equipment_ranged_augment;
+    private bool _equipment_ranged_augment_is_burst;
     public HFlowContainer fate_badge_row;
     public GridContainer skill_grid;
     public BattleHoverPreviewOverlay hover_overlay;
@@ -244,6 +249,9 @@ public partial class BattleMapPanel : Control
         skill_header = GetNode<HBoxContainer>("%SkillHeader");
         skill_subtitle_label = GetNode<Label>("%SkillSubtitleLabel");
         _equipment_spell_option_toggle = GetNode<CheckButton>("%EquipmentSpellOptionToggle");
+        InitializePreparedSpellOption();
+        InitializeEquipmentInsightSelection();
+        InitializeHuntCaptureSelection();
         _equipment_spell_option_toggle.Toggled += enabled =>
             EmitSignal(SignalName.battle_equipment_spell_option_toggled, enabled);
         _equipment_melee_option_row = GetNode<VBoxContainer>("%EquipmentMeleeOptionRow");
@@ -293,7 +301,9 @@ public partial class BattleMapPanel : Control
         _equipment_ranged_augment_focus_button.Pressed += () =>
             EmitSignal(
                 SignalName.battle_equipment_ranged_augment_mode_selected,
-                (int)BattleEquipmentRangedAugmentMode.Focus
+                (int)(_equipment_ranged_augment_is_burst
+                    ? BattleEquipmentRangedAugmentMode.Burst
+                    : BattleEquipmentRangedAugmentMode.Focus)
             );
         _equipment_ranged_augment_scatter_button.Pressed += () =>
             EmitSignal(
@@ -415,6 +425,11 @@ public partial class BattleMapPanel : Control
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (@event.IsActionPressed("ui_cancel") && CancelPreparedMovementSelection())
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (_battle_equipment_overlay == null || !_battle_equipment_overlay.Visible)
             return;
         if (@event.IsActionPressed("ui_cancel"))
@@ -451,7 +466,13 @@ public partial class BattleMapPanel : Control
     {
         _runtime_proxy = runtimeProxy;
         _board_skill_catalog = runtime?.GetSkillCatalogTyped();
-        _hud_adapter.SetupRuntimeContext(runtime);
+        SetupHudContext(runtime);
+    }
+
+    internal void SetupHudContext(IBattleHudContext context)
+    {
+        _hud_adapter.SetupRuntimeContext(context);
+        _board_snapshot_builder.EquipmentAbilityBindings = context?.GetEquipmentAbilityBindings();
     }
 
     private SkillDefinition ResolveBoardSkillDefinition(StringName skillId) =>
@@ -553,6 +574,7 @@ public partial class BattleMapPanel : Control
         _pending_selected_skill_id = selected_skill_id;
         _pending_selected_skill_target_coords = targetCoords;
         _pending_selected_skill_valid_target_coords = validTargetCoords;
+        _pending_effect_preview_coords = EffectPreviewCoords(_pending_hud_snapshot, selectedSkillPreview);
     }
 
     private void _clear_pending_show_battle_payload()
@@ -564,6 +586,7 @@ public partial class BattleMapPanel : Control
         _pending_selected_skill_id = "";
         _pending_selected_skill_target_coords = new List<Vector2I>();
         _pending_selected_skill_valid_target_coords = new List<Vector2I>();
+        _pending_effect_preview_coords = new List<Vector2I>();
     }
 
     public void RefreshOverlay(
@@ -790,8 +813,16 @@ public partial class BattleMapPanel : Control
             selected_skill_id,
             targetCoords,
             validTargetCoords,
-            redraw_board
+            redraw_board,
+            EffectPreviewCoords(snapshot, selectedSkillPreview)
         );
+    }
+
+    private static List<Vector2I> EffectPreviewCoords(BattleHudSnapshot snapshot, BattlePreview preview)
+    {
+        if (preview?.allowed != true || snapshot?.SelectedSkillTargetSelectionMode is not ("single_coord" or "coord_pair"))
+            return new List<Vector2I>();
+        return CloneVector2IList(preview.TargetCoordsTyped);
     }
 
     private void _apply_presentation(
@@ -801,7 +832,8 @@ public partial class BattleMapPanel : Control
         StringName selected_skill_id,
         IReadOnlyCollection<Vector2I> target_coords,
         IReadOnlyCollection<Vector2I> valid_target_coords,
-        bool redraw_board
+        bool redraw_board,
+        IReadOnlyCollection<Vector2I> effect_preview_coords
     )
     {
         if (snapshot == null)
@@ -837,7 +869,9 @@ public partial class BattleMapPanel : Control
                     targetSelectionMode,
                     minCount,
                     maxCount,
-                    hitBadges
+                    hitBadges,
+                    snapshot.SelectedSkillCoordinatedActorUnitIds,
+                    effect_preview_coords
                 );
             }
             else
@@ -849,10 +883,13 @@ public partial class BattleMapPanel : Control
                     targetSelectionMode,
                     minCount,
                     maxCount,
-                    hitBadges
+                    hitBadges,
+                    snapshot.SelectedSkillCoordinatedActorUnitIds,
+                    effect_preview_coords
                 );
             }
             _battle_board._controller.ShowTerrainAttackRayPreview(snapshot.HitPreviewPayload.TerrainAttackDisadvantage);
+            ApplyPreparedMovementSelection();
             _request_map_viewport_update();
         }
         if (redraw_board)
@@ -871,6 +908,8 @@ public partial class BattleMapPanel : Control
         var badges = new Dictionary<Vector2I, string>();
         if (StringNameIsEmpty(selected_skill_id))
             return badges;
+        foreach (var badge in _hud_adapter.BuildRevivalTargetBadges(
+            selected_skill_id, selected_skill_valid_target_coords)) badges[badge.Key] = badge.Value;
         string badgeText = snapshot?.SelectedSkillHitBadgeText ?? "";
         if (string.IsNullOrEmpty(badgeText))
             return badges;
@@ -1000,6 +1039,7 @@ public partial class BattleMapPanel : Control
         List<Vector2I> selectedSkillTargetCoords = _pending_selected_skill_target_coords;
         List<Vector2I> selectedSkillValidTargetCoords =
             _pending_selected_skill_valid_target_coords;
+        List<Vector2I> effectPreviewCoords = _pending_effect_preview_coords;
         _clear_pending_show_battle_payload();
         _apply_presentation(
             hudSnapshot,
@@ -1008,7 +1048,8 @@ public partial class BattleMapPanel : Control
             selectedSkillId,
             selectedSkillTargetCoords,
             selectedSkillValidTargetCoords,
-            true
+            true,
+            effectPreviewCoords
         );
     }
 
@@ -1025,14 +1066,23 @@ public partial class BattleMapPanel : Control
         EmitSignal(SignalName.battle_loading_state_changed, is_loading, _battle_loading_progress);
     }
 
-    public void _on_battle_board_cell_clicked(Vector2I coord) =>
-        EmitSignal(SignalName.battle_cell_clicked, coord);
+    public void _on_battle_board_cell_clicked(Vector2I coord)
+    {
+        if (!HandlePreparedMovementClick(coord))
+            EmitSignal(SignalName.battle_cell_clicked, coord);
+    }
 
-    public void _on_battle_board_cell_right_clicked(Vector2I coord) =>
-        EmitSignal(SignalName.battle_cell_right_clicked, coord);
+    public void _on_battle_board_cell_right_clicked(Vector2I coord)
+    {
+        if (!CancelPreparedMovementSelection())
+            EmitSignal(SignalName.battle_cell_right_clicked, coord);
+    }
 
-    public void _on_battle_board_cell_hovered(Vector2I coord) =>
-        EmitSignal(SignalName.battle_cell_hovered, coord);
+    public void _on_battle_board_cell_hovered(Vector2I coord)
+    {
+        if (!HandlePreparedMovementHover(coord))
+            EmitSignal(SignalName.battle_cell_hovered, coord);
+    }
 
     public BattlePreview UpdateHoverPreview(
         BattleState battle_state,
@@ -1049,12 +1099,16 @@ public partial class BattleMapPanel : Control
             _clear_hover_preview_state();
             hover_overlay.Clear();
             _battle_board?._controller.ShowTerrainAttackRayPreview(null);
+            _battle_board?.SetEffectPreviewCoords(null);
+            _request_map_viewport_update();
             return null;
         }
         if (hover_coord == InvalidHoverCoord)
         {
             _hover_source_present = false;
             _battle_board?._controller.ShowTerrainAttackRayPreview(null);
+            _battle_board?.SetEffectPreviewCoords(null);
+            _request_map_viewport_update();
             return null;
         }
         List<Vector2I> validTargetCoords = CloneVector2IList(valid_target_coords);
@@ -1064,6 +1118,8 @@ public partial class BattleMapPanel : Control
         BattlePreview hoverPreview = !StringNameIsEmpty(_hover_preview_selected_skill_id)
             ? _runtime_proxy?.PreviewSelectedBattleSkillAtCoord(hover_coord)
             : null;
+        _battle_board?.SetEffectPreviewCoords(hoverPreview?.allowed == true && hoverPreview.HasGroundTerrainEffectCoords
+            ? hoverPreview.TargetCoordsTyped : null);
 
         BattleHoverSnapshot preview = _hud_adapter.BuildHoverPreview(
             battle_state,
@@ -1094,6 +1150,8 @@ public partial class BattleMapPanel : Control
         _clear_hover_preview_state();
         hover_overlay?.Clear();
         _battle_board?._controller.ShowTerrainAttackRayPreview(null);
+        _battle_board?.SetEffectPreviewCoords(null);
+        _request_map_viewport_update();
     }
 
     private void _clear_hover_preview_state()
@@ -1561,10 +1619,12 @@ public partial class BattleMapPanel : Control
         _rebuild_skill_grid(Array.Empty<BattleHudSkillSlotSnapshot>());
         _rebuild_timeline_row(Array.Empty<BattleHudQueueEntrySnapshot>());
         _apply_command_dock(BattleHudSnapshot.Empty);
+        RefreshPredeterminedRollButton();
         ApplyEquipmentMeleeSelection(
             BattleEquipmentMeleeSelectionSnapshot.Empty,
             BattleHudEquipmentMeleeStatusSnapshot.Hidden
         );
+        ApplyHuntCaptureSelection(BattleHuntCaptureSelectionSnapshot.Empty);
         _refresh_battle_equipment_ui();
     }
 
@@ -1613,12 +1673,15 @@ public partial class BattleMapPanel : Control
         }.Where(text => !string.IsNullOrEmpty(text)));
         _rebuild_fate_badges(snapshot.SelectedSkillFateBadges);
         _apply_command_dock(snapshot);
+        RefreshPredeterminedRollButton();
         RefreshSearchButton();
         _refresh_battle_equipment_ui();
     }
 
     private void _refresh_equipment_spell_option()
     {
+        RefreshEquipmentInsightSelection();
+        RefreshHuntCaptureSelection();
         if (_equipment_spell_option_toggle == null)
             return;
         BattleEquipmentSpellOptionSnapshot option =
@@ -1643,6 +1706,7 @@ public partial class BattleMapPanel : Control
         _show_equipment_spell_option = option.IsValid && option.Available;
         _equipment_spell_option_toggle.Visible = _show_equipment_spell_option;
         _equipment_spell_option_toggle.Disabled = !option.Available;
+        ApplyPreparedSpellOption(option.Prepared);
         UpdateSkillHeaderVisibility();
         _update_hud_layout();
     }
@@ -1676,6 +1740,24 @@ public partial class BattleMapPanel : Control
             return;
         }
 
+        _equipment_ranged_augment_is_burst = option.IsBurst;
+        if (option.IsBurst)
+        {
+            string bonusDice = FormatDice(option.BurstBonusDice);
+            string description = $"额外{option.BurstWeaponDiceCopies}份主武器骰+{bonusDice}穿刺 · 剩余 {option.RemainingUses}/战";
+            _equipment_ranged_augment_summary.Text = description;
+            _equipment_ranged_augment_summary.TooltipText = description
+                + (string.IsNullOrEmpty(option.UnavailableReason) ? "" : $"\n{option.UnavailableReason}");
+            _equipment_ranged_augment_off_button.Text = selection.SelectedMode == BattleEquipmentRangedAugmentMode.None ? "[当前] 不发动" : "不发动";
+            _equipment_ranged_augment_focus_button.Text = (selection.SelectedMode == BattleEquipmentRangedAugmentMode.Burst ? "[当前] " : "") + "俯击";
+            _equipment_ranged_augment_focus_button.Disabled = !option.Available;
+            _equipment_ranged_augment_scatter_button.Visible = false;
+            _equipment_ranged_augment_confirm_button.Visible = false;
+            UpdateSkillHeaderVisibility();
+            _update_hud_layout();
+            return;
+        }
+        _equipment_ranged_augment_scatter_button.Visible = true;
         string firstHitDice = FormatDice(option.FirstHitBonusDice);
         string focusDice = FormatDice(option.CurrentFocusDice);
         string scatterDice = FormatDice(option.CurrentScatterDice);
@@ -1723,7 +1805,7 @@ public partial class BattleMapPanel : Control
     {
         if (skill_header != null)
             skill_header.Visible =
-                _show_equipment_spell_option || _show_equipment_ranged_augment;
+                _show_equipment_spell_option || _show_prepared_spell_option || _show_equipment_ranged_augment;
     }
 
     private static string FormatDice(DiceExpressionDefinition dice)

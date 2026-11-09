@@ -462,6 +462,8 @@ public partial class run_equipment_save_modifier_regression : LifecycleTestScene
             faction_id = factionId,
             control_mode = "manual",
         }.WithCombatResourcesForTest(hp: 30, mp: 0, stamina: 20, ap: 2, isAlive: true);
+        // Damage-packet completion clamps HP to max HP, so the fixture must keep HP within it.
+        unit.attribute_snapshot.SetValue(AttributeService.HP_MAX, 30);
         unit.attribute_snapshot.SetValue("agility", 10);
         return unit;
     }

@@ -140,6 +140,8 @@ internal static partial class EnemyContentImportValidator
     {
         var diagnostics = new List<ContentJsonDiagnostic>();
         RequireIdentity(diagnostics, context, import.TemplateId, "/template_id");
+        if (import.MindReadFacts != null && !import.MindReadFacts.IsValid())
+            Add(diagnostics, context, EnemyContentImportRules.ValueOutOfRange, "mind_read_facts requires authored text and distinct nonblank memory fragments.", "/mind_read_facts");
         if (string.IsNullOrWhiteSpace(import.DisplayName))
             Add(diagnostics, context, EnemyContentImportRules.IdRequired, "Enemy template must declare display_name.", "/display_name");
         if (import.EnemyCount <= 0)

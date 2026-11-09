@@ -4,6 +4,7 @@ internal enum BattleSkillEntrySourceKind
 {
     KnownSkill,
     EquipmentSkill,
+    TemporaryStudy,
     ScopedAutoCast,
 }
 
@@ -17,6 +18,7 @@ internal readonly record struct BattleSkillEntryRef(
 
 internal static class BattleSkillEntryIds
 {
+    internal static StringName TemporaryStudy(StringName grantId, StringName skillId) => $"temporary_skill:{grantId}:{skillId}";
     internal static StringName KnownSkill(StringName skillId)
     {
         string normalizedSkillId = ToText(skillId);

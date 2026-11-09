@@ -33,6 +33,8 @@ public static class BattleTerrainRules
     private static readonly StringName TagWade = "wade";
     private static readonly StringName TagAmphibious = "amphibious";
     private static readonly StringName TagFly = "fly";
+    private static readonly StringName TagWaterWalk = "water_walk";
+    private static readonly StringName TagSwim = "swim";
 
     internal static StringName ToStringName(BattleTerrainKind kind)
     {
@@ -130,7 +132,9 @@ public static class BattleTerrainRules
             return true;
         }
         return ToTerrainKind(terrain_id) != BattleTerrainKind.DeepWater
-            || HasMovementTag(movement_tags, TagAmphibious);
+            || HasMovementTag(movement_tags, TagAmphibious)
+            || HasMovementTag(movement_tags, TagSwim)
+            || HasMovementTag(movement_tags, TagWaterWalk);
     }
 
     public static bool CanUnitEnterTerrain(
@@ -143,7 +147,9 @@ public static class BattleTerrainRules
             return true;
         }
         return ToTerrainKind(terrain_id) != BattleTerrainKind.DeepWater
-            || HasMovementTag(movement_tags, TagAmphibious);
+            || HasMovementTag(movement_tags, TagAmphibious)
+            || HasMovementTag(movement_tags, TagSwim)
+            || HasMovementTag(movement_tags, TagWaterWalk);
     }
 
     internal static bool CanUnitEnterTerrain(
@@ -156,12 +162,16 @@ public static class BattleTerrainRules
             return true;
         }
         return ToTerrainKind(terrain_id) != BattleTerrainKind.DeepWater
-            || movementTags.Contains(TagAmphibious);
+            || movementTags.Contains(TagAmphibious)
+            || movementTags.Contains(TagSwim)
+            || movementTags.Contains(TagWaterWalk);
     }
 
     internal static int GetUnitMoveCost(StringName terrain_id, GArray movement_tags = null)
     {
         BattleTerrainKind kind = ToTerrainKind(terrain_id);
+        if (HasMovementTag(movement_tags, TagWaterWalk) && IsWaterTerrain(terrain_id))
+            return 1;
         if (HasMovementTag(movement_tags, TagFly) && IsWaterTerrain(terrain_id))
         {
             return 1;
@@ -171,6 +181,7 @@ public static class BattleTerrainRules
         {
             if (
                 HasMovementTag(movement_tags, TagAmphibious)
+                || HasMovementTag(movement_tags, TagSwim)
                 || HasMovementTag(movement_tags, TagWade)
             )
             {
@@ -180,7 +191,7 @@ public static class BattleTerrainRules
         }
         if (kind == BattleTerrainKind.FlowingWater)
         {
-            if (HasMovementTag(movement_tags, TagAmphibious))
+            if (HasMovementTag(movement_tags, TagAmphibious) || HasMovementTag(movement_tags, TagSwim))
             {
                 return 1;
             }
@@ -192,7 +203,7 @@ public static class BattleTerrainRules
         }
         if (kind == BattleTerrainKind.DeepWater)
         {
-            return HasMovementTag(movement_tags, TagAmphibious) ? 2 : 999999;
+            return HasMovementTag(movement_tags, TagAmphibious) || HasMovementTag(movement_tags, TagSwim) ? 2 : 999999;
         }
         return GetBaseMoveCost(ToStringName(kind));
     }
@@ -244,6 +255,8 @@ public static class BattleTerrainRules
     public static int GetUnitMoveCost(StringName terrain_id, IEnumerable<StringName> movement_tags)
     {
         BattleTerrainKind kind = ToTerrainKind(terrain_id);
+        if (HasMovementTag(movement_tags, TagWaterWalk) && IsWaterTerrain(terrain_id))
+            return 1;
         if (HasMovementTag(movement_tags, TagFly) && IsWaterTerrain(terrain_id))
         {
             return 1;
@@ -253,6 +266,7 @@ public static class BattleTerrainRules
         {
             if (
                 HasMovementTag(movement_tags, TagAmphibious)
+                || HasMovementTag(movement_tags, TagSwim)
                 || HasMovementTag(movement_tags, TagWade)
             )
             {
@@ -262,7 +276,7 @@ public static class BattleTerrainRules
         }
         if (kind == BattleTerrainKind.FlowingWater)
         {
-            if (HasMovementTag(movement_tags, TagAmphibious))
+            if (HasMovementTag(movement_tags, TagAmphibious) || HasMovementTag(movement_tags, TagSwim))
             {
                 return 1;
             }
@@ -274,7 +288,7 @@ public static class BattleTerrainRules
         }
         if (kind == BattleTerrainKind.DeepWater)
         {
-            return HasMovementTag(movement_tags, TagAmphibious) ? 2 : 999999;
+            return HasMovementTag(movement_tags, TagAmphibious) || HasMovementTag(movement_tags, TagSwim) ? 2 : 999999;
         }
         return GetBaseMoveCost(ToStringName(kind));
     }
@@ -285,6 +299,8 @@ public static class BattleTerrainRules
     )
     {
         BattleTerrainKind kind = ToTerrainKind(terrain_id);
+        if (movementTags.Contains(TagWaterWalk) && IsWaterTerrain(terrain_id))
+            return 1;
         if (movementTags.Contains(TagFly) && IsWaterTerrain(terrain_id))
         {
             return 1;
@@ -294,6 +310,7 @@ public static class BattleTerrainRules
         {
             if (
                 movementTags.Contains(TagAmphibious)
+                || movementTags.Contains(TagSwim)
                 || movementTags.Contains(TagWade)
             )
             {
@@ -303,7 +320,7 @@ public static class BattleTerrainRules
         }
         if (kind == BattleTerrainKind.FlowingWater)
         {
-            if (movementTags.Contains(TagAmphibious))
+            if (movementTags.Contains(TagAmphibious) || movementTags.Contains(TagSwim))
             {
                 return 1;
             }
@@ -315,7 +332,7 @@ public static class BattleTerrainRules
         }
         if (kind == BattleTerrainKind.DeepWater)
         {
-            return movementTags.Contains(TagAmphibious) ? 2 : 999999;
+            return movementTags.Contains(TagAmphibious) || movementTags.Contains(TagSwim) ? 2 : 999999;
         }
         return GetBaseMoveCost(ToStringName(kind));
     }

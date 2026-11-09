@@ -1254,6 +1254,8 @@ public sealed partial class CharacterManagementModule
             weapon_uses_two_hands = uses_two_hands,
             weapon_is_heavy = properties.Contains(new StringName("heavy")),
             weapon_physical_damage_tag = itemDefinition.GetWeaponPhysicalDamageTag(),
+            weapon_damage_nature = profile.DamageNature,
+            weapon_material = profile.Material,
         };
     }
 
@@ -1279,6 +1281,7 @@ public sealed partial class CharacterManagementModule
             weapon_physical_damage_tag = ItemDefinition.ToStringName(
                 WeaponPhysicalDamageTagKind.Blunt
             ),
+            weapon_damage_nature = DamageNatureKind.Nonmagical,
         };
 
     private bool _resolve_weapon_uses_two_hands(
@@ -2390,6 +2393,9 @@ public sealed partial class CharacterManagementModule
         service.Setup(_skill_definition_index, _profession_def_index);
         return service;
     }
+
+    internal void ClampMemberVitalsToCurrentAttributes(StringName memberId) =>
+        _clamp_member_vitals_to_current_attribute_snapshot(GetMemberState(memberId));
 
     private GDictionary _capture_practice_resource_snapshot(PartyMemberState member_state)
     {

@@ -13,7 +13,10 @@ internal static class BattleEquipmentSpellRules
     {
         if (now < 0) now = owner?.GetBattleState()?.timeline?.current_tu ?? 0;
         var result = new BattleEquipmentSpellCast { SkillId = skill?.SkillId ?? new StringName(""), IsSpell = IsNormalSpell(skill), OptionalModifierId = optionalModifier ?? new StringName("") };
-        if (!result.IsSpell || unit == null || owner == null) return result;
+        result.FrozenWillpowerModifier = BattleHealingRules.CaptureWillpowerModifier(unit);
+        if (skill?.CombatProfile == null || unit == null || owner == null) return result;
+        result.HostilePrimaryEffects = BattleEquipmentSpellEffectRules.HostilePrimaryEffects(skill,
+            effects ?? skill.CombatProfile.EffectDefinitions);
         foreach (var effect in effects ?? skill.CombatProfile.EffectDefinitions)
         {
             if (effect == null) continue;
@@ -34,7 +37,7 @@ internal static class BattleEquipmentSpellRules
         foreach (var binding in owner.CollectActiveBindings(unit))
             foreach (var modifier in binding.Binding.SpellModifiers)
             {
-                var source = new BattleEquipmentSpellSource(modifier, binding.Binding.BindingId, binding.Source.SourceEquipmentInstanceId, binding.Source.EffectiveInstanceKey);
+                var source = new BattleEquipmentSpellSource(modifier, binding.Binding.BindingId, binding.Source.SourceEquipmentInstanceId, binding.Source.EffectiveInstanceKey, binding.Source.GearSetId);
                 sources.Add(source);
                 if (unit.GetPerBattleChargeTyped(source.StateKey("followup"), 0) > now)
                     result.ReadySources.Add(source.StateKey("followup"));
@@ -43,11 +46,18 @@ internal static class BattleEquipmentSpellRules
                     result.CastingReductionTu = Math.Max(result.CastingReductionTu, modifier.NextCastReductionTu);
             }
         result.Sources = sources.AsReadOnly();
+        if (result.IsDirectSpell && unit.EquipmentSpatialState.SpellEmpowermentExpiresAtTu > now)
+        {
+            result.TeleportDamagePercent = unit.EquipmentSpatialState.SpellEmpowermentPercent;
+            result.TeleportEmpowermentSource = unit.EquipmentSpatialState.SpellEmpowermentSourceKey;
+        }
         return result;
     }
 
-    internal static bool OptionalAvailable(BattleEquipmentSpellCast cast, BattleUnitState unit, int worldStep)
+    internal static bool OptionalAvailable(BattleEquipmentSpellCast cast, BattleUnitState unit, int worldStep,
+        BattleState state = null)
     {
+        if (!BattlePreparedSpellRules.Available(state, unit, cast)) return false;
         if (cast == null || cast.OptionalModifierId == "") return true;
         foreach (var source in cast.Sources)
             if (source.Modifier.ModifierId == cast.OptionalModifierId && cast.IsDirectSpell
@@ -58,11 +68,14 @@ internal static class BattleEquipmentSpellRules
         return false;
     }
 
-    internal static bool Commit(BattleUnitState unit, int paidMp, int baseCastingTu, int worldStep)
+    internal static bool Commit(BattleUnitState unit, int paidMp, int baseCastingTu, int worldStep,
+        BattleState state = null)
     {
         var cast = unit?.EquipmentSpellCast;
-        if (cast?.IsSpell != true || cast.Committed) return true;
-        if (!OptionalAvailable(cast, unit, worldStep)) return false;
+        if (cast == null || cast.Committed) return true;
+        if (cast.IsEquipmentTriggered) { cast.Committed = true; cast.PaidMp = paidMp; return true; }
+        if (!cast.IsSpell) return true;
+        if (!OptionalAvailable(cast, unit, worldStep, state)) return false;
         if (cast.OptionalModifierId != "")
         {
             bool consumed = false;
@@ -74,7 +87,15 @@ internal static class BattleEquipmentSpellRules
                 }
             if (!consumed) return false;
         }
+        if (!BattlePreparedSpellRules.Commit(state, unit, cast)) return false;
         cast.Committed = true;
+        if (cast.TeleportDamagePercent > 0
+            && cast.TeleportEmpowermentSource == unit.EquipmentSpatialState.SpellEmpowermentSourceKey)
+        {
+            unit.EquipmentSpatialState.SpellEmpowermentExpiresAtTu = 0;
+            unit.EquipmentSpatialState.SpellEmpowermentPercent = 0;
+            unit.EquipmentSpatialState.SpellEmpowermentSourceKey = "";
+        }
         cast.PaidMp = paidMp;
         foreach (var source in cast.Sources)
         {
@@ -94,7 +115,20 @@ internal static class BattleEquipmentSpellRules
     internal static void Complete(BattleEquipmentAbilityRuntimeService owner, BattleUnitState unit, int now)
     {
         var cast = unit?.EquipmentSpellCast;
-        if (cast?.Committed != true || !cast.ResolutionCompleted || !cast.IsDirectSpell || !unit.IsAlive()) return;
+        if (cast?.Committed != true || !cast.ResolutionCompleted || cast.CompletionSettled) return;
+        if (owner?.TryDeferSpellCompletion(unit, cast) == true) return;
+        SettleCompletion(owner, unit, cast, now);
+    }
+
+    internal static void SettleCompletion(BattleEquipmentAbilityRuntimeService owner, BattleUnitState unit,
+        BattleEquipmentSpellCast cast, int now)
+    {
+        if (cast?.Committed != true || !cast.ResolutionCompleted || cast.CompletionSettled) return;
+        cast.CompletionSettled = true;
+        owner?.SettleTemporarySkillObservations(unit, cast);
+        if (owner == null || unit?.IsAlive() != true) return;
+        BattleEquipmentSpellCompletionGuardRules.Complete(owner, unit, cast, now);
+        BattleEquipmentInsightRuntime.Complete(owner, unit, cast, now);
         var active = new HashSet<StringName>();
         foreach (var b in owner.CollectActiveBindings(unit))
             foreach (var m in b.Binding.SpellModifiers)
@@ -102,15 +136,21 @@ internal static class BattleEquipmentSpellRules
         foreach (var source in cast.Sources)
         {
             var m = source.Modifier;
-            if (!active.Contains(source.StateKey("active")) || !(m.DamageTag == "" || cast.DirectTags.Contains(m.DamageTag))) continue;
-            if (m.NextCastDurationTu > 0) unit.SetPerBattleChargeTyped(source.StateKey("casting"), now + m.NextCastDurationTu);
-            if (cast.DamagedEnemies.Count > 0 && m.FollowupDurationTu > 0)
+            if (!active.Contains(source.StateKey("active"))) continue;
+            bool directMatch = cast.IsSpell && cast.IsDirectSpell && (m.DamageTag == "" || cast.DirectTags.Contains(m.DamageTag));
+            if (directMatch && m.NextCastDurationTu > 0) unit.SetPerBattleChargeTyped(source.StateKey("casting"), now + m.NextCastDurationTu);
+            if (directMatch && cast.DamagedEnemies.Count > 0 && m.FollowupDurationTu > 0)
                 unit.SetPerBattleChargeTyped(source.StateKey("followup"), now + m.FollowupDurationTu);
-            if (m.RefundPaidMpPercent <= 0 || cast.DamagedEnemies.Count < m.RefundMinDamagedEnemies
+            if (m.RefundPaidMpPercent <= 0
+                || (m.RefundTrigger == EquipmentSpellRefundTrigger.InsightConsumed ? !cast.IsSpell || !cast.InsightConsumed
+                    : !directMatch || cast.DamagedEnemies.Count < m.RefundMinDamagedEnemies)
                 || unit.GetPerBattleChargeTyped(source.StateKey("refund_cooldown"), 0) > now
                 || unit.GetPerBattleChargeTyped(source.StateKey("refund_uses"), 0) >= m.RefundMaxUsesPerBattle) continue;
             int maxMp = unit.attribute_snapshot?.GetValue(new StringName("mp_max")) ?? 0;
-            int amount = Math.Min(Math.Min(m.RefundMaxMp, (int)((long)cast.PaidMp * m.RefundPaidMpPercent / 100)), Math.Max(0, maxMp - unit.GetCurrentMp()));
+            int costShare = (int)((long)cast.PaidMp * m.RefundPaidMpPercent / 100);
+            int capped = m.RefundCapKind == EquipmentSpellRefundCapKind.PaidCostPercentOnly
+                ? costShare : Math.Min(m.RefundMaxMp, costShare);
+            int amount = Math.Min(capped, Math.Max(0, maxMp - unit.GetCurrentMp()));
             if (amount <= 0) continue;
             unit.SetCurrentMp(unit.GetCurrentMp() + amount);
             unit.SetPerBattleChargeTyped(source.StateKey("refund_cooldown"), now + m.RefundCooldownTu);
@@ -127,6 +167,7 @@ internal static class BattleEquipmentSpellRules
     internal static void PruneReadiness(BattleEquipmentAbilityRuntimeService owner, BattleUnitState unit)
     {
         if (unit == null) return;
+        BattleEquipmentInsightRuntime.Prune(owner, unit);
         if (!unit.IsAlive()) { ClearReadiness(unit); return; }
         var active = new HashSet<StringName>();
         foreach (var binding in owner.CollectActiveBindings(unit))

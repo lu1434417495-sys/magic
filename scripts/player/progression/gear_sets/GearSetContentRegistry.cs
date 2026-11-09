@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Godot;
 
 internal sealed class GearSetContentRegistry : IDisposable
@@ -94,6 +95,40 @@ internal sealed class GearSetContentRegistry : IDisposable
             traitDefinitions,
             bindingDefinitions
         );
+    }
+
+    // These references cross the progression/gear-set load boundary, so validate
+    // them only after both catalogs are complete rather than widening EQA's context.
+    internal static IReadOnlyList<string> ValidateTemporarySkillModeReferences(
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSets,
+        IReadOnlyDictionary<StringName, ItemDefinition> items,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings
+    )
+    {
+        ArgumentNullException.ThrowIfNull(gearSets);
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(bindings);
+        var errors = new List<string>();
+        foreach (var binding in bindings.Values.OrderBy(value => value.BindingId.ToString(), StringComparer.Ordinal))
+        foreach (var profile in binding.TemporarySkillProfiles)
+        {
+            if (profile.ModeGearSetId == "") continue;
+            string path = $"bindings[{binding.BindingId}].temporary_skill_profiles[{profile.ProfileId}]";
+            if (!gearSets.TryGetValue(profile.ModeGearSetId, out var set))
+            {
+                errors.Add($"EQA_TEMPORARY_SKILL_MODE_REFERENCE_INVALID {path}.mode_gear_set_id references missing gear set {profile.ModeGearSetId}.");
+                continue;
+            }
+            bool fullSetTrait = set.Thresholds.Any(threshold => threshold.RequiredPieceCount == set.MemberItemIds.Count
+                && threshold.GrantedTraitIds.Contains(profile.ModeRequiredTraitId));
+            if (!fullSetTrait)
+                errors.Add($"EQA_TEMPORARY_SKILL_MODE_REFERENCE_INVALID {path}.mode_required_trait_id {profile.ModeRequiredTraitId} must belong to the full-piece threshold of gear set {set.GearSetId}.");
+            bool memberSource = binding.AllowedSourceKinds.Contains("equipment_fixed")
+                && set.MemberItemIds.Any(id => items.TryGetValue(id, out var item) && item.TraitIds.Contains(binding.TraitId));
+            if (!memberSource)
+                errors.Add($"EQA_TEMPORARY_SKILL_MODE_REFERENCE_INVALID {path} must be provided by a fixed trait on a member item of gear set {set.GearSetId}.");
+        }
+        return errors.AsReadOnly();
     }
 
     private void LoadJsonDirectory()

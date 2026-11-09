@@ -710,6 +710,7 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
             faction_id = factionId,
         }.WithCombatResourcesForTest(hp: 100, mp: 10, stamina: 10, ap: 2, isAlive: true);
         unit.attribute_snapshot.SetValue(AttributeService.HP_MAX, 100);
+        unit.attribute_snapshot.SetValue(AttributeService.ToStringName(AttributeIdKind.ArmorClass), 10);
         unit.SetAnchorCoord(coord);
         return unit;
     }
@@ -841,6 +842,7 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
                             EffectiveInstanceKey = "formal_phoenix_solar_set_source",
                             EquipmentDefId = "armor_phoenix_rebirth_head",
                             SourceEquipmentInstanceId = "eq_formal_phoenix_solar_anchor",
+                            GearSetId = "phoenix_rebirth_set",
                             SourceKind =
                                 EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold,
                             AbilityIds = new List<StringName> { SolarBindingId },

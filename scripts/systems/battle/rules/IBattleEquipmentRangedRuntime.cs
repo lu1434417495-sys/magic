@@ -2,6 +2,10 @@ using System.Collections.Generic;
 
 internal interface IBattleEquipmentRangedRuntime
 {
+    BattleEquipmentWeaponBurstPlan PrepareWeaponBurst(
+        BattleUnitState source, BattleUnitState target, CombatEffectDefinition effect,
+        DamageResolutionContext context);
+
     int ResolveMainDirectDamageMultiplierPercent(
         BattleUnitState source,
         BattleUnitState target,

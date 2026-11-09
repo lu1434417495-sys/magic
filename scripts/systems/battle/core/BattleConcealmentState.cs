@@ -6,6 +6,13 @@ internal enum BattleObservationKind { Unknown, LocatedInvisible, Visible }
 internal enum BattleIlluminationKind { Unknown, Bright, Dim, Dark }
 internal enum BattleSoundKind { Footstep, OrdinaryWeapon, ExplicitLoud }
 internal readonly record struct BattleObservationClue(Vector2I Coord, int ObservedAtTu);
+internal readonly record struct BattleObservationSenseSource(
+    string SourceKey,
+    StringName OwnerUnitId,
+    int ExpiresAtTu,
+    int Radius,
+    bool SeeInvisible,
+    bool IgnoreMagicalDarkness);
 
 internal readonly record struct BattleConcealmentQualification(bool HiddenUndetected, bool Invisible)
 {
@@ -21,11 +28,17 @@ internal readonly record struct BattleObservationResult(
 
 internal sealed class BattleFactionObservationState
 {
+    internal IReadOnlyList<StringName> KnownCreatureTypeTags = Array.Empty<StringName>();
     internal bool DiscoveredHidden;
     internal int SearchLocatedUntilTu;
     internal Vector2I? LastKnownCoord;
     internal int LastKnownTu = -1;
-    internal BattleFactionObservationState Clone() => (BattleFactionObservationState)MemberwiseClone();
+    internal BattleFactionObservationState Clone()
+    {
+        var copy = (BattleFactionObservationState)MemberwiseClone();
+        copy.KnownCreatureTypeTags = new List<StringName>(KnownCreatureTypeTags).AsReadOnly();
+        return copy;
+    }
 }
 
 internal sealed class BattleConcealmentSource
@@ -42,10 +55,17 @@ internal sealed class BattleConcealmentSource
 internal sealed class BattleConcealmentField
 {
     internal string SourceKey = "";
+    internal StringName CreatorUnitId = "";
+    internal StringName SmokeGroupId = "";
+    internal StringName SmokeSubgroupId = "";
     internal int ExpiresAtTu;
     internal List<Vector2I> Cells = new();
     internal BattleConcealmentField Clone() => new()
-    { SourceKey = SourceKey, ExpiresAtTu = ExpiresAtTu, Cells = new(Cells) };
+    {
+        SourceKey = SourceKey, CreatorUnitId = CreatorUnitId,
+        SmokeGroupId = SmokeGroupId, SmokeSubgroupId = SmokeSubgroupId,
+        ExpiresAtTu = ExpiresAtTu, Cells = new(Cells),
+    };
 }
 
 /// <summary>Battle-only state. Positions remain owned by unit geometry; observations are memories.</summary>
@@ -61,8 +81,11 @@ internal sealed class BattleConcealmentState
     internal Dictionary<StringName, BattleFactionObservationState> Observations = new();
     internal List<BattleConcealmentSource> SoundSuppressions = new();
     internal List<BattleConcealmentSource> PerceptionObscurities = new();
+    internal List<BattleObservationSenseSource> ObservationSenses = new();
     internal List<BattleConcealmentField> SmokeFields = new();
     internal List<BattleConcealmentField> DarknessFields = new();
+    internal IReadOnlyList<EquipmentAbilityBindingDefinition> IlluminationBindings = Array.Empty<EquipmentAbilityBindingDefinition>();
+    internal Dictionary<Vector2I, BattleEquipmentIlluminationResult> FrozenIlluminationCells = new();
     // Detached observation views freeze faction knowledge before removing unknown observers.
     // Formal battle owners leave this null; it never grants or changes runtime discovery.
     internal IReadOnlyDictionary<StringName, BattleObservationResult> FrozenObservationProjection;
@@ -81,12 +104,15 @@ internal sealed class BattleConcealmentState
             CurrentTu = CurrentTu, AcceptedActionSerial = AcceptedActionSerial,
             HideAttemptActionSerial = HideAttemptActionSerial, HideTotal = HideTotal,
             InvisibleSearchDc = InvisibleSearchDc, Hidden = Hidden?.Clone(), Invisible = Invisible?.Clone(),
+            IlluminationBindings = IlluminationBindings,
+            FrozenIlluminationCells = new(FrozenIlluminationCells),
             FrozenObservationProjection = FrozenObservationProjection == null ? null
                 : new Dictionary<StringName, BattleObservationResult>(FrozenObservationProjection),
         };
         foreach (var entry in Observations) copy.Observations.Add(entry.Key, entry.Value.Clone());
         foreach (var source in SoundSuppressions) copy.SoundSuppressions.Add(source.Clone());
         foreach (var source in PerceptionObscurities) copy.PerceptionObscurities.Add(source.Clone());
+        copy.ObservationSenses.AddRange(ObservationSenses);
         foreach (var field in SmokeFields) copy.SmokeFields.Add(field.Clone());
         foreach (var field in DarknessFields) copy.DarknessFields.Add(field.Clone());
         return copy;
@@ -112,7 +138,24 @@ internal sealed class BattleConcealmentState
             foreach (var field in fields) result.Add(new Dictionary<string, object>
             {
                 ["source_key"] = field.SourceKey, ["expires_at_tu"] = field.ExpiresAtTu,
+                ["creator_unit_id"] = field.CreatorUnitId,
+                ["smoke_group_id"] = field.SmokeGroupId,
+                ["smoke_subgroup_id"] = field.SmokeSubgroupId,
                 ["cells"] = new List<Vector2I>(field.Cells),
+            });
+            return result;
+        }
+        static List<object> ObservationSenseValues(List<BattleObservationSenseSource> sources)
+        {
+            var result = new List<object>();
+            foreach (var source in sources) result.Add(new Dictionary<string, object>
+            {
+                ["source_key"] = source.SourceKey,
+                ["owner_unit_id"] = source.OwnerUnitId,
+                ["expires_at_tu"] = source.ExpiresAtTu,
+                ["radius"] = source.Radius,
+                ["see_invisible"] = source.SeeInvisible,
+                ["ignore_magical_darkness"] = source.IgnoreMagicalDarkness,
             });
             return result;
         }
@@ -128,6 +171,7 @@ internal sealed class BattleConcealmentState
                 ["search_located_until_tu"] = memory.SearchLocatedUntilTu,
                 ["last_known_coord"] = memory.LastKnownCoord,
                 ["last_known_tu"] = memory.LastKnownTu,
+                ["known_creature_type_tags"] = new List<StringName>(memory.KnownCreatureTypeTags),
             });
         }
         Dictionary<string, object> frozen = null;
@@ -153,8 +197,36 @@ internal sealed class BattleConcealmentState
             ["invisible_search_dc"] = InvisibleSearchDc, ["hidden"] = SourceValue(Hidden),
             ["invisible"] = SourceValue(Invisible), ["observations"] = observations,
             ["sound_suppressions"] = Sources(SoundSuppressions), ["perception_obscurities"] = Sources(PerceptionObscurities),
+            ["observation_senses"] = ObservationSenseValues(ObservationSenses),
             ["smoke_fields"] = Fields(SmokeFields), ["darkness_fields"] = Fields(DarknessFields),
             ["frozen_observation_projection"] = frozen,
+            ["illumination_binding_ids"] = IlluminationBindingIds(),
+            ["frozen_illumination_cells"] = FrozenIlluminationSnapshot(),
         };
+    }
+
+    private List<StringName> IlluminationBindingIds()
+    {
+        var ids = new List<StringName>();
+        foreach (var binding in IlluminationBindings) ids.Add(binding.BindingId);
+        ids.Sort((a, b) => string.CompareOrdinal(a.ToString(), b.ToString()));
+        return ids;
+    }
+
+    private List<object> FrozenIlluminationSnapshot()
+    {
+        var result = new List<object>();
+        var coords = new List<Vector2I>(FrozenIlluminationCells.Keys);
+        coords.Sort((a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
+        foreach (var coord in coords)
+        {
+            var value = FrozenIlluminationCells[coord];
+            result.Add(new Dictionary<string, object>
+            {
+                ["coord"] = coord, ["bright"] = value.IsBright, ["suppresses_magical_darkness"] = value.SuppressesMagicalDarkness,
+                ["bright_expires_at_tu"] = value.BrightExpiresAtTu, ["suppression_expires_at_tu"] = value.SuppressionExpiresAtTu,
+            });
+        }
+        return result;
     }
 }

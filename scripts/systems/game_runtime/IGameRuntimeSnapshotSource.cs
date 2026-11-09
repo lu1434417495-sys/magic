@@ -68,6 +68,7 @@ public interface IGameRuntimeSnapshotSource
     StringName GetSelectedBattleSkillId();
     StringName GetSelectedBattleSkillVariantId();
     BattleEquipmentSpellOptionSnapshot GetSelectedEquipmentSpellOption();
+    BattleEquipmentInsightSelection GetEquipmentInsightSelection() => BattleEquipmentInsightSelection.Empty;
     string GetSelectedBattleSkillName();
     string GetSelectedBattleSkillVariantName();
     StringName GetSelectedBattleSkillPresentationSelectionMode() => "";

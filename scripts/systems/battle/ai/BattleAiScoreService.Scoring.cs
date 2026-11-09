@@ -166,6 +166,7 @@ public partial class BattleAiScoreService
 
     public sealed class DamageEstimateBreakdown
     {
+        public int PeriodicHealingDenied;
         public int HpDamage;
         public int Damage;
         public int PostSaveDamage;
@@ -182,6 +183,7 @@ public partial class BattleAiScoreService
         {
             return new DamageEstimateBreakdown
             {
+                PeriodicHealingDenied = PeriodicHealingDenied,
                 HpDamage = HpDamage,
                 Damage = Damage,
                 PostSaveDamage = PostSaveDamage,
@@ -200,6 +202,7 @@ public partial class BattleAiScoreService
         {
             return new Dictionary<string, object>(System.StringComparer.Ordinal)
             {
+                ["periodic_healing_denied"] = PeriodicHealingDenied,
                 ["hp_damage"] = HpDamage,
                 ["damage"] = Damage,
                 ["post_save_damage"] = PostSaveDamage,
@@ -1046,6 +1049,10 @@ public partial class BattleAiScoreService
                 )
             );
 
+        if (!_damageResolver.TryResolveIncomingAttackSpatialReactionPreview(
+            previewWorkingSet, skillId, effectDefinitions, damageContext.WithDetachedPreviewMode()))
+            return new DamageEstimateResult { HasTypedLethalPreview = true };
+
         foreach (
             CombatEffectDefinition effectDefinition in effectDefinitions
                 ?? System.Array.Empty<CombatEffectDefinition>()
@@ -1116,6 +1123,9 @@ public partial class BattleAiScoreService
             }
         }
 
+        if (damageEstimates.Count > 0)
+            damageEstimates[0].PeriodicHealingDenied = BattleAiPeriodicHealingDenialRules.Estimate(
+                battleState, sourceUnit, targetUnit, previewWorkingSet?.TargetPreview);
         return new DamageEstimateResult
         {
             EquipmentMeleeSourceAfter = previewWorkingSet?.SourcePreview,
@@ -1340,7 +1350,7 @@ public partial class BattleAiScoreService
                 sourceUnit,
                 targetUnit,
                 effectDefinition,
-                BuildAiSaveContext(battleState, skillId)
+                BuildAiSaveContext(battleState, skillId, sourceUnit)
             );
         if (!probability.HasSave)
         {

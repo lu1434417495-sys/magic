@@ -20,6 +20,7 @@ public class BattleEdgeFaceState
     public int feature_layers { get; set; }
     public bool feature_blocks_move { get; set; }
     public bool feature_blocks_occupancy { get; set; }
+    public bool feature_climbable { get; set; }
     public bool feature_blocks_los { get; set; }
     public StringName feature_interaction_kind { get; set; } =
         BattleEdgeFeatureState.ToStringName(BattleEdgeInteractionKind.None);
@@ -56,6 +57,11 @@ public class BattleEdgeFaceState
     public bool BlocksOccupancy()
     {
         return feature_blocks_occupancy;
+    }
+
+    public bool IsClimbable()
+    {
+        return feature_climbable;
     }
 
 }

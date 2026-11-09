@@ -306,6 +306,8 @@ internal sealed class GameRuntimeSettlementWindowDataBuilder
     {
         string interactionScriptId = GameRuntimeSettlementCommandHandler.ReadString(service_data, "interaction_script_id");
         PartyState typedPartyState = _owner.GetPartyState();
+        if (interactionScriptId == "service_mind_read")
+            return _owner.BuildMindReadMetadata(service_data);
         if (interactionScriptId == "party_warehouse")
         {
             return new SettlementServiceMetadata("免费", true);

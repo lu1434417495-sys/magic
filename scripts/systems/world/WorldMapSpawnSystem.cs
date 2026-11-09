@@ -113,6 +113,7 @@ public sealed class WorldMapSpawnSystem
 
     internal sealed class ServiceNpcInstanceData
     {
+        public bool HasMindReadFacts { get; init; }
         public string TemplateId { get; init; } = "";
         public string NpcId { get; init; } = "";
         public string DisplayName { get; init; } = "";
@@ -705,6 +706,7 @@ public sealed class WorldMapSpawnSystem
                     new ServiceNpcInstanceData
                     {
                         TemplateId = npcTemplateId,
+                        HasMindReadFacts = npcDefinition.MindReadFacts?.HasFacts == true,
                         NpcId = BuildNpcInstanceId(
                             facilityId,
                             npcTemplateId,
@@ -756,6 +758,14 @@ public sealed class WorldMapSpawnSystem
             {
                 if (npc == null)
                     continue;
+                if (npc.HasMindReadFacts)
+                    services.Add(new ServiceEntryData
+                    {
+                        SettlementId = settlementId, FacilityId = facility.FacilityId, FacilityTemplateId = facility.TemplateId,
+                        FacilityName = facility.DisplayName, NpcId = npc.NpcId, NpcTemplateId = npc.TemplateId,
+                        NpcName = npc.DisplayName, ServiceType = "读心", ActionId = "service:mind_read",
+                        InteractionScriptId = "service_mind_read",
+                    });
                 string interactionScriptId = npc.InteractionScriptId;
                 services.Add(
                     new ServiceEntryData

@@ -23,6 +23,7 @@ internal sealed class BattleEquipmentDefenseCommandProjection
 {
     internal int CompletionInvisibilityProbabilityBasisPoints { get; init; }
     internal int CompletionInvisibilityDurationTu { get; init; }
+    internal IReadOnlyList<BattleAmbushStatusPreview> AmbushStatusPreviews { get; init; } = Array.Empty<BattleAmbushStatusPreview>();
     internal int PeakBranchCount { get; init; } = 1;
     internal int PacketResolutionCount { get; init; }
     internal IReadOnlyDictionary<StringName, BattleEquipmentDefenseUnitProjection> Units { get; init; }
@@ -66,6 +67,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         if (delivery == BattleAttackDeliveryKind.Unknown) delivery = BattleAttackDeliveryKind.NonWeapon;
         var action = new BattleAttackActionContext(new BattleAttackActionId(1), 1, BattleEffectOrigin.PlayerCommand(), delivery,
             new BattleRootDamageCommandState(detached.State, actor.unit_id, ambushPlan?.Clone()));
+        BattleEquipmentHuntRules.PreparePreviewRoot(detached.State, actor, action.RootDamageState);
         var repeat = effects.FirstOrDefault(e => e.EffectKind is BattleEffectKind.FixedRepeatAttack or BattleEffectKind.RepeatAttackUntilFail);
         bool randomChain = skill?.CombatProfile?.TargetSelectionModeKind == BattleTargetSelectionMode.RandomChain;
         var targetPlan = BattleSkillTargetPlanRules.BuildUnitEffectTargetPlan(actor, skill, effects, candidates);
@@ -90,6 +92,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                 var stageEffects = repeat == null ? targetEffects : BattleRepeatAttackEffectRules.BuildStageEffects(
                     BattleRepeatAttackEffectRules.CollectBaseEffects(targetEffects),
                     BattleRepeatAttackEffectRules.RuntimeParameters.FromEffect(repeat).GetStageDamagePercent(stage));
+                BattleEquipmentHuntRules.BeginWeaponStage(actor, target, action, BattleAttackDeliveryRules.IncludesWeaponDamage(stageEffects));
                 using var stageEvent = repeat != null || randomChain || independentAttacks
                     ? BattleEquipmentDefenseEventRules.Begin(action, detached.State, actor, new[] { target }, grid) : null;
                 if (hasAttackCheck && BattleEquipmentDefenseEventRules.TryCancelHit(detached.State, grid, actor, target,

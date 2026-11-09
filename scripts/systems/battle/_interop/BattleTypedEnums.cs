@@ -20,6 +20,11 @@ internal enum BattleCommandKind
     ConfirmFacing,
     CancelFacing,
     Search,
+    PrepareRoll,
+    PrepareTemporarySkill,
+    BonusStep,
+    SkipBonusStep,
+    PreparedMove,
 }
 
 internal enum PendingCastRefundPolicy
@@ -42,6 +47,7 @@ internal enum BattlePhaseKind
     UnitActing,
     BattleEnded,
     ChoosingFacing,
+    ChoosingBonusStep,
 }
 
 internal enum BattleModalStateKind
@@ -117,6 +123,7 @@ internal enum CombatEffectTargetOrder
     Unknown = 0,
     None,
     LowestHpPercentThenUnitId,
+    FrightenedThenLowestHpPercentThenUnitId,
 }
 
 internal enum BattleDamageBonusConditionKind
@@ -144,6 +151,8 @@ internal enum BattleForcedMoveMode
     Reposition,
     GrappleAscent,
     AirbornePull,
+    PullTowardSource,
+    PullTowardCoord,
 }
 
 internal enum BattleTerrainEffectRuntimeKind
@@ -243,9 +252,15 @@ internal static class BattleTypedNames
     internal static readonly StringName CommandConfirmFacing = "confirm_facing";
     internal static readonly StringName CommandCancelFacing = "cancel_facing";
     internal static readonly StringName PhaseChoosingFacing = "choosing_facing";
+    internal static readonly StringName PhaseChoosingBonusStep = "choosing_bonus_step";
+    internal static readonly StringName CommandBonusStep = "bonus_step";
+    internal static readonly StringName CommandPreparedMove = "prepared_move";
+    internal static readonly StringName CommandSkipBonusStep = "skip_bonus_step";
     internal static readonly StringName CommandSkill = "skill";
     internal static readonly StringName CommandWait = "wait";
     internal static readonly StringName CommandSearch = "search";
+    internal static readonly StringName CommandPrepareRoll = "prepare_roll";
+    internal static readonly StringName CommandPrepareTemporarySkill = "prepare_temporary_skill";
     internal static readonly StringName CommandInteract = "interact";
     internal static readonly StringName CommandChangeEquipment = "change_equipment";
     internal static readonly StringName CommandCancelCast = "cancel_cast";
@@ -325,6 +340,8 @@ internal static class BattleTypedNames
     internal static readonly StringName ForcedMoveReposition = "reposition";
     internal static readonly StringName ForcedMoveGrappleAscent = "grapple_ascent";
     internal static readonly StringName ForcedMoveAirbornePull = "airborne_pull";
+    internal static readonly StringName ForcedMovePullTowardSource = "pull_toward_source";
+    internal static readonly StringName ForcedMovePullTowardCoord = "pull_toward_coord";
     internal static readonly StringName TerrainEffectRuntimeMovementCost = "movement_cost";
     internal static readonly StringName TerrainEffectRuntimeNone = "none";
     internal static readonly StringName PositionCastDistance = "cast_distance";
@@ -398,6 +415,11 @@ internal static class BattleTypedNames
     internal static BattleCommandKind ToCommandKind(StringName value)
     {
         if (value == CommandSearch) return BattleCommandKind.Search;
+        if (value == CommandPrepareRoll) return BattleCommandKind.PrepareRoll;
+        if (value == CommandPrepareTemporarySkill) return BattleCommandKind.PrepareTemporarySkill;
+        if (value == CommandBonusStep) return BattleCommandKind.BonusStep;
+        if (value == CommandPreparedMove) return BattleCommandKind.PreparedMove;
+        if (value == CommandSkipBonusStep) return BattleCommandKind.SkipBonusStep;
         if (value == CommandConfirmFacing) return BattleCommandKind.ConfirmFacing;
         if (value == CommandCancelFacing) return BattleCommandKind.CancelFacing;
         if (value == CommandMove)
@@ -425,6 +447,11 @@ internal static class BattleTypedNames
             BattleCommandKind.Skill => CommandSkill,
             BattleCommandKind.Wait => CommandWait,
             BattleCommandKind.Search => CommandSearch,
+            BattleCommandKind.PrepareRoll => CommandPrepareRoll,
+            BattleCommandKind.PrepareTemporarySkill => CommandPrepareTemporarySkill,
+            BattleCommandKind.BonusStep => CommandBonusStep,
+            BattleCommandKind.PreparedMove => CommandPreparedMove,
+            BattleCommandKind.SkipBonusStep => CommandSkipBonusStep,
             BattleCommandKind.Interact => CommandInteract,
             BattleCommandKind.ChangeEquipment => CommandChangeEquipment,
             BattleCommandKind.CancelCast => CommandCancelCast,
@@ -473,6 +500,7 @@ internal static class BattleTypedNames
     internal static BattlePhaseKind ToPhaseKind(StringName value)
     {
         if (value == PhaseChoosingFacing) return BattlePhaseKind.ChoosingFacing;
+        if (value == PhaseChoosingBonusStep) return BattlePhaseKind.ChoosingBonusStep;
         if (value == PhaseTimelineRunning)
             return BattlePhaseKind.TimelineRunning;
         if (value == PhaseUnitActing)
@@ -489,6 +517,7 @@ internal static class BattleTypedNames
             BattlePhaseKind.TimelineRunning => PhaseTimelineRunning,
             BattlePhaseKind.UnitActing => PhaseUnitActing,
             BattlePhaseKind.ChoosingFacing => PhaseChoosingFacing,
+            BattlePhaseKind.ChoosingBonusStep => PhaseChoosingBonusStep,
             BattlePhaseKind.BattleEnded => PhaseBattleEnded,
             _ => Empty,
         };
@@ -778,6 +807,10 @@ internal static class BattleTypedNames
             return BattleForcedMoveMode.GrappleAscent;
         if (value == ForcedMoveAirbornePull)
             return BattleForcedMoveMode.AirbornePull;
+        if (value == ForcedMovePullTowardSource)
+            return BattleForcedMoveMode.PullTowardSource;
+        if (value == ForcedMovePullTowardCoord)
+            return BattleForcedMoveMode.PullTowardCoord;
         return BattleForcedMoveMode.Unknown;
     }
 
@@ -794,6 +827,8 @@ internal static class BattleTypedNames
             BattleForcedMoveMode.Reposition => ForcedMoveReposition,
             BattleForcedMoveMode.GrappleAscent => ForcedMoveGrappleAscent,
             BattleForcedMoveMode.AirbornePull => ForcedMoveAirbornePull,
+            BattleForcedMoveMode.PullTowardSource => ForcedMovePullTowardSource,
+            BattleForcedMoveMode.PullTowardCoord => ForcedMovePullTowardCoord,
             _ => Empty,
         };
     }
@@ -1091,6 +1126,7 @@ internal static class BattleTypedNames
                 or BattleEffectKind.ChainDamage
                 or BattleEffectKind.EquipmentDurabilityDamage
                 or BattleEffectKind.DispelMagic
+                or BattleEffectKind.CleanseHarmful
                 or BattleEffectKind.Heal
                 or BattleEffectKind.StaminaRestore
                 or BattleEffectKind.Shield

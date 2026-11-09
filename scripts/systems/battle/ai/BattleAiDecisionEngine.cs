@@ -38,6 +38,17 @@ internal sealed class BattleAiDecisionEngine
             return null;
         }
 
+        if (context.state?.BonusStep?.ActorId == unitState.unit_id)
+        {
+            var command = BattleAiBonusStepPolicy.Choose(context.state, unitState, context.PreviewCommand);
+            if (command != null)
+            {
+                var bonusDecision = new BattleAiDecision { command = command,
+                    action_id = "bonus_step", reason_text = "处理本次命中后的撤步机会。" };
+                AttachPatchAndMark(context, bonusDecision);
+                return bonusDecision;
+            }
+        }
         BattleAiDecision objectiveDecision = _objective.Evaluate(context);
         if (objectiveDecision != null)
         {
@@ -115,7 +126,9 @@ internal sealed class BattleAiDecisionEngine
             return runtimeWaitDecision;
         }
 
-        BattleAiDecision bestScoredDecision = null;
+        BattleAiDecision bestScoredDecision = BattleAiPreparedMovementPolicy.Evaluate(context);
+        if (bestScoredDecision != null)
+            PrepareDecision(bestScoredDecision, brainId, nextStateId, transitionResult, null);
         int bestScoredActionIndex = int.MaxValue;
         BattleAiDecision fallbackDecision = null;
         IReadOnlyList<BattleAiRuntimeActionEntry> actions = actionResolution.Actions;
@@ -196,6 +209,10 @@ internal sealed class BattleAiDecisionEngine
                 && !ReferenceEquals(bestScoredDecision, fallbackDecision)
             )
                 fallbackDecision.ClearOwnedRuntimeReferences();
+            resolvedDecision = BattleAiPredeterminedRollPolicy.TryPrepareForResolvedSpell(
+                context,
+                resolvedDecision
+            );
             AttachPatchAndMark(context, resolvedDecision);
             return resolvedDecision;
         }

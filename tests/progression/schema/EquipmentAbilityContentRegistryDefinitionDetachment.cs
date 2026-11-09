@@ -6,7 +6,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// EA-C12 of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation_test_cases.md:
+/// EA-C12 of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation-test-cases.md:
 /// published Definitions never alias the ImportModel's (possibly mutable) collections, and any
 /// collection interface they expose rejects writes.
 /// </summary>

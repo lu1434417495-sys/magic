@@ -7,6 +7,43 @@ public partial class BattleUnitState
 {
     private static partial class UnitCodec
     {
+        private static bool ReadPredeterminedRollState(Variant raw, out BattleUnitPredeterminedRollState value)
+        {
+            value = null;
+            if (raw.VariantType != Variant.Type.Array) return false;
+            var result = new BattleUnitPredeterminedRollState();
+            var grants = new HashSet<long>();
+            foreach (Variant entry in raw.AsGodotArray())
+            {
+                if (entry.VariantType != Variant.Type.Dictionary) return false;
+                var map = entry.AsGodotDictionary();
+                string[] keys = { "grant_id", "check_kind", "natural_roll", "source_unit_id", "target_unit_id", "option_id", "expires_at_tu", "mp_recovery" };
+                if (map.Count != keys.Length) return false;
+                foreach (string key in keys) if (!map.ContainsKey(key)) return false;
+                if (map["grant_id"].VariantType != Variant.Type.Int || map["grant_id"].AsInt64() <= 0
+                    || !ReadPredeterminedInt(map["check_kind"], 0, 1, out int kind)
+                    || !ReadPredeterminedInt(map["natural_roll"], 1, 20, out int roll)
+                    || !ReadRequiredName(map["source_unit_id"], out StringName source) || source == ""
+                    || !ReadRequiredName(map["target_unit_id"], out StringName target) || target == ""
+                    || map["option_id"].VariantType != Variant.Type.String || string.IsNullOrEmpty(map["option_id"].AsString())
+                    || !ReadPredeterminedInt(map["expires_at_tu"], 1, int.MaxValue, out int expires)
+                    || !ReadPredeterminedInt(map["mp_recovery"], 0, int.MaxValue, out int recovery)
+                    || result.Get((PredeterminedCheckKind)kind) != null || !grants.Add(map["grant_id"].AsInt64())) return false;
+                result.Set(new(map["grant_id"].AsInt64(), (PredeterminedCheckKind)kind, roll, source,
+                    target, map["option_id"].AsString(), expires, recovery));
+            }
+            value = result;
+            return true;
+        }
+
+        private static bool ReadPredeterminedInt(Variant raw, int minimum, int maximum, out int value)
+        {
+            value = 0;
+            if (raw.VariantType != Variant.Type.Int || raw.AsInt64() < minimum || raw.AsInt64() > maximum) return false;
+            value = raw.AsInt32();
+            return true;
+        }
+
         private static object Scalar<T>(T value, Projection _) => value;
         private static object EncodeName(StringName value, Projection _) => value.ToString();
         private static object EncodeDisplayName(string value, Projection mode) =>
@@ -30,6 +67,20 @@ public partial class BattleUnitState
 
         private static bool ReadNonnegativeInt(Variant raw, out int value) =>
             ReadInt(raw, out value) && value >= 0;
+
+        private static bool ReadChallengeRating(Variant raw, out double? value)
+        {
+            value = null;
+            if (raw.VariantType == Variant.Type.Nil)
+                return true;
+            if (raw.VariantType != Variant.Type.Float && raw.VariantType != Variant.Type.Int)
+                return false;
+            double rating = raw.AsDouble();
+            if (!double.IsFinite(rating) || rating < 0)
+                return false;
+            value = rating;
+            return true;
+        }
 
         private static bool ReadBoolValue(Variant raw, out bool value)
         {
@@ -102,9 +153,20 @@ public partial class BattleUnitState
 
         private static bool ReadWeaponProfileKind(Variant raw, out StringName value) =>
             ReadConvertedName(raw, out value) && IsValidWeaponProfileKind(value);
+        private static bool ReadDamageNature(Variant raw, out DamageNatureKind value)
+        {
+            value = DamageNatureKind.Unknown;
+            return ReadName(raw, out StringName name) && DamageNatureContentRules.TryParse(name.ToString(), out value);
+        }
 
         private static bool ReadWeaponGrip(Variant raw, out StringName value) =>
             ReadConvertedName(raw, out value) && IsValidWeaponGrip(value);
+
+        private static bool ReadWeaponMaterial(Variant raw, out WeaponMaterialKind value)
+        {
+            value = WeaponMaterialKind.Unspecified;
+            return ReadName(raw, out StringName name) && WeaponMaterialContentRules.TryParse(name.ToString(), out value);
+        }
 
         private static bool ReadOccupiedCoords(Variant raw, out Vector2IList value)
         {

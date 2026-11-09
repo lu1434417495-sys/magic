@@ -1025,6 +1025,18 @@ public sealed partial class BattleRuntimeModule : IDisposable
         BattleEventBatch batch = _new_batch();
         if (_state == null || _state.PhaseKind == BattlePhaseKind.BattleEnded)
             return batch;
+        if (_state.PhaseKind == BattlePhaseKind.ChoosingBonusStep)
+        {
+            ReconcileBonusStep();
+            var actor = _state.GetUnit(_state.active_unit_id);
+            if (_state.BonusStep == null)
+                return IssueCommand(new BattleCommand { CommandKind = BattleCommandKind.SkipBonusStep, unit_id = _state.active_unit_id });
+            if (actor?.IsAlive() != true || actor.ControlModeKind != BattleUnitControlMode.Manual
+                || _skill_turn_resolver.IsTurnAiOverrideActive(actor))
+                return IssueCommand(actor?.IsAlive() == true ? ChooseBonusStepCommand(actor)
+                    : new BattleCommand { CommandKind = BattleCommandKind.SkipBonusStep, unit_id = _state.active_unit_id });
+            return batch;
+        }
         if (_state.PhaseKind == BattlePhaseKind.ChoosingFacing)
         {
             BattleUnitState choosingUnit = _state.GetUnit(_state.active_unit_id);
@@ -1087,15 +1099,24 @@ public sealed partial class BattleRuntimeModule : IDisposable
             }
             // A promotion/reaction modal may have interrupted the final paid action.
             // Resume its completion before advancing any timeline time.
-            if (activeUnit.GetCurrentAp() <= 0)
+            if (activeUnit.GetCurrentAp() <= 0 && !HasUsablePreparedMovement(activeUnit))
                 return IssueCommand(new BattleCommand
                 { CommandKind = BattleCommandKind.Wait, unit_id = activeUnit.unit_id });
             bool madnessAiControl = _skill_turn_resolver.IsTurnAiOverrideActive(activeUnit);
+            bool forcedWeaponConfusion =
+                _skill_turn_resolver.HasForcedWeaponConfusion(activeUnit);
             if (
                 activeUnit.IsAlive()
                 && (activeUnit.ControlModeKind != BattleUnitControlMode.Manual || madnessAiControl)
             )
             {
+                if (forcedWeaponConfusion)
+                {
+                    BattleCommand confusionCommand =
+                        _skill_turn_resolver.BuildForcedWeaponConfusionCommand(activeUnit);
+                    if (confusionCommand != null)
+                        return IssueCommand(confusionCommand);
+                }
                 if (madnessAiControl && IsEmpty(activeUnit.ai_brain_id))
                 {
                     var madnessCommand =
@@ -1276,14 +1297,34 @@ public sealed partial class BattleRuntimeModule : IDisposable
         var batch = _new_batch();
         if (_state == null || command == null)
             return batch;
+        if (_state.PhaseKind == BattlePhaseKind.ChoosingBonusStep
+            && command.CommandKind is not (BattleCommandKind.BonusStep or BattleCommandKind.SkipBonusStep))
+            return batch;
+        if (command.CommandKind == BattleCommandKind.PrepareTemporarySkill || IsTemporarySkillPreparationCommand(command))
+        {
+            ExecuteTemporarySkillPreparation(command, batch);
+            _append_batch_logs_to_state(batch);
+            return batch;
+        }
+        if (command.CommandKind == BattleCommandKind.PrepareRoll)
+        {
+            ExecutePredeterminedRoll(command, batch);
+            _append_batch_logs_to_state(batch);
+            return batch;
+        }
         using BattleReactionBoundaryScope boundary =
             _attackActionCoordinator.BeginReactionBoundary(batch, _state);
         using IDisposable originScope =
             EffectExecutionContext.Push(
-                BattleEffectOrigin.PlayerCommand()
+                command.skill_entry_id.ToString().StartsWith("temporary_skill:", StringComparison.Ordinal)
+                    ? BattleEffectOrigin.ReproducedSpell() : BattleEffectOrigin.PlayerCommand()
             );
         BattleUnitState meleeActor = null;
         long meleeCommandId = 0;
+        TemporarySkillResourceTransaction temporaryResourceTransaction = BeginTemporarySkillResourceTransaction(command);
+        bool bonusStepEligible = IsBonusStepEligibleCommand(command);
+        BattleRootDamageCommandState commandRootState = _attackActionCoordinator.CurrentRootDamageState;
+        commandRootState.OrdinaryMeleeCommand = bonusStepEligible;
         try
         {
             ReconcileEquipmentTemporalState();
@@ -1293,6 +1334,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
             int reportCountBeforeDrain =
                 batch.ReportEntriesTyped.Count;
             boundary.Complete();
+            CompleteBonusStepSmoke(batch);
+            CompleteBonusStep(commandRootState, command, bonusStepEligible, batch);
             using (BattleReactionBoundaryScope completionBoundary =
                 _attackActionCoordinator.BeginReactionBoundary(batch, _state))
             {
@@ -1309,11 +1352,13 @@ public sealed partial class BattleRuntimeModule : IDisposable
         }
         catch
         {
+            temporaryResourceTransaction?.Rollback();
             AbortActiveReactionBoundary();
             throw;
         }
         finally
         {
+            _pendingBonusStepSmoke = null;
             if (meleeCommandId != 0) _equipment_ability_runtime_service?.EndMeleeCommand(meleeActor, meleeCommandId);
         }
     }
@@ -1343,6 +1388,13 @@ public sealed partial class BattleRuntimeModule : IDisposable
         if (_state.PhaseKind == BattlePhaseKind.ChoosingFacing)
         {
             HandleFacingCommand(command, batch);
+            _append_batch_logs_to_state(batch);
+            return;
+        }
+        if (_state.PhaseKind == BattlePhaseKind.ChoosingBonusStep
+            || command.CommandKind is BattleCommandKind.BonusStep or BattleCommandKind.SkipBonusStep)
+        {
+            HandleBonusStepCommand(command, batch);
             _append_batch_logs_to_state(batch);
             return;
         }
@@ -1420,7 +1472,9 @@ public sealed partial class BattleRuntimeModule : IDisposable
                 return;
             }
         }
-        if (command.CommandKind == BattleCommandKind.Move)
+        if (command.CommandKind == BattleCommandKind.PreparedMove)
+            HandlePreparedMovementCommand(command, batch);
+        else if (command.CommandKind == BattleCommandKind.Move)
             _movementCommandService._handle_move_command(activeUnit, command, batch);
         else if (command.CommandKind == BattleCommandKind.Skill)
             _handle_skill_command(activeUnit, command, batch);
@@ -1474,6 +1528,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
     {
         if (_state == null || batch == null)
             return (0, 0);
+        foreach (StringName unitId in _state.PredeterminedRolls.DrainChangedUnitIds())
+            batch.AddChangedUnitId(unitId);
 
         // Performance contract: ReportEntriesTyped deep-copies on every access. Capture
         // once per append while preserving its public defensive-snapshot semantics.
@@ -1806,6 +1862,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
     {
         if (_state == null)
             return BattleEndResult.Success();
+        if (options.CommitProgression) SettleEquipmentRitualsForBattleEnd();
         bool completeStatusHealing =
             options.CommitProgression
             && _state.FinalDecision?.Outcome == BattleOutcomeKind.PlayerSuccess;
@@ -2326,8 +2383,9 @@ public sealed partial class BattleRuntimeModule : IDisposable
         IEnumerable<CombatEffectDefinition> effect_definitions,
         BattleEventBatch batch,
         BattleForcedMoveContext forced_move_context = default,
-        bool attack_succeeded = false
-    ) => _specialSkillGateService.ApplyUnitSkillSpecialEffectsResult(active_unit, target_unit, skill_definition, cast_variant, effect_definitions, batch, forced_move_context, attack_succeeded);
+        bool attack_succeeded = false,
+        bool damage_save_failed = false
+    ) => _specialSkillGateService.ApplyUnitSkillSpecialEffectsResult(active_unit, target_unit, skill_definition, cast_variant, effect_definitions, batch, forced_move_context, attack_succeeded, damage_save_failed);
 
     internal void _apply_on_kill_gain_resources_effects(
         BattleUnitState source_unit,
@@ -2335,7 +2393,18 @@ public sealed partial class BattleRuntimeModule : IDisposable
         SkillDefinition skillDefinition,
         IEnumerable<CombatEffectDefinition> effectDefinitions,
         BattleEventBatch batch
-    ) => _specialSkillGateService._apply_on_kill_gain_resources_effects(source_unit, defeated_unit, skillDefinition, effectDefinitions, batch);
+    )
+    {
+        if (ShouldSuppressKillRewards(defeated_unit))
+            return;
+        _specialSkillGateService._apply_on_kill_gain_resources_effects(
+            source_unit,
+            defeated_unit,
+            skillDefinition,
+            effectDefinitions,
+            batch
+        );
+    }
 
     internal bool _blocks_enemy_forced_move(BattleUnitState source_unit, BattleUnitState target_unit) => _specialSkillGateService._blocks_enemy_forced_move(source_unit, target_unit);
 
@@ -2681,6 +2750,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _attack_check_policy_service = null;
         _equipment_ability_runtime_service = null;
         _concealment = null;
+        _equipmentRitualRuntime = null;
+        _equipmentRitualBattleState = null;
         _skill_outcome_committer = null;
         _damage_resolver = null;
         _hit_resolver = null;
@@ -2937,6 +3008,10 @@ public sealed partial class BattleRuntimeModule : IDisposable
     {
         if (unit_state == null)
             return;
+        options = NormalizeNonlethalDefeatOptions(unit_state, options);
+        using var defeatBoundary = batch != null && !_attackActionCoordinator.HasActiveBoundary
+            ? BeginReactionBoundary(batch) : null;
+        CaptureEquipmentPreyBounty(unit_state, source_unit);
         if (options.CollectLoot)
             _collect_defeated_unit_loot(
                 unit_state,
@@ -2951,6 +3026,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         if (!string.IsNullOrEmpty(log_line) && batch != null)
             batch.AddLogLine(log_line);
         MarkObjectiveEvaluationDirty();
+        defeatBoundary?.Complete();
     }
 
     internal void RemoveSummonedUnitFromBattle(
@@ -2965,8 +3041,11 @@ public sealed partial class BattleRuntimeModule : IDisposable
             unit_state.GetOccupiedCoordsReadViewTyped()
         );
         unit_state.MarkDead();
+        _casting_time_service.CancelForDeath(unit_state, batch);
+        BattleCommandCategoryLockRules.ClearForDeath(unit_state);
         _clear_equipment_target_marks_for_defeated_unit(unit_state, batch);
         OnEquipmentUnitDefeated(unit_state);
+        GetEquipmentRitualRuntime()?.Refresh(batch);
         _grid_service.ClearUnitOccupancy(_state, unit_state);
         _append_changed_coords_typed(batch, previousCoords);
         _append_changed_unit_id(batch, unit_state.unit_id);
@@ -2980,11 +3059,18 @@ public sealed partial class BattleRuntimeModule : IDisposable
     {
         if (_state == null || unit_state == null)
             return;
+        using var deathBoundary = batch != null && !_attackActionCoordinator.HasActiveBoundary
+            ? BeginReactionBoundary(batch) : null;
+        CaptureEquipmentPreyDeath(unit_state);
+        _casting_time_service.CancelForDeath(unit_state, batch);
+        if (BattleCommandCategoryLockRules.ClearForDeath(unit_state))
+            _append_changed_unit_id(batch, unit_state.unit_id);
         if (_statusCompletionHealingService.CancelForDeath(unit_state))
             _append_changed_unit_id(batch, unit_state.unit_id);
         _clear_equipment_target_marks_for_defeated_unit(unit_state, batch);
         _equipmentRangedRuntimeService?.HandleUnitDefeated(unit_state);
         OnEquipmentUnitDefeated(unit_state);
+        GetEquipmentRitualRuntime()?.Refresh(batch);
         _handle_adjacent_ally_defeat(unit_state);
         _handle_low_luck_relic_ally_defeat(unit_state, batch);
         List<Vector2I> previousCoords = new(
@@ -2993,6 +3079,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _grid_service.ClearUnitOccupancy(_state, unit_state);
         _append_changed_coords_typed(batch, previousCoords);
         _append_changed_unit_id(batch, unit_state.unit_id);
+        deathBoundary?.Complete();
     }
 
     private void _clear_equipment_target_marks_for_defeated_unit(
@@ -3184,7 +3271,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
         BattleUnitState active_unit,
         SkillDefinition skillDefinition
     ) =>
-        _skill_turn_resolver.GetEffectiveSkillRange(active_unit, skillDefinition);
+        BattleRangeService.GetEffectiveSkillRange(active_unit, skillDefinition,
+            _skill_orchestrator._get_unit_skill_level(active_unit, skillDefinition.SkillId), _skillCatalog);
 
     internal int _get_effective_skill_range(
         BattleUnitReadView active_unit,
@@ -3364,10 +3452,12 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _movement_service.SetEquipmentMovementQuery(
             _equipment_ability_runtime_service.MovementQuery
         );
+        BindSpatialRuntime();
     }
 
     private void UnbindEquipmentRulePorts()
     {
+        DisposeSpatialRuntime();
         _equipmentTemporalRuntime?.Dispose();
         _equipmentTemporalRuntime = null;
         if (_grid_service != null) _grid_service.UnitPositionCommitted = null;

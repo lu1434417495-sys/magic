@@ -2,6 +2,9 @@ using Godot;
 
 internal sealed class BattleEquipmentTargetMarkState
 {
+    // Logical marks belong to the wearer/group, not a replaceable equipment anchor.
+    public string LogicalGroupId { get; init; } = "";
+    public int ExpiresAtTu { get; init; } = -1;
     public StringName SourceUnitId { get; init; } = "";
     public StringName TargetUnitId { get; init; } = "";
     public StringName SourceEquipmentInstanceId { get; init; } = "";
@@ -20,13 +23,16 @@ internal sealed class BattleEquipmentTargetMarkState
     public bool IsSameSource(BattleEquipmentTargetMarkState other) =>
         other != null
         && SourceUnitId == other.SourceUnitId
-        && SourceEquipmentInstanceId == other.SourceEquipmentInstanceId
+        && (LogicalGroupId != "" ? LogicalGroupId == other.LogicalGroupId
+            : SourceEquipmentInstanceId == other.SourceEquipmentInstanceId)
         && BindingId == other.BindingId
         && StateKey == other.StateKey;
 
     public BattleEquipmentTargetMarkState DuplicateState() =>
         new()
         {
+            LogicalGroupId = LogicalGroupId,
+            ExpiresAtTu = ExpiresAtTu,
             SourceUnitId = SourceUnitId,
             TargetUnitId = TargetUnitId,
             SourceEquipmentInstanceId = SourceEquipmentInstanceId,
@@ -40,6 +46,8 @@ internal sealed class BattleEquipmentTargetMarkState
     public BattleEquipmentTargetMarkState WithRemainingDurationTu(int remainingDurationTu) =>
         new()
         {
+            LogicalGroupId = LogicalGroupId,
+            ExpiresAtTu = ExpiresAtTu,
             SourceUnitId = SourceUnitId,
             TargetUnitId = TargetUnitId,
             SourceEquipmentInstanceId = SourceEquipmentInstanceId,
@@ -49,4 +57,13 @@ internal sealed class BattleEquipmentTargetMarkState
             RemainingDurationTu = remainingDurationTu,
             RemoveOnSourceMissing = RemoveOnSourceMissing,
         };
+
+    public BattleEquipmentTargetMarkState WithExpiresAtTu(int expiresAtTu) => new()
+    {
+        LogicalGroupId = LogicalGroupId, ExpiresAtTu = expiresAtTu,
+        SourceUnitId = SourceUnitId, TargetUnitId = TargetUnitId,
+        SourceEquipmentInstanceId = SourceEquipmentInstanceId, BindingId = BindingId,
+        StateKey = StateKey, Stacks = Stacks, RemainingDurationTu = RemainingDurationTu,
+        RemoveOnSourceMissing = RemoveOnSourceMissing,
+    };
 }

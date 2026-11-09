@@ -61,6 +61,7 @@ public sealed class EquipmentTemporalProfileDefinition
 
 public sealed class EquipmentExplorationModifierDefinition
 {
+    public StringName RequiredTargetCreatureTag { get; init; } = "";
     public StringName ModifierId { get; init; } = "";
     public StringName Kind { get; init; } = "";
     public StringName CheckKind { get; init; } = "";
@@ -73,6 +74,7 @@ public sealed class EquipmentSaveModifierDefinition
 {
     public StringName ModifierId { get; init; } = "";
     public IReadOnlyList<StringName> RequiredDamageTags { get; init; } = Array.Empty<StringName>();
+    public IReadOnlyList<StringName> RequiredSaveTags { get; init; } = Array.Empty<StringName>();
     public StringName SourceTeamFilter { get; init; } = "";
     public bool GrantAdvantage { get; init; }
     public bool RerollOnFailure { get; init; }

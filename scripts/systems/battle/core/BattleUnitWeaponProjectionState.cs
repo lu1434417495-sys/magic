@@ -77,6 +77,9 @@ internal readonly record struct BattleWeaponProjectionValues(
     StringName PhysicalDamageTag
 )
 {
+    internal DamageNatureKind DamageNature { get; init; }
+    internal WeaponMaterialKind Material { get; init; }
+
     internal BattleWeaponProjectionValues(
         StringName profileKind,
         StringName itemId,
@@ -254,7 +257,13 @@ internal sealed class BattleUnitWeaponProjectionState
             NormalizeStringName(
                 projection.weapon_physical_damage_tag
             )
-        );
+        )
+        {
+            DamageNature = DamageNatureContentRules.IsValid(projection.weapon_damage_nature)
+                ? projection.weapon_damage_nature
+                : DamageNatureKind.Unknown,
+            Material = projection.weapon_material,
+        };
     }
 
     internal void NormalizeCanonicalInPlace()
@@ -318,6 +327,9 @@ internal sealed class BattleUnitWeaponProjectionState
             OneHandedDice = oneHandedDice,
             TwoHandedDice = twoHandedDice,
             UsesTwoHands = usesTwoHands,
+            DamageNature = DamageNatureContentRules.IsValid(_values.DamageNature)
+                ? _values.DamageNature
+                : DamageNatureKind.Unknown,
         };
     }
 

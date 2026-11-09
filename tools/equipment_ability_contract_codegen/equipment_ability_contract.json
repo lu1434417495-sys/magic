@@ -69,8 +69,11 @@
       "state_access": "none",
       "fatal_success": false,
       "fields": [
+        { "name": "target_radius", "codec": "value" },
+        { "name": "require_target_line_of_sight", "codec": "value" },
         { "name": "required_target_status_at_command_start", "codec": "text" },
         { "name": "require_active_command", "codec": "value" },
+        { "name": "require_primary_attack_segment", "codec": "value" },
         { "name": "damage_source_group", "codec": "text" },
         { "name": "target_selector", "codec": "text" },
         { "name": "dice", "codec": "object", "project": "ProjectDice" },
@@ -349,6 +352,7 @@
         { "name": "attack_roll_penalty", "codec": "value" },
         { "name": "attack_roll_bonus", "codec": "value" },
         { "name": "save_bonus", "codec": "value" },
+        { "name": "save_bonus_by_tag", "codec": "named", "from_dto": "FromSaveBonusByTag", "to_dto": "ToSaveBonusByTag", "project": "ProjectSaveBonusByTag" },
         { "name": "armor_class_bonus_per_stack", "codec": "value" },
         { "name": "source_bound_attack_roll_penalty", "codec": "value" },
         { "name": "source_bound_attack_roll_penalty_min_stacks", "codec": "value" },
@@ -496,6 +500,7 @@
         { "name": "render_layers", "codec": "value" },
         { "name": "blocks_move", "codec": "value" },
         { "name": "blocks_occupancy", "codec": "value" },
+        { "name": "phase_passable", "codec": "value" },
         { "name": "blocks_los", "codec": "value" },
         { "name": "interaction_kind", "codec": "text" },
         { "name": "state_tag", "codec": "text" }
@@ -600,6 +605,8 @@
       "state_access": "none",
       "fatal_success": false,
       "fields": [
+        { "name": "level_scaling", "codec": "named", "from_dto": "FromEquipmentSummonLevelScalingDto", "to_dto": "ToEquipmentSummonLevelScalingDto", "project": "ProjectEquipmentSummonLevelScaling" },
+        { "name": "ritual_profile", "codec": "named", "from_dto": "FromEquipmentRitualProfileDto", "to_dto": "ToEquipmentRitualProfileDto", "project": "ProjectEquipmentRitualProfile" },
         { "name": "anchor_selector", "codec": "text" },
         { "name": "state_key", "codec": "text" },
         { "name": "count_dice", "codec": "object", "project": "ProjectDice" },
@@ -727,6 +734,159 @@
         { "name": "require_attack_success", "codec": "value" },
         { "name": "max_damaged_items", "codec": "value" },
         { "name": "max_target_rarity", "codec": "value" }
+      ]
+    },
+    {
+      "order": 29,
+      "wire_id": "coordinated_weapon_attacks",
+      "enum": "CoordinatedWeaponAttacks",
+      "dto": "CoordinatedWeaponAttacksActionPayloadJsonDto",
+      "import_model": "CoordinatedWeaponAttacksActionPayloadImportModel",
+      "definition": "CoordinatedWeaponAttacksActionPayloadDefinition",
+      "validator": {
+        "method": "EquipmentCoordinatedWeaponAttacksValidator.Validate",
+        "arguments": [
+          "payload",
+          "context",
+          "path",
+          "errors"
+        ]
+      },
+      "consumer_support": "with_preview",
+      "state_access": "none",
+      "fatal_success": false,
+      "fields": [
+        {
+          "name": "actor_selector",
+          "codec": "text"
+        },
+        {
+          "name": "target_selector",
+          "codec": "text"
+        },
+        {
+          "name": "actor_radius",
+          "codec": "value"
+        },
+        {
+          "name": "min_actors",
+          "codec": "value"
+        },
+        {
+          "name": "max_actors",
+          "codec": "value"
+        },
+        {
+          "name": "require_actor_weapon_range",
+          "codec": "value"
+        },
+        {
+          "name": "require_actor_line_of_sight",
+          "codec": "value"
+        },
+        {
+          "name": "required_source_status_id",
+          "codec": "text"
+        }
+      ]
+    },
+    {
+      "order": 30,
+      "wire_id": "prepare_command_support",
+      "enum": "PrepareCommandSupport",
+      "dto": "PrepareCommandSupportActionPayloadJsonDto",
+      "import_model": "PrepareCommandSupportActionPayloadImportModel",
+      "definition": "PrepareCommandSupportActionPayloadDefinition",
+      "from_dto": {
+        "method": "FromPrepareCommandSupportDto",
+        "arguments": [
+          "value"
+        ]
+      },
+      "to_dto": {
+        "method": "ToPrepareCommandSupportDto",
+        "arguments": [
+          "value"
+        ]
+      },
+      "project": {
+        "method": "ProjectPrepareCommandSupportPayload",
+        "arguments": [
+          "value"
+        ]
+      },
+      "validator": {
+        "method": "EquipmentCommandSupportValidator.Validate",
+        "arguments": [
+          "payload",
+          "path",
+          "errors"
+        ]
+      },
+      "consumer_support": "with_preview",
+      "state_access": "none",
+      "fatal_success": false
+    },
+    {
+      "order": 31,
+      "wire_id": "prepare_targeted_movement",
+      "enum": "PrepareTargetedMovement",
+      "dto": "PrepareTargetedMovementActionPayloadJsonDto",
+      "import_model": "PrepareTargetedMovementActionPayloadImportModel",
+      "definition": "PrepareTargetedMovementActionPayloadDefinition",
+      "validator": {
+        "method": "EquipmentTargetedMovementValidator.Validate",
+        "arguments": [
+          "payload",
+          "context",
+          "path",
+          "errors"
+        ]
+      },
+      "consumer_support": "with_preview",
+      "state_access": "none",
+      "fatal_success": false,
+      "fields": [
+        {
+          "name": "replacement_group_id",
+          "codec": "text"
+        },
+        {
+          "name": "duration_tu",
+          "codec": "value"
+        },
+        {
+          "name": "actor_radius",
+          "codec": "value"
+        },
+        {
+          "name": "max_other_allies",
+          "codec": "value"
+        },
+        {
+          "name": "include_source",
+          "codec": "value"
+        },
+        {
+          "name": "require_recipient",
+          "codec": "value"
+        },
+        {
+          "name": "max_distance",
+          "codec": "value"
+        },
+        {
+          "name": "enhanced_max_distance",
+          "codec": "value"
+        },
+        {
+          "name": "enhancement_status_id",
+          "codec": "text"
+        },
+        {
+          "name": "required_source_trait_id",
+          "codec": "text"
+        }
       ]
     }
   ],
@@ -1082,7 +1242,7 @@
       "note": "GrantedSkill policy: condition only, no RollGate or outcome.",
       "trigger": "on_granted_skill_used",
       "timing": "after_skill",
-      "action_kinds": [
+      "action_kinds": ["prepare_command_support","coordinated_weapon_attacks","prepare_targeted_movement",
         "modify_ability_state", "mark_target", "summon_units",
         "command_summoned_units",
         "consume_summoned_units", "deal_damage", "heal", "heal_from_fact",
@@ -1099,6 +1259,21 @@
         "skill_hp_damage_dealt", "skill_moved_target_count",
         "skill_unmoved_target_count", "skill_id"
       ],
+      "requires_linked_bonus_damage_state": false
+    },
+    {
+      "order": 21,
+      "lane_id": "granted_skill_root_settled",
+      "note": "Granted status activation after all root reactions settle; owner and exact source must remain active.",
+      "trigger": "on_granted_skill_used",
+      "timing": "after_root_settled",
+      "action_kinds": ["apply_status"],
+      "reaction_roll_gate": false,
+      "action_roll_gate": false,
+      "outcome_actions": false,
+      "once_scope": false,
+      "cooldown": true,
+      "captured_event_facts": ["skill_damaged_target_count", "skill_killed_target_count", "skill_hp_damage_dealt", "skill_moved_target_count", "skill_unmoved_target_count", "skill_id"],
       "requires_linked_bonus_damage_state": false
     },
     {
@@ -1148,6 +1323,7 @@
       { "wire_id": "after_hit", "enum": "AfterHit" },
       { "wire_id": "after_kill", "enum": "AfterKill" },
       { "wire_id": "after_skill", "enum": "AfterSkill" },
+      { "wire_id": "after_root_settled", "enum": "AfterRootSettled" },
       { "wire_id": "after_turn", "enum": "AfterTurn" },
       { "wire_id": "before_damage", "enum": "BeforeDamage" },
       { "wire_id": "after_damage", "enum": "AfterDamage" },
@@ -1165,8 +1341,16 @@
   "json_serializable_support_types": [
     "EquipmentAbilityContentPackJsonDto",
     "EquipmentAbilityBindingJsonDto",
+    "EquipmentBonusStepJsonDto",
+    "EquipmentIlluminationAuraJsonDto",
+    "EquipmentHuntProfileJsonDto",
+    "EquipmentPredeterminedRollProfileJsonDto",
+    "EquipmentSpatialProfileJsonDto",
+    "EquipmentSpellAbsorptionProfileJsonDto",
+    "EquipmentPredeterminedRollSlotJsonDto",
     "EquipmentDefenseProfileJsonDto",
     "EquipmentAdjacentArmorClassDefenseJsonDto",
+    "EquipmentRangedWeaponArmorClassDefenseJsonDto",
     "EquipmentStationaryDefenseJsonDto",
     "EquipmentControlImmunityDefenseJsonDto",
     "EquipmentControlSaveBonusDefenseJsonDto",
@@ -1226,9 +1410,12 @@
       { "field": "dice", "shape": "nullable_dice", "actions": ["add_damage_dice", "deal_damage", "heal"], "containers": ["reaction_actions", "outcome_actions"] },
       { "field": "mirror_status_heal_multiplier_percent", "shape": "nullable", "actions": ["mark_target"], "containers": ["reaction_actions", "outcome_actions"] },
       { "field": "count_dice", "shape": "dice_terms", "actions": ["summon_units"], "containers": ["reaction_actions"] },
-      { "field": "natural_weapon_damage_dice", "shape": "nullable_dice", "actions": ["summon_units"], "containers": ["reaction_actions"] }
+      { "field": "natural_weapon_damage_dice", "shape": "nullable_dice", "actions": ["summon_units"], "containers": ["reaction_actions"] },
+      { "field": "level_scaling", "shape": "nullable", "actions": ["summon_units"], "containers": ["reaction_actions"] },
+      { "field": "ritual_profile", "shape": "nullable", "actions": ["summon_units"], "containers": ["reaction_actions"] }
     ],
     "direct_rules": [
+      { "path": "/bindings/*/stealth_profiles/*/bonus_step", "shape": "nullable" },
       { "path": "/bindings/*/reactions/*/condition_group", "shape": "nullable" },
       { "path": "/bindings/*/reactions/*/roll_gate", "shape": "nullable_rolled" },
       { "path": "/bindings/*/reactions/*/outcome_table", "shape": "nullable_rolled" },
@@ -1236,13 +1423,16 @@
       { "path": "/bindings/*/fatal_intercepts/*/recovery_dice", "shape": "nullable_dice" },
       { "path": "/bindings/*/defense_profiles/*/payload/recovery_dice", "shape": "dice_terms" },
       { "path": "/bindings/*/granted_actions/*/availability_conditions", "shape": "nullable" },
+      { "path": "/bindings/*/ranged_modifiers/*/burst_bonus_dice", "shape": "dice_terms" },
       { "path": "/bindings/*/ranged_modifiers/*/first_hit_bonus_dice", "shape": "dice_terms" },
       { "path": "/bindings/*/ranged_modifiers/*/mark_bonus_dice", "shape": "dice_terms" },
       { "path": "/bindings/*/ranged_modifiers/*/focus_dice", "shape": "dice_terms" },
       { "path": "/bindings/*/ranged_modifiers/*/enhanced_focus_dice", "shape": "dice_terms" },
       { "path": "/bindings/*/ranged_modifiers/*/scatter_dice", "shape": "dice_terms" },
       { "path": "/bindings/*/ranged_modifiers/*/enhanced_scatter_dice", "shape": "dice_terms" },
-      { "path": "/bindings/*/movement_trails/*/damage_dice", "shape": "dice_terms" }
+      { "path": "/bindings/*/movement_trails/*/damage_dice", "shape": "dice_terms" },
+      { "path": "/bindings/*/weapon_profile_overlays/*/one_handed_dice_overlay/dice_override", "shape": "dice_terms" },
+      { "path": "/bindings/*/weapon_profile_overlays/*/two_handed_dice_overlay/dice_override", "shape": "dice_terms" }
     ]
   }
 }

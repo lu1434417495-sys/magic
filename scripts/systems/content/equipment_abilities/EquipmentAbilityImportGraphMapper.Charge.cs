@@ -110,6 +110,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
     };
     internal static EquipmentExplorationModifierImportModel FromDto(EquipmentExplorationModifierJsonDto value) => new()
     {
+        required_target_creature_tag = value.RequiredTargetCreatureTag ?? "",
         modifier_id = value.ModifierId,
         kind = value.Kind,
         check_kind = value.CheckKind,
@@ -119,6 +120,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
     };
     internal static EquipmentExplorationModifierJsonDto ToDto(EquipmentExplorationModifierImportModel value) => new()
     {
+        RequiredTargetCreatureTag = value.required_target_creature_tag,
         ModifierId = value.modifier_id,
         Kind = value.kind,
         CheckKind = value.check_kind,
@@ -130,6 +132,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
     {
         modifier_id = value.ModifierId,
         required_damage_tags = MapStringNames(value.RequiredDamageTags),
+        required_save_tags = MapStringNames(value.RequiredSaveTags),
         source_team_filter = value.SourceTeamFilter,
         grant_advantage = value.GrantAdvantage,
         reroll_on_failure = value.RerollOnFailure,
@@ -141,6 +144,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
     {
         ModifierId = value.modifier_id,
         RequiredDamageTags = MapStringNamesToText(value.required_damage_tags),
+        RequiredSaveTags = MapStringNamesToText(value.required_save_tags),
         SourceTeamFilter = value.source_team_filter,
         GrantAdvantage = value.grant_advantage,
         RerollOnFailure = value.reroll_on_failure,

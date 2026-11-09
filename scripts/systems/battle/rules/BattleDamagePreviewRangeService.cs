@@ -28,7 +28,15 @@ public static class BattleDamagePreviewRangeService
         BattleUnitReadView targetUnit = default
     )
     {
-        return BuildSkillDamagePreview(effectDefinitions, effectDefinition =>
+        var resolvedEffects = new List<CombatEffectDefinition>();
+        foreach (
+            CombatEffectDefinition effectDefinition
+            in effectDefinitions ?? Array.Empty<CombatEffectDefinition>()
+        )
+            resolvedEffects.Add(effectDefinition);
+        BattleSkillDamagePreview damagePreview = BuildSkillDamagePreview(
+            resolvedEffects,
+            effectDefinition =>
         {
             // The range describes raw, non-critical dice. Include the selected target's
             // conditional weapon dice without duplicating the weapon's flat bonus.
@@ -41,7 +49,91 @@ public static class BattleDamagePreviewRangeService
             return BuildDamageEffectRange(sourceUnit, effectDefinition, 0);
         }, targetUnit.IsValid && sourceUnit.UnitId == targetUnit.UnitId
             ? null : sourceUnit.UnsafeUnitForReadOnlyRules?.EquipmentSpellCast);
+        return ApplyResourceSiphonMpPreview(
+            damagePreview,
+            sourceUnit,
+            targetUnit,
+            resolvedEffects
+        );
     }
+
+    private static BattleSkillDamagePreview ApplyResourceSiphonMpPreview(
+        BattleSkillDamagePreview preview,
+        BattleUnitReadView sourceUnit,
+        BattleUnitReadView targetUnit,
+        IReadOnlyList<CombatEffectDefinition> effects
+    )
+    {
+        BattleUnitState target = targetUnit.UnsafeUnitForReadOnlyRules;
+        int targetMaxMp = Math.Max(
+            target?.attribute_snapshot?.GetValue(AttributeService.MP_MAX) ?? 0,
+            0
+        );
+        if (target == null || targetMaxMp <= 0)
+            return preview;
+
+        var retainedRanges = new List<BattleDamageEffectRange>();
+        int siphonMinimum = 0;
+        int siphonMaximum = 0;
+        foreach (
+            BattleDamageEffectRange range
+            in preview.DamageRanges ?? Array.Empty<BattleDamageEffectRange>()
+        )
+        {
+            CombatEffectDefinition effect =
+                range.EffectIndex >= 0 && range.EffectIndex < effects.Count
+                    ? effects[range.EffectIndex]
+                    : null;
+            if (effect?.ResourceSiphon?.Kind == ResourceSiphonKind.MpOrLife)
+            {
+                siphonMinimum = SaturatingAdd(siphonMinimum, range.MinDamage);
+                siphonMaximum = SaturatingAdd(siphonMaximum, range.MaxDamage);
+            }
+            else
+            {
+                retainedRanges.Add(range);
+            }
+        }
+        if (siphonMinimum == 0 && siphonMaximum == 0)
+        {
+            bool hasSiphon = false;
+            foreach (CombatEffectDefinition effect in effects)
+                hasSiphon |= effect?.ResourceSiphon?.Kind == ResourceSiphonKind.MpOrLife;
+            if (!hasSiphon)
+                return preview;
+        }
+
+        int targetCurrentMp = Math.Max(target.GetCurrentMp(), 0);
+        int drainedMinimum = Math.Min(targetCurrentMp, Math.Max(siphonMinimum, 0));
+        int drainedMaximum = Math.Min(targetCurrentMp, Math.Max(siphonMaximum, 0));
+        BattleUnitState source = sourceUnit.UnsafeUnitForReadOnlyRules;
+        int sourceCurrentMp = Math.Max(source?.GetCurrentMp() ?? 0, 0);
+        int sourceMaxMp = Math.Max(
+            source?.attribute_snapshot?.HasValue(AttributeService.MP_MAX_UNRESERVED) == true
+                ? source.attribute_snapshot.GetValue(AttributeService.MP_MAX_UNRESERVED)
+                : source?.attribute_snapshot?.GetValue(AttributeService.MP_MAX) ?? 0,
+            sourceCurrentMp
+        );
+        int sourceMissingMp = Math.Max(sourceMaxMp - sourceCurrentMp, 0);
+        int restoredMinimum = Math.Min(drainedMinimum, sourceMissingMp);
+        int restoredMaximum = Math.Min(drainedMaximum, sourceMissingMp);
+        int retainedMinimum = Math.Max(preview.MinDamage - siphonMinimum, 0);
+        int retainedMaximum = Math.Max(preview.MaxDamage - siphonMaximum, 0);
+        return new BattleSkillDamagePreview(
+            retainedRanges.Count > 0,
+            retainedMinimum,
+            retainedMaximum,
+            retainedRanges,
+            "mp",
+            drainedMinimum,
+            drainedMaximum,
+            restoredMinimum,
+            restoredMaximum
+        );
+    }
+
+    private static int SaturatingAdd(int left, int right) =>
+        (int)Math.Min((long)Math.Max(left, 0) + Math.Max(right, 0), int.MaxValue);
 
     private static BattleSkillDamagePreview BuildSkillDamagePreview(
         IEnumerable<CombatEffectDefinition> effectDefinitions,

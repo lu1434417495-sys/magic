@@ -165,14 +165,19 @@ internal static class BattleCombatEffectTargetRules
         if (effectDefinition.MaxAffectedTargets > 0)
         {
             if (
-                effectDefinition.TargetOrderKind
-                != CombatEffectTargetOrder.LowestHpPercentThenUnitId
+                effectDefinition.TargetOrderKind is not (CombatEffectTargetOrder.LowestHpPercentThenUnitId
+                    or CombatEffectTargetOrder.FrightenedThenLowestHpPercentThenUnitId)
             )
             {
                 selected.Clear();
                 return;
             }
-            selected.Sort(CompareTargets);
+            selected.Sort((left, right) =>
+            {
+                int fearOrder = effectDefinition.TargetOrderKind == CombatEffectTargetOrder.FrightenedThenLowestHpPercentThenUnitId
+                    ? right.HasStatusEffect("frightened").CompareTo(left.HasStatusEffect("frightened")) : 0;
+                return fearOrder != 0 ? fearOrder : CompareTargets(left, right);
+            });
             if (selected.Count > effectDefinition.MaxAffectedTargets)
             {
                 selected.RemoveRange(
@@ -196,14 +201,19 @@ internal static class BattleCombatEffectTargetRules
         if (effectDefinition.MaxAffectedTargets > 0)
         {
             if (
-                effectDefinition.TargetOrderKind
-                != CombatEffectTargetOrder.LowestHpPercentThenUnitId
+                effectDefinition.TargetOrderKind is not (CombatEffectTargetOrder.LowestHpPercentThenUnitId
+                    or CombatEffectTargetOrder.FrightenedThenLowestHpPercentThenUnitId)
             )
             {
                 selected.Clear();
                 return;
             }
-            selected.Sort(CompareTargets);
+            selected.Sort((left, right) =>
+            {
+                int fearOrder = effectDefinition.TargetOrderKind == CombatEffectTargetOrder.FrightenedThenLowestHpPercentThenUnitId
+                    ? right.UnsafeUnitForReadOnlyRules.HasStatusEffect("frightened").CompareTo(left.UnsafeUnitForReadOnlyRules.HasStatusEffect("frightened")) : 0;
+                return fearOrder != 0 ? fearOrder : CompareTargets(left, right);
+            });
             if (selected.Count > effectDefinition.MaxAffectedTargets)
             {
                 selected.RemoveRange(
@@ -214,11 +224,17 @@ internal static class BattleCombatEffectTargetRules
         }
     }
 
+    private static int CompareHpRatios(BattleUnitState left, BattleUnitState right)
+    {
+        int leftMax = Math.Max(left?.attribute_snapshot?.GetValue(HpMaxAttributeId) ?? 0, 1);
+        int rightMax = Math.Max(right?.attribute_snapshot?.GetValue(HpMaxAttributeId) ?? 0, 1);
+        return ((long)Math.Max(left?.GetCurrentHp() ?? leftMax, 0) * rightMax)
+            .CompareTo((long)Math.Max(right?.GetCurrentHp() ?? rightMax, 0) * leftMax);
+    }
+
     private static int CompareTargets(BattleUnitState left, BattleUnitState right)
     {
-        int hpPercentOrder = GetHpPercentBasisPoints(left).CompareTo(
-            GetHpPercentBasisPoints(right)
-        );
+        int hpPercentOrder = CompareHpRatios(left, right);
         return hpPercentOrder != 0
             ? hpPercentOrder
             : string.Compare(
@@ -230,9 +246,7 @@ internal static class BattleCombatEffectTargetRules
 
     private static int CompareTargets(BattleUnitReadView left, BattleUnitReadView right)
     {
-        int hpPercentOrder = GetHpPercentBasisPoints(left).CompareTo(
-            GetHpPercentBasisPoints(right)
-        );
+        int hpPercentOrder = CompareHpRatios(left.UnsafeUnitForReadOnlyRules, right.UnsafeUnitForReadOnlyRules);
         return hpPercentOrder != 0
             ? hpPercentOrder
             : string.Compare(

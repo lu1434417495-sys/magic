@@ -36,7 +36,7 @@ public partial class run_equipment_ambush_regression : LifecycleTestSceneTree
             BattleAttackActionContext Action(long id, bool unseen = true, BattleAttackDeliveryKind delivery = BattleAttackDeliveryKind.MeleeWeapon,
                 BattleEffectOrigin origin = null) => new(new(id), id, origin ?? BattleEffectOrigin.PlayerCommand(), delivery,
                     new BattleRootDamageCommandState(ambushActorId: actor.unit_id, ambushPlan: service.CaptureAmbushPlan(state, actor,
-                        new Dictionary<StringName, bool> { ["enemies"] = unseen }, true)));
+                        new Dictionary<StringName, bool> { [target.unit_id] = unseen, [other.unit_id] = unseen }, true)));
             DamageResolutionContext Context(BattleAttackActionContext action, bool hit = true) => DamageResolutionContext.Create(false, hit, false,
                     skillId: "test_ambush").WithBattleState(state).WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
                     .WithAttackCheck().WithAttackAction(action);
@@ -97,7 +97,7 @@ public partial class run_equipment_ambush_regression : LifecycleTestSceneTree
             _test.Eq(Resolve(Action(50, delivery: BattleAttackDeliveryKind.ProjectileSpell), other), 10, "spell delivery cannot ambush");
             _test.Eq(Resolve(Action(51, origin: BattleEffectOrigin.EquipmentAbility()), other), 10, "equipment tool origin cannot ambush");
 
-            var specific = new BattleAmbushCommandPlan(new Dictionary<StringName, bool> { ["enemies"] = true }, true, new[] { winner });
+            var specific = new BattleAmbushCommandPlan(new Dictionary<StringName, bool> { [target.unit_id] = true }, true, new[] { winner });
             actor.AmbushUsage.BeginAcceptedAction();
             specific.TryReserve(actor, target.unit_id, 77, 0, winner);
             specific.ObserveHpDamage(target.unit_id, 77, 1, 10);
@@ -190,7 +190,7 @@ public partial class run_equipment_ambush_regression : LifecycleTestSceneTree
     private void TestPendingPlanOwnership(BattleState state, BattleUnitState actor, BattleAmbushCandidate candidate)
     {
         actor.AmbushUsage.BeginAcceptedAction();
-        var plan = new BattleAmbushCommandPlan(new Dictionary<StringName, bool> { ["enemies"] = true }, true,
+        var plan = new BattleAmbushCommandPlan(new Dictionary<StringName, bool> { ["enemy"] = true }, true,
             new[] { candidate }, actor.AmbushUsage.AcceptedActionSerial, actor.AmbushUsage.CaptureConsumedGroups());
         var pending = new BattlePendingCastState { SourceUnitId = actor.unit_id,
             CostTransaction = new SkillCostTransaction { AmbushPlan = plan } };
@@ -198,7 +198,7 @@ public partial class run_equipment_ambush_regression : LifecycleTestSceneTree
         actor.AmbushUsage.BeginAcceptedAction();
         var detached = actor.pending_cast.Clone();
         var frozen = detached.CostTransaction.AmbushPlan;
-        _test.True(frozen.WasUnseenBy("enemies"), "pending clone retains unseen-at-commit qualification");
+        _test.True(frozen.WasUnseenBy("enemy"), "pending clone retains actual-target unseen-at-commit qualification");
         _test.True(frozen.TryReserve(actor, "enemy", 99, 0, candidate), "completion retains its originally available action allowance");
         _test.False(actor.AmbushUsage.IsConsumed(candidate.GroupId), "old pending completion cannot spend newly accepted action allowance");
         _test.False(actor.pending_cast.CostTransaction.AmbushPlan.IsReserved(candidate.GroupId), "pending preview clone owns independent reservations");

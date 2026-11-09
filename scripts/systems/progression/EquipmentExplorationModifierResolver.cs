@@ -109,6 +109,7 @@ internal static class EquipmentExplorationModifierResolver
                             Bonus = modifier.Bonus,
                             EnvironmentTag = modifier.EnvironmentTag,
                             ReplacementGroupId = modifier.ReplacementGroupId,
+                            RequiredTargetCreatureTag = modifier.RequiredTargetCreatureTag,
                         }
                     );
                 }
@@ -160,6 +161,9 @@ internal static class EquipmentExplorationModifierResolver
     {
         foreach (StringName required in binding.RequiredEffectiveTraitIds)
             if (!effectiveTraitIds.Contains(required))
+                return false;
+        foreach (StringName excluded in binding.ExcludedEffectiveTraitIds)
+            if (effectiveTraitIds.Contains(excluded))
                 return false;
         return true;
     }

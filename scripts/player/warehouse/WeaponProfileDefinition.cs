@@ -25,7 +25,9 @@ public sealed class WeaponProfileDefinition
         WeaponDamageDiceDefinition oneHandedDice,
         WeaponDamageDiceDefinition twoHandedDice,
         int propertiesMode,
-        IReadOnlyList<StringName> properties
+        IReadOnlyList<StringName> properties,
+        DamageNatureKind damageNature = DamageNatureKind.Unknown,
+        WeaponMaterialKind material = WeaponMaterialKind.Unspecified
     )
     {
         WeaponTypeId = weaponTypeId;
@@ -38,6 +40,11 @@ public sealed class WeaponProfileDefinition
         TwoHandedDice = WeaponDamageDiceDefinition.CopyOf(twoHandedDice);
         PropertiesMode = propertiesMode;
         Properties = FreezeProperties(properties);
+        DamageNature = DamageNatureContentRules.IsValid(damageNature)
+            ? damageNature
+            : DamageNatureKind.Unknown;
+        if (!Enum.IsDefined(material)) throw new ArgumentException("Unsupported weapon material.");
+        Material = material;
     }
 
     public StringName WeaponTypeId { get; }
@@ -50,6 +57,8 @@ public sealed class WeaponProfileDefinition
     public WeaponDamageDiceDefinition TwoHandedDice { get; }
     public int PropertiesMode { get; }
     public ReadOnlyCollection<StringName> Properties { get; }
+    public DamageNatureKind DamageNature { get; }
+    public WeaponMaterialKind Material { get; }
 
     public bool HasAttackRangeOverride() => AttackRange != AttackRangeInherit;
 
@@ -83,7 +92,11 @@ public sealed class WeaponProfileDefinition
                 templateProfile.Properties,
                 instanceProfile.Properties,
                 instanceProfile.PropertiesMode
-            )
+            ),
+            instanceProfile.DamageNature != DamageNatureKind.Unknown
+                ? instanceProfile.DamageNature
+                : templateProfile.DamageNature,
+            instanceProfile.Material != WeaponMaterialKind.Unspecified ? instanceProfile.Material : templateProfile.Material
         );
     }
 
@@ -108,7 +121,9 @@ public sealed class WeaponProfileDefinition
             source.OneHandedDice,
             source.TwoHandedDice,
             source.PropertiesMode,
-            source.Properties
+            source.Properties,
+            source.DamageNature,
+            source.Material
         );
     }
 
@@ -123,7 +138,9 @@ public sealed class WeaponProfileDefinition
             CopyResolvedDice(source.OneHandedDice),
             CopyResolvedDice(source.TwoHandedDice),
             (int)PropertyMergeMode.REPLACE,
-            NormalizeProperties(source.Properties)
+            NormalizeProperties(source.Properties),
+            source.DamageNature,
+            source.Material
         );
 
     private static StringName InheritStringName(StringName templateValue, StringName instanceValue) =>

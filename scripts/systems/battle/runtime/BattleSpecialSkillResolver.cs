@@ -210,7 +210,8 @@ public class BattleSpecialSkillResolver
         IEnumerable<CombatEffectDefinition> effectDefinitions,
         BattleEventBatch batch,
         BattleForcedMoveContext forced_move_context,
-        bool attackSucceeded = false
+        bool attackSucceeded = false,
+        bool damageSaveFailed = false
     )
     {
         if (active_unit == null || skillDefinition == null)
@@ -404,6 +405,9 @@ public class BattleSpecialSkillResolver
             {
                 continue;
             }
+            if (effectDefinition.TriggerEventKind == CombatEffectTriggerEvent.DamageSaveFailed
+                && (!damageSaveFailed || target_unit?.IsAlive() != true))
+                continue;
             if (
                 effectDefinition.TriggerEventKind == CombatEffectTriggerEvent.AttackHit
                 && !attackSucceeded
@@ -1586,6 +1590,12 @@ public class BattleSpecialSkillResolver
         {
             return new Vector2I(-1, -1);
         }
+        if (mode == BattleForcedMoveMode.PullTowardSource)
+            return BattlePullTowardSourceRules.PickNextCoord(state, gridService, source_unit, unit_state);
+        if (mode == BattleForcedMoveMode.PullTowardCoord)
+            return forced_move_context.HasDestination
+                ? BattlePullTowardCoordRules.PickNextCoord(state, gridService, unit_state, forced_move_context.DestinationCoord)
+                : new Vector2I(-1, -1);
         var bestCoord = new Vector2I(-1, -1);
         int bestScore = FORCED_MOVE_INVALID_SCORE;
         foreach (

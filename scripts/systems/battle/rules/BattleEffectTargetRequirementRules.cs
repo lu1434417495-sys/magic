@@ -3,6 +3,15 @@ using Godot;
 
 internal static class BattleEffectTargetRequirementRules
 {
+    internal static bool AllowsDeadUnitTarget(SkillDefinition skill)
+    {
+        if (skill?.CombatProfile == null) return false;
+        if (AllowsDeadUnitTarget(skill.CombatProfile.EffectDefinitions)) return true;
+        foreach (var variant in skill.CombatProfile.CastVariants)
+            if (AllowsDeadUnitTarget(variant.EffectDefinitions)) return true;
+        return false;
+    }
+
     internal static bool AllowsDeadUnitTarget(CombatEffectDefinition effectDefinition) =>
         effectDefinition?.EffectKind == BattleEffectKind.HealFatal;
 
@@ -24,6 +33,14 @@ internal static class BattleEffectTargetRequirementRules
         BattleUnitState targetUnit
     )
     {
+        if (effectDefinition?.HealFatalDeadOnly == true && targetUnit?.IsAlive() != false) return false;
+        if (effectDefinition?.RequiredTargetCreatureTypeTags.Count > 0)
+        {
+            bool matches = false;
+            foreach (StringName tag in effectDefinition.RequiredTargetCreatureTypeTags)
+                matches |= targetUnit.HasCreatureTypeTag(tag);
+            if (!matches) return false;
+        }
         StringName requiredTag =
             effectDefinition?.RequiredTargetCreatureTypeTag ?? new StringName("");
         if (
@@ -48,6 +65,14 @@ internal static class BattleEffectTargetRequirementRules
         BattleUnitReadView targetUnit
     )
     {
+        if (effectDefinition?.HealFatalDeadOnly == true && (!targetUnit.IsValid || targetUnit.IsAlive)) return false;
+        if (effectDefinition?.RequiredTargetCreatureTypeTags.Count > 0)
+        {
+            bool matches = false;
+            foreach (StringName tag in effectDefinition.RequiredTargetCreatureTypeTags)
+                matches |= targetUnit.HasCreatureTypeTag(tag);
+            if (!matches) return false;
+        }
         StringName requiredTag =
             effectDefinition?.RequiredTargetCreatureTypeTag ?? new StringName("");
         if (

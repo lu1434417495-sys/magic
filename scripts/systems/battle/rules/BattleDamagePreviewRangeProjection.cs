@@ -54,6 +54,11 @@ internal static class BattleDamagePreviewRangeProjection
         target["has_damage"] = preview.HasDamage;
         target["min_damage"] = preview.MinDamage;
         target["max_damage"] = preview.MaxDamage;
+        target["resource_transfer_kind"] = preview.ResourceTransferKind?.ToString() ?? "";
+        target["min_resource_drained"] = preview.MinResourceDrained;
+        target["max_resource_drained"] = preview.MaxResourceDrained;
+        target["min_resource_restored"] = preview.MinResourceRestored;
+        target["max_resource_restored"] = preview.MaxResourceRestored;
         target["summary_text"] = preview.SummaryText;
         target["damage_ranges"] = WriteDamageRanges(
             lease,

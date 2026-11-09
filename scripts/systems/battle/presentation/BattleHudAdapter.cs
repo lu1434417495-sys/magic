@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
-public sealed class BattleHudAdapter : IDisposable
+public sealed partial class BattleHudAdapter : IDisposable
 {
     private const int QUEUE_ENTRY_LIMIT = 7;
     private const int SKILL_GRID_SIZE = 20;
@@ -91,6 +92,15 @@ public sealed class BattleHudAdapter : IDisposable
         _context = context;
     }
 
+    internal BattleHudSnapshot DiscardTemporarySkill(StringName unitId, StringName grantId)
+    {
+        if (_context?.TryDiscardTemporarySkill(unitId, grantId) != true) return null;
+        BattleState state = _context.GetBattleState();
+        if (state == null || !state.TryGetUnitTyped(unitId, out var unit)) return null;
+        return BuildSnapshot(state, unit.GetAnchorCoord(), "", "", "", Array.Empty<Vector2I>(),
+            0, Array.Empty<StringName>(), "", "", null);
+    }
+
     internal BattleHudSnapshot BuildSnapshot(
         BattleState battle_state,
         Vector2I selected_coord,
@@ -159,6 +169,8 @@ public sealed class BattleHudAdapter : IDisposable
             runtimePreview?.ForcedMovePreviewTyped;
         BattleRangedWeaponReactionPreviewData rangedWeaponReactionPreview =
             runtimePreview?.RangedWeaponReactionPreviewTyped;
+        IReadOnlyList<StringName> coordinatedActorUnitIds =
+            BuildEquipmentPreviewParticipantUnitIds(battle_state, runtimePreview);
         string tooltipText = BuildSelectedSkillPreviewTooltip(
             hitPreview,
             fatePreview,
@@ -171,6 +183,7 @@ public sealed class BattleHudAdapter : IDisposable
             rangedWeaponReactionPreview,
             runtimePreview?.StatusContributionPreviewsTyped
         );
+        tooltipText = AppendAmbushStatusTooltip(tooltipText, runtimePreview);
         string headerTitle = !string.IsNullOrWhiteSpace(encounter_display_name)
             ? encounter_display_name
             : "遭遇战";
@@ -241,8 +254,54 @@ public sealed class BattleHudAdapter : IDisposable
                 new BattleStateReadView(battle_state).ObjectiveProgress
             ),
             gearSetSummaries: BuildGearSetSummaries(focusUnit),
-            equipmentMeleeStatus: BuildEquipmentMeleeStatus(battle_state, activeUnit)
-        );
+            equipmentMeleeStatus: BuildEquipmentMeleeStatus(battle_state, activeUnit),
+            selectedSkillCoordinatedActorUnitIds: coordinatedActorUnitIds
+        ) { AmbushStatusPreviews = (runtimePreview?.AmbushStatusPreviews ?? Array.Empty<BattleAmbushStatusPreview>())
+            .Select(status => new BattlePresentationPayload(status.ToPlainSnapshot())).ToArray() };
+    }
+
+    private static IReadOnlyList<StringName> BuildEquipmentPreviewParticipantUnitIds(
+        BattleState state, BattlePreview preview
+    )
+    {
+        var result = new List<StringName>();
+        if (preview?.allowed != true)
+            return result.AsReadOnly();
+        var seen = new HashSet<StringName>();
+        foreach (
+            BattleEquipmentAbilityActionPreviewResult action
+            in preview?.EquipmentAbilityPreviewTyped.Actions
+                ?? Array.Empty<BattleEquipmentAbilityActionPreviewResult>()
+        )
+        {
+            if (
+                action?.Supported != true
+                || action.Applied != true
+            )
+            {
+                continue;
+            }
+            if (action.ActionKind == new StringName("coordinated_weapon_attacks"))
+            foreach (
+                BattleCoordinatedWeaponAttackPreview attack
+                in action.CoordinatedWeaponAttacks
+                    ?? Array.Empty<BattleCoordinatedWeaponAttackPreview>()
+            )
+            {
+                StringName actorUnitId = NormalizeStringName(attack?.ActorUnitId);
+                if (!IsEmpty(actorUnitId) && seen.Add(actorUnitId))
+                    result.Add(actorUnitId);
+            }
+            foreach (BattlePreparedMovementPreview preparation in action.PreparedMovements
+                ?? Array.Empty<BattlePreparedMovementPreview>())
+            {
+                BattleUnitState recipient = state?.GetUnit(preparation?.TargetUnitId ?? new StringName(""));
+                if (recipient?.IsAlive() == true && BattleObservationRules.IsKnownToPlayer(state, recipient)
+                    && seen.Add(recipient.unit_id))
+                    result.Add(recipient.unit_id);
+            }
+        }
+        return result.AsReadOnly();
     }
 
     private BattleHudEquipmentMeleeStatusSnapshot BuildEquipmentMeleeStatus(
@@ -284,15 +343,58 @@ public sealed class BattleHudAdapter : IDisposable
         }
 
         var summaryParts = new List<string>();
+        string huntSummary = BattleEquipmentHuntPresentation.Summary(state, activeUnit);
+        if (huntSummary.Length > 0) summaryParts.Add(huntSummary);
         string defenseSummary = BattleEquipmentDefensePresentation.BuildSummary(state, activeUnit);
         if (defenseSummary.Length > 0)
             summaryParts.Add(defenseSummary);
+        string resourceSummary = BuildBattleResourceSummary(state, activeUnit);
+        if (resourceSummary.Length > 0)
+            summaryParts.Add(resourceSummary);
         if (hasChargePool)
             summaryParts.Add($"蓄电 {availableCharges} 可用 · {pendingCharges} 待成熟");
         if (preparedMoveBonus > 0)
             summaryParts.Add($"装备移动 +{preparedMoveBonus} 待生效");
         if (activeMoveBonus > 0)
             summaryParts.Add($"装备移动 +{activeMoveBonus} 已生效");
+        BattleEquipmentRuntimeStatusSnapshot runtimeStatus =
+            _context?.QueryEquipmentRuntimeStatus(activeUnit)
+            ?? BattleEquipmentRuntimeStatusSnapshot.Empty;
+        if (runtimeStatus.HasInsightCapability)
+            summaryParts.Add(
+                runtimeStatus.ObservableInsightCount > 0
+                    ? $"可观察洞见 {runtimeStatus.ObservableInsightCount} · 最近 {runtimeStatus.NearestInsightExpiryRemainingTu} TU"
+                    : "可观察洞见 0"
+            );
+        if (runtimeStatus.HasInsightRefund)
+            summaryParts.Add(
+                runtimeStatus.RefundRemainingUses <= 0
+                    ? "洞见返还余 0 次"
+                    : runtimeStatus.RefundCooldownRemainingTu > 0
+                    ? $"洞见返还余 {runtimeStatus.RefundRemainingUses} 次 · 冷却 {runtimeStatus.RefundCooldownRemainingTu} TU"
+                    : $"洞见返还余 {runtimeStatus.RefundRemainingUses} 次 · 可用"
+            );
+        if (runtimeStatus.RitualRemainingTu > 0)
+            summaryParts.Add($"深渊仪式余 {runtimeStatus.RitualRemainingTu} TU");
+        if (
+            runtimeStatus.ObservationRadius > 0
+            && runtimeStatus.ObservationOwnerOnlyAttackBenefit
+        )
+        {
+            summaryParts.Add(
+                $"洞察 {runtimeStatus.ObservationRadius} 格：位置与阵营共享；仅本人攻击消除隐形劣势；烟雾/墙仍阻挡"
+            );
+        }
+        if (runtimeStatus.PreparationRemainingTu > 0)
+            summaryParts.Add($"召唤准备余 {runtimeStatus.PreparationRemainingTu} TU");
+        if (runtimeStatus.RitualRemainingTu > 0)
+            summaryParts.Add(
+                $"准备授权余 {runtimeStatus.PreparationAuthorizationsRemaining} 次"
+            );
+        if (runtimeStatus.PersistentHpMaxPenalty > 0)
+            summaryParts.Add(
+                $"深渊余痕：生命上限 -{runtimeStatus.PersistentHpMaxPenalty}（至城镇长休）"
+            );
         return summaryParts.Count == 0
             ? BattleHudEquipmentMeleeStatusSnapshot.Hidden
             : new BattleHudEquipmentMeleeStatusSnapshot(
@@ -331,7 +433,8 @@ public sealed class BattleHudAdapter : IDisposable
                 GetItemDefinitions(),
                 GetSkillDefinitions(),
                 GetBattleWorldStep(),
-                context.GetBattleState()
+                context.GetBattleState(),
+                focusUnit.unit_id
             );
         foreach (GearSetActivationSummary set in evaluation.ActiveSets)
         {
@@ -505,6 +608,7 @@ public sealed class BattleHudAdapter : IDisposable
             return EmptyHover(hover_coord, hasSelectedSkill, targetUnit);
 
         BattleUnitState hoveredUnit = GetUnitAtCoord(battle_state, hover_coord);
+        hoveredUnit ??= FindHealingHoverTarget(battle_state, hover_coord, hover_runtime_preview);
         if (hoveredUnit != null)
             targetUnit = BuildHoverTargetUnitSnapshot(hoveredUnit, battle_state);
         string terrainText = BuildTerrainFieldText(battle_state.GetCell(hover_coord), battle_state);
@@ -532,6 +636,8 @@ public sealed class BattleHudAdapter : IDisposable
             hover_runtime_preview
         );
 
+        HealingPreviewSummary healingPreview = BuildHealingPreviewSummary(
+            battle_state, hover_runtime_preview, targetUnit?.UnitId ?? new StringName(""));
         return new BattleHoverSnapshot(
             hoverCoord: hover_coord,
             hoverIsValidTarget: true,
@@ -546,7 +652,12 @@ public sealed class BattleHudAdapter : IDisposable
             damageMax: damagePreview.MaxDamage,
             damageText: damagePreview.SummaryText,
             targetUnit: targetUnit,
-            terrainText: terrainText
+            terrainText: terrainText,
+            healingText: healingPreview.Text,
+            healingMin: healingPreview.MinimumHealing,
+            healingMax: healingPreview.MaximumHealing,
+            revives: healingPreview.Revives,
+            reviveRecoveryDelayTu: healingPreview.ReviveRecoveryDelayTu
         );
     }
 
@@ -688,8 +799,70 @@ public sealed class BattleHudAdapter : IDisposable
             );
         }
         if (battleState != null)
+        {
+            results.AddRange(
+                BuildCommandSupportStatusSnapshots(unitState, battleState)
+            );
             results.AddRange(BuildConcealmentStatusSnapshots(unitState, battleState));
+            results.AddRange(BuildSpatialStatusSnapshots(unitState, battleState));
+        }
         return results.AsReadOnly();
+    }
+
+    private static IReadOnlyList<BattleHudStatusEffectSnapshot>
+        BuildCommandSupportStatusSnapshots(
+            BattleUnitState unit,
+            BattleState state
+        )
+    {
+        var result = new List<BattleHudStatusEffectSnapshot>();
+        int now = Math.Max(state?.timeline?.current_tu ?? 0, 0);
+        foreach (
+            KeyValuePair<string, BattleEquipmentCommandSupportPreparation> entry
+            in unit.EquipmentTemporalState.CommandSupportPreparations
+                .OrderBy(pair => pair.Key, StringComparer.Ordinal)
+        )
+        {
+            BattleEquipmentCommandSupportPreparation preparation = entry.Value;
+            if (
+                preparation == null
+                || preparation.TargetUnitId != unit.unit_id
+                || preparation.ExpiresAtTu <= now
+                || !BattleEquipmentCommandSupportRules.IsPreparationSourceActive(
+                    state,
+                    preparation
+                )
+            )
+            {
+                continue;
+            }
+            int remaining = preparation.ExpiresAtTu - now;
+            (string label, string purpose) = preparation.Kind switch
+            {
+                EquipmentCommandSupportKind.Guard => (
+                    "赦免准备",
+                    "免疫下一次敌方主动命令造成的直接伤害包"
+                ),
+                EquipmentCommandSupportKind.Pursuit => (
+                    "征伐准备",
+                    "下一次普通主动武器命令命中后，对首个仍可攻击的命中目标追加一次标准武器攻击"
+                ),
+                _ => ("", ""),
+            };
+            if (label == "")
+                continue;
+            result.Add(
+                new BattleHudStatusEffectSnapshot(
+                    $"equipment_command_support::{entry.Key}",
+                    label,
+                    1,
+                    remaining,
+                    false,
+                    $"{label}：{purpose}。触发一次后消耗，剩余 {remaining} TU。"
+                )
+            );
+        }
+        return result.AsReadOnly();
     }
 
     private static IReadOnlyList<BattleHudStatusEffectSnapshot> BuildConcealmentStatusSnapshots(
@@ -751,7 +924,7 @@ public sealed class BattleHudAdapter : IDisposable
     )
     {
         var results = new List<BattleHudStatusEffectSnapshot>(
-            BuildStatusEffectSnapshots(unitState, battleState)
+            BuildStatusEffectSnapshotsWithPredetermined(unitState, battleState)
         );
         IReadOnlyList<BattleEquipmentRangedMarkView> marks =
             _context?.CollectEquipmentRangedMarksForTarget(unitState)
@@ -779,6 +952,39 @@ public sealed class BattleHudAdapter : IDisposable
                     $"{displayName} · 下次被该来源的远程命令命中时消费"
                         + (string.IsNullOrEmpty(damageText) ? "" : $" · 追加 {damageText} {mark.DamageTag}")
                         + $" · 剩余 {Math.Max(mark.RemainingTu, 0)} TU · {sourceText}"
+                )
+            );
+        }
+        return results.AsReadOnly();
+    }
+
+    private IReadOnlyList<BattleHudStatusEffectSnapshot>
+        BuildStatusEffectSnapshotsWithPredetermined(
+            BattleUnitState unitState,
+            BattleState battleState
+        )
+    {
+        var results = new List<BattleHudStatusEffectSnapshot>(
+            BuildStatusEffectSnapshots(unitState, battleState)
+        );
+        IReadOnlyList<BattlePredeterminedRollAssignmentView> assignments =
+            _context?.GetPredeterminedRollAssignments(unitState?.unit_id ?? "")
+            ?? Array.Empty<BattlePredeterminedRollAssignmentView>();
+        foreach (BattlePredeterminedRollAssignmentView assignment in assignments)
+        {
+            if (assignment == null || assignment.RemainingTu <= 0)
+                continue;
+            string kindLabel = assignment.CheckKind == PredeterminedCheckKind.Attack
+                ? "攻击"
+                : "豁免";
+            results.Add(
+                new BattleHudStatusEffectSnapshot(
+                    $"predetermined_roll::{assignment.CheckKind}",
+                    $"预兆 · {kindLabel} {assignment.NaturalRoll}",
+                    1,
+                    assignment.RemainingTu,
+                    false,
+                    $"下一次{kindLabel}：固定自然骰 {assignment.NaturalRoll}，剩余 {assignment.RemainingTu} TU。"
                 )
             );
         }
@@ -1049,7 +1255,7 @@ public sealed class BattleHudAdapter : IDisposable
             combatResources.MovePoints,
             moveMax,
             BuildReactionBudgetSnapshot(unitState),
-            BuildStatusEffectSnapshots(unitState, battleState)
+            BuildStatusEffectSnapshotsWithPredetermined(unitState, battleState)
         );
     }
 
@@ -1210,17 +1416,21 @@ public sealed class BattleHudAdapter : IDisposable
                 StringName skillId = entry.EntryRef.SkillId;
                 SkillDefinition skillDefinition = entry.SkillDefinition;
                 string displayName = GetSkillDisplayName(skillDefinition, skillId);
+                displayName = SpatialSkillDisplayName(activeUnit, skillId, displayName);
                 string iconKey = GetSkillIconKey(skillDefinition);
                 Color accentColor = BuildSkillColor(iconKey, displayName);
-                SkillSlotState slotState = BuildSkillSlotState(activeUnit, skillDefinition, skillId, entry.SkillLevel);
-                if (!slotState.IsDisabled && !entry.IsSelectable)
+                SkillSlotState slotState = BuildSkillSlotState(activeUnit, skillDefinition, skillId, entry.SkillLevel, entry);
+                if (!entry.IsSelectable && !slotState.IsDisabled)
                     slotState = DisabledSkillSlot(
                         "不可用",
                         slotState.Cooldown,
-                        BattleSkillAvailabilityService.SkillEntryDisabledMessage
+                        BattleSkillAvailabilityService.GetSkillEntryDisabledMessage(entry.DisabledReason)
                     );
+                slotState = ApplyBattleResourceSlotState(slotState, entry.BattleResourceAction);
                 string description =
                     skillDefinition != null ? skillDefinition.Description.StripEdges() : "";
+                BattleHudTemporarySkillPreparationSnapshot preparation = BuildTemporarySkillPreparation(activeUnit, entry);
+                if (preparation != null) description += "\n" + preparation.SummaryText;
                 skillSlots.Add(
                     new BattleHudSkillSlotSnapshot(
                         index,
@@ -1245,7 +1455,7 @@ public sealed class BattleHudAdapter : IDisposable
                         accentColor.Lightened(0.16f),
                         slotState.Cooldown,
                         slotState.DisabledReason,
-                        BuildSkillTooltip(activeUnit, skillDefinition, entry.SkillLevel)
+                        BuildSkillTooltip(activeUnit, skillDefinition, entry)
                     )
                 );
             }
@@ -1257,14 +1467,22 @@ public sealed class BattleHudAdapter : IDisposable
     }
 
     private BattleHudSkillTooltipSnapshot BuildSkillTooltip(
-        BattleUnitState unit, SkillDefinition definition, int level
+        BattleUnitState unit, SkillDefinition definition, BattleAvailableSkillEntry entry
     )
     {
         if (definition?.CombatProfile == null)
             return null;
+        int level = entry.SkillLevel;
+        BattleHudTemporarySkillPreparationSnapshot preparation = BuildTemporarySkillPreparation(unit, entry);
         SkillEffectiveCombatDefinition effective = GetEffectiveCombatDefinition(definition, level);
-        CombatSkillResourceCosts costs = GetEffectiveSkillCosts(unit, definition, level);
-        int range = BattleRangeService.GetEffectiveSkillRange(unit, definition, GetSkillCatalog());
+        CombatSkillResourceCosts costs = GetEffectiveSkillCosts(unit, definition, level, entry);
+        int range = BattleRangeService.GetEffectiveSkillRange(unit, definition, level, GetSkillCatalog());
+        if (entry.BattleResourceAction is { } resource)
+        {
+            costs = costs with { CooldownTu = Math.Max(costs.CooldownTu, resource.Action.CooldownTu) };
+            if (resource.Action.Kind == EquipmentBattleResourceActionKind.TemporaryHitPoints)
+                range = resource.GuardRange;
+        }
         int castingTimeTu = effective.CastingTimeTu;
         if (castingTimeTu > 0)
         {
@@ -1284,9 +1502,82 @@ public sealed class BattleHudAdapter : IDisposable
             ["will_mod"] = unit?.attribute_snapshot?.GetValue("willpower_modifier") ?? 0,
         };
         return new BattleHudSkillTooltipSnapshot(costs, range, castingTimeTu,
-            SkillLevelDescriptionFormatter.BuildLevelDescriptionTyped(definition, level, context),
+            (preparation == null ? "" : preparation.SummaryText + "\n\n")
+                + BuildBattleResourceTooltip(unit, entry.BattleResourceAction)
+                + SkillLevelDescriptionFormatter.BuildLevelDescriptionTyped(definition, level, context),
             effective.MpCostPerTargetSlot > 0 || effective.StaminaCostPerTargetSlot > 0,
-            BuildSkillMastery(unit, definition));
+            entry.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy ? null : BuildSkillMastery(unit, definition),
+            BuildEquipmentSkillUsage(unit, entry, _context?.GetBattleState(), GetBattleWorldStep(), GetEquipmentAbilityBindings()),
+            BuildTemporarySkillTooltip(entry, unit), preparation);
+    }
+
+    internal BattleHudTemporarySkillSnapshot BuildTemporarySkillTooltip(BattleAvailableSkillEntry entry, BattleUnitState unit = null) =>
+        entry?.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy
+            ? new(entry.TemporaryOriginLabel, entry.TemporaryRemainingUses, entry.TemporaryExpiresAtTu,
+                unit?.unit_id.ToString() ?? "", entry.TemporaryGrantId.ToString(),
+                unit != null && _context?.CanDiscardTemporarySkill(unit.unit_id, entry.TemporaryGrantId) == true)
+            : null;
+
+    private BattleHudTemporarySkillPreparationSnapshot BuildTemporarySkillPreparation(BattleUnitState unit, BattleAvailableSkillEntry entry)
+    {
+        var bindings = GetEquipmentAbilityBindings();
+        if (unit == null || entry?.EntryRef.SourceKind != BattleSkillEntrySourceKind.EquipmentSkill
+            || bindings == null || !bindings.TryGetValue(entry.EquipmentBindingId, out var binding)
+            || !BattleTemporarySkillRules.TryGetPreparation(binding, entry.EquipmentGrantedActionId, out _, out var action))
+            return null;
+        bool upgraded = entry.EquipmentUsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle && action.UpgradeRequiredTraitId != "";
+        int level = upgraded ? action.UpgradedLevel : action.Level;
+        bool observed = true;
+        if (action.Kind == EquipmentTemporarySkillActionKind.Copy)
+        {
+            var observation = unit.TemporarySkills.FindObservation(action.SkillId);
+            observed = observation != null;
+            if (observed) level = Math.Min(level, observation.Level);
+        }
+        int recovery = 0;
+        foreach (var resource in binding.GrantedResourceRecoveries)
+            if (resource.GrantedActionId == action.GrantedActionId) recovery += resource.MpAmount;
+        SkillDefinition target = GetSkillDefinition(GetSkillDefinitions(), action.SkillId);
+        return new(action.Kind, target?.DisplayName ?? action.SkillId.ToString(), level, observed,
+            1, action.DurationTu, recovery,
+            entry.EquipmentUsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle ? "满套：本战" : "戒指：今日",
+            BuildEquipmentSkillUsage(unit, entry, _context?.GetBattleState(), GetBattleWorldStep(), bindings)?.Remaining ?? -1,
+            entry.EquipmentMaxUsesPerPeriod);
+    }
+
+    internal static BattleHudEquipmentSkillUsageSnapshot BuildEquipmentSkillUsage(
+        BattleUnitState unit, BattleAvailableSkillEntry entry, BattleState battle, int worldStep,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings)
+    {
+        if (entry?.EntryRef == null || entry.EntryRef.SourceKind != BattleSkillEntrySourceKind.EquipmentSkill
+            || !EquipmentAbilityUsagePeriodKinds.IsLimited(entry.EquipmentUsagePeriodKind)
+            || entry.EquipmentMaxUsesPerPeriod <= 0)
+            return null;
+
+        int used = -1;
+        StringName usageId = EquipmentAbilityUsageRuntime.ResolveGrantedUsageAbilityId(entry);
+        if (entry.EquipmentUsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle)
+        {
+            BattleEquipmentUsageOwnerKey owner = EquipmentAbilityUsageRuntime.ResolveOwner(unit, entry);
+            if (battle != null && owner.IsValid && usageId != "")
+                used = battle.GetEquipmentPeriodUses(owner, usageId);
+        }
+        else
+        {
+            int period = EquipmentAbilityUsageRuntime.ResolvePeriodIndex(entry.EquipmentUsagePeriodKind, worldStep);
+            EquipmentInstanceState instance = EquipmentAbilityUsageRuntime.FindEquipmentInstance(unit, entry.EntryRef.SourceEquipmentInstanceId);
+            if (period >= 0 && instance != null && usageId != "")
+                used = EquipmentAbilityUsageRuntime.GetUsedCount(instance, usageId, entry.EquipmentUsagePeriodKind, period);
+        }
+        int matchingGrants = 0;
+        if (bindings != null && entry.EquipmentUsageGroupId != "")
+            foreach (EquipmentAbilityBindingDefinition binding in bindings.Values)
+                foreach (EquipmentGrantedActionDefinition grant in binding.GrantedActions)
+                    if (grant.UsageGroupId == entry.EquipmentUsageGroupId)
+                        matchingGrants++;
+        return new BattleHudEquipmentSkillUsageSnapshot(entry.EquipmentUsagePeriodKind,
+            used < 0 ? -1 : Math.Max(entry.EquipmentMaxUsesPerPeriod - used, 0),
+            entry.EquipmentMaxUsesPerPeriod, matchingGrants > 1);
     }
 
     private static IReadOnlyList<CombatEffectDefinition> CollectTooltipSpellEffects(
@@ -1368,6 +1659,7 @@ public sealed class BattleHudAdapter : IDisposable
             BattleSkillEntrySourceKind.KnownSkill => "known_skill",
             BattleSkillEntrySourceKind.EquipmentSkill => "equipment_skill",
             BattleSkillEntrySourceKind.ScopedAutoCast => "scoped_auto_cast",
+            BattleSkillEntrySourceKind.TemporaryStudy => "temporary_study",
             _ => "",
         };
     }
@@ -1379,6 +1671,7 @@ public sealed class BattleHudAdapter : IDisposable
             BattleSkillEntrySourceKind.KnownSkill => "skill_source.known",
             BattleSkillEntrySourceKind.EquipmentSkill => "skill_source.equipment",
             BattleSkillEntrySourceKind.ScopedAutoCast => "skill_source.scoped_auto_cast",
+            BattleSkillEntrySourceKind.TemporaryStudy => "skill_source.temporary_study",
             _ => "",
         };
     }
@@ -1418,6 +1711,7 @@ public sealed class BattleHudAdapter : IDisposable
             disabledReason
         );
         string defenseSummary = BattleEquipmentDefensePresentation.BuildSummary(battleState, activeUnit);
+        string resourceSummary = BuildBattleResourceSummary(battleState, activeUnit, includeActions: true);
         return new BattleHudEquipmentPanelSnapshot(
             title,
             meta,
@@ -1430,6 +1724,7 @@ public sealed class BattleHudAdapter : IDisposable
             backpackEntries,
             $"当前行动单位：{activeUnitName}  |  换装消耗 {CHANGE_EQUIPMENT_AP_COST} AP  |  背包装备 {backpackEntries.Count} 件"
                 + (defenseSummary.Length > 0 ? "\n" + defenseSummary : "")
+                + (resourceSummary.Length > 0 ? "\n" + resourceSummary : "")
         );
     }
 
@@ -1947,10 +2242,11 @@ public sealed class BattleHudAdapter : IDisposable
         BattleUnitState activeUnit,
         SkillDefinition skillDefinition,
         StringName skillId,
-        int skillLevel
+        int skillLevel,
+        BattleAvailableSkillEntry entry = null
     )
     {
-        CombatSkillResourceCosts costs = GetEffectiveSkillCosts(activeUnit, skillDefinition, skillLevel);
+        CombatSkillResourceCosts costs = GetEffectiveSkillCosts(activeUnit, skillDefinition, skillLevel, entry);
         int apCost = costs.ApCost;
         int mpCost = costs.MpCost;
         int staminaCost = costs.StaminaCost;
@@ -1972,7 +2268,8 @@ public sealed class BattleHudAdapter : IDisposable
             string castBlockReason = BattleEquipmentStealthRules.GetBlockReason(
                 _context.GetBattleState(), observationGrid, activeUnit, skillId);
             if (string.IsNullOrEmpty(castBlockReason))
-                castBlockReason = _context.GetBattleSkillCastBlockMessage(activeUnit, skillId);
+                castBlockReason = entry == null ? _context.GetBattleSkillCastBlockMessage(activeUnit, skillId)
+                    : _context.GetBattleSkillEntryCastBlockMessage(activeUnit, entry);
             if (!string.IsNullOrEmpty(castBlockReason))
                 return DisabledSkillSlot(
                     cooldown > 0 ? $"CD {cooldown}" : "不可用",
@@ -2049,6 +2346,12 @@ public sealed class BattleHudAdapter : IDisposable
         if (cell != null && battleState != null)
         {
             using var grid = new BattleGridService();
+            var equipmentLight = BattleEquipmentIlluminationRules.ResolveCell(battleState, grid, cell.coord);
+            var illumination = BattleObservationRules.GetIllumination(battleState, grid, cell.coord);
+            if (illumination == BattleIlluminationKind.Dark)
+                parts.Add("黑暗");
+            if (equipmentLight.IsBright && illumination == BattleIlluminationKind.Bright)
+                parts.Add(equipmentLight.SuppressesMagicalDarkness ? "装备亮光 · 魔法黑暗受压制" : "装备亮光");
             BattleLocalIlluminationResult moonlight =
                 BattleLocalIlluminationRules.ResolveCellMoonlight(
                     battleState,
@@ -2238,7 +2541,10 @@ public sealed class BattleHudAdapter : IDisposable
     {
         BattleSkillDamagePreview? damagePreview =
             selectedSkillPreview?.DamagePreviewTyped;
-        if (!damagePreview.HasValue || !damagePreview.Value.HasDamage)
+        if (
+            !damagePreview.HasValue
+            || (!damagePreview.Value.HasDamage && !damagePreview.Value.HasResourceTransfer)
+        )
             return DamagePreviewSummary.Empty;
         BattleSkillDamagePreview value = damagePreview.Value;
         return new DamagePreviewSummary(
@@ -2470,6 +2776,9 @@ public sealed class BattleHudAdapter : IDisposable
             && !BattleFacingRules.IsFacingLocked(activeUnit))
             return new(true, activeUnit.GetCurrentAp() > 0, false, false, true,
                 activeUnit.Facing, activeUnit.unit_id, activeUnit.GetAnchorCoord());
+        var bonusStepDock = BuildBonusStepDock(battleState, activeUnit);
+        if (bonusStepDock.Choosing)
+            return new(true, true, false, false, BonusStep: bonusStepDock);
         bool unitActing = IsManualUnitActing(battleState, activeUnit);
         bool hasSkill = !IsEmpty(selectedSkillId);
         // Cast variants cycle with wraparound (CycleSelectedBattleSkillOption uses
@@ -2484,7 +2793,9 @@ public sealed class BattleHudAdapter : IDisposable
             unitActing,
             unitActing && hasSkill,
             canCycleVariant,
-            canCycleVariant
+            canCycleVariant,
+            BonusStep: bonusStepDock,
+            PreparedMovement: BuildPreparedMovementDock(battleState, activeUnit)
         );
     }
 
@@ -2507,6 +2818,8 @@ public sealed class BattleHudAdapter : IDisposable
             return BattleFacingRules.IsFacingLocked(activeUnit)
                 ? "防御朝向已锁定；Enter 结束行动并保持朝向"
                 : "选择面向：箭头确认 · Enter 保持";
+        if (battleState.PhaseKind == BattlePhaseKind.ChoosingBonusStep)
+            return "命中撤步：选择远离命中目标的落点，或跳过撤步后选择结束面向。";
         if (activeUnit == null || battleState.PhaseKind != BattlePhaseKind.UnitActing)
             return "等待行动单位";
         if (activeUnit.ControlModeKind != BattleUnitControlMode.Manual)
@@ -2687,7 +3000,8 @@ public sealed class BattleHudAdapter : IDisposable
     private CombatSkillResourceCosts GetEffectiveSkillCosts(
         BattleUnitState activeUnit,
         SkillDefinition skillDefinition,
-        int skillLevel
+        int skillLevel,
+        BattleAvailableSkillEntry entry = null
     )
     {
         if (skillDefinition?.CombatProfile == null)
@@ -2697,6 +3011,11 @@ public sealed class BattleHudAdapter : IDisposable
             skillLevel
         ).GetResourceCostsForTargetSlots(1);
         costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(activeUnit, skillDefinition.SkillId, costs.ApCost) };
+        costs = costs with { ApCost = BattleEquipmentRetargetRules.ApCost(_context?.GetBattleState(), activeUnit, skillDefinition.SkillId, costs.ApCost) };
+        BattleEquipmentSpellCast cast = _context?.CaptureHudEquipmentSpellCast(activeUnit, skillDefinition,
+            CollectTooltipSpellEffects(GetEffectiveCombatDefinition(skillDefinition, skillLevel)), entry);
+        if (cast != null)
+            costs = costs with { MpCost = cast.MpCost(costs.MpCost) };
         CombatDirectionalPiercingDefinition piercing =
             skillDefinition.CombatProfile.DirectionalPiercing;
         if (activeUnit == null || piercing == null)

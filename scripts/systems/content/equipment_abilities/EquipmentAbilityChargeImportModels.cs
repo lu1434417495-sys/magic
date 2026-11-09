@@ -60,6 +60,7 @@ internal sealed class EquipmentTemporalProfileImportModel
 
 internal sealed class EquipmentExplorationModifierImportModel
 {
+    internal string required_target_creature_tag { get; init; } = "";
     internal string modifier_id { get; init; } = "";
     internal string kind { get; init; } = "";
     internal string check_kind { get; init; } = "";
@@ -72,6 +73,7 @@ internal sealed class EquipmentSaveModifierImportModel
 {
     internal string modifier_id { get; init; } = "";
     internal IReadOnlyList<string> required_damage_tags { get; init; } = Array.Empty<string>();
+    internal IReadOnlyList<string> required_save_tags { get; init; } = Array.Empty<string>();
     internal string source_team_filter { get; init; } = "";
     internal bool grant_advantage { get; init; }
     internal bool reroll_on_failure { get; init; }

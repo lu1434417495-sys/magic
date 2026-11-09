@@ -140,10 +140,12 @@ internal sealed record ItemWeaponProfileImportModel(
     string RangeType,
     string Family,
     string DamageTag,
+    string DamageNature,
     int AttackRange,
     ItemWeaponDamageDiceImportModel? OneHandedDice,
     ItemWeaponDamageDiceImportModel? TwoHandedDice,
-    IReadOnlyList<string> Properties
+    IReadOnlyList<string> Properties,
+    string Material = ""
 );
 
 internal sealed record ItemWeaponDamageDiceImportModel(
@@ -163,6 +165,8 @@ internal static class ItemImportValueRules
     internal const string DamageTagSlash = "physical_slash";
     internal const string DamageTagPierce = "physical_pierce";
     internal const string DamageTagBlunt = "physical_blunt";
+    internal const string DamageNatureNonmagical = "nonmagical";
+    internal const string DamageNatureMagical = "magical";
     internal const string WeaponRangeMelee = "melee";
     internal const string WeaponRangeRanged = "ranged";
     internal const int WeaponDiceCountMin = 1;
@@ -180,6 +184,8 @@ internal static class ItemImportValueRules
         );
     internal static IReadOnlyList<string> WeaponDamageTagValues { get; } =
         Array.AsReadOnly(new[] { DamageTagSlash, DamageTagPierce, DamageTagBlunt });
+    internal static IReadOnlyList<string> WeaponDamageNatureValues { get; } =
+        Array.AsReadOnly(new[] { "", DamageNatureNonmagical, DamageNatureMagical });
     internal static IReadOnlyList<string> WeaponRangeTypeValues { get; } =
         Array.AsReadOnly(new[] { WeaponRangeMelee, WeaponRangeRanged });
     internal static IReadOnlyList<string> AttributeModifierModeValues { get; } =
@@ -211,6 +217,9 @@ internal static class ItemImportValueRules
 
     internal static bool IsKnownWeaponDamageTag(string value) =>
         ContainsOrdinal(WeaponDamageTagValues, value);
+
+    internal static bool IsKnownWeaponDamageNature(string value) =>
+        ContainsOrdinal(WeaponDamageNatureValues, value);
 
     internal static bool IsKnownWeaponRangeType(string value) =>
         ContainsOrdinal(WeaponRangeTypeValues, value);

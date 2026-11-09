@@ -84,11 +84,20 @@
         "gear_set_id": {
           "type": "string"
         },
+        "member_acquisition_gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GearSetMemberAcquisitionGateJsonDto"
+          }
+        },
         "member_item_ids": {
           "type": "array",
           "items": {
             "type": "string"
           }
+        },
+        "minimum_main_character_highest_profession_rank": {
+          "type": "integer"
         },
         "thresholds": {
           "type": "array",
@@ -134,11 +143,20 @@
         "gear_set_id": {
           "type": "string"
         },
+        "member_acquisition_gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GearSetMemberAcquisitionGateJsonDto"
+          }
+        },
         "member_item_ids": {
           "type": "array",
           "items": {
             "type": "string"
           }
+        },
+        "minimum_main_character_highest_profession_rank": {
+          "type": "integer"
         },
         "thresholds": {
           "type": "array",
@@ -170,11 +188,20 @@
         "gear_set_id": {
           "type": "string"
         },
+        "member_acquisition_gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GearSetMemberAcquisitionGateJsonDto"
+          }
+        },
         "member_item_ids": {
           "type": "array",
           "items": {
             "type": "string"
           }
+        },
+        "minimum_main_character_highest_profession_rank": {
+          "type": "integer"
         },
         "thresholds": {
           "type": "array",
@@ -194,6 +221,22 @@
       "required": [
         "gear_set_id",
         "template"
+      ]
+    },
+    "GearSetMemberAcquisitionGateJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "type": "string"
+        },
+        "minimum_main_character_highest_profession_rank": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "item_id",
+        "minimum_main_character_highest_profession_rank"
       ]
     },
     "GearSetThresholdJsonDto": {

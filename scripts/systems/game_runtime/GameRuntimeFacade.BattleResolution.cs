@@ -267,6 +267,7 @@ public sealed partial class GameRuntimeFacade
             .MarkPlayerCoordChanged();
         RuntimeTransactionRollbackState rollbackState =
             RuntimeTransactionRollbackState.Capture(this, rollbackTransaction);
+        _battle_runtime.SettleEquipmentRitualsForBattleEnd();
         BattleFinalizationRollbackState battleRollbackState =
             BattleFinalizationRollbackState.Capture(_battle_runtime, battle_resolution_result);
         var guidanceUnlocks = new GStringNameArray();

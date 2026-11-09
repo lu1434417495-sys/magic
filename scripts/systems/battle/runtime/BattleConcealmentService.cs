@@ -60,6 +60,18 @@ internal sealed class BattleConcealmentService
         return new(true, concealment.HideTotal, factions.Count);
     }
 
+    internal BattleHideResult TrySmokeHide(BattleUnitState actor, string sourceKey, int radius,
+        int smokeDurationTu, int hideDurationTu, StringName smokeGroupId = default,
+        StringName smokeSubgroupId = default)
+    {
+        if (actor?.IsAlive() != true
+            || actor.ConcealmentState.HideAttemptActionSerial == actor.ConcealmentState.AcceptedActionSerial
+            || _state.GetCell(actor.GetAnchorCoord())?.passable != true) return default;
+        if (PlaceSmoke(actor, sourceKey, actor.GetAnchorCoord(), radius, smokeDurationTu,
+            smokeGroupId, smokeSubgroupId).Count == 0) return default;
+        return TryHide(actor, sourceKey, hideDurationTu);
+    }
+
     internal void GrantInvisibility(BattleUnitState actor, string sourceKey, int durationTu = 60,
         int? stealthModifier = null)
     {
@@ -101,15 +113,56 @@ internal sealed class BattleConcealmentService
         _changed?.Invoke(actor);
     }
 
-    internal IReadOnlyList<Vector2I> PlaceSmoke(BattleUnitState actor, string sourceKey,
-        Vector2I center, int radius = 3, int durationTu = 60)
+    internal bool GrantObservationSense(BattleUnitState owner, string sourceKey, int expiresAtTu,
+        int radius, bool seeInvisible, bool ignoreMagicalDarkness)
     {
+        if (owner?.IsAlive() != true) return false;
+        if (string.IsNullOrWhiteSpace(sourceKey) || owner.unit_id == "" || expiresAtTu <= Now
+            || radius < 0 || (!seeInvisible && !ignoreMagicalDarkness))
+            throw new ArgumentException("Observation sense requires a source key, living owner, future expiry, nonnegative radius and at least one capability.");
+        var source = new BattleObservationSenseSource(sourceKey, owner.unit_id, expiresAtTu, radius,
+            seeInvisible, ignoreMagicalDarkness);
+        owner.ConcealmentState.ObservationSenses.RemoveAll(value => value.SourceKey == sourceKey);
+        owner.ConcealmentState.ObservationSenses.Add(source);
+        RefreshObservations();
+        _changed?.Invoke(owner);
+        return true;
+    }
+
+    internal bool RemoveObservationSense(BattleUnitState owner, string sourceKey)
+    {
+        if (owner == null || string.IsNullOrWhiteSpace(sourceKey)) return false;
+        bool removed = owner.ConcealmentState.ObservationSenses.RemoveAll(value => value.SourceKey == sourceKey) > 0;
+        if (!removed) return false;
+        RefreshObservations();
+        _changed?.Invoke(owner);
+        return true;
+    }
+
+    internal IReadOnlyList<Vector2I> PlaceSmoke(BattleUnitState actor, string sourceKey,
+        Vector2I center, int radius = 3, int durationTu = 60,
+        StringName smokeGroupId = default, StringName smokeSubgroupId = default,
+        bool replaceSameSubgroup = false)
+    {
+        if (replaceSameSubgroup && (smokeGroupId == "" || smokeSubgroupId == ""))
+            throw new ArgumentException("Smoke subgroup replacement requires explicit group and subgroup identifiers.");
         var source = Source(sourceKey, Now, durationTu, radius);
         if (actor?.IsAlive() != true || _state.GetCell(center)?.passable != true) return Array.Empty<Vector2I>();
-        var field = new BattleConcealmentField { SourceKey = sourceKey, ExpiresAtTu = source.ExpiresAtTu };
+        var field = new BattleConcealmentField
+        {
+            SourceKey = sourceKey, ExpiresAtTu = source.ExpiresAtTu,
+            CreatorUnitId = actor.unit_id, SmokeGroupId = smokeGroupId,
+            SmokeSubgroupId = smokeSubgroupId,
+        };
         foreach (var cell in _state.Cells())
             if (BattleGridDistanceService.GetDistance(center, cell.coord) <= radius
                 && BattleObservationRules.HasClearCellPath(_state, _grid, center, cell.coord, blockBarriers: true)) field.Cells.Add(cell.coord);
+        if (field.Cells.Count == 0) return Array.Empty<Vector2I>();
+        if (replaceSameSubgroup)
+            foreach (var owner in _state.Units())
+                if (owner.ConcealmentState.SmokeFields.RemoveAll(old => old.CreatorUnitId == actor.unit_id
+                    && old.SmokeGroupId == smokeGroupId && old.SmokeSubgroupId == smokeSubgroupId) > 0)
+                    _changed?.Invoke(owner);
         actor.ConcealmentState.SmokeFields.Add(field);
         RefreshObservations();
         _changed?.Invoke(actor);
@@ -130,7 +183,9 @@ internal sealed class BattleConcealmentService
             bool hidden = BattleConcealmentRules.IsHidden(target);
             if (!invisible && !hidden) continue;
             var concealment = target.ConcealmentState;
-            int adjustedTotal = total - PerceptionPenalty(observer, target);
+            int targetedBonus = BattleStealthBenefitPreviewRules.CheckBonus(_state, _grid, observer, AbilityCheckKind.Perception, target)
+                - BattleStealthBenefitPreviewRules.CheckBonus(_state, _grid, observer, AbilityCheckKind.Perception);
+            int adjustedTotal = total + targetedBonus - PerceptionPenalty(observer, target);
             bool found = false;
             var observation = concealment.ForFaction(observer.faction_id);
             if (invisible && adjustedTotal >= concealment.InvisibleSearchDc)
@@ -195,6 +250,7 @@ internal sealed class BattleConcealmentService
         if (c.Invisible?.SourceKey == sourceKey) c.Invisible = null;
         c.SoundSuppressions.RemoveAll(x => x.SourceKey == sourceKey);
         c.PerceptionObscurities.RemoveAll(x => x.SourceKey == sourceKey);
+        c.ObservationSenses.RemoveAll(x => x.SourceKey == sourceKey);
         // Thrown fields have their own absolute lifetime and survive equipment/source removal.
         c.DarknessFields.RemoveAll(x => x.SourceKey == sourceKey);
         RefreshObservations();
@@ -207,6 +263,7 @@ internal sealed class BattleConcealmentService
         BattleConcealmentRules.Reveal(actor);
         actor.ConcealmentState.SoundSuppressions.Clear();
         actor.ConcealmentState.PerceptionObscurities.Clear();
+        actor.ConcealmentState.ObservationSenses.Clear();
         // Already placed smoke remains on the board after the thrower's death.
         actor.ConcealmentState.DarknessFields.Clear();
         RefreshObservations();
@@ -240,6 +297,7 @@ internal sealed class BattleConcealmentService
             if (c.Invisible?.ExpiresAtTu <= Now) { c.Invisible = null; changed = true; }
             changed |= c.SoundSuppressions.RemoveAll(x => !x.UntilNextAcceptedActionEnd && x.ExpiresAtTu <= Now) > 0;
             changed |= c.PerceptionObscurities.RemoveAll(x => x.ExpiresAtTu <= Now) > 0;
+            changed |= c.ObservationSenses.RemoveAll(x => x.ExpiresAtTu <= Now) > 0;
             changed |= c.SmokeFields.RemoveAll(x => x.ExpiresAtTu <= Now) > 0;
             changed |= c.DarknessFields.RemoveAll(x => x.ExpiresAtTu <= Now) > 0;
             if (changed) _changed?.Invoke(actor);
@@ -282,13 +340,17 @@ internal sealed class BattleConcealmentService
                 var memory = target.ConcealmentState.ForFaction(observer.faction_id);
                 if (hidden && !memory.DiscoveredHidden
                     && BattleStealthBenefitPreviewRules.DetectsHidden(_state, _grid, observer, target,
-                        target.ConcealmentState.HideTotal, Bonus(observer, AbilityCheckKind.Perception)))
+                        target.ConcealmentState.HideTotal, Bonus(observer, AbilityCheckKind.Perception)
+                            + BattleStealthBenefitPreviewRules.CheckBonus(_state, _grid, observer, AbilityCheckKind.Perception, target)
+                            - BattleStealthBenefitPreviewRules.CheckBonus(_state, _grid, observer, AbilityCheckKind.Perception)))
                 {
                     memory.DiscoveredHidden = true;
                     _changed?.Invoke(target);
                 }
                 var observed = BattleObservationRules.ResolveForFaction(_state, _grid, observer.faction_id, target);
                 if (path && observed.CanTarget) Remember(memory, target.GetAnchorCoord());
+                if (path && observed.IsVisible)
+                    memory.KnownCreatureTypeTags = new System.Collections.Generic.List<StringName>(target.GetCreatureTypeTagsReadViewTyped().Tags).AsReadOnly();
             }
         }
     }

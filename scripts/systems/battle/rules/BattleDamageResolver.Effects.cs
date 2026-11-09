@@ -555,7 +555,8 @@ public partial class BattleDamageResolver
             100.0,
             0,
             lowLuckBlackStarWedgeTriggered,
-            damageDiceEventFlags.Snapshot
+            damageDiceEventFlags.Snapshot,
+            PostSaveFloorLimitedReduction: mitigation.EquipmentFloorLimitedReduction
         );
     }
 
@@ -688,7 +689,8 @@ public partial class BattleDamageResolver
             return 0;
         int adjustedHealing = BattleStatusModifierRules.ApplyHealMultiplier(
             targetUnit,
-            rolledHealing
+            rolledHealing,
+            BattleHealingOriginKind.StatusCompletion
         );
         if (adjustedHealing <= 0)
             return 0;

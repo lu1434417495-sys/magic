@@ -292,7 +292,9 @@ internal static class BattleRuntimeEffectDefinitions
         IReadOnlyList<StringName> saveAdvantageTags = null,
         IReadOnlyList<StringName> saveDisadvantageTags = null,
         IReadOnlyList<StringName> saveImmunityTags = null,
-        StringName requiredActualHpLossDamageTag = default
+        StringName requiredActualHpLossDamageTag = default,
+        IReadOnlyList<CombatAdditionalStatusApplicationDefinition> additionalStatusApplications = null,
+        int jumpMaxHeightDelta = 0
     )
     {
         return new CombatEffectDefinition(
@@ -348,6 +350,7 @@ internal static class BattleRuntimeEffectDefinitions
             jumpStrScale,
             jumpArcRatio,
             jumpRangeMultiplier,
+            jumpMaxHeightDelta,
             diceSidesBase,
             diceSidesPerConstitutionMod,
             diceSidesPerWillpowerMod,
@@ -424,6 +427,7 @@ internal static class BattleRuntimeEffectDefinitions
             consumeOnNextSave: consumeOnNextSave
             ,saveDcBonus: saveDcBonus
             ,requiredActualHpLossDamageTag: Normalize(requiredActualHpLossDamageTag)
+            ,additionalStatusApplications: additionalStatusApplications ?? Array.Empty<CombatAdditionalStatusApplicationDefinition>()
         );
     }
 

@@ -6,16 +6,22 @@ public enum BattleEquipmentRangedAugmentMode
     None = 0,
     Focus,
     Scatter,
+    Burst,
 }
 
 public class BattleCommand
 {
+    public EquipmentHuntCaptureMode HuntCaptureMode { get; set; }
+    public BattleHuntCaptureQuote HuntCaptureQuote { get; set; }
+    internal BattleEquipmentResourceActionStamp BattleResourceStamp { get; set; }
     public StringName command_type = "";
     public StringName unit_id = "";
     public StringName skill_entry_id = "";
     public StringName skill_id = "";
     public StringName skill_variant_id = "";
     public StringName equipment_spell_modifier_id = "";
+    public StringName equipment_prepared_spell_modifier_id = "";
+    public StringName equipment_insight_target_id = "";
     public StringName equipment_ranged_augment_modifier_id = "";
     public BattleEquipmentRangedAugmentMode equipment_ranged_augment_mode =
         BattleEquipmentRangedAugmentMode.None;
@@ -25,6 +31,7 @@ public class BattleCommand
     public int equipment_melee_burst_segments;
     public int windup_tier;
     public StringName target_unit_id = "";
+    public BattlePredeterminedRollSelection PredeterminedRollSelection { get; set; }
     public Vector2I source_retreat_direction = Vector2I.Zero;
     public Vector2I forced_move_destination_coord = new(-1, -1);
     private readonly List<StringName> _targetUnitIds = new();
@@ -95,11 +102,16 @@ public class BattleCommand
         var result = new BattleCommand
         {
             command_type = command_type,
+            HuntCaptureMode = HuntCaptureMode,
+            HuntCaptureQuote = HuntCaptureQuote,
+            BattleResourceStamp = BattleResourceStamp,
             unit_id = unit_id,
             skill_entry_id = skill_entry_id,
             skill_id = skill_id,
             skill_variant_id = skill_variant_id,
             equipment_spell_modifier_id = equipment_spell_modifier_id,
+            equipment_prepared_spell_modifier_id = equipment_prepared_spell_modifier_id,
+            equipment_insight_target_id = equipment_insight_target_id,
             equipment_ranged_augment_modifier_id = equipment_ranged_augment_modifier_id,
             equipment_ranged_augment_mode = equipment_ranged_augment_mode,
             equipment_discharge_pool_id = equipment_discharge_pool_id,
@@ -107,6 +119,7 @@ public class BattleCommand
             equipment_melee_burst_segments = equipment_melee_burst_segments,
             windup_tier = windup_tier,
             target_unit_id = target_unit_id,
+            PredeterminedRollSelection = PredeterminedRollSelection,
             source_retreat_direction = source_retreat_direction,
             forced_move_destination_coord = forced_move_destination_coord,
             target_coord = target_coord,

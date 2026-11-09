@@ -40,6 +40,29 @@ public sealed partial class GameRuntimeFacade : IBattleHudContext
         StringName skillId
     ) => GetBattleSkillCastBlockMessage(activeUnit, skillId);
 
+    string IBattleHudContext.GetBattleSkillEntryCastBlockMessage(BattleUnitState activeUnit, BattleAvailableSkillEntry entry) =>
+        _battle_runtime?.GetBattleSkillEntryCastBlockMessage(activeUnit, entry) ?? "";
+
+    BattleEquipmentSpellCast IBattleHudContext.CaptureHudEquipmentSpellCast(BattleUnitState unit,
+        SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects, BattleAvailableSkillEntry entry)
+    {
+        var cast = _battle_runtime?.CaptureHudEquipmentSpellCast(unit, skill, effects, entry);
+        if (cast != null && entry != null && !cast.IsEquipmentTriggered
+            && entry.EntryRef.SkillEntryId == _battle_selection_state.selected_skill_entry_id)
+            cast.PreparedModifierId = _battle_selection_state.selected_equipment_prepared_spell_modifier_id;
+        return cast;
+    }
+
+    bool IBattleHudContext.CanDiscardTemporarySkill(StringName unitId, StringName grantId) =>
+        _battle_runtime?.CanDiscardTemporarySkill(unitId, grantId) == true;
+
+    bool IBattleHudContext.TryDiscardTemporarySkill(StringName unitId, StringName grantId)
+    {
+        if (_battle_runtime?.TryDiscardTemporarySkill(unitId, grantId) != true) return false;
+        RefreshBattleSelectionState();
+        return true;
+    }
+
     int IBattleHudContext.GetEquipmentSpellCastingReductionTu(
         BattleUnitState unit,
         SkillDefinition skill,
@@ -57,6 +80,11 @@ public sealed partial class GameRuntimeFacade : IBattleHudContext
         _battle_runtime?.CollectEquipmentRangedMarksForTarget(target)
         ?? System.Array.Empty<BattleEquipmentRangedMarkView>();
 
+    IReadOnlyList<BattlePredeterminedRollAssignmentView>
+        IBattleHudContext.GetPredeterminedRollAssignments(StringName targetUnitId) =>
+            _battle_runtime?.GetPredeterminedRollAssignments(targetUnitId)
+            ?? System.Array.Empty<BattlePredeterminedRollAssignmentView>();
+
     IReadOnlyList<BattleEquipmentMeleeOptionSnapshot>
         IBattleHudContext.QueryEquipmentMeleeOptions(BattleUnitState unit) =>
         BattleEquipmentMeleeOptionRules.Query(
@@ -65,6 +93,12 @@ public sealed partial class GameRuntimeFacade : IBattleHudContext
             _battle_runtime?.GetEquipmentAbilityBindingIndexTyped()
                 ?? new Dictionary<StringName, EquipmentAbilityBindingDefinition>()
         );
+
+    BattleEquipmentRuntimeStatusSnapshot IBattleHudContext.QueryEquipmentRuntimeStatus(
+        BattleUnitState unit
+    ) =>
+        _battle_runtime?.QueryEquipmentRuntimeStatus(unit)
+        ?? BattleEquipmentRuntimeStatusSnapshot.Empty;
 
     GearSetEvaluationSnapshot IBattleHudContext.EvaluateUnitGearSets(BattleUnitState unit) =>
         unit == null || unit.source_member_id == ""

@@ -7,7 +7,7 @@ using Variant = Godot.Variant;
 // 战斗状态效果数据 bag。
 // 翻译自 battle_status_effect_state.gd（2026-05-24，数据层 C# 迁移）。
 // 契约：docs/design/battle/skill_runtime.md
-public class BattleStatusEffectState
+public partial class BattleStatusEffectState
 {
     private static readonly string[] RequiredSchemaFields =
     {
@@ -16,6 +16,8 @@ public class BattleStatusEffectState
         "power",
         "params",
         "stacks",
+        "skill_progression_eligibility",
+        "skill_progression_remaining_tu",
     };
 
     private static readonly string[] OptionalSchemaFields =
@@ -25,6 +27,9 @@ public class BattleStatusEffectState
         "tick_interval_tu",
         "next_tick_at_tu",
         "source_contributions",
+        "periodic_healing",
+        "periodic_healing_suppressions",
+        "mitigation_bypass_weapon_material",
         "timeline_damage_dice_count",
         "timeline_damage_dice_sides",
         "timeline_damage_flat_bonus",
@@ -33,6 +38,7 @@ public class BattleStatusEffectState
         "counts_as_debuff",
         "lock_counterattack",
         "lock_guard",
+        "command_lock_category",
         "lock_dodge_bonus",
         "incoming_attack_roll_disadvantage",
         "lock_crit",
@@ -120,10 +126,18 @@ public class BattleStatusEffectState
         "lock_facing",
         "break_on_positive_damage",
         "on_removed_status_id",
+        "on_removed_status_duration_tu",
+        "on_removed_status_natural_expire_only",
         "on_removed_status_save_immunity_tags",
         "on_removed_status_undispellable",
         "on_removed_status_consume_after_normal_turn",
         "consume_after_normal_turn",
+        "forced_weapon_confusion",
+        "forced_weapon_confusion_activation_damage_dice_count",
+        "forced_weapon_confusion_activation_damage_dice_sides",
+        "forced_weapon_confusion_activation_damage_max_triggers",
+        "forced_weapon_confusion_activation_damage_trigger_count",
+        "grants_nonlethal_defeat_eligibility",
     };
 
     public StringName status_id { get; set; } = "";
@@ -131,6 +145,9 @@ public class BattleStatusEffectState
     public StringName source_profile_id { get; set; } = "";
     public StringName source_layer_id { get; set; } = "";
     public StringName source_skill_id { get; set; } = "";
+    public SkillProgressionEligibility ProgressionEligibility { get; set; }
+    public int ProgressionEligibleRemainingTu { get; set; } = -1;
+    internal bool HasEligibleProgression => duration != 0 && ProgressionEligibleRemainingTu != 0;
     private readonly List<BattleStatusSourceContributionState> _sourceContributions = new();
     public StringName stack_behavior { get; set; } = "";
     public int stack_limit { get; set; }
@@ -146,6 +163,7 @@ public class BattleStatusEffectState
     public double? incoming_damage_multiplier { get; set; }
     public double? outgoing_damage_multiplier { get; set; }
     public int? heal_multiplier_percent { get; set; }
+    public WeaponMaterialKind? MitigationBypassWeaponMaterial { get; set; }
     public int? shield_gain_multiplier_percent { get; set; }
     public int attack_roll_penalty { get; set; } = -1;
     public int armor_class_bonus_per_stack { get; set; }
@@ -210,6 +228,7 @@ public class BattleStatusEffectState
     public bool counts_as_debuff { get; set; }
     public bool lock_counterattack { get; set; }
     public bool lock_guard { get; set; }
+    public BattleCommandCategory CommandLockCategory { get; set; }
     public bool lock_dodge_bonus { get; set; }
     public bool incoming_attack_roll_disadvantage { get; set; }
     public bool lock_crit { get; set; }
@@ -217,10 +236,18 @@ public class BattleStatusEffectState
     public bool lock_facing { get; set; }
     public bool break_on_positive_damage { get; set; }
     public StringName on_removed_status_id { get; set; } = "";
+    public int on_removed_status_duration_tu { get; set; }
+    public bool on_removed_status_natural_expire_only { get; set; }
     public List<StringName> on_removed_status_save_immunity_tags { get; set; } = new();
     public bool on_removed_status_undispellable { get; set; }
     public bool on_removed_status_consume_after_normal_turn { get; set; }
     public bool consume_after_normal_turn { get; set; }
+    public bool forced_weapon_confusion { get; set; }
+    public int forced_weapon_confusion_activation_damage_dice_count { get; set; }
+    public int forced_weapon_confusion_activation_damage_dice_sides { get; set; }
+    public int forced_weapon_confusion_activation_damage_max_triggers { get; set; }
+    public int forced_weapon_confusion_activation_damage_trigger_count { get; set; }
+    public bool grants_nonlethal_defeat_eligibility { get; set; }
     public int save_bonus { get; set; }
     public int control_save_bonus { get; set; }
     public int passive_reduction { get; set; }
@@ -409,6 +436,8 @@ public class BattleStatusEffectState
     {
         if (_sourceContributions.Count == 0)
         {
+            ProgressionEligibility = SkillProgressionEligibility.Ineligible;
+            ProgressionEligibleRemainingTu = 0;
             power = 0;
             stacks = 0;
             duration = 0;
@@ -423,6 +452,9 @@ public class BattleStatusEffectState
             return;
         }
 
+        int aggregateEligibleRemaining = 0;
+        bool indefiniteEligibility = false;
+        bool hasOrdinarySource = false;
         int aggregatePower = 0;
         int aggregateStacks = 0;
         int aggregateDuration = 0;
@@ -437,6 +469,9 @@ public class BattleStatusEffectState
         StringName commonDamageTag = _sourceContributions[0].DamageTag;
         foreach (BattleStatusSourceContributionState contribution in _sourceContributions)
         {
+            hasOrdinarySource |= contribution.ProgressionEligibility == SkillProgressionEligibility.Eligible;
+            indefiniteEligibility |= contribution.ProgressionEligibleRemainingTu < 0;
+            aggregateEligibleRemaining = System.Math.Max(aggregateEligibleRemaining, contribution.ProgressionEligibleRemainingTu);
             aggregatePower = System.Math.Max(aggregatePower, contribution.Power);
             aggregateStacks = aggregateStacks > int.MaxValue - contribution.Stacks
                 ? int.MaxValue
@@ -472,6 +507,8 @@ public class BattleStatusEffectState
                 commonDamageTag = "";
         }
 
+        ProgressionEligibility = hasOrdinarySource ? SkillProgressionEligibility.Eligible : SkillProgressionEligibility.Ineligible;
+        ProgressionEligibleRemainingTu = indefiniteEligibility ? -1 : aggregateEligibleRemaining;
         power = aggregatePower;
         stacks = aggregateStacks;
         duration = indefiniteDuration ? -1 : aggregateDuration;
@@ -514,12 +551,15 @@ public class BattleStatusEffectState
             source_profile_id = source_profile_id,
             source_layer_id = source_layer_id,
             source_skill_id = source_skill_id,
+            ProgressionEligibility = ProgressionEligibility,
+            ProgressionEligibleRemainingTu = ProgressionEligibleRemainingTu,
             stack_behavior = stack_behavior,
             stack_limit = stack_limit,
             power = power,
             incoming_damage_multiplier = incoming_damage_multiplier,
             outgoing_damage_multiplier = outgoing_damage_multiplier,
             heal_multiplier_percent = heal_multiplier_percent,
+            MitigationBypassWeaponMaterial = MitigationBypassWeaponMaterial,
             shield_gain_multiplier_percent = shield_gain_multiplier_percent,
             attack_roll_penalty = attack_roll_penalty,
             armor_class_bonus_per_stack = armor_class_bonus_per_stack,
@@ -590,6 +630,7 @@ public class BattleStatusEffectState
             counts_as_debuff = counts_as_debuff,
             lock_counterattack = lock_counterattack,
             lock_guard = lock_guard,
+            CommandLockCategory = CommandLockCategory,
             lock_dodge_bonus = lock_dodge_bonus,
             incoming_attack_roll_disadvantage = incoming_attack_roll_disadvantage,
             lock_crit = lock_crit,
@@ -597,6 +638,9 @@ public class BattleStatusEffectState
             lock_facing = lock_facing,
             break_on_positive_damage = break_on_positive_damage,
             on_removed_status_id = on_removed_status_id,
+            on_removed_status_duration_tu = on_removed_status_duration_tu,
+            on_removed_status_natural_expire_only =
+                on_removed_status_natural_expire_only,
             on_removed_status_save_immunity_tags = BuildStringNameList(
                 on_removed_status_save_immunity_tags
             ),
@@ -604,6 +648,17 @@ public class BattleStatusEffectState
             on_removed_status_consume_after_normal_turn =
                 on_removed_status_consume_after_normal_turn,
             consume_after_normal_turn = consume_after_normal_turn,
+            forced_weapon_confusion = forced_weapon_confusion,
+            forced_weapon_confusion_activation_damage_dice_count =
+                forced_weapon_confusion_activation_damage_dice_count,
+            forced_weapon_confusion_activation_damage_dice_sides =
+                forced_weapon_confusion_activation_damage_dice_sides,
+            forced_weapon_confusion_activation_damage_max_triggers =
+                forced_weapon_confusion_activation_damage_max_triggers,
+            forced_weapon_confusion_activation_damage_trigger_count =
+                forced_weapon_confusion_activation_damage_trigger_count,
+            grants_nonlethal_defeat_eligibility =
+                grants_nonlethal_defeat_eligibility,
             save_bonus = save_bonus,
             control_save_bonus = control_save_bonus,
             passive_reduction = passive_reduction,
@@ -631,6 +686,7 @@ public class BattleStatusEffectState
         };
         duplicate.SetParamsTyped(_params);
         duplicate.ReplaceSourceContributionsTyped(_sourceContributions);
+        CopyHealingStateTo(duplicate);
         return duplicate;
     }
 
@@ -664,6 +720,8 @@ public class BattleStatusEffectState
             ["power"] = power,
             ["params"] = BuildParamsPlainProjection(),
             ["stacks"] = stacks,
+            ["skill_progression_eligibility"] = (int)ProgressionEligibility,
+            ["skill_progression_remaining_tu"] = ProgressionEligibleRemainingTu,
         };
         if (HasDuration())
         {
@@ -711,6 +769,8 @@ public class BattleStatusEffectState
         {
             payload["lock_guard"] = true;
         }
+        if (CommandLockCategory != BattleCommandCategory.None)
+            payload["command_lock_category"] = BattleCommandCategoryContentRules.ToWire(CommandLockCategory);
         if (lock_dodge_bonus)
         {
             payload["lock_dodge_bonus"] = true;
@@ -748,6 +808,10 @@ public class BattleStatusEffectState
         {
             payload["completion_heal_flat_bonus"] = completion_heal_flat_bonus;
         }
+        foreach (var entry in BuildHealingSnapshotPlain())
+            payload[entry.Key] = entry.Value;
+        if (MitigationBypassWeaponMaterial.HasValue)
+            payload["mitigation_bypass_weapon_material"] = WeaponMaterialContentRules.ToStringName(MitigationBypassWeaponMaterial.Value).ToString();
         return payload;
     }
 
@@ -792,6 +856,12 @@ public class BattleStatusEffectState
         {
             return null;
         }
+
+        if (!TryGetStrictInt(effectDict, "skill_progression_eligibility", out int progressionEligibility)
+            || !System.Enum.IsDefined(typeof(SkillProgressionEligibility), progressionEligibility)
+            || !TryGetStrictInt(effectDict, "skill_progression_remaining_tu", out int progressionRemaining)
+            || progressionRemaining < -1)
+            return null;
 
         int durationValue = -1;
         if (effectDict.ContainsKey("duration"))
@@ -965,6 +1035,12 @@ public class BattleStatusEffectState
         }
 
         bool lockGuardValue = false;
+        BattleCommandCategory commandLockCategory = BattleCommandCategory.None;
+        if (effectDict.ContainsKey("command_lock_category")
+            && (!TryGetStringLike(effectDict, "command_lock_category", out string categoryText)
+                || !BattleCommandCategoryContentRules.TryParse(categoryText, out commandLockCategory)
+                || commandLockCategory == BattleCommandCategory.None))
+            return null;
         if (effectDict.ContainsKey("lock_guard"))
         {
             if (!TryReadBoolField(effectDict, "lock_guard", out lockGuardValue) || !lockGuardValue)
@@ -1121,6 +1197,8 @@ public class BattleStatusEffectState
         var state = new BattleStatusEffectState
         {
             status_id = new StringName(statusId),
+            ProgressionEligibility = (SkillProgressionEligibility)progressionEligibility,
+            ProgressionEligibleRemainingTu = progressionRemaining,
             source_unit_id = new StringName(sourceUnitId),
             power = power,
             incoming_damage_multiplier = ReadOptionalDoubleParam(parameters, "incoming_damage_multiplier"),
@@ -1236,6 +1314,7 @@ public class BattleStatusEffectState
             counts_as_debuff = countsAsDebuffValue,
             lock_counterattack = lockCounterattackValue,
             lock_guard = lockGuardValue,
+            CommandLockCategory = commandLockCategory,
             lock_dodge_bonus = lockDodgeBonusValue,
             incoming_attack_roll_disadvantage = incomingAttackRollDisadvantageValue,
             lock_crit = lockCritValue,
@@ -1248,6 +1327,14 @@ public class BattleStatusEffectState
             on_removed_status_id = ReadOptionalStringNameParam(
                 parameters,
                 "on_removed_status_id"
+            ),
+            on_removed_status_duration_tu = ReadOptionalIntParam(
+                parameters,
+                "on_removed_status_duration_tu"
+            ) ?? 0,
+            on_removed_status_natural_expire_only = ReadOptionalBoolParam(
+                parameters,
+                "on_removed_status_natural_expire_only"
             ),
             on_removed_status_save_immunity_tags = ReadStringNameListParam(
                 parameters,
@@ -1264,6 +1351,30 @@ public class BattleStatusEffectState
             consume_after_normal_turn = ReadOptionalBoolParam(
                 parameters,
                 "consume_after_normal_turn"
+            ),
+            forced_weapon_confusion = ReadOptionalBoolParam(
+                parameters,
+                "forced_weapon_confusion"
+            ),
+            forced_weapon_confusion_activation_damage_dice_count = ReadOptionalIntParam(
+                parameters,
+                "forced_weapon_confusion_activation_damage_dice_count"
+            ) ?? 0,
+            forced_weapon_confusion_activation_damage_dice_sides = ReadOptionalIntParam(
+                parameters,
+                "forced_weapon_confusion_activation_damage_dice_sides"
+            ) ?? 0,
+            forced_weapon_confusion_activation_damage_max_triggers = ReadOptionalIntParam(
+                parameters,
+                "forced_weapon_confusion_activation_damage_max_triggers"
+            ) ?? 0,
+            forced_weapon_confusion_activation_damage_trigger_count = ReadOptionalIntParam(
+                parameters,
+                "forced_weapon_confusion_activation_damage_trigger_count"
+            ) ?? 0,
+            grants_nonlethal_defeat_eligibility = ReadOptionalBoolParam(
+                parameters,
+                "grants_nonlethal_defeat_eligibility"
             ),
             main_skill_lock_other_debuff_count = mainSkillLockOtherDebuffCountValue,
             completion_activation_key = completionActivationKeyValue,
@@ -1292,6 +1403,16 @@ public class BattleStatusEffectState
             {
                 return null;
             }
+        }
+        if (!TryReadHealingState(effectDict, state))
+            return null;
+        if (effectDict.ContainsKey("mitigation_bypass_weapon_material"))
+        {
+            if (!TryGetStringLike(effectDict, "mitigation_bypass_weapon_material", out string material)
+                || !WeaponMaterialContentRules.TryParse(material, out var kind) || kind == WeaponMaterialKind.Unspecified
+                || state.damage_category != "physical" || (state.mitigation_tier != "half" && state.mitigation_tier != "immune"))
+                return null;
+            state.MitigationBypassWeaponMaterial = kind;
         }
         return state;
     }
@@ -1645,6 +1766,10 @@ public class BattleStatusEffectState
             projected["break_on_positive_damage"] = true;
         if (on_removed_status_id != "")
             projected["on_removed_status_id"] = on_removed_status_id;
+        if (on_removed_status_duration_tu > 0)
+            projected["on_removed_status_duration_tu"] = on_removed_status_duration_tu;
+        if (on_removed_status_natural_expire_only)
+            projected["on_removed_status_natural_expire_only"] = true;
         if ((on_removed_status_save_immunity_tags?.Count ?? 0) > 0)
         {
             projected["on_removed_status_save_immunity_tags"] =
@@ -1656,6 +1781,22 @@ public class BattleStatusEffectState
             projected["on_removed_status_consume_after_normal_turn"] = true;
         if (consume_after_normal_turn)
             projected["consume_after_normal_turn"] = true;
+        if (forced_weapon_confusion)
+            projected["forced_weapon_confusion"] = true;
+        if (forced_weapon_confusion_activation_damage_dice_count > 0)
+            projected["forced_weapon_confusion_activation_damage_dice_count"] =
+                forced_weapon_confusion_activation_damage_dice_count;
+        if (forced_weapon_confusion_activation_damage_dice_sides > 0)
+            projected["forced_weapon_confusion_activation_damage_dice_sides"] =
+                forced_weapon_confusion_activation_damage_dice_sides;
+        if (forced_weapon_confusion_activation_damage_max_triggers > 0)
+            projected["forced_weapon_confusion_activation_damage_max_triggers"] =
+                forced_weapon_confusion_activation_damage_max_triggers;
+        if (forced_weapon_confusion_activation_damage_trigger_count > 0)
+            projected["forced_weapon_confusion_activation_damage_trigger_count"] =
+                forced_weapon_confusion_activation_damage_trigger_count;
+        if (grants_nonlethal_defeat_eligibility)
+            projected["grants_nonlethal_defeat_eligibility"] = true;
         if ((save_bonus_by_tag?.Count ?? 0) > 0)
         {
             var projectedBonusByTag = new Dictionary<StringName, int>();

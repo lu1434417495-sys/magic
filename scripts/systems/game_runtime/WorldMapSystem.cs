@@ -970,10 +970,23 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             _runtime_proxy.CommandBattleSetEquipmentSpellOption(enabled);
     }
 
+    private void OnBattlePreparedSpellOptionToggled(bool enabled)
+    {
+        if (_runtime != null && !_runtime_proxy.IsModalWindowOpen())
+            _runtime_proxy.CommandBattleSetPreparedSpellOption(enabled);
+    }
+
     private void OnBattleEquipmentDischargeToggled(bool enabled)
     {
         if (_runtime != null && !_runtime_proxy.IsModalWindowOpen())
             _runtime_proxy.CommandBattleSetEquipmentDischarge(enabled);
+    }
+
+    private void OnBattleHuntCaptureModeSelected(int mode)
+    {
+        if (_runtime != null && !_runtime_proxy.IsModalWindowOpen()
+            && Enum.IsDefined(typeof(EquipmentHuntCaptureMode), mode))
+            _runtime_proxy.CommandBattleSetHuntCaptureMode((EquipmentHuntCaptureMode)mode);
     }
 
     private void OnBattleEquipmentMeleeBurstSegmentsSelected(int segments)
@@ -1619,7 +1632,9 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         battle_map_panel.battle_cycle_variant_pressed += _on_battle_cycle_variant_pressed;
         battle_map_panel.battle_clear_skill_pressed += _on_battle_clear_skill_pressed;
         battle_map_panel.battle_equipment_spell_option_toggled += OnBattleEquipmentSpellOptionToggled;
+        battle_map_panel.battle_prepared_spell_option_toggled += OnBattlePreparedSpellOptionToggled;
         battle_map_panel.battle_equipment_discharge_toggled += OnBattleEquipmentDischargeToggled;
+        battle_map_panel.battle_hunt_capture_mode_selected += OnBattleHuntCaptureModeSelected;
         battle_map_panel.battle_equipment_melee_burst_segments_selected +=
             OnBattleEquipmentMeleeBurstSegmentsSelected;
         battle_map_panel.battle_equipment_ranged_augment_mode_selected +=
@@ -1740,7 +1755,9 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             battle_map_panel.battle_cycle_variant_pressed -= _on_battle_cycle_variant_pressed;
             battle_map_panel.battle_clear_skill_pressed -= _on_battle_clear_skill_pressed;
             battle_map_panel.battle_equipment_spell_option_toggled -= OnBattleEquipmentSpellOptionToggled;
+            battle_map_panel.battle_prepared_spell_option_toggled -= OnBattlePreparedSpellOptionToggled;
             battle_map_panel.battle_equipment_discharge_toggled -= OnBattleEquipmentDischargeToggled;
+            battle_map_panel.battle_hunt_capture_mode_selected -= OnBattleHuntCaptureModeSelected;
             battle_map_panel.battle_equipment_melee_burst_segments_selected -=
                 OnBattleEquipmentMeleeBurstSegmentsSelected;
             battle_map_panel.battle_equipment_ranged_augment_mode_selected -=

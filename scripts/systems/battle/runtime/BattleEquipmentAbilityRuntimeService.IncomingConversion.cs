@@ -76,11 +76,85 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             definition.UsageKey, definition.UsagePeriodKind, definition.MaxUsesPerPeriod,
             context.BattleState?.GetEnvironmentSnapshot()?.WorldStep ?? -1);
     }
+
+    internal bool TryPrepareIncomingDamageConversion(
+        BattleIncomingDamageConversionContext context,
+        BattleIncomingDamageConversionCandidate candidate
+    )
+    {
+        if (context == null || context.IsPreview || candidate?.Definition == null)
+            return false;
+        bool active = false;
+        foreach (BattleIncomingDamageConversionCandidate current in CollectIncomingDamageConversions(context))
+            if (current.SourceKey == candidate.SourceKey)
+            {
+                active = true;
+                break;
+            }
+        if (!active)
+            return false;
+        EquipmentIncomingDamageConversionDefinition definition = candidate.Definition;
+        return definition.ChanceBasisPoints >= 10000
+            || RollGatePasses(new EquipmentRollGateDefinition
+            {
+                RngStream = "equipment_incoming_conversion",
+                Roll = new DiceExpressionDefinition
+                {
+                    Terms = Array.AsReadOnly(new[]
+                    {
+                        new DiceExpressionTermDefinition
+                        {
+                            DiceCount = 1,
+                            DiceSides = 10000,
+                        },
+                    }),
+                },
+                Compare = "lte",
+                Threshold = definition.ChanceBasisPoints,
+            }, candidate.BindingId, definition.ConversionId, "", 0, null);
+    }
+
+    internal bool CommitPreparedIncomingDamageConversion(
+        BattleIncomingDamageConversionContext context,
+        BattleIncomingDamageConversionCandidate candidate
+    )
+    {
+        if (context == null || context.IsPreview || candidate?.Definition == null)
+            return false;
+        bool active = false;
+        foreach (BattleIncomingDamageConversionCandidate current in CollectIncomingDamageConversions(context))
+            if (current.SourceKey == candidate.SourceKey)
+            {
+                active = true;
+                break;
+            }
+        if (!active)
+            return false;
+        EquipmentIncomingDamageConversionDefinition definition = candidate.Definition;
+        return EquipmentAbilityUsageRuntime.TryCommitPeriodUse(
+            context.TargetUnit,
+            candidate.EquipmentInstanceId,
+            definition.UsageKey,
+            definition.UsagePeriodKind,
+            definition.MaxUsesPerPeriod,
+            context.BattleState?.GetEnvironmentSnapshot()?.WorldStep ?? -1
+        );
+    }
 }
 
 internal sealed partial class BattleEquipmentAttackModifierResolver :
     IBattleEquipmentIncomingDamageConversionQuery, IBattleEquipmentIncomingDamageConversionSink
 {
+    public bool TryPrepareIncomingDamageConversion(
+        BattleIncomingDamageConversionContext context,
+        BattleIncomingDamageConversionCandidate candidate
+    ) => _owner?.TryPrepareIncomingDamageConversion(context, candidate) ?? false;
+
+    public bool CommitPreparedIncomingDamageConversion(
+        BattleIncomingDamageConversionContext context,
+        BattleIncomingDamageConversionCandidate candidate
+    ) => _owner?.CommitPreparedIncomingDamageConversion(context, candidate) ?? false;
+
     public bool HasIncomingDamageConversionSource(BattleUnitState targetUnit) =>
         _owner?.HasIncomingDamageConversionSource(targetUnit) ?? false;
 

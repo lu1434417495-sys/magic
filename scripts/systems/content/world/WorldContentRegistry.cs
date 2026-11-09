@@ -244,7 +244,7 @@ internal sealed class WorldContentRegistry
                     npc.DisplayName,
                     npc.ServiceType,
                     npc.InteractionScriptId,
-                    npc.LocalSlotId
+                    npc.LocalSlotId, npc.MindReadFacts?.Project(), npc.MindReadWillpower, npc.MindReadSaveBonus
                 ))
                 .ToArray(),
             import.InteractionType

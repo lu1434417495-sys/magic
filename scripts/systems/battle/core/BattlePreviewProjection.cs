@@ -64,11 +64,31 @@ internal static class BattlePreviewProjection
         preview ??= new BattlePreview();
 
         target["allowed"] = preview.allowed;
+        var bonusEndpointCoords = new List<Vector2I>();
+        var bonusEndpointProbabilities = new List<int>();
+        foreach (var endpoint in preview.BonusStepPath?.Endpoints ?? Array.Empty<BattleBonusStepEndpoint>())
+        {
+            bonusEndpointCoords.Add(endpoint.Coord);
+            bonusEndpointProbabilities.Add(endpoint.ProbabilityBasisPoints);
+        }
+        target["bonus_step_endpoint_coords"] = WriteArray(lease, bonusEndpointCoords, "BattlePreviewProjection.bonus_step_endpoint_coords");
+        target["bonus_step_endpoint_probability_basis_points"] = WriteArray(lease, bonusEndpointProbabilities, "BattlePreviewProjection.bonus_step_endpoint_probability_basis_points");
+        target["bonus_step_expected_contact_damage"] = preview.BonusStepPath?.ExpectedContactDamage ?? 0;
         target["stealth_probability_basis_points"] = preview.StealthBenefit.ProbabilityBasisPoints;
         target["stealth_duration_tu"] = preview.StealthBenefit.DurationTu;
         target["stealth_is_invisibility"] = preview.StealthBenefit.IsInvisibility;
         target["ambush_completion_invisibility_probability_basis_points"] = preview.AmbushCompletionBenefit.ProbabilityBasisPoints;
         target["ambush_completion_invisibility_duration_tu"] = preview.AmbushCompletionBenefit.DurationTu;
+        var ambushStatuses = lease.Own(new GArray(), "BattlePreviewProjection.ambush_status_previews");
+        foreach (var status in preview.AmbushStatusPreviews)
+        {
+            var value = lease.Own(new GDictionary(), "BattlePreviewProjection.ambush_status_preview");
+            foreach (var fact in status.ToPlainSnapshot()) value[fact.Key] = ToVariant(fact.Value, "ambush_status_preview");
+            ambushStatuses.Add(value);
+        }
+        target["ambush_status_previews"] = ambushStatuses;
+        target["ambush_preparation_expected_additional_damage"] = preview.AmbushPreparationBenefit.ExpectedAdditionalDamage;
+        target["ambush_preparation_reachable_target_count"] = preview.AmbushPreparationBenefit.ReachableTargetCount;
         target["log_lines"] = WriteArray(
             lease,
             preview.LogLinesTyped,
@@ -114,6 +134,7 @@ internal static class BattlePreviewProjection
             preview.DamagePreviewTyped,
             "BattlePreviewProjection.damage_preview"
         );
+        target["healing_previews"] = WriteHealingPreviews(lease, preview.HealingPreviews);
         target["status_contribution_previews"] = WriteStatusContributionPreviews(
             lease,
             preview.StatusContributionPreviewsTyped,
@@ -179,6 +200,27 @@ internal static class BattlePreviewProjection
             preview.special_profile_preview_facts,
             "BattlePreviewProjection.special_profile_preview_facts"
         );
+    }
+
+    private static GArray WriteHealingPreviews<TLeaseRoot>(GodotProjectionLease<TLeaseRoot> lease,
+        IReadOnlyList<BattleHealingPreviewEntry> previews) where TLeaseRoot : class, IDisposable
+    {
+        GArray result = lease.Own(new GArray(), "BattlePreviewProjection.healing_previews");
+        foreach (BattleHealingPreviewEntry preview in previews ?? Array.Empty<BattleHealingPreviewEntry>())
+        {
+            if (preview == null) continue;
+            string reason = $"BattlePreviewProjection.healing_previews[{result.Count}]";
+            GDictionary entry = lease.Own(new GDictionary(), reason);
+            entry["target_unit_id"] = preview.TargetUnitId;
+            entry["minimum_healing"] = preview.MinimumHealing;
+            entry["maximum_healing"] = preview.MaximumHealing;
+            entry["revives"] = preview.Revives;
+            entry["revive_recovery_delay_tu"] = preview.ReviveRecoveryDelayTu;
+            entry["cleansed_status_ids"] = WriteArray(lease, preview.CleansedStatusIds, reason + ".cleansed_status_ids");
+            entry["protected_status_ids"] = WriteArray(lease, preview.ProtectedStatusIds, reason + ".protected_status_ids");
+            result.Add(entry);
+        }
+        return result;
     }
 
     private static GDictionary WriteChainDamagePreview<TLeaseRoot>(

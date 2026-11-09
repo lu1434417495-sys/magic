@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 using Godot;
 
 /// <summary>
-/// Stage 4 of docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md (EA-C09,
+/// Stage 4 of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md (EA-C09,
 /// C10, C11, C13 in the test-case design): the generated registrations keep explicit-null
 /// policy per container, the missing/null/default distinction, three-layer values and a
 /// one-to-one correspondence with the committed manifest.

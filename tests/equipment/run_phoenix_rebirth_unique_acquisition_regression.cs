@@ -44,7 +44,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
         GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
         try
         {
-            session.SetRandomStartingSkillSelectorForTests(_ => "mage_arcane_missile");
+            session.SetRandomStartingSkillSelectorForTests(candidates => candidates[0]);
             Error createError = (Error)session.CreateNewSave(TestWorldConfig);
             _test.Eq(createError, Error.Ok, "CreateNewSave 应完成当前全部已注册套装的储备池初始化。");
             if (createError != Error.Ok)

@@ -15,6 +15,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         internal bool Stopped;
         internal bool Cancelled;
         internal Dictionary<StringName, int> RandomChainSelections = new();
+        internal List<AmbushStatusOutcome> AmbushStatusOutcomes = new();
     }
 
     // Fork at a damage packet, then merge identical continuation states. Each live
@@ -46,6 +47,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
             Rows = detached.State.GetUnitsTyped().ToDictionary(u => u.unit_id,
                 u => new BattleEquipmentDefenseUnitProjection { UnitId = u.unit_id, HpBefore = u.GetCurrentHp(), HpAfter = u.GetCurrentHp() }),
         };
+        BattleEquipmentHuntRules.PreparePreviewRoot(detached.State, actor, initial.Action.RootDamageState);
         var repeat = effects.FirstOrDefault(e => e.EffectKind is BattleEffectKind.FixedRepeatAttack or BattleEffectKind.RepeatAttackUntilFail);
         bool independent = repeat != null || skill.CombatProfile.DirectionalPiercing != null
             || skill.CombatProfile.LineThroughAttack != null || skill.CombatProfile.SequentialLineHit != null
@@ -70,6 +72,8 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                 repeatStages, resolver, grid, hasAttackCheck, hitProbabilities, Array.IndexOf(targets, initialTarget),
                 independent, ref peakBranches, ref packetResolutions);
         }
+        ResolveExpectedAmbushStatusCompletions(ref branches, source.unit_id, resolver, ref peakBranches);
+        var completionStatuses = AggregateAmbushStatusOutcomes(branches);
         var output = new Dictionary<StringName, BattleEquipmentDefenseUnitProjection>();
         foreach (var id in initial.Rows.Keys)
         {
@@ -113,6 +117,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         }
         return new() { Units = output, PeakBranchCount = peakBranches, PacketResolutionCount = packetResolutions,
             CompletionInvisibilityProbabilityBasisPoints = invisibilityProbability,
+            AmbushStatusPreviews = completionStatuses,
             CompletionInvisibilityDurationTu = invisibilityDuration };
     }
 
@@ -128,6 +133,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                 {
                     var attacker = branch.State.GetUnit(sourceId);
                     var target = branch.State.GetUnit(targetId);
+                    BattleEquipmentHuntRules.BeginWeaponStage(attacker, target, branch.Action, BattleAttackDeliveryRules.IncludesWeaponDamage(targetEffects));
                     if (branch.Stopped) branch.Rows[targetId].SuppressedByDefense = true;
                     branch.Cancelled = branch.Stopped || attacker?.IsAlive() != true || target?.IsAlive() != true;
                 }
@@ -230,6 +236,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         var result = new ExpectedBranch { State = detached.State, Action = action, Weight = original.Weight,
             Stopped = original.Stopped, Cancelled = original.Cancelled,
             RandomChainSelections = new(original.RandomChainSelections),
+            AmbushStatusOutcomes = new(original.AmbushStatusOutcomes),
             Rows = original.Rows.ToDictionary(p => p.Key, p => new BattleEquipmentDefenseUnitProjection {
                 UnitId = p.Key, HpBefore = p.Value.HpBefore, HpAfter = p.Value.HpAfter,
                 EquipmentHarmfulStatusProbabilityBasisPoints = p.Value.EquipmentHarmfulStatusProbabilityBasisPoints,

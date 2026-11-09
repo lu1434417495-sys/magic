@@ -390,6 +390,14 @@ internal class BattleGroundEffectService
         return _runtime != null && Runtime.IsMovementBlocked(unitView);
     }
 
+    internal void SetVoluntaryTeleportHandlers(
+        Action<BattleUnitState, Vector2I, BattleEventBatch> landing,
+        Action<BattleSuccessfulTeleportFact, BattleEventBatch> completed)
+    {
+        _relocationService.VoluntaryTeleportLanding = landing;
+        _relocationService.VoluntaryTeleportCompleted = completed;
+    }
+
     internal bool ApplyGroundPrecastSpecialEffects(
         BattleUnitState activeUnit,
         SkillDefinition skillDefinition,
@@ -606,6 +614,9 @@ internal class BattleGroundEffectService
         );
         IReadOnlyList<CombatEffectDefinition> effectDefinitionList =
             effectDefinitions ?? Array.Empty<CombatEffectDefinition>();
+        bool groundPull = effectDefinitionList.Any(e => e.ForcedMoveModeKind == BattleForcedMoveMode.PullTowardCoord);
+        if (groundPull && targetCoords?.Count > 0)
+            forcedMoveContext = new BattleForcedMoveContext(forcedMoveContext.Direction, targetCoords[0], true);
         IReadOnlyList<Vector2I> normalizedEffectCoords = effectCoords ?? Array.Empty<Vector2I>();
         IReadOnlyList<Vector2I> normalizedContingencyEffectCoords =
             contingencyEffectCoords ?? normalizedEffectCoords;
@@ -624,6 +635,7 @@ internal class BattleGroundEffectService
                 effectDefinitionList,
                 effectTargetPlan
             );
+        if (groundPull) plannedTargets = plannedTargets.OrderBy(t => t.unit_id.ToString(), StringComparer.Ordinal).ToArray();
         using BattleEquipmentDefenseEvent defenseEvent = BattleEquipmentDefenseEventRules.Begin(actionContext, State, sourceUnit,
             plannedTargets.Where(t => BattleSkillTargetPlanRules.CollectPlannedEffectsForTarget(effectDefinitionList, effectTargetPlan, t.unit_id)
                 .Any(e => e.EffectKind == BattleEffectKind.Damage)), Runtime?.GetGridService());
@@ -651,7 +663,11 @@ internal class BattleGroundEffectService
 
         foreach (BattleUnitState targetUnit in plannedTargets)
         {
-            if (targetUnit == null || !targetUnit.IsAlive())
+            // Synchronous hooks can kill/remove the source mid-root. Queued reactions
+            // remain owned by the existing root boundary and are not drained here.
+            if (sourceUnit?.IsAlive() != true || !ReferenceEquals(State.GetUnit(sourceUnit.unit_id), sourceUnit)) break;
+            if (targetUnit == null || !targetUnit.IsAlive()
+                || !ReferenceEquals(State.GetUnit(targetUnit.unit_id), targetUnit))
             {
                 continue;
             }
@@ -668,6 +684,9 @@ internal class BattleGroundEffectService
                 if (
                     effectDefinition == null
                     || windPushEffectIds.Contains(RuntimeHelpers.GetHashCode(effectDefinition))
+                    || (effectDefinition.EffectKind is BattleEffectKind.Heal or BattleEffectKind.CleanseHarmful
+                        && !BattleSkillTargetPlanRules._is_unit_valid_for_effect(sourceUnit, targetUnit,
+                            BattleSkillTargetPlanRules.ResolveEffectTargetFilter(skillDefinition, effectDefinition)))
                 )
                 {
                     applicableEffects.RemoveAt(index);
@@ -705,7 +724,8 @@ internal class BattleGroundEffectService
                     castVariantDefinition,
                     applicableEffects,
                     batch,
-                    forcedMoveContext
+                    forcedMoveContext,
+                    damageResult.DamageEvents?.Any(e => e.SaveResult.HasSave && !e.SaveResult.Success && !e.SaveResult.Immune) == true
                 );
             Runtime?.RecordSkillMasteryTargetResult(
                 sourceUnit,

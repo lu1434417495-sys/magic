@@ -630,6 +630,9 @@ public partial class BattleAiScoreService
         {
             return 0;
         }
+        if (context is BattleAiSelectedSkillScoreContext selected && selected.SkillId == skillId
+            && selected.SkillLevel.HasValue)
+            return selected.SkillLevel.Value;
         int knownSkillLevel = unitState.GetKnownSkillLevelTyped(skillId);
         return knownSkillLevel > 0
             ? knownSkillLevel

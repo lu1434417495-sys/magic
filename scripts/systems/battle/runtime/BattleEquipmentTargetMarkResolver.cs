@@ -376,6 +376,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
             if (
                 mark?.IsValid != true
                 || mark.TargetUnitId != targetUnit.unit_id
+                || mark.LogicalGroupId != ""
                 || mark.RemainingDurationTu <= 0
             )
             {
@@ -763,7 +764,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
         {
             if (
                 source != null
-                && source.SourceEquipmentInstanceId == mark.SourceEquipmentInstanceId
+                && (mark.LogicalGroupId != "" || source.SourceEquipmentInstanceId == mark.SourceEquipmentInstanceId)
                 && source.AbilityIds?.Contains(mark.BindingId) == true
             )
             {
@@ -797,6 +798,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
     {
         if (binding == null || mark?.IsValid != true)
             return false;
+        if (mark.LogicalGroupId != "") return true;
         StringName stateKey = ProgressionDataUtils.to_string_name(mark.StateKey);
         foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions ?? Array.Empty<EquipmentAbilityReactionDefinition>())
         {

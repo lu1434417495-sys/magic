@@ -137,7 +137,9 @@ internal static class ItemDefinitionProjector
             ProjectDice(source.OneHandedDice),
             ProjectDice(source.TwoHandedDice),
             (int)WeaponProfileDefinition.PropertyMergeMode.REPLACE,
-            ToStringNames(source.Properties)
+            ToStringNames(source.Properties),
+            DamageNatureContentRules.ToDamageNatureKind(new StringName(source.DamageNature)),
+            WeaponMaterialContentRules.Parse(source.Material)
         );
     }
 

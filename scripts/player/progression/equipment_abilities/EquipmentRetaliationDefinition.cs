@@ -6,6 +6,7 @@ public sealed class EquipmentRetaliationDefinition
     public StringName ReplacementGroupId { get; init; } = "";
     public int Priority { get; init; }
     public bool RequiresMeleeHit { get; init; }
+    public bool RequireActualHpLoss { get; init; }
     public int Radius { get; init; }
     public StringName TargetTeamFilter { get; init; } = "";
     public int DamageDiceCount { get; init; }

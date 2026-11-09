@@ -340,7 +340,8 @@ internal sealed class BattleEquipmentStatusActionResolver
             BattleStatusSourceIdentity.EquipmentAbility(
                 sourceUnit.unit_id,
                 binding.BindingId
-            )
+            ),
+            SkillProgressionEligibility.Ineligible
         );
         if (statusEntry == null)
             return;
@@ -356,6 +357,12 @@ internal sealed class BattleEquipmentStatusActionResolver
             Math.Max(payload.ArmorClassBonusPerStack, 0);
         statusEntry.attack_roll_bonus = payload.AttackRollBonus;
         statusEntry.save_bonus = payload.SaveBonus;
+        statusEntry.save_bonus_by_tag = new Dictionary<StringName, int>();
+        if (payload.SaveBonusByTag != null)
+        {
+            foreach ((string tag, int bonus) in payload.SaveBonusByTag)
+                statusEntry.save_bonus_by_tag[ProgressionDataUtils.to_string_name(tag)] = bonus;
+        }
         if (payload.MovePointCapacityDelta != 0)
             statusEntry.move_point_capacity_delta = payload.MovePointCapacityDelta;
         statusEntry.forced_move_immune = payload.ForcedMoveImmune;
@@ -534,12 +541,12 @@ internal sealed class BattleEquipmentStatusActionResolver
                 if (
                     provenanceKind == EquipmentAbilitySourceKind.Unknown
                     || status.source_provenance_binding_id == ""
-                    || HasActiveProvenanceSource(
+                    || (sourceUnit.IsAlive() && HasActiveProvenanceSource(
                         sourceUnit,
                         provenanceKind,
                         status.source_provenance_effective_key,
                         status.source_provenance_binding_id
-                    )
+                    ))
                 )
                 {
                     continue;
@@ -548,12 +555,38 @@ internal sealed class BattleEquipmentStatusActionResolver
             }
             foreach (BattleStatusEffectState status in removals)
             {
-                RemoveSourceBoundStatus(unit, status);
+                unit.RemoveSourceBoundStatusTyped(status);
                 if (!changedUnitIds.Contains(unit.unit_id))
                     changedUnitIds.Add(unit.unit_id);
             }
         }
         return changedUnitIds;
+    }
+
+    internal IReadOnlyList<StringName> ClearSourceBoundStatusesForInactiveSources(BattleState state)
+    {
+        var changed = new List<StringName>();
+        if (state == null) return changed;
+        foreach (BattleUnitState target in state.GetUnitsTyped())
+        {
+            var removals = new List<BattleStatusEffectState>();
+            foreach (BattleStatusEffectState status in target.GetStatusEffectsTyped())
+            {
+                if (!status.remove_on_source_deactivated || status.source_provenance_unit_id == "")
+                    continue;
+                var kind = BattleEquipmentAbilitySourceState.ToSourceKind(status.source_provenance_source_kind);
+                if (kind == EquipmentAbilitySourceKind.Unknown || status.source_provenance_binding_id == "")
+                    continue;
+                BattleUnitState source = state.GetUnit(status.source_provenance_unit_id);
+                if (source?.IsAlive() != true || !HasActiveProvenanceSource(source, kind,
+                    status.source_provenance_effective_key, status.source_provenance_binding_id))
+                    removals.Add(status);
+            }
+            foreach (BattleStatusEffectState status in removals)
+                target.RemoveSourceBoundStatusTyped(status);
+            if (removals.Count > 0) changed.Add(target.unit_id);
+        }
+        return changed;
     }
 
     private bool HasActiveProvenanceSource(
@@ -578,57 +611,17 @@ internal sealed class BattleEquipmentStatusActionResolver
                 return true;
             }
         }
-        // BattleStatusDerived source 不进入投影来源列表；它与 CollectActiveBindings
-        // 的合成规则保持一致：activation status 仍在单位身上即视为存活。
+        // Status-derived sources are synthesized, so query their canonical active
+        // bindings, including activation-status and required/excluded trait gates.
         if (provenanceKind == EquipmentAbilitySourceKind.BattleStatusDerived)
         {
-            IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex =
-                _runtime?.GetEquipmentAbilityBindingIndexTyped();
-            if (
-                bindingIndex != null
-                && bindingIndex.TryGetValue(bindingId, out EquipmentAbilityBindingDefinition binding)
-                && binding?.ActivationStatusId != ""
-                && sourceUnit.HasStatusEffect(binding.ActivationStatusId)
-            )
-            {
-                return true;
-            }
+            foreach (var active in _owner.CollectActiveBindings(sourceUnit))
+                if (active.Source.SourceKind == provenanceKind
+                    && active.Source.EffectiveInstanceKey == effectiveKey
+                    && active.Binding.BindingId == bindingId)
+                    return true;
         }
         return false;
     }
 
-    private static void RemoveSourceBoundStatus(
-        BattleUnitState unit,
-        BattleStatusEffectState status
-    )
-    {
-        if (status.HasSourceContributionsTyped())
-        {
-            // source-definition 叠加状态：只摘除失效 source 的 contribution，
-            // 其他来源（技能、其他 binding）的份额保留，不清除整个 status。
-            status.RemoveSourceContributionTyped(
-                BattleStatusSourceIdentity.EquipmentAbility(
-                    status.source_provenance_unit_id,
-                    status.source_provenance_binding_id
-                )
-            );
-            if (status.GetSourceContributionsTyped().Count > 0)
-            {
-                status.RebuildSourceContributionAggregateTyped();
-                ClearSourceBoundProvenance(status);
-                return;
-            }
-        }
-        unit.EraseStatusEffect(status.status_id);
-    }
-
-    private static void ClearSourceBoundProvenance(BattleStatusEffectState status)
-    {
-        status.remove_on_source_deactivated = false;
-        status.source_provenance_unit_id = "";
-        status.source_provenance_source_kind = "";
-        status.source_provenance_effective_key = "";
-        status.source_provenance_binding_id = "";
-        status.source_provenance_action_id = "";
-    }
 }

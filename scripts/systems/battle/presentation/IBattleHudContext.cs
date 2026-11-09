@@ -20,6 +20,15 @@ internal interface IBattleHudContext
     );
     string GetBattleSkillCastBlockMessage(BattleUnitState activeUnit, StringName skillId);
 
+    string GetBattleSkillEntryCastBlockMessage(BattleUnitState activeUnit, BattleAvailableSkillEntry entry) =>
+        GetBattleSkillCastBlockMessage(activeUnit, entry.EntryRef.SkillId);
+
+    BattleEquipmentSpellCast CaptureHudEquipmentSpellCast(BattleUnitState unit, SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> effects, BattleAvailableSkillEntry entry = null) => null;
+
+    bool CanDiscardTemporarySkill(StringName unitId, StringName grantId) => false;
+    bool TryDiscardTemporarySkill(StringName unitId, StringName grantId) => false;
+
     int GetEquipmentSpellCastingReductionTu(
         BattleUnitState unit,
         SkillDefinition skill,
@@ -30,9 +39,17 @@ internal interface IBattleHudContext
         BattleUnitState target
     ) => System.Array.Empty<BattleEquipmentRangedMarkView>();
 
+    IReadOnlyList<BattlePredeterminedRollAssignmentView>
+        GetPredeterminedRollAssignments(StringName targetUnitId) =>
+            System.Array.Empty<BattlePredeterminedRollAssignmentView>();
+
     IReadOnlyList<BattleEquipmentMeleeOptionSnapshot> QueryEquipmentMeleeOptions(
         BattleUnitState unit
     ) => System.Array.Empty<BattleEquipmentMeleeOptionSnapshot>();
+
+    BattleEquipmentRuntimeStatusSnapshot QueryEquipmentRuntimeStatus(
+        BattleUnitState unit
+    ) => BattleEquipmentRuntimeStatusSnapshot.Empty;
 
     // Gear-set summary projection over the unit's battle-local equipment view. Default
     // implementations keep pre-battle/session contexts empty.
@@ -83,4 +100,8 @@ internal sealed class BattleHudSessionContext : IBattleHudContext
         BattleUnitState activeUnit,
         StringName skillId
     ) => "";
+
+    public IReadOnlyList<BattlePredeterminedRollAssignmentView>
+        GetPredeterminedRollAssignments(StringName targetUnitId) =>
+            System.Array.Empty<BattlePredeterminedRollAssignmentView>();
 }

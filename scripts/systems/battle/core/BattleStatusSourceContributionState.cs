@@ -109,8 +109,15 @@ internal sealed class BattleStatusSourceContributionState
         "damage_tag",
         "spell_damage_percent_bonus",
         "spell_ignore_half_resistance",
+        "dispellable_harmful",
+        "dispellable_beneficial",
+        "skill_progression_eligibility",
+        "skill_progression_remaining_tu",
     };
 
+    internal SkillProgressionEligibility ProgressionEligibility { get; set; }
+    internal int ProgressionEligibleRemainingTu { get; set; } = -1;
+    internal bool HasEligibleProgression => DurationTu != 0 && ProgressionEligibleRemainingTu != 0;
     internal BattleStatusSourceIdentity Identity { get; set; }
     internal int Power { get; set; }
     internal int Stacks { get; set; }
@@ -123,6 +130,8 @@ internal sealed class BattleStatusSourceContributionState
     internal StringName DamageTag { get; set; } = "";
     internal int SpellDamagePercentBonus { get; set; }
     internal bool SpellIgnoreHalfResistance { get; set; }
+    internal bool DispellableHarmful { get; set; }
+    internal bool DispellableBeneficial { get; set; }
 
     internal bool IsValid => Identity.IsValid && Stacks > 0;
 
@@ -148,6 +157,8 @@ internal sealed class BattleStatusSourceContributionState
         new()
         {
             Identity = Identity,
+            ProgressionEligibility = ProgressionEligibility,
+            ProgressionEligibleRemainingTu = ProgressionEligibleRemainingTu,
             Power = Power,
             Stacks = Stacks,
             DurationTu = DurationTu,
@@ -159,12 +170,16 @@ internal sealed class BattleStatusSourceContributionState
             DamageTag = DamageTag,
             SpellDamagePercentBonus = SpellDamagePercentBonus,
             SpellIgnoreHalfResistance = SpellIgnoreHalfResistance,
+            DispellableHarmful = DispellableHarmful,
+            DispellableBeneficial = DispellableBeneficial,
         };
 
     internal Dictionary<string, object> BuildSnapshotPlain() =>
         new(StringComparer.Ordinal)
         {
             ["source_kind"] = Identity.KindId.ToString(),
+            ["skill_progression_eligibility"] = (int)ProgressionEligibility,
+            ["skill_progression_remaining_tu"] = ProgressionEligibleRemainingTu,
             ["source_unit_id"] = Identity.SourceUnitId.ToString(),
             ["source_definition_id"] = Identity.SourceDefinitionId.ToString(),
             ["power"] = Math.Max(Power, 0),
@@ -178,6 +193,8 @@ internal sealed class BattleStatusSourceContributionState
             ["damage_tag"] = DamageTag.ToString(),
             ["spell_damage_percent_bonus"] = Math.Max(SpellDamagePercentBonus, 0),
             ["spell_ignore_half_resistance"] = SpellIgnoreHalfResistance,
+            ["dispellable_harmful"] = DispellableHarmful,
+            ["dispellable_beneficial"] = DispellableBeneficial,
         };
 
     internal static bool TryFromDictionary(
@@ -199,7 +216,11 @@ internal sealed class BattleStatusSourceContributionState
             }
         }
         if (
-            !TryReadStringName(payload, "source_kind", out StringName sourceKindId)
+            !TryReadInt(payload, "skill_progression_eligibility", out int progressionEligibility)
+            || !Enum.IsDefined(typeof(SkillProgressionEligibility), progressionEligibility)
+            || !TryReadInt(payload, "skill_progression_remaining_tu", out int progressionRemaining)
+            || progressionRemaining < -1
+            || !TryReadStringName(payload, "source_kind", out StringName sourceKindId)
             || !TryReadStringName(payload, "source_unit_id", out StringName sourceUnitId)
             || !TryReadStringName(payload, "source_definition_id", out StringName sourceDefinitionId)
             || !TryReadInt(payload, "power", out int power)
@@ -213,6 +234,8 @@ internal sealed class BattleStatusSourceContributionState
             || !TryReadStringName(payload, "damage_tag", out StringName damageTag)
             || !TryReadInt(payload, "spell_damage_percent_bonus", out int spellDamagePercentBonus)
             || !TryReadBool(payload, "spell_ignore_half_resistance", out bool spellIgnoreHalfResistance)
+            || !TryReadBool(payload, "dispellable_harmful", out bool dispellableHarmful)
+            || !TryReadBool(payload, "dispellable_beneficial", out bool dispellableBeneficial)
         )
         {
             return false;
@@ -239,6 +262,8 @@ internal sealed class BattleStatusSourceContributionState
         contribution = new BattleStatusSourceContributionState
         {
             Identity = identity,
+            ProgressionEligibility = (SkillProgressionEligibility)progressionEligibility,
+            ProgressionEligibleRemainingTu = progressionRemaining,
             Power = power,
             Stacks = stacks,
             DurationTu = durationTu,
@@ -250,6 +275,8 @@ internal sealed class BattleStatusSourceContributionState
             DamageTag = damageTag,
             SpellDamagePercentBonus = spellDamagePercentBonus,
             SpellIgnoreHalfResistance = spellIgnoreHalfResistance,
+            DispellableHarmful = dispellableHarmful,
+            DispellableBeneficial = dispellableBeneficial,
         };
         return true;
     }

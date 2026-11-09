@@ -33,6 +33,16 @@ internal interface IBattleEquipmentIncomingDamageConversionQuery
 
 internal interface IBattleEquipmentIncomingDamageConversionSink
 {
+    bool TryPrepareIncomingDamageConversion(
+        BattleIncomingDamageConversionContext context,
+        BattleIncomingDamageConversionCandidate candidate
+    );
+
+    bool CommitPreparedIncomingDamageConversion(
+        BattleIncomingDamageConversionContext context,
+        BattleIncomingDamageConversionCandidate candidate
+    );
+
     bool TryCommitIncomingDamageConversion(
         BattleIncomingDamageConversionContext context,
         BattleIncomingDamageConversionCandidate candidate

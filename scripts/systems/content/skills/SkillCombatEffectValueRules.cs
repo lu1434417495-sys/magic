@@ -18,7 +18,7 @@ internal enum ShieldAttributeModifierImportKind
     Willpower,
 }
 internal enum CombatEffectTargetTeamFilterImportKind { Inherit, Self, Ally, Enemy, Any }
-internal enum CombatEffectTargetOrderImportKind { LowestHpPercentThenUnitId }
+internal enum CombatEffectTargetOrderImportKind { LowestHpPercentThenUnitId, FrightenedThenLowestHpPercentThenUnitId }
 internal enum CombatCognitionImportKind { Mindless, Instinctive, Sapient }
 internal enum CombatTerrainContactImportKind { InterruptMovementOnFailedSave }
 internal enum CombatBodySizeImportKind { Tiny, Small, Medium, Large, Huge, Gargantuan, Boss }
@@ -33,6 +33,8 @@ internal enum CombatForcedMoveImportKind
     Reposition,
     GrappleAscent,
     AirbornePull,
+    PullTowardSource,
+    PullTowardCoord,
 }
 internal enum CombatStackBehaviorImportKind { Refresh, Add, Stack }
 internal enum CombatDamageBonusConditionImportKind
@@ -52,9 +54,10 @@ internal enum CombatEffectTriggerEventImportKind
     OrdinaryHit,
     SecondaryHit,
     ForcedMoveApplied,
+    DamageSaveFailed,
 }
 internal enum CombatEffectTriggerConditionImportKind { BattleStart, OnFatalDamage }
-internal enum CombatSaveDcModeImportKind { Static, CasterSpell }
+internal enum CombatSaveDcModeImportKind { Static, CasterSpell, CharacterLevel }
 internal enum CombatSaveTagImportKind
 {
     Sleep,
@@ -80,6 +83,7 @@ internal enum CombatSaveTagImportKind
     Perception,
     Intelligence,
     Willpower,
+    ForcedMove,
 }
 internal enum CombatResourceImportKind { Ap, Aura, Mp, Stamina }
 internal enum CombatStatusSourceSelectorImportKind { Source }
@@ -185,6 +189,8 @@ internal static class SkillCombatEffectValueRules
     internal static bool TryTargetOrder(string? value, out CombatEffectTargetOrderImportKind result) =>
         value == "lowest_hp_percent_then_unit_id"
             ? Set(CombatEffectTargetOrderImportKind.LowestHpPercentThenUnitId, out result)
+            : value == "frightened_then_lowest_hp_percent_then_unit_id"
+                ? Set(CombatEffectTargetOrderImportKind.FrightenedThenLowestHpPercentThenUnitId, out result)
             : Fail(out result);
 
     internal static bool TryEffectTargetTeamFilter(
@@ -240,6 +246,8 @@ internal static class SkillCombatEffectValueRules
             "reposition" => Set(CombatForcedMoveImportKind.Reposition, out result),
             "grapple_ascent" => Set(CombatForcedMoveImportKind.GrappleAscent, out result),
             "airborne_pull" => Set(CombatForcedMoveImportKind.AirbornePull, out result),
+            "pull_toward_source" => Set(CombatForcedMoveImportKind.PullTowardSource, out result),
+            "pull_toward_coord" => Set(CombatForcedMoveImportKind.PullTowardCoord, out result),
             _ => Fail(out result),
         };
 
@@ -273,6 +281,7 @@ internal static class SkillCombatEffectValueRules
             "ordinary_hit" => Set(CombatEffectTriggerEventImportKind.OrdinaryHit, out result),
             "secondary_hit" => Set(CombatEffectTriggerEventImportKind.SecondaryHit, out result),
             "forced_move_applied" => Set(CombatEffectTriggerEventImportKind.ForcedMoveApplied, out result),
+            "damage_save_failed" => Set(CombatEffectTriggerEventImportKind.DamageSaveFailed, out result),
             _ => Fail(out result),
         };
 
@@ -289,6 +298,7 @@ internal static class SkillCombatEffectValueRules
         {
             "static" => Set(CombatSaveDcModeImportKind.Static, out result),
             "caster_spell" => Set(CombatSaveDcModeImportKind.CasterSpell, out result),
+            "character_level" => Set(CombatSaveDcModeImportKind.CharacterLevel, out result),
             _ => Fail(out result),
         };
 
@@ -390,6 +400,7 @@ internal static class SkillCombatEffectValueRules
     internal static string GetWireValue(CombatEffectTargetOrderImportKind value) => value switch
     {
         CombatEffectTargetOrderImportKind.LowestHpPercentThenUnitId => "lowest_hp_percent_then_unit_id",
+        CombatEffectTargetOrderImportKind.FrightenedThenLowestHpPercentThenUnitId => "frightened_then_lowest_hp_percent_then_unit_id",
         _ => throw Unknown(value),
     };
 
@@ -430,6 +441,8 @@ internal static class SkillCombatEffectValueRules
         CombatForcedMoveImportKind.Reposition => "reposition",
         CombatForcedMoveImportKind.GrappleAscent => "grapple_ascent",
         CombatForcedMoveImportKind.AirbornePull => "airborne_pull",
+        CombatForcedMoveImportKind.PullTowardSource => "pull_toward_source",
+        CombatForcedMoveImportKind.PullTowardCoord => "pull_toward_coord",
         _ => throw Unknown(value),
     };
 
@@ -460,6 +473,7 @@ internal static class SkillCombatEffectValueRules
         CombatEffectTriggerEventImportKind.OrdinaryHit => "ordinary_hit",
         CombatEffectTriggerEventImportKind.SecondaryHit => "secondary_hit",
         CombatEffectTriggerEventImportKind.ForcedMoveApplied => "forced_move_applied",
+        CombatEffectTriggerEventImportKind.DamageSaveFailed => "damage_save_failed",
         _ => throw Unknown(value),
     };
 
@@ -474,6 +488,7 @@ internal static class SkillCombatEffectValueRules
     {
         CombatSaveDcModeImportKind.Static => "static",
         CombatSaveDcModeImportKind.CasterSpell => "caster_spell",
+        CombatSaveDcModeImportKind.CharacterLevel => "character_level",
         _ => throw Unknown(value),
     };
 
@@ -508,6 +523,7 @@ internal static class SkillCombatEffectValueRules
     private static readonly IReadOnlyDictionary<string, CombatSaveTagImportKind> SaveTags =
         new Dictionary<string, CombatSaveTagImportKind>(StringComparer.Ordinal)
         {
+            ["forced_move"] = CombatSaveTagImportKind.ForcedMove,
             ["sleep"] = CombatSaveTagImportKind.Sleep,
             ["facing_lock"] = CombatSaveTagImportKind.FacingLock,
             ["paralysis"] = CombatSaveTagImportKind.Paralysis,
@@ -604,17 +620,17 @@ internal sealed class DamageMitigationTierSchemaValues : CombatEffectSchemaValue
 internal sealed class DamageCategorySchemaValues : CombatEffectSchemaValues { internal DamageCategorySchemaValues() : base("physical", "spell", "magic", "energy") { } }
 internal sealed class ShieldAttributeModifierSchemaValues : CombatEffectSchemaValues { internal ShieldAttributeModifierSchemaValues() : base("strength_modifier", "agility_modifier", "constitution_modifier", "perception_modifier", "intelligence_modifier", "willpower_modifier") { } }
 internal sealed class CombatEffectTargetTeamFilterSchemaValues : CombatEffectSchemaValues { internal CombatEffectTargetTeamFilterSchemaValues() : base("inherit", "self", "ally", "enemy", "any") { } }
-internal sealed class CombatEffectTargetOrderSchemaValues : CombatEffectSchemaValues { internal CombatEffectTargetOrderSchemaValues() : base("lowest_hp_percent_then_unit_id") { } }
+internal sealed class CombatEffectTargetOrderSchemaValues : CombatEffectSchemaValues { internal CombatEffectTargetOrderSchemaValues() : base("lowest_hp_percent_then_unit_id", "frightened_then_lowest_hp_percent_then_unit_id") { } }
 internal sealed class CombatCognitionSchemaValues : CombatEffectSchemaValues { internal CombatCognitionSchemaValues() : base("mindless", "instinctive", "sapient") { } }
 internal sealed class CombatTerrainContactSchemaValues : CombatEffectSchemaValues { internal CombatTerrainContactSchemaValues() : base("interrupt_movement_on_failed_save") { } }
 internal sealed class CombatBodySizeSchemaValues : CombatEffectSchemaValues { internal CombatBodySizeSchemaValues() : base("tiny", "small", "medium", "large", "huge", "gargantuan", "boss") { } }
-internal sealed class CombatForcedMoveSchemaValues : CombatEffectSchemaValues { internal CombatForcedMoveSchemaValues() : base("jump", "blink", "wind_push", "evasive", "retreat", "knockback", "reposition", "grapple_ascent", "airborne_pull") { } }
+internal sealed class CombatForcedMoveSchemaValues : CombatEffectSchemaValues { internal CombatForcedMoveSchemaValues() : base("jump", "blink", "wind_push", "evasive", "retreat", "knockback", "reposition", "grapple_ascent", "airborne_pull", "pull_toward_source", "pull_toward_coord") { } }
 internal sealed class CombatStackBehaviorSchemaValues : CombatEffectSchemaValues { internal CombatStackBehaviorSchemaValues() : base("refresh", "add", "stack") { } }
 internal sealed class CombatDamageBonusConditionSchemaValues : CombatEffectSchemaValues { internal CombatDamageBonusConditionSchemaValues() : base("target_low_hp", "target_debuff_count", "target_creature_type", "target_hard_controlled", "target_has_shield", "target_rear", "target_status") { } }
-internal sealed class CombatEffectTriggerEventSchemaValues : CombatEffectSchemaValues { internal CombatEffectTriggerEventSchemaValues() : base("attack_hit", "critical_hit", "ordinary_hit", "secondary_hit", "forced_move_applied") { } }
+internal sealed class CombatEffectTriggerEventSchemaValues : CombatEffectSchemaValues { internal CombatEffectTriggerEventSchemaValues() : base("attack_hit", "critical_hit", "ordinary_hit", "secondary_hit", "forced_move_applied", "damage_save_failed") { } }
 internal sealed class CombatEffectTriggerConditionSchemaValues : CombatEffectSchemaValues { internal CombatEffectTriggerConditionSchemaValues() : base("battle_start", "on_fatal_damage") { } }
-internal sealed class CombatSaveDcModeSchemaValues : CombatEffectSchemaValues { internal CombatSaveDcModeSchemaValues() : base("static", "caster_spell") { } }
-internal sealed class CombatSaveTagSchemaValues : CombatEffectSchemaValues { internal CombatSaveTagSchemaValues() : base("sleep", "facing_lock", "paralysis", "charm", "poison", "dragon_breath", "fireball", "chain_lightning", "equipment_disjunction", "magic", "illusion", "frightened", "dragon_frightful_presence", "execute", "temporal", "petrification", "antidote", "strength", "agility", "constitution", "perception", "intelligence", "willpower") { } }
+internal sealed class CombatSaveDcModeSchemaValues : CombatEffectSchemaValues { internal CombatSaveDcModeSchemaValues() : base("static", "caster_spell", "character_level") { } }
+internal sealed class CombatSaveTagSchemaValues : CombatEffectSchemaValues { internal CombatSaveTagSchemaValues() : base("forced_move", "sleep", "facing_lock", "paralysis", "charm", "poison", "dragon_breath", "fireball", "chain_lightning", "equipment_disjunction", "magic", "illusion", "frightened", "dragon_frightful_presence", "execute", "temporal", "petrification", "antidote", "strength", "agility", "constitution", "perception", "intelligence", "willpower") { } }
 internal sealed class CombatResourceSchemaValues : CombatEffectSchemaValues { internal CombatResourceSchemaValues() : base("ap", "aura", "mp", "stamina") { } }
 internal sealed class CombatStatusSourceSelectorSchemaValues : CombatEffectSchemaValues { internal CombatStatusSourceSelectorSchemaValues() : base("source") { } }
 internal sealed class CombatEquipmentSlotSchemaValues : CombatEffectSchemaValues { internal CombatEquipmentSlotSchemaValues() : base("main_hand", "off_hand", "head", "body", "hands", "feet", "cloak", "necklace", "ring_1", "ring_2", "special_trinket", "badge") { } }

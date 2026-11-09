@@ -18,6 +18,7 @@ public partial class run_battle_status_effect_state_schema_regression : Lifecycl
         TestValidRoundtripWithoutDuration();
         TestValidRoundtripWithDurationTickAndSkip();
         TestMissingRequiredFieldReturnsNull();
+        TestInvalidProgressionEligibilityReturnsNull();
         TestExtraLegacyFieldReturnsNull();
         TestWrongTypesReturnNull();
         TestStringNumbersAndBoolsReturnNull();
@@ -40,6 +41,7 @@ public partial class run_battle_status_effect_state_schema_regression : Lifecycl
         TestStatusStackFieldsRoundTripThroughParamsBoundary();
         TestStatusRangeBonusRoundTripThroughParamsBoundary();
         TestTemporalTagFieldsRoundTripThroughParamsBoundary();
+        TestNaturalExpirySuccessorFieldsRoundTripThroughParamsBoundary();
 
         DisposePayloadLeases();
         RequestTestExit(_test.Finish("Battle status effect state schema regression"));
@@ -157,12 +159,41 @@ public partial class run_battle_status_effect_state_schema_regression : Lifecycl
 
     private void TestMissingRequiredFieldReturnsNull()
     {
-        foreach (string field in new[] { "status_id", "source_unit_id", "power", "params", "stacks" })
+        foreach (string field in new[]
+        {
+            "status_id", "source_unit_id", "power", "params", "stacks",
+            "skill_progression_eligibility", "skill_progression_remaining_tu",
+        })
         {
             GDictionary payload = ValidPayload();
             payload.Remove(field);
             _test.True(BattleStatusEffectState.FromDictionary(payload) == null, $"缺少必需字段 {field} 应返回 null。");
         }
+    }
+
+    private void TestInvalidProgressionEligibilityReturnsNull()
+    {
+        foreach (Variant invalid in new Variant[] { -1, 2, "0", 0.0, true })
+        {
+            _test.True(
+                BattleStatusEffectState.FromDictionary(PayloadWith("skill_progression_eligibility", invalid)) == null,
+                $"成长资格必须是已定义的严格整数枚举值，非法值 {invalid} 应拒绝。"
+            );
+        }
+        foreach (Variant invalid in new Variant[] { -2, "0", 0.0, true })
+        {
+            _test.True(
+                BattleStatusEffectState.FromDictionary(PayloadWith("skill_progression_remaining_tu", invalid)) == null,
+                $"成长资格剩余时间必须是 >= -1 的严格整数，非法值 {invalid} 应拒绝。"
+            );
+        }
+
+        GDictionary temporary = ValidPayload();
+        temporary["skill_progression_eligibility"] = (int)SkillProgressionEligibility.Ineligible;
+        temporary["skill_progression_remaining_tu"] = 0;
+        BattleStatusEffectState restored = BattleStatusEffectState.FromDictionary(temporary);
+        _test.True(restored != null, "当前 schema 应接受无成长资格的临时状态。");
+        _test.True(restored != null && !restored.HasEligibleProgression, "临时状态恢复后不能获得延迟成长资格。");
     }
 
     private void TestExtraLegacyFieldReturnsNull()
@@ -1014,6 +1045,42 @@ public partial class run_battle_status_effect_state_schema_regression : Lifecycl
         );
     }
 
+    private void TestNaturalExpirySuccessorFieldsRoundTripThroughParamsBoundary()
+    {
+        BattleStatusEffectState source = new()
+        {
+            status_id = "stunned",
+            source_unit_id = "mirror_owner",
+            power = 1,
+            stacks = 1,
+            duration = 60,
+            on_removed_status_id = "frightened",
+            on_removed_status_duration_tu = 120,
+            on_removed_status_natural_expire_only = true,
+            forced_weapon_confusion = true,
+            forced_weapon_confusion_activation_damage_dice_count = 1,
+            forced_weapon_confusion_activation_damage_dice_sides = 10,
+            forced_weapon_confusion_activation_damage_max_triggers = 2,
+            forced_weapon_confusion_activation_damage_trigger_count = 1,
+            grants_nonlethal_defeat_eligibility = true,
+        };
+
+        BattleStatusEffectState restored = BattleStatusEffectState.FromDictionary(Project(source));
+        _test.True(restored != null, "自然到期 successor 状态字段应通过严格 codec 往返。");
+        _test.Eq(restored?.on_removed_status_id ?? "", new StringName("frightened"), "codec 应保留 successor id。");
+        _test.Eq(restored?.on_removed_status_duration_tu ?? 0, 120, "codec 应保留 successor 时长。");
+        _test.True(restored?.on_removed_status_natural_expire_only == true, "codec 应保留 natural-expire-only 标志。");
+        _test.True(restored?.forced_weapon_confusion == true, "codec 应保留 forced weapon confusion profile。");
+        _test.Eq(restored?.forced_weapon_confusion_activation_damage_trigger_count ?? 0, 1, "codec 应保留 activation 限次运行态。");
+        _test.True(restored?.grants_nonlethal_defeat_eligibility == true, "codec 应保留非致死资格来源标志。");
+
+        BattleStatusEffectState duplicate = source.DuplicateForMutationSnapshotExact();
+        _test.Eq(duplicate.on_removed_status_duration_tu, 120, "mutation-exact clone 应保留 successor 时长。");
+        _test.True(duplicate.on_removed_status_natural_expire_only, "mutation-exact clone 应保留 natural-expire-only 标志。");
+        _test.Eq(duplicate.forced_weapon_confusion_activation_damage_trigger_count, 1, "mutation-exact clone 应保留 activation 限次运行态。");
+        _test.True(duplicate.grants_nonlethal_defeat_eligibility, "mutation-exact clone 应保留非致死资格来源标志。");
+    }
+
     private static GDictionary ValidPayload()
     {
         return new GDictionary
@@ -1023,6 +1090,8 @@ public partial class run_battle_status_effect_state_schema_regression : Lifecycl
             ["power"] = 3,
             ["params"] = new GDictionary { ["damage_tag"] = "fire" },
             ["stacks"] = 1,
+            ["skill_progression_eligibility"] = (int)SkillProgressionEligibility.Eligible,
+            ["skill_progression_remaining_tu"] = -1,
         };
     }
 

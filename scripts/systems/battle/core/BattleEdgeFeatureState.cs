@@ -49,6 +49,8 @@ public class BattleEdgeFeatureState
         "render_layers",
         "blocks_move",
         "blocks_occupancy",
+        "climbable",
+        "phase_passable",
         "blocks_los",
         "interaction_kind",
         "state_tag",
@@ -59,6 +61,8 @@ public class BattleEdgeFeatureState
     public int render_layers { get; set; }
     public bool blocks_move { get; set; }
     public bool blocks_occupancy { get; set; }
+    public bool climbable { get; set; }
+    public bool phase_passable { get; set; }
     public bool blocks_los { get; set; }
     public StringName interaction_kind { get; set; } = _INTERACT_NONE;
     public StringName state_tag { get; set; } = "";
@@ -168,6 +172,8 @@ public class BattleEdgeFeatureState
             render_layers = render_layers,
             blocks_move = blocks_move,
             blocks_occupancy = blocks_occupancy,
+            climbable = climbable,
+            phase_passable = phase_passable,
             blocks_los = blocks_los,
             interaction_kind = interaction_kind,
             state_tag = state_tag,
@@ -183,6 +189,8 @@ public class BattleEdgeFeatureState
             ["render_layers"] = render_layers,
             ["blocks_move"] = blocks_move,
             ["blocks_occupancy"] = blocks_occupancy,
+            ["climbable"] = climbable,
+            ["phase_passable"] = phase_passable,
             ["blocks_los"] = blocks_los,
             ["interaction_kind"] = interaction_kind.ToString(),
             ["state_tag"] = state_tag.ToString(),
@@ -197,6 +205,8 @@ public class BattleEdgeFeatureState
             ["render_layers"] = render_layers,
             ["blocks_move"] = blocks_move,
             ["blocks_occupancy"] = blocks_occupancy,
+            ["climbable"] = climbable,
+            ["phase_passable"] = phase_passable,
             ["blocks_los"] = blocks_los,
             ["interaction_kind"] = interaction_kind.ToString(),
             ["state_tag"] = state_tag.ToString(),
@@ -237,6 +247,8 @@ public class BattleEdgeFeatureState
             return null;
         if (!TryReadBoolField(featureDict, "blocks_move", out bool blocksMove)
             || !TryReadBoolField(featureDict, "blocks_occupancy", out bool blocksOccupancy)
+            || !TryReadBoolField(featureDict, "climbable", out bool climbable)
+            || !TryReadBoolField(featureDict, "phase_passable", out bool phasePassable)
             || !TryReadBoolField(featureDict, "blocks_los", out bool blocksLos))
         {
             return null;
@@ -249,6 +261,8 @@ public class BattleEdgeFeatureState
             render_layers = renderLayers,
             blocks_move = blocksMove,
             blocks_occupancy = blocksOccupancy,
+            climbable = climbable,
+            phase_passable = phasePassable,
             blocks_los = blocksLos,
             InteractionKind = interactionKind,
             state_tag = new StringName(stateTag),

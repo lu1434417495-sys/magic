@@ -9,6 +9,7 @@ using GDictionary = Godot.Collections.Dictionary;
 // modal, and world capabilities. GameSession and GameRuntimeFacade never cross it.
 internal interface IGameRuntimeSettlementStatePort
 {
+    EquipmentWorldMindReadResult ReadNpcMind(StringName memberId, string facilityTemplateId, string npcTemplateId, bool commit) => new(false, "当前无法读心。");
     bool IsBattleActive();
     void UpdateStatus(string message);
     string GetActiveSettlementId();
@@ -71,6 +72,7 @@ internal interface IGameRuntimeSettlementContentPort
     IReadOnlyDictionary<StringName, SkillDefinition> GetSkillDefinitions();
     IReadOnlyDictionary<StringName, ProfessionDefinition> GetProfessionDefinitions();
     IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefinitions();
+    IReadOnlyDictionary<StringName, GearSetDefinition> GetGearSetDefinitions();
     IReadOnlyDictionary<StringName, TraitDefinition> GetTraitDefinitions();
     IReadOnlyDictionary<StringName, RecipeDefinition> GetRecipeDefinitions();
     IReadOnlyDictionary<StringName, QuestDefinition> GetQuestDefinitions();

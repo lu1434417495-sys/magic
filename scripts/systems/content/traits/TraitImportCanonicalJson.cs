@@ -83,6 +83,8 @@ internal static class TraitImportCanonicalJson
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("knockback_distance_bonus", value => value.KnockbackDistanceBonus, 0, Int),
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("nearby_ally_melee_attack_bonus", value => value.NearbyAllyMeleeAttackBonus, 0, Int),
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("directional_ac_penalty_reduction", value => value.DirectionalAcPenaltyReduction, 0, Int),
+        ContentCanonicalJsonProperty<TraitImportModel>.Optional("ambush_qualification_immunity", value => value.AmbushQualificationImmunity, false, Bool),
+        ContentCanonicalJsonProperty<TraitImportModel>.Optional("granted_movement_tags", value => value.GrantedMovementTags, Array.Empty<string>(), Texts, EmptyListComparer<string>.Instance),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("attribute_modifiers", value => value.AttributeModifiers, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(Modifier))),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("save_advantage_tags", value => value.SaveAdvantageTags, Texts),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("save_disadvantage_tags", value => value.SaveDisadvantageTags, Texts),

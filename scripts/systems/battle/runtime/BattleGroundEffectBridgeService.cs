@@ -289,7 +289,8 @@ internal sealed class BattleGroundEffectBridgeService
         CombatCastVariantDefinition castVariantDefinition,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
         BattleEventBatch batch,
-        BattleForcedMoveContext forcedMoveContext
+        BattleForcedMoveContext forcedMoveContext,
+        bool damageSaveFailed
     ) =>
         _runtime?.ApplyUnitSkillSpecialEffectsResult(
             sourceUnit,
@@ -298,7 +299,8 @@ internal sealed class BattleGroundEffectBridgeService
             castVariantDefinition,
             effectDefinitions,
             batch,
-            forcedMoveContext
+            forcedMoveContext,
+            damage_save_failed: damageSaveFailed
         ) ?? BattleSpecialSkillResult.Empty();
 
     void IBattleGroundEffectRuntimePort.HandleUnitDefeatedByRuntimeEffect(

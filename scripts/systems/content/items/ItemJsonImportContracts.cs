@@ -224,6 +224,12 @@ internal sealed class ItemWeaponProfileJsonDto
     [ContentJsonSchemaStableStringValues(typeof(ItemWeaponDamageTagSchemaValues))]
     public string DamageTag { get; init; } = null!;
 
+    [JsonPropertyName("damage_nature")]
+    [JsonRequired]
+    public string DamageNature { get; init; } = null!;
+    [JsonPropertyName("material")]
+    public string Material { get; init; } = "";
+
     [JsonPropertyName("attack_range")]
     [JsonRequired]
     public int AttackRange { get; init; }

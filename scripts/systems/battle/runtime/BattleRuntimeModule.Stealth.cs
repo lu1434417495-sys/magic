@@ -37,6 +37,7 @@ public sealed partial class BattleRuntimeModule
                         SourceEquipmentInstanceId = active.Source.SourceEquipmentInstanceId,
                         CheckKind = AbilityCheckService.Parse(p.CheckKind), Bonus = p.Bonus,
                         EnvironmentTag = p.EnvironmentTag, ReplacementGroupId = p.ReplacementGroupId,
+                        RequiredTargetCreatureTag = p.RequiredTargetCreatureTag,
                     });
             }
             var keys = sources.Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
@@ -61,7 +62,8 @@ public sealed partial class BattleRuntimeModule
         {
             var qualifications = new Dictionary<StringName, bool>();
             foreach (var target in _state.GetUnitsTyped())
-                qualifications[target.faction_id] = BattleConcealmentRules.CaptureQualification(actor, target.faction_id).HasUnseenQualification;
+                qualifications[target.unit_id] = BattleConcealmentRules.CaptureQualification(
+                    _state, _grid_service, actor, target).HasUnseenQualification;
             root.RegisterAmbushPlan(actor.unit_id, _equipment_ability_runtime_service.CaptureAmbushPlan(_state, actor, qualifications, normal));
         }
         foreach (var source in BattleEquipmentStealthRules.ForSkill(actor, skill.SkillId))
@@ -86,7 +88,11 @@ public sealed partial class BattleRuntimeModule
             switch (p.Operation)
             {
                 case EquipmentStealthOperationKind.Hide:
-                    var hidden = Concealment.TryHide(actor, source.Key, p.DurationTu);
+                case EquipmentStealthOperationKind.SmokeHide:
+                    var hidden = p.Operation == EquipmentStealthOperationKind.SmokeHide
+                        ? Concealment.TrySmokeHide(actor, source.Key, p.Radius, p.SmokeDurationTu,
+                            p.DurationTu, p.SmokeGroupId, p.SmokeSubgroupId)
+                        : Concealment.TryHide(actor, source.Key, p.DurationTu);
                     batch?.AddLogLine(hidden.UndetectedFactions > 0 ? "藏锋成功。" : "隐匿未能避开敌人的察觉。");
                     changed |= hidden.Attempted;
                     break;
@@ -104,11 +110,17 @@ public sealed partial class BattleRuntimeModule
                     changed = true;
                     break;
                 case EquipmentStealthOperationKind.Smoke:
-                    Concealment.PlaceSmoke(actor, source.Key, command.target_coord, p.Radius, p.DurationTu);
+                    Concealment.PlaceSmoke(actor, source.Key, command.target_coord, p.Radius, p.DurationTu,
+                        p.SmokeGroupId, p.SmokeSubgroupId);
                     changed = true;
                     break;
                 case EquipmentStealthOperationKind.Search:
                     changed |= Concealment.Search(actor, consumeAp: false).Executed;
+                    break;
+                case EquipmentStealthOperationKind.SeeInvisible:
+                    changed |= Concealment.GrantObservationSense(actor, source.Key,
+                        checked((_state.timeline?.current_tu ?? 0) + p.DurationTu), p.Radius,
+                        seeInvisible: true, ignoreMagicalDarkness: false);
                     break;
             }
         }
@@ -119,6 +131,7 @@ public sealed partial class BattleRuntimeModule
     private void CompleteAmbushRoot(BattleRootDamageCommandState root, BattleEventBatch batch)
     {
         if (root == null || _state == null) return;
+        _equipment_ability_runtime_service.CompleteAmbushHitEffects(root, _state, batch);
         foreach (var entry in root.EnumerateAmbushPlans())
         {
             if (!_state.TryGetUnitTyped(entry.ActorId, out var actor) || !actor.IsAlive()

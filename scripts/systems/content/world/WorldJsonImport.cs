@@ -214,7 +214,7 @@ internal static class WorldJsonImport
                     Trim(npc.DisplayName),
                     Trim(npc.ServiceType),
                     Trim(npc.InteractionScriptId),
-                    Trim(npc.LocalSlotId)
+                    Trim(npc.LocalSlotId), npc.MindReadFacts, npc.MindReadWillpower, npc.MindReadSaveBonus
                 ))
                 .ToArray(),
             Trim(dto.InteractionType)
@@ -506,6 +506,8 @@ internal static class WorldJsonImport
                 RequireText(context, diagnostics, npc.ServiceType, npcPointer + "/service_type", id: true);
                 RequireText(context, diagnostics, npc.InteractionScriptId, npcPointer + "/interaction_script_id", id: true);
                 RequireText(context, diagnostics, npc.LocalSlotId, npcPointer + "/local_slot_id", id: true);
+                if (npc.MindReadFacts != null && (!npc.MindReadFacts.IsValid() || npc.MindReadWillpower <= 0))
+                    Range(context, diagnostics, npcPointer + "/mind_read_facts");
             }
         }
     }

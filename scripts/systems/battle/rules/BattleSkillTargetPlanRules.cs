@@ -85,6 +85,7 @@ internal static class BattleSkillTargetPlanRules
                         effectDefinition,
                         candidateUnit
                     )
+                    && IsUsefulRestorativeRecipient(effectDefinition, skillDefinition, effectDefinitions, candidateUnit)
                 )
                 {
                     eligibleUnits.Add(candidateUnit);
@@ -140,6 +141,7 @@ internal static class BattleSkillTargetPlanRules
                         effectDefinition,
                         candidateUnit
                     )
+                    && IsUsefulRestorativeRecipient(effectDefinition, skillDefinition, effectDefinitions, candidateUnit)
                 )
                 {
                     eligibleUnits.Add(candidateUnit);
@@ -152,6 +154,29 @@ internal static class BattleSkillTargetPlanRules
             );
         }
         return plan;
+    }
+
+    // Bounded heal/cleanse effects sharing a selector freeze the same useful recipient set.
+    private static bool IsUsefulRestorativeRecipient(CombatEffectDefinition effect, SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> effects, BattleUnitReadView candidate) =>
+        IsUsefulRestorativeRecipient(effect, skill, effects, candidate.UnsafeUnitForReadOnlyRules);
+
+    private static bool IsUsefulRestorativeRecipient(CombatEffectDefinition effect, SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> effects, BattleUnitState candidate)
+    {
+        if (effect.MaxAffectedTargets <= 0 || effect.EffectKind is not (BattleEffectKind.Heal or BattleEffectKind.CleanseHarmful))
+            return true;
+        foreach (var peer in effects ?? Array.Empty<CombatEffectDefinition>())
+        {
+            if (peer == null || peer.MaxAffectedTargets != effect.MaxAffectedTargets
+                || peer.TargetOrderKind != effect.TargetOrderKind || peer.ExcludeSource != effect.ExcludeSource
+                || ResolveEffectTargetFilter(skill, peer) != ResolveEffectTargetFilter(skill, effect)
+                || !BattleEffectTargetRequirementRules.IsSatisfied(peer, candidate)) continue;
+            if (peer.EffectKind == BattleEffectKind.Heal && candidate.GetCurrentHp() < GetUnitMaxHp(candidate)) return true;
+            if (peer.EffectKind == BattleEffectKind.CleanseHarmful
+                && BattleHealingRules.SelectCleanseStatuses(candidate, peer).Count > 0) return true;
+        }
+        return false;
     }
 
     internal static IReadOnlyList<BattleUnitState> CollectPlannedTargets(

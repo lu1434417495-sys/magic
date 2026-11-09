@@ -299,6 +299,8 @@ public partial class run_equipment_movement_aura_regression : LifecycleTestScene
                 .At(new Vector2I(2, 0))
                 .WithVitals(100, 100)
                 .WithResources(movePoints: 4, ap: 2)
+                // Equipment temporal reconciliation clamps current move points to capacity.
+                .WithAttribute(AttributeContentRules.MovePointCapacityBonus, 2)
                 .Build();
             state.SetUnit(source);
             state.SetUnit(mover);

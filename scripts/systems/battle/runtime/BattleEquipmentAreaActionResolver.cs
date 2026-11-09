@@ -383,6 +383,7 @@ internal sealed class BattleEquipmentAreaActionResolver
             render_layers = Math.Max(payload.RenderLayers, 0),
             blocks_move = payload.BlocksMove,
             blocks_occupancy = payload.BlocksOccupancy,
+            phase_passable = payload.PhasePassable,
             blocks_los = payload.BlocksLos,
             interaction_kind = payload.InteractionKind == "" ? new StringName("none") : payload.InteractionKind,
             state_tag = stateTag,

@@ -6,7 +6,7 @@ using GArray = Godot.Collections.Array;
 using GDictionary = Godot.Collections.Dictionary;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 
-// Stage 0a baseline EA-D06 for docs/proposals/battle/equipment_ability/dispatch_fact_consolidation.md:
+// Stage 0a baseline EA-D06 for docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md:
 // a real basic attack kills A, Glory's Curtain Call (OnKill immediate_weapon_attack) kills B
 // inside the same caller batch, and each defeated unit's loot is collected exactly once.
 public partial class run_equipment_ability_nested_kill_contract_regression : LifecycleTestSceneTree
