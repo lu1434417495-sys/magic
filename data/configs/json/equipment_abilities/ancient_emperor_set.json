@@ -1,0 +1,929 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "ancient_emperor_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment.ancient_emperor_set",
+      "schema_version": 1,
+      "load_order": 90,
+      "dependencies": [],
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.ancient_emperor.head",
+          "trait_id": "equipment.ancient_emperor.head",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "head.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 3,
+              "environment_tag": ""
+            }
+          ],
+          "save_modifiers": [
+            {
+              "modifier_id": "emperor.crown.courage",
+              "required_damage_tags": [],
+              "required_save_tags": [
+                "frightened",
+                "charm"
+              ],
+              "source_team_filter": "any",
+              "grant_advantage": true,
+              "usage_period": "",
+              "max_uses": 0
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.ancient_emperor.body",
+          "trait_id": "equipment.ancient_emperor.body",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [],
+          "defense_profiles": [
+            {
+              "profile_id": "emperor.body.adjacent",
+              "replacement_group_id": "emperor_adjacent_ac",
+              "replacement_priority": 0,
+              "kind": "adjacent_armor_class",
+              "payload": {
+                "team_filter": "enemy",
+                "radius": 1,
+                "min_unit_count": 1,
+                "max_unit_count": 2,
+                "bonus_per_unit": 1,
+                "maximum_bonus": 2
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.ancient_emperor.hands",
+          "trait_id": "equipment.ancient_emperor.hands",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "emperor.hands.conquer",
+              "replacement_group_id": "emperor_conquer_attack",
+              "radius": 0,
+              "self_only": true,
+              "attack_bonus": 2,
+              "save_bonus": 0,
+              "attack_target_lower_cr": true
+            }
+          ],
+          "exploration_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.ancient_emperor.cloak",
+          "trait_id": "equipment.ancient_emperor.cloak",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "cloak.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 3,
+              "environment_tag": ""
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "emperor.cloak.arrows",
+              "replacement_group_id": "emperor_arrow_ac",
+              "replacement_priority": 0,
+              "kind": "ranged_weapon_armor_class",
+              "payload": {
+                "armor_class_bonus": 2
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.ancient_emperor.ring_1",
+          "trait_id": "equipment.ancient_emperor.ring_1",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "ring_1.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 2,
+              "environment_tag": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.ancient_emperor.ring_2",
+          "trait_id": "equipment.ancient_emperor.ring_2",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.ancient_emperor.trinket",
+          "trait_id": "equipment.ancient_emperor.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.emperor.seal.guard",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.emperor.seal.guard",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "equipment_ancient_emperor_edict_guard"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.emperor.seal.guard",
+                  "kind": "prepare_command_support",
+                  "payload": {
+                    "preparation_kind": "guard",
+                    "duration_tu": 120,
+                    "replacement_group_id": "imperial_seal_guard"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.emperor.seal.assault",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.emperor.seal.assault",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "equipment_ancient_emperor_edict_assault"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.emperor.seal.assault",
+                  "kind": "prepare_command_support",
+                  "payload": {
+                    "preparation_kind": "pursuit",
+                    "duration_tu": 120,
+                    "replacement_group_id": "imperial_seal_assault"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.emperor.edict_heal",
+              "granted_kind": "skill",
+              "skill_id": "equipment_ancient_emperor_edict_heal",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "imperial_seal_edict",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.emperor.edict_guard",
+              "granted_kind": "skill",
+              "skill_id": "equipment_ancient_emperor_edict_guard",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "imperial_seal_edict",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.emperor.edict_assault",
+              "granted_kind": "skill",
+              "skill_id": "equipment_ancient_emperor_edict_assault",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "imperial_seal_edict",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "trinket.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 3,
+              "environment_tag": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.ancient_emperor.badge",
+          "trait_id": "equipment.ancient_emperor.badge",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "badge.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 3,
+              "environment_tag": ""
+            },
+            {
+              "modifier_id": "badge.intimidation",
+              "kind": "ability_check_bonus",
+              "check_kind": "intimidation",
+              "bonus": 2,
+              "environment_tag": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.ancient_emperor.2.imperial_presence",
+          "trait_id": "gear_set.ancient_emperor.2.imperial_presence",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "emperor.presence.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 3,
+              "environment_tag": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.ancient_emperor.5.imperial_majesty",
+          "trait_id": "gear_set.ancient_emperor.5.imperial_majesty",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "emperor.banner.3.",
+              "replacement_group_id": "emperor_banner",
+              "radius": 3,
+              "attack_bonus": 1,
+              "save_bonus": 1,
+              "hostile_armor_class_penalty": 1,
+              "hostile_target_lower_cr": true,
+              "require_line_of_sight": true,
+              "required_status_id": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.ancient_emperor.8.imperial_edict",
+          "trait_id": "gear_set.ancient_emperor.8.imperial_edict",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.emperor.edict",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.emperor.edict",
+                  "kind": "coordinated_weapon_attacks",
+                  "payload": {
+                    "actor_selector": "other_allies_near_source",
+                    "target_selector": "selected_target",
+                    "actor_radius": 4,
+                    "min_actors": 1,
+                    "max_actors": 3,
+                    "require_actor_weapon_range": true,
+                    "require_actor_line_of_sight": true,
+                    "required_source_status_id": ""
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.emperor.edict",
+              "granted_kind": "skill",
+              "skill_id": "equipment_ancient_emperor_edict",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "imperial_edict",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": null,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": []
+        },
+        {
+          "binding_id": "binding.gear_set.ancient_emperor.10.imperial_domain",
+          "trait_id": "gear_set.ancient_emperor.10.imperial_domain",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.emperor.domain",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.emperor.domain",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "ancient_emperor_domain",
+                    "duration_turns": 0,
+                    "duration_tu": 300,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "不落王庭",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 0,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "undispellable": true,
+                    "dispellable_magic": false,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": false,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "",
+                    "save_tag": "",
+                    "apply_on_save_failure": false,
+                    "remove_on_source_deactivated": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                },
+                {
+                  "action_id": "action.emperor.domain.volley",
+                  "kind": "coordinated_weapon_attacks",
+                  "payload": {
+                    "actor_selector": "other_allies_near_source",
+                    "target_selector": "selected_target",
+                    "actor_radius": 4,
+                    "min_actors": 0,
+                    "max_actors": 3,
+                    "require_actor_weapon_range": true,
+                    "require_actor_line_of_sight": true,
+                    "required_source_status_id": "ancient_emperor_domain"
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.emperor.domain.damage",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.emperor.is_opposing_faction.true",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": true,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.emperor.avatar",
+                    "kind": "has_status",
+                    "payload": {
+                      "subject": "source",
+                      "status_id": "ancient_emperor_domain",
+                      "require_source_binding_match": true
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.emperor.domain.damage",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": false,
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": false,
+                    "subtract": false,
+                    "replacement_group_id": "emperor_domain_damage",
+                    "replacement_priority": 10,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "melee_only": true,
+                    "require_active_command": true,
+                    "target_radius": 4,
+                    "require_target_line_of_sight": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.emperor.domain",
+              "granted_kind": "skill",
+              "skill_id": "equipment_ancient_emperor_domain",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "imperial_domain",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "emperor.banner.4.",
+              "replacement_group_id": "emperor_banner",
+              "radius": 4,
+              "attack_bonus": 2,
+              "save_bonus": 1,
+              "hostile_armor_class_penalty": 1,
+              "hostile_target_lower_cr": true,
+              "require_line_of_sight": true,
+              "required_status_id": ""
+            },
+            {
+              "aura_id": "emperor.banner.4.ancient_emperor_domain",
+              "replacement_group_id": "emperor_banner",
+              "radius": 4,
+              "attack_bonus": 3,
+              "save_bonus": 2,
+              "hostile_armor_class_penalty": 2,
+              "hostile_target_lower_cr": true,
+              "require_line_of_sight": true,
+              "required_status_id": "ancient_emperor_domain"
+            }
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "emperor.domain.lifetime",
+              "required_status_id": "ancient_emperor_domain",
+              "initial_action_progress": 0,
+              "refill_charge_pool_id": "",
+              "refill_on_skill_id": "",
+              "prepared_move_skill_id": "",
+              "prepared_move_bonus": 0,
+              "movement_capacity_bonus": 0,
+              "environment_tag": "",
+              "replacement_group_id": "",
+              "damage_aura_radius": 0,
+              "damage_aura_dice_count": 0,
+              "damage_aura_dice_sides": 0,
+              "damage_aura_tag": "",
+              "damage_aura_interval_tu": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

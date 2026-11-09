@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_ancient_emperor",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_ancient_emperor_edict",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "帝王敕令·合击",
+      "description": "1 AP，每战两次，冷却120 TU；4格内至多3名其他友军向6格内指定敌方各进行一次合法标准武器攻击。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "ancient_emperor_set",
+        "buff"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_ancient_emperor_edict",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "ancient_emperor_set",
+          "buff"
+        ],
+        "target_selection_mode": "single_unit",
+        "cooldown_tu": 120
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_ancient_emperor_domain",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "不落王庭",
+      "description": "常驻王旗4格、攻击+2、六类豁免+1。每日一次以2 AP开启300 TU王域：攻击+3、豁免+2、低CR敌方AC-2，自身近战主段附加2D6光耀，开启时合击一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "ancient_emperor_set",
+        "buff"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_ancient_emperor_domain",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 6,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "ancient_emperor_set",
+          "buff"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_ancient_emperor_edict_heal",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "临时法令·赈济",
+      "description": "每日与赦免、征伐共用一次：恢复目标最大生命的25%。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "ancient_emperor_set",
+        "buff"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_ancient_emperor_edict_heal",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "ancient_emperor_set",
+          "buff"
+        ],
+        "target_selection_mode": "single_unit",
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "heal_max_hp_percent": 25
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_ancient_emperor_edict_guard",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "临时法令·赦免",
+      "description": "每日与赈济、征伐共用一次：120 TU内免疫下一次敌方主直接伤害包。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "ancient_emperor_set",
+        "buff"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_ancient_emperor_edict_guard",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "ancient_emperor_set",
+          "buff"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_ancient_emperor_edict_assault",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "临时法令·征伐",
+      "description": "每日与赈济、赦免共用一次：120 TU内下次普通主动武器命令命中后，对其命中的合法存活敌人追加一次标准攻击。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "ancient_emperor_set",
+        "buff"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_ancient_emperor_edict_assault",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "ancient_emperor_set",
+          "buff"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

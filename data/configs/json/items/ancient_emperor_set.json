@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "ancient_emperor_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_ancient_emperor_head",
+      "display_name": "古代帝王冠冕",
+      "description": "万民之冠·不落王庭。护甲AC+2，说服+3；恐惧、魅惑豁免具有优势。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 22000,
+      "buy_price": 22000,
+      "sell_price": 11000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "ancient_emperor_set",
+        "world_unique_equipment",
+        "metal",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.ancient_emperor.head"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_ancient_emperor_head"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 2
+    },
+    {
+      "item_id": "armor_ancient_emperor_body",
+      "display_name": "古代帝王铠甲",
+      "description": "万民之冠·不落王庭。护甲AC+6，生命上限+30，意志+1；1格内每名存活敌方使情境AC+1，最多+2。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 40000,
+      "buy_price": 40000,
+      "sell_price": 20000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "ancient_emperor_set",
+        "world_unique_equipment",
+        "metal",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.ancient_emperor.body"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 6,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_ancient_emperor_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 30,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_ancient_emperor_body"
+        },
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_ancient_emperor_body"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 2
+    },
+    {
+      "item_id": "armor_ancient_emperor_hands",
+      "display_name": "古代帝王护手",
+      "description": "万民之冠·不落王庭。护甲AC+1，攻击+1；对CR低于自身角色等级的敌方攻击再+2。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 17000,
+      "buy_price": 17000,
+      "sell_price": 8500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "ancient_emperor_set",
+        "world_unique_equipment",
+        "metal",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.ancient_emperor.hands"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_ancient_emperor_hands"
+        },
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_ancient_emperor_hands"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "armor_ancient_emperor_feet",
+      "display_name": "古代帝王战靴",
+      "description": "万民之冠·不落王庭。护甲AC+1，移动容量+2格。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 17000,
+      "buy_price": 17000,
+      "sell_price": 8500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "ancient_emperor_set",
+        "world_unique_equipment",
+        "metal",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_ancient_emperor_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_ancient_emperor_feet"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_ancient_emperor_cloak_10",
+      "display_name": "古代帝王斗篷",
+      "description": "万民之冠·不落王庭。偏斜AC+1，说服+3；对远程武器攻击情境AC额外+2。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "ancient_emperor_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.ancient_emperor.cloak"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "deflection_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_ancient_emperor_cloak_10"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_ancient_emperor_necklace_10",
+      "display_name": "古代帝王项链",
+      "description": "万民之冠·不落王庭。意志+1，魔力上限+20。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "ancient_emperor_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_ancient_emperor_necklace_10"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 20,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_ancient_emperor_necklace_10"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_ancient_emperor_ring_1_10",
+      "display_name": "古代帝王戒指·征服",
+      "description": "万民之冠·不落王庭。攻击+1，说服+2，魔力上限+5。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "ancient_emperor_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.ancient_emperor.ring_1"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_ancient_emperor_ring_1_10"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_ancient_emperor_ring_1_10"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_ancient_emperor_ring_2_10",
+      "display_name": "古代帝王戒指·立法",
+      "description": "万民之冠·不落王庭。六类属性豁免+1，魔力上限+5。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "ancient_emperor_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.ancient_emperor.ring_2"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_ancient_emperor_ring_2_10"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_ancient_emperor_trinket_10",
+      "display_name": "古代帝王传国玉玺",
+      "description": "万民之冠·不落王庭。说服+3。每日可用1 AP向4格内一个友方颁布赈济、赦免或征伐，三项共用一次机会。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "ancient_emperor_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.ancient_emperor.trinket"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_ancient_emperor_badge_10",
+      "display_name": "古代帝王徽章",
+      "description": "万民之冠·不落王庭。生命上限+20，威吓+2，说服+3。",
+      "icon_asset_id": "",
+      "is_stackable": false,
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "ancient_emperor_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.ancient_emperor.badge"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_ancient_emperor_badge_10"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    }
+  ]
+}

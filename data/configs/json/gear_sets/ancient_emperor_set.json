@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "ancient_emperor_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "ancient_emperor_set",
+      "display_name": "万民之冠·不落王庭",
+      "description": "适合前排团队支援的十件世界唯一传奇套装。主角最高单职业达到15级后开始投放。",
+      "member_item_ids": [
+        "armor_ancient_emperor_head",
+        "armor_ancient_emperor_body",
+        "armor_ancient_emperor_hands",
+        "armor_ancient_emperor_feet",
+        "acc_ancient_emperor_cloak_10",
+        "acc_ancient_emperor_necklace_10",
+        "acc_ancient_emperor_ring_1_10",
+        "acc_ancient_emperor_ring_2_10",
+        "acc_ancient_emperor_trinket_10",
+        "acc_ancient_emperor_badge_10"
+      ],
+      "usage_anchor_item_id": "armor_ancient_emperor_head",
+      "minimum_main_character_highest_profession_rank": 15,
+      "thresholds": [
+        {
+          "threshold_id": "imperial_presence",
+          "required_piece_count": 2,
+          "display_name": "承冠者",
+          "description": "纯人物生命上限+15%，说服+3。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "character_hp_max_percent_bonus",
+              "mode": "flat",
+              "value": 15,
+              "value_per_rank": 0
+            }
+          ],
+          "granted_trait_ids": [
+            "gear_set.ancient_emperor.2.imperial_presence"
+          ]
+        },
+        {
+          "threshold_id": "imperial_majesty",
+          "required_piece_count": 5,
+          "display_name": "王旗不倒",
+          "description": "3格王旗：自身与友军攻击、六类豁免+1；圈内低CR敌方AC-1。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.ancient_emperor.5.imperial_majesty"
+          ]
+        },
+        {
+          "threshold_id": "imperial_edict",
+          "required_piece_count": 8,
+          "display_name": "帝王敕令·合击",
+          "description": "1 AP，每战两次，冷却120 TU；4格内至多3名其他友军向6格内指定敌方各进行一次合法标准武器攻击。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.ancient_emperor.8.imperial_edict"
+          ]
+        },
+        {
+          "threshold_id": "imperial_domain",
+          "required_piece_count": 10,
+          "display_name": "不落王庭",
+          "description": "常驻王旗4格、攻击+2、六类豁免+1。每日一次以2 AP开启300 TU王域：攻击+3、豁免+2、低CR敌方AC-2，自身近战主段附加2D6光耀，开启时合击一次。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.ancient_emperor.10.imperial_domain"
+          ]
+        }
+      ]
+    }
+  ]
+}

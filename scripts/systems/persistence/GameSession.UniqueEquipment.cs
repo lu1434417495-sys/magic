@@ -21,6 +21,7 @@ public partial class GameSession
                 "vipers_kiss_set",
                 "dragon_scale_set",
                 "death_reaper_set",
+                "ancient_emperor_set",
             }
         );
 
