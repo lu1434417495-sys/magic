@@ -2,45 +2,21 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-internal interface IRandomStartingManaPoolRoller
-{
-    int Roll();
-}
-
-internal sealed class TrueRandomStartingManaPoolRoller : IRandomStartingManaPoolRoller
-{
-    internal const int MinimumManaPool = 0;
-    internal const int MaximumManaPool = 40;
-
-    public int Roll() =>
-        TrueRandomSeedService.RandiRange(MinimumManaPool, MaximumManaPool);
-}
-
 internal sealed class RandomStartingSkillResourceSupportService
 {
     internal static readonly StringName BasicMeditationSkillId = "basic_meditation";
+    internal const int StandardMpSeed = 100;
 
     private static readonly StringName MeditationTag = "meditation";
     private static readonly StringName MpMaxAttributeId = "mp_max";
     private readonly IReadOnlyDictionary<StringName, SkillDefinition> _skillDefinitions;
-    private readonly IRandomStartingManaPoolRoller _manaPoolRoller;
 
     internal RandomStartingSkillResourceSupportService(
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions
     )
-        : this(skillDefinitions, new TrueRandomStartingManaPoolRoller()) { }
-
-    internal RandomStartingSkillResourceSupportService(
-        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
-        IRandomStartingManaPoolRoller manaPoolRoller
-    )
     {
-        _skillDefinitions =
-            skillDefinitions
+        _skillDefinitions = skillDefinitions
             ?? throw new ArgumentNullException(nameof(skillDefinitions));
-        _manaPoolRoller =
-            manaPoolRoller
-            ?? throw new ArgumentNullException(nameof(manaPoolRoller));
     }
 
     internal int ApplyManaSupport(
@@ -67,12 +43,16 @@ internal sealed class RandomStartingSkillResourceSupportService
         ).MpCost;
         if (mpCost <= 0)
             return 0;
-        if (mpCost > TrueRandomStartingManaPoolRoller.MaximumManaPool)
+        if (mpCost > StandardMpSeed)
         {
             throw new InvalidOperationException(
-                $"Random starting MP skill cost must not exceed {TrueRandomStartingManaPoolRoller.MaximumManaPool}, got {mpCost} for {randomStartingSkillDefinition.SkillId}."
+                $"Random starting MP skill cost must not exceed {StandardMpSeed}, got {mpCost} for {randomStartingSkillDefinition.SkillId}."
             );
         }
+
+        PracticeTrackState mpPractice = progression.PracticeState.Mp;
+        if (mpPractice.SeedGranted)
+            return memberState.GetCurrentMp();
 
         ResolveBasicMeditationDefinition();
         UnitBaseAttributes baseAttributes =
@@ -80,16 +60,6 @@ internal sealed class RandomStartingSkillResourceSupportService
             ?? throw new InvalidOperationException(
                 "Random starting mana support requires unit base attributes."
             );
-        int rolledManaPool = _manaPoolRoller.Roll();
-        if (
-            rolledManaPool < TrueRandomStartingManaPoolRoller.MinimumManaPool
-            || rolledManaPool > TrueRandomStartingManaPoolRoller.MaximumManaPool
-        )
-        {
-            throw new InvalidOperationException(
-                $"Random starting mana pool must be between {TrueRandomStartingManaPoolRoller.MinimumManaPool} and {TrueRandomStartingManaPoolRoller.MaximumManaPool}, got {rolledManaPool}."
-            );
-        }
 
         UnitSkillProgress meditationProgress = progression.GetSkillProgress(
             BasicMeditationSkillId
@@ -107,28 +77,39 @@ internal sealed class RandomStartingSkillResourceSupportService
                 ),
                 granted_source_id = randomStartingSkillDefinition.SkillId,
             };
+            progression.SetSkillProgress(meditationProgress);
         }
         else
         {
             meditationProgress.is_learned = true;
         }
 
-        progression.SetSkillProgress(meditationProgress);
         progression.UnlockCombatResource(
             CombatResourceIds.ToStringName(CombatResourceIdKind.Mp)
         );
 
-        int supportedManaPool = Mathf.Max(rolledManaPool, mpCost);
-        baseAttributes.SetAttributeValue(MpMaxAttributeId, supportedManaPool);
-        int effectiveManaPool = supportedManaPool;
-        if (attributeContext != null)
+        int existingBaseCapacity = Mathf.Max(
+            baseAttributes.GetAttributeValue(MpMaxAttributeId),
+            0
+        );
+        int currentMp = memberState.GetCurrentMp();
+        if (existingBaseCapacity < StandardMpSeed)
+            baseAttributes.SetAttributeValue(MpMaxAttributeId, StandardMpSeed);
+        if (existingBaseCapacity <= 0)
         {
-            var attributes = new AttributeService();
-            attributes.SetupContext(attributeContext);
-            effectiveManaPool = attributes.GetTotalValue(MpMaxAttributeId);
+            int effectiveCapacity = StandardMpSeed;
+            if (attributeContext != null)
+            {
+                var attributes = new AttributeService();
+                attributes.SetupContext(attributeContext);
+                effectiveCapacity = Mathf.Max(attributes.GetTotalValue(MpMaxAttributeId), 0);
+            }
+            memberState.SetCurrentMp(effectiveCapacity);
+            currentMp = effectiveCapacity;
         }
-        memberState.SetCurrentMp(effectiveManaPool);
-        return effectiveManaPool;
+
+        mpPractice.SeedGranted = true;
+        return currentMp;
     }
 
     private SkillDefinition ResolveBasicMeditationDefinition()

@@ -198,6 +198,12 @@ public partial class run_age_identity_without_growth_regression : LifecycleTestS
         var attributes = new AttributeService();
         attributes.SetupContext(context);
         _test.Eq(attributes.GetTotalValue("constitution"), 8, "The effective old-stage modifier should apply while biological age remains adult.");
+
+        _test.True(manager.AdvanceNaturalProgressionToWorldStep(5427), "A complete year advances a no-growth member.");
+        _test.Eq(member.age_years, 19, "Annual advancement updates actual age.");
+        _test.Eq(member.natural_age_stage_id, new StringName("adult"), "Annual advancement resolves the natural stage from biological age.");
+        _test.Eq(member.effective_age_stage_id, new StringName("old"), "Annual refresh preserves the effective stage modifier.");
+        _test.Eq(member.effective_age_stage_source_id, new StringName("age_boon"), "Annual refresh preserves the modifier source.");
     }
 
     private static PartyMemberState CreateMember(

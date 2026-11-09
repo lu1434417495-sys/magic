@@ -72,7 +72,7 @@ public partial class run_racial_growth_acquisition_regression : LifecycleTestSce
         _test.Eq(member.age_years, 19, "Natural growth advances actual age independently.");
         _test.Eq(member.biological_age_years, 19, "Natural growth advances biological age.");
         _test.Eq(member.racial_growth_year_boundary_world_step, 5403, "Personal annual cursor retains creation offset.");
-        _test.False(runtime._character_management.AdvanceRacialGrowthToWorldStep(5403), "Repeated cursor cannot grant twice.");
+        _test.False(runtime._character_management.AdvanceNaturalProgressionToWorldStep(5403), "Repeated cursor cannot grant twice.");
         runtime.AdvanceWorldTimeBySteps(10807);
         _test.Eq(member.racial_growth_points, 102, "A large time step grants every complete year.");
         _test.Eq(member.racial_growth_year_boundary_world_step, 16203, "Partial year remainder is retained.");
@@ -83,7 +83,7 @@ public partial class run_racial_growth_acquisition_regression : LifecycleTestSce
         _test.True(restored != null, "Age, growth and annual cursor survive canonical save roundtrip.");
         if (restored == null) return;
         Setup(runtime._character_management, restored);
-        _test.False(runtime._character_management.AdvanceRacialGrowthToWorldStep(16210), "Reload does not re-award elapsed years.");
+        _test.False(runtime._character_management.AdvanceNaturalProgressionToWorldStep(16210), "Reload does not re-award elapsed years.");
         var loaded = restored.GetMemberState("hero");
         _test.Eq(loaded.racial_growth_points, 102, "Reload retains growth points.");
         _test.Eq(loaded.age_years, 21, "Reload retains independent age.");
@@ -162,6 +162,7 @@ public partial class run_racial_growth_acquisition_regression : LifecycleTestSce
         _test.Eq(member.racial_growth_points, 100, "The configured recipient receives the exact growth reward.");
         _test.Eq(member.age_years, 18, "Reward growth does not age the recipient.");
         _test.Eq(member.racial_growth_year_boundary_world_step, 3, "Reward growth does not consume the natural annual remainder.");
+        _test.Eq(member.age_year_boundary_world_step, 3, "Reward growth does not reset or consume the independent age year.");
         _test.Eq(member.GetCurrentHp(), 3, "Reward maturity does not restore spent HP.");
         _test.Eq(party.pending_character_rewards.Count, 0, "Confirmed growth reward leaves the queue.");
         manager.ApplyPendingCharacterReward(reward);
@@ -171,9 +172,11 @@ public partial class run_racial_growth_acquisition_regression : LifecycleTestSce
         var capped = manager.ApplyPendingCharacterReward(party.GetNextPendingCharacterReward());
         _test.Eq(capped.RacialGrowthPointsGranted, 200, "Overflow is discarded and the result reports only actual growth.");
         _test.Eq(member.racial_growth_points, 300, "Large legal rewards select the final stage.");
-        manager.AdvanceRacialGrowthToWorldStep(5403);
+        manager.AdvanceNaturalProgressionToWorldStep(5403);
         _test.Eq(member.racial_growth_points, 300, "Annual growth stays capped.");
         _test.Eq(member.age_years, 19, "Age continues after maturity reaches its cap.");
+        _test.Eq(member.biological_age_years, 19, "A capped growth profile still ages exactly once.");
+        _test.Eq(member.age_year_boundary_world_step, 5403, "Age keeps its own anniversary after reward growth reaches the cap.");
         var invalid = reward.DuplicateState();
         invalid.reward_id = "stale_identity_reward";
         invalid.entries[0].target_id = "not_the_member_profile";

@@ -687,7 +687,7 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
             );
             _test.True(DictBool(restResult, "success", false), "整备服务应执行成功。");
             _test.Eq(runtime.GetPartyState().gold, 150, "整备服务应扣除 50 金。");
-            _test.Eq(runtime.GetWorldStep(), 16, "整备服务应在跨日后再推进 5 点 world_step。");
+            _test.Eq(runtime.GetWorldStep(), 20, "整备服务应在跨日后再推进 5 点 world_step。");
             _test.Eq(runtime.GetPartyState().GetMemberState("hero").current_hp, 40, "整备服务应把当前生命恢复到上限。");
             _test.Eq(runtime.GetPartyState().GetMemberState("hero").progression.PersistentHpMaxPenalty, 0,
                 "正式整备必须清除余痕，且同次恢复到无罚的40生命上限。");

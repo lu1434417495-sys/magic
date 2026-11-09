@@ -235,7 +235,8 @@ internal static class SkillRootCombatJsonNormalizer
                 practiceTier,
                 attributeModifiers,
                 contingency,
-                runtimeBehavior
+                runtimeBehavior,
+                dto.MasteryUnitScale ?? 1
             )
             : null;
     }

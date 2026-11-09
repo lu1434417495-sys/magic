@@ -11,6 +11,7 @@ public partial class UnitProgress
         "display_name",
         "character_level",
         "persistent_hp_max_penalty",
+        "practice_state",
         "unit_base_attributes",
         "reputation_state",
         "skills",
@@ -42,6 +43,7 @@ public partial class UnitProgress
     public int character_level;
     public UnitBaseAttributes unit_base_attributes = new UnitBaseAttributes();
     public UnitReputationState reputation_state = new UnitReputationState();
+    public CharacterPracticeState PracticeState { get; set; } = new();
     public Godot.Collections.Dictionary skills
     {
         get => BuildSkillDictionary();
@@ -464,6 +466,7 @@ public partial class UnitProgress
             display_name = display_name,
             character_level = character_level,
             PersistentHpMaxPenalty = PersistentHpMaxPenalty,
+            PracticeState = PracticeState.DuplicateState(),
             unit_base_attributes = unit_base_attributes?.DuplicateState() ?? new UnitBaseAttributes(),
             reputation_state = reputation_state?.DuplicateState() ?? new UnitReputationState(),
         };
@@ -513,6 +516,7 @@ public partial class UnitProgress
             { "display_name", display_name },
             { "character_level", character_level },
             { "persistent_hp_max_penalty", PersistentHpMaxPenalty },
+            { "practice_state", PracticeState.ToDictionary() },
             {
                 "unit_base_attributes",
                 unit_base_attributes?.ToDictionary() ?? new Godot.Collections.Dictionary()
@@ -559,6 +563,14 @@ public partial class UnitProgress
         failureReason = "invalid progression fields or values";
         if (!_hef(data, TO_DICT_FIELDS))
             return null;
+        if (!TryGetDictionary(data, "practice_state", out var practiceData))
+            return null;
+        CharacterPracticeState practiceState = CharacterPracticeState.FromDictionary(practiceData, out string practiceFailure);
+        if (practiceState == null)
+        {
+            failureReason = "practice_state: " + practiceFailure;
+            return null;
+        }
         if (
             !TryGetDictionary(
                 data,
@@ -695,6 +707,15 @@ public partial class UnitProgress
         var reputationState = UnitReputationState.FromDictionary(reputationStateData);
         if (unitBaseAttributes == null || reputationState == null)
             return null;
+        if ((practiceState.Mp.PricingThreshold > 0
+                && practiceState.Mp.InvestedWork >= PracticeGrowthRules.Price(unitBaseAttributes.GetAttributeValue("mp_max"), practiceState.Mp.PricingThreshold))
+            || (practiceState.Aura.PricingThreshold > 0
+                && practiceState.Aura.InvestedWork >= PracticeGrowthRules.Price(unitBaseAttributes.GetAttributeValue("aura_max"), practiceState.Aura.PricingThreshold)))
+        {
+            failureReason = "practice_state: unfinished work must be below the saved point price";
+            return null;
+        }
+
         if (!TryGetStrictInt(data, "persistent_hp_max_penalty", out int hpMaxPenalty) || hpMaxPenalty < 0)
             return null;
 
@@ -705,6 +726,7 @@ public partial class UnitProgress
             display_name = parsedDisplayName,
             character_level = characterLevelValue,
             PersistentHpMaxPenalty = hpMaxPenalty,
+            PracticeState = practiceState,
             unit_base_attributes = unitBaseAttributes,
             reputation_state = reputationState,
         };

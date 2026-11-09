@@ -207,8 +207,7 @@ public partial class run_elf_creation_regression : LifecycleTestSceneTree
             granted_source_type = UnitSkillProgress.ToStringName(UnitSkillGrantSourceType.Player),
         });
         var support = new RandomStartingSkillResourceSupportService(
-            session.GetContentCatalogTyped().GetSkillDefinitionsTyped(),
-            new FixedManaPoolRoller(20)
+            session.GetContentCatalogTyped().GetSkillDefinitionsTyped()
         );
         int effectiveMp = support.ApplyManaSupport(
             member,
@@ -220,10 +219,13 @@ public partial class run_elf_creation_regression : LifecycleTestSceneTree
             "耗蓝随机起始技能应通过正式support服务解锁MP。" );
         _test.True(member.progression.GetSkillProgress("basic_meditation")?.is_learned == true,
             "耗蓝随机起始技能应伴随授予基础冥想。" );
-        _test.Eq(member.progression.unit_base_attributes.GetAttributeValue("mp_max"), 20,
-            "随机法力骰应写入20点基础池，不把百分比烘焙进base。" );
-        _test.Eq(effectiveMp, 22, "高精灵10%应把已解锁的20基础MP池修正为22。" );
-        _test.Eq(member.GetCurrentMp(), 22, "正式support后当前MP应充满到修正后的22。" );
+        _test.Eq(member.progression.unit_base_attributes.GetAttributeValue("mp_max"),
+            RandomStartingSkillResourceSupportService.StandardMpSeed,
+            "固定100点seed应写入基础池，不把种族百分比烘焙进base。" );
+        _test.Eq(effectiveMp, 110, "高精灵10%应把100基础MP池投影为110当前MP。" );
+        _test.Eq(member.GetCurrentMp(), 110, "首次support应按真实属性快照初始化当前MP。" );
+        _test.True(member.progression.PracticeState.Mp.SeedGranted,
+            "首次MP support应保存seed grant标记。" );
     }
 
     private void TestGoldElfManaPercentStagesRequireAnUnlockedBasePool(
@@ -343,15 +345,4 @@ public partial class run_elf_creation_regression : LifecycleTestSceneTree
         return service;
     }
 
-    private sealed class FixedManaPoolRoller : IRandomStartingManaPoolRoller
-    {
-        private readonly int _value;
-
-        internal FixedManaPoolRoller(int value)
-        {
-            _value = value;
-        }
-
-        public int Roll() => _value;
-    }
 }

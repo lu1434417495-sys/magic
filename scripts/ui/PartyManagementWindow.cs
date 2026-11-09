@@ -649,6 +649,8 @@ public partial class PartyManagementWindow : ModalWindowShell
         lines.Add("资源与战斗属性：");
         lines.Add(_format_detail_entries(GameRuntimeCharacterInfoBuilder.BuildCombatAttributeEntries(snapshot)));
         lines.Add("");
+        lines.Add(BuildPracticeDetailsText(memberState.member_id));
+        lines.Add("");
         lines.Add("命运：");
         lines.Add($"- 出生隐藏幸运：{memberState.GetHiddenLuckAtBirth()}");
         lines.Add($"- 信仰幸运加值：{memberState.GetFaithLuckBonus()}");
@@ -841,7 +843,7 @@ public partial class PartyManagementWindow : ModalWindowShell
             if (!string.IsNullOrEmpty(typeLabel))
                 lines.Add($"  类型：{typeLabel}");
             lines.Add(
-                $"  熟练度：{skillProgress.current_mastery}  总获得：{skillProgress.total_mastery_earned}"
+                $"  熟练度：{(skillDefinition != null ? skillDefinition.MasteryPoints(skillProgress.current_mastery) : skillProgress.current_mastery)}  总获得：{(skillDefinition != null ? skillDefinition.MasteryPoints(skillProgress.total_mastery_earned) : skillProgress.total_mastery_earned)}"
             );
             if (skillDefinition != null && !string.IsNullOrEmpty(skillDefinition.Description))
                 lines.Add($"  说明：{skillDefinition.Description}");

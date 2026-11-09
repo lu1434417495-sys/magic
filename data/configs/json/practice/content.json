@@ -1,0 +1,1847 @@
+{
+  "methods": [
+    {
+      "skill_id": "basic_meditation",
+      "main_attribute": "willpower",
+      "capacity_percent": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "speed_percent": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "recovery_percent": 100
+    },
+    {
+      "skill_id": "meditation_single_flame",
+      "main_attribute": "intelligence",
+      "capacity_percent": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "speed_percent": [
+        110,
+        112,
+        114,
+        116,
+        118,
+        120
+      ],
+      "recovery_percent": 120
+    },
+    {
+      "skill_id": "meditation_deep_reservoir",
+      "main_attribute": "constitution",
+      "capacity_percent": [
+        115,
+        120,
+        125,
+        130,
+        135,
+        140
+      ],
+      "speed_percent": [
+        80,
+        82,
+        84,
+        86,
+        88,
+        90
+      ],
+      "recovery_percent": 85
+    },
+    {
+      "skill_id": "meditation_clear_stream",
+      "main_attribute": "perception",
+      "capacity_percent": [
+        80,
+        82,
+        84,
+        86,
+        88,
+        90
+      ],
+      "speed_percent": [
+        110,
+        112,
+        114,
+        116,
+        118,
+        120
+      ],
+      "recovery_percent": 140
+    },
+    {
+      "skill_id": "meditation_ordered_mind",
+      "main_attribute": "intelligence",
+      "capacity_percent": [
+        105,
+        108,
+        111,
+        114,
+        117,
+        120
+      ],
+      "speed_percent": [
+        95,
+        98,
+        101,
+        104,
+        107,
+        110
+      ],
+      "recovery_percent": 100
+    },
+    {
+      "skill_id": "meditation_returning_tide",
+      "main_attribute": "willpower",
+      "capacity_percent": [
+        85,
+        88,
+        91,
+        94,
+        97,
+        100
+      ],
+      "speed_percent": [
+        75,
+        77,
+        79,
+        81,
+        83,
+        85
+      ],
+      "recovery_percent": 135
+    },
+    {
+      "skill_id": "meditation_unified_mind",
+      "main_attribute": "willpower",
+      "capacity_percent": [
+        110,
+        114,
+        118,
+        122,
+        126,
+        130
+      ],
+      "speed_percent": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100
+      ],
+      "recovery_percent": 115
+    },
+    {
+      "skill_id": "meditation_boundless_vault",
+      "main_attribute": "intelligence",
+      "capacity_percent": [
+        130,
+        136,
+        142,
+        148,
+        154,
+        160
+      ],
+      "speed_percent": [
+        65,
+        67,
+        69,
+        71,
+        73,
+        75
+      ],
+      "recovery_percent": 90
+    },
+    {
+      "skill_id": "basic_cultivation",
+      "main_attribute": "strength",
+      "capacity_percent": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "speed_percent": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "recovery_percent": 100
+    },
+    {
+      "skill_id": "cultivation_quick_breath",
+      "main_attribute": "agility",
+      "capacity_percent": [
+        85,
+        87,
+        89,
+        91,
+        93,
+        95
+      ],
+      "speed_percent": [
+        105,
+        108,
+        111,
+        114,
+        117,
+        120
+      ],
+      "recovery_percent": 120
+    },
+    {
+      "skill_id": "cultivation_tempered_breath",
+      "main_attribute": "strength",
+      "capacity_percent": [
+        100,
+        103,
+        106,
+        109,
+        112,
+        115
+      ],
+      "speed_percent": [
+        110,
+        112,
+        114,
+        116,
+        118,
+        120
+      ],
+      "recovery_percent": 85
+    },
+    {
+      "skill_id": "cultivation_flowing_breath",
+      "main_attribute": "agility",
+      "capacity_percent": [
+        85,
+        88,
+        91,
+        94,
+        97,
+        100
+      ],
+      "speed_percent": [
+        85,
+        87,
+        89,
+        91,
+        93,
+        95
+      ],
+      "recovery_percent": 125
+    },
+    {
+      "skill_id": "cultivation_inner_furnace",
+      "main_attribute": "constitution",
+      "capacity_percent": [
+        110,
+        114,
+        118,
+        122,
+        126,
+        130
+      ],
+      "speed_percent": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100
+      ],
+      "recovery_percent": 100
+    },
+    {
+      "skill_id": "cultivation_returning_breath",
+      "main_attribute": "willpower",
+      "capacity_percent": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100
+      ],
+      "speed_percent": [
+        75,
+        78,
+        81,
+        84,
+        87,
+        90
+      ],
+      "recovery_percent": 135
+    },
+    {
+      "skill_id": "cultivation_unbroken_cycle",
+      "main_attribute": "willpower",
+      "capacity_percent": [
+        110,
+        114,
+        118,
+        122,
+        126,
+        130
+      ],
+      "speed_percent": [
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "recovery_percent": 115
+    },
+    {
+      "skill_id": "cultivation_mountain_sea",
+      "main_attribute": "constitution",
+      "capacity_percent": [
+        130,
+        136,
+        142,
+        148,
+        154,
+        160
+      ],
+      "speed_percent": [
+        69,
+        70,
+        71,
+        74,
+        77,
+        80
+      ],
+      "recovery_percent": 90
+    }
+  ],
+  "identities": [
+    {
+      "subrace_id": "black_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "blue_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "brass_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "bronze_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "copper_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "gold_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "green_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "red_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "silver_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "white_dragonborn",
+      "race_id": "dragonborn",
+      "stage_basis": "growth",
+      "profile_id": "dragonborn_growth",
+      "mp_percent": 140,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 55
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 160,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "lolth_sworn_drow",
+      "race_id": "drow",
+      "stage_basis": "growth",
+      "profile_id": "drow_growth",
+      "mp_percent": 180,
+      "aura_percent": 80,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 60
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 100,
+          "aura_percent": 90
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 140,
+          "aura_percent": 110
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 200,
+          "aura_percent": 150
+        }
+      ]
+    },
+    {
+      "subrace_id": "seldarine_drow",
+      "race_id": "drow",
+      "stage_basis": "growth",
+      "profile_id": "drow_growth",
+      "mp_percent": 180,
+      "aura_percent": 80,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 60
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 100,
+          "aura_percent": 90
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 140,
+          "aura_percent": 110
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 200,
+          "aura_percent": 150
+        }
+      ]
+    },
+    {
+      "subrace_id": "duergar",
+      "race_id": "dwarf",
+      "stage_basis": "growth",
+      "profile_id": "duergar_growth",
+      "mp_percent": 125,
+      "aura_percent": 160,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 60
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 110,
+          "aura_percent": 120
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "gold_dwarf",
+      "race_id": "dwarf",
+      "stage_basis": "growth",
+      "profile_id": "gold_dwarf_growth",
+      "mp_percent": 90,
+      "aura_percent": 180,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 60
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 110,
+          "aura_percent": 120
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "shield_dwarf",
+      "race_id": "dwarf",
+      "stage_basis": "growth",
+      "profile_id": "shield_dwarf_growth",
+      "mp_percent": 50,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 60
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 110,
+          "aura_percent": 120
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 180
+        }
+      ]
+    },
+    {
+      "subrace_id": "gold_elf",
+      "race_id": "elf",
+      "stage_basis": "growth",
+      "profile_id": "gold_elf_growth",
+      "mp_percent": 220,
+      "aura_percent": 70,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 55,
+          "aura_percent": 60
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 85,
+          "aura_percent": 85
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 130,
+          "aura_percent": 120
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 220,
+          "aura_percent": 160
+        },
+        {
+          "stage_id": "full_potential",
+          "mp_percent": 350,
+          "aura_percent": 200
+        }
+      ]
+    },
+    {
+      "subrace_id": "high_elf",
+      "race_id": "elf",
+      "stage_basis": "growth",
+      "profile_id": "high_elf_growth",
+      "mp_percent": 180,
+      "aura_percent": 65,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 60
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 95,
+          "aura_percent": 85
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 130,
+          "aura_percent": 110
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 180,
+          "aura_percent": 140
+        }
+      ]
+    },
+    {
+      "subrace_id": "wood_elf",
+      "race_id": "elf",
+      "stage_basis": "growth",
+      "profile_id": "wood_elf_growth",
+      "mp_percent": 140,
+      "aura_percent": 110,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 65,
+          "aura_percent": 60
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 95,
+          "aura_percent": 85
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 130,
+          "aura_percent": 110
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 180,
+          "aura_percent": 140
+        }
+      ]
+    },
+    {
+      "subrace_id": "standard_githyanki",
+      "race_id": "githyanki",
+      "stage_basis": "age",
+      "profile_id": "githyanki_age_profile",
+      "mp_percent": 150,
+      "aura_percent": 150,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "drow_half_elf",
+      "race_id": "half_elf",
+      "stage_basis": "growth",
+      "profile_id": "drow_half_elf_growth",
+      "mp_percent": 160,
+      "aura_percent": 100,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 110,
+          "aura_percent": 110
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 140
+        }
+      ]
+    },
+    {
+      "subrace_id": "high_half_elf",
+      "race_id": "half_elf",
+      "stage_basis": "growth",
+      "profile_id": "high_half_elf_growth",
+      "mp_percent": 150,
+      "aura_percent": 85,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 110,
+          "aura_percent": 110
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 140
+        }
+      ]
+    },
+    {
+      "subrace_id": "wood_half_elf",
+      "race_id": "half_elf",
+      "stage_basis": "growth",
+      "profile_id": "wood_half_elf_growth",
+      "mp_percent": 120,
+      "aura_percent": 125,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 110,
+          "aura_percent": 110
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 140
+        }
+      ]
+    },
+    {
+      "subrace_id": "rabbit_half_orc",
+      "race_id": "half_orc",
+      "stage_basis": "age",
+      "profile_id": "half_orc_age_profile",
+      "mp_percent": 85,
+      "aura_percent": 150,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "cat_half_orc",
+      "race_id": "half_orc",
+      "stage_basis": "age",
+      "profile_id": "half_orc_age_profile",
+      "mp_percent": 95,
+      "aura_percent": 160,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "wolf_half_orc",
+      "race_id": "half_orc",
+      "stage_basis": "age",
+      "profile_id": "half_orc_age_profile",
+      "mp_percent": 85,
+      "aura_percent": 190,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "fox_half_orc",
+      "race_id": "half_orc",
+      "stage_basis": "age",
+      "profile_id": "half_orc_age_profile",
+      "mp_percent": 140,
+      "aura_percent": 130,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "tiger_half_orc",
+      "race_id": "half_orc",
+      "stage_basis": "age",
+      "profile_id": "half_orc_age_profile",
+      "mp_percent": 60,
+      "aura_percent": 250,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "bear_half_orc",
+      "race_id": "half_orc",
+      "stage_basis": "age",
+      "profile_id": "half_orc_age_profile",
+      "mp_percent": 55,
+      "aura_percent": 270,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "bull_half_orc",
+      "race_id": "half_orc",
+      "stage_basis": "age",
+      "profile_id": "half_orc_age_profile",
+      "mp_percent": 50,
+      "aura_percent": 290,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "boar_half_orc",
+      "race_id": "half_orc",
+      "stage_basis": "age",
+      "profile_id": "half_orc_age_profile",
+      "mp_percent": 75,
+      "aura_percent": 220,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "lightfoot_halfling",
+      "race_id": "halfling",
+      "stage_basis": "age",
+      "profile_id": "halfling_age_profile",
+      "mp_percent": 105,
+      "aura_percent": 55,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "strongheart_halfling",
+      "race_id": "halfling",
+      "stage_basis": "age",
+      "profile_id": "halfling_age_profile",
+      "mp_percent": 80,
+      "aura_percent": 100,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "common_human",
+      "race_id": "human",
+      "stage_basis": "age",
+      "profile_id": "human_age_profile",
+      "mp_percent": 100,
+      "aura_percent": 100,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "asmodeus_tiefling",
+      "race_id": "tiefling",
+      "stage_basis": "growth",
+      "profile_id": "tiefling_growth",
+      "mp_percent": 175,
+      "aura_percent": 110,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 140
+        }
+      ]
+    },
+    {
+      "subrace_id": "mephistopheles_tiefling",
+      "race_id": "tiefling",
+      "stage_basis": "growth",
+      "profile_id": "tiefling_growth",
+      "mp_percent": 220,
+      "aura_percent": 80,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 140
+        }
+      ]
+    },
+    {
+      "subrace_id": "zariel_tiefling",
+      "race_id": "tiefling",
+      "stage_basis": "growth",
+      "profile_id": "tiefling_growth",
+      "mp_percent": 110,
+      "aura_percent": 200,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 150,
+          "aura_percent": 140
+        }
+      ]
+    },
+    {
+      "subrace_id": "standard_half_giant",
+      "race_id": "half_giant",
+      "stage_basis": "growth",
+      "profile_id": "half_giant_growth",
+      "mp_percent": 60,
+      "aura_percent": 300,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 60,
+          "aura_percent": 40
+        },
+        {
+          "stage_id": "early_growth",
+          "mp_percent": 85,
+          "aura_percent": 75
+        },
+        {
+          "stage_id": "adolescent_growth",
+          "mp_percent": 120,
+          "aura_percent": 120
+        },
+        {
+          "stage_id": "mature_growth",
+          "mp_percent": 160,
+          "aura_percent": 180
+        },
+        {
+          "stage_id": "late_growth",
+          "mp_percent": 200,
+          "aura_percent": 250
+        },
+        {
+          "stage_id": "complete_growth",
+          "mp_percent": 250,
+          "aura_percent": 350
+        }
+      ]
+    },
+    {
+      "subrace_id": "rabbit_orc",
+      "race_id": "orc",
+      "stage_basis": "age",
+      "profile_id": "orc_age_profile",
+      "mp_percent": 65,
+      "aura_percent": 180,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "cat_orc",
+      "race_id": "orc",
+      "stage_basis": "age",
+      "profile_id": "orc_age_profile",
+      "mp_percent": 75,
+      "aura_percent": 190,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "wolf_orc",
+      "race_id": "orc",
+      "stage_basis": "age",
+      "profile_id": "orc_age_profile",
+      "mp_percent": 60,
+      "aura_percent": 230,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "fox_orc",
+      "race_id": "orc",
+      "stage_basis": "age",
+      "profile_id": "orc_age_profile",
+      "mp_percent": 130,
+      "aura_percent": 150,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "tiger_orc",
+      "race_id": "orc",
+      "stage_basis": "age",
+      "profile_id": "orc_age_profile",
+      "mp_percent": 45,
+      "aura_percent": 300,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "bear_orc",
+      "race_id": "orc",
+      "stage_basis": "age",
+      "profile_id": "orc_age_profile",
+      "mp_percent": 40,
+      "aura_percent": 330,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "bull_orc",
+      "race_id": "orc",
+      "stage_basis": "age",
+      "profile_id": "orc_age_profile",
+      "mp_percent": 40,
+      "aura_percent": 350,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    },
+    {
+      "subrace_id": "boar_orc",
+      "race_id": "orc",
+      "stage_basis": "age",
+      "profile_id": "orc_age_profile",
+      "mp_percent": 50,
+      "aura_percent": 280,
+      "stages": [
+        {
+          "stage_id": "child",
+          "mp_percent": 40,
+          "aura_percent": 35
+        },
+        {
+          "stage_id": "teen",
+          "mp_percent": 70,
+          "aura_percent": 65
+        },
+        {
+          "stage_id": "young_adult",
+          "mp_percent": 100,
+          "aura_percent": 100
+        },
+        {
+          "stage_id": "adult",
+          "mp_percent": 125,
+          "aura_percent": 125
+        },
+        {
+          "stage_id": "middle_age",
+          "mp_percent": 160,
+          "aura_percent": 145
+        },
+        {
+          "stage_id": "old",
+          "mp_percent": 190,
+          "aura_percent": 115
+        },
+        {
+          "stage_id": "venerable",
+          "mp_percent": 220,
+          "aura_percent": 90
+        }
+      ]
+    }
+  ]
+}

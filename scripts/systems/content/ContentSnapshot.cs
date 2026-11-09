@@ -44,7 +44,8 @@ internal sealed class ContentSnapshot
         IReadOnlyDictionary<StringName, OriginDefinition> origins = null,
         IReadOnlyDictionary<StringName, RacialGrowthProfileDefinition> racialGrowthProfiles = null,
         IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition> recruitmentCandidates = null,
-        IReadOnlyDictionary<StringName, StartingBoonDefinition> startingBoons = null
+        IReadOnlyDictionary<StringName, StartingBoonDefinition> startingBoons = null,
+        PracticeCatalogDefinition practice = null
     )
     {
         if (epoch <= 0)
@@ -58,6 +59,7 @@ internal sealed class ContentSnapshot
         Quests = Freeze(quests);
         RecruitmentCandidates = Freeze(recruitmentCandidates);
         StartingBoons = Freeze(startingBoons);
+        Practice = practice;
         Races = Freeze(races);
         Subraces = Freeze(subraces);
         Origins = Freeze(origins);
@@ -108,6 +110,7 @@ internal sealed class ContentSnapshot
     internal IReadOnlyDictionary<StringName, QuestDefinition> Quests { get; }
     internal IReadOnlyDictionary<StringName, RecruitmentCandidateDefinition> RecruitmentCandidates { get; }
     internal IReadOnlyDictionary<StringName, StartingBoonDefinition> StartingBoons { get; }
+    internal PracticeCatalogDefinition Practice { get; }
     internal IReadOnlyDictionary<StringName, RaceDefinition> Races { get; }
     internal IReadOnlyDictionary<StringName, SubraceDefinition> Subraces { get; }
     internal IReadOnlyDictionary<StringName, OriginDefinition> Origins { get; }

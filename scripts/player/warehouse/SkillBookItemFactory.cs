@@ -42,8 +42,8 @@ public static class SkillBookItemFactory
                 _build_description(skillDef),
                 DEFAULT_ICON_ASSET_ID,
                 true,
-                0,
-                0,
+                PracticeBookPrice(skillDef),
+                PracticeBookPrice(skillDef),
                 0,
                 true,
                 DEFAULT_MAX_STACK,
@@ -70,6 +70,14 @@ public static class SkillBookItemFactory
 
     private static string _build_display_name(SkillDefinition skillDef) =>
         $"{skillDef.DisplayName.StripEdges()} 技能书";
+
+    private static int PracticeBookPrice(SkillDefinition skill) => skill.PracticeTierKind switch
+    {
+        SkillPracticeTierKind.Basic => 20,
+        SkillPracticeTierKind.Intermediate => 200,
+        SkillPracticeTierKind.Advanced => 800,
+        _ => 0, // Ultimate inheritance books have no generic shop offer.
+    };
 
     private static string _build_description(SkillDefinition skillDef)
     {

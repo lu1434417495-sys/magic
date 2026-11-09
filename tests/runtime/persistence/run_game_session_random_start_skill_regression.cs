@@ -17,10 +17,10 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
     {
         TestStartingEquipmentMatchesSelectedRandomSkillThroughCreateNewSave();
         TestStartingBodyArmorPersistsAndAddsArmorClass();
-        TestMpStartingSkillGrantsBasicMeditationAndRandomManaPool();
+        TestMpStartingSkillGrantsBasicMeditationAndStandardManaSeed();
         TestFrostBoltRandomStartTierAndAffordableLevelCost();
         TestBoneChillRandomStartTierAndAffordableLevelCost();
-        TestRandomStartCandidatesAreAffordableAndBoneChillGetsManaFloor();
+        TestRandomStartCandidatesRespectStandardManaSeed();
         TestRandomStartCandidatesRespectFinalActionPoints();
         TestNoEligibleRandomStartCandidateFailsBeforePersistence();
 
@@ -239,7 +239,7 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
         }
     }
 
-    private void TestMpStartingSkillGrantsBasicMeditationAndRandomManaPool()
+    private void TestMpStartingSkillGrantsBasicMeditationAndStandardManaSeed()
     {
         GameSession gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
         try
@@ -263,8 +263,8 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
             );
             _test.True(startingCosts.MpCost > 0, "法力伴随授予前置必须是真正消耗 MP 的技能。");
 
-            AssertManaPoolRoll(skillDefinitions, arcaneMissile, 0);
-            AssertManaPoolRoll(skillDefinitions, arcaneMissile, 40);
+            AssertStandardManaPool(skillDefinitions, arcaneMissile);
+            AssertExistingManaPoolIsPreserved(skillDefinitions, arcaneMissile);
         }
         finally
         {
@@ -333,8 +333,8 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
             );
             _test.Eq(initialCosts.MpCost, 20, "随机起始0级骨寒术应采用20 MP消耗。" );
             _test.True(
-                initialCosts.MpCost <= TrueRandomStartingManaPoolRoller.MaximumManaPool,
-                "随机起始骨寒术必须可由允许的起始法力池支付。"
+                initialCosts.MpCost <= RandomStartingSkillResourceSupportService.StandardMpSeed,
+                "随机起始骨寒术必须可由标准100点基础法力种子支付。"
             );
         }
         finally
@@ -343,7 +343,7 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
         }
     }
 
-    private void TestRandomStartCandidatesAreAffordableAndBoneChillGetsManaFloor()
+    private void TestRandomStartCandidatesRespectStandardManaSeed()
     {
         GameSession gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
         try
@@ -367,8 +367,8 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
                             1
                         ).MpCost;
                         _test.True(
-                            mpCost <= TrueRandomStartingManaPoolRoller.MaximumManaPool,
-                            $"随机起始候选{candidateId}的起始等级MP消耗不得超过40。"
+                            mpCost <= RandomStartingSkillResourceSupportService.StandardMpSeed,
+                            $"随机起始候选{candidateId}的起始等级MP消耗不得超过100。"
                         );
                     }
                     return new StringName("mage_bone_chill");
@@ -388,8 +388,8 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
                 memberState?.progression?.GetSkillProgress("mage_bone_chill")?.is_learned == true,
                 "测试选择器指定的骨寒术应被授予。"
             );
-            _test.True(memberState?.GetCurrentMp() >= 20, "骨寒术随机开局法力不得低于0级20 MP消耗。" );
-            _test.True(memberState?.GetCurrentMp() <= 40, "随机开局法力池仍不得超过40。" );
+            _test.True(memberState?.GetCurrentMp() >= RandomStartingSkillResourceSupportService.StandardMpSeed,
+                "骨寒术开局应获得标准基础池的实际属性投影值。" );
         }
         finally
         {
@@ -397,15 +397,14 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
         }
     }
 
-    private void AssertManaPoolRoll(
+    private void AssertStandardManaPool(
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
-        SkillDefinition arcaneMissile,
-        int rolledManaPool
+        SkillDefinition arcaneMissile
     )
     {
         UnitProgress progression = new()
         {
-            unit_id = $"mana_start_test_{rolledManaPool}",
+            unit_id = "mana_start_test_standard_seed",
             display_name = "Mana Start Test",
             unit_base_attributes = new UnitBaseAttributes(),
         };
@@ -427,10 +426,7 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
             progression = progression,
         };
 
-        var supportService = new RandomStartingSkillResourceSupportService(
-            skillDefinitions,
-            new FixedManaPoolRoller(rolledManaPool)
-        );
+        var supportService = new RandomStartingSkillResourceSupportService(skillDefinitions);
         int resultingManaPool = supportService.ApplyManaSupport(
             memberState,
             arcaneMissile
@@ -456,24 +452,87 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
                 "基础冥想法应记录触发伴随授予的随机法术。"
             );
         }
-        int expectedManaPool = Mathf.Max(rolledManaPool, startingMpCost);
-        _test.Eq(resultingManaPool, expectedManaPool, "初始法力值不得低于所抽技能的实际消耗。");
+        const int expectedManaPool = RandomStartingSkillResourceSupportService.StandardMpSeed;
+        _test.Eq(resultingManaPool, expectedManaPool, "首次随机施法技能伴随授予应使用固定100点基础池。");
+        _test.True(startingMpCost <= expectedManaPool, "标准100点种子覆盖所选技能的起始消耗。" );
         _test.Eq(
             progression.unit_base_attributes.GetAttributeValue("mp_max"),
             expectedManaPool,
-            "受技能消耗下限约束的法力值应写入角色法力池上限。"
+            "技能费用不得扩容，固定100点基础池应写入角色法力池上限。"
         );
         _test.Eq(
             memberState.GetCurrentMp(),
             expectedManaPool,
-            "新角色当前法力应与随机法力池上限一致。"
+            "新角色当前MP应等于100基础池的实际属性投影值。"
         );
         _test.True(
             progression.HasCombatResourceUnlocked(
                 CombatResourceIds.ToStringName(CombatResourceIdKind.Mp)
             ),
-            "即使原始随机法力值为0，耗蓝法术仍应解锁MP资源并获得可支付下限。"
+            "随机起始耗蓝法术应正式解锁MP资源。"
         );
+        _test.True(
+            progression.PracticeState.Mp.SeedGranted,
+            "首次标准MP support应记录 seed grant。"
+        );
+
+        memberState.SetCurrentMp(23);
+        supportService.ApplyManaSupport(memberState, arcaneMissile);
+        _test.Eq(
+            progression.unit_base_attributes.GetAttributeValue("mp_max"),
+            expectedManaPool,
+            "重复support不得按技能费用改变容量。"
+        );
+        _test.Eq(memberState.GetCurrentMp(), 23, "重复support不得重发或补满已使用池。" );
+    }
+
+    private void AssertExistingManaPoolIsPreserved(
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        SkillDefinition arcaneMissile
+    )
+    {
+        AssertExistingManaPoolCase(skillDefinitions, arcaneMissile, 140, 29, 140);
+        AssertExistingManaPoolCase(skillDefinitions, arcaneMissile, 70, 29, 100);
+    }
+
+    private void AssertExistingManaPoolCase(
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        SkillDefinition arcaneMissile,
+        int existingCapacity,
+        int existingCurrent,
+        int expectedCapacity
+    )
+    {
+        UnitProgress progression = new()
+        {
+            unit_id = $"mana_start_test_existing_pool_{existingCapacity}",
+            display_name = "Existing Mana Pool Test",
+            unit_base_attributes = new UnitBaseAttributes(),
+        };
+        progression.unit_base_attributes.SetAttributeValue("mp_max", existingCapacity);
+        progression.SetSkillProgress(new UnitSkillProgress
+        {
+            skill_id = arcaneMissile.SkillId,
+            is_learned = true,
+            skill_level = 0,
+            granted_source_type = UnitSkillProgress.ToStringName(UnitSkillGrantSourceType.Player),
+        });
+        PartyMemberState memberState = new()
+        {
+            member_id = progression.unit_id,
+            display_name = progression.display_name,
+            progression = progression,
+            current_mp = existingCurrent,
+        };
+
+        var supportService = new RandomStartingSkillResourceSupportService(skillDefinitions);
+        supportService.ApplyManaSupport(memberState, arcaneMissile);
+
+        _test.Eq(progression.unit_base_attributes.GetAttributeValue("mp_max"), expectedCapacity,
+            "已有正式容量取max(现有,100)。" );
+        _test.Eq(memberState.GetCurrentMp(), existingCurrent,
+            "已有MP池当前值不得因首次support被回满。" );
+        _test.True(progression.PracticeState.Mp.SeedGranted, "首次support仍应记录seed grant。" );
     }
 
     private void TestRandomStartCandidatesRespectFinalActionPoints()
@@ -570,15 +629,4 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
         gameSession.Dispose();
     }
 
-    private sealed class FixedManaPoolRoller : IRandomStartingManaPoolRoller
-    {
-        private readonly int _value;
-
-        internal FixedManaPoolRoller(int value)
-        {
-            _value = value;
-        }
-
-        public int Roll() => _value;
-    }
 }

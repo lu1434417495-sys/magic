@@ -1367,46 +1367,23 @@ public sealed partial class CharacterManagementModule
         var member_state = GetMemberState(member_id);
         if (member_state == null || member_state.progression is not UnitProgress progression)
             return PracticeSkillLearnStatus.NonPractice();
-        return _build_practice_growth_service().GetSkillLearnedStatusTyped(skill_id, progression);
+        return ValidatePracticeLearning(member_state, skill_id,
+            _build_practice_growth_service().GetSkillLearnedStatusTyped(skill_id, progression));
     }
 
     public DailyPracticeGrowthResult ApplyDailyPracticeGrowthTyped(int days_elapsed)
     {
         if (_party_state == null || days_elapsed <= 0)
             return new DailyPracticeGrowthResult(false, days_elapsed, new GStringNameArray());
-        var practice_service = _build_practice_growth_service();
-        var changed_member_ids = new List<StringName>();
-        foreach (
-            string member_key in _party_state.member_states.GetSortedIdStrings()
-        )
+        int start = 0;
+        foreach (string id in _party_state.member_states.GetSortedIdStrings())
         {
-            var member_id = new StringName(member_key);
-            var member_state = _party_state.GetMemberState(member_id);
-            if (member_state?.progression is not UnitProgress)
-                continue;
-            var before_snapshot = _capture_practice_resource_snapshot(member_state);
-            practice_service.ApplyDailyGrowthToMember(member_state, days_elapsed);
-            AttributeSnapshot attributeSnapshot = GetMemberAttributeSnapshot(member_id);
-            int effectiveAuraMax = Mathf.Max(
-                attributeSnapshot?.GetValue(AttributeService.AURA_MAX) ?? 0,
-                0
-            );
-            _starting_boon_resource_support_service.ApplyDailyRecovery(
-                member_state,
-                _starting_boon_definition_index,
-                days_elapsed,
-                effectiveAuraMax
-            );
-            _clamp_member_vitals_to_current_attribute_snapshot(member_state);
-            var after_snapshot = _capture_practice_resource_snapshot(member_state);
-            if (!DictionariesEqual(before_snapshot, after_snapshot))
-                changed_member_ids.Add(member_id);
+            var state = GetMemberState(new StringName(id))?.progression?.PracticeState;
+            if (state != null) start = System.Math.Max(start, System.Math.Max(state.Mp.LastSettledWorldStep, state.Aura.LastSettledWorldStep));
         }
-        return new DailyPracticeGrowthResult(
-            changed_member_ids.Count > 0,
-            days_elapsed,
-            changed_member_ids
-        );
+        AdvancePracticeAndNaturalProgression(start, checked(start + days_elapsed * WorldTimeSystem.StepsPerDay));
+        return new DailyPracticeGrowthResult(true, days_elapsed,
+            _party_state.member_states.GetSortedIdStrings().ConvertAll(id => new StringName(id)));
     }
 
     private bool _learn_skill_internal(
@@ -1422,7 +1399,8 @@ public sealed partial class CharacterManagementModule
 
         options ??= new LearnSkillOptionsData();
         var practice_service = _build_practice_growth_service();
-        var practice_status = practice_service.GetSkillLearnedStatusTyped(skill_id, progression);
+        var practice_status = ValidatePracticeLearning(member_state, skill_id,
+            practice_service.GetSkillLearnedStatusTyped(skill_id, progression));
         var progression_service = BuildProgressionService(progression);
         if (practice_status.IsPracticeSkill)
         {
@@ -1452,10 +1430,20 @@ public sealed partial class CharacterManagementModule
         if (!progression_service.LearnSkill(skill_id))
             return false;
         if (practice_status.IsPracticeSkill)
-            practice_service.InjectFirstUnlockStartingValues(
-                member_state,
-                practice_status.TrackType
-            );
+        {
+            bool firstPool = practice_service.InjectFirstUnlockStartingValues(member_state, practice_status.TrackType);
+            if (firstPool)
+            {
+                var resource = practice_status.TrackType == (StringName)"meditation"
+                    ? PracticeGrowthResource.Mp : PracticeGrowthResource.Aura;
+                StringName attribute = PracticeGrowthService.ResourceAttribute(resource);
+                int seed = System.Math.Min(GetPermanentPracticeAttributes(member_id).GetValue(attribute),
+                    GetMemberAttributeSnapshot(member_id).GetValue(attribute));
+                if (resource == PracticeGrowthResource.Mp) member_state.SetCurrentMp(seed);
+                else member_state.SetCurrentAura(seed);
+            }
+            _clamp_member_vitals_to_current_attribute_snapshot(member_state);
+        }
         var achievement_ids = RecordAchievementEvent(member_id, "skill_learned", 1, skill_id);
         delta?.AppendUnlockedAchievementIds(achievement_ids);
         PromotionAvailabilityRevision++;
@@ -2391,24 +2379,12 @@ public sealed partial class CharacterManagementModule
     {
         var service = new PracticeGrowthService();
         service.Setup(_skill_definition_index, _profession_def_index);
+        service.Configure(_practice_definitions, _progression_identity_catalog);
         return service;
     }
 
     internal void ClampMemberVitalsToCurrentAttributes(StringName memberId) =>
         _clamp_member_vitals_to_current_attribute_snapshot(GetMemberState(memberId));
-
-    private GDictionary _capture_practice_resource_snapshot(PartyMemberState member_state)
-    {
-        var progression = member_state?.progression as UnitProgress;
-        var base_attrs = progression?.unit_base_attributes;
-        return new GDictionary
-        {
-            ["current_mp"] = member_state?.current_mp ?? 0,
-            ["current_aura"] = member_state?.current_aura ?? 0,
-            ["mp_max"] = base_attrs?.GetAttributeValue(AttributeService.ToStringName(AttributeIdKind.MpMax)) ?? 0,
-            ["aura_max"] = base_attrs?.GetAttributeValue(AttributeService.ToStringName(AttributeIdKind.AuraMax)) ?? 0,
-        };
-    }
 
     private void _clamp_member_vitals_to_current_attribute_snapshot(PartyMemberState member_state)
     {

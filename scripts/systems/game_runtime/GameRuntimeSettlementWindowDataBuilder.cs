@@ -157,6 +157,8 @@ internal sealed class GameRuntimeSettlementWindowDataBuilder
                 )
             );
         }
+        entries.Add(_owner.BuildPracticeFocusServiceEntry(settlement, PracticeGrowthResource.Mp));
+        entries.Add(_owner.BuildPracticeFocusServiceEntry(settlement, PracticeGrowthResource.Aura));
         return entries;
     }
 
@@ -321,7 +323,7 @@ internal sealed class GameRuntimeSettlementWindowDataBuilder
             bool canAffordRest =
                 typedPartyState != null && typedPartyState.CanAfford(GameRuntimeSettlementCommandHandler.REST_FULL_COST);
             return new SettlementServiceMetadata(
-                $"{GameRuntimeSettlementCommandHandler.REST_FULL_COST} 金",
+                $"{GameRuntimeSettlementCommandHandler.REST_FULL_COST} 金 · 5 世界步",
                 canAffordRest,
                 canAffordRest ? "" : "金币不足"
             );
@@ -444,6 +446,20 @@ internal sealed class GameRuntimeSettlementWindowDataBuilder
                 }
             );
         }
+        foreach (var practice in new[]
+            {
+                (GameRuntimeSettlementCommandHandler.PracticeMpActionId, "冥想潜修", "meditation"),
+                (GameRuntimeSettlementCommandHandler.PracticeAuraActionId, "斗气潜修", "cultivation"),
+            })
+            entries.Add(new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["action_id"] = practice.Item1,
+                ["facility_name"] = "安全据点潜修",
+                ["npc_name"] = practice.Item2,
+                ["service_type"] = "training",
+                ["interaction_script_id"] = "service_practice_focus",
+                ["track"] = practice.Item3,
+            });
         return entries;
     }
 

@@ -60,7 +60,7 @@ internal static class StartingSkillEligibilityRules
             int availableAura = attributes?.GetValue("aura_max") ?? 0;
             if (costs.ApCost > Mathf.Max(availableActionPoints, 0))
                 return false;
-            if (costs.MpCost > TrueRandomStartingManaPoolRoller.MaximumManaPool)
+            if (costs.MpCost > RandomStartingSkillResourceSupportService.StandardMpSeed)
                 return false;
             if (costs.StaminaCost > Mathf.Max(availableStamina, 0))
                 return false;

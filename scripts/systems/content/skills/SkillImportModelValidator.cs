@@ -147,6 +147,8 @@ internal sealed class SkillImportModelValidator
         AppendDynamicMaxLevelValidationErrors(errors, skillId, skill);
         if (skill.MasteryCurve.Any(value => value <= 0))
             errors.Add($"Skill {skillId} has a non-positive mastery threshold.");
+        if (skill.MasteryUnitScale != 1 && skill.MasteryUnitScale != 2)
+            errors.Add($"Skill {skillId} mastery_unit_scale must be 1 or 2.");
 
         if (skill.SkillTypeKind == SkillTypeKind.Unknown)
             errors.Add($"Skill {skillId} uses unsupported skill_type {skill.SkillType}.");

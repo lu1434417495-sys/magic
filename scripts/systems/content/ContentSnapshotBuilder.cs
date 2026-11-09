@@ -178,6 +178,10 @@ internal sealed class ContentSnapshotBuilder
         );
         ThrowIfInvalid(validationErrors);
 
+        var practice = new PracticeContentRegistry();
+        practice.Rebuild(skillDefinitions, progression.GetIdentityCatalogTyped());
+        ThrowIfInvalid(practice.GetValidationErrors());
+
         return new ContentSnapshot(
             epoch,
             skillDefinitions,
@@ -213,7 +217,8 @@ internal sealed class ContentSnapshotBuilder
             progression.GetOriginDefsTyped(),
             progression.GetRacialGrowthProfileDefsTyped(),
             recruitment.GetDefinitionsTyped(),
-            startingBoons.GetDefinitionsTyped()
+            startingBoons.GetDefinitionsTyped(),
+            practice.GetDefinition()
         );
     }
 

@@ -1,6 +1,6 @@
 using System;
 
-/// <summary>Writes earned maturity and annual age progress; projections never grant progress.</summary>
+/// <summary>Writes earned maturity and annual racial growth; projections never grant progress.</summary>
 internal static class RacialGrowthService
 {
     internal static bool CanGrant(PartyMemberState member, ProgressionIdentityCatalogData catalog,
@@ -34,17 +34,9 @@ internal static class RacialGrowthService
         int years = (worldStep - member.racial_growth_year_boundary_world_step) / WorldTimeSystem.StepsPerYear;
         if (years == 0)
             return false;
-        var age = RacialGrowthRules.ResolveAgeProfile(catalog, member.race_id, member.subrace_id);
-        if (age == null)
-            return false;
-        int nextAge = checked(member.age_years + years);
-        int nextBiologicalAge = checked(member.biological_age_years + years);
         Grant(member, catalog, member.racial_growth_profile_id, years);
         member.SetRacialGrowth(member.racial_growth_profile_id, member.racial_growth_points,
             member.racial_growth_year_boundary_world_step + years * WorldTimeSystem.StepsPerYear);
-        member.SetAgeProjection(nextAge, nextBiologicalAge, member.astral_memory_years, member.birth_at_world_step);
-        var stage = RacialGrowthRules.ResolveNaturalAgeStage(age, nextBiologicalAge);
-        member.SetAgeStageProjection(age.ProfileId, stage, stage, "", "");
         return true;
     }
 }

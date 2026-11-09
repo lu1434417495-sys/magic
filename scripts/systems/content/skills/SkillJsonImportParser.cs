@@ -896,7 +896,7 @@ internal static partial class SkillJsonImportParser
             root,
             new[]
             {
-                "icon_id", "dynamic_max_level_stat_id", "mastery_curve",
+                "icon_id", "dynamic_max_level_stat_id", "mastery_curve", "mastery_unit_scale",
                 "learn_requirements", "unlock_mode", "knowledge_requirements",
                 "skill_level_requirements", "attribute_requirements",
                 "achievement_requirements", "upgrade_source_skill_ids",

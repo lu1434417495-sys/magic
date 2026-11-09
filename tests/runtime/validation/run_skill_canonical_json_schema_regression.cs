@@ -188,6 +188,28 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
         testedCount += AssertExplicitResets(resetCombat, combatCases, "combat profile");
         testedCount += AssertExplicitResets(resetEffect, effectCases, "combat effect");
         _test.Eq(testedCount, 39, "reviewed top-level nonzero/true default inventory should stay at 39");
+
+        _test.False(omittedRoot.TryGetProperty("mastery_unit_scale", out _),
+            "Omitted mastery units use the ordinary scale without expanding canonical JSON.");
+        JsonElement defaultMasteryScale = ParseWriteAndNavigate(
+            "mastery_unit_scale_default",
+            "{\"skill_id\":\"mastery_unit_scale_default\",\"display_name\":\"Scale\",\"mastery_unit_scale\":1}",
+            Array.Empty<string>()
+        );
+        _test.False(defaultMasteryScale.TryGetProperty("mastery_unit_scale", out _),
+            "Explicit ordinary mastery scale canonicalizes to the omitted default.");
+
+        JsonElement explicitMasteryScale = ParseWriteAndNavigate(
+            "mastery_unit_scale_explicit_2",
+            "{\"skill_id\":\"mastery_unit_scale_explicit_2\",\"display_name\":\"Scale\",\"mastery_unit_scale\":2}",
+            Array.Empty<string>()
+        );
+        _test.True(
+            explicitMasteryScale.TryGetProperty("mastery_unit_scale", out JsonElement masteryScaleValue),
+            "explicit mastery_unit_scale 2 should remain in canonical JSON"
+        );
+        if (explicitMasteryScale.TryGetProperty("mastery_unit_scale", out masteryScaleValue))
+            _test.Eq(masteryScaleValue.GetInt32(), 2, "explicit mastery_unit_scale should round-trip as 2");
     }
 
     private void AssertOmittedDefaults(
@@ -243,7 +265,7 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
         AssertWireInventory(
             SkillCanonicalJsonSchema.EntrySchema,
             typeof(SkillJsonDto),
-            32,
+            33,
             "skill root"
         );
         AssertWireInventory(

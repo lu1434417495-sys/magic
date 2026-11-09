@@ -34,18 +34,19 @@
       "description": "最基础的冥想修炼法，用于感知、容纳并逐步增长法力。",
       "skill_type": "passive",
       "max_level": 5,
-      "learn_source": "player",
+      "learn_source": "book",
       "tags": [
         "meditation"
       ],
       "non_core_max_level": 5,
       "mastery_curve": [
-        100,
-        250,
-        550,
-        1000,
-        1600
+        200,
+        500,
+        1100,
+        2000,
+        3200
       ],
+      "mastery_unit_scale": 2,
       "mastery_sources": [
         "training"
       ],

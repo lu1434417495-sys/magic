@@ -6,6 +6,31 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public partial class PartyManagementWindow
 {
+    private string BuildPracticeDetailsText(StringName memberId)
+    {
+        PartyManagementMemberView view = GetMemberView(memberId);
+        var lines = new List<string> { "修炼：" };
+        void Append(string label, PracticeTrackSnapshot practice)
+        {
+            if (practice == null)
+            {
+                lines.Add($"{label}：尚未学习功法。");
+                return;
+            }
+            lines.Add($"{label}：{practice.DisplayName} · {practice.Level} 级");
+            lines.Add($"  已练成容量 {practice.Capacity}；增长骤降容量 {practice.Threshold}");
+            lines.Add($"  当前资源 {practice.Current} / {practice.EffectiveMaximum}；日回复能力 {practice.DailyRecovery:0.###############}");
+            lines.Add($"  每日训练投入 {practice.DailyWork:0.###############}；起始增长效率 {PracticeGrowthRules.Efficiency(practice.Capacity, practice.Threshold):0.####%}");
+            lines.Add(practice.MasteryRequired > 0
+                ? $"  熟练度 {practice.Mastery:0.##} / {practice.MasteryRequired:0.##}"
+                : "  功法已满级，仍可继续扩充容量。");
+            lines.Add($"  共享潜修下次可用世界步：{practice.NextFocusStep}；安全据点可选择一轨潜修 3 步。");
+        }
+        Append("冥想", view?.MpPractice);
+        Append("斗气", view?.AuraPractice);
+        return string.Join("\n", lines);
+    }
+
     private IReadOnlyDictionary<StringName, StartingBoonDefinition> _startingBoonDefinitions =
         new Dictionary<StringName, StartingBoonDefinition>();
 

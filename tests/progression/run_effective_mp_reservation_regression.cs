@@ -176,33 +176,48 @@ public partial class run_effective_mp_reservation_regression : LifecycleTestScen
 
     private void TestDailyPracticeGrowthClampsToEffectiveMp()
     {
-        SkillDefinition meditationSkill = MakePracticeSkill("contingency_meditation");
-        PartyState partyState = BuildPartyState(
-            ChargedSetup("daily_practice_charge", 12),
-            currentMp: 25
-        );
-        PartyMemberState member = partyState.GetMemberState("hero");
-        LearnSkillProgress(member.progression, meditationSkill.SkillId, 1);
-        using CharacterManagementModule manager = BuildManager(partyState, meditationSkill);
-
-        manager.ApplyDailyPracticeGrowthTyped(1);
-
+        var content = GameSessionTestFactory.GetProcessSnapshot();
+        using var creation = new GDictionary
+        {
+            ["display_name"] = "Hero", ["race_id"] = "human", ["subrace_id"] = "common_human",
+            ["origin_id"] = "human_freeman", ["versatility_pick"] = "strength",
+            ["age_years"] = 18, ["biological_age_years"] = 18, ["astral_memory_years"] = 0,
+            ["birth_at_world_step"] = 0, ["age_profile_id"] = "human_age_profile",
+            ["natural_age_stage_id"] = "young_adult", ["effective_age_stage_id"] = "young_adult",
+            ["effective_age_stage_source_type"] = "", ["effective_age_stage_source_id"] = "",
+            ["strength"] = 10, ["agility"] = 10, ["constitution"] = 10,
+            ["perception"] = 10, ["intelligence"] = 10, ["willpower"] = 10,
+            ["action_threshold"] = 30, ["reroll_count"] = 0,
+        };
+        var member = CharacterCreationService.CreateMemberFromCharacterCreationPayloadForIdentityCatalog(
+            "hero", creation, content.IdentityCatalog, creationWorldStep: 0);
+        _test.True(member != null, "Practice reservation fixture creates a production human identity.");
+        if (member == null) return;
+        member.progression.unit_base_attributes.SetAttributeValue("mp_max", 30);
+        member.progression.UnlockCombatResource("mp");
+        LearnSkillProgress(member.progression, "basic_meditation", 0);
+        member.SetCurrentMp(25);
+        member = member.WithContingencySetupsForMutation(new[] { ChargedSetup("daily_practice_charge", 12) });
+        var partyState = new PartyState { leader_member_id = "hero", main_character_member_id = "hero",
+            active_member_ids = new StringNameList { "hero" } };
+        partyState.SetMemberState(member);
+        using var manager = new CharacterManagementModule();
+        manager.setup(partyState, content.Skills, content.Professions, content.Achievements,
+            content.Items, content.Quests, content.Traits, null, content.IdentityCatalog);
+        manager.ConfigurePractice(content.Practice);
+        manager.AdvancePracticeAndNaturalProgression(0, 1);
         AttributeSnapshot snapshot = manager.GetMemberAttributeSnapshot("hero");
-        _test.Eq(
-            snapshot.GetValue("mp_max_unreserved"),
-            31,
-            "Daily meditation should still grow raw mp_max before reservation."
-        );
-        _test.Eq(
-            snapshot.GetValue("mp_max"),
-            19,
-            "Daily meditation should project effective mp_max after reservation."
-        );
-        _test.Eq(
-            partyState.GetMemberState("hero").current_mp,
-            19,
-            "Daily meditation recovery should clamp current MP to effective mp_max."
-        );
+        _test.Eq(snapshot.GetValue("mp_max_unreserved"), 30, "A fraction of a point does not force a whole-point gain.");
+        _test.True(member.progression.PracticeState.Mp.InvestedWork > 0, "The fractional practice work is retained.");
+        _test.Eq(snapshot.GetValue("mp_max"), 18, "Reservation still reduces available MP.");
+        _test.Eq(member.current_mp, 18, "Practice recovery clamps current MP to the available maximum.");
+        var track = member.progression.PracticeState.Mp;
+        track.InvestedWork = PracticeGrowthRules.Price(30, track.PricingThreshold) - 1;
+        manager.AdvancePracticeAndNaturalProgression(1, 2);
+        snapshot = manager.GetMemberAttributeSnapshot("hero");
+        _test.Eq(snapshot.GetValue("mp_max_unreserved"), 31, "Enough accumulated work increases base capacity by one.");
+        _test.Eq(snapshot.GetValue("mp_max"), 19, "The new effective maximum still subtracts the reservation.");
+        _test.True(member.current_mp <= 19, "Recovery never exceeds the current reserved maximum.");
     }
 
     private void TestBattleWritebackUsesCurrentEffectiveMpAfterSetupStateChanges()
@@ -323,16 +338,6 @@ public partial class run_effective_mp_reservation_regression : LifecycleTestScen
     {
         context.reserved_mp_max = reservedMpMax;
     }
-
-    private static SkillDefinition MakePracticeSkill(StringName skillId) =>
-        TestSkillDefinitionProjection.BuildSkill(
-            skillId,
-            displayName: skillId.ToString(),
-            maxLevel: 5,
-            masteryCurve: new[] { 10, 20, 30, 40, 50 },
-            practiceTier: "basic",
-            tags: new[] { PracticeGrowthService.ToStringName(PracticeTrackKind.Meditation) }
-        );
 
     private static void LearnSkillProgress(
         UnitProgress progression,

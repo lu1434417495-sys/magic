@@ -96,6 +96,8 @@ public static class IdentityPayloadValidator
         ProgressionIdentityCatalogData content
     )
     {
+        if (member.age_year_boundary_world_step < 0)
+            errors.Add($"member {label} age_year_boundary_world_step must be nonnegative");
         AgeProfileDefinition ageProfile = RacialGrowthRules.ResolveAgeProfile(
             content,
             member.race_id,

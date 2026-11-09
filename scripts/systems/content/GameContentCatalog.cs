@@ -43,6 +43,8 @@ public sealed class GameContentCatalog
     private IReadOnlyDictionary<StringName, BattleSimProfileDefinition> _battleSimProfiles;
     private IBattleSpecialProfileView _battleSpecialProfileView;
     private GameplayConfigurationDefinition _gameplayConfiguration;
+    private PracticeCatalogDefinition _practice;
+    internal PracticeCatalogDefinition GetPracticeDefinitionsTyped() => _practice;
 
     public GameContentCatalog()
     {
@@ -80,6 +82,7 @@ public sealed class GameContentCatalog
         _achievementDefs = snapshot.Achievements;
         _questDefs = snapshot.Quests;
         _startingBoonDefinitions = snapshot.StartingBoons;
+        _practice = snapshot.Practice;
         _recruitmentCandidates = snapshot.RecruitmentCandidates;
         _equipmentAbilityContentRevision = checked((int)snapshot.Epoch);
         _equipmentAbilityPacks = snapshot.EquipmentAbilityPacks;
@@ -127,6 +130,7 @@ public sealed class GameContentCatalog
         _battleSimProfiles = EmptyTyped<BattleSimProfileDefinition>();
         _battleSpecialProfileView = BattleSpecialProfileRuntimeView.Empty;
         _gameplayConfiguration = null;
+        _practice = null;
     }
 
     /// <summary>catalog 绑定版本号；每次 snapshot bind 或 <see cref="ClearSessionBinding"/>

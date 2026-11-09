@@ -13,6 +13,9 @@ using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 public sealed class GameRuntimeSettlementCommandHandler : IDisposable
 {
     internal const int REST_FULL_COST = 50;
+    internal const string PracticeMpActionId = "practice_focus_meditation";
+    internal const string PracticeAuraActionId = "practice_focus_cultivation";
+    private const string PracticeFocusInteractionId = "service_practice_focus";
     internal const int INTEL_NETWORK_COST = 50;
     internal const int STAGECOACH_COST_PER_STEP = 10;
     private const int VILLAGE_RUMOR_RANGE = 5;
@@ -399,6 +402,9 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             return RuntimeCommandError("据点动作 ID 不能为空。");
         }
+        if (TryGetPracticeResource(request.ActionId.ToString(), out _)
+            && SettlementActionRequest.IsEmpty(request.MemberId))
+            return RuntimeCommandError("请选择一名潜修成员。");
         return ExecuteValidatedSettlementAction(
             request.SettlementId.ToString(),
             request.ActionId.ToString(),
@@ -589,11 +595,18 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         SettlementCommandRollbackSnapshot rollbackSnapshot = CaptureRollbackSnapshot(
             BuildSettlementActionRollbackScope(interactionScriptId)
         );
-        SettlementServiceResult serviceResult = ExecuteSettlementActionTyped(
-            settlement_id,
-            action_id,
-            payload
-        );
+        SettlementServiceResult serviceResult;
+        try
+        {
+            serviceResult = ExecuteSettlementActionTyped(settlement_id, action_id, payload);
+        }
+        catch
+        {
+            if (interactionScriptId == PracticeFocusInteractionId || interactionScriptId == "service_rest_full")
+                RestoreRollbackSnapshotForFailure(rollbackSnapshot,
+                    BuildSettlementActionRollbackScope(interactionScriptId));
+            throw;
+        }
         string message = serviceResult?.Message ?? "交互已完成。";
         SetSettlementFeedbackText(message);
         bool actionSucceeded = serviceResult?.Success ?? false;
@@ -938,6 +951,14 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             return SettlementServiceEntryResolution.Missing();
         }
+        if (TryGetPracticeResource(action_id, out PracticeGrowthResource practiceResource))
+        {
+            using GDictionary service = BuildPracticeFocusServiceData(action_id, practiceResource);
+            string reason = GetPracticeFocusDisabledReason(settlement, "", practiceResource);
+            var metadata = new SettlementServiceMetadata("3 世界步 · 无金币费用", reason.Length == 0, reason);
+            SettlementServiceMetadataProjection.ApplyToServiceData(service, metadata);
+            return SettlementServiceEntryResolution.FromServiceData(service, metadata);
+        }
         GArray serviceOptions = ReadArray(settlement, "available_services");
         if (serviceOptions.Count == 0)
         {
@@ -1052,6 +1073,8 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             return BuildSettlementServiceResultTyped(false, "未找到据点数据。");
         }
         string interactionScriptId = ReadString(payload, "interaction_script_id");
+        if (interactionScriptId == PracticeFocusInteractionId)
+            return ExecutePracticeFocusTyped(settlement, action_id, payload);
         if (interactionScriptId == "service_mind_read")
         {
             var read = Port.ReadNpcMind(ReadString(payload, "member_id"), ReadString(payload, "facility_template_id"),
@@ -1359,6 +1382,103 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         return "据点服务";
     }
 
+    internal static bool TryGetPracticeResource(string actionId, out PracticeGrowthResource resource)
+    {
+        resource = PracticeGrowthResource.Mp;
+        if (actionId == PracticeMpActionId) return true;
+        if (actionId != PracticeAuraActionId) return false;
+        resource = PracticeGrowthResource.Aura;
+        return true;
+    }
+
+    private static GDictionary BuildPracticeFocusServiceData(string actionId, PracticeGrowthResource resource) =>
+        new()
+        {
+            ["action_id"] = actionId,
+            ["facility_id"] = "practice",
+            ["facility_name"] = "安全据点潜修",
+            ["npc_name"] = resource == PracticeGrowthResource.Mp ? "冥想潜修" : "斗气潜修",
+            ["service_type"] = "training",
+            ["interaction_script_id"] = PracticeFocusInteractionId,
+            ["summary_text"] = "选择一名成员的一条修炼轨道，潜修 3 步；两轨共享 15 步间隔。额外投入与回复按开始时的状态结算，不收取金币。",
+        };
+
+    internal SettlementServiceEntryData BuildPracticeFocusServiceEntry(GDictionary settlement,
+        PracticeGrowthResource resource)
+    {
+        string actionId = resource == PracticeGrowthResource.Mp ? PracticeMpActionId : PracticeAuraActionId;
+        var availability = new List<KeyValuePair<StringName, SettlementMemberAvailabilityData>>();
+        foreach (SettlementMemberOptionData option in _windowDataBuilder.BuildMemberOptionData())
+        {
+            string memberReason = GetPracticeFocusDisabledReason(settlement, option.MemberId, resource);
+            availability.Add(new(option.MemberId, new(memberReason.Length == 0, memberReason)));
+        }
+        string reason = GetPracticeFocusDisabledReason(settlement, "", resource);
+        return new SettlementServiceEntryData(actionId, "practice", "安全据点潜修", "",
+            resource == PracticeGrowthResource.Mp ? "冥想潜修" : "斗气潜修", "training",
+            PracticeFocusInteractionId, "3 世界步 · 无金币费用", reason.Length == 0 ? "可潜修" : reason,
+            "选择成员后开始潜修。潜修追加一天训练投入、一天回复及 120 原始熟练度；不赠送容量或回满，两轨共享 15 步间隔。",
+            reason.Length == 0, reason, SettlementPanelKind.None, availability);
+    }
+
+    private string GetPracticeFocusDisabledReason(GDictionary settlement, StringName memberId,
+        PracticeGrowthResource resource)
+    {
+        if (IsBattleActive()) return "战斗中不能潜修。";
+        if (GetActiveModalKind() != RuntimeModalKind.Settlement)
+            return "请先打开当前据点服务。";
+        if (GetActiveSettlementId() != ReadString(settlement, "settlement_id"))
+            return "只能在当前打开的据点潜修。";
+        if (!IsSettlementVisibleToPlayer(settlement)) return "当前据点不在视野中。";
+        PartyState party = GetPartyState();
+        if (party == null) return "当前不存在队伍数据。";
+        if (party.GetNextPendingCharacterReward() != null || party.HasPendingBattleLoot)
+            return "请先完成待领取的奖励或战利品。";
+        Vector2I origin = ReadVector2I(settlement, "origin");
+        Vector2I size = ReadVector2I(settlement, "footprint_size", Vector2I.One);
+        SettlementEntryRuntimeSnapshot entry = Port.CaptureSettlementEntrySnapshot();
+        Vector2I coord = entry.IsActive ? entry.TargetCoord : Port.GetPlayerCoord();
+        if (coord.X < origin.X || coord.Y < origin.Y
+            || (long)coord.X >= (long)origin.X + Math.Max(size.X, 1)
+            || (long)coord.Y >= (long)origin.Y + Math.Max(size.Y, 1))
+            return "请先到达这个安全据点，再开始潜修。";
+        if (GetWorldStep() > int.MaxValue - WorldTimeSystem.StepsPerDay)
+            return "世界时间已无法记录本次潜修及其间隔。";
+        if (SettlementActionRequest.IsEmpty(memberId)) return "";
+        PartyMemberState member = party.GetMemberState(memberId);
+        if (member == null || member.IsDead()) return "请选择一名存活的队伍成员。";
+        if (!party.active_member_ids.Contains(memberId) && !party.reserve_member_ids.Contains(memberId))
+            return "该成员不在当前队伍中。";
+        PracticeTrackSnapshot snapshot = Port.GetPracticeSnapshot(memberId, resource);
+        if (snapshot == null) return resource == PracticeGrowthResource.Mp ? "尚未学习冥想功法。" : "尚未学习斗气功法。";
+        if (GetWorldStep() < snapshot.NextFocusStep)
+            return $"两轨共享潜修间隔，尚需 {snapshot.NextFocusStep - GetWorldStep()} 世界步。";
+        return "";
+    }
+
+    private SettlementServiceResult ExecutePracticeFocusTyped(GDictionary settlement,
+        string actionId, GDictionary payload)
+    {
+        if (!TryGetPracticeResource(actionId, out PracticeGrowthResource resource))
+            return BuildSettlementServiceResultTyped(false, "请选择一条有效的修炼轨道。");
+        StringName memberId = ReadString(payload, "member_id");
+        if (SettlementActionRequest.IsEmpty(memberId))
+            return BuildSettlementServiceResultTyped(false, "请选择一名潜修成员。");
+        string reason = GetPracticeFocusDisabledReason(settlement, memberId, resource);
+        if (reason.Length != 0) return BuildSettlementServiceResultTyped(false, reason);
+        if (!Port.TryStartPracticeFocus(new Dictionary<StringName, PracticeGrowthResource>
+            { [memberId] = resource }, out reason))
+            return BuildSettlementServiceResultTyped(false, reason);
+        AdvanceWorldTimeBySteps(3);
+        return new SettlementServiceResult
+        {
+            Success = true,
+            Message = $"{GetMemberDisplayName(memberId)}完成了 3 世界步的{(resource == PracticeGrowthResource.Mp ? "冥想" : "斗气")}潜修。额外训练、回复及熟练度已结算；未收取金币。",
+            PersistPartyState = true,
+            PersistWorldData = true,
+        };
+    }
+
     private SettlementServiceResult ExecuteRestBasicTyped(
         GDictionary settlement,
         string action_id,
@@ -1411,10 +1531,13 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             return BuildSettlementServiceResultTyped(false, "当前不存在队伍数据。");
         }
+        if (GetWorldStep() > int.MaxValue - 5)
+            return BuildSettlementServiceResultTyped(false, "世界时间已无法推进本次旅店整备。");
         if (!partyState.SpendGold(REST_FULL_COST))
         {
             return BuildSettlementServiceResultTyped(false, "金币不足，无法在旅店整备。");
         }
+        AdvanceWorldTimeBySteps(5);
         foreach (StringName restingId in partyState.active_member_ids)
         {
             PartyMemberState resting = partyState.GetMemberState(restingId);
@@ -1422,17 +1545,16 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
                 resting.progression.PersistentHpMaxPenalty = 0;
         }
         GDictionary memberEffects = RestorePartyResources(1.0f, true);
-        AdvanceWorldTimeBySteps(1);
         var summaryLines = new List<string>();
         foreach (object memberIdValue in memberEffects.Keys)
         {
             string memberId = memberIdValue.ToString();
             GDictionary effect = ReadDictionary(memberEffects, memberId);
-            summaryLines.Add($"{GetMemberDisplayName(new StringName(memberId))} HP+{ReadInt(effect, "hp_restored")} MP+{ReadInt(effect, "mp_restored")}");
+            summaryLines.Add($"{GetMemberDisplayName(new StringName(memberId))} HP+{ReadInt(effect, "hp_restored")} MP+{ReadInt(effect, "mp_restored")} 斗气+{ReadInt(effect, "aura_restored")}");
         }
         return BuildSettlementServiceResultTyped(
             true,
-            $"{ReadString(settlement, "display_name", "据点")} 的旅店让全队完成整备，花费 {REST_FULL_COST} 金。{(summaryLines.Count != 0 ? string.Join("；", summaryLines) : "状态恢复如初。")}",
+            $"{ReadString(settlement, "display_name", "据点")} 的旅店让全队完成整备，经过 5 世界步，花费 {REST_FULL_COST} 金。{(summaryLines.Count != 0 ? string.Join("；", summaryLines) : "状态恢复如初。")}",
             ExtractPendingCharacterRewards(
                 action_id,
                 payload,
@@ -1454,7 +1576,8 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             {
                 ["hp_restored"] = _build_member_effect_value_map(memberEffects, "hp_restored"),
                 ["mp_restored"] = _build_member_effect_value_map(memberEffects, "mp_restored"),
-                ["world_step_advanced"] = 1,
+                ["aura_restored"] = _build_member_effect_value_map(memberEffects, "aura_restored"),
+                ["world_step_advanced"] = 5,
             }
         );
     }
@@ -1600,10 +1723,13 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
                     : Math.Max(memberState.current_hp, 1);
             int mpMax =
                 attributeSnapshot != null
-                    ? attributeSnapshot.GetValue(new StringName("mp_max"))
+                    ? attributeSnapshot.GetValue(AttributeService.MP_MAX)
                     : Math.Max(memberState.current_mp, 0);
+            int auraMax = attributeSnapshot != null
+                ? attributeSnapshot.GetValue(AttributeService.AURA_MAX) : Math.Max(memberState.current_aura, 0);
             int oldHp = memberState.current_hp;
             int oldMp = memberState.current_mp;
+            int oldAura = memberState.current_aura;
             double recoveryMultiplier = 1.0;
             if (
                 attributeSnapshot != null
@@ -1620,10 +1746,14 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             int mpRestoreAmount = restore_full ? mpMax - oldMp : 0;
             mpRestoreAmount = (int)Math.Ceiling(Math.Max(mpRestoreAmount, 0) * recoveryMultiplier);
             memberState.SetCurrentMp(Math.Min(oldMp + mpRestoreAmount, mpMax));
+            int auraRestoreAmount = restore_full ? auraMax - oldAura : 0;
+            auraRestoreAmount = (int)Math.Ceiling(Math.Max(auraRestoreAmount, 0) * recoveryMultiplier);
+            memberState.SetCurrentAura(Math.Min(oldAura + auraRestoreAmount, auraMax));
             effects[memberId.ToString()] = new GDictionary
             {
                 ["hp_restored"] = Math.Max(memberState.current_hp - oldHp, 0),
                 ["mp_restored"] = Math.Max(memberState.current_mp - oldMp, 0),
+                ["aura_restored"] = Math.Max(memberState.current_aura - oldAura, 0),
             };
         }
         return effects;
@@ -1793,6 +1923,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         RuntimeTransaction scope = new RuntimeTransaction().MarkPartyChanged();
         if (
             interactionScriptId == "service_rest_full"
+            || interactionScriptId == PracticeFocusInteractionId
             || interactionScriptId == "service_village_rumor"
             || interactionScriptId == "service_intel_network"
         )

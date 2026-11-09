@@ -52,7 +52,8 @@ internal static class SkillDefinitionProjector
             source.LevelDescriptionConfigs,
             ProjectCombat(source.CombatProfile, source.SkillId),
             ProjectContingency(source.ContingencyAutomationProfile),
-            ProjectRuntimeBehavior(source.RuntimeBehavior)
+            ProjectRuntimeBehavior(source.RuntimeBehavior),
+            source.MasteryUnitScale
         );
     }
 

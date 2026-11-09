@@ -33,6 +33,9 @@ internal sealed partial class SkillJsonDto
     [JsonPropertyName("dynamic_max_level_base")] public int DynamicMaxLevelBase { get; init; }
     [JsonPropertyName("dynamic_max_level_per_stat")] public int DynamicMaxLevelPerStat { get; init; }
     [JsonPropertyName("mastery_curve")] public IReadOnlyList<int> MasteryCurve { get => _masteryCurve ?? Array.Empty<int>(); init => _masteryCurve = value; }
+    [JsonPropertyName("mastery_unit_scale")]
+    [ContentJsonSchemaDisallowExplicitNull]
+    public int? MasteryUnitScale { get; init; }
     [JsonPropertyName("learn_requirements")] public IReadOnlyList<string> LearnRequirements { get => _learnRequirements ?? Array.Empty<string>(); init => _learnRequirements = value; }
     [JsonPropertyName("unlock_mode")]
     [ContentJsonSchemaStableStringValues(typeof(SkillUnlockModeSchemaValues))]

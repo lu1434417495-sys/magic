@@ -35916,6 +35916,9 @@
             "type": "string"
           }
         },
+        "mastery_unit_scale": {
+          "type": "integer"
+        },
         "max_level": {
           "type": "integer"
         },
@@ -36130,6 +36133,9 @@
             "type": "string"
           }
         },
+        "mastery_unit_scale": {
+          "type": "integer"
+        },
         "max_level": {
           "type": "integer"
         },
@@ -36334,6 +36340,9 @@
           "items": {
             "type": "string"
           }
+        },
+        "mastery_unit_scale": {
+          "type": "integer"
         },
         "max_level": {
           "type": "integer"

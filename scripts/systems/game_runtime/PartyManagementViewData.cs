@@ -12,6 +12,7 @@ internal interface IPartyManagementViewQuery
     BattleEffectiveTraitProjection BuildEffectiveTraitProjectionForEquipmentView(StringName memberId, EquipmentState equipmentView);
     GearSetEvaluationSnapshot EvaluateGearSets(StringName memberId, EquipmentState equipmentStateOverride = null);
     GDictionary GetIdentitySummaryForMember(StringName memberId);
+    PracticeTrackSnapshot GetPracticeSnapshot(StringName memberId, PracticeGrowthResource resource);
 }
 
 internal sealed record PartyManagementMemberView(
@@ -20,7 +21,9 @@ internal sealed record PartyManagementMemberView(
     IReadOnlyList<BattleEffectiveTraitInstanceReadView> EffectiveTraits,
     GearSetEvaluationSnapshot GearSets,
     GDictionary IdentitySummary,
-    int PromotionOfferCount
+    int PromotionOfferCount,
+    PracticeTrackSnapshot MpPractice = null,
+    PracticeTrackSnapshot AuraPractice = null
 );
 
 // Contains detached member facts and derived display values, never the party's save graph.
@@ -53,7 +56,9 @@ internal static class PartyManagementViewBuilder
                     .GetInstancesReadView() ?? Array.Empty<BattleEffectiveTraitInstanceReadView>(),
                 query?.EvaluateGearSets(memberId, member.equipment_state),
                 query?.GetIdentitySummaryForMember(memberId)?.Duplicate(true) ?? new GDictionary(),
-                query?.GetPromotionOfferCount(memberId) ?? 0
+                query?.GetPromotionOfferCount(memberId) ?? 0,
+                query?.GetPracticeSnapshot(memberId, PracticeGrowthResource.Mp),
+                query?.GetPracticeSnapshot(memberId, PracticeGrowthResource.Aura)
             );
         }
         return new PartyManagementViewData(

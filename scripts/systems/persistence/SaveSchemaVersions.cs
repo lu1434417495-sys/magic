@@ -1,5 +1,7 @@
 internal static class SaveSchemaVersions
 {
+    // 33: 修炼定点投入、逐步游标、潜修快照与显式熟练单位；旧档严格拒绝。
+    // 32: 每个人物严格保存独立自然年龄年度游标；旧档不回填、不迁移。
     // 31: 角色 progression v3 严格保存仪式 HP 上限余痕；旧档不回填、不迁移。
     // 30: 队伍状态新增严格 pending_battle_loot 战后待领取批次；旧存档有意拒绝，不提供迁移。
     // 29: 人物状态新增严格 starting_boon 开局奇遇回执；旧存档有意拒绝，不提供迁移。
@@ -12,6 +14,6 @@ internal static class SaveSchemaVersions
     // 22: 人物状态新增 origin_id；旧存档有意拒绝，不提供兼容读取或迁移。
     // 21: 晋升历史明确记录唯一成长技能；移除活跃触发、重复锁定和待选缓存。
     //     旧存档有意拒绝，不提供兼容读取或迁移。
-    internal const int SaveVersion = 31;
+    internal const int SaveVersion = 33;
     internal const int SaveIndexVersion = 5;
 }

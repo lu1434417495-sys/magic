@@ -310,6 +310,8 @@ public partial class run_character_management_practice_regression : LifecycleTes
             member_id = memberId,
             display_name = memberId,
         };
+        // Replacement cases target the intermediate tier; meet its character-level gate.
+        member.progression.character_level = 5;
         party.SetMemberState(member);
         party.active_member_ids.Add(member.member_id);
         return party;

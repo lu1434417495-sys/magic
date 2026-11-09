@@ -325,6 +325,7 @@ public sealed partial class GameRuntimeFacade
         );
         _character_management.ConfigureStartingBoonDefinitions(
             _content_catalog.GetStartingBoonDefinitionsTyped());
+        _character_management.ConfigurePractice(_content_catalog.GetPracticeDefinitionsTyped());
         SetupPartyWarehouseService(
             _party_warehouse_service,
             _party_state,
@@ -1951,19 +1952,11 @@ public sealed partial class GameRuntimeFacade
             // Growth only changed anchor growth_stage (positions unchanged), so skip
             // the O(all markers) coord-lookup rebuild.
             _world_map_data_context.SyncActiveWorldPayloadFromTypedState(rebuildLookups: false);
-        int daysElapsed = advanceResult.days_elapsed;
-        if (advanceResult.changed && _character_management != null
-            && _character_management.AdvanceRacialGrowthToWorldStep(advanceResult.new_step))
-            _party_state = _character_management.GetPartyState();
-        if (daysElapsed > 0 && _character_management != null)
+        if (advanceResult.changed && _character_management != null)
         {
-            var practiceGrowthResult = _character_management.ApplyDailyPracticeGrowthTyped(
-                daysElapsed
-            );
-            if (practiceGrowthResult.Applied)
-            {
-                _party_state = _character_management.GetPartyState();
-            }
+            _character_management.AdvancePracticeAndNaturalProgression(
+                advanceResult.old_step, advanceResult.new_step);
+            _party_state = _character_management.GetPartyState();
         }
     }
 

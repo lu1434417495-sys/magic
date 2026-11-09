@@ -85,7 +85,8 @@ public sealed class SkillDefinition
         IReadOnlyDictionary<int, SkillDescriptionVariables> levelDescriptionConfigs,
         CombatSkillDefinition combatProfile,
         ContingencyAutomationDefinition contingencyAutomationProfile = null,
-        SkillRuntimeBehaviorKind runtimeBehaviorKind = SkillRuntimeBehaviorKind.None
+        SkillRuntimeBehaviorKind runtimeBehaviorKind = SkillRuntimeBehaviorKind.None,
+        int masteryUnitScale = 1
     )
     {
         SkillId = skillId;
@@ -99,6 +100,7 @@ public sealed class SkillDefinition
         DynamicMaxLevelBase = dynamicMaxLevelBase;
         DynamicMaxLevelPerStat = dynamicMaxLevelPerStat;
         MasteryCurve = SkillDefinitionCollectionFreeze.List(masteryCurve);
+        MasteryUnitScale = masteryUnitScale;
         Tags = SkillDefinitionCollectionFreeze.List(tags);
         LearnSource = learnSource;
         LearnRequirements = SkillDefinitionCollectionFreeze.List(learnRequirements);
@@ -145,6 +147,8 @@ public sealed class SkillDefinition
     public int DynamicMaxLevelBase { get; }
     public int DynamicMaxLevelPerStat { get; }
     public IReadOnlyList<int> MasteryCurve { get; }
+    public int MasteryUnitScale { get; }
+    public decimal MasteryPoints(int units) => (decimal)units / MasteryUnitScale;
     public IReadOnlyList<StringName> Tags { get; }
     public StringName LearnSource { get; }
     public IReadOnlyList<StringName> LearnRequirements { get; }
@@ -209,7 +213,8 @@ public sealed class SkillDefinition
             LevelDescriptionConfigs,
             combatProfile,
             ContingencyAutomationProfile,
-            RuntimeBehaviorKind
+            RuntimeBehaviorKind,
+            MasteryUnitScale
         );
 
     internal static SkillPracticeTierKind ToPracticeTier(StringName value) =>

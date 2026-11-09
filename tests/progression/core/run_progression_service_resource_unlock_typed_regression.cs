@@ -13,12 +13,12 @@ public partial class run_progression_service_resource_unlock_typed_regression : 
 
     private void Run()
     {
-        TestLearnedSkillsUnlockCombatResources();
+        TestResourceUnlocksAreExplicit();
 
         RequestTestExit(_test.Finish("Progression service resource unlock typed regression"));
     }
 
-    private void TestLearnedSkillsUnlockCombatResources()
+    private void TestResourceUnlocksAreExplicit()
     {
         UnitProgress progress = new() { unit_id = "hero", display_name = "Hero" };
         SkillDefinition mpSkill = MakeCombatResourceSkill("test_mp_spell", 3, 0);
@@ -53,9 +53,9 @@ public partial class run_progression_service_resource_unlock_typed_regression : 
         );
 
         _test.True(service.LearnSkill(mpSkill.SkillId), "测试耗蓝技能应能学习。");
-        _test.True(
+        _test.False(
             progress.HasCombatResourceUnlocked(CombatResourceIds.ToStringName(CombatResourceIdKind.Mp)),
-            "学习耗蓝技能后应正式解锁 MP 资源。"
+            "普通耗蓝技能学习不得自动解锁 MP 资源。"
         );
         _test.False(
             progress.HasCombatResourceUnlocked(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura)),
@@ -63,9 +63,18 @@ public partial class run_progression_service_resource_unlock_typed_regression : 
         );
 
         _test.True(service.LearnSkill(auraSkill.SkillId), "测试耗斗气技能应能学习。");
-        _test.True(
+        _test.False(
             progress.HasCombatResourceUnlocked(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura)),
-            "学习耗斗气技能后应正式解锁斗气资源。"
+            "普通耗斗气技能学习不得自动解锁斗气资源。"
+        );
+
+        _test.True(
+            progress.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Mp)),
+            "MP 资源应可由明确的 progression grant 解锁。"
+        );
+        _test.True(
+            progress.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura)),
+            "斗气资源应可由明确的 progression grant 解锁。"
         );
 
         UnitProgress restoredProgress = UnitProgress.FromDictionary(progress.ToDictionary());

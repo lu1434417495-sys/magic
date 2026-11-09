@@ -110,6 +110,10 @@
         {
           "interaction_script_id": "service_basic_supply", "shop_id": "village_basic_supply", "title": "临时补给", "refresh_interval_steps": 12, "max_random_items": 2, "unique_equipment_offer_chance_percent": 5, "default_price_basis_points": 10000,
           "guaranteed_items": [
+            { "item_id": "skill_book_basic_meditation", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_meditation_single_flame", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_basic_cultivation", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_cultivation_quick_breath", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
             { "item_id": "healing_herb", "min_quantity": 2, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
             { "item_id": "travel_ration", "min_quantity": 2, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 }
           ],
@@ -123,6 +127,10 @@
         {
           "interaction_script_id": "service_local_trade", "shop_id": "town_local_trade", "title": "镇集交易", "refresh_interval_steps": 10, "max_random_items": 4, "unique_equipment_offer_chance_percent": 5, "default_price_basis_points": 10000,
           "guaranteed_items": [
+            { "item_id": "skill_book_meditation_deep_reservoir", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_meditation_clear_stream", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_cultivation_tempered_breath", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_cultivation_flowing_breath", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
             { "item_id": "healing_herb", "min_quantity": 3, "max_quantity": 6, "weight": 0, "price_basis_points": 9500 },
             { "item_id": "bandage_roll", "min_quantity": 2, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
             { "item_id": "travel_ration", "min_quantity": 2, "max_quantity": 5, "weight": 0, "price_basis_points": 9500 },
@@ -143,6 +151,10 @@
         {
           "interaction_script_id": "service_city_market", "shop_id": "city_market", "title": "城市市场", "refresh_interval_steps": 8, "max_random_items": 4, "unique_equipment_offer_chance_percent": 5, "default_price_basis_points": 10000,
           "guaranteed_items": [
+            { "item_id": "skill_book_meditation_ordered_mind", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_meditation_returning_tide", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_cultivation_inner_furnace", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
+            { "item_id": "skill_book_cultivation_returning_breath", "min_quantity": 4, "max_quantity": 4, "weight": 0, "price_basis_points": 10000 },
             { "item_id": "bronze_sword", "min_quantity": 1, "max_quantity": 1, "weight": 0, "price_basis_points": 9500 },
             { "item_id": "militia_axe", "min_quantity": 1, "max_quantity": 1, "weight": 0, "price_basis_points": 10000 },
             { "item_id": "watchman_mace", "min_quantity": 1, "max_quantity": 1, "weight": 0, "price_basis_points": 10000 },

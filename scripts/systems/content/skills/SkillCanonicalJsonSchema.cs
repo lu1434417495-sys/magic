@@ -275,6 +275,10 @@ internal static partial class SkillCanonicalJsonSchema
                 "mastery_curve", static value => value.MasteryCurve,
                 ContentCanonicalJsonValue.Int32
             ),
+            ContentCanonicalJsonProperty<SkillImportModel>.Optional(
+                "mastery_unit_scale", static value => value.MasteryUnitScale, 1,
+                ContentCanonicalJsonValue.Int32
+            ),
             OptionalList<SkillImportModel, SkillImportIdentifier>(
                 "learn_requirements", static value => value.LearnRequirements, Identifier
             ),

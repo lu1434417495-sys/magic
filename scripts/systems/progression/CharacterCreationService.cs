@@ -38,6 +38,7 @@ public sealed class CharacterCreationService
         "racial_growth_profile_id",
         "racial_growth_points",
         "racial_growth_year_boundary_world_step",
+        "age_year_boundary_world_step",
     };
 
     public static int CalculateInitialHpMax(
@@ -276,6 +277,12 @@ public sealed class CharacterCreationService
     {
         if (member == null || catalog == null || creationWorldStep < 0)
             return false;
+        member.SetAgeYearBoundary(creationWorldStep);
+        if (member.progression != null)
+        {
+            member.progression.PracticeState.Mp.LastSettledWorldStep = creationWorldStep;
+            member.progression.PracticeState.Aura.LastSettledWorldStep = creationWorldStep;
+        }
         RacialGrowthProfileDefinition profile = RacialGrowthRules.ResolveGrowthProfile(
             catalog,
             member.race_id,

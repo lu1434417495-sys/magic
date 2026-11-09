@@ -232,7 +232,11 @@ public sealed partial class ProgressionService
             return false;
         }
 
-        skillProgress.total_mastery_earned += amount;
+        // Authored half-point costs keep integer state; source rewards remain whole points.
+        if (skillDefinition.PracticeTier != "" && skillProgress.skill_level >= effectiveMaxLevel)
+            return false;
+        amount = checked(amount * skillDefinition.MasteryUnitScale);
+        skillProgress.total_mastery_earned = checked(skillProgress.total_mastery_earned + amount);
         if (sourceType == "training")
             skillProgress.mastery_from_training += amount;
         else if (sourceType == "battle")
@@ -280,6 +284,8 @@ public sealed partial class ProgressionService
 
         if (enabled)
         {
+            if (GetSkillDefinition(skillId)?.PracticeTier != "")
+                return false;
             skillProgress.is_core = true;
             _unit_progress.SetSkillProgress(skillProgress);
             RefreshRuntimeState();
@@ -1226,24 +1232,7 @@ public sealed partial class ProgressionService
             else if (practiceTrack == PracticeTrackCultivation)
                 _unit_progress.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura));
 
-            UnlockCombatResourcesForSkill(skillDefinition, Mathf.Max(skillProgress.skill_level, 1));
         }
-    }
-
-    private void UnlockCombatResourcesForSkill(SkillDefinition skillDefinition, int skillLevel)
-    {
-        if (_unit_progress == null || skillDefinition?.CombatProfile == null)
-            return;
-
-        CombatSkillResourceCosts costs = BattleTargetSlotCostRules.Resolve(
-            skillDefinition.CombatProfile,
-            skillLevel,
-            1
-        );
-        if (costs.MpCost > 0)
-            _unit_progress.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Mp));
-        if (costs.AuraCost > 0)
-            _unit_progress.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura));
     }
 
     private UnitBaseAttributes GetUnitBaseAttributesSnapshotTyped()

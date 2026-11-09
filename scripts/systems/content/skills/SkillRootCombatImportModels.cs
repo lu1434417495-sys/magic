@@ -288,7 +288,8 @@ internal sealed partial class SkillImportModel
         SkillImportProgressionTier practiceTier,
         IEnumerable<AttributeModifierImportModel> attributeModifiers,
         ContingencyAutomationImportModel? contingencyAutomationProfile,
-        SkillRuntimeBehaviorImportKind runtimeBehavior = SkillRuntimeBehaviorImportKind.None
+        SkillRuntimeBehaviorImportKind runtimeBehavior = SkillRuntimeBehaviorImportKind.None,
+        int masteryUnitScale = 1
     )
     {
         ArgumentNullException.ThrowIfNull(displayName);
@@ -321,6 +322,7 @@ internal sealed partial class SkillImportModel
         DynamicMaxLevelBase = dynamicMaxLevelBase;
         DynamicMaxLevelPerStat = dynamicMaxLevelPerStat;
         MasteryCurve = SkillImportCollections.Freeze(masteryCurve);
+        MasteryUnitScale = masteryUnitScale;
         LearnRequirements = SkillImportCollections.Freeze(learnRequirements);
         UnlockMode = unlockMode;
         KnowledgeRequirements = SkillImportCollections.Freeze(knowledgeRequirements);
@@ -360,6 +362,7 @@ internal sealed partial class SkillImportModel
     internal int DynamicMaxLevelBase { get; }
     internal int DynamicMaxLevelPerStat { get; }
     internal IReadOnlyList<int> MasteryCurve { get; }
+    internal int MasteryUnitScale { get; }
     internal IReadOnlyList<SkillImportIdentifier> LearnRequirements { get; }
     internal SkillImportUnlockMode UnlockMode { get; }
     internal IReadOnlyList<SkillImportIdentifier> KnowledgeRequirements { get; }

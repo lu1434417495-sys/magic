@@ -505,15 +505,24 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
     private async Task TestCrossDayRestCommitsOnceAndRollsBackAsOneTransaction()
     {
         PartyState partyState = BuildPartyState(12, 200);
-        PartyMemberState initialHero = partyState.GetMemberState("hero");
-        initialHero.progression.SetSkillProgress(
-            new UnitSkillProgress
-            {
-                skill_id = "basic_meditation",
-                is_learned = true,
-                skill_level = 1,
-            }
-        );
+        ContentSnapshot practiceContent = GameSessionTestFactory.GetProcessSnapshot();
+        using (var creation = new GDictionary
+        {
+            ["display_name"] = "Hero", ["race_id"] = "human", ["subrace_id"] = "common_human",
+            ["origin_id"] = "human_freeman", ["versatility_pick"] = "strength",
+            ["age_years"] = 18, ["biological_age_years"] = 18, ["astral_memory_years"] = 0,
+            ["birth_at_world_step"] = 0, ["age_profile_id"] = "human_age_profile",
+            ["natural_age_stage_id"] = "young_adult", ["effective_age_stage_id"] = "young_adult",
+            ["effective_age_stage_source_type"] = "", ["effective_age_stage_source_id"] = "",
+            ["strength"] = 10, ["agility"] = 10, ["constitution"] = 10, ["perception"] = 10,
+            ["intelligence"] = 10, ["willpower"] = 10, ["action_threshold"] = 30, ["reroll_count"] = 0,
+        })
+        {
+            PartyMemberState hero = CharacterCreationService.CreateMemberFromCharacterCreationPayloadForIdentityCatalog(
+                "hero", creation, practiceContent.IdentityCatalog)
+                ?? throw new InvalidOperationException("Cross-day rest requires a valid formal human identity.");
+            partyState.SetMemberState(hero);
+        }
         RuntimeFixture fixture = await BuildRuntimeFixture(
             "cross_day_rest_atomicity",
             partyState,
@@ -529,6 +538,13 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
         );
         try
         {
+            fixture.Runtime._character_management.setup(fixture.Runtime.GetPartyState(), practiceContent.Skills,
+                practiceContent.Professions, practiceContent.Achievements, practiceContent.Items, practiceContent.Quests,
+                true, practiceContent.Traits, fixture.GameSession.AllocateEquipmentInstanceId,
+                practiceContent.IdentityCatalog, practiceContent.GearSets);
+            fixture.Runtime._character_management.ConfigurePractice(practiceContent.Practice);
+            _test.True(fixture.Runtime._character_management.LearnSkillTyped("hero", "basic_meditation"),
+                "跨日整备前置：通过正式学习取得基础冥想和首次种子。");
             fixture.Runtime._world_map_data_context.SetWorldStep(14);
             int baselineCommitError = fixture.Runtime.FlushCanonicalRuntimeState(
                 "test.cross_day_rest.baseline"
@@ -546,6 +562,9 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
             int mpMaxBefore = heroBefore.progression.unit_base_attributes.GetAttributeValue(
                 "mp_max"
             );
+            var workBefore = heroBefore.progression.PracticeState.Mp.InvestedWork;
+            string partyBefore = PracticeSnapshotJson(fixture.Runtime.GetPartyState().BuildSaveSnapshotPlain());
+            string worldBefore = PracticeSnapshotJson(fixture.Runtime._world_map_data_context.GetRootWorldDataSnapshotPlain());
             int attemptsBeforeFailure = fixture.GameSession.persist_game_state_attempt_count;
             Dictionary<string, object> diskBefore = ReadActiveSavePayload(fixture.GameSession);
             _test.Eq(
@@ -587,6 +606,12 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
             Dictionary<string, object> diskAfterFailure = ReadActiveSavePayload(
                 fixture.GameSession
             );
+            _test.Eq(PracticeSnapshotJson(fixture.Runtime.GetPartyState().BuildSaveSnapshotPlain()), partyBefore,
+                "失败后完整party快照应还原，包括小数投入、熟练度、回复余数和时间游标。");
+            _test.Eq(PracticeSnapshotJson(fixture.Runtime._world_map_data_context.GetRootWorldDataSnapshotPlain()), worldBefore,
+                "失败后完整world快照应还原。");
+            _test.Eq(PracticeSnapshotJson(diskAfterFailure), PracticeSnapshotJson(diskBefore),
+                "失败后完整磁盘payload不得发生部分提交。");
             _test.Eq(
                 PayloadWorldStep(diskAfterFailure),
                 PayloadWorldStep(diskBefore),
@@ -611,13 +636,13 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
                 1,
                 "跨日整备成功路径只能提交一次完整 party + world 快照。"
             );
-            _test.Eq(fixture.Runtime.GetWorldStep(), 15, "成功后 world step 应推进到 15。");
+            _test.Eq(fixture.Runtime.GetWorldStep(), 19, "成功后旅店应从14推进5步到19。");
             _test.True(
                 fixture.Runtime
                     .GetPartyState()
                     .GetMemberState("hero")
-                    .progression.unit_base_attributes.GetAttributeValue("mp_max") > mpMaxBefore,
-                "成功跨日后每日修炼成长应生效。"
+                    .progression.PracticeState.Mp.InvestedWork > workBefore,
+                "成功后的5步应取得真实训练投入，小于1点的增长必须保留而非强制+1。"
             );
         }
         finally
@@ -625,6 +650,14 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
             fixture.GameSession.fail_payload_write = false;
             await DisposeFixture(fixture);
         }
+    }
+
+    private static string PracticeSnapshotJson(IReadOnlyDictionary<string, object> snapshot)
+    {
+        using GodotProjectionLease<GDictionary> lease = RuntimePlainPayload.ProjectDictionaryLease(
+            snapshot, "SettlementPracticeRollbackSnapshot", LifetimeDomain.Request,
+            "SettlementPracticeRollbackSnapshot");
+        return Json.Stringify(lease.Value);
     }
 
     private async Task TestQuestAccessRejectsWrongWorldAndRemoteClaim()

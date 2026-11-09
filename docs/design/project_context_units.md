@@ -456,6 +456,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/player/progression/PartyMemberState.cs`
   - `scripts/player/progression/Contingency*State.cs`
   - `scripts/player/progression/ContingencyContractRules.cs`
+  - `scripts/player/progression/CharacterPracticeState.cs`
   - `scripts/player/progression/TraitInstanceState.cs`
   - `scripts/player/progression/TraitInstanceCollection.cs`
   - `scripts/player/progression/AttributeSnapshot.cs`
@@ -497,6 +498,10 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/systems/progression/QuestFailureRequest.cs`
   - `scripts/systems/progression/FaithService.cs`
   - `scripts/systems/progression/PracticeGrowthService.cs`
+  - `scripts/systems/progression/PracticeGrowthService.Settlement.cs`
+  - `scripts/systems/progression/PracticeGrowthRules.cs`
+  - `scripts/systems/progression/CharacterManagementModule.Practice.cs`
+  - `scripts/systems/progression/NaturalAgeProgressionService.cs`
   - `scripts/systems/game_runtime/GameRuntimeFacade.cs`
   - `scripts/systems/world/WorldTimeSystem.cs`
   - `scripts/systems/attributes/AttributeSourceContext.cs`
@@ -510,8 +515,9 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `docs/design/world/world_weather_and_ability_checks.md`
   - `docs/design/progression/equipment_sets.md`
 - 负责：角色管理门面、奖励归并、成就/任务推进、身份与成长桥接。
+- 修炼资源链：CU-13 的 `PracticeContentRegistry` 发布不可变方法/身份系数；CU-11 的 `CharacterPracticeState` 保存投入和潜修事实。世界步进经角色模块按步先结修炼、再结年龄/G，潜修使用开始快照并由据点事务提交；永久自身输入与真实可用池均复用 CU-14 属性投影。细节与验证入口见 `docs/design/progression/practice_growth.md`。
 - 出身读集：CU-13 的 `OriginDefinition` / `OriginContentRegistry` 经 `ProgressionIdentityCatalogData.OriginDefs` 接入 CU-01 建卡、CU-11 `PartyMemberState`、本单元属性与 trait 聚合。出身 trait 使用 `Identity` 来源；熟练度收益倍率在角色奖励授予入口消费有效 trait，随后调用 CU-14 成长规则。字段与当前人类内容见 `docs/design/progression/human_origins.md`。
-- 种族成长读集与入口：CU-13 的 `RacialGrowthContentRegistry` 发布成长 profile 至身份目录；`RacialGrowthRules` 统一解析 race 默认与 subrace 覆盖，并把 CU-11 已保存成长度投影为 CU-14 独立属性来源。`RacialGrowthService` 由 `GameRuntimeFacade` 的世界步进调用，沿既有年度游标为有 profile 的成员每 5400 步增加 1 点 G 并推进实际／生理年龄；`CharacterManagementModule` 负责角色侧投影与 capped 写回。任务 `racial_growth` 奖励经既有 claim／pending／保存链按 profile target 入账，不新增任务 JSON；没有新增寿终或长期休养入口。见 `docs/design/progression/elf_initial_identity.md` 与即将补充的 `half_giant_initial_identity.md`。
+- 自然年龄与种族成长入口：`GameRuntimeFacade` 的世界步进经 `CharacterManagementModule.AdvanceNaturalProgressionToWorldStep` 分别调用 `NaturalAgeProgressionService` 与 `RacialGrowthService`。所有有年龄 profile 的成员沿独立年龄年度游标每 5400 步增加一年实际／生理年龄；只有有成长 profile 的成员沿成长年度游标增加 1 点 G。CU-13 的 `RacialGrowthContentRegistry` 发布成长 profile，`RacialGrowthRules` 统一解析 race 默认与 subrace 覆盖，并把 CU-11 已保存成长度投影为 CU-14 独立属性来源。角色模块刷新自然／有效年龄阶段及属性投影、按有效上限裁剪当前资源；G 达上限不停止年龄推进。任务 `racial_growth` 奖励沿既有 claim／pending／保存链入账，不重置年龄游标。没有新增寿终或长期休养入口。年度状态与存档边界见 `docs/design/progression/character_module.md`。
 - 边界：`QuestProgressService` 是 accept/progress/complete/claim/fail 的业务编排 owner；失败输入使用 typed `QuestFailureRequest`，失败重启只消费内容 definition 投影出的 `CanRestartAfterFailure`，不复用成功后的 `is_repeatable`。`PartyContingencySetupService` 是世界侧 contingency setup save/charge/clear/status mutation owner；setup 模板来自 `data/configs/json/contingency_templates/*.json`，由 `ContingencyTemplateContentRegistry` 导入 immutable Definition，充能材料与预留 MP 公式的单一出处是 `ContingencyContentRules`。充能事务中的合法失败（材料不足、写入失败、后置条件不成立）回滚后返回 typed 失败结果；事务体内抛出的异常只可能是代码缺陷，回滚后记录 `progression.contingency.charge_transaction_failed` 并原样上抛，不得压成失败错误码。`CharacterBattleWritebackService` 拥有战斗结束后 consumed setup 与战后 HP/MP/death/装备回收/roster 移除的写回。`CharacterManagementModule` 经 `ProgressionServiceFactory` 构建 transient `ProgressionService` 图，是门面而非规则宿主。`CharacterTraitService.BuildEffectiveTraits(...)` 在显式 battle-local equipment override 上重新评估套装阈值，并以 `GearSetThreshold` source 和稳定 threshold key 合入有效 trait；`CharacterManagementModule` 同步把激活阈值属性并入角色属性快照，不缓存另一份套装状态。
 - 单场任务目标边界：`defeat_enemy_in_single_battle` 只消费带非空 encounter id 的单场 `defeat_enemy` 聚合事件；本场 delta 未达到正式 target 时不写部分进度，达到时一次写满。普通 `defeat_enemy` 继续跨事件累计。
 - 适合：奖励入账、任务推进、成就记录、跨系统成长接线。
@@ -531,6 +537,9 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/player/progression/equipment_abilities/*.cs`
   - `scripts/player/progression/gear_sets/*.cs`
   - `scripts/systems/content/traits/*.cs`
+  - `scripts/systems/content/practice/*.cs`
+  - `scripts/player/progression/definitions/PracticeCatalogDefinition.cs`
+  - `data/configs/json/practice/*.json`
   - `scripts/systems/content/equipment_abilities/*.cs`
   - `scripts/systems/content/gear_sets/*.cs`
   - `scripts/systems/content/generation/*.cs`

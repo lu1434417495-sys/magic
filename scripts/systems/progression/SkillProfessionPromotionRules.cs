@@ -8,5 +8,6 @@ internal static class SkillProfessionPromotionRules
         SkillDefinition skillDefinition
     ) =>
         skillDefinition != null
-        && !skillDefinition.HasTag(WeaponTrainingTag);
+        && !skillDefinition.HasTag(WeaponTrainingTag)
+        && skillDefinition.PracticeTier == "";
 }

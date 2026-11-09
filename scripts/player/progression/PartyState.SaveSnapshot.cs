@@ -95,6 +95,7 @@ public partial class PartyState
             ("racial_growth_profile_id", member.racial_growth_profile_id.ToString()),
             ("racial_growth_points", member.racial_growth_points),
             ("racial_growth_year_boundary_world_step", member.racial_growth_year_boundary_world_step),
+            ("age_year_boundary_world_step", member.age_year_boundary_world_step),
             ("age_years", member.age_years),
             ("birth_at_world_step", member.birth_at_world_step),
             ("age_profile_id", member.age_profile_id.ToString()),
@@ -173,6 +174,7 @@ public partial class PartyState
             ("display_name", progress.display_name),
             ("character_level", progress.character_level),
             ("persistent_hp_max_penalty", progress.PersistentHpMaxPenalty),
+            ("practice_state", progress.PracticeState.BuildPlainSnapshot()),
             (
                 "unit_base_attributes",
                 progress.unit_base_attributes != null

@@ -424,7 +424,7 @@ public partial class GameSession
             }
 
             var randomStartingSkillSupport = new RandomStartingSkillResourceSupportService(
-                GetRandomStartSkillDefinitions(), submission.ManaRoller(memberState.member_id)
+                GetRandomStartSkillDefinitions()
             );
             randomStartingSkillSupport.ApplyManaSupport(
                 memberState,

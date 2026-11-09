@@ -23,6 +23,7 @@ public partial class PartyMemberState
         "racial_growth_profile_id",
         "racial_growth_points",
         "racial_growth_year_boundary_world_step",
+        "age_year_boundary_world_step",
         "age_years",
         "birth_at_world_step",
         "age_profile_id",
@@ -70,6 +71,7 @@ public partial class PartyMemberState
     public StringName racial_growth_profile_id { get; internal set; } = "";
     public int racial_growth_points { get; internal set; }
     public int racial_growth_year_boundary_world_step { get; internal set; }
+    public int age_year_boundary_world_step { get; internal set; }
     public int age_years { get; internal set; } = 24;
     public int birth_at_world_step { get; internal set; }
     public StringName age_profile_id { get; internal set; } = "human_age_profile";
@@ -171,6 +173,7 @@ public partial class PartyMemberState
             racial_growth_profile_id = racial_growth_profile_id,
             racial_growth_points = racial_growth_points,
             racial_growth_year_boundary_world_step = racial_growth_year_boundary_world_step,
+            age_year_boundary_world_step = age_year_boundary_world_step,
             age_years = age_years,
             birth_at_world_step = birth_at_world_step,
             age_profile_id = age_profile_id,
@@ -301,6 +304,14 @@ public partial class PartyMemberState
         racial_growth_profile_id = profileId;
         racial_growth_points = points;
         racial_growth_year_boundary_world_step = yearBoundaryWorldStep;
+        return true;
+    }
+
+    public bool SetAgeYearBoundary(int worldStep)
+    {
+        if (worldStep < 0)
+            return false;
+        age_year_boundary_world_step = worldStep;
         return true;
     }
 
@@ -445,6 +456,7 @@ public partial class PartyMemberState
             { "racial_growth_profile_id", (string)racial_growth_profile_id },
             { "racial_growth_points", racial_growth_points },
             { "racial_growth_year_boundary_world_step", racial_growth_year_boundary_world_step },
+            { "age_year_boundary_world_step", age_year_boundary_world_step },
             { "age_years", age_years },
             { "birth_at_world_step", birth_at_world_step },
             { "age_profile_id", (string)age_profile_id },
@@ -584,6 +596,8 @@ public partial class PartyMemberState
             return "racial_growth_year_boundary_world_step: expected a nonnegative int";
         if (growthProfileId == "" && (growthPoints != 0 || growthYearBoundary != 0))
             return "racial_growth_profile_id: required for nonempty growth state";
+        if (!TryGetStrictInt(data, "age_year_boundary_world_step", out int ageYearBoundary) || ageYearBoundary < 0)
+            return "age_year_boundary_world_step: expected a nonnegative int";
         if (!TryGetStrictInt(data, "age_years", out int ageYears))
             return "age_years: expected an int";
         if (ageYears < 0)
@@ -713,6 +727,7 @@ public partial class PartyMemberState
             racial_growth_profile_id = growthProfileId,
             racial_growth_points = growthPoints,
             racial_growth_year_boundary_world_step = growthYearBoundary,
+            age_year_boundary_world_step = ageYearBoundary,
             age_years = ageYears,
             birth_at_world_step = birthAtWorldStep,
             age_profile_id = ageProfId,

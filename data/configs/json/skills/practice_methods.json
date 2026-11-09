@@ -1,0 +1,402 @@
+{
+  "entries": [
+    {
+      "skill_id": "meditation_single_flame",
+      "icon_id": "basic_meditation",
+      "display_name": "烛心冥想法",
+      "description": "低容量段积累较快，较早减速并触发断崖；较低阈值换取更高回复。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "meditation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        200,
+        500,
+        1100,
+        2000,
+        3200
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "basic",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "meditation_deep_reservoir",
+      "icon_id": "basic_meditation",
+      "display_name": "深池冥想法",
+      "description": "深池慢养：更晚进入衰减，但初期积累与回复较慢。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "meditation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        250,
+        625,
+        1375,
+        2500,
+        4000
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "intermediate",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "meditation_clear_stream",
+      "icon_id": "basic_meditation",
+      "display_name": "清流冥想法",
+      "description": "快成型、高回复：较低阈值换取同池与成熟池的日常周转。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "meditation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        250,
+        625,
+        1375,
+        2500,
+        4000
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "intermediate",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "meditation_ordered_mind",
+      "icon_id": "basic_meditation",
+      "display_name": "定序观想法",
+      "description": "容量与速度同步展开，回复保持基准。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "meditation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        300,
+        750,
+        1650,
+        3000,
+        4800
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "advanced",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "meditation_returning_tide",
+      "icon_id": "basic_meditation",
+      "display_name": "回潮观想法",
+      "description": "回复专精：长期远征周转强，永久容量积累慢。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "meditation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        300,
+        750,
+        1650,
+        3000,
+        4800
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "advanced",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "meditation_unified_mind",
+      "icon_id": "basic_meditation",
+      "display_name": "归一冥想法",
+      "description": "均衡终极路线：相对寰宇阈值较低、回复更高；保留稳定增长方向。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "meditation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6400
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "ultimate",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "meditation_boundless_vault",
+      "icon_id": "basic_meditation",
+      "display_name": "寰宇观想法",
+      "description": "极深储量：最高伪上限，承担更慢积累与回复。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "meditation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6400
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "ultimate",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "basic_cultivation",
+      "icon_id": "basic_meditation",
+      "display_name": "基础吐纳法",
+      "description": "建立斗气循环的均衡入门。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "cultivation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        200,
+        500,
+        1100,
+        2000,
+        3200
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "basic",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "cultivation_quick_breath",
+      "icon_id": "basic_meditation",
+      "display_name": "疾息吐纳法",
+      "description": "低容量段快练、较早触发断崖；较低阈值换取更高回复。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "cultivation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        200,
+        500,
+        1100,
+        2000,
+        3200
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "basic",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "cultivation_tempered_breath",
+      "icon_id": "basic_meditation",
+      "display_name": "锻息诀",
+      "description": "偏重永久容量训练，远征回复较弱。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "cultivation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        250,
+        625,
+        1375,
+        2500,
+        4000
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "intermediate",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "cultivation_flowing_breath",
+      "icon_id": "basic_meditation",
+      "display_name": "行气诀",
+      "description": "日常周转更好，容量训练较慢。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "cultivation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        250,
+        625,
+        1375,
+        2500,
+        4000
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "intermediate",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "cultivation_inner_furnace",
+      "icon_id": "basic_meditation",
+      "display_name": "内炉诀",
+      "description": "逐级展开储量潜力，回复不额外强化。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "cultivation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        300,
+        750,
+        1650,
+        3000,
+        4800
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "advanced",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "cultivation_returning_breath",
+      "icon_id": "basic_meditation",
+      "display_name": "回元诀",
+      "description": "恢复优先，容量与成长让出部分预算。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "cultivation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        300,
+        750,
+        1650,
+        3000,
+        4800
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "advanced",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "cultivation_unbroken_cycle",
+      "icon_id": "basic_meditation",
+      "display_name": "周天归元诀",
+      "description": "较强周转与稳定训练的终极路线。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "cultivation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6400
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "ultimate",
+      "template": "max_level_5"
+    },
+    {
+      "skill_id": "cultivation_mountain_sea",
+      "icon_id": "basic_meditation",
+      "display_name": "山海藏气诀",
+      "description": "深修储量：低容量时较慢，深度超限后增长更快；回复较低。",
+      "skill_type": "passive",
+      "max_level": 5,
+      "learn_source": "book",
+      "tags": [
+        "cultivation"
+      ],
+      "non_core_max_level": 5,
+      "mastery_curve": [
+        400,
+        1000,
+        2200,
+        4000,
+        6400
+      ],
+      "mastery_unit_scale": 2,
+      "mastery_sources": [
+        "training"
+      ],
+      "practice_tier": "ultimate",
+      "template": "max_level_5"
+    }
+  ],
+  "family": "practice_methods",
+  "templates": {
+    "max_level_5": {
+      "max_level": 5
+    }
+  },
+  "domain": "skills",
+  "schema": 1
+}

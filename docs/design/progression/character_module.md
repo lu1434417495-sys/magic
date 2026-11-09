@@ -34,6 +34,16 @@ PartyState v9 的 canonical schema 额外精确包含 `world_renown: int` 与 `c
 
 PartyMemberState 包含 member id、display name、identity（race/subrace/age/bloodline/faith 等）、base attributes、equipment state、UnitProgress、当前资源/状态摘要。`current_hp` 是生死状态的唯一权威字段：运行时的 `is_dead` 只由 `current_hp <= 0` 派生；存档仍输出 `is_dead` 作为冗余一致性校验，载入时严格拒绝二者矛盾的 payload，不做自动归一化。
 
+## 自然年龄与种族成长度年度推进（2026-10-28）
+
+世界步进通过 `CharacterManagementModule.AdvanceNaturalProgressionToWorldStep` 结算两条独立时间链：`NaturalAgeProgressionService` 为所有有年龄 profile 的角色增加实际年龄与生理年龄；`RacialGrowthService` 仅为有成长 profile 的角色增加 G。每年均为 `WorldTimeSystem.StepsPerYear = 5400` 步，个人周年从创建世界步起算。普通人类不再因缺少 G profile 而跳过老化。
+
+`PartyMemberState.age_year_boundary_world_step` 是独立年龄年度游标；建卡初始化、复制、canonical payload 与 plain save snapshot 均保留它。只有完整年被消费，余步保留；重复／较早的世界步不再发放年龄。G 奖励不改变年龄、星界记忆或年龄游标；G 达上限后仍继续老化。年龄推进不重发出生／晋升属性、不回满当前资源；角色模块刷新有效年龄阶段并保留既有阶段修正来源，再按实际属性上限裁剪资源。
+
+年龄游标从 SaveVersion 32 起严格保存；当前 SaveVersion 33 同时保存修炼游标、定点投入与潜修快照，不读取旧版本，不提供迁移。现有 `max_natural_age` 仍不是寿终执行入口。2026-10-29 的软阈值资源接入见[修炼资源闭环](practice_growth.md)；世界时间按步先结修炼、再推进年龄/G，新阶段不追溯到前面的时间。
+
+聚焦验证入口：`tests/progression/core/run_natural_age_progression_regression.cs`、`tests/progression/identity/run_age_identity_without_growth_regression.cs`、`tests/progression/core/run_racial_growth_acquisition_regression.cs`。
+
 ## UnitProgress 契约
 
 人类开局的六种出身由独立 `origin_id` 保存；属性、trait、出生资源及人类多才的熟练度倍率规则见 [人类出身与多才](human_origins.md)。
@@ -435,7 +445,7 @@ PendingCharacterReward 必须通过 `PartyState.BuildSaveSnapshotPlain()` 的 ca
 - `public static StringName ResolveTierName(int tierValue)`
 - `public StringName GetActivePracticeSkill(UnitProgress unitProgress, StringName trackType)`
 - `public bool ApplyReplacement(StringName newSkillId, UnitProgress unitProgress)`
-- `public void ApplyDailyGrowthToMember(PartyMemberState memberState, int daysElapsed)`
+- `PracticeGrowthRules`、`PracticeGrowthService.Settlement` 与 `CharacterManagementModule.AdvancePracticeAndNaturalProgression` 负责定点逐步修炼；旧的“单日整数收益 × 天数”入口已移除。
 - `public static string GetTrackDisplayName(StringName trackType)`
 - `public static string GetTierDisplayName(int tierValue)`
 

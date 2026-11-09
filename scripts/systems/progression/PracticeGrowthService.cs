@@ -8,7 +8,7 @@ internal enum PracticeTrackKind
     Cultivation,
 }
 
-public sealed class PracticeGrowthService
+public sealed partial class PracticeGrowthService
 {
     private static readonly StringName TrackMeditation = "meditation";
     private static readonly StringName TrackCultivation = "cultivation";
@@ -124,9 +124,14 @@ public sealed class PracticeGrowthService
 
         StringName existingSkillId = existingSkillIds.Count == 1 ? existingSkillIds[0] : "";
         if (existingSkillId == "")
-            return PracticeSkillLearnStatus.Practice(trackType, true, false, "");
+            return GetPracticeTier(skillId) == 0
+                ? PracticeSkillLearnStatus.Practice(trackType, true, false, "")
+                : PracticeSkillLearnStatus.Practice(trackType, false, false, "", "basic_practice_required");
         if (existingSkillId == skillId)
             return PracticeSkillLearnStatus.Practice(trackType, false, false, existingSkillId);
+        int requiredLevels = GetPracticeTier(skillId) - GetPracticeTier(existingSkillId);
+        if (requiredLevels > (unitProgress.GetSkillProgress(existingSkillId)?.skill_level ?? 0))
+            return PracticeSkillLearnStatus.Practice(trackType, false, false, existingSkillId, "insufficient_practice_depth");
         return PracticeSkillLearnStatus.Practice(trackType, false, true, existingSkillId);
     }
 
@@ -227,86 +232,21 @@ public sealed class PracticeGrowthService
             : result;
     }
 
-    public void InjectFirstUnlockStartingValues(
-        PartyMemberState memberState,
-        StringName trackType
-    )
+    public bool InjectFirstUnlockStartingValues(PartyMemberState memberState, StringName trackType)
     {
-        if (memberState?.progression == null)
-            return;
-
-        UnitProgress unitProgress = memberState.progression as UnitProgress;
-        if (unitProgress == null)
-            return;
-        UnitBaseAttributes baseAttrs = unitProgress.unit_base_attributes;
-        if (baseAttrs == null)
-            return;
-
-        StringName existingSkillId = GetActivePracticeSkill(unitProgress, trackType);
-        if (existingSkillId == "")
-            return;
-        if (GetSkillDefinition(existingSkillId) == null)
-            return;
-
-        int growth = CalculateDailyUpperLimitGrowth(unitProgress, existingSkillId, trackType);
-        if (ToTrackKind(trackType) == PracticeTrackKind.Meditation)
-        {
-            baseAttrs.SetAttributeValue(MpMaxAttr, growth);
-            memberState.SetCurrentMp(growth);
-        }
-        else if (ToTrackKind(trackType) == PracticeTrackKind.Cultivation)
-        {
-            baseAttrs.SetAttributeValue(AuraMaxAttr, growth);
-            memberState.SetCurrentAura(growth);
-        }
-    }
-
-    public void ApplyDailyGrowthToMember(PartyMemberState memberState, int daysElapsed)
-    {
-        if (memberState?.progression == null || daysElapsed <= 0)
-            return;
-
-        UnitProgress unitProgress = memberState.progression as UnitProgress;
-        if (unitProgress == null)
-            return;
-        UnitBaseAttributes baseAttrs = unitProgress.unit_base_attributes;
-        if (baseAttrs == null)
-            return;
-
-        foreach (StringName trackType in PracticeTracks)
-        {
-            StringName skillId = GetActivePracticeSkill(unitProgress, trackType);
-            if (skillId == "")
-                continue;
-
-            int singleDayGrowth = CalculateDailyUpperLimitGrowth(unitProgress, skillId, trackType);
-            int singleDayRecovery = CalculateDailyRecovery(unitProgress, skillId, trackType);
-
-            if (ToTrackKind(trackType) == PracticeTrackKind.Meditation)
-            {
-                int currentMax = baseAttrs.GetAttributeValue(MpMaxAttr);
-                baseAttrs.SetAttributeValue(
-                    MpMaxAttr,
-                    currentMax + singleDayGrowth * daysElapsed
-                );
-                memberState.SetCurrentMp(Mathf.Min(
-                    memberState.current_mp + singleDayRecovery * daysElapsed,
-                    baseAttrs.GetAttributeValue(MpMaxAttr)
-                ));
-            }
-            else if (ToTrackKind(trackType) == PracticeTrackKind.Cultivation)
-            {
-                int currentMax = baseAttrs.GetAttributeValue(AuraMaxAttr);
-                baseAttrs.SetAttributeValue(
-                    AuraMaxAttr,
-                    currentMax + singleDayGrowth * daysElapsed
-                );
-                memberState.SetCurrentAura(Mathf.Min(
-                    memberState.current_aura + singleDayRecovery * daysElapsed,
-                    baseAttrs.GetAttributeValue(AuraMaxAttr)
-                ));
-            }
-        }
+        if (memberState?.progression == null || GetActivePracticeSkill(memberState.progression, trackType) == "")
+            return false;
+        bool mp = ToTrackKind(trackType) == PracticeTrackKind.Meditation;
+        var state = mp ? memberState.progression.PracticeState.Mp : memberState.progression.PracticeState.Aura;
+        if (state.SeedGranted)
+            return false;
+        var attrs = memberState.progression.unit_base_attributes;
+        StringName attribute = mp ? MpMaxAttr : AuraMaxAttr;
+        int previous = attrs.GetAttributeValue(attribute);
+        int seed = mp ? 100 : 80;
+        attrs.SetAttributeValue(attribute, System.Math.Max(previous, seed));
+        state.SeedGranted = true;
+        return previous == 0;
     }
 
     public static string GetTrackDisplayName(StringName trackType)
@@ -414,71 +354,4 @@ public sealed class PracticeGrowthService
         }
     }
 
-    private int CalculateDailyUpperLimitGrowth(
-        UnitProgress unitProgress,
-        StringName skillId,
-        StringName trackType
-    )
-    {
-        UnitSkillProgress skillProgress = unitProgress?.GetSkillProgress(skillId);
-        if (skillProgress == null)
-            return 0;
-
-        UnitBaseAttributes baseAttrs = unitProgress.unit_base_attributes;
-        if (baseAttrs == null)
-            return 0;
-
-        int skillLevel = skillProgress.skill_level;
-        int professionBonus = GetProfessionWhitelistBonus(unitProgress, trackType);
-        int knowledgeBonus = GetKnowledgeWhitelistBonus(unitProgress, trackType);
-
-        if (ToTrackKind(trackType) == PracticeTrackKind.Meditation)
-        {
-            int intelligence = baseAttrs.GetAttributeValue(UnitBaseAttributes.ToStringName(UnitBaseAttributeKind.Intelligence));
-            int willpower = baseAttrs.GetAttributeValue(UnitBaseAttributes.ToStringName(UnitBaseAttributeKind.Willpower));
-            return skillLevel + (intelligence + willpower) / 4 + professionBonus + knowledgeBonus;
-        }
-        if (ToTrackKind(trackType) == PracticeTrackKind.Cultivation)
-        {
-            int strength = baseAttrs.GetAttributeValue(UnitBaseAttributes.ToStringName(UnitBaseAttributeKind.Strength));
-            int willpower = baseAttrs.GetAttributeValue(UnitBaseAttributes.ToStringName(UnitBaseAttributeKind.Willpower));
-            return skillLevel + (strength + willpower) / 4 + professionBonus + knowledgeBonus;
-        }
-        return 0;
-    }
-
-    private int CalculateDailyRecovery(
-        UnitProgress unitProgress,
-        StringName skillId,
-        StringName trackType
-    )
-    {
-        UnitSkillProgress skillProgress = unitProgress?.GetSkillProgress(skillId);
-        if (skillProgress == null)
-            return 0;
-
-        UnitBaseAttributes baseAttrs = unitProgress.unit_base_attributes;
-        if (baseAttrs == null)
-            return 0;
-
-        int skillLevel = skillProgress.skill_level;
-        int willpower = baseAttrs.GetAttributeValue(UnitBaseAttributes.ToStringName(UnitBaseAttributeKind.Willpower));
-        int professionBonus = GetProfessionWhitelistBonus(unitProgress, trackType);
-        int knowledgeBonus = GetKnowledgeWhitelistBonus(unitProgress, trackType);
-
-        return Mathf.Max(
-            skillLevel / 2 + willpower / 5 + professionBonus / 2 + knowledgeBonus / 2,
-            1
-        );
-    }
-
-    private static int GetProfessionWhitelistBonus(UnitProgress unitProgress, StringName trackType)
-    {
-        return 0;
-    }
-
-    private static int GetKnowledgeWhitelistBonus(UnitProgress unitProgress, StringName trackType)
-    {
-        return 0;
-    }
 }
