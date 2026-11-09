@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_rusted_gear",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_rusted_gear_emergency_plating",
+      "icon_id": "warrior_crisis_shield_protect",
+      "display_name": "应急装甲",
+      "description": "1 AP；自身获得 16 临时生命，持续 120 TU；每战两次，冷却 120 TU。",
+      "level_description_template": "{details}",
+      "level_description_configs": { "1": { "details": "自身获得 16 临时生命，持续 120 TU；每战两次。与已有临时生命取较高值，同额可延长期限，不相加。" } },
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "rusted_gear_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_rusted_gear_emergency_plating",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "effect_defs": [],
+        "cooldown_tu": 120
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_rusted_gear_life_support",
+      "icon_id": "warrior_combat_recovery_heal",
+      "display_name": "应急维生",
+      "description": "1 AP；自身恢复 4D8 HP；每世界日两次，冷却 60 TU。",
+      "level_description_template": "{details}",
+      "level_description_configs": { "1": { "details": "自身恢复 4D8 HP，每世界日最多两次。" } },
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "rusted_gear_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_rusted_gear_life_support",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 4,
+            "dice_sides": 8,
+            "effect_target_team_filter": "self"
+          }
+        ],
+        "cooldown_tu": 60
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_rusted_gear_raven_strike",
+      "icon_id": "warrior_shadow_dagger_throw",
+      "display_name": "乌鸦啄击",
+      "description": "1 AP；6 格内可见敌人承受 3D6 穿刺；敏捷 DC18 成功半伤，失败时 AC −1 持续 120 TU；每日三次，冷却 60 TU。",
+      "level_description_template": "{details}",
+      "level_description_configs": { "1": { "details": "攻击 6 格内可见敌人，造成 3D6 穿刺伤害。敏捷 DC18：成功伤害减半；失败则护甲 AC −1，持续 120 TU。伤害与削甲使用同一次豁免，每世界日最多三次。" } },
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "rusted_gear_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_rusted_gear_raven_strike",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "requires_los": true,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_pierce",
+            "dice_count": 3,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 18,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "save_failure_status_id": "armor_weakened",
+            "duration_tu": 120
+          }
+        ],
+        "cooldown_tu": 60
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_rusted_gear_prime",
+      "icon_id": "equipment_phoenix_rebirth_flame_charge",
+      "display_name": "手动装填",
+      "description": "1 AP；自身压力 +2（最多至 6），冷却 60 TU。",
+      "level_description_template": "{details}",
+      "level_description_configs": { "1": { "details": "手动产生压力，不依赖敌方命中。压力已满时无法装填。" } },
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "rusted_gear_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_rusted_gear_prime",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "effect_defs": [],
+        "cooldown_tu": 60
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_rusted_gear_pressure_guard",
+      "icon_id": "warrior_crisis_shield_protect",
+      "display_name": "压力护板",
+      "description": "1 AP；花费 2 压力。三件套自身获 16 临时生命；五件套可使 3 格内友方获得 24，持续 120 TU。",
+      "level_description_template": "{details}",
+      "level_description_configs": { "1": { "details": "仅当新护板可增加现有剩余临时生命，或同额延长期限时可使用；友方目标还需可见且作用线畅通。" } },
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "rusted_gear_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_rusted_gear_pressure_guard",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "target_selection_mode": "single_unit",
+        "range_value": 3,
+        "requires_los": true,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_rusted_gear_steam_boost",
+      "icon_id": "warrior_charge_horn",
+      "display_name": "蒸汽推进",
+      "description": "1 AP；花费 1 压力，准备下一次正常行动移动容量 +3；冷却 60 TU。",
+      "level_description_template": "{details}",
+      "level_description_configs": { "1": { "details": "不会恢复当前移动点；已准备或已生效时不能重复准备。失去五件套后失效。" } },
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "rusted_gear_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_rusted_gear_steam_boost",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "effect_defs": [],
+        "cooldown_tu": 60
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_rusted_gear_pressure_vent",
+      "icon_id": "dragon_breath_fire_cone",
+      "display_name": "破城排汽",
+      "description": "2 AP；花费 3 压力；所选方向 3 格锥形内敌人受 4D8 火焰，敏捷 DC18 成功半伤。",
+      "level_description_template": "{details}",
+      "level_description_configs": { "1": { "details": "向所选四向正交方向排汽，3 格锥形内敌人受到 4D8 火焰伤害。敏捷 DC18，成功伤害减半；不伤及友方。范围受地形和屏障阻挡，以棋盘高亮为准。" } },
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "rusted_gear_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_rusted_gear_pressure_vent",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 3,
+        "area_pattern": "cone",
+        "area_value": 3,
+        "area_origin_mode": "caster",
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "fire",
+            "dice_count": 4,
+            "dice_sides": 8,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 18,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_rusted_gear_overdrive",
+      "icon_id": "mage_overcharge",
+      "display_name": "不息机心",
+      "description": "十件套：1 AP，消耗 4 压力，每战一次；启动过载 180 TU。",
+      "level_description_template": "{details}",
+      "level_description_configs": { "1": { "details": "每战一次：获得 40 临时生命；过载期间护甲 AC +2、攻击检定 +2，清除并免疫中毒，每次正常行动首个武器命中额外造成 2D8 钝伤。过载不补满压力，不阻止装填或承伤产压；结束后散热 60 TU，仅暂停承伤产压。" } },
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "rusted_gear_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_rusted_gear_overdrive",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

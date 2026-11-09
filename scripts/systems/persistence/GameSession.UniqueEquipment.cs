@@ -28,6 +28,7 @@ public partial class GameSession
                 "lightbringer_set",
                 "eternal_apprentice_set",
                 "blood_moon_hunter_set",
+                "rusted_gear_set",
             }
         );
 
