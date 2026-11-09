@@ -1,10 +1,12 @@
 # 装备能力分派与事实求值收敛方案
 
-日期：2026-10-17，2026-10-18 补阶段 1、2 记录，2026-10-19 补阶段 3a、3b 与类型化合同记录，2026-10-20 补阶段 4 及其后一小批记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](dispatch_fact_consolidation_stage0a_inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取与阶段 2 的动作分派收敛（含两处 executor B† 的独立修正批）已提交（`46fbd93`、`c55daaa`、`c027a1b`）；阶段 3a 的发布合同收紧、bool literal 独立修复、阶段 3b 的三态和共享 fact owner（含 core 事件事实）与类型化 kind/fact 合同随 `255f032` 提交，见下文“阶段 3a 实施记录”“阶段 3b 实施记录”“类型化 kind/fact 合同实施记录”。阶段 4 的登记生成（manifest、生成器、生成文件、共享 targets 与 C09–C13/G01–G04）与同一冻结窗口内的后一小批（字段级同构拷贝、闭集词汇与 trigger-timing 表迁入 manifest）于 2026-10-20 实施，随 `ae937e6` 提交，见下文“阶段 4 实施记录”“阶段 4 后一小批实施记录”；D07/D09/D11/S05 遗留用例随 `8cf5ba4` 提交。同日关闭最后一个遗留观察项：进入半径 lane 不再接受 `add_damage_dice`，随 `6ae5478` 提交，见“进入半径附伤合同修复记录”。方案已全部实施并提交。
+日期：2026-10-17，2026-10-18 补阶段 1、2 记录，2026-10-19 补阶段 3a、3b 与类型化合同记录，2026-10-20 补阶段 4 及其后一小批记录。版本：独立审查修订版，已补测试设计及落地前复核。状态：阶段 0b 修复随 `62b3270` 提交；阶段 0a 基线用例（见测试设计末尾状态表）与[阶段 0a 清单](2026-10-17-equipment-ability-dispatch-fact-consolidation-stage0a-inventory.md)（静态扫描，行号只对该文记录的文件摘要有效）随 `1fc6054` 提交；P1、P2 已并入正文。阶段 1 的条件规则提取与阶段 2 的动作分派收敛（含两处 executor B† 的独立修正批）已提交（`46fbd93`、`c55daaa`、`c027a1b`）；阶段 3a 的发布合同收紧、bool literal 独立修复、阶段 3b 的三态和共享 fact owner（含 core 事件事实）与类型化 kind/fact 合同随 `255f032` 提交，见下文“阶段 3a 实施记录”“阶段 3b 实施记录”“类型化 kind/fact 合同实施记录”。阶段 4 的登记生成（manifest、生成器、生成文件、共享 targets 与 C09–C13/G01–G04）与同一冻结窗口内的后一小批（字段级同构拷贝、闭集词汇与 trigger-timing 表迁入 manifest）于 2026-10-20 实施，随 `ae937e6` 提交，见下文“阶段 4 实施记录”“阶段 4 后一小批实施记录”；D07/D09/D11/S05 遗留用例随 `8cf5ba4` 提交。同日关闭最后一个遗留观察项：进入半径 lane 不再接受 `add_damage_dice`，随 `6ae5478` 提交，见“进入半径附伤合同修复记录”。方案已全部实施并提交。2026-10-25 补上阶段 3a 顺延的 availability 来源绑定状态条件校验，见“availability 来源绑定状态条件合同修复记录”。
+
+归档：2026-10-25 连同测试设计与阶段 0a 清单从 `docs/proposals/battle/equipment_ability/` 移入本目录，正文未改写。文中的阶段顺序、行号、文件规模和“当前”表述只用于追溯；现行 owner 见[装备能力运行时](../../../design/battle/equipment_ability_runtime.md)与 [`project_context_units.md`](../../../design/project_context_units.md)，登记源与生成规则见[生成器说明](../../../../tools/equipment_ability_contract_codegen/README.md)。各状态表中反复记为“与本方案无关”的 5 个既有失败，2026-10-24 的后续定位见测试设计末节。
 
 本版吸收[独立审查报告](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)的 R1–R10 和五组验收补充。审查报告保留为修订前版本的证据，报告中的方案行号不适用于本版。下文明确区分当前行为、等价迁移约束和计划中的语义修复；修改本文不表示已实施任何代码变更。
 
-具体输入、入口、断言、旧实现预期与阶段门禁见[测试用例设计](dispatch_fact_consolidation_test_cases.md)。测试设计进一步发现 selection/HUD 没有完整消费 entry 可用性，阶段 0b 已补入对应修复。各阶段新增用例的编写与运行结果见测试设计末尾的状态表。
+具体输入、入口、断言、旧实现预期与阶段门禁见[测试用例设计](2026-10-17-equipment-ability-dispatch-fact-consolidation-test-cases.md)。测试设计进一步发现 selection/HUD 没有完整消费 entry 可用性，阶段 0b 已补入对应修复。各阶段新增用例的编写与运行结果见测试设计末尾的状态表。
 
 初次核查对象是 `E:\game\magic` 工作区，分支 `main`，HEAD `7374e9bbcbfe405bb7e08591ddc8f6f5d71c7d9b`，无 upstream。相关 service、evaluator、usage 文件已有未提交修改；下方规模、数量和行号固定为初次审计快照，不代表 HEAD 的内容。
 
@@ -68,7 +70,7 @@
 - RollGate 校验 compare 闭集、非空 `rng_stream`、骰子结构（正数个数/面数、无 count 缩放、≤64 颗）。仓库没有 stream 标签闭集，只要求非空，不赋予 `RngStream` 新语义。`count_bonus_fact` 只有 `add_damage_dice` 读取，其他骰子容器非 null 即以 `fact.use_site_unsupported` 拒绝。
 - 两处接线修正：CLI 项目改用 `scripts/systems/content/equipment_abilities/**/*.cs` 单一 glob（HEAD 的逐文件清单漏 8 个文件，CLI 在 HEAD 即无法构建）；nullability 表补 reaction 与 outcome action 级 `roll_gate/roll/terms/*/count_bonus_fact` 两条路径，此前 JSON 无法写出任何 action 级 gate。
 - 测试 fixture 调整：registry 回归的 `immediate_weapon_attack` 原挂在 on_hit，runtime 只在 on_kill 执行，改为 on_kill/after_kill。
-- 放弃一项拟定校验：availability 忽略 `require_source_binding_match`，但该字段只存在于未提交的并行工作，拒绝规则随该特性落地。
+- 放弃一项拟定校验：availability 忽略 `require_source_binding_match`，但该字段只存在于未提交的并行工作，拒绝规则随该特性落地。（该特性随 `255f032` 提交后规则一直未补，2026-10-25 补上，见“availability 来源绑定状态条件合同修复记录”。）
 - 独立修复批（bool literal）：两侧 evaluator 原以 `IntLiteral` 读取 `value_kind=bool` 的 literal（恒 0）。未提交的 Dawn Paladin 内容有 5 条附伤以 `is_opposing_faction eq bool:true` 判定，结果对盟友触发、对敌人永不触发。两侧改经 `EquipmentAbilityConditionRules.LiteralInt` 读取；fact runner `TestBoolLiteralReadsItsBoolField` 在旧代码失败、修复后通过。已提交内容未使用 bool literal。
 - 2026-10-19 复核时另修两项既有失败，均与 3a 无关：ranged modifier 的 6 个可选骰子 DTO 加 `JsonIgnore(WhenWritingNull)`，canonical 写出不再产生 nullability 表不允许的显式 null（HEAD 即失败）；JSON 回归的 payload kind 总数随并行工作新增的 `command_summoned_units` 由 30 改为 31。
 
@@ -94,7 +96,7 @@
 
 阶段 1 顺延、本应与阶段 2 同批的类型化合同，在阶段 3b 之后、同一停写窗口内实施。
 
-- 新增 [`EquipmentAbilityKinds.cs`](../../../../scripts/systems/content/equipment_abilities/EquipmentAbilityKinds.cs)（纯 CLR，content 目录，CLI 经 glob 链接）：`EquipmentAbilityActionKind`（28 项）、`EquipmentAbilityConditionKind`（3 项）、`EquipmentAbilityFactKind`（42 个 wire fact 加 `effect_categories`、`damage_origin_kind` 两个 runtime-only 项；`None` 表示 literal query），以及唯一的 wire 映射 `EquipmentAbilityKindWire`（`ToWireId`、`TryParse*`、`IsWireAuthorable`）。四个类型按 P1 以 `T:` 登记到 `layer_rules.json` 的 `symbolOverrides`，层为 `content_definition`；构建无 `MAGICARCH` 诊断，`layer_baseline.json` 仍为空。
+- 新增 `EquipmentAbilityKinds.cs`（纯 CLR，content 目录，CLI 经 glob 链接；阶段 4 删除，enum 与 wire 表改由 [`EquipmentAbilitySupportContract.Generated.cs`](../../../../scripts/systems/content/equipment_abilities/generated/EquipmentAbilitySupportContract.Generated.cs) 生成，手写 helper 在 [`EquipmentAbilityKindWire.cs`](../../../../scripts/systems/content/equipment_abilities/EquipmentAbilityKindWire.cs)）：`EquipmentAbilityActionKind`（28 项）、`EquipmentAbilityConditionKind`（3 项）、`EquipmentAbilityFactKind`（42 个 wire fact 加 `effect_categories`、`damage_origin_kind` 两个 runtime-only 项；`None` 表示 literal query），以及唯一的 wire 映射 `EquipmentAbilityKindWire`（`ToWireId`、`TryParse*`、`IsWireAuthorable`）。四个类型按 P1 以 `T:` 登记到 `layer_rules.json` 的 `symbolOverrides`，层为 `content_definition`；构建无 `MAGICARCH` 诊断，`layer_baseline.json` 仍为空。
 - `EquipmentAbilityActionDefinition.Kind`、`EquipmentAbilityConditionDefinition.Kind` 与 `EquipmentAbilityFactQueryDefinition.FactId` 改为上述 enum。投影边界（`EquipmentAbilityDefinitionProjection.Kinds.cs`）严格解析：projection 只在 binding validator 通过后运行，因此未知 kind 或 fact query 的未知/runtime-only fact 直接抛出，暴露校验缺口而不是发布无类型 Definition；literal query 的 fact 恒为 `None`。`EquipmentAbilityClosedVocabulary.FactIdValues` 改为直接取 `AuthorableFactWireIds`，fact 闭集只有一份。
 - runtime 与 rules 的全部 kind/fact 读取改为 enum：主 service 的 28 个 `ActionKind*` `StringName` 常量（含并行工作新增的 `command_summoned_units`）、evaluator 的 `Fact*` 常量和 condition rules 的三个 kind 常量删除，`GroupReferencesFact` 改收 `EquipmentAbilityFactKind`。preview/结果 DTO 的 `ActionKind` 仍是 wire id，统一经 `ToWireId` 写出（`damage_aura`、`moving_area` 等非 action 结果标识不变）。content 层（DTO、ImportModel、mapper、validator、support contract）继续使用 wire id。
 - 生产 runtime 已无 `Definition.Kind`/`FactId` 与 wire 字符串的比较；enum 化后这类比较无法通过编译，所有残留读取点由编译器定位。测试 fixture 同步迁移：直接构造的 Definition 写 enum；以 wire id 描述 fact 的 fixture builder 在自身边界解析（`ParseTestFact`），读取生产内容的断言改为比较 enum。
@@ -138,6 +140,15 @@
 - 改动：manifest 的 `hit.unit_enter_radius` 删去 `add_damage_dice` 并补 note，`hit.on_hit` 的 note 同步改写（schema 不变，SHA-256 前缀 `9e8bee16ea69`）；`--write` 只改了生成文件的头 hash 与 support contract 的 lane 表及注释。runtime 不变：`HandleHitAction` 在 `ApplyDamageDiceActions=true` 时的附伤分支保留，生产中已无内容能到达，仍由直接构造 after-hit context 的测试使用。
 - 回归：publish-contract runner 原有的 `AssertValid("outcome add_damage_dice on unit entry")` 断言的正是旧行为，现改为普通 actions 与 outcome actions 两条 `equipment_ability.contract.action.lane_unsupported` 负例（三个入口一致），另加 outcome `heal` 正例，表明 lane 本身仍支持 outcome。
 - 验证见测试设计“2026-10-20 进入半径附伤合同修复状态”。
+
+### availability 来源绑定状态条件合同修复记录（2026-10-25）
+
+阶段 3a 顺延的最后一项。`has_status.require_source_binding_match` 已随 `255f032` 落地，但只有 reaction 叶子读取它（层数大于 0，再核对来源 provenance 与时限）；granted availability 的叶子只判断持有者身上有该状态，配置该字段时恒被忽略。按 3a 原则拒绝，不为 availability 新增来源匹配能力：
+
+- 改动：`EquipmentAbilityPureContractValidator` 在非 reaction 域遇到 `require_source_binding_match=true` 时报新规则 `equipment_ability.contract.condition.parameter_unsupported`，pointer 指向该字段（与 `fact.parameter_unsupported` 同义，表示该域不读取的参数）。overlay 域此前已整体拒绝 `has_status`，实际只影响 granted availability。runtime、manifest 与生成文件不变。
+- 生产内容：唯一的 availability `has_status`（Frost Warden 龙形）未设该字段；含共享工作区未提交内容在内全部通过 `TestProductionContentSatisfiesContract`。
+- 未处理：两域 `has_status` 对 0 层状态的判定仍不同（reaction 为 Fail，availability 为 Pass）。据 2026-10-24 的定位，生产路径创建状态时层数为 1、降到 0 即删除，因此不可观察；本批不改语义。
+- 验证见测试设计“2026-10-25 归档复核”。
 
 ## 事实核查
 

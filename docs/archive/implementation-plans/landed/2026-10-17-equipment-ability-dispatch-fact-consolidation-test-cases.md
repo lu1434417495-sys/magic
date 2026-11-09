@@ -1,8 +1,8 @@
 # 装备能力收敛测试用例设计
 
-日期：2026-10-17，2026-10-18 补阶段 1、2 状态，2026-10-19 补阶段 3a、3b 与类型化合同状态，2026-10-20 补阶段 4 状态。状态：测试设计；阶段 0a 用例与阶段 0b 用例（S05 除外）已编写并执行，阶段 1 的读取顺序与共享算术用例、阶段 2 的 D13 修正反例、阶段 3a 的 C01–C08、阶段 3b 的 F01–F03/F05–F08/F10/F11、阶段 4 的 C09–C13 与 G01–G04 已编写并执行；2026-10-20 补写并执行 D07、D09、D11、S05（D11 的 handler registry 子项不适用），见末尾状态表。
+日期：2026-10-17，2026-10-18 补阶段 1、2 状态，2026-10-19 补阶段 3a、3b 与类型化合同状态，2026-10-20 补阶段 4 状态。状态：测试设计；阶段 0a 用例与阶段 0b 用例（S05 除外）已编写并执行，阶段 1 的读取顺序与共享算术用例、阶段 2 的 D13 修正反例、阶段 3a 的 C01–C08、阶段 3b 的 F01–F03/F05–F08/F10/F11、阶段 4 的 C09–C13 与 G01–G04 已编写并执行；2026-10-20 补写并执行 D07、D09、D11、S05（D11 的 handler registry 子项不适用），见末尾状态表。2026-10-25 归档时补 C06 的 availability 来源绑定状态条件，并记录既有失败的后续定位，见“2026-10-25 归档复核”。
 
-对应[收敛方案](dispatch_fact_consolidation.md)与[独立审查 R1–R10](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)。本设计以当前工作区的源码、现有 runner 和 fixture 为依据；现有源码仍包含未提交修改。下文的“旧实现预期”均为静态推断，不能当作本轮测试结果。
+对应[收敛方案](2026-10-17-equipment-ability-dispatch-fact-consolidation.md)与[独立审查 R1–R10](../../../reviews/2026-10-17_equipment_ability_consolidation_independent_review.md)。本设计以当前工作区的源码、现有 runner 和 fixture 为依据；现有源码仍包含未提交修改。下文的“旧实现预期”均为静态推断，不能当作本轮测试结果。
 
 共享工作区在本轮设计期间发生源码更新，本任务未修改生产代码。初次service为3,820行、SHA-256前缀`2afad47e137d`；收尾复核为4,122行、`34c190000b30`，出现unit-enter-radius与action target解析入口。evaluator由`28af7fad990c`变为`bacf4f257077`；usage仍为`2b7202ece698`。主方案保留原统计快照，测试基线实施时需记录实际revision/dirty范围，不能仅使用HEAD或旧行号作为版本标识。
 
@@ -478,3 +478,27 @@ python -m unittest discover -s tests/tooling -p 'test_content_json_validation_cl
 提交前在共享工作区复跑上节五条验收命令与“阶段 4 后一小批”一节列出的 16 个 runner，均退出 0、lifecycle `failures=0`。runner 于 23:27–23:35 串行运行，使用 21:46 由本节状态构建的程序集；并行工作 23:30 起只改源码与 `gear_sets` schema（schema export 已在此前结束），其新增内容 JSON 23:36 才出现，晚于全部 runner。AI granted skill runner 另输出一行 GameLog `[ERROR] battle.hit.resolve_failed`（S05 fixture 的敌方单位未设 `armor_class`，凤凰手套技能的 preview 走失败分支）；该行不匹配 suite 的 `--fail-on-output-error` 前缀，S05 的断言（可用性门禁与 preview 调用次数）不受影响。
 
 提交按行为拆成三笔：`ae937e6`（阶段 4 与后一小批，manifest 为 `b659fa60aec4`）、`8cf5ba4`（D07/D09/D11/S05）、`6ae5478`（进入半径附伤合同修复，manifest 为 `9e8bee16ea69`）。提交期间另一并行工作开始在共享工作区写入（coordinated weapon attacks、套装 id 等），三笔提交只含本方案的 hunk，`ae937e6` 的 manifest 与生成文件由前一状态重建；`6ae5478` 在工作区外的干净 worktree 中 `--check` 通过，`dotnet build magic.csproj` 0 警告 0 错误、无 `MAGICARCH`。
+
+### 2026-10-25 归档复核
+
+方案移入 `docs/archive/implementation-plans/landed/` 时补记两项。
+
+**既有失败的后续定位。** 3a 起各状态表记为“与本方案无关”的 5 个失败，2026-10-24 由另一任务定位并修复；修复在共享工作区，截至本节未提交：
+
+- movement aura、movement trail：fixture 过期。`62b3270` 起装备时序 reconcile 把当前移动力压到容量上限（默认 2），fixture 给 4/10 点移动力却没有容量加成；补 `MovePointCapacityBonus`。
+- damage recovery：fixture 过期。`255f032` 起 reaction 侧 `has_status` 要求层数大于 0，fixture 的状态为 0 层；补 `stacks=1`。
+- save modifier 重骰：fixture 过期。单位未设 `HP_MAX`，伤害包结束时 HP 被压成 1；补 `HP_MAX=30`。
+- Executioner Axe 两条攻击预览断言：runtime 缺陷，不是 fixture。`255f032` 随并行的潜行/伏击工作引入观察者预览副本（`BattleObservationRules.CreateObservedPreviewState`），而 `BattleDetachedPreviewState.Create` 不复制装备目标标记，死亡判决标记在预览中丢失。2026-10-19 状态表归因于“并行工作改动的攻击预览管线”，方向正确，直接原因是该副本。修复为复制标记的一行，新回归 `TestDetachedStateCarriesEquipmentTargetMarks` 在旧代码失败。
+
+本节只用 `git diff` 核对了上述修复与新回归存在于工作区，没有复跑这 5 个 runner。
+
+**availability 来源绑定状态条件。** 源码范围：HEAD `05bbf81` 加共享工作区未提交修改（Ancient Emperor 等并行工作，最后写入 2026-10-24 06:32，本批期间无外部写入）。本批只改纯合同 validator 与 publish-contract runner；注释中的方案路径改到归档位置，涉及 13 个文件（含该 runner）。
+
+| 用例 | 状态 | runner / 偏差 |
+|---|---|---|
+| C06 availability 来源绑定状态 | PASS（新反例） | publish-contract runner `TestContainerLaneAndQueryDomainSupport` 新增三条：availability `has_status`（不设字段）正例；同一条件设 `require_source_binding_match=true` 以 `equipment_ability.contract.condition.parameter_unsupported` 拒绝（纯 validator 恰 1 条，JSON import 与直接 Rebuild 同 rule 同相对 pointer，失败 Rebuild 保留上次 snapshot）；reaction `on_hit` 上同一条件正例。只加规则常量、不加检查时，runner 恰在该负例的 7 条断言失败 |
+| C08 补充 | PASS | 干净 worktree 中的真实 CLI：同一 availability 输入不设字段 exit 0；设字段 exit 1，诊断为上述 rule 与 `/entries/0/bindings/0/granted_actions/0/availability_conditions/conditions/0/payload/require_source_binding_match`。临时脚本，未加入 CLI 测试 |
+
+共享工作区：`dotnet build magic.csproj` 0 警告 0 错误；publish contract、offline validation、JSON content 三个 runner PASS，lifecycle `failures=0`；content registry 仍只在“28 个可执行 action handler”断言失败（actual 30），来自并行工作未提交的 manifest 新增 kind，2026-10-24 已记录；`--check` 通过，codegen 测试 14 OK。CLI build 有 21 个错误，全部在并行工作未提交的文件中（mind-read、spell absorption、spell modifier 的 Godot 引用、技能 import model），因此共享工作区的 CLI 测试无法运行。
+
+干净 worktree（HEAD 加本批代码 diff）：`--check` 通过，CLI build 0 错误，CLI 测试 10 OK，codegen 测试 14 OK，`dotnet build magic.csproj` 0 错误。worktree 中未运行 Godot runner。

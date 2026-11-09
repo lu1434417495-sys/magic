@@ -2,7 +2,7 @@
 
 日期：2026-10-17。状态：阶段 0a 的两份非测试交付物，均为静态扫描结果。本文没有运行 build、Godot、CLI 或回归，也没有修改生产代码、JSON 和 schema。
 
-对应[收敛方案](dispatch_fact_consolidation.md)“实施顺序与验收”表 0a 行中的两项：“扫描生产及 schema 允许的 action/condition 容器、嵌套 query”和“形成全部 kind 读取点清单”。行为基线用例见[测试用例设计](dispatch_fact_consolidation_test_cases.md)。阶段 1 的 typed 合同和阶段 2 的 runtime 迁移以本文第 3、4 节为输入。
+对应[收敛方案](2026-10-17-equipment-ability-dispatch-fact-consolidation.md)“实施顺序与验收”表 0a 行中的两项：“扫描生产及 schema 允许的 action/condition 容器、嵌套 query”和“形成全部 kind 读取点清单”。行为基线用例见[测试用例设计](2026-10-17-equipment-ability-dispatch-fact-consolidation-test-cases.md)。阶段 1 的 typed 合同和阶段 2 的 runtime 迁移以本文第 3、4 节为输入。
 
 开工前已检查 `docs/`、`tests/`、`tools/` 和 `docs/reviews/`。其中没有同类清单，只有方案正文和审查报告的局部统计（“62 个组合”“56 个比较表达式”）。本文覆盖并更新这些统计。
 

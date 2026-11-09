@@ -1,6 +1,6 @@
 # 装备能力收敛方案独立审查
 
-日期：2026-10-17。审查对象：[装备能力分派与事实求值收敛方案](../proposals/battle/equipment_ability/dispatch_fact_consolidation.md)。
+日期：2026-10-17。审查对象：[装备能力分派与事实求值收敛方案](../archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md)。
 
 结论：分阶段收敛、保留三个内容类型边界、runtime handler 与内容元数据分离的方向可行，但方案仍需补齐条件失败传播、真实调用者依赖、容器支持范围与生成闭环，才适合整体实施。以下问题都依据当前源码核查；没有发现需要推翻总体架构的证据。
 

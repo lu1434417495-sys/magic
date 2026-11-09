@@ -6,6 +6,7 @@
 
 - [battle_skill_availability_migration.md](../../../archive/implementation-plans/equipment_ability/battle_skill_availability_migration.md)：已经落地的 `BattleSkillAvailabilityService` / `SkillEntryId` 迁移计划归档。
 - [equipment_durability_selector_commit.md](../../../archive/implementation-plans/equipment_ability/equipment_durability_selector_commit.md)：已经落地的 selector / selected-target commit 计划归档。
+- [2026-10-17-equipment-ability-dispatch-fact-consolidation.md](../../../archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md)：已经落地的装备能力分派与事实求值收敛方案归档，含测试设计与阶段 0a 清单。
 - [equipment_ability_subagent_findings.md](../../../reviews/equipment_ability_subagent_findings.md)：当时的子代理检视意见。
 
 ## 维护规则
