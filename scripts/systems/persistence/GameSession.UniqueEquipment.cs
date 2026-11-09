@@ -29,6 +29,7 @@ public partial class GameSession
                 "eternal_apprentice_set",
                 "blood_moon_hunter_set",
                 "rusted_gear_set",
+                "desert_scorpion_set",
             }
         );
 

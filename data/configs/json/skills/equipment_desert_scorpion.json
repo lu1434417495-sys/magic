@@ -1,0 +1,376 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_desert_scorpion",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_scorpion_sand_hide",
+      "icon_id": "warrior_shadow_hide_stance",
+      "display_name": "扬沙藏刺",
+      "description": "1 AP，每战两次，在身边生成60 TU沙幕并尝试隐匿120 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "desert_scorpion_set",
+        "stealth",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_scorpion_sand_hide",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "desert_scorpion_set",
+          "stealth",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_scorpion_hide",
+      "icon_id": "warrior_shadow_hide_stance",
+      "display_name": "伏沙藏刺",
+      "description": "1 AP，在有效遮蔽中尝试隐匿120 TU；每次正常行动至多尝试一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "desert_scorpion_set",
+        "stealth",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_scorpion_hide",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "desert_scorpion_set",
+          "stealth",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_scorpion_heat_recovery",
+      "icon_id": "warrior_combat_recovery_heal",
+      "display_name": "热息回生",
+      "description": "1 AP，生命不高于一半时恢复2D8生命；每战一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "desert_scorpion_set",
+        "heal",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_scorpion_heat_recovery",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 2,
+            "dice_sides": 8,
+            "effect_target_team_filter": "self"
+          }
+        ],
+        "cooldown_tu": 0,
+        "require_applicable_recovery_target": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_scorpion_antidote",
+      "icon_id": "",
+      "display_name": "拔毒",
+      "description": "1 AP，为自身或相邻友方恢复2D8生命并移除一个可移除的中毒来源；每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "desert_scorpion_set",
+        "heal",
+        "cleanse"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_scorpion_antidote",
+        "target_team_filter": "ally",
+        "range_value": 1,
+        "ap_cost": 1,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "require_applicable_recovery_target": true,
+        "effect_defs": [
+          {
+            "effect_type": "dispel_magic",
+            "payload": {},
+            "remove_harmful": true,
+            "effect_target_team_filter": "ally",
+            "effect_categories": [
+              "antimagic"
+            ],
+            "dispel_required_status_id": "poisoned",
+            "max_status_removed": 1
+          },
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 2,
+            "dice_sides": 8,
+            "effect_target_team_filter": "ally"
+          }
+        ],
+        "delivery_categories": [
+          "equipment",
+          "desert_scorpion_set",
+          "heal",
+          "cleanse"
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_scorpion_claw",
+      "icon_id": "equipment_phoenix_rebirth_gauntlet_fire_strike",
+      "display_name": "爪刺",
+      "description": "主手为空时，1 AP敏捷近战攻击，命中造成1D6穿刺及2D6毒伤。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "desert_scorpion_set",
+        "unarmed",
+        "melee",
+        "poison"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_scorpion_claw",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_pierce",
+            "damage_tags": [
+              "physical_pierce"
+            ],
+            "dice_count": 1,
+            "dice_sides": 6,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "extra_damage_segments": [
+              {
+                "damage_tag": "poison",
+                "damage_tags": [
+                  "poison"
+                ],
+                "dice_count": 2,
+                "dice_sides": 6,
+                "double_dice_on_critical": false
+              }
+            ]
+          }
+        ],
+        "requires_los": true,
+        "delivery_categories": [
+          "equipment",
+          "desert_scorpion_set",
+          "unarmed",
+          "melee",
+          "poison"
+        ],
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_scorpion_fang",
+      "icon_id": "mage_generated_force_needle",
+      "display_name": "毒牙一刺",
+      "description": "1 AP敏捷接触攻击，命中造成2D6毒伤；毒伤入血后体质豁免失败中毒120 TU。每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "desert_scorpion_set",
+        "melee",
+        "poison",
+        "damage"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_scorpion_fang",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_pierce",
+            "damage_tags": [
+              "physical_pierce"
+            ],
+            "dice_count": 0,
+            "dice_sides": 0,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy",
+            "extra_damage_segments": [
+              {
+                "damage_tag": "poison",
+                "damage_tags": [
+                  "poison"
+                ],
+                "dice_count": 2,
+                "dice_sides": 6,
+                "double_dice_on_critical": false
+              }
+            ]
+          },
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "poisoned",
+            "duration_tu": 120,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "agility",
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "required_actual_hp_loss_damage_tag": "poison",
+            "save_dc_bonus": 2
+          }
+        ],
+        "requires_los": true,
+        "delivery_categories": [
+          "equipment",
+          "desert_scorpion_set",
+          "melee",
+          "poison",
+          "damage"
+        ],
+        "target_selection_mode": "single_unit",
+        "attack_defense_mode": "touch",
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_scorpion_coating",
+      "icon_id": "warrior_shadow_hide_stance",
+      "display_name": "蝎毒淬刃",
+      "description": "1 AP，120 TU内最多三次合格近战命中附加1D6毒伤；每日三次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "desert_scorpion_set",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_scorpion_coating",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "desert_scorpion_set",
+          "self"
+        ],
+        "target_selection_mode": "self",
+        "cooldown_tu": 0
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_scorpion_prepare",
+      "icon_id": "warrior_shadow_hide_stance",
+      "display_name": "蝎王蓄刺",
+      "description": "0 AP，准备一次增强伏击；每战两次，冷却120 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "desert_scorpion_set",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_scorpion_prepare",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "desert_scorpion_set",
+          "self"
+        ],
+        "target_selection_mode": "self",
+        "cooldown_tu": 120
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

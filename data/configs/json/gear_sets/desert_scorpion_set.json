@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "desert_scorpion_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "desert_scorpion_set",
+      "display_name": "黄沙伏影·蝎后之刺",
+      "description": "世界唯一十件中甲套装，阈值为2/3/6/9/10件。",
+      "member_item_ids": [
+        "armor_desert_scorpion_head",
+        "armor_desert_scorpion_body",
+        "armor_desert_scorpion_hands",
+        "armor_desert_scorpion_feet",
+        "acc_desert_scorpion_cloak",
+        "acc_desert_scorpion_necklace",
+        "acc_desert_scorpion_ring_1",
+        "acc_desert_scorpion_ring_2",
+        "acc_desert_scorpion_trinket",
+        "acc_desert_scorpion_badge"
+      ],
+      "usage_anchor_item_id": "acc_desert_scorpion_badge",
+      "thresholds": [
+        {
+          "threshold_id": "sand_shell",
+          "required_piece_count": 2,
+          "display_name": "沙壳潜行",
+          "description": "火伤减半；隐匿检定+2。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.desert_scorpion.2.sand_shell"
+          ]
+        },
+        {
+          "threshold_id": "venom_sting",
+          "required_piece_count": 3,
+          "display_name": "藏锋毒刺",
+          "description": "每正常行动首次未察觉的合格近战命中附加2D6毒伤；毒伤入血后体质豁免失败中毒60 TU。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.desert_scorpion.3.venom_sting"
+          ]
+        },
+        {
+          "threshold_id": "piercing_tail",
+          "required_piece_count": 6,
+          "display_name": "蝎尾贯甲",
+          "description": "攻击检定+1；伏击改为4D6毒伤加非负敏捷调整值，人物17级起为5D6。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.desert_scorpion.6.piercing_tail"
+          ]
+        },
+        {
+          "threshold_id": "retreat",
+          "required_piece_count": 9,
+          "display_name": "刺后退沙",
+          "description": "目标起手已中毒时近战攻击检定+1；合格近战命中后可免借机撤步至多2格，60 TU冷却；须佩戴徽章。",
+          "mandatory_member_item_ids": [
+            "acc_desert_scorpion_badge"
+          ],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.desert_scorpion.9.retreat"
+          ]
+        },
+        {
+          "threshold_id": "queen_sting",
+          "required_piece_count": 10,
+          "display_name": "蝎后之刺",
+          "description": "徽章藏刺降为0 AP；撤步落点留120 TU沙幕；伏击包穿透毒半抗。每战两次以0 AP蓄刺，使下次伏击改为8D6加敏捷，豁免失败中毒120 TU并麻痹30 TU。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.desert_scorpion.10.queen_sting"
+          ]
+        }
+      ],
+      "minimum_main_character_highest_profession_rank": 12
+    }
+  ]
+}
