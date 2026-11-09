@@ -1,0 +1,450 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "bounty_hunter_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_bounty_hunter_head",
+      "display_name": "赏金猎人面罩",
+      "description": "护甲AC+2；感知检定+3。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "is_stackable": false,
+      "base_price": 16000,
+      "buy_price": 16000,
+      "sell_price": 8000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "bounty_hunter_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.head"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_bounty_hunter_head"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 4
+    },
+    {
+      "item_id": "armor_bounty_hunter_body",
+      "display_name": "赏金猎人链甲",
+      "description": "护甲AC+5；生命上限+40；运动检定+3。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "is_stackable": false,
+      "base_price": 28000,
+      "buy_price": 28000,
+      "sell_price": 14000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "bounty_hunter_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.body"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 5,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_bounty_hunter_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 40,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_bounty_hunter_body"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 4
+    },
+    {
+      "item_id": "armor_bounty_hunter_hands",
+      "display_name": "赏金猎人手套",
+      "description": "护甲AC+1；巧手检定+3；授予缚索。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "is_stackable": false,
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "bounty_hunter_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.hands"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_bounty_hunter_hands"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "armor_bounty_hunter_feet",
+      "display_name": "赏金猎人软靴",
+      "description": "护甲AC+1，移动容量+2；生存检定+3。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "is_stackable": false,
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "bounty_hunter_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.feet"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_bounty_hunter_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_bounty_hunter_feet"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_bounty_hunter_cloak",
+      "display_name": "赏金猎人斗篷",
+      "description": "隐匿+2、感知+2；授予追踪网。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "is_stackable": false,
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "bounty_hunter_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.cloak"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_bounty_hunter_necklace",
+      "display_name": "赏金猎人项链",
+      "description": "生命上限+20、洞悉+3；授予赏金之眼。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "is_stackable": false,
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "bounty_hunter_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.necklace"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_bounty_hunter_necklace"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_bounty_hunter_ring_1",
+      "display_name": "赏金猎人戒指·锁链",
+      "description": "体力上限+10；对定身敌人武器攻击+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "is_stackable": false,
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "bounty_hunter_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.ring_1"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "stamina_max",
+          "mode": "flat",
+          "value": 10,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_bounty_hunter_ring_1"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_bounty_hunter_ring_2",
+      "display_name": "赏金猎人戒指·赏金",
+      "description": "体力上限+10、洞悉+2；对低于30%生命敌人武器攻击+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "is_stackable": false,
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "bounty_hunter_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.ring_2"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "stamina_max",
+          "mode": "flat",
+          "value": 10,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_bounty_hunter_ring_2"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_bounty_hunter_trinket",
+      "display_name": "赏金猎人手铐",
+      "description": "巧手+2、威吓+3；授予锁链镣铐。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "bounty_hunter_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.trinket"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_bounty_hunter_badge",
+      "display_name": "赏金猎人徽章",
+      "description": "生命上限+20、说服+2、感知+2。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "is_stackable": false,
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "bounty_hunter_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.bounty_hunter.badge"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_bounty_hunter_badge"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    }
+  ]
+}

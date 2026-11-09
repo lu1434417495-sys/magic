@@ -32,6 +32,7 @@ public partial class GameSession
                 "desert_scorpion_set",
                 "highland_eagle_set",
                 "pirate_captain_set",
+                "bounty_hunter_set",
             }
         );
 

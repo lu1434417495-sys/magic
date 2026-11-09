@@ -1,0 +1,413 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "bounty_hunter_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.bounty_hunter.head",
+      "display_name": "赏金猎人面罩",
+      "description": "护甲AC+2；感知检定+3。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.body",
+      "display_name": "赏金猎人链甲",
+      "description": "护甲AC+5；生命上限+40；运动检定+3。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.hands",
+      "display_name": "赏金猎人手套",
+      "description": "护甲AC+1；巧手检定+3；授予缚索。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.feet",
+      "display_name": "赏金猎人软靴",
+      "description": "护甲AC+1，移动容量+2；生存检定+3。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.cloak",
+      "display_name": "赏金猎人斗篷",
+      "description": "隐匿+2、感知+2；授予追踪网。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.necklace",
+      "display_name": "赏金猎人项链",
+      "description": "生命上限+20、洞悉+3；授予赏金之眼。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.ring_1",
+      "display_name": "赏金猎人戒指·锁链",
+      "description": "体力上限+10；对定身敌人武器攻击+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.ring_2",
+      "display_name": "赏金猎人戒指·赏金",
+      "description": "体力上限+10、洞悉+2；对低于30%生命敌人武器攻击+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.trinket",
+      "display_name": "赏金猎人手铐",
+      "description": "巧手+2、威吓+3；授予锁链镣铐。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.bounty_hunter.badge",
+      "display_name": "赏金猎人徽章",
+      "description": "生命上限+20、说服+2、感知+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "bounty_hunter_set_2",
+      "display_name": "追迹者",
+      "description": "生存检定+3、感知检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "bounty_hunter_set_4",
+      "display_name": "赏金标记",
+      "description": "1 AP，标记6格内可见敌人300 TU；武器攻击+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "bounty_hunter_set_6",
+      "display_name": "锁定破绽·立案",
+      "description": "每独立武器根命令首次命中标记目标追加1/2/3D6穿刺；开启缉捕进度。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "bounty_hunter_set_8",
+      "display_name": "缉捕压制",
+      "description": "缉捕进度至少2时，武器攻击+2、基础附伤再+1D6；抵御该敌人AC攻击+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "bounty_hunter_set_10",
+      "display_name": "死亡悬赏·收网",
+      "description": "消耗3点完整收网或2点对半血目标简式收网；每战两次、每目标一次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    }
+  ]
+}

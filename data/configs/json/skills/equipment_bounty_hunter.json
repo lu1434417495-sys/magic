@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "bounty_hunter_set",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_bounty_hunter_rope",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "缚索",
+      "description": "1 AP，2格内敌人敏捷豁免DC17/19/21，失败定身60 TU；每战两次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "bounty_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_bounty_hunter_rope",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 2,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "duration_tu": 60,
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "status_id": "rooted",
+            "save_dc": 17,
+            "save_dc_level_11": 19,
+            "save_dc_level_17": 21,
+            "save_dc_mode": "character_level",
+            "save_ability": "agility",
+            "save_tag": "agility"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_bounty_hunter_net",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "追踪网",
+      "description": "2 AP，3格锥形敌人敏捷豁免DC17/19/21，失败定身60 TU；每日一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "bounty_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_bounty_hunter_net",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "target_selection_mode": "single_coord",
+        "range_value": 3,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "duration_tu": 60,
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "status_id": "rooted",
+            "save_dc": 17,
+            "save_dc_level_11": 19,
+            "save_dc_level_17": 21,
+            "save_dc_mode": "character_level",
+            "save_ability": "agility",
+            "save_tag": "agility"
+          }
+        ],
+        "area_pattern": "cone",
+        "area_value": 3,
+        "area_origin_mode": "caster",
+        "area_direction_mode": "target_vector"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_bounty_hunter_eye",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "赏金之眼",
+      "description": "1 AP，自身半径4格获得反隐120 TU；每日一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "bounty_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_bounty_hunter_eye",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_bounty_hunter_manacles",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "锁链镣铐",
+      "description": "1 AP，1格内敌人敏捷豁免DC19/21/23，失败定身120 TU；每日一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "bounty_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_bounty_hunter_manacles",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "duration_tu": 120,
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "status_id": "rooted",
+            "save_dc": 19,
+            "save_dc_level_11": 21,
+            "save_dc_level_17": 23,
+            "save_dc_mode": "character_level",
+            "save_ability": "agility",
+            "save_tag": "agility"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_bounty_hunter_mark",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "赏金标记",
+      "description": "1 AP，标记6格内可见敌人300 TU。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "bounty_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_bounty_hunter_mark",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

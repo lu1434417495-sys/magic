@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "bounty_hunter_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "bounty_hunter_set",
+      "display_name": "锁链契约·赏金猎人",
+      "description": "世界唯一十件套；主角最高单职业达到12级后开始投放。",
+      "member_item_ids": [
+        "armor_bounty_hunter_head",
+        "armor_bounty_hunter_body",
+        "armor_bounty_hunter_hands",
+        "armor_bounty_hunter_feet",
+        "acc_bounty_hunter_cloak",
+        "acc_bounty_hunter_necklace",
+        "acc_bounty_hunter_ring_1",
+        "acc_bounty_hunter_ring_2",
+        "acc_bounty_hunter_trinket",
+        "acc_bounty_hunter_badge"
+      ],
+      "usage_anchor_item_id": "armor_bounty_hunter_head",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "bounty_2",
+          "required_piece_count": 2,
+          "display_name": "追迹者",
+          "description": "生存检定+3、感知检定+2。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "bounty_hunter_set_2"
+          ]
+        },
+        {
+          "threshold_id": "bounty_4",
+          "required_piece_count": 4,
+          "display_name": "赏金标记",
+          "description": "1 AP，标记6格内可见敌人300 TU；武器攻击+1。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "bounty_hunter_set_4"
+          ]
+        },
+        {
+          "threshold_id": "bounty_6",
+          "required_piece_count": 6,
+          "display_name": "锁定破绽·立案",
+          "description": "每独立武器根命令首次命中标记目标追加1/2/3D6穿刺；开启缉捕进度。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "bounty_hunter_set_6"
+          ]
+        },
+        {
+          "threshold_id": "bounty_8",
+          "required_piece_count": 8,
+          "display_name": "缉捕压制",
+          "description": "缉捕进度至少2时，武器攻击+2、基础附伤再+1D6；抵御该敌人AC攻击+2。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "bounty_hunter_set_8"
+          ]
+        },
+        {
+          "threshold_id": "bounty_10",
+          "required_piece_count": 10,
+          "display_name": "死亡悬赏·收网",
+          "description": "消耗3点完整收网或2点对半血目标简式收网；每战两次、每目标一次。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "bounty_hunter_set_10"
+          ]
+        }
+      ]
+    }
+  ]
+}
