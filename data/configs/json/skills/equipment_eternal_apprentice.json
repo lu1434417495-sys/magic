@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_eternal_apprentice",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_eternal_apprentice_copy_cinder_bolt",
+      "icon_id": "mage_blur",
+      "display_name": "临摹·余烬飞弹",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_copy_cinder_bolt",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_copy_crystal_pike",
+      "icon_id": "mage_blur",
+      "display_name": "临摹·晶簇突刺",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_copy_crystal_pike",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_copy_arcane_missile",
+      "icon_id": "mage_blur",
+      "display_name": "临摹·奥术飞弹",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_copy_arcane_missile",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_copy_blur",
+      "icon_id": "mage_blur",
+      "display_name": "临摹·幻身术",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_copy_blur",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_copy_dispel_magic",
+      "icon_id": "mage_blur",
+      "display_name": "临摹·解除魔法",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_copy_dispel_magic",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_copy_blink",
+      "icon_id": "mage_blur",
+      "display_name": "临摹·闪现术",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_copy_blink",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_study_blur",
+      "icon_id": "mage_blur",
+      "display_name": "研习·幻身术",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_study_blur",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_study_dispel_magic",
+      "icon_id": "mage_blur",
+      "display_name": "研习·解除魔法",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_study_dispel_magic",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_study_blink",
+      "icon_id": "mage_blur",
+      "display_name": "研习·闪现术",
+      "description": "确认消耗一页，获得一次原法术访问权限，300TU内有效；施法仍支付原费用。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_study_blink",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_read_mp",
+      "icon_id": "mage_blur",
+      "display_name": "重读旧页",
+      "description": "1AP，自身恢复最大MP20%，向下取整并钳制缺失值；每日一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_read_mp",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_inspiration",
+      "icon_id": "mage_blur",
+      "display_name": "智慧闪光",
+      "description": "2AP，4格内可见敌人智力豁免，失败混乱120TU；每日两次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_inspiration",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "effect_categories": [
+              "mental_attack"
+            ],
+            "status_id": "eternal_apprentice_confusion",
+            "display_name": "智慧闪光",
+            "duration_tu": 120,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_dc_bonus": 0,
+            "save_ability": "intelligence",
+            "save_tag": "magic",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "forced_weapon_confusion": true
+          }
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_experiment_heal",
+      "icon_id": "mage_blur",
+      "display_name": "稳定实验·恢复",
+      "description": "1AP，自身恢复最大HP20%，向下取整并钳制缺失值；与实验其他分支共享每战一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_experiment_heal",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_experiment_ac",
+      "icon_id": "mage_blur",
+      "display_name": "稳定实验·防护",
+      "description": "1AP，自身AC+2，持续180TU；与实验其他分支共享每战一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_experiment_ac",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_experiment_move",
+      "icon_id": "mage_blur",
+      "display_name": "稳定实验·疾行",
+      "description": "1AP，自身移动容量+2，持续180TU；与实验其他分支共享每战一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_experiment_move",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_eternal_apprentice_shared_reading",
+      "icon_id": "mage_blur",
+      "display_name": "共同研读",
+      "description": "1AP，自身及2格内至多三名其他存活友方获得30临时生命，持续180TU；其他友方按HP百分比和unit ID排序，每战一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "eternal_apprentice_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_eternal_apprentice_shared_reading",
+        "attack_resolution_mode": "direct_effect",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

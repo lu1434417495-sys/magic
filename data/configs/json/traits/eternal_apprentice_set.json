@@ -1,0 +1,427 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "eternal_apprentice_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.eternal_apprentice.head",
+      "display_name": "学者帽",
+      "description": "护甲AC+2、MP上限+10、奥秘+5；佩戴模仿之戒时观察半径8格。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.body",
+      "display_name": "学者袍",
+      "description": "护甲AC+3、HP上限+30、MP上限+30；每战首次完成实际支付正MP的法术后获得25临时生命，持续180TU。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.hands",
+      "display_name": "书记护手",
+      "description": "护甲AC+1、奥秘+4；正常法术及复现攻击检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.feet",
+      "display_name": "求知靴",
+      "description": "护甲AC+1、移动容量+2格。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.cloak",
+      "display_name": "求知披风",
+      "description": "HP上限+10、自然和宗教检定各+3、意志豁免+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 2
+        }
+      ],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.necklace",
+      "display_name": "智慧之核项链",
+      "description": "MP上限+10；正常法术及复现动态DC+1；每日两次智慧闪光。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.ring_1",
+      "display_name": "模仿之戒",
+      "description": "观察四种亲眼见证的法术；每日一页，上限3级；开战满套改为每战两页，上限5级并开放预置工具。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.ring_2",
+      "display_name": "实验之戒",
+      "description": "六类豁免+1；稳定实验每战一次，自选恢复最大HP20%、AC+2或移动容量+2格。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [
+        {
+          "save_ability": "strength",
+          "bonus": 1
+        },
+        {
+          "save_ability": "agility",
+          "bonus": 1
+        },
+        {
+          "save_ability": "constitution",
+          "bonus": 1
+        },
+        {
+          "save_ability": "intelligence",
+          "bonus": 1
+        },
+        {
+          "save_ability": "perception",
+          "bonus": 1
+        },
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.trinket",
+      "display_name": "无限之书",
+      "description": "MP上限+30；每日一次重读旧页，1AP恢复最大MP20%。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "equipment.eternal_apprentice.badge",
+      "display_name": "永恒学徒徽章",
+      "description": "共同研读每战一次：1AP，自身与2格内至多三名其他友方获得30临时生命，持续180TU。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "save_tag_bonus_entries": [
+        {
+          "save_tag": "magic",
+          "bonus": 1,
+          "stack_mode": "add"
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.eternal_apprentice.3",
+      "display_name": "从疑问开始",
+      "description": "奥秘、自然、宗教检定+4，同组取最高；正常法术及复现攻击+2、动态DC+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.eternal_apprentice.6",
+      "display_name": "读懂行间",
+      "description": "MP上限+20；正常法术及复现MP费用减少20%。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.eternal_apprentice.9",
+      "display_name": "预习批注",
+      "description": "每战两次，可选在正常法术或复现正式费用基础上将MP费用再减半。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.eternal_apprentice.10",
+      "display_name": "未完之书",
+      "description": "正常法术及复现伤害+20%；开战满套获得每战两页及固定5级幻身、解除魔法、闪现书目。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    }
+  ]
+}

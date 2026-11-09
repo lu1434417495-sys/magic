@@ -1,0 +1,1136 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "eternal_apprentice_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "eternal_apprentice_set",
+      "schema_version": 1,
+      "load_order": 300,
+      "dependencies": [],
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.head",
+          "trait_id": "equipment.eternal_apprentice.head",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_head_arcana",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 5,
+              "environment_tag": "",
+              "replacement_group_id": "eternal_apprentice_knowledge_arcana"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.head_observation",
+          "trait_id": "equipment.eternal_apprentice.head",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [
+            "equipment.eternal_apprentice.ring_1"
+          ],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "temporary_skill_profiles": [
+            {
+              "profile_id": "apprentice_hat",
+              "observation_radius": 8,
+              "observation_capacity": 4,
+              "allowed_skill_ids": [
+                "mage_cinder_bolt",
+                "mage_crystal_pike",
+                "mage_arcane_missile",
+                "mage_blur",
+                "mage_dispel_magic",
+                "mage_blink"
+              ],
+              "actions": [],
+              "mode_gear_set_id": "",
+              "mode_required_trait_id": "",
+              "mode_usage_id": "",
+              "mode_max_pages": 0
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.body",
+          "trait_id": "equipment.eternal_apprentice.body",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "spell_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_page_shelter",
+              "completed_paid_spell_temporary_hp_amount": 25,
+              "completed_paid_spell_temporary_hp_duration_tu": 180,
+              "completed_paid_spell_temporary_hp_max_uses_per_battle": 1,
+              "completed_paid_spell_temporary_hp_usage_key": "eternal_apprentice_page_shelter"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.hands",
+          "trait_id": "equipment.eternal_apprentice.hands",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_hands_arcana",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 4,
+              "environment_tag": "",
+              "replacement_group_id": "eternal_apprentice_knowledge_arcana"
+            }
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_hands",
+              "attack_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.feet",
+          "trait_id": "equipment.eternal_apprentice.feet",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": []
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.cloak",
+          "trait_id": "equipment.eternal_apprentice.cloak",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_cloak_nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": "eternal_apprentice_knowledge_nature"
+            },
+            {
+              "modifier_id": "eternal_apprentice_cloak_religion",
+              "kind": "ability_check_bonus",
+              "check_kind": "religion",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": "eternal_apprentice_knowledge_religion"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.necklace",
+          "trait_id": "equipment.eternal_apprentice.necklace",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.eternal_apprentice.inspiration",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_inspiration",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 2,
+              "usage_group_id": "eternal_apprentice_inspiration",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "spell_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_necklace",
+              "dynamic_save_dc_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.ring_1",
+          "trait_id": "equipment.eternal_apprentice.ring_1",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.eternal_apprentice.copy_cinder_bolt",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_copy_cinder_bolt",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.copy_crystal_pike",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_copy_crystal_pike",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.copy_arcane_missile",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_copy_arcane_missile",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.copy_blur",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_copy_blur",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.copy_dispel_magic",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_copy_dispel_magic",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.copy_blink",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_copy_blink",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.study_blur",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_study_blur",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.study_dispel_magic",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_study_dispel_magic",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.study_blink",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_study_blink",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_copy",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "temporary_skill_profiles": [
+            {
+              "profile_id": "apprentice_copy",
+              "observation_radius": 6,
+              "observation_capacity": 4,
+              "allowed_skill_ids": [
+                "mage_cinder_bolt",
+                "mage_crystal_pike",
+                "mage_arcane_missile",
+                "mage_blur",
+                "mage_dispel_magic",
+                "mage_blink"
+              ],
+              "actions": [
+                {
+                  "granted_action_id": "grant.eternal_apprentice.copy_cinder_bolt",
+                  "kind": "copy",
+                  "skill_id": "mage_cinder_bolt",
+                  "level": 3,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "gear_set.eternal_apprentice.10",
+                  "upgraded_level": 5,
+                  "upgraded_max_uses": 1,
+                  "upgraded_duration_tu": 300
+                },
+                {
+                  "granted_action_id": "grant.eternal_apprentice.copy_crystal_pike",
+                  "kind": "copy",
+                  "skill_id": "mage_crystal_pike",
+                  "level": 3,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "gear_set.eternal_apprentice.10",
+                  "upgraded_level": 5,
+                  "upgraded_max_uses": 1,
+                  "upgraded_duration_tu": 300
+                },
+                {
+                  "granted_action_id": "grant.eternal_apprentice.copy_arcane_missile",
+                  "kind": "copy",
+                  "skill_id": "mage_arcane_missile",
+                  "level": 3,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "gear_set.eternal_apprentice.10",
+                  "upgraded_level": 5,
+                  "upgraded_max_uses": 1,
+                  "upgraded_duration_tu": 300
+                },
+                {
+                  "granted_action_id": "grant.eternal_apprentice.copy_blur",
+                  "kind": "copy",
+                  "skill_id": "mage_blur",
+                  "level": 3,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "gear_set.eternal_apprentice.10",
+                  "upgraded_level": 5,
+                  "upgraded_max_uses": 1,
+                  "upgraded_duration_tu": 300
+                },
+                {
+                  "granted_action_id": "grant.eternal_apprentice.copy_dispel_magic",
+                  "kind": "copy",
+                  "skill_id": "mage_dispel_magic",
+                  "level": 3,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "gear_set.eternal_apprentice.10",
+                  "upgraded_level": 5,
+                  "upgraded_max_uses": 1,
+                  "upgraded_duration_tu": 300
+                },
+                {
+                  "granted_action_id": "grant.eternal_apprentice.copy_blink",
+                  "kind": "copy",
+                  "skill_id": "mage_blink",
+                  "level": 3,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "gear_set.eternal_apprentice.10",
+                  "upgraded_level": 5,
+                  "upgraded_max_uses": 1,
+                  "upgraded_duration_tu": 300
+                },
+                {
+                  "granted_action_id": "grant.eternal_apprentice.study_blur",
+                  "kind": "study",
+                  "skill_id": "mage_blur",
+                  "level": 5,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "",
+                  "upgraded_level": 0,
+                  "upgraded_max_uses": 0,
+                  "upgraded_duration_tu": 0
+                },
+                {
+                  "granted_action_id": "grant.eternal_apprentice.study_dispel_magic",
+                  "kind": "study",
+                  "skill_id": "mage_dispel_magic",
+                  "level": 5,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "",
+                  "upgraded_level": 0,
+                  "upgraded_max_uses": 0,
+                  "upgraded_duration_tu": 0
+                },
+                {
+                  "granted_action_id": "grant.eternal_apprentice.study_blink",
+                  "kind": "study",
+                  "skill_id": "mage_blink",
+                  "level": 5,
+                  "max_uses": 1,
+                  "duration_tu": 300,
+                  "upgrade_required_trait_id": "",
+                  "upgraded_level": 0,
+                  "upgraded_max_uses": 0,
+                  "upgraded_duration_tu": 0
+                }
+              ],
+              "mode_gear_set_id": "eternal_apprentice_set",
+              "mode_required_trait_id": "gear_set.eternal_apprentice.10",
+              "mode_usage_id": "eternal_apprentice_pages",
+              "mode_max_pages": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.ring_2",
+          "trait_id": "equipment.eternal_apprentice.ring_2",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.eternal_apprentice.experiment_ac",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.eternal_apprentice.experiment_ac",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "equipment_eternal_apprentice_experiment_ac"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.eternal_apprentice.experiment_ac",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "eternal_apprentice_experiment_ac",
+                    "duration_turns": 0,
+                    "duration_tu": 180,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "稳定实验",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 2,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 0,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "undispellable": false,
+                    "dispellable_magic": true,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": true,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "",
+                    "save_tag": "",
+                    "apply_on_save_failure": false,
+                    "remove_on_source_deactivated": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.eternal_apprentice.experiment_move",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.eternal_apprentice.experiment_move",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "string_name",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": "equipment_eternal_apprentice_experiment_move"
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.eternal_apprentice.experiment_move",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "eternal_apprentice_experiment_move",
+                    "duration_turns": 0,
+                    "duration_tu": 180,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "稳定实验",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 2,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "undispellable": false,
+                    "dispellable_magic": true,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": true,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "",
+                    "save_tag": "",
+                    "apply_on_save_failure": false,
+                    "remove_on_source_deactivated": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.eternal_apprentice.experiment_heal",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_experiment_heal",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_experiment",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.experiment_ac",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_experiment_ac",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_experiment",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            },
+            {
+              "granted_action_id": "grant.eternal_apprentice.experiment_move",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_experiment_move",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_experiment",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "granted_resource_recoveries": [
+            {
+              "granted_action_id": "grant.eternal_apprentice.experiment_heal",
+              "mp_amount": 0,
+              "hp_max_percent": 20,
+              "mp_max_percent": 0
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.trinket",
+          "trait_id": "equipment.eternal_apprentice.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.eternal_apprentice.read_mp",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_read_mp",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_read",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "granted_resource_recoveries": [
+            {
+              "granted_action_id": "grant.eternal_apprentice.read_mp",
+              "mp_amount": 0,
+              "hp_max_percent": 0,
+              "mp_max_percent": 20
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.eternal_apprentice.badge",
+          "trait_id": "equipment.eternal_apprentice.badge",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.eternal_apprentice.shared_reading",
+              "granted_kind": "skill",
+              "skill_id": "equipment_eternal_apprentice_shared_reading",
+              "skill_level": 1,
+              "usage_owner_kind": "equipment_instance",
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "eternal_apprentice_shared_reading",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "temporary_hit_points": [
+            {
+              "profile_id": "eternal_apprentice_shared_reading",
+              "trigger": "granted_action",
+              "radius": 2,
+              "max_targets": 4,
+              "include_source_first": true,
+              "source_bound": true,
+              "threshold_percent": 0,
+              "trigger_self_only": false,
+              "target_max_hp_percent": 0,
+              "attribute_modifier_id": "",
+              "attribute_multiplier": 0,
+              "attribute_maximum": 0,
+              "minimum": 30,
+              "maximum": 30,
+              "duration_tu": 180,
+              "replacement_group_id": "global_temporary_hit_points",
+              "priority": 100,
+              "granted_action_id": "grant.eternal_apprentice.shared_reading",
+              "fatal_intercept_id": "",
+              "usage_key": "",
+              "usage_period": "",
+              "max_uses": 0,
+              "per_battle_scope_id": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.eternal_apprentice.3",
+          "trait_id": "gear_set.eternal_apprentice.3",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_set3_arcana",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 4,
+              "environment_tag": "",
+              "replacement_group_id": "eternal_apprentice_knowledge_arcana"
+            },
+            {
+              "modifier_id": "eternal_apprentice_set3_nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 4,
+              "environment_tag": "",
+              "replacement_group_id": "eternal_apprentice_knowledge_nature"
+            },
+            {
+              "modifier_id": "eternal_apprentice_set3_religion",
+              "kind": "ability_check_bonus",
+              "check_kind": "religion",
+              "bonus": 4,
+              "environment_tag": "",
+              "replacement_group_id": "eternal_apprentice_knowledge_religion"
+            }
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_set3",
+              "attack_bonus": 2,
+              "dynamic_save_dc_bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.eternal_apprentice.6",
+          "trait_id": "gear_set.eternal_apprentice.6",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "spell_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_cost",
+              "mp_cost_reduction_percent": 20
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.eternal_apprentice.9",
+          "trait_id": "gear_set.eternal_apprentice.9",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "spell_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_prepared",
+              "prepared_mp_cost_reduction_percent": 50,
+              "prepared_max_uses_per_battle": 2,
+              "prepared_usage_key": "eternal_apprentice_prepared"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.eternal_apprentice.10",
+          "trait_id": "gear_set.eternal_apprentice.10",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "exploration_modifiers": [],
+          "spell_modifiers": [
+            {
+              "modifier_id": "eternal_apprentice_damage",
+              "damage_percent_bonus": 20
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

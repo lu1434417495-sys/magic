@@ -26,6 +26,7 @@ public partial class GameSession
                 "void_walker_set",
                 "abyss_gazer_set",
                 "lightbringer_set",
+                "eternal_apprentice_set",
             }
         );
 

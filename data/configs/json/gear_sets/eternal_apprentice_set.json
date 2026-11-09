@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "eternal_apprentice_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "eternal_apprentice_set",
+      "display_name": "无限之塔·未完之书",
+      "description": "世界唯一传奇套装；阈值为3、6、9、10件。",
+      "member_item_ids": [
+        "armor_eternal_apprentice_head",
+        "armor_eternal_apprentice_body",
+        "armor_eternal_apprentice_hands",
+        "armor_eternal_apprentice_feet",
+        "acc_eternal_apprentice_cloak",
+        "acc_eternal_apprentice_necklace",
+        "acc_eternal_apprentice_ring_1",
+        "acc_eternal_apprentice_ring_2",
+        "acc_eternal_apprentice_trinket",
+        "acc_eternal_apprentice_badge"
+      ],
+      "usage_anchor_item_id": "acc_eternal_apprentice_ring_1",
+      "thresholds": [
+        {
+          "threshold_id": "questions_begin",
+          "required_piece_count": 3,
+          "display_name": "从疑问开始",
+          "description": "奥秘、自然、宗教检定+4，同组取最高；正常法术及复现攻击+2、动态DC+2。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.eternal_apprentice.3"
+          ]
+        },
+        {
+          "threshold_id": "read_between_lines",
+          "required_piece_count": 6,
+          "display_name": "读懂行间",
+          "description": "MP上限+20；正常法术及复现MP费用减少20%。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "mp_max",
+              "mode": "flat",
+              "value": 20,
+              "value_per_rank": 0
+            }
+          ],
+          "granted_trait_ids": [
+            "gear_set.eternal_apprentice.6"
+          ]
+        },
+        {
+          "threshold_id": "prepared_annotation",
+          "required_piece_count": 9,
+          "display_name": "预习批注",
+          "description": "每战两次，可选在正常法术或复现正式费用基础上将MP费用再减半。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.eternal_apprentice.9"
+          ]
+        },
+        {
+          "threshold_id": "unfinished_book",
+          "required_piece_count": 10,
+          "display_name": "未完之书",
+          "description": "正常法术及复现伤害+20%；开战满套获得每战两页及固定5级幻身、解除魔法、闪现书目。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.eternal_apprentice.10"
+          ]
+        }
+      ],
+      "minimum_main_character_highest_profession_rank": 12
+    }
+  ]
+}
