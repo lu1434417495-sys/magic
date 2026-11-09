@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_abyss_gazer",
+  "templates": {
+    "non_core_max_level_1": {"non_core_max_level":1}
+  },
+  "entries": [
+    {
+      "skill_id":"equipment_abyss_gazer_stunning_gaze","icon_id":"mage_banshee_wail","display_name":"震慑凝视",
+      "description":"1 AP，每战一次。4格内一名可见敌人进行智力施术的意志豁免（DC额外+2）；失败承受2D8心灵伤害并恐惧60 TU，成功伤害减半且不恐惧。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","gear_set","damage","control","psychic","mental_attack"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP，每场战斗1次。4格内一名可见敌人进行意志豁免；失败承受2D8心灵伤害并恐惧60 TU，成功伤害减半且不恐惧。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_stunning_gaze","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":4,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","abyss_gazer_set","gear_set","damage","control","psychic","mental_attack"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"psychic","damage_tags":["psychic"],"effect_categories":["psychic","mental_attack"],"dice_count":2,"dice_sides":8,"duration_tu":60,"effect_target_team_filter":"enemy","save_dc_mode":"caster_spell","save_dc_source_ability":"intelligence","save_dc_bonus":2,"save_ability":"willpower","save_tag":"magic","save_partial_on_success":true,"save_failure_status_id":"frightened"}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_abyss_gazer_abyssal_gaze","icon_id":"mage_banshee_wail","display_name":"深渊凝视",
+      "description":"2 AP，每世界日两次。6格内一名可见敌人进行智力施术的意志豁免（DC额外+2）；失败承受4D10心灵伤害并恐惧120 TU，成功伤害减半且不恐惧。此动作实际施加的恐惧提供同源非致死资格。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","damage","control","psychic","mental_attack"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日2次。6格内一名可见敌人进行意志豁免；失败承受4D10心灵伤害并恐惧120 TU，成功伤害减半且不恐惧。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_abyssal_gaze","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":6,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","abyss_gazer_set","damage","control","psychic","mental_attack"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"psychic","damage_tags":["psychic"],"effect_categories":["psychic","mental_attack"],"dice_count":4,"dice_sides":10,"duration_tu":120,"effect_target_team_filter":"enemy","save_dc_mode":"caster_spell","save_dc_source_ability":"intelligence","save_dc_bonus":2,"save_ability":"willpower","save_tag":"magic","save_partial_on_success":true,"save_failure_status_id":"frightened","grants_nonlethal_defeat_eligibility":true}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_abyss_gazer_abyssal_whisper","icon_id":"mage_fear_whisper","display_name":"深渊低语",
+      "description":"2 AP，每世界日一次。6格内一名可见敌人进行智力施术的意志豁免（DC额外+2）；失败混乱120 TU，并在正常激活开始时至多两次承受1D10心灵伤害，成功全免。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","control","psychic","mental_attack"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日1次。6格内一名可见敌人进行意志豁免；失败混乱120 TU，并在正常激活开始时至多两次承受1D10心灵伤害，成功全免。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_abyssal_whisper","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":6,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","abyss_gazer_set","control","psychic","mental_attack"],"effect_defs":[
+        {"effect_type":"status","payload":{},"effect_categories":["mental_attack"],"status_id":"abyss_gazer_confusion","duration_tu":120,"effect_target_team_filter":"enemy","save_dc_mode":"caster_spell","save_dc_source_ability":"intelligence","save_dc_bonus":2,"save_ability":"willpower","save_tag":"magic","stack_behavior":"refresh","stack_limit":1,"counts_as_debuff_override":true,"counts_as_debuff":true,"forced_weapon_confusion":true,"forced_weapon_confusion_activation_damage_dice_count":1,"forced_weapon_confusion_activation_damage_dice_sides":10,"forced_weapon_confusion_activation_damage_max_triggers":2}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_abyss_gazer_abyssal_image","icon_id":"mage_mirror_image","display_name":"深渊映像",
+      "description":"2 AP，每世界日一次。6格内一名可见敌人进行智力施术的意志豁免（DC额外+3）；失败震慑60 TU，自然到期后恐惧120 TU，成功全免。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","control","illusion","mental_attack"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日1次。6格内一名可见敌人进行意志豁免；失败震慑60 TU，自然到期后恐惧120 TU，成功全免。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_abyssal_image","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":6,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","abyss_gazer_set","control","illusion","mental_attack"],"effect_defs":[
+        {"effect_type":"status","payload":{},"effect_categories":["mental_attack"],"status_id":"stunned","duration_tu":60,"effect_target_team_filter":"enemy","save_dc_mode":"caster_spell","save_dc_source_ability":"intelligence","save_dc_bonus":3,"save_ability":"willpower","save_tag":"illusion","stack_behavior":"refresh","stack_limit":1,"counts_as_debuff_override":true,"counts_as_debuff":true,"on_removed_status_id":"frightened","on_removed_status_duration_tu":120,"on_removed_status_natural_expire_only":true}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_abyss_gazer_stored_rebuke","icon_id":"mage_memory_spike","display_name":"储能回击",
+      "description":"1 AP。消耗深渊铠甲的一份储能；3格锥形内敌人各进行一次智力施术的意志豁免，失败承受2D10心灵伤害并恐惧60 TU，成功伤害减半且不恐惧。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","damage","control","psychic","mental_attack","area"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP与一份储能。3格锥形内敌人进行意志豁免；失败承受2D10心灵伤害并恐惧60 TU，成功伤害减半且不恐惧。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_stored_rebuke","target_mode":"ground","target_team_filter":"enemy","target_selection_mode":"single_coord","range_value":3,"area_pattern":"cone","area_value":3,"area_origin_mode":"caster","area_direction_mode":"target_vector","ap_cost":1,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","abyss_gazer_set","damage","control","psychic","mental_attack","area"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"psychic","damage_tags":["psychic"],"effect_categories":["psychic","mental_attack"],"dice_count":2,"dice_sides":10,"duration_tu":60,"effect_target_team_filter":"enemy","save_dc_mode":"caster_spell","save_dc_source_ability":"intelligence","save_ability":"willpower","save_tag":"magic","save_partial_on_success":true,"save_failure_status_id":"frightened"}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_abyss_gazer_abyssal_domain","icon_id":"mage_grave_mist","display_name":"深渊领域",
+      "description":"2 AP，每世界日一次。开启随本人移动的2格领域120 TU；t0与t60各使域内敌人承受1D6心灵伤害，域内敌人攻击-1。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","damage","control","psychic","area","self"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日1次。开启随本人移动的2格领域120 TU；t0与t60各造成1D6心灵伤害，域内敌人攻击-1。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_abyssal_domain","target_mode":"unit","target_team_filter":"self","target_selection_mode":"self","range_value":0,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","abyss_gazer_set","damage","control","psychic","area","self"]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_abyss_gazer_abyssal_touch","icon_id":"mage_memory_spike","display_name":"深渊之触",
+      "description":"1 AP，每世界日三次。对相邻可交互目标进行智力施术的意志豁免；失败只读取作者登记的情绪、意图和记忆片段，成功不提供信息。世界与战斗共用次数。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","mental_attack","interaction"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP，每世界日3次。对相邻可交互目标进行意志豁免；失败读取作者登记的信息，成功不提供信息。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_abyssal_touch","target_mode":"unit","target_team_filter":"any","target_selection_mode":"single_unit","range_value":1,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","abyss_gazer_set","mental_attack","interaction"]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_abyss_gazer_gaze_into_abyss","icon_id":"mage_grand_conjuration","display_name":"凝视深渊",
+      "description":"3 AP，每世界日一次。选择3格内完整合法空格，召唤一只异体300 TU；仪式期间佩戴者6格内看破隐形与魔法黑暗并获得水下呼吸，实体遮挡与烟雾仍有效。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","gear_set","summon","ritual","ground"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗3 AP，每世界日1次。选择3格内完整合法空格召唤异体300 TU；期间佩戴者6格内看破隐形与魔法黑暗并获得水下呼吸。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_gaze_into_abyss","target_mode":"ground","target_team_filter":"ally","target_selection_mode":"single_coord","range_value":3,"ap_cost":3,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","abyss_gazer_set","gear_set","summon","ritual","ground"]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_abyss_gazer_tentacle","icon_id":"basic_attack","display_name":"异体触须",
+      "description":"深渊异体以天生触须攻击2格内一名敌人。",
+      "learn_source":"innate","tags":["equipment","abyss_gazer_set","summon","melee"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，以天生触须攻击2格内一名敌人。"}},
+      "combat_profile":{"skill_id":"equipment_abyss_gazer_tentacle","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":2,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"auto","attack_delivery_kind":"melee_weapon","delivery_categories":["equipment","abyss_gazer_set","summon","melee"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"add_weapon_dice":true,"use_weapon_physical_damage_tag":true,"resolve_as_weapon_attack":true,"effect_target_team_filter":"enemy"}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    }
+  ]
+}

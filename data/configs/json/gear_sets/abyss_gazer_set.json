@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "abyss_gazer_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "abyss_gazer_set",
+      "display_name": "深渊之眼·第七重回望",
+      "description": "以心灵与幻术控制、洞见循环和异体召唤为核心的十件世界唯一传奇套装。首批六件自主角最高单职业12级开放。",
+      "member_item_ids": [
+        "armor_abyss_gazer_head",
+        "armor_abyss_gazer_body",
+        "armor_abyss_gazer_hands",
+        "armor_abyss_gazer_feet",
+        "acc_abyss_gazer_cloak",
+        "acc_abyss_gazer_necklace",
+        "acc_abyss_gazer_ring_1",
+        "acc_abyss_gazer_ring_2",
+        "acc_abyss_gazer_trinket",
+        "acc_abyss_gazer_badge"
+      ],
+      "usage_anchor_item_id": "acc_abyss_gazer_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "member_acquisition_gates": [
+        {"item_id":"acc_abyss_gazer_ring_1","minimum_main_character_highest_profession_rank":14},
+        {"item_id":"acc_abyss_gazer_ring_2","minimum_main_character_highest_profession_rank":14},
+        {"item_id":"acc_abyss_gazer_trinket","minimum_main_character_highest_profession_rank":14},
+        {"item_id":"acc_abyss_gazer_badge","minimum_main_character_highest_profession_rank":15}
+      ],
+      "thresholds": [
+        {
+          "threshold_id": "eyes_beyond_veil",
+          "required_piece_count": 3,
+          "display_name": "幕后之眼",
+          "description": "法力上限+4%；正常主动法术攻击+1、动态豁免DC+1，合格深渊专精效果额外DC+1。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [
+            {"attribute_id":"mp_max","mode":"percent","value":4,"value_per_rank":0}
+          ],
+          "granted_trait_ids": ["gear_set.abyss_gazer.3.eyes_beyond_veil"]
+        },
+        {
+          "threshold_id": "gaze_into_truth",
+          "required_piece_count": 6,
+          "display_name": "真相凝视",
+          "description": "合格深渊专精法术攻击额外+2；建立并消费120 TU洞见，解锁每战一次震慑凝视。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.abyss_gazer.6.gaze_into_truth"]
+        },
+        {
+          "threshold_id": "abyssal_oppression",
+          "required_piece_count": 9,
+          "display_name": "深渊压迫",
+          "description": "正常主动法术法力消耗降低10%，全合格命令改为25%；洞见返蓝，3格内压制敌方攻击。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.abyss_gazer.9.abyssal_oppression"]
+        },
+        {
+          "threshold_id": "seventh_gaze",
+          "required_piece_count": 10,
+          "display_name": "第七重回望",
+          "description": "每日一次凝视深渊仪式：召唤异体300 TU；期间佩戴者6格内看破隐形与魔法黑暗并获得水下呼吸，洞见可准备异体触须附伤。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.abyss_gazer.10.seventh_gaze"]
+        }
+      ]
+    }
+  ]
+}

@@ -24,6 +24,7 @@ public partial class GameSession
                 "ancient_emperor_set",
                 "star_weaver_11_set",
                 "void_walker_set",
+                "abyss_gazer_set",
             }
         );
 
