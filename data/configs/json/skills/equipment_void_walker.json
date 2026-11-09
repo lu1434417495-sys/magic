@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_void_walker",
+  "templates": {"non_core_max_level_1":{"non_core_max_level":1}},
+  "entries": [
+    {
+      "skill_id":"equipment_void_walker_toggle_evasion","icon_id":"mage_blink","display_name":"自动闪步",
+      "description":"0 AP。在自己的正常行动中切换虚空闪步自动反应；关闭时不寻找落点或消耗每战次数。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","gear_set","toggle","self"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"0 AP，在自己的正常行动中开启或关闭自动闪步。开启时每战最多触发2次：成为主直接攻击的目标后、命中检定前传送至2格内合法位置；仅当传送使原攻击失效，或减少已知相邻敌人数时触发并消耗次数。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_toggle_evasion","target_mode":"unit","target_team_filter":"self","target_selection_mode":"self","range_value":0,"ap_cost":0,"mp_cost":0,"stamina_cost":0,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","gear_set","toggle","self"]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_absorb_spell","icon_id":"mage_magic_shield","display_name":"吞法封印",
+      "description":"1 AP，每世界日一次。准备120 TU；拦截下一个敌方单目标正常主动法术的首个合格主直接伤害包，在护盾与临时生命前吸收最多60点，并将实际吸收值储存120 TU供虚空释能使用。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","spell","defense","self"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP，每世界日1次。准备120 TU；吸收下一个敌方单目标正常主动法术的首个主直接伤害包，最多60点，并将实际吸收值储存120 TU供虚空释能使用。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_absorb_spell","target_mode":"unit","target_team_filter":"self","range_value":0,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","spell","defense","self"],"target_selection_mode":"self"},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_release_force","icon_id":"mage_arcane_missile","display_name":"虚空释能",
+      "description":"1 AP。消耗吞法封印储存的全部力量，对4格内一名可见敌人造成等同储能值的力场伤害；敏捷DC20成功减半。没有储能时不可用。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","damage","force"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP。消耗全部吞法储能，对4格内一名可见敌人造成等同储能值的力场伤害；敏捷DC20豁免成功时伤害减半。没有储能时不可用。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_release_force","target_mode":"unit","target_team_filter":"enemy","range_value":4,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","damage","force"],"target_selection_mode":"single_unit","effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"force","damage_tags":["force"],"effect_categories":["force_effect"],"power":0,"save_dc":20,"save_ability":"agility","save_tag":"magic","save_partial_on_success":true,"effect_target_team_filter":"enemy"}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_distortion_touch","icon_id":"mage_voltage_hook","display_name":"扭曲之触",
+      "description":"1 AP，每世界日三次。对1格内一名可见敌人造成4D8力场伤害，体质DC20成功减半；失败且存活则推离至多2格。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","damage","control","force"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP，每世界日3次。对1格内一名可见敌人造成4D8力场伤害；体质DC20豁免成功时伤害减半，失败且存活时被推离至多2格。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_distortion_touch","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":1,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","damage","control","force"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"force","damage_tags":["force"],"effect_categories":["force_effect"],"dice_count":4,"dice_sides":8,"effect_target_team_filter":"enemy","save_dc":20,"save_ability":"constitution","save_tag":"magic","save_partial_on_success":true},
+        {"effect_type":"forced_move","payload":{},"effect_target_team_filter":"enemy","forced_move_mode":"knockback","forced_move_distance":2,"trigger_event":"damage_save_failed"}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_void_step","icon_id":"mage_blink","display_name":"虚空步",
+      "description":"1 AP，每战两次。传送到6格内可见、可站立的合法空格。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","mobility","teleport"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP，每场战斗2次。传送至6格内可见、可站立的合法空格。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_void_step","target_mode":"ground","target_team_filter":"ally","target_selection_mode":"single_coord","range_value":6,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","mobility","teleport"],"effect_defs":[{"effect_type":"forced_move","payload":{},"effect_target_team_filter":"self","forced_move_mode":"blink","forced_move_distance":6}]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_void_veil","icon_id":"mage_blur","display_name":"无形帷幕",
+      "description":"1 AP，每世界日一次。自身获得120 TU普通魔法隐形；攻击会按正式隐形规则解除。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","invisibility","self"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP，每世界日1次。自身获得普通魔法隐形120 TU；发动攻击或受到伤害时隐形解除。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_void_veil","target_mode":"unit","target_team_filter":"self","target_selection_mode":"self","range_value":0,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","invisibility","self"]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_void_gaze","icon_id":"mage_banshee_wail","display_name":"虚空凝视",
+      "description":"2 AP，每世界日一次。4格内一名可见敌人受到6D6力场伤害，意志DC20成功减半；失败且存活则恐惧120 TU。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","damage","control","force"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日1次。4格内一名可见敌人受到6D6力场伤害；意志DC20豁免成功时伤害减半，失败且存活时恐惧120 TU。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_void_gaze","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":4,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","damage","control","force"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"force","damage_tags":["force"],"effect_categories":["force_effect"],"dice_count":6,"dice_sides":6,"duration_tu":120,"effect_target_team_filter":"enemy","save_dc":20,"save_ability":"willpower","save_tag":"frightened","save_partial_on_success":true,"save_failure_status_id":"frightened"}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_void_devour","icon_id":"mage_life_drain","display_name":"虚空吞噬",
+      "description":"2 AP，每世界日一次。3格内一名可见敌人进行体质DC20豁免并承受一次4D8吞噬：有法力上限时转移实际法力，否则造成负能量伤害并按实际生命损失恢复生命。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","resource","damage","drain"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日1次。3格内一名可见敌人进行体质DC20豁免并承受4D8吞噬，成功时数值减半。目标有法力上限时，按本次数值扣除目标当前法力，自身仅按空余恢复等量法力；自身满法力仍会扣除目标法力。否则造成负能量伤害，并恢复实际生命损失的50%，最多18点。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_void_devour","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":3,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","resource","damage","drain"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"negative_energy","damage_tags":["negative_energy"],"dice_count":4,"dice_sides":8,"effect_target_team_filter":"enemy","save_dc":20,"save_ability":"constitution","save_tag":"magic","save_partial_on_success":true,"resource_siphon":{"kind":"mp_or_life","heal_percent":50,"max_heal":18}}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_void_touch","icon_id":"mage_generated_force_needle","display_name":"虚无之触",
+      "description":"2 AP，每世界日一次。选择攻击、施法、移动之一；2格内一名可见敌人受到4D10力场伤害，体质DC20成功减半，失败且存活则封锁所选类别60 TU。虚空化身期间升级为6D10、DC22、120 TU。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","damage","control","force"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日1次。选择封锁攻击、施法或移动；2格内一名可见敌人受到4D10力场伤害，体质DC20豁免成功时伤害减半，失败且存活时封锁所选类别60 TU。虚空化身期间升级为6D10、DC22与120 TU。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_void_touch","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":2,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","damage","control","force"],"cast_variants":[
+        {"variant_id":"void_touch_attack","display_name":"封锁攻击","description":"豁免失败时封锁新的攻击类意图。","target_mode":"unit","effect_defs":[{"effect_type":"damage","payload":{},"damage_tag":"force","damage_tags":["force"],"effect_categories":["force_effect"],"dice_count":4,"dice_sides":10,"effect_target_team_filter":"enemy","save_dc":20,"save_ability":"constitution","save_tag":"magic","save_partial_on_success":true,"save_failure_status_id":"command_seal","applied_status_duration_tu":60,"command_lock_category":"attack","spatial_form_upgrade":{"group_id":"void_incarnation","dice_count":6,"save_dc":22,"status_duration_tu":120}}]},
+        {"variant_id":"void_touch_spell","display_name":"封锁施法","description":"豁免失败时封锁新的施法类意图。","target_mode":"unit","effect_defs":[{"effect_type":"damage","payload":{},"damage_tag":"force","damage_tags":["force"],"effect_categories":["force_effect"],"dice_count":4,"dice_sides":10,"effect_target_team_filter":"enemy","save_dc":20,"save_ability":"constitution","save_tag":"magic","save_partial_on_success":true,"save_failure_status_id":"command_seal","applied_status_duration_tu":60,"command_lock_category":"spell","spatial_form_upgrade":{"group_id":"void_incarnation","dice_count":6,"save_dc":22,"status_duration_tu":120}}]},
+        {"variant_id":"void_touch_move","display_name":"封锁移动","description":"豁免失败时封锁新的主动移动类意图。","target_mode":"unit","effect_defs":[{"effect_type":"damage","payload":{},"damage_tag":"force","damage_tags":["force"],"effect_categories":["force_effect"],"dice_count":4,"dice_sides":10,"effect_target_team_filter":"enemy","save_dc":20,"save_ability":"constitution","save_tag":"magic","save_partial_on_success":true,"save_failure_status_id":"command_seal","applied_status_duration_tu":60,"command_lock_category":"move","spatial_form_upgrade":{"group_id":"void_incarnation","dice_count":6,"save_dc":22,"status_duration_tu":120}}]}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_void_black_hole","icon_id":"mage_gravity_sink","display_name":"虚空黑洞",
+      "description":"2 AP，每世界日一次。指定6格内可见地格，半径2格敌人受到6D8力场伤害，敏捷DC20成功减半；失败且存活则向指定中心拉近至多2格。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","damage","control","force","area"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日1次。指定6格内可见地格，使半径2格内敌人受到6D8力场伤害；敏捷DC20豁免成功时伤害减半，失败且存活时向中心拉近至多2格。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_void_black_hole","target_mode":"ground","target_team_filter":"enemy","target_selection_mode":"single_coord","range_value":6,"area_pattern":"radius","area_value":2,"area_origin_mode":"target","ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","damage","control","force","area"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"force","damage_tags":["force"],"effect_categories":["force_effect"],"dice_count":6,"dice_sides":8,"effect_target_team_filter":"enemy","save_dc":20,"save_ability":"agility","save_tag":"magic","save_partial_on_success":true},
+        {"effect_type":"forced_move","payload":{},"effect_target_team_filter":"enemy","forced_move_mode":"pull_toward_coord","forced_move_distance":2,"trigger_event":"damage_save_failed"}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_void_incarnation","icon_id":"mage_grave_mist","display_name":"虚空化身",
+      "description":"2 AP，每世界日一次。进入300 TU虚空化身：维持相位权限，免疫合格非魔法物理主直接伤害，12格内识破隐形与隐匿；TU+120与+240各进行意志DC15，失败获得疯狂60 TU。成功自愿传送准备的+30%仅由下一次正常伤害法术消费。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","gear_set","buff","self"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗2 AP，每世界日1次。进入虚空化身300 TU：可穿过单位及一条允许相位通行的临时墙边，但终点仍须合法；免疫非魔法物理主直接伤害，并识破12格内隐形与隐匿。第120与240 TU各进行一次意志DC15豁免，失败时疯狂60 TU。化身期间虚无之触升级为6D10、DC22与封锁120 TU。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_void_incarnation","target_mode":"unit","target_team_filter":"self","target_selection_mode":"self","range_value":0,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","gear_set","buff","self"]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_void_walker_end_void_incarnation","icon_id":"mage_grave_mist","display_name":"结束虚空化身",
+      "description":"1 AP。提前结束虚空化身，不返还每日次数；已施加的疯狂仍按自身规则持续。",
+      "learn_source":"innate","tags":["equipment","void_walker_set","gear_set","buff","self"],
+      "level_description_template":"{effect}","level_description_configs":{"1":{"effect":"消耗1 AP。提前结束虚空化身；不返还本次每日使用次数，已获得的疯狂仍持续至正常到期。"}},
+      "combat_profile":{"skill_id":"equipment_void_walker_end_void_incarnation","target_mode":"unit","target_team_filter":"self","target_selection_mode":"self","range_value":0,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","void_walker_set","gear_set","buff","self"]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    }
+  ]
+}

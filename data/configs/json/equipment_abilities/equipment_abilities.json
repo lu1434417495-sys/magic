@@ -10523,6 +10523,7 @@
                     "render_layers": 1,
                     "blocks_move": true,
                     "blocks_occupancy": true,
+                  "phase_passable": true,
                     "blocks_los": false,
                     "interaction_kind": "none",
                     "state_tag": "void_rift"

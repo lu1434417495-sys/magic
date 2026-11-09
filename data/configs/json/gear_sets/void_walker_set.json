@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "void_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "void_walker_set",
+      "display_name": "界外遗步·无门之径",
+      "description": "以机动施法和空间防护为核心的十件世界唯一传奇套装。主角最高单职业达到12级后开始投放。",
+      "member_item_ids": [
+        "armor_void_walker_head",
+        "armor_void_walker_body",
+        "armor_void_walker_hands",
+        "armor_void_walker_feet",
+        "acc_void_walker_cloak",
+        "acc_void_walker_necklace",
+        "acc_void_walker_ring_1",
+        "acc_void_walker_ring_2",
+        "acc_void_walker_trinket",
+        "acc_void_walker_badge"
+      ],
+      "usage_anchor_item_id": "acc_void_walker_trinket",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "reality_anchor",
+          "required_piece_count": 3,
+          "display_name": "现实锚定",
+          "description": "正常主动法术的动态豁免DC+2。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.void_walker.3.reality_anchor"]
+        },
+        {
+          "threshold_id": "void_evasion",
+          "required_piece_count": 5,
+          "display_name": "虚空闪步",
+          "description": "每战两次，在合格攻击检定前自动传送至2格内合法位置；只有令原攻击失效或减少已知相邻敌人数时才触发。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.void_walker.5.void_evasion"]
+        },
+        {
+          "threshold_id": "phase_walker",
+          "required_piece_count": 7,
+          "display_name": "界缝行者",
+          "description": "正常主动法术法力费用减20%；成功自愿传送后获得60 TU相位，冷却120 TU，期间具有相位通行并使非魔法物理主直接伤害减半。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.void_walker.7.phase_walker"]
+        },
+        {
+          "threshold_id": "void_incarnation",
+          "required_piece_count": 10,
+          "display_name": "虚空化身",
+          "description": "每次成功自愿传送令下一次正常伤害法术伤害+30%，60 TU内有效且不叠加；每日一次以2 AP进入300 TU虚空化身，并可用1 AP提前结束。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": ["gear_set.void_walker.10.void_incarnation"]
+        }
+      ]
+    }
+  ]
+}

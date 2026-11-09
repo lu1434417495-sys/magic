@@ -23,6 +23,7 @@ public partial class GameSession
                 "death_reaper_set",
                 "ancient_emperor_set",
                 "star_weaver_11_set",
+                "void_walker_set",
             }
         );
 
