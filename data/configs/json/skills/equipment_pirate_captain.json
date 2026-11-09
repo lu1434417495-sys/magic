@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_pirate_captain",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_pirate_hook",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "接舷钩索",
+      "description": "1 AP，4格内力量DC18；失败拉近最多3格，体型上限3；每战两次，冷却60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "pirate_captain_set",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_pirate_hook",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "pirate_captain_set",
+          "control"
+        ],
+        "target_selection_mode": "single_unit",
+        "cooldown_tu": 60,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "forced_move_mode": "pull_toward_source",
+            "forced_move_distance": 3,
+            "forced_move_max_target_body_size": 3,
+            "save_dc": 18,
+            "save_ability": "strength",
+            "save_tag": "forced_move"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_pirate_boarding_command",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "接舷号令",
+      "description": "1 AP，指定6格内敌人；自身及3格内至多三名友军获得180 TU登船步，每战两次，冷却120 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "pirate_captain_set",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_pirate_boarding_command",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "pirate_captain_set",
+          "control"
+        ],
+        "target_selection_mode": "single_unit",
+        "cooldown_tu": 120
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_pirate_black_flag",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "黑帆升旗",
+      "description": "2 AP，每战一次；240 TU内4格旗域攻击+2、豁免+1，立即发放登船步并将其上限强化至3格。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "pirate_captain_set",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_pirate_black_flag",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 6,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "pirate_captain_set",
+          "control"
+        ],
+        "target_selection_mode": "single_unit",
+        "cooldown_tu": 0
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_pirate_flask",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "烈酒壮胆",
+      "description": "1 AP，每世界日一次；移除一份可解除恐惧，获得120 TU恐惧豁免+2。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "pirate_captain_set",
+        "control"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_pirate_flask",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 3,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "pirate_captain_set",
+          "control"
+        ],
+        "target_selection_mode": "single_unit",
+        "cooldown_tu": 0,
+        "effect_defs": [
+          {
+            "effect_type": "dispel_magic",
+            "payload": {},
+            "remove_harmful": true,
+            "effect_target_team_filter": "ally",
+            "effect_categories": [
+              "antimagic"
+            ],
+            "dispel_required_status_id": "frightened",
+            "max_status_removed": 1
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

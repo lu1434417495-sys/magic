@@ -31,6 +31,7 @@ public partial class GameSession
                 "rusted_gear_set",
                 "desert_scorpion_set",
                 "highland_eagle_set",
+                "pirate_captain_set",
             }
         );
 

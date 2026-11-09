@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "pirate_captain_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "pirate_captain_set",
+      "display_name": "黑帆接舷·海盗船长",
+      "description": "世界唯一十件中甲套装；主角最高单职业达到12级后开始投放。",
+      "member_item_ids": [
+        "armor_pirate_captain_head",
+        "armor_pirate_captain_body",
+        "armor_pirate_captain_hands",
+        "armor_pirate_captain_feet",
+        "acc_pirate_captain_cloak",
+        "acc_pirate_captain_necklace",
+        "acc_pirate_captain_ring_1",
+        "acc_pirate_captain_ring_2",
+        "acc_pirate_captain_trinket",
+        "acc_pirate_captain_badge"
+      ],
+      "usage_anchor_item_id": "armor_pirate_captain_head",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "pirate_2",
+          "required_piece_count": 2,
+          "display_name": "海上老手",
+          "description": "运动+3；酸伤减半。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "pirate_captain_set_2"
+          ]
+        },
+        {
+          "threshold_id": "pirate_5",
+          "required_piece_count": 5,
+          "display_name": "接舷钩索",
+          "description": "1 AP，4格内力量DC18；失败拉近最多3格，体型上限3；每战两次，冷却60 TU。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "pirate_captain_set_5"
+          ]
+        },
+        {
+          "threshold_id": "pirate_8",
+          "required_piece_count": 8,
+          "display_name": "接舷号令",
+          "description": "1 AP，指定6格内敌人；自身及3格内至多三名友军获得180 TU登船步，每战两次，冷却120 TU。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "pirate_captain_set_8"
+          ]
+        },
+        {
+          "threshold_id": "pirate_10",
+          "required_piece_count": 10,
+          "display_name": "黑帆升旗",
+          "description": "2 AP，每战一次；240 TU内4格旗域攻击+2、豁免+1，立即发放登船步并将其上限强化至3格。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "pirate_captain_set_10"
+          ]
+        }
+      ]
+    }
+  ]
+}
