@@ -56,19 +56,19 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 | 11 | 星辰织者 | 120000 | AC5、攻1、MP30、移1格 | 标准，但 P0 阻断注册 |
 | 12 | 毒蛇之吻 | 118000 | AC7、poison 35、stealth6 | 标准；毒骰与毒雾均最高档替换 |
 | 13 | 北风旅者 | 114000 | AC6、攻1、移4格、cold 20 | 标准；机动不直接叠伤害 |
-| 14 | 虚空行者 | 118000 | AC5、攻1、MP35、force 25 | 标准；完整虚体只在 10 件 |
+| 14 | 虚空行者 | 118000 | AC5、闪避2、HP50、MP65、攻1、法术攻1、Will4 | 标准；3/5/7/10 为现实锚定、条件闪步、相位与化身 |
 | 15 | 自然之语 | 114000 | AC6、攻1、HP10、移1格、nature12 | 轻度补强；以召唤/领域而非平面属性补强 |
 | 16 | 深渊凝视 | 123000 | AC9、HP5、MP15、psychic25 | 保守；召唤与 aura 受上限约束 |
 | 17 | 圣光使者 | 129000 | AC11、攻2、HP10、移1格、双元素抗性 | 保守；团队 DR 只在高档领域 |
 | 18 | 永恒学徒 | 114000 | AC5、MP30、移1格、arcana10、history8 | 轻度补强；强度放在一次性准备/复制 |
 | 19 | 血月猎人 | 123000 | AC9、攻1、移2格、追踪底盘高 | 保守；shapechanger 条件换取较高上限 |
-| 20 | 锈蚀齿轮 | 119000 | AC10、攻1、HP10、移1格、Str1 | 保守；构装免疫与复起延后至 capstone |
+| 20 | 锈蚀齿轮 | 119000 | AC10、攻1、HP40、MP10、移1格 | 已采用 v2 压力/护板/推进/过载，见当前实现 |
 | 21 | 银月游侠 | 127000 | AC9、攻2、dodge2、移2格 | 保守；齐射限制目标数与次数 |
 | 22 | 沙漠蝎刺 | 116000 | AC10、攻1、移2格、fire25 | 标准 |
 | 23 | 丛林猎豹 | 121000 | AC8、攻1、移2格、dodge1 | 标准；额外攻击有链上限 |
 | 24 | 高山雄鹰 | 121000 | AC9、攻1、移3格、感知高 | 标准；双倍仅作用基础武器骰 |
-| 25 | 海盗船长 | 116000 | AC9、HP20、移2格、社交高 | 标准；主要预算给团队号令 |
-| 26 | 赏金猎人 | 116000 | AC9、HP15、移2格、调查高 | 标准；处决按目标记忆与战斗上限 |
+| 25 | 海盗船长 | 116000 | AC9、HP80、体质1、移2格、社交高 | v2 前线机动；强度未校准，正式规则见当前实现 |
+| 26 | 锁链契约·赏金猎人 | 116000 | AC9、HP80、体力20、移2格 | v3生产接入；个人缉捕消费，验收见专项文档 |
 | 27 | 瘟疫医生 | 121000 | AC9、HP10、移1格、medicine12、poison20 | 标准；传播设每 tick 新目标上限 |
 | 28 | 月影舞者 | 116000 | AC7、MP35、移3格、performance12 | 标准；反击与隐匿共享节奏锁 |
 | 29 | 血骑士 | 121000 | AC9、攻2、Con2、HP20、移2格、necrotic20 | 保守；吸血和逐段附伤均设段上限 |
@@ -272,7 +272,9 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ## 6. Set 11–20
 
-### Set 11 星辰织者（`star_weaver_set`，P0 阻断）
+### Set 11 星辰织者（历史重设，已被强化版替代）
+
+> 2026-10-21：Set 11 已采用 `star_weaver_11_set` 与四个 `_11` 护甲 ID，解除下述历史身份阻断。以下表格保留历史比较用途，当前 3/6/9/10 阈值及固定预兆合同见[命运之织·未竟星图](../../design/progression/star_weaver_11_set.md)，不得叠加旧效果。
 
 - **拓扑：终极高魔 `3/6/9/10`。** 命运干预不适合拆成大量小档；但 Set 11/95 身份冲突未解决前，`GearSetDefinition` 不得注册这套候选。
 
@@ -320,17 +322,18 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 14 虚空行者（`void_walker_set`）
 
-- **拓扑：蜕变 `3/5/7/10`。** 从空间锚定、闪避到局部相位，最终完整虚体；force25/MP35 底盘使完整免疫必须附带来源限制和代价。
+- **2026-10-22 已采用并进入生产：**「界外遗步·无门之径」，rank 12 开始投放；主适配法师，盗贼可选单件。当前实现与验证边界见[实现文档](../../design/progression/void_walker_set.md)。
+- **拓扑：蜕变 `3/5/7/10`。** 由法术锚定、条件闪步与局部相位进入完整虚空化身；单件覆盖 12–16，5/7 件核心窗口 15–18，满套窗口 18–20。
 
 | 阈值 | 准确 set-bonus layer |
 |---:|---|
-| 3 | `force=half`；对敌方 forced teleport/banish displacement immune，自愿传送不受影响。 |
-| 5 | **虚空闪步**：reaction 时序、0 AP，每场战斗 2 次；成为 direct attack 目标后、roll 前传送至 2 格内合法格，随后重验攻击。无合法格不消费。 |
-| 7 | 使用传送后进入 phase 30 TU：可在移动中穿过单位与一条可穿越墙 edge，但不得结束于非法格；期间 nonmagical physical primary direct damage 获得 `half`。每 120 TU 最多进入一次 phase。 |
-| 10 | **虚空化身**：主动 2 AP，`per_world_day 1`，300 TU；nonmagical physical primary direct damage `immune`，true sight 12 格，可按 7 件规则穿墙。每 120 TU 结束时进行 Willpower DC15；失败 confused 60 TU。形态中可主动 2 AP、1 次对 2 格内目标施放 3D10 force“虚无之触”，Constitution save half，失败使其一种 command category 锁定 60 TU。 |
+| 3 | 力场伤害 `half`；敌方强制传送／放逐免疫；正常主动法术动态豁免 DC +2。 |
+| 5 | **虚空闪步**：reaction 时序、0 AP、每战 2 次；成为合格主直接攻击目标后、roll 前传送至 2 格内合法格并重验攻击。只有原攻击失效或已知相邻敌人数减少才触发，单纯更远不消费。 |
+| 7 | 正常主动法术 MP 消耗 -20%；成功自愿传送后进入 phase 60 TU，可穿过单位与一条显式允许相位的临时墙边，终点须合法；期间合格 nonmagical physical main direct damage `half`。冷却 120 TU。 |
+| 10 | 每次成功自愿传送准备下一次正常伤害法术伤害 +30%，60 TU、非叠加，纯增益法术不消费。另授予 **虚空化身**：2 AP、`per_world_day 1`、300 TU；合格 nonmagical physical main direct damage `immune`，12 格识破隐形／隐匿。TU+120/+240 进行 Willpower DC15，失败 `madness` 60 TU；虚无之触升级 6D10/DC22/封锁 120 TU。 |
 
-- **单件交互**：单件 20% void dodge 与 5 件传送在每个 incoming attack 的 `void_avoidance` 选择窗只允许一个；若选择传送则不再掷 dodge。单件虚无之触与 10 件共享 `void_touch:per_world_day:1`，只取较高骰/持续。所有 phase/ethereal 状态按剩余 TU 最长保留，不叠加 mitigation。
-- **Typed owner / gap**：pre-hit relocation transaction、barrier/edge phase、targetability、damage material/origin、true sight、command category lock、post-use save。
+- **单件交互**：没有额外的 20% 概率闪避。虚无之触与 10 件升级共享 `void_touch` 每日额度；七件相位与十件形态共用相位权限组，减半与免疫只取当前最强一档。徽章回声与七件相位各自使用 120 TU 冷却。
+- **Typed owner**：pre-hit relocation、teleport completion、barrier/edge phase、damage nature/origin、observer reveal、command category lock、spell absorption、resource siphon 与 coordinate pull 均由通用 typed 合同拥有，不按本套 ID 分支。
 
 ### Set 15 自然之语（`natures_whisper_set`）
 
@@ -376,6 +379,8 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 18 永恒学徒（`eternal_apprentice_set`）
 
+> 2026-10-30：此节保留早期重设计草案，已由用户选定的 v2「无限之塔·未完之书」替代；当前生产内容与验证边界见[实现文档](../../design/inventory/eternal_apprentice_set.md)，下列旧规则不与现行内容叠加。
+
 - **拓扑：终极高魔 `3/6/9/10`。** 学习、准备、临时技能替换和能力复制是内容/运行时边界问题，不适合伪装成静态属性；AC5 的低战斗底盘允许一次性高策略上限。
 
 | 阈值 | 准确 set-bonus layer |
@@ -404,17 +409,17 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 20 锈蚀齿轮（`rusted_gear_set`）
 
-- **拓扑：蜕变 `3/5/7/10`。** 从工匠/机器关系逐步替换肉身；构装免疫和致死复起不能继续在 6 件前置。
+- **正式版本：失落工坊·不息机心，`3/5/7/10`。** 2026-11-01 接入 [当前实现](../../design/progression/rusted_gear_set.md)，采用 v2 前排工程支援循环。
 
 | 阈值 | 准确 set-bonus layer |
 |---:|---|
-| 3 | artisan/investigation check +3；可理解正式 machine/construct protocol，但不自动控制目标。 |
-| 5 | 对 construct 攻击 +2；每 120 TU 1 次，可主动 1 AP 修复 1 格内 construct/object `1D8 + max(intelligence_modifier,0)` durability/HP；不能治疗普通生物。 |
-| 7 | **构装外壳**：主动 2 AP，每场战斗 1 次，180 TU；AC +1，poison/disease status immune，`move_capacity -1 格`；普通 healing 对 wearer 仅有 50%，repair/heal-with-construct-tag 正常。 |
-| 10 | **齿轮化身**：主动 2 AP，`per_world_day 1`，300 TU；AC bonus 替换为 +2，poison/disease/bleed immune，`move_capacity -1 格`；每 120 TU 自动 self-repair 1D8，最多 3 次。形态内第一次 normal lethal 且仍允许复起时，终止形态并恢复 1 HP，Constitution -1 至正式 long rest；execute 不被拦截。 |
+| 3 | 压力容量 6、合格开战初始 2；1 AP 装填 +2、60 TU 冷却。1 AP / 2 压力获得自身 16 临时生命 / 120 TU，60 TU 冷却。 |
+| 5 | 同一护板升级 24，并可选 3 格内友方；1 AP / 1 压力准备下一次正常行动移动 +3，60 TU 冷却。 |
+| 7 | 体质豁免 +2、毒伤减半；2 AP / 3 压力，3 格锥形敌人 4D8 火伤，敏捷 DC18 成功半伤，120 TU 冷却。 |
+| 10 | 1 AP / 4 压力，每战一次，过载 180 TU：40 临时生命、AC/攻击检定各 +2、中毒清除与免疫、正常行动首武器命中 +2D8 钝伤。工程压力费用 −1、最低 1；结束后 60 TU 仅暂停受击产压。 |
 
-- **单件交互**：任何单件 construct form 与 7/10 件共享 `construct_form:per_world_day:1` 时取最高 AC/免疫/TU，不并行两种形态；若原单件是 per-battle，则只在它实际胜出时消费自己的 pool。单件 10% 半机械复起与 10 件进入统一 lethal group，满套确定性版本替代概率版本且同一事件只触发一次。修理效果只取每次 command 最高值。
-- **Typed owner / gap**：tool/crafting、construct relation/control、repair vs heal taxonomy、form cognition/status、periodic repair、lethal priority、long-rest penalty/writeback。
+- **单件交互**：临时生命共用唯一池；戒指酸伤和过载钝伤分别限制正常行动首武器命中。项链与乌鸦沿实例每日账本，压力与过载沿佩戴者/套装战斗账本。
+- **当前 owner**：`BattleState.EquipmentResources`、`BattleEquipmentResourceRules`、正式伤害事实与成本提交、`BattleState.NormalWeaponHitBonuses`；构装控制、机械复活及永久体质损失不属于采用版本。
 
 ## 7. Set 21–30
 
@@ -437,18 +442,18 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 22 沙漠蝎刺（`desert_scorpion_set`）
 
-- **拓扑：节奏/诡术 `2/3/6/9/10`。** 沙地隐匿建立毒刺窗口，满套才出现麻痹式终结；中央“沙漠蝎”与成员“沙漠蝎刺”的显示名漂移不得转化为第二套 ID。
+- **拓扑：节奏/诡术 `2/3/6/9/10`。** 2026-11-02按[黄沙伏影·蝎后之刺v2](../../design/progression/desert_scorpion_set.md)接入生产；扬沙藏刺建立敏捷近战伏击窗口，命中后最多撤两格，满套落点留沙。保留既有套装与十件成员ID。
 
 | 阈值 | 准确 set-bonus layer |
 |---:|---|
-| 2 | `fire=half`；desert/sand 环境 `check(stealth,+2)`。 |
-| 3 | hidden 时每个 attack command 的第一个 qualifying melee primary direct segment 额外 +1D4 poison；目标 Constitution save，失败 poisoned 60 TU。 |
-| 6 | attack +1；`scorpion_opener_die` 替换为 +1D6；在 sand terrain 移动不留可追踪足迹且忽略其 difficult terrain。 |
-| 9 | 对 poisoned 目标 attack +1；击中后可移动 1 格且不触发该目标的 opportunity attack，120 TU 冷却。 |
-| 10 | **蝎王毒刺**：on-hit 选择、0 AP，每场战斗 2 次；hidden melee hit 的首个 qualifying segment 把 opener 总骰替换为 +2D6 poison。目标 Constitution save；失败 poisoned 120 TU，失败差值 ≥5 时另 paralyzed 30 TU。 |
+| 2 | `fire=half`；隐匿检定+2，不要求沙地。 |
+| 3 | 每正常行动首次未被目标察觉的合格普通近战主段命中附加2D6毒；本包造成实际毒HP损失且目标存活时，体质豁免失败中毒60 TU。 |
+| 6 | 命中+1；伏击整包替换为4D6＋非负敏捷调整值，人物总等级17起为5D6＋同一调整值。 |
+| 9 | 起手已中毒目标近战命中+1；合格普通近战命中产生一次1–2格远离目标的撤步，60 TU生成冷却。要求徽章有效；零伤/毒免疫仍可产生，AP耗尽后先撤步/跳过再完成行动。 |
+| 10 | 徽章藏刺0 AP；撤步真实落点留半径1格沙幕120 TU；仅本套伏击包穿透毒半抗。**蝎后蓄刺**0 AP、每战2次、120 TU冷却，下一次合格伏击替换为8D6＋敏捷；同一体质豁免失败中毒120 TU并麻痹30 TU。 |
 
-- **单件交互**：所有“隐藏首段毒伤”进入 `scorpion_opener_die`，最高取 2D6；单件 poisoned/paralyzed 与 3/10 件一次命中只进行一次 save，取最高 DC/持续。若单件蝎刺也有次数，则与 10 件共享 `scorpion_sting:per_battle:2`；普通投毒主动保留 item usage。
-- **Typed owner / gap**：desert/sand producer、hidden opener、per-command first segment、poison status/save margin、paralyzed semantic、movement/no-track world projection。
+- **单件交互**：伏击与淬刃进入`scorpion_opener_die`整包取最高；伏击按正常行动限一次，淬刃按独立根命令机会，仅赢家消费。斗篷1 AP先铺沙再藏刺，与徽章共用一次行动尝试；识沙仅忽略本人同组烟。项链恢复2D8并精确移除一份可移除中毒来源，不清麻痹。装备按钮固定1级。
+- **Typed owner / gap**：复合隐匿、来源烟场、伏击完成状态、独立撤步阶段、HUD/AI及稳定实例额度均已接入；详见当前实现文档。职业生产上限仍为rank5，未证明自然rank12–20获取与数值平衡。旧无痕、沙地费用减免和豁免失败差值麻痹不属于v2。
 
 ### Set 23 丛林猎豹（`jungle_panther_set`）
 
@@ -482,32 +487,32 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 25 海盗船长（`pirate_captain_set`）
 
-- **拓扑：仪式/领域 `2/5/8/10`。** 航海生存、登船稳定、号令最终升格为船长领域；战斗预算主要给队伍，不复制饰品中的大量社交/海上主动。
+- **拓扑：前线机动指挥 `2/5/8/10`。** 已采用「黑帆接舷」v2；[当前实现](../../design/progression/pirate_captain_set.md)拥有正式规则和验证范围。
 
 | 阈值 | 准确 set-bonus layer |
 |---:|---|
-| 2 | `check(athletics,+3)`；`acid=half`；正式 ship/water terrain 上 movement penalty 减半。 |
-| 5 | 2 格盟友对 forced movement/prone save +2；wearer climb/swim move capacity 等于 land move capacity，但不授予水下呼吸。 |
-| 8 | **船长号令**：主动 1 AP，每场战斗 1 次；3 格内至多 4 名盟友下一次在 120 TU 内的 weapon attack +2；wearer 获得一次 120 TU 内可用的 0 AP immediate melee weapon attack，命中为 1D8 + Strength modifier slashing。 |
-| 10 | **升旗领域**：主动 3 AP，`per_world_day 1`，300 TU，4 格 aura；友方 attack/save +1、`move_capacity +2 格`、每 120 TU 第一次自愿移动不触发 opportunity attack；每名友方每 120 TU 的第一个 qualifying weapon primary segment 额外 +1D4 slashing。 |
+| 2 | 运动检定 +3；酸伤减半。 |
+| 5 | **接舷钩索**：1 AP，4 格敌方，力量 DC18，失败沿地面拉近最多 3 格，体型上限 3；每战两次、60 TU 冷却。 |
+| 8 | **接舷号令**：1 AP，指定 6 格内敌人，自身及 3 格内至多三名其他友方获一次登船准备，180 TU、最多 2 格；每战两次、120 TU 冷却。登船步只在自身正常行动中向目标直线靠近，不扣 AP/普通移动点，仅该命令免借机。 |
+| 10 | **黑帆升旗**：2 AP，每战一次、240 TU、4 格随身旗域，友方攻击 +2/豁免 +1；开启赠送一次同目标登船准备，旗域有效时本船长的登船步升至 3 格。 |
 
-- **单件交互**：单件船长号令与 8 件共享 `captain_command:per_battle:1`；同一 ally next-attack buff 只取最高。玉玺/徽记若授权额外攻击，与 8 件同一行动窗最多保留一个 extra attack。海怪召唤和航海主动保留 item usage，但所有 summon 遵守总数预算。
-- **Typed owner / gap**：ship/water environment、swim/climb movement、team aura、next-attack grant、bonus attack、per-ally cadence、world/day usage。
+- **单件交互**：酒壶每世界日一次，精确移除最多一份可解除恐惧，并提供来源绑定的 120 TU 恐惧豁免 +2；表演检定使用意志，斗篷/酒壶合计 +4。不再叠加旧下一攻、免费攻击、领域附伤或海上能力候选。
+- **Typed owner**：通用 `prepare_targeted_movement`、受益者/组/正常行动序号额度、佩戴者/套装每战账本、检定光环与来源绑定状态。船/水环境、游泳攀爬、雷达与海怪不属于本版功能。
 
 ### Set 26 赏金猎人（`bounty_hunter_set`）
 
-- **拓扑：稳步循环 `2/4/6/8/10`。** 感知、标记、压制治疗、低血追猎最后才形成处决；每个目标和每场战斗都有独立记忆，不能靠反复换标刷新。
+- **拓扑：个人投入循环 `2/4/6/8/10`。** 标记→本人追打/施控→缉捕P0–3→维持压制或消费收网。2026-11-05生产接入；[当前实现与验收](../../design/progression/bounty_hunter_set.md)，[v3详细设计](../../proposals/inventory/bounty_hunter_set_detailed_design.md)。以下替代旧候选。
 
 | 阈值 | 准确 set-bonus layer |
 |---:|---|
 | 2 | `check(survival,+3)`、`check(perception,+2)`。 |
-| 4 | **赏金标记**：主动 1 AP，标记 6 格内可见目标 300 TU；attack +1。wearer 同时最多 1 个 set mark，每场最多应用 2 次。 |
-| 6 | 对标记目标每个 attack command 的第一个 qualifying primary direct segment +1D4 physical_pierce；目标 healing received -25%。 |
-| 8 | 标记目标在 segment 前 HP <30% 时，对其 attack bonus 替换为 +2，附伤替换为 +1D6；每个目标每 120 TU 最多领取一次该附伤。 |
-| 10 | **死亡悬赏**：随攻击声明、无额外 AP，每场最多 2 次、同一 target 1 次；对 HP <30% 的标记目标声明攻击时，attack bonus 替换为 +3，命中的第一个 qualifying segment 附加 +2D6 negative_energy。若该攻击击杀目标，可把剩余 mark TU 转移给 6 格内另一可见敌人，转移 0 AP，但不刷新 set 的应用/处决次数。 |
+| 4 | **赏金标记**：1AP、6格可见存活敌人、300TU；同时一个自己的标记，无次数限制，武器命中候选+1。 |
+| 6 | 每主动武器根首次合格命中+1/2/3D6穿刺；开启目标绑定的P0–3。本人原生主伤害扣HP每正常行动+1，本人成功新建/延长rooted贡献每目标每战+2，根后统一入账。 |
+| 8 | P≥2时命中候选升级+2、基础包升级2/3/4D6；对可观察本人标记敌人的AC攻击条件AC+2。 |
+| 10 | 完整耗3点+8/10/12D6；简式耗2点且HP≤50%时+4/5/6D6。共享每战2次/每目标1次，只限首个原始武器阶段，落空不后移；消费后实时失去压制。首阶段最终击杀可0AP转标，沿原绝对期限且最迟下一正常行动结束，新标P0。 |
 
-- **单件交互**：单件 24 小时 bounty mark 与 set mark 复用同一 typed target-mark family；同时存在时显示剩余 TU/世界时长较长者，但各 source usage 不刷新。所有低血攻击/附伤进入 `bounty_execute_attack` / `bounty_execute_die`，一次 segment 只取最高。单件束缚/追踪工具仍独立。
-- **Typed owner / gap**：world-duration 与 battle-TU mark、HP precondition、heal modifier、per-target usage、mark transfer、kill attribution、persistent bounty UI/save。
+- **单件交互**：戒指条件命中与套装/收网候选同组取最高，不产生缉捕。绳索/网/镣铐使用正式rooted与人物等级DC，反隐沿正式观察；不附带治疗压制、世界通缉或24小时追踪。
+- **Typed owner**：Hunt目标进度与MarkEpoch、根接受快照、真实伤害/状态事实、原子报价和首阶段归因；战斗记忆不进世界存档。获取需主角最高单职业rank≥12；自然12–20旅程及BattleSim仍不属于专项回归结论。
 
 ### Set 27 瘟疫医生（`plague_doctor_set`）
 
@@ -642,7 +647,7 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 | 8 | `armor_dragon_scale_head`<br>`armor_dragon_scale_body`<br>`armor_dragon_scale_hands`<br>`armor_dragon_scale_feet`<br>`acc_dragon_scale_cloak_8`<br>`acc_dragon_scale_necklace_8`<br>`acc_dragon_scale_ring_1_8`<br>`acc_dragon_scale_ring_2_8`<br>`acc_dragon_scale_trinket_8`<br>`acc_dragon_scale_badge_8` |
 | 9 | `armor_iron_bulwark_head`<br>`armor_iron_bulwark_body`<br>`armor_iron_bulwark_hands`<br>`armor_iron_bulwark_feet`<br>`acc_iron_bulwark_cloak_9`<br>`acc_iron_bulwark_necklace_9`<br>`acc_iron_bulwark_ring_1_9`<br>`acc_iron_bulwark_ring_2_9`<br>`acc_iron_bulwark_trinket_9`<br>`acc_iron_bulwark_badge_9` |
 | 10 | `armor_ancient_emperor_head`<br>`armor_ancient_emperor_body`<br>`armor_ancient_emperor_hands`<br>`armor_ancient_emperor_feet`<br>`acc_ancient_emperor_cloak_10`<br>`acc_ancient_emperor_necklace_10`<br>`acc_ancient_emperor_ring_1_10`<br>`acc_ancient_emperor_ring_2_10`<br>`acc_ancient_emperor_trinket_10`<br>`acc_ancient_emperor_badge_10` |
-| 11 | `armor_star_weaver_head`<br>`armor_star_weaver_body`<br>`armor_star_weaver_hands`<br>`armor_star_weaver_feet`<br>`acc_star_weaver_11_cloak`<br>`acc_star_weaver_11_necklace`<br>`acc_star_weaver_11_ring_1`<br>`acc_star_weaver_11_ring_2`<br>`acc_star_weaver_11_trinket`<br>`acc_star_weaver_11_badge` |
+| 11 | `armor_star_weaver_head_11`<br>`armor_star_weaver_body_11`<br>`armor_star_weaver_hands_11`<br>`armor_star_weaver_feet_11`<br>`acc_star_weaver_11_cloak`<br>`acc_star_weaver_11_necklace`<br>`acc_star_weaver_11_ring_1`<br>`acc_star_weaver_11_ring_2`<br>`acc_star_weaver_11_trinket`<br>`acc_star_weaver_11_badge` |
 | 12 | `armor_vipers_kiss_head`<br>`armor_vipers_kiss_body`<br>`armor_vipers_kiss_hands`<br>`armor_vipers_kiss_feet`<br>`acc_vipers_kiss_cloak`<br>`acc_vipers_kiss_necklace`<br>`acc_vipers_kiss_ring_1`<br>`acc_vipers_kiss_ring_2`<br>`acc_vipers_kiss_trinket`<br>`acc_vipers_kiss_badge` |
 | 13 | `armor_northwind_traveler_head`<br>`armor_northwind_traveler_body`<br>`armor_northwind_traveler_hands`<br>`armor_northwind_traveler_feet`<br>`acc_northwind_traveler_cloak`<br>`acc_northwind_traveler_necklace`<br>`acc_northwind_traveler_ring_1`<br>`acc_northwind_traveler_ring_2`<br>`acc_northwind_traveler_trinket`<br>`acc_northwind_traveler_badge` |
 | 14 | `armor_void_walker_head`<br>`armor_void_walker_body`<br>`armor_void_walker_hands`<br>`armor_void_walker_feet`<br>`acc_void_walker_cloak`<br>`acc_void_walker_necklace`<br>`acc_void_walker_ring_1`<br>`acc_void_walker_ring_2`<br>`acc_void_walker_trinket`<br>`acc_void_walker_badge` |
@@ -667,9 +672,9 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 | 33 | `armor_earthquake_seer_head`<br>`armor_earthquake_seer_body`<br>`armor_earthquake_seer_hands`<br>`armor_earthquake_seer_feet`<br>`acc_earthquake_seer_cloak`<br>`acc_earthquake_seer_necklace`<br>`acc_earthquake_seer_ring_1`<br>`acc_earthquake_seer_ring_2`<br>`acc_earthquake_seer_trinket`<br>`acc_earthquake_seer_badge` |
 | 34 | `armor_night_bard_head`<br>`armor_night_bard_body`<br>`armor_night_bard_hands`<br>`armor_night_bard_feet`<br>`acc_night_bard_cloak`<br>`acc_night_bard_necklace`<br>`acc_night_bard_ring_1`<br>`acc_night_bard_ring_2`<br>`acc_night_bard_trinket`<br>`acc_night_bard_badge` |
 
-### Set 11 P0 身份说明
+### Set 11 身份说明（2026-10-21 已消歧）
 
-附录只记录 Set 11 当前文档自身的 10 个既有 ID，不代表冲突已经解决。Set 95 仍复用 `star_weaver_set`，并复用 `armor_star_weaver_head/body/hands/feet` 四个 ID；因此正式 `GearSetContentRegistry` 必须在 Set 11/95 两份显式 member 清单跨集合校验时 fail fast。不得退回 tag 计数、不得按文档顺序“取前十件”、不得猜测显示名来消歧。
+Set 11 正式使用 `star_weaver_11_set`、四个 `_11` 护甲 ID 与六个原饰品 ID。Set 95 创作稿中的 `star_weaver_set` 和无后缀护甲 ID 未据此注册，也没有新增旧 ID 别名或迁移。正式套装继续通过显式成员列表计数；不能按共享历史 tag 或显示名归属。
 
 冲突证据：Set 11 护甲 ID 位于 `sets_11_to_15_armor.md:20,45,71,95`，tag 位于 `:27,52,78,102`；Set 95 复用 ID 位于 `sets_91_to_100.md:432,458,481,503`，tag 位于 `:439,465,488,510`。两套饰品也共享 tag：`sets_11_to_20_accessories.md:23,45,67,88,109,130` 与 `sets_91_to_100_accessories.md:563,585,607,628,649,670`。
 

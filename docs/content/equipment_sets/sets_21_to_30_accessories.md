@@ -144,6 +144,8 @@ attribute_modifiers = [
 
 ## 套装二十二：沙漠蝎刺（Desert Scorpion）饰品
 
+> 2026-11-02：本套正式饰品与技能见[黄沙伏影·蝎后之刺](../../design/progression/desert_scorpion_set.md)。下方保留历史作者输入；毒素雷达、储热、实体毒剂、巨蝎召唤不属于已接入v2效果。
+
 ---
 
 ### 22.5 沙漠蝎刺斗篷
@@ -552,6 +554,8 @@ attribute_modifiers = [
 
 ## 套装二十五：海盗船长（Pirate Captain）饰品
 
+> 2026-11-03：已采用「黑帆接舷」v2，单件属性、酒壶、表演检定与验证范围见[当前实现](../../design/progression/pirate_captain_set.md)。本节保留外观与来历创作稿；下方旧数值、船只/财宝雷达与信号等叙事特效不作为运行时能力。
+
 ---
 
 ### 25.5 海盗船长斗篷
@@ -687,6 +691,8 @@ attribute_modifiers = [
 ---
 
 ## 套装二十六：赏金猎人（Bounty Hunter）饰品
+
+> 2026-11-05：本节以下保留原始作者素材；正式六饰品、工具成本和状态合同见[赏金猎人 v3 当前实现](../../design/progression/bounty_hunter_set.md)。赏金雷达、公会情报和呼援未接入运行时。
 
 ---
 

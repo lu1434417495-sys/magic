@@ -446,11 +446,14 @@ attribute_modifiers = [
 
 ---
 
-## 套装十：古代帝王（Ancient Emperor）
+## 套装十：万民之冠·不落王庭（Ancient Emperor）
+
+> 2026-10-20：以下数值和效果已同步 V2 生产内容。十件世界唯一传奇，目标为 15–20 级前排支援圣武士或战士；2/5/8/10 阈值见[当前实现](../../design/progression/ancient_emperor_set.md)。背景叙事不额外授予检定、自动成功或决策提示。
+
 
 > *"帝国会衰落，但帝王的意志永不消亡。"*
 
-**套装主题**：已灭亡帝国「永恒王朝」末代皇帝的陪葬装备。永恒王朝在一千年前因一场大瘟疫而灭亡，末代皇帝将自己的装备与自己的遗体一同封入了地下陵墓。集齐四件时，穿戴者获得「帝王威仪」——对低等级敌人的攻击和社交检定获得优势。
+**套装主题**：已灭亡帝国「永恒王朝」末代皇帝的陪葬装备。永恒王朝在一千年前因一场大瘟疫而灭亡，末代皇帝将自己的装备与自己的遗体一同封入了地下陵墓。十件套以王旗、协同攻击和短时王庭支援全队；具体奖励按 2/5/8/10 件阈值激活。
 
 **历史渊源**：永恒王朝的末代皇帝「不屈者」奥古斯都，在帝国灭亡的最后一日，拒绝逃离首都。他穿上全套铠甲，坐在王座上等待死亡。他说："皇帝不是帝国的统治者，皇帝是帝国的守护者。如果帝国要灭亡，那皇帝应该第一个死去。"
 
@@ -466,18 +469,18 @@ icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["armor", "head", "metal", "medium_armor", "ancient_emperor_set"]
+tags = ["armor", "head", "ancient_emperor_set", "world_unique_equipment", "metal", "medium_armor"]
 equipment_slot_ids = ["head"]
 equipment_type_id = "armor"
 max_dex_bonus = 2
 base_price = 22000
+trait_ids = ["equipment.ancient_emperor.head"]
 attribute_modifiers = [
-    { attribute_id = "armor_ac_bonus", mode = "flat", value = 2, source_type = "equipment", source_id = "armor_ancient_emperor_head" },
-    { attribute_id = "persuasion_bonus", mode = "flat", value = 3, source_type = "equipment", source_id = "armor_ancient_emperor_head" }
+    { attribute_id = "armor_ac_bonus", mode = "flat", value = 2, source_type = "equipment", source_id = "armor_ancient_emperor_head" }
 ]
 ```
 
-**特殊效果（设计预留）**：对CR低于穿戴者等级的生物，社交检定+3。
+**正式效果**：万民之冠·不落王庭。护甲AC+2，说服+3；恐惧、魅惑豁免具有优势。
 
 ---
 
@@ -491,19 +494,20 @@ icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["armor", "body", "metal", "medium_armor", "ancient_emperor_set"]
+tags = ["armor", "body", "ancient_emperor_set", "world_unique_equipment", "metal", "medium_armor"]
 equipment_slot_ids = ["body"]
 equipment_type_id = "armor"
 max_dex_bonus = 2
 base_price = 40000
+trait_ids = ["equipment.ancient_emperor.body"]
 attribute_modifiers = [
     { attribute_id = "armor_ac_bonus", mode = "flat", value = 6, source_type = "equipment", source_id = "armor_ancient_emperor_body" },
-    { attribute_id = "max_hp", mode = "flat", value = 10, source_type = "equipment", source_id = "armor_ancient_emperor_body" },
-    { attribute_id = "charisma_bonus", mode = "flat", value = 1, source_type = "equipment", source_id = "armor_ancient_emperor_body" }
+    { attribute_id = "hp_max", mode = "flat", value = 30, source_type = "equipment", source_id = "armor_ancient_emperor_body" },
+    { attribute_id = "willpower", mode = "flat", value = 1, source_type = "equipment", source_id = "armor_ancient_emperor_body" }
 ]
 ```
 
-**特殊效果（设计预留）**：5尺内每有一个敌人，AC额外+1（最高+2，"帝王不惧众敌"）。
+**正式效果**：万民之冠·不落王庭。护甲AC+6，生命上限+30，意志+1；1格内每名存活敌方使情境AC+1，最多+2。
 
 ---
 
@@ -517,17 +521,18 @@ icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["armor", "hands", "metal", "medium_armor", "ancient_emperor_set"]
+tags = ["armor", "hands", "ancient_emperor_set", "world_unique_equipment", "metal", "medium_armor"]
 equipment_slot_ids = ["hands"]
 equipment_type_id = "armor"
 base_price = 17000
+trait_ids = ["equipment.ancient_emperor.hands"]
 attribute_modifiers = [
     { attribute_id = "armor_ac_bonus", mode = "flat", value = 1, source_type = "equipment", source_id = "armor_ancient_emperor_hands" },
     { attribute_id = "attack_bonus", mode = "flat", value = 1, source_type = "equipment", source_id = "armor_ancient_emperor_hands" }
 ]
 ```
 
-**特殊效果（设计预留）**：对CR低于穿戴者等级的生物，攻击检定+2。
+**正式效果**：万民之冠·不落王庭。护甲AC+1，攻击+1；对CR低于自身角色等级的敌方攻击再+2。
 
 ---
 
@@ -541,17 +546,18 @@ icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["armor", "feet", "metal", "medium_armor", "ancient_emperor_set"]
+tags = ["armor", "feet", "ancient_emperor_set", "world_unique_equipment", "metal", "medium_armor"]
 equipment_slot_ids = ["feet"]
 equipment_type_id = "armor"
 base_price = 17000
+trait_ids = []
 attribute_modifiers = [
     { attribute_id = "armor_ac_bonus", mode = "flat", value = 1, source_type = "equipment", source_id = "armor_ancient_emperor_feet" },
-    { attribute_id = "movement_speed", mode = "flat", value = 5, source_type = "equipment", source_id = "armor_ancient_emperor_feet" }
+    { attribute_id = "move_point_capacity_bonus", mode = "flat", value = 2, source_type = "equipment", source_id = "armor_ancient_emperor_feet" }
 ]
 ```
 
-**特殊效果（设计预留）**：在曾经属于永恒王朝的领土上，所有检定+1。
+**正式效果**：万民之冠·不落王庭。护甲AC+1，移动容量+2格。
 
 ---
 

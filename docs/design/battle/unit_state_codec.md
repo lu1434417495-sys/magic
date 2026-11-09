@@ -1,6 +1,6 @@
 # BattleUnitState 字段投影与严格解码
 
-更新日期：2026-10-18。
+更新日期：2026-11-05。
 
 ## 当前所有权
 
@@ -18,10 +18,16 @@
 
 | 入口 | 输出 |
 | --- | --- |
-| `BuildSnapshotPlain()` / `ToDictionaryLease()` | 75 个 `Shared` 字段，`character_level` 紧随 `unit_id` |
-| `BuildPlainSnapshotDetached()` / `BattleUnitStatePlainSnapshot.Build()` | 同一组 75 个 Shared 字段，加 7 个 DetachedOnly 字段，共 82 项 |
+| `BuildSnapshotPlain()` / `ToDictionaryLease()` | 82 个 `Shared` 字段，包含武器性质 `weapon_damage_nature` 与材质 `weapon_material`；首项为 `temporary_skills` |
+| `BuildPlainSnapshotDetached()` / `BattleUnitStatePlainSnapshot.Build()` | 同一组 82 个 Shared 字段，加 15 个 DetachedOnly 字段，共 97 项 |
 
-七个扩展为 `equipment_charge_state`、`equipment_temporal_state`、`equipment_defense_state`、`concealment_state`、`equipment_stealth_state`、`ambush_usage`、`pending_ambush_plan`。扩展并非全部前置；当前 detached 前十项严格依次为上述三个 equipment charge/temporal/defense 扩展、`unit_id`、`concealment_state`、`character_level`、`equipment_stealth_state`、`ambush_usage`、`pending_ambush_plan`、`source_member_id`。过滤七个扩展后，Shared 顺序与 canonical 完全一致。
+十五个扩展为 `mind_read_facts`、`equipment_charge_state`、`equipment_temporal_state`、`equipment_insight_state`、`equipment_ritual_state`、`equipment_spatial_state`、`equipment_spell_absorption_state`、`equipment_defense_state`、`concealment_state`、`equipment_stealth_state`、`ambush_usage`、`pending_ambush_plan`、`pending_temporary_skill_origin`、`pending_hunt_plans`、`pending_hunt_accepted_character_levels`。后两项提供延迟缉捕根的计划与接受时等级诊断；typed pending cast 独立克隆，世界存档不读取这两项。扩展并非全部前置；过滤扩展后，Shared 顺序与 canonical 完全一致。
+
+`weapon_material` 使用独立材质闭集，随武器投影、严格 codec、clone 和 save snapshot 投影保留。猎物、接猎凭证与正常行动序号仍属于战斗期 owner；周期恢复和来源独立伤口使用现有 status 的可选 nested 字段，完整携带绝对期限、恢复来源和贡献。没有新增旧 payload 别名或迁移。
+
+空间权限、传送用量与吞法储能属于战斗内状态，typed 预览复制保留它们，detached 投影提供独立的 primitive graph；不通过 canonical Dictionary 导入或世界存档复原。
+
+`predetermined_rolls` 保存目标单位的固定自然骰准备，属于 battle unit canonical 与 detached 的共享合同；不进入世界存档。准备的自然骰、检定类别、授予身份、来源与到期时间由 typed owner 和严格 reader 保留。
 
 两条路径都调用 `UnitCodec.Write`，直接生成独立的 plain graph。一次调用内的 `EncodeContext` 只持有既有 typed owner read view/snapshot，不存回 unit，不建立第二份长期状态。
 
@@ -33,7 +39,7 @@
 
 ## 严格解码与特殊语义
 
-`FromDictionary()` 委托 `UnitCodec.Read`。根 payload 必须精确匹配 Shared 字段：缺少、多出、非文本 key 或重复的归一化 key 都拒绝；七个 DetachedOnly 字段均不能进入 canonical reader。
+`FromDictionary()` 委托 `UnitCodec.Read`。根 payload 必须精确匹配 Shared 字段：缺少、多出、非文本 key 或重复的归一化 key 都拒绝；DetachedOnly 字段均不能进入 canonical reader。
 
 每个字段只执行一次自己的 reader，将 typed 结果存入单次调用的临时数组。通过全部字段读取后，验证原有 geometry 与 effective-trait 跨字段关系，再构造完整 unit/owners。失败不发布半成品，不用 gameplay setter 替代 raw 安装。
 

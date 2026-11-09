@@ -12,6 +12,7 @@
 | 套装 | 成员/门槛 | 当前实现说明 |
 |---|---|---|
 | 凤凰重生 `phoenix_rebirth_set` | 10 件，3/5/7/10，世界唯一 | 本文下方各节 |
+| 失落工坊·不息机心 `rusted_gear_set` | 10 件，3/5/7/10，世界唯一 | [锈蚀齿轮](rusted_gear_set.md)，压力、护板、推进与过载；获取需主角最高单职业 rank ≥12 |
 | 龙鳞铠甲 `dragon_scale_set` | 4 件，2/4，世界唯一 | 落地记录见 [`dragon_scale_set_full_landing.md`](../../proposals/inventory/dragon_scale_set_full_landing.md) §15 |
 | 血骑士 `blood_knight_set` | 6 件，2/4/6，普通高级装备 | [`blood_knight_set.md`](blood_knight_set.md) |
 | 亡灵收割者 `death_reaper_set` | 8 件，2/4/6/8，锚点唯一 | [`death_reaper_set.md`](death_reaper_set.md) |
@@ -19,7 +20,15 @@
 | 无声之刃·第二十七次寂静 `shadow_assassin_set` | 10 件，2/3/6/9/10，世界唯一 | [`shadow_assassin_set.md`](shadow_assassin_set.md)，2026-10-18接入 |
 | 晨曦之手·最后的黎明 `dawn_paladin_set` | 10 件，2/5/8/10，世界唯一 | [`dawn_paladin_set.md`](dawn_paladin_set.md)，2026-10-18接入 |
 | 蛇母遗赠·万毒归一 `vipers_kiss_set` | 10 件，2/4/6/8/10，世界唯一 | [`vipers_kiss_set.md`](vipers_kiss_set.md)，加强版战斗内容与验证边界 |
+| 黄沙伏影·蝎后之刺 `desert_scorpion_set` | 10 件，2/3/6/9/10，世界唯一 | [沙漠蝎刺v2](desert_scorpion_set.md)，复合藏刺、个人识沙、敏捷伏击与耗尽AP后的两格撤步；获取需主角最高单职业rank≥12 |
 | 铁誓军团·最后一道城墙 `iron_bulwark_set` | 10 件，4/6/8/10，世界唯一 | [`iron_bulwark_set.md`](iron_bulwark_set.md)，2026-10-18已落地，19个专项及相关runner与两项原生呈现通过 |
+| 万民之冠·不落王庭 `ancient_emperor_set` | 10 件，2/5/8/10，世界唯一 | [`ancient_emperor_set.md`](ancient_emperor_set.md)，15–20 级前排支援套装；获取需主角最高单职业 rank ≥15 |
+| 黑帆接舷·海盗船长 `pirate_captain_set` | 10 件，2/5/8/10，世界唯一 | [海盗船长 v2](pirate_captain_set.md)，地面钩索、跨单位登船准备、每战升旗；获取需主角最高单职业 rank ≥12，实际验证范围见专项文档 |
+| 锁链契约·赏金猎人 `bounty_hunter_set` | 10 件，2/4/6/8/10，世界唯一 | [赏金猎人 v3](bounty_hunter_set.md)，个人目标进度、消费压制与首阶段收网；获取需主角最高单职业 rank ≥12，实际验证范围见专项文档 |
+| 命运之织·未竟星图 `star_weaver_11_set` | 10 件，3/6/9/10，世界唯一 | [`star_weaver_11_set.md`](star_weaver_11_set.md)，固定自然骰与正常法术强化；获取需主角最高单职业 rank ≥12，专项验证见文末边界 |
+| 界外遗步·无门之径 `void_walker_set` | 10 件，3/5/7/10，世界唯一 | [`void_walker_set.md`](void_walker_set.md)，机动施法、相位、吞法与虚空化身；获取需主角最高单职业 rank ≥12 |
+| 永恒圣火·长夜明灯 `lightbringer_set` | 10 件，2/5/8/10，世界唯一 | [`lightbringer_set.md`](lightbringer_set.md)，治疗、有限净化与战斗复起；两组独立日用量，获取需主角最高单职业 rank ≥12；集成证据见专项文档 |
+| 无限之塔·未完之书 `eternal_apprentice_set` | 10 件，3/6/9/10，世界唯一 | [永恒学徒 v2](../inventory/eternal_apprentice_set.md)，个人根完成观察、预习费用选项与免费签页；开战满套每战两页并提供固定5级工具，未满套戒指每日一页；获取需主角最高单职业 rank ≥12；复现不提供永久成长，验证边界见专项文档 |
 
 > 风暴行者 `storm_walker_set`：十件、3/5/7/10、世界唯一；已接入正式内容，集成验收状态见 [专项文档](storm_walker_set.md)。
 
@@ -57,8 +66,10 @@ gear-set JSON
 - 纯静态阈值属性写在 JSON threshold 的 `attribute_modifiers`；Definition projector 把来源规范为 `gear_set` / `gear_set::<set_id>::<threshold_id>`。需要抗性、豁免、状态或装备能力的阈值才授予 trait；同一阈值的直接属性不能与其授予 trait 重复声明同一 `attribute_id`。
 - 阈值 trait 的稳定实例键为 `gear_set::<set_id>::<threshold_id>::<trait_id>`，来源类型固定为 `GearSetThreshold`。
 - 需要保存 usage 的阈值能力绑定到一个真实装备实例。优先使用仍装备且有效的 `usage_anchor_item_id`；否则按套装成员配置顺序选择首个有效成员。
+- 每战授予动作可显式声明 `usage_owner_kind=gear_set_battle`，由 `BattleState` 按佩戴者与套装持有用量及冷却，换锚不重置。该声明只允许 `gear_set_threshold` 来源与 `per_battle` 周期；未声明时仍按装备实例持有。
 - 战斗内换装通过 `BattleUnitFactory.RefreshEquipmentProjection(...)` 重新计算属性、trait 和装备能力来源。阈值失效后不保留其派生来源；最大生命下降沿现有资源钳制规则处理。
 - 套装定义和阈值本身不写入存档。每世界日次数复用锚点装备实例已有的 equipment-ability usage；阈值机制自身没有新增 save 字段、版本或兼容迁移。凤凰唯一实例池是独立的世界获取链字段，不属于阈值计算状态。
+- 已注册世界唯一套装可声明 `minimum_main_character_highest_profession_rank`，由 `WorldUniqueEquipmentAcquisitionRules` 在商店和战利品取出路径检查正式主角的最高单职业 rank。新档仍预先 mint 到 reserve，门槛控制取出和购买，不改变穿戴规则，也不为旧档补发实例。
 
 ## 凤凰重生：当前已落地范围
 

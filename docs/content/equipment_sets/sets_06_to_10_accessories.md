@@ -550,7 +550,10 @@ attribute_modifiers = [
 
 ---
 
-## 套装十：古代帝王（Ancient Emperor）饰品
+## 套装十：万民之冠·不落王庭（Ancient Emperor）饰品
+
+> 2026-10-20：以下数值和效果已同步 V2 生产内容。十件世界唯一传奇，目标为 15–20 级前排支援圣武士或战士；2/5/8/10 阈值见[当前实现](../../design/progression/ancient_emperor_set.md)。背景叙事不额外授予检定、自动成功或决策提示。
+
 
 ---
 
@@ -564,15 +567,17 @@ icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["accessory", "cloak", "ancient_emperor_set"]
+tags = ["accessory", "cloak", "ancient_emperor_set", "world_unique_equipment"]
 equipment_slot_ids = ["cloak"]
 equipment_type_id = "accessory"
 base_price = 12000
+trait_ids = ["equipment.ancient_emperor.cloak"]
 attribute_modifiers = [
-    { attribute_id = "armor_ac_bonus", mode = "flat", value = 1, source_type = "equipment", source_id = "acc_ancient_emperor_cloak_10" },
-    { attribute_id = "persuasion_bonus", mode = "flat", value = 3, source_type = "equipment", source_id = "acc_ancient_emperor_cloak_10" }
+    { attribute_id = "deflection_bonus", mode = "flat", value = 1, source_type = "equipment", source_id = "acc_ancient_emperor_cloak_10" }
 ]
 ```
+
+**正式效果**：万民之冠·不落王庭。偏斜AC+1，说服+3；对远程武器攻击情境AC额外+2。
 
 ---
 
@@ -581,20 +586,23 @@ attribute_modifiers = [
 ```gdscript
 item_id = "acc_ancient_emperor_necklace_10"
 display_name = "古代帝王项链"
-description = "一条由纯金链与一颗「帝王之心」串联而成的项链，帝王之心是一颗由永恒王朝所有皇帝的遗嘱碎片熔铸而成的宝石。宝石呈现出深邃的紫色——那是权力与智慧的象征，内部不断有微弱的金色光芒在流动——那是历代皇帝的意志在共鸣。项链佩戴时，宝石会随穿戴者的情绪变化颜色——愤怒时红色，平静时蓝色，决断时金色。\n\n这条项链是「建造者」哈德良在建造永恒王朝的首都时，用收集到的所有前任皇帝的遗嘱碎片制作的。他说："这些遗嘱不是死者的遗言，它们是活者的指南——每一位皇帝的智慧都应该被传承，而不是被埋葬。"他将碎片熔铸成了这颗帝王之心，挂在了自己的脖子上，然后传给了下一代皇帝。\n\n项链的特殊效果是：佩戴者在面对社交挑战时，可以获得历代皇帝的智慧——每日一次，在任何 charisma-based 检定上获得 advantage（帝王之声）。且在进行领导检定时，检定 +3（千年的统治经验）。哈德良说："皇帝不是最聪明的人，但他应该是最善于倾听的人——倾听前辈的智慧，倾听人民的声音，倾听历史的教训。"
+description = "一条由纯金链与一颗「帝王之心」串联而成的项链，帝王之心是一颗由永恒王朝所有皇帝的遗嘱碎片熔铸而成的宝石。宝石呈现出深邃的紫色——那是权力与智慧的象征，内部不断有微弱的金色光芒在流动——那是历代皇帝的意志在共鸣。项链佩戴时，宝石会随穿戴者的情绪变化颜色——愤怒时红色，平静时蓝色，决断时金色。\n\n这条项链是「建造者」哈德良在建造永恒王朝的首都时，用收集到的所有前任皇帝的遗嘱碎片制作的。他说："这些遗嘱不是死者的遗言，它们是活者的指南——每一位皇帝的智慧都应该被传承，而不是被埋葬。"他将碎片熔铸成了这颗帝王之心，挂在了自己的脖子上，然后传给了下一代皇帝。\n\n万民之冠·不落王庭。意志+1，魔力上限+20。哈德良说："皇帝不是最聪明的人，但他应该是最善于倾听的人——倾听前辈的智慧，倾听人民的声音，倾听历史的教训。"
 icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["accessory", "necklace", "ancient_emperor_set"]
+tags = ["accessory", "necklace", "ancient_emperor_set", "world_unique_equipment"]
 equipment_slot_ids = ["necklace"]
 equipment_type_id = "accessory"
 base_price = 10000
+trait_ids = []
 attribute_modifiers = [
-    { attribute_id = "charisma_bonus", mode = "flat", value = 1, source_type = "equipment", source_id = "acc_ancient_emperor_necklace_10" },
-    { attribute_id = "max_mana", mode = "flat", value = 10, source_type = "equipment", source_id = "acc_ancient_emperor_necklace_10" }
+    { attribute_id = "willpower", mode = "flat", value = 1, source_type = "equipment", source_id = "acc_ancient_emperor_necklace_10" },
+    { attribute_id = "mp_max", mode = "flat", value = 20, source_type = "equipment", source_id = "acc_ancient_emperor_necklace_10" }
 ]
 ```
+
+**正式效果**：万民之冠·不落王庭。意志+1，魔力上限+20。
 
 ---
 
@@ -603,20 +611,23 @@ attribute_modifiers = [
 ```gdscript
 item_id = "acc_ancient_emperor_ring_1_10"
 display_name = "古代帝王戒指·征服"
-description = "一枚由纯金与陨铁锻造的厚重戒指，戒指表面刻有永恒王朝的开国皇帝的肖像——「征服者」凯撒，他骑在战马上，手持长矛，目光远大。戒指内侧刻着凯撒的遗言："帝国不是土地，是人民。"\n\n这枚戒指是凯撒在征服最后一个省份时，用自己的战马的马蹄铁与黄金一同锻造的。他说："这枚戒指不是战利品，它是'责任的象征'——每一次征服都意味着更多的责任，更多的守护，更多的牺牲。"他将戒指戴在了左手上——"左手是握住缰绳的手，它控制着帝国的方向"。\n\n戒指的特殊效果是：每日一次，在面对一个可以被「说服」或「恐吓」的目标时，可以自动成功（帝王之命）。且在进行历史检定时，检定 +3（凯撒的记忆仍在指引）。凯撒说："征服不是目的，它是手段——目的是建立一个让人民安居乐业的帝国。如果征服不能带来和平，那它就是失败的。"
+description = "一枚由纯金与陨铁锻造的厚重戒指，戒指表面刻有永恒王朝的开国皇帝的肖像——「征服者」凯撒，他骑在战马上，手持长矛，目光远大。戒指内侧刻着凯撒的遗言："帝国不是土地，是人民。"\n\n这枚戒指是凯撒在征服最后一个省份时，用自己的战马的马蹄铁与黄金一同锻造的。他说："这枚戒指不是战利品，它是'责任的象征'——每一次征服都意味着更多的责任，更多的守护，更多的牺牲。"他将戒指戴在了左手上——"左手是握住缰绳的手，它控制着帝国的方向"。\n\n万民之冠·不落王庭。攻击+1，说服+2，魔力上限+5。凯撒说："征服不是目的，它是手段——目的是建立一个让人民安居乐业的帝国。如果征服不能带来和平，那它就是失败的。"
 icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["accessory", "ring_1", "ancient_emperor_set"]
+tags = ["accessory", "ring_1", "ancient_emperor_set", "world_unique_equipment"]
 equipment_slot_ids = ["ring_1"]
 equipment_type_id = "accessory"
 base_price = 8000
+trait_ids = ["equipment.ancient_emperor.ring_1"]
 attribute_modifiers = [
-    { attribute_id = "persuasion_bonus", mode = "flat", value = 2, source_type = "equipment", source_id = "acc_ancient_emperor_ring_1_10" },
-    { attribute_id = "max_mana", mode = "flat", value = 5, source_type = "equipment", source_id = "acc_ancient_emperor_ring_1_10" }
+    { attribute_id = "attack_bonus", mode = "flat", value = 1, source_type = "equipment", source_id = "acc_ancient_emperor_ring_1_10" },
+    { attribute_id = "mp_max", mode = "flat", value = 5, source_type = "equipment", source_id = "acc_ancient_emperor_ring_1_10" }
 ]
 ```
+
+**正式效果**：万民之冠·不落王庭。攻击+1，说服+2，魔力上限+5。
 
 ---
 
@@ -625,20 +636,22 @@ attribute_modifiers = [
 ```gdscript
 item_id = "acc_ancient_emperor_ring_2_10"
 display_name = "古代帝王戒指·立法"
-description = "一枚由纯金与秘银锻造的精致戒指，戒指表面刻有永恒王朝的第二代皇帝「立法者」查士丁尼的肖像——他坐在王座上，手持法典，目光公正。戒指内侧刻着查士丁尼的遗言："法律不是枷锁，它是保护——保护弱者不受强者欺凌，保护诚实者不受欺诈者伤害。"\n\n这枚戒指是查士丁尼在完成永恒王朝的第一部法典时，用法典的封面金饰与自己的印章一同锻造的。他说："这枚戒指不是权力的象征，它是'正义的象征'——佩戴它的人，必须发誓永远公正，永远诚实，永远保护弱者。"他将戒指戴在了右手上——"右手是签署法令的手，它决定了帝国的命运"。\n\n戒指的特殊效果是：每日一次，在面对一个法律或道德困境时，可以获得查士丁尼的智慧——自动知道最公正、最合法的解决方案（立法者的智慧）。且在进行洞察检定时，检定 +3（看穿谎言和欺诈）。查士丁尼说："法律不是完美的，但它是我们能做到的最好的——只要还有人愿意遵守它，文明就不会灭亡。"
+description = "一枚由纯金与秘银锻造的精致戒指，戒指表面刻有永恒王朝的第二代皇帝「立法者」查士丁尼的肖像——他坐在王座上，手持法典，目光公正。戒指内侧刻着查士丁尼的遗言："法律不是枷锁，它是保护——保护弱者不受强者欺凌，保护诚实者不受欺诈者伤害。"\n\n这枚戒指是查士丁尼在完成永恒王朝的第一部法典时，用法典的封面金饰与自己的印章一同锻造的。他说："这枚戒指不是权力的象征，它是'正义的象征'——佩戴它的人，必须发誓永远公正，永远诚实，永远保护弱者。"他将戒指戴在了右手上——"右手是签署法令的手，它决定了帝国的命运"。\n\n万民之冠·不落王庭。六类属性豁免+1，魔力上限+5。查士丁尼说："法律不是完美的，但它是我们能做到的最好的——只要还有人愿意遵守它，文明就不会灭亡。"
 icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["accessory", "ring_2", "ancient_emperor_set"]
+tags = ["accessory", "ring_2", "ancient_emperor_set", "world_unique_equipment"]
 equipment_slot_ids = ["ring_2"]
 equipment_type_id = "accessory"
 base_price = 8000
+trait_ids = ["equipment.ancient_emperor.ring_2"]
 attribute_modifiers = [
-    { attribute_id = "insight_bonus", mode = "flat", value = 2, source_type = "equipment", source_id = "acc_ancient_emperor_ring_2_10" },
-    { attribute_id = "max_mana", mode = "flat", value = 5, source_type = "equipment", source_id = "acc_ancient_emperor_ring_2_10" }
+    { attribute_id = "mp_max", mode = "flat", value = 5, source_type = "equipment", source_id = "acc_ancient_emperor_ring_2_10" }
 ]
 ```
+
+**正式效果**：万民之冠·不落王庭。六类属性豁免+1，魔力上限+5。
 
 ---
 
@@ -647,20 +660,22 @@ attribute_modifiers = [
 ```gdscript
 item_id = "acc_ancient_emperor_trinket_10"
 display_name = "古代帝王传国玉玺"
-description = "一个由纯金与秘银制成的小型玉玺，玉玺底部刻有永恒王朝的国徽——一只衔着橄榄枝的雄鹰。玉玺顶部是一颗微型帝王之心，与项链上的宝石同源。玉玺佩戴时，会随穿戴者的决策变化温度——做出正确决策时温暖，做出错误决策时冰冷。\n\n这个玉玺是永恒王朝的开国皇帝凯撒在建立帝国时，用征服的第一座城市的全部玉石雕刻的。他说："这枚玉玺不是权力的象征，它是'信任的象征'——人民信任皇帝，皇帝用这枚玉玺来签署保护人民的法令。"他将玉玺放在了王座的旁边，成为了永恒王朝最神圣的圣物。\n\n玉玺的特殊效果是：每日一次，可以用玉玺「颁布」一道临时法令——选择一个 15 尺内的盟友，赋予其一项临时能力（例如：额外一次攻击、免疫一次伤害、或恢复 2D10 HP）。且在佩戴者面临重大决策时，玉玺会给予 guidance（advantage 在一次智慧检定上）。凯撒说："皇帝不是最聪明的人，但他必须是最负责任的人——因为每一个决策都会影响千万人的命运。"
+description = "一个由纯金与秘银制成的小型玉玺，玉玺底部刻有永恒王朝的国徽——一只衔着橄榄枝的雄鹰。玉玺顶部是一颗微型帝王之心，与项链上的宝石同源。玉玺佩戴时，会随穿戴者的决策变化温度——做出正确决策时温暖，做出错误决策时冰冷。\n\n这个玉玺是永恒王朝的开国皇帝凯撒在建立帝国时，用征服的第一座城市的全部玉石雕刻的。他说："这枚玉玺不是权力的象征，它是'信任的象征'——人民信任皇帝，皇帝用这枚玉玺来签署保护人民的法令。"他将玉玺放在了王座的旁边，成为了永恒王朝最神圣的圣物。\n\n万民之冠·不落王庭。说服+3。每日可用1 AP向4格内一个友方颁布赈济、赦免或征伐，三项共用一次机会。凯撒说："皇帝不是最聪明的人，但他必须是最负责任的人——因为每一个决策都会影响千万人的命运。"
 icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["accessory", "special_trinket", "ancient_emperor_set"]
+tags = ["accessory", "special_trinket", "ancient_emperor_set", "world_unique_equipment"]
 equipment_slot_ids = ["special_trinket"]
 equipment_type_id = "accessory"
 base_price = 9000
+trait_ids = ["equipment.ancient_emperor.trinket"]
 attribute_modifiers = [
-    { attribute_id = "persuasion_bonus", mode = "flat", value = 3, source_type = "equipment", source_id = "acc_ancient_emperor_trinket_10" },
-    { attribute_id = "history_bonus", mode = "flat", value = 3, source_type = "equipment", source_id = "acc_ancient_emperor_trinket_10" }
+
 ]
 ```
+
+**正式效果**：万民之冠·不落王庭。说服+3。每日可用1 AP向4格内一个友方颁布赈济、赦免或征伐，三项共用一次机会。
 
 ---
 
@@ -674,15 +689,17 @@ icon = ""
 is_stackable = false
 max_stack = 1
 item_category = "equipment"
-tags = ["accessory", "badge", "ancient_emperor_set"]
+tags = ["accessory", "badge", "ancient_emperor_set", "world_unique_equipment"]
 equipment_slot_ids = ["badge"]
 equipment_type_id = "accessory"
 base_price = 7000
+trait_ids = ["equipment.ancient_emperor.badge"]
 attribute_modifiers = [
-    { attribute_id = "intimidation_bonus", mode = "flat", value = 2, source_type = "equipment", source_id = "acc_ancient_emperor_badge_10" },
-    { attribute_id = "persuasion_bonus", mode = "flat", value = 3, source_type = "equipment", source_id = "acc_ancient_emperor_badge_10" }
+    { attribute_id = "hp_max", mode = "flat", value = 20, source_type = "equipment", source_id = "acc_ancient_emperor_badge_10" }
 ]
 ```
+
+**正式效果**：万民之冠·不落王庭。生命上限+20，威吓+2，说服+3。
 
 ---
 
