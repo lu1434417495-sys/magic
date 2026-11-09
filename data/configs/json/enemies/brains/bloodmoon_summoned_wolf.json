@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "domain": "enemy_ai_brains",
+  "family": "bloodmoon_summoned_wolf",
+  "templates": {},
+  "entries": [
+    {
+      "brain_id": "bloodmoon_summoned_wolf",
+      "default_state_id": "hunt",
+      "score_profile": null,
+      "states": [
+        {
+          "state_id": "hunt",
+          "actions": [
+            {
+              "kind": "use_unit_skill",
+              "payload": {
+                "action_id": "bloodmoon_wolf_bite",
+                "action_intent": "offense",
+                "allow_friendly_lethal": false,
+                "desired_max_distance": 1,
+                "desired_min_distance": 1,
+                "distance_reference": "target_unit",
+                "maximum_friendly_fire_target_count": 0,
+                "minimum_effective_target_count": 1,
+                "score_bucket_id": "",
+                "skill_ids": [
+                  "equipment_blood_moon_wolf_bite"
+                ],
+                "target_selector": "nearest_enemy"
+              }
+            },
+            {
+              "kind": "move_to_range",
+              "payload": {
+                "action_id": "bloodmoon_wolf_close_in",
+                "action_intent": "offense",
+                "ai_evaluation_mode": "inline_decide",
+                "aoe_setup_friendly_fire_penalty": 1000,
+                "aoe_setup_improvement_weight": 220,
+                "aoe_setup_min_target_count": 2,
+                "aoe_setup_target_count_weight": 140,
+                "desired_max_distance": 1,
+                "desired_min_distance": 1,
+                "enable_aoe_setup_positioning": false,
+                "range_skill_ids": [
+                  "equipment_blood_moon_wolf_bite"
+                ],
+                "score_bucket_id": "",
+                "screening_ally_min_attack_range": 4,
+                "screening_enemy_max_contact_range": 2,
+                "screening_min_hp_basis_points": 4000,
+                "screening_mode": "none",
+                "screening_path_bonus": 45,
+                "screening_threat_distance_buffer": 2,
+                "target_selector": "nearest_enemy"
+              }
+            },
+            {
+              "kind": "wait",
+              "payload": {
+                "action_id": "bloodmoon_wolf_wait",
+                "action_intent": "positioning",
+                "active_rest_action_base_score": 10,
+                "active_rest_min_stamina_residue": 1,
+                "score_bucket_id": ""
+              }
+            }
+          ],
+          "generation_slots": []
+        }
+      ],
+      "transition_rules": []
+    }
+  ]
+}

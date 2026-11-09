@@ -37,7 +37,13 @@
       "metropolis_spacing_cells": 46,
       "guarantee_starting_wild_encounter": true,
       "starting_wild_spawn_region_tag": "north_wilds",
-      "starting_area": { "size": { "x": 200, "y": 200 }, "max_challenge_rating": 2 },
+      "starting_area": {
+        "size": {
+          "x": 200,
+          "y": 200
+        },
+        "max_challenge_rating": 2
+      },
       "starting_wild_spawn_min_distance": 3,
       "starting_wild_spawn_max_distance": 4,
       "settlement_library": [],
@@ -80,7 +86,13 @@
       "metropolis_spacing_cells": 340,
       "guarantee_starting_wild_encounter": false,
       "starting_wild_spawn_region_tag": "",
-      "starting_area": { "size": { "x": 0, "y": 0 }, "max_challenge_rating": 0 },
+      "starting_area": {
+        "size": {
+          "x": 0,
+          "y": 0
+        },
+        "max_challenge_rating": 0
+      },
       "starting_wild_spawn_min_distance": 3,
       "starting_wild_spawn_max_distance": 4,
       "settlement_library": [
@@ -923,6 +935,23 @@
               "y": 9
             }
           ]
+        },
+        {
+          "region_tag": "red_fang_hunting_ground",
+          "vertical_band": "all",
+          "monster_name": "赤齿袭击者",
+          "encounter_profile_id": "red_fang_hunt",
+          "settlement_encounter_profile_id": "",
+          "settlement_encounter_display_name": "",
+          "density_per_chunk": 1,
+          "min_distance_to_settlement": 4,
+          "vision_range": 1,
+          "chunk_coords": [
+            {
+              "x": 9,
+              "y": 9
+            }
+          ]
         }
       ],
       "mounted_submaps": [
@@ -982,7 +1011,13 @@
       "metropolis_spacing_cells": 340,
       "guarantee_starting_wild_encounter": true,
       "starting_wild_spawn_region_tag": "north_wilds",
-      "starting_area": { "size": { "x": 200, "y": 200 }, "max_challenge_rating": 2 },
+      "starting_area": {
+        "size": {
+          "x": 200,
+          "y": 200
+        },
+        "max_challenge_rating": 2
+      },
       "starting_wild_spawn_min_distance": 3,
       "starting_wild_spawn_max_distance": 4,
       "settlement_library": [],
@@ -1025,7 +1060,13 @@
       "metropolis_spacing_cells": 340,
       "guarantee_starting_wild_encounter": true,
       "starting_wild_spawn_region_tag": "north_wilds",
-      "starting_area": { "size": { "x": 200, "y": 200 }, "max_challenge_rating": 2 },
+      "starting_area": {
+        "size": {
+          "x": 200,
+          "y": 200
+        },
+        "max_challenge_rating": 2
+      },
       "starting_wild_spawn_min_distance": 3,
       "starting_wild_spawn_max_distance": 4,
       "settlement_library": [],
@@ -1068,7 +1109,13 @@
       "metropolis_spacing_cells": 340,
       "guarantee_starting_wild_encounter": true,
       "starting_wild_spawn_region_tag": "north_wilds",
-      "starting_area": { "size": { "x": 200, "y": 200 }, "max_challenge_rating": 2 },
+      "starting_area": {
+        "size": {
+          "x": 200,
+          "y": 200
+        },
+        "max_challenge_rating": 2
+      },
       "starting_wild_spawn_min_distance": 3,
       "starting_wild_spawn_max_distance": 4,
       "settlement_library": [],
@@ -1111,7 +1158,13 @@
       "metropolis_spacing_cells": 340,
       "guarantee_starting_wild_encounter": false,
       "starting_wild_spawn_region_tag": "",
-      "starting_area": { "size": { "x": 0, "y": 0 }, "max_challenge_rating": 0 },
+      "starting_area": {
+        "size": {
+          "x": 0,
+          "y": 0
+        },
+        "max_challenge_rating": 0
+      },
       "starting_wild_spawn_min_distance": 3,
       "starting_wild_spawn_max_distance": 4,
       "settlement_library": [],

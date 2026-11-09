@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "blood_moon_hunter_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "blood_moon_hunter_set",
+      "display_name": "银牙遗誓·不息追猎",
+      "description": "银牙公会的十件银痕遗器。3/5/7/10件追猎奖励，世界唯一。",
+      "member_item_ids": [
+        "armor_blood_moon_hunter_head",
+        "armor_blood_moon_hunter_body",
+        "armor_blood_moon_hunter_hands",
+        "armor_blood_moon_hunter_feet",
+        "acc_blood_moon_hunter_cloak",
+        "acc_blood_moon_hunter_necklace",
+        "acc_blood_moon_hunter_ring_1",
+        "acc_blood_moon_hunter_ring_2",
+        "acc_blood_moon_hunter_trinket",
+        "acc_blood_moon_hunter_badge"
+      ],
+      "usage_anchor_item_id": "acc_blood_moon_hunter_cloak",
+      "thresholds": [
+        {
+          "threshold_id": "hunt_3",
+          "required_piece_count": 3,
+          "display_name": "银牙猎誓",
+          "description": "获得锁定猎物：1AP、8格、240TU，仅保留一个当前猎物；合格武器攻击猎物时攻击+1。对已知变形目标的感知检定+3，不自动识破隐藏身份。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.blood_moon_hunter.3.hunt"
+          ]
+        },
+        {
+          "threshold_id": "hunt_5",
+          "required_piece_count": 5,
+          "display_name": "银焰追猎",
+          "description": "每个合格主动武器主段命中当前猎物时追加光耀：人物1至10级1D6、11至16级2D6、17至20级3D6。变形猎物再多1D6、攻击加值升为+2，合格物理主段视作银质；与低档银焰取最高。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.blood_moon_hunter.5.hunt"
+          ]
+        },
+        {
+          "threshold_id": "hunt_7",
+          "required_piece_count": 7,
+          "display_name": "银创封生·接续追猎",
+          "description": "合格主直接段对猎物造成生命伤害后施加120TU银创：周期恢复减半，变形猎物的周期恢复归零，瞬时治疗不受影响。观察确认猎物最终死亡后获得一张免费接猎凭证，每次正常行动最多用一次，紧接着的下一次正常行动结束失效。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.blood_moon_hunter.7.hunt"
+          ]
+        },
+        {
+          "threshold_id": "hunt_10",
+          "required_piece_count": 10,
+          "display_name": "不息猎誓",
+          "description": "对猎物攻击加值升为+2，变形猎物+3；抵御当前可观察猎物的AC攻击时条件AC+1，标记延长至300TU。获得血月猎形：2AP、300TU，移动容量+2、银焰额外增加1D6与非负感知调整值；与披风借形共享每日一次。",
+          "mandatory_member_item_ids": [
+            "acc_blood_moon_hunter_cloak"
+          ],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.blood_moon_hunter.10.hunt"
+          ]
+        }
+      ],
+      "minimum_main_character_highest_profession_rank": 12
+    }
+  ]
+}

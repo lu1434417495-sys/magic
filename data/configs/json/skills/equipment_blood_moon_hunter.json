@@ -1,0 +1,655 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_blood_moon_hunter",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_blood_moon_designate_prey",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "锁定猎物",
+      "description": "1 AP（接猎凭证可免除），锁定8格内可观察敌人。标记240 TU，十件300 TU。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_designate_prey",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 8,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "1 AP（接猎凭证可免除），锁定8格内可观察敌人。标记240 TU，十件300 TU。"
+        },
+        "1": {
+          "details": "1 AP（接猎凭证可免除），锁定8格内可观察敌人。标记240 TU，十件300 TU。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_hunt_form",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "血月猎形",
+      "description": "2AP，进入血月猎形300 TU：移动容量+2格，对当前猎物的银焰额外增加1D6与非负感知调整值。与披风借形共享每日一次；将仍有效的猎物标记至少延长至300 TU后，不自动创建标记。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_hunt_form",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "2AP，进入血月猎形300 TU：移动容量+2格，对当前猎物的银焰额外增加1D6与非负感知调整值。与披风借形共享每日一次；将仍有效的猎物标记至少延长至300 TU后，不自动创建标记。"
+        },
+        "1": {
+          "details": "2AP，进入血月猎形300 TU：移动容量+2格，对当前猎物的银焰额外增加1D6与非负感知调整值。与披风借形共享每日一次；将仍有效的猎物标记至少延长至300 TU后，不自动创建标记。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_borrow_form",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "银痕借形",
+      "description": "2 AP，每日一次，持续120 TU；攻击检定+2，移动容量+2，徒手狼爪1D8斩击。与满套猎形共用披风每日一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_borrow_form",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "2 AP，每日一次，持续120 TU；攻击检定+2，移动容量+2，徒手狼爪1D8斩击。与满套猎形共用披风每日一次。"
+        },
+        "1": {
+          "details": "2 AP，每日一次，持续120 TU；攻击检定+2，移动容量+2，徒手狼爪1D8斩击。与满套猎形共用披风每日一次。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_sprint",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "月光冲刺",
+      "description": "1AP，每日一次；120 TU内移动容量+2格，与借形及猎形的临时移动加值取最高。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_sprint",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "1AP，每日一次；120 TU内移动容量+2格，与借形及猎形的临时移动加值取最高。"
+        },
+        "1": {
+          "details": "1AP，每日一次；120 TU内移动容量+2格，与借形及猎形的临时移动加值取最高。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_hunting_domain",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "狩猎领域",
+      "description": "2AP，每日一次；建立随自身移动的2格狩猎领域120 TU。范围内友方攻击自身锁定且可观察的猎物时攻击+1，与同类专注取最高；猎物最终死亡时，为范围内的实际击杀者恢复1D6生命。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_hunting_domain",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "2AP，每日一次；建立随自身移动的2格狩猎领域120 TU。范围内友方攻击自身锁定且可观察的猎物时攻击+1，与同类专注取最高；猎物最终死亡时，为范围内的实际击杀者恢复1D6生命。"
+        },
+        "1": {
+          "details": "2AP，每日一次；建立随自身移动的2格狩猎领域120 TU。范围内友方攻击自身锁定且可观察的猎物时攻击+1，与同类专注取最高；猎物最终死亡时，为范围内的实际击杀者恢复1D6生命。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_silver_fang",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "银牙攻击",
+      "description": "每日3次；1D8穿刺+1D6光耀，对正式变形者该主动的两伤害包均加倍。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_silver_fang",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "auto",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_pierce",
+            "dice_count": 1,
+            "dice_sides": 8,
+            "bonus_condition": "target_creature_type",
+            "bonus_condition_creature_type_tag": "shapechanger",
+            "bonus_damage_dice_count": 1,
+            "bonus_damage_dice_sides": 8
+          },
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "radiant",
+            "dice_count": 1,
+            "dice_sides": 6,
+            "bonus_condition": "target_creature_type",
+            "bonus_condition_creature_type_tag": "shapechanger",
+            "bonus_damage_dice_count": 1,
+            "bonus_damage_dice_sides": 6
+          }
+        ],
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "每日3次；1D8穿刺+1D6光耀，对正式变形者该主动的两伤害包均加倍。"
+        },
+        "1": {
+          "details": "每日3次；1D8穿刺+1D6光耀，对正式变形者该主动的两伤害包均加倍。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_curse",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "血月诅咒",
+      "description": "3D10负能量，感知施法DC的体质豁免半伤；失败另流血180 TU，每60 TU 1D6。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_curse",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 2,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "dice_count": 3,
+            "dice_sides": 10,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "perception",
+            "save_dc": 0,
+            "save_ability": "constitution",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "bloodmoon_bleeding",
+                "status_effect": {
+                  "effect_type": "status",
+                  "payload": {},
+                  "status_id": "bloodmoon_bleeding",
+                  "duration_tu": 180,
+                  "tick_interval_tu": 60,
+                  "dice_count": 1,
+                  "dice_sides": 6,
+                  "damage_tag": "physical_slash",
+                  "damage_tags": [
+                    "physical_slash"
+                  ],
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "stack_behavior": "refresh",
+                  "stack_limit": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "3D10负能量，感知施法DC的体质豁免半伤；失败另流血180 TU，每60 TU 1D6。"
+        },
+        "1": {
+          "details": "3D10负能量，感知施法DC的体质豁免半伤；失败另流血180 TU，每60 TU 1D6。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_call_wolves",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "狼牙召唤",
+      "description": "3AP，每日一次，召唤1D4+1只术式猎狼120 TU，按召唤者最高单职业rank成长。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_call_wolves",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 3,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "3AP，每日一次，召唤1D4+1只术式猎狼120 TU，按召唤者最高单职业rank成长。"
+        },
+        "1": {
+          "details": "3AP，每日一次，召唤1D4+1只术式猎狼120 TU，按召唤者最高单职业rank成长。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_flute_summon",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "猎笛·呼援",
+      "description": "四种笛声共享每日一次；召唤1D4只术式猎狼120 TU。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_flute_summon",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 3,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "四种笛声共享每日一次；召唤1D4只术式猎狼120 TU。"
+        },
+        "1": {
+          "details": "四种笛声共享每日一次；召唤1D4只术式猎狼120 TU。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_flute_track",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "猎笛·追踪",
+      "description": "2 AP，四种笛声共享每日一次；120 TU内获得4格受作用线限制的反隐观察感知。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_flute_track",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "2 AP，四种笛声共享每日一次；120 TU内获得4格受作用线限制的反隐观察感知。"
+        },
+        "1": {
+          "details": "2 AP，四种笛声共享每日一次；120 TU内获得4格受作用线限制的反隐观察感知。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_flute_fear",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "猎笛·狼嚎",
+      "description": "四种笛声共享每日一次；2格内敌人意志豁免失败恐惧60 TU。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_flute_fear",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "target_selection_mode": "single_coord",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "frightened",
+            "duration_tu": 60,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "perception",
+            "save_dc": 0,
+            "save_ability": "willpower",
+            "save_tag": "frightened",
+            "effect_target_team_filter": "enemy",
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true
+          }
+        ],
+        "area_pattern": "radius",
+        "area_value": 2
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "四种笛声共享每日一次；2格内敌人意志豁免失败恐惧60 TU。"
+        },
+        "1": {
+          "details": "四种笛声共享每日一次；2格内敌人意志豁免失败恐惧60 TU。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_flute_heal",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "猎笛·疗护",
+      "description": "四种笛声共享每日一次；2格内友方恢复2D8 HP。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_flute_heal",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "target_selection_mode": "single_coord",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 2,
+            "dice_sides": 8,
+            "effect_target_team_filter": "ally"
+          }
+        ],
+        "area_pattern": "radius",
+        "area_value": 2
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "四种笛声共享每日一次；2格内友方恢复2D8 HP。"
+        },
+        "1": {
+          "details": "四种笛声共享每日一次；2格内友方恢复2D8 HP。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_blood_moon_wolf_bite",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "术式猎狼撕咬",
+      "description": "猎狼普通武器攻击。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "blood_moon_hunter_set"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_blood_moon_wolf_bite",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "auto",
+        "delivery_categories": [
+          "equipment",
+          "blood_moon_hunter_set"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "requires_weapon": true,
+            "add_weapon_dice": true,
+            "use_weapon_physical_damage_tag": true,
+            "damage_ratio_percent": 100
+          }
+        ],
+        "attack_delivery_kind": "melee_weapon"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "0": {
+          "details": "猎狼普通武器攻击。"
+        },
+        "1": {
+          "details": "猎狼普通武器攻击。"
+        }
+      }
+    }
+  ]
+}

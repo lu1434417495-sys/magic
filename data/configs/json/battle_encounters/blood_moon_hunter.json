@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "domain": "battle_encounters",
+  "family": "blood_moon_hunter",
+  "templates": {},
+  "entries": [
+    {
+      "encounter_id": "red_fang_hunt",
+      "display_name": "赤齿袭击者",
+      "roster_profile_id": "red_fang_hunt",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    }
+  ]
+}

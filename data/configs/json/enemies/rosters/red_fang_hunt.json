@@ -1,0 +1,27 @@
+{
+  "domain": "encounter_rosters",
+  "entries": [
+    {
+      "display_name": "赤齿袭击者猎场",
+      "growth_step_interval": 1,
+      "initial_stage": 0,
+      "profile_id": "red_fang_hunt",
+      "stages": [
+        {
+          "stage": 0,
+          "unit_entries": [
+            {
+              "actor_id": "",
+              "count": 1,
+              "display_name": "",
+              "template_id": "red_fang_shapechanger"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "family": "red_fang_hunt",
+  "schema": 1,
+  "templates": {}
+}

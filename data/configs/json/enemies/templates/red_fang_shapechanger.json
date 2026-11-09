@@ -1,0 +1,65 @@
+{
+  "domain": "enemy_templates",
+  "entries": [
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0
+      },
+      "base_attribute_overrides": {
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 10,
+        "perception": 14,
+        "strength": 18,
+        "willpower": 12
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 12,
+      "challenge_rating": 12,
+      "damage_resistances": {},
+      "display_name": "赤齿变形袭击者",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 10,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack"
+      ],
+      "skill_level_map": {},
+      "tags": [
+        "humanoid",
+        "shapechanger",
+        "red_fang"
+      ],
+      "target_rank": "normal",
+      "template_id": "red_fang_shapechanger",
+      "regeneration": {
+        "amount": 10,
+        "tick_interval_tu": 60
+      },
+      "non_silver_physical_resistance": "half"
+    }
+  ],
+  "family": "red_fang_shapechanger",
+  "schema": 1,
+  "templates": {}
+}

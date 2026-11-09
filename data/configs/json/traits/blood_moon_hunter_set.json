@@ -1,0 +1,467 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "blood_moon_hunter_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.blood_moon_hunter.head",
+      "display_name": "血月猎人猎人头盔",
+      "description": "护甲AC+2，感知检定+3；黑暗视觉12格，不自动识别隐藏身份。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.body",
+      "display_name": "血月猎人猎装",
+      "description": "护甲AC+5，生命上限+5，斩击伤害减半；对正式变形敌攻击+2，合格主动武器主段对其追加1D6光耀，与套装银焰取最高档。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "physical_slash",
+          "mitigation_tier": "half"
+        }
+      ],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.hands",
+      "display_name": "血月猎人银牙手套",
+      "description": "护甲AC+1，生存检定+3；徒手攻击具有银质。银牙攻击每日3次：1AP、1格、1D8穿刺+1D6光耀；对正式变形者仅该主动的两个伤害包加倍。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.feet",
+      "display_name": "血月猎人追踪靴",
+      "description": "护甲AC+1，移动容量+2；每日一次1AP月光冲刺，120TU内移动容量再+2，与借形、猎形的临时移动加值取最高。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.cloak",
+      "display_name": "血月猎人血月披风",
+      "description": "隐匿检定+3，感知检定+2；夜晚攻击+2。借形2AP/120TU，攻击+2、移动容量+2、仅徒手变为1D8斩击；与满套猎形共用真实披风每日一次，命中与移动同类取最高。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.necklace",
+      "display_name": "血月猎人狼牙项链",
+      "description": "自然检定+3，生存检定+2；每日一次3AP召唤1D4+1只术式猎狼120TU，按最高单职业rank成长。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.ring_1",
+      "display_name": "血月猎人猎杀之戒",
+      "description": "攻击+1，生存检定+3；每次攻击从6格内可观察且作用线允许的敌人选取最低绝对生命目标，条件攻击+2，与追猎专注取最高；不代替主动猎物。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.ring_2",
+      "display_name": "血月猎人血月之戒",
+      "description": "体质豁免+1，合格主动武器主段追加1D4负能量；每日一次2AP/2格血月诅咒，3D10负能量、体质豁免半伤，失败另受180TU流血（每60TU 1D6斩击）。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [
+        {
+          "save_ability": "constitution",
+          "bonus": 1
+        }
+      ],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.trinket",
+      "display_name": "血月猎人猎人之笛",
+      "description": "法力上限+10；呼援、有限反隐观察、恐吓、疗护共用真实猎人之笛每日一次，不提供跨世界追踪或全场揭隐。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.badge",
+      "display_name": "血月猎人猎人徽章",
+      "description": "自然与感知检定+1；2格内友方夜晚攻击+1。每日一次2AP/120TU狩猎领域：2格内友方攻击佩戴者可观察的猎物+1，正式击杀该猎物的实际击杀者恢复1D6HP。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.darkvision",
+      "display_name": "黑暗视觉",
+      "description": "可在昏暗或黑暗环境中保持视野的被动视觉特性。",
+      "categories": [],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "darkvision",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 12,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": []
+    },
+    {
+      "trait_id": "gear_set.blood_moon_hunter.3.hunt",
+      "display_name": "银牙猎誓",
+      "description": "获得1AP锁定8格内可观察猎物，标记240TU。对自己的猎物攻击+1；战斗搜索与被动发现已知变形者时感知检定条件+3，不读取隐藏身份。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "gear_set.blood_moon_hunter.5.hunt",
+      "display_name": "银焰追猎",
+      "description": "合格主动武器主直接段对猎物逐段追加1/2/3D6光耀（人物总等级1/11/17起）；正式变形猎物再+1D6、专注命中总加值+2，合格物理主段取得银质。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "gear_set.blood_moon_hunter.7.hunt",
+      "display_name": "银创封生·接续追猎",
+      "description": "合格主直接段造成真实HP损失后施加120TU银创：周期再生/持续治疗恢复倍率50%，正式变形猎物0%；瞬时治疗不受影响。观察确认当前猎物最终死亡可取得一张免费接猎凭证，每正常行动至多消费一次。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "gear_set.blood_moon_hunter.10.hunt",
+      "display_name": "不息猎誓",
+      "description": "常驻对猎物攻击总加值+2，正式变形猎物+3；防御可观察猎物的AC攻击时条件AC+1，新建/刷新标记300TU。披风授予2AP/300TU血月猎形，与借形共用每日一次。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    },
+    {
+      "trait_id": "equipment.blood_moon_hunter.status.form",
+      "display_name": "血月猎形状态",
+      "description": "血月猎形维持时，合格主段银焰比五件多1D6并加非负感知调整值，临时移动容量+2；不额外叠加命中、AC或六维，不创造新猎物或揭示隐藏身份。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "charge_scope": "none",
+      "charge_reset_timing": "none",
+      "highest_roll_compare_key": "",
+      "vision_range": 0,
+      "proficiency_choice_count": 0,
+      "attribute_modifiers": [],
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "damage_resistance_entries": [],
+      "save_bonus_entries": [],
+      "passive_status_effects": [],
+      "roll_value_schema": [],
+      "forced_move_distance_reduction": 0
+    }
+  ]
+}

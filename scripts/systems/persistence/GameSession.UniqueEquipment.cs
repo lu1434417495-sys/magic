@@ -27,6 +27,7 @@ public partial class GameSession
                 "abyss_gazer_set",
                 "lightbringer_set",
                 "eternal_apprentice_set",
+                "blood_moon_hunter_set",
             }
         );
 
