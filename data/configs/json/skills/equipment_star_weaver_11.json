@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_star_weaver_11",
+  "templates": {"non_core_max_level_1":{"non_core_max_level":1}},
+  "entries": [
+    {
+      "skill_id":"equipment_star_weaver_11_star_step","icon_id":"mage_blink","display_name":"星辰步",
+      "description":"1 AP，每世界日三次。瞬移到8格内可见、可站立的空格。",
+      "learn_source":"innate","tags":["equipment","star_weaver_11_set","mobility"],
+      "combat_profile":{"skill_id":"equipment_star_weaver_11_star_step","target_mode":"ground","target_team_filter":"ally","range_value":8,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","star_weaver_11_set","mobility"],"target_selection_mode":"single_coord","effect_defs":[{"effect_type":"forced_move","payload":{},"effect_target_team_filter":"self","forced_move_mode":"blink","forced_move_distance":8}]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_star_weaver_11_northern_light","icon_id":"priest_aid","display_name":"北极星光",
+      "description":"1 AP，每世界日三次。治疗6格内自身或一名存活友方6D8+20生命，并移除恐惧、疯狂与致盲。",
+      "learn_source":"innate","tags":["equipment","star_weaver_11_set","heal","cleanse"],
+      "combat_profile":{"skill_id":"equipment_star_weaver_11_northern_light","target_mode":"unit","target_team_filter":"ally","range_value":6,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","star_weaver_11_set","heal","cleanse"],"target_selection_mode":"single_unit","effect_defs":[{"effect_type":"heal","payload":{},"power":20,"dice_count":6,"dice_sides":8,"effect_target_team_filter":"ally"}]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_star_weaver_11_meteor_fall","icon_id":"mage_sunflare_bomb","display_name":"流星坠",
+      "description":"2 AP，每世界日三次。8格内落点半径2格的敌人受到10D6光耀伤害，敏捷DC22成功减半；失败且存活则倒地120 TU。",
+      "learn_source":"innate","tags":["equipment","star_weaver_11_set","damage","control"],
+      "combat_profile":{"skill_id":"equipment_star_weaver_11_meteor_fall","target_mode":"ground","target_team_filter":"enemy","target_selection_mode":"single_coord","range_value":8,"area_pattern":"radius","area_value":2,"area_origin_mode":"target","ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","star_weaver_11_set","damage","control"],"effect_defs":[{"effect_type":"damage","payload":{},"damage_tag":"radiant","damage_tags":["radiant"],"dice_count":10,"dice_sides":6,"duration_tu":120,"effect_target_team_filter":"enemy","save_dc":22,"save_ability":"agility","save_tag":"magic","save_partial_on_success":true,"save_failure_status_id":"prone"}]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_star_weaver_11_galaxy_gravity","icon_id":"mage_voltage_hook","display_name":"银河引力",
+      "description":"2 AP，每世界日三次。8格内一名敌人受到8D8钝击伤害，力量DC22成功减半；失败且存活则被拉近至多3格。",
+      "learn_source":"innate","tags":["equipment","star_weaver_11_set","damage","control"],
+      "combat_profile":{"skill_id":"equipment_star_weaver_11_galaxy_gravity","target_mode":"unit","target_team_filter":"enemy","target_selection_mode":"single_unit","range_value":8,"ap_cost":2,"mp_cost":0,"stamina_cost":0,"requires_los":true,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","star_weaver_11_set","damage","control"],"effect_defs":[
+        {"effect_type":"damage","payload":{},"damage_tag":"physical_blunt","damage_tags":["physical_blunt"],"dice_count":8,"dice_sides":8,"effect_target_team_filter":"enemy","save_dc":22,"save_ability":"strength","save_tag":"magic","save_partial_on_success":true},
+        {"effect_type":"forced_move","payload":{},"effect_target_team_filter":"enemy","forced_move_mode":"pull_toward_source","forced_move_distance":3,"trigger_event":"damage_save_failed"}
+      ]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    },
+    {
+      "skill_id":"equipment_star_weaver_11_starlight_shelter","icon_id":"priest_aid","display_name":"星光庇护",
+      "description":"1 AP，每世界日两次。3格内自身与存活友方各获得40临时生命，持续360 TU。",
+      "learn_source":"innate","tags":["equipment","star_weaver_11_set","buff"],
+      "combat_profile":{"skill_id":"equipment_star_weaver_11_starlight_shelter","target_mode":"unit","target_team_filter":"self","target_selection_mode":"self","range_value":0,"ap_cost":1,"mp_cost":0,"stamina_cost":0,"attack_resolution_mode":"direct_effect","delivery_categories":["equipment","star_weaver_11_set","buff"]},
+      "non_core_max_level":1,"mastery_curve":[20],"template":"non_core_max_level_1"
+    }
+  ]
+}

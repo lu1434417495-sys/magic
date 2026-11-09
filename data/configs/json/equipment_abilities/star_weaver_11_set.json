@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "star_weaver_11_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.star_weaver_11",
+      "schema_version": 1,
+      "load_order": 280,
+      "dependencies": [],
+      "bindings": [
+        {
+          "binding_id":"binding.equipment.star_weaver_11.head","trait_id":"equipment.star_weaver_11.head","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "exploration_modifiers":[
+            {"modifier_id":"star_weaver_head_perception","kind":"ability_check_bonus","check_kind":"perception","bonus":4,"environment_tag":"","replacement_group_id":"star_weaver_head_perception_base"},
+            {"modifier_id":"star_weaver_head_night_perception","kind":"ability_check_bonus","check_kind":"perception","bonus":4,"environment_tag":"night","replacement_group_id":"star_weaver_head_perception_night"}
+          ],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.body","trait_id":"equipment.star_weaver_11.body","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "spell_modifiers":[{"modifier_id":"star_weaver_body_spell_dc","damage_tag":"","dynamic_save_dc_bonus":2}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.hands","trait_id":"equipment.star_weaver_11.hands","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "exploration_modifiers":[{"modifier_id":"star_weaver_hands_arcana","kind":"ability_check_bonus","check_kind":"arcana","bonus":4,"environment_tag":"","replacement_group_id":""}],
+          "spell_modifiers":[{"modifier_id":"star_weaver_hands_spell_attack","damage_tag":"","attack_bonus":2}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.feet","trait_id":"equipment.star_weaver_11.feet","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "defense_profiles":[{"profile_id":"star_weaver_feet_control_save","replacement_group_id":"star_weaver_control_save","replacement_priority":0,"kind":"control_save_bonus","payload":{"bonus":3,"forced_move":true,"prone":true}}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.cloak","trait_id":"equipment.star_weaver_11.cloak","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "exploration_modifiers":[
+            {"modifier_id":"star_weaver_cloak_perception","kind":"ability_check_bonus","check_kind":"perception","bonus":3,"environment_tag":"","replacement_group_id":""},
+            {"modifier_id":"star_weaver_cloak_survival","kind":"ability_check_bonus","check_kind":"survival","bonus":3,"environment_tag":"","replacement_group_id":""}
+          ],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],
+          "granted_actions":[{"granted_action_id":"grant.star_weaver_11.star_step","granted_kind":"skill","skill_id":"equipment_star_weaver_11_star_step","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":3,"usage_group_id":"star_weaver_11_star_step","display_category":"equipment","display_priority":120,"availability_conditions":null}],
+          "temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.necklace","trait_id":"equipment.star_weaver_11.necklace","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "exploration_modifiers":[
+            {"modifier_id":"star_weaver_necklace_survival","kind":"ability_check_bonus","check_kind":"survival","bonus":3,"environment_tag":"","replacement_group_id":""},
+            {"modifier_id":"star_weaver_necklace_medicine","kind":"ability_check_bonus","check_kind":"medicine","bonus":4,"environment_tag":"","replacement_group_id":""}
+          ],
+          "state_schemas":[],
+          "reactions":[{
+            "reaction_id":"reaction.star_weaver_11.northern_light.cleanse","trigger":"on_granted_skill_used","timing":"after_skill","priority":100,"once_scope":"","cooldown_tu":0,"radius":0,"target_team_filter":"","requires_player_confirmation":false,
+            "condition_group":{"mode":"all","negate":false,"conditions":[{"condition_id":"condition.star_weaver_11.northern_light.skill","kind":"compare_fact","payload":{"left":{"query_kind":"fact","fact_id":"skill_id","subject":"","binding_id":"","state_key":"","status_id":"","require_source_unit_match":false,"attribute_id":"","aggregation":"","value_kind":"string_name","bool_literal":false,"int_literal":0,"float_literal":0,"string_name_literal":""},"compare":"eq","right":{"query_kind":"literal","fact_id":"","subject":"","binding_id":"","state_key":"","status_id":"","require_source_unit_match":false,"attribute_id":"","aggregation":"","value_kind":"string_name","bool_literal":false,"int_literal":0,"float_literal":0,"string_name_literal":"equipment_star_weaver_11_northern_light"}}}],"groups":[]},
+            "roll_gate":null,"outcome_table":null,"projected_effect_categories":[],
+            "actions":[
+              {"action_id":"action.star_weaver_11.northern_light.clear_frightened","kind":"clear_status","payload":{"target_selector":"skill_target","status_id":"frightened","mark_binding_id":"","mark_state_key":"","require_source_unit_match":false,"clear_target_mark":false},"condition_group":null,"roll_gate":null},
+              {"action_id":"action.star_weaver_11.northern_light.clear_madness","kind":"clear_status","payload":{"target_selector":"skill_target","status_id":"madness","mark_binding_id":"","mark_state_key":"","require_source_unit_match":false,"clear_target_mark":false},"condition_group":null,"roll_gate":null},
+              {"action_id":"action.star_weaver_11.northern_light.clear_blind","kind":"clear_status","payload":{"target_selector":"skill_target","status_id":"blind","mark_binding_id":"","mark_state_key":"","require_source_unit_match":false,"clear_target_mark":false},"condition_group":null,"roll_gate":null}
+            ]
+          }],
+          "fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],
+          "granted_actions":[{"granted_action_id":"grant.star_weaver_11.northern_light","granted_kind":"skill","skill_id":"equipment_star_weaver_11_northern_light","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":3,"usage_group_id":"star_weaver_11_northern_light","display_category":"equipment","display_priority":130,"availability_conditions":null}],
+          "temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.ring_1","trait_id":"equipment.star_weaver_11.ring_1","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],
+          "granted_actions":[{"granted_action_id":"grant.star_weaver_11.meteor_fall","granted_kind":"skill","skill_id":"equipment_star_weaver_11_meteor_fall","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":3,"usage_group_id":"star_weaver_11_meteor_fall","display_category":"equipment","display_priority":140,"availability_conditions":null}],
+          "temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.ring_2","trait_id":"equipment.star_weaver_11.ring_2","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "check_auras":[{"aura_id":"star_weaver_ring_all_saves","replacement_group_id":"star_weaver_ring_all_saves","radius":0,"self_only":true,"attack_bonus":0,"save_bonus":2,"save_tags":[]}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],
+          "granted_actions":[{"granted_action_id":"grant.star_weaver_11.galaxy_gravity","granted_kind":"skill","skill_id":"equipment_star_weaver_11_galaxy_gravity","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":3,"usage_group_id":"star_weaver_11_galaxy_gravity","display_category":"equipment","display_priority":150,"availability_conditions":null}],
+          "temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.trinket","trait_id":"equipment.star_weaver_11.trinket","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "predetermined_roll_profiles":[{"kind":"fixed","profile_id":"star_weaver_11_fixed_twenty","pool_id":"star_weaver_11_mirror","display_name":"观星定数","priority":100,"range":8,"duration_tu":360,"slots":[],"natural_roll":20,"mp_recovery":0,"allow_enemy_save":false,"usage_group_id":"star_weaver_11_mirror_fixed","usage_period_kind":"per_world_day","max_uses_per_period":2}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.equipment.star_weaver_11.badge","trait_id":"equipment.star_weaver_11.badge","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":["star_weaver_11_set"],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "exploration_modifiers":[
+            {"modifier_id":"star_weaver_badge_perception","kind":"ability_check_bonus","check_kind":"perception","bonus":2,"environment_tag":"","replacement_group_id":""},
+            {"modifier_id":"star_weaver_badge_survival","kind":"ability_check_bonus","check_kind":"survival","bonus":2,"environment_tag":"","replacement_group_id":""}
+          ],
+          "check_auras":[{"aura_id":"star_weaver_badge_attack","replacement_group_id":"star_chart_attack_aura","radius":3,"self_only":false,"attack_bonus":1,"save_bonus":0,"require_line_of_sight":true}],
+          "temporary_hit_points":[{"profile_id":"star_weaver_badge_protection","trigger":"granted_action","radius":3,"max_targets":100,"threshold_percent":0,"trigger_self_only":false,"target_max_hp_percent":0,"attribute_modifier_id":"","attribute_multiplier":0,"attribute_maximum":0,"minimum":40,"maximum":40,"duration_tu":360,"replacement_group_id":"global_temporary_hit_points","priority":100,"granted_action_id":"grant.star_weaver_11.starlight_shelter","fatal_intercept_id":"","usage_key":"","usage_period":"","max_uses":0,"per_battle_scope_id":""}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],
+          "granted_actions":[{"granted_action_id":"grant.star_weaver_11.starlight_shelter","granted_kind":"skill","skill_id":"equipment_star_weaver_11_starlight_shelter","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":2,"usage_group_id":"star_weaver_11_starlight_shelter","display_category":"equipment","display_priority":160,"availability_conditions":null}],
+          "temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.gear_set.star_weaver_11.3.starlight_glimmer","trait_id":"gear_set.star_weaver_11.3.starlight_glimmer","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "spell_modifiers":[{"modifier_id":"star_weaver_set3_spell","damage_tag":"","attack_bonus":2,"dynamic_save_dc_bonus":2}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.gear_set.star_weaver_11.6.foresee_future","trait_id":"gear_set.star_weaver_11.6.foresee_future","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "spell_modifiers":[{"modifier_id":"star_weaver_set6_spell_damage","damage_tag":"","damage_percent_bonus":30}],
+          "predetermined_roll_profiles":[{"kind":"pool","profile_id":"star_weaver_11_pool_six","pool_id":"star_weaver_11_battle_pool","display_name":"编入星图","priority":60,"range":8,"duration_tu":360,"slots":[{"slot_id":"adverse_a","natural_roll":3},{"slot_id":"middle","natural_roll":8},{"slot_id":"favorable","natural_roll":15},{"slot_id":"excellent_a","natural_roll":19}],"natural_roll":0,"mp_recovery":0,"allow_enemy_save":true,"usage_group_id":"","usage_period_kind":"","max_uses_per_period":0}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.gear_set.star_weaver_11.9.northern_array","trait_id":"gear_set.star_weaver_11.9.northern_array","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "spell_modifiers":[{"modifier_id":"star_weaver_set9_spell_cost","damage_tag":"","mp_cost_reduction_percent":30}],
+          "check_auras":[{"aura_id":"star_weaver_set9_save","replacement_group_id":"star_chart_save_aura","radius":3,"self_only":false,"attack_bonus":0,"save_bonus":3,"require_line_of_sight":true,"save_tags":[]}],
+          "predetermined_roll_profiles":[{"kind":"recovery","profile_id":"star_weaver_11_pool_recovery","pool_id":"star_weaver_11_battle_pool","display_name":"","priority":90,"range":0,"duration_tu":0,"slots":[],"natural_roll":0,"mp_recovery":10,"allow_enemy_save":false,"usage_group_id":"","usage_period_kind":"","max_uses_per_period":0}],
+          "state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        },
+        {
+          "binding_id":"binding.gear_set.star_weaver_11.10.fate_veil","trait_id":"gear_set.star_weaver_11.10.fate_veil","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"",
+          "spell_modifiers":[{"modifier_id":"star_weaver_set10_spell_damage","damage_tag":"","damage_percent_bonus":50}],
+          "predetermined_roll_profiles":[{"kind":"pool","profile_id":"star_weaver_11_pool_ten","pool_id":"star_weaver_11_battle_pool","display_name":"编入星图","priority":100,"range":8,"duration_tu":360,"slots":[{"slot_id":"adverse_a","natural_roll":1},{"slot_id":"middle","natural_roll":15},{"slot_id":"favorable","natural_roll":18},{"slot_id":"excellent_a","natural_roll":20},{"slot_id":"adverse_b","natural_roll":1},{"slot_id":"excellent_b","natural_roll":20}],"natural_roll":0,"mp_recovery":0,"allow_enemy_save":true,"usage_group_id":"","usage_period_kind":"","max_uses_per_period":0}],
+          "temporary_hit_points":[{"profile_id":"star_weaver_11_fatal_protection","trigger":"fatal_intercept","radius":0,"max_targets":1,"threshold_percent":0,"trigger_self_only":true,"target_max_hp_percent":0,"attribute_modifier_id":"","attribute_multiplier":0,"attribute_maximum":0,"minimum":40,"maximum":40,"duration_tu":360,"replacement_group_id":"global_temporary_hit_points","priority":100,"granted_action_id":"","fatal_intercept_id":"star_weaver_11_fate_veil","usage_key":"","usage_period":"","max_uses":0,"per_battle_scope_id":""}],
+          "state_schemas":[],"reactions":[],
+          "fatal_intercepts":[{"intercept_id":"star_weaver_11_fate_veil","resolution_order":400,"protection_priority":100,"usage_period_kind":"per_world_day","max_attempts_per_period":1,"consume_on_attempt":false,"roll_gate":null,"recovery_kind":"max_hp_percent","recovery_dice":null,"recovery_minimum_hp":30,"upgrade_trait_id":"","upgraded_recovery_minimum_hp":0,"upgraded_safe_teleport_radius":0,"origin_burst_skill_id":"","recovery_percent_basis_points":3500,"success_actions":[]}],
+          "mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[]
+        }
+      ]
+    }
+  ]
+}

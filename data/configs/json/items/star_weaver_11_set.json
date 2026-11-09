@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "star_weaver_11_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_star_weaver_head_11", "display_name": "星辰织者星冠",
+      "description": "护甲+2，法力上限+10，感知检定+4；夜间感知检定再+4。",
+      "icon_asset_id": "ui.item.flame_mage.head", "is_stackable": false,
+      "base_price": 15000, "buy_price": 15000, "sell_price": 7500, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["armor", "head", "star_weaver_11_set", "world_unique_equipment", "cloth", "light_armor"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.head"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["head"],
+      "attribute_modifiers": [
+        {"attribute_id": "armor_ac_bonus", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "equipment", "source_id": "armor_star_weaver_head_11"},
+        {"attribute_id": "mp_max", "mode": "flat", "value": 10, "value_per_rank": 0, "source_type": "equipment", "source_id": "armor_star_weaver_head_11"}
+      ],
+      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_star_weaver_body_11", "display_name": "星辰织者星袍",
+      "description": "护甲+4，生命上限+30，法力上限+40，正常法术动态豁免DC+2。",
+      "icon_asset_id": "ui.item.flame_mage.body", "is_stackable": false,
+      "base_price": 26000, "buy_price": 26000, "sell_price": 13000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["armor", "body", "star_weaver_11_set", "world_unique_equipment", "cloth", "light_armor"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.body"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["body"],
+      "attribute_modifiers": [
+        {"attribute_id": "armor_ac_bonus", "mode": "flat", "value": 4, "value_per_rank": 0, "source_type": "equipment", "source_id": "armor_star_weaver_body_11"},
+        {"attribute_id": "hp_max", "mode": "flat", "value": 30, "value_per_rank": 0, "source_type": "equipment", "source_id": "armor_star_weaver_body_11"},
+        {"attribute_id": "mp_max", "mode": "flat", "value": 40, "value_per_rank": 0, "source_type": "equipment", "source_id": "armor_star_weaver_body_11"}
+      ],
+      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_star_weaver_hands_11", "display_name": "星辰织者星纹护腕",
+      "description": "护甲+1，奥秘检定+4，正常法术攻击命中+2。",
+      "icon_asset_id": "ui.item.flame_mage.hands", "is_stackable": false,
+      "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["armor", "hands", "star_weaver_11_set", "world_unique_equipment", "cloth", "light_armor"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.hands"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["hands"],
+      "attribute_modifiers": [{"attribute_id": "armor_ac_bonus", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "equipment", "source_id": "armor_star_weaver_hands_11"}],
+      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+    },
+    {
+      "item_id": "armor_star_weaver_feet_11", "display_name": "星辰织者星步靴",
+      "description": "护甲+1，移动点容量+2；对强制位移与倒地的正式豁免+3。",
+      "icon_asset_id": "ui.item.flame_mage.feet", "is_stackable": false,
+      "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["armor", "feet", "star_weaver_11_set", "world_unique_equipment", "cloth", "light_armor"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.feet"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["feet"],
+      "attribute_modifiers": [
+        {"attribute_id": "armor_ac_bonus", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "equipment", "source_id": "armor_star_weaver_feet_11"},
+        {"attribute_id": "move_point_capacity_bonus", "mode": "flat", "value": 2, "value_per_rank": 0, "source_type": "equipment", "source_id": "armor_star_weaver_feet_11"}
+      ],
+      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_star_weaver_11_cloak", "display_name": "星辰织者星图披风",
+      "description": "感知与生存检定+3；每日三次施展星辰步。",
+      "icon_asset_id": "ui.item.flame_mage.cloak", "is_stackable": false,
+      "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory", "cloak", "star_weaver_11_set", "world_unique_equipment"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.cloak"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["cloak"], "attribute_modifiers": [], "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_star_weaver_11_necklace", "display_name": "星辰织者北极星项链",
+      "description": "生命上限+20，法力上限+20，生存+3、医疗+4；每日三次施展北极星光。",
+      "icon_asset_id": "ui.item.flame_mage.necklace", "is_stackable": false,
+      "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory", "necklace", "star_weaver_11_set", "world_unique_equipment"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.necklace"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["necklace"],
+      "attribute_modifiers": [
+        {"attribute_id": "hp_max", "mode": "flat", "value": 20, "value_per_rank": 0, "source_type": "equipment", "source_id": "acc_star_weaver_11_necklace"},
+        {"attribute_id": "mp_max", "mode": "flat", "value": 20, "value_per_rank": 0, "source_type": "equipment", "source_id": "acc_star_weaver_11_necklace"}
+      ],
+      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_star_weaver_11_ring_1", "display_name": "星辰织者流星之戒",
+      "description": "所有正式攻击检定+1；每日三次施展流星坠。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning", "is_stackable": false,
+      "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory", "ring_1", "star_weaver_11_set", "world_unique_equipment"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.ring_1"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["ring_1"],
+      "attribute_modifiers": [{"attribute_id": "attack_bonus", "mode": "flat", "value": 1, "value_per_rank": 0, "source_type": "equipment", "source_id": "acc_star_weaver_11_ring_1"}],
+      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_star_weaver_11_ring_2", "display_name": "星辰织者银河之戒",
+      "description": "六类属性豁免+2；每日三次施展银河引力。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion", "is_stackable": false,
+      "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory", "ring_2", "star_weaver_11_set", "world_unique_equipment"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.ring_2"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["ring_2"], "attribute_modifiers": [], "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_star_weaver_11_trinket", "display_name": "星辰织者观星镜",
+      "description": "法力上限+30；每日两次施展观星定数，为下一次攻击检定或豁免编入自然20。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle", "is_stackable": false,
+      "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory", "special_trinket", "star_weaver_11_set", "world_unique_equipment"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.trinket"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["special_trinket"],
+      "attribute_modifiers": [{"attribute_id": "mp_max", "mode": "flat", "value": 30, "value_per_rank": 0, "source_type": "equipment", "source_id": "acc_star_weaver_11_trinket"}],
+      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_star_weaver_11_badge", "display_name": "星辰织者徽章",
+      "description": "感知与生存检定+2；3格北天指引令友方攻击+1，每日两次施展星光庇护。",
+      "icon_asset_id": "ui.item.flame_mage.badge", "is_stackable": false,
+      "base_price": 9000, "buy_price": 9000, "sell_price": 4500, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory", "badge", "star_weaver_11_set", "world_unique_equipment"],
+      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.star_weaver_11.badge"], "trait_roll_groups": [],
+      "equipment_slot_ids": ["badge"], "attribute_modifiers": [], "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+    }
+  ]
+}

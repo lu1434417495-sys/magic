@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "star_weaver_11_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "star_weaver_11_set",
+      "display_name": "命运之织·未竟星图",
+      "description": "星辰织者留下的十件世界唯一传奇遗物。主角最高单职业达到12级后开始投放。",
+      "member_item_ids": [
+        "armor_star_weaver_head_11", "armor_star_weaver_body_11", "armor_star_weaver_hands_11", "armor_star_weaver_feet_11",
+        "acc_star_weaver_11_cloak", "acc_star_weaver_11_necklace", "acc_star_weaver_11_ring_1", "acc_star_weaver_11_ring_2",
+        "acc_star_weaver_11_trinket", "acc_star_weaver_11_badge"
+      ],
+      "usage_anchor_item_id": "acc_star_weaver_11_trinket",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "starlight_glimmer", "required_piece_count": 3, "display_name": "星光微照",
+          "description": "法力上限+20；正常法术攻击命中+2、动态豁免DC+2。", "mandatory_member_item_ids": [],
+          "attribute_modifiers": [{"attribute_id":"mp_max","mode":"flat","value":20,"value_per_rank":0}],
+          "granted_trait_ids": ["gear_set.star_weaver_11.3.starlight_glimmer"]
+        },
+        {
+          "threshold_id": "foresee_future", "required_piece_count": 6, "display_name": "预见未来",
+          "description": "正常法术伤害+30%；开战时获得四枚预兆[3,8,15,19]。", "mandatory_member_item_ids": [],
+          "attribute_modifiers": [], "granted_trait_ids": ["gear_set.star_weaver_11.6.foresee_future"]
+        },
+        {
+          "threshold_id": "northern_array", "required_piece_count": 9, "display_name": "北天星阵",
+          "description": "正常法术法力费用减30%；3格内友方六类豁免+3；套装预兆兑现恢复10法力。", "mandatory_member_item_ids": [],
+          "attribute_modifiers": [], "granted_trait_ids": ["gear_set.star_weaver_11.9.northern_array"]
+        },
+        {
+          "threshold_id": "fate_veil", "required_piece_count": 10, "display_name": "命运织幕",
+          "description": "法术伤害升级为+50%，预兆池升级为[1,1,15,18,20,20]；每日一次致死保护恢复35%最大生命且至少30，并获得40临时生命。", "mandatory_member_item_ids": [],
+          "attribute_modifiers": [], "granted_trait_ids": ["gear_set.star_weaver_11.10.fate_veil"]
+        }
+      ]
+    }
+  ]
+}

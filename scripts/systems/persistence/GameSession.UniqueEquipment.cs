@@ -22,6 +22,7 @@ public partial class GameSession
                 "dragon_scale_set",
                 "death_reaper_set",
                 "ancient_emperor_set",
+                "star_weaver_11_set",
             }
         );
 
