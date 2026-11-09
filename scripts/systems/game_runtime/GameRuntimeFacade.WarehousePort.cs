@@ -273,6 +273,10 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
         );
         if (useResult == null || !useResult.Success)
         {
+            // Learning happens before book removal; a failed removal must undo the
+            // learned skill (including any replaced method) and warehouse mutation.
+            if (useResult?.Reason == (StringName)"consume_failed")
+                RollbackWarehouseTransaction(snapshot);
             return BuildWarehouseUseResult(
                 false,
                 useResult == null

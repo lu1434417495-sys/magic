@@ -16,6 +16,7 @@ public partial class run_party_item_use_service_regression : LifecycleTestSceneT
     {
         TestTypedUseConsumesSkillBook();
         TestDuplicateLearnDoesNotConsumeInventory();
+        TestConsumeFailureRollsBackLearningAndInventory();
 
         RequestTestExit(_test.Finish("Party item use service regression"));
     }
@@ -92,6 +93,45 @@ public partial class run_party_item_use_service_regression : LifecycleTestSceneT
             1,
             "Failed duplicate learn should not consume another book."
         );
+    }
+
+    private void TestConsumeFailureRollsBackLearningAndInventory()
+    {
+        var fixture = BuildFixture();
+        using var runtime = new GameRuntimeFacade();
+        runtime.SetupForTestFixture(partyState: fixture.PartyState);
+        fixture.WarehouseService.AddItemTyped("skill_book_focus", 1);
+        runtime._party_item_use_service.Setup(fixture.PartyState, fixture.ItemDefinitions,
+            fixture.SkillDefinitionIndex, fixture.WarehouseService,
+            new ConsumeFailureGateway(fixture.CharacterManagement, fixture.WarehouseService));
+        var result = ((IGameRuntimeWarehousePort)runtime).UseItemAndStage("skill_book_focus", "reader", null);
+        _test.False(result.Success, "A failed book removal rejects the command.");
+        _test.Eq(result.FailureKind, WarehouseUseFailureKind.ConsumeFailed, "The failed removal retains its specific result.");
+        var restored = runtime.GetPartyState();
+        _test.True(restored.GetMemberState("reader").progression.GetSkillProgress("focus") == null,
+            "A failed removal rolls back the skill that was learned before it.");
+        fixture.WarehouseService.Setup(restored, fixture.ItemDefinitions);
+        _test.Eq(fixture.WarehouseService.CountItem("skill_book_focus"), 1,
+            "A failed removal restores the book to the same party snapshot.");
+        fixture.WarehouseService.Dispose();
+        fixture.CharacterManagement.Dispose();
+        fixture.Service.Dispose();
+    }
+
+    private sealed class ConsumeFailureGateway : ICharacterSkillLearningGateway
+    {
+        private readonly ICharacterSkillLearningGateway _inner;
+        private readonly PartyWarehouseService _warehouse;
+        internal ConsumeFailureGateway(ICharacterSkillLearningGateway inner, PartyWarehouseService warehouse)
+        { _inner = inner; _warehouse = warehouse; }
+        public PracticeSkillLearnStatus GetPracticeSkillLearnStatus(StringName memberId, StringName skillId) =>
+            _inner.GetPracticeSkillLearnStatus(memberId, skillId);
+        public bool LearnSkill(StringName memberId, StringName skillId, bool confirmPracticeReplacement)
+        {
+            bool learned = _inner.LearnSkill(memberId, skillId, confirmPracticeReplacement);
+            if (learned) _warehouse.RemoveItemTyped("skill_book_focus", 1);
+            return learned;
+        }
     }
 
     private static Fixture BuildFixture()
