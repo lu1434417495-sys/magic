@@ -1,0 +1,461 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "lightbringer_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_lightbringer_head",
+      "display_name": "圣光使者光冠",
+      "description": "护甲AC+2；3格普通圣光；对亡灵或邪魔攻击+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "is_stackable": false,
+      "base_price": 16000,
+      "buy_price": 16000,
+      "sell_price": 8000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "metal",
+        "heavy_armor",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.head"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_lightbringer_head"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_lightbringer_body",
+      "display_name": "圣光使者圣铠",
+      "description": "护甲AC+7、生命上限+50；负能量伤害减半。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "is_stackable": false,
+      "base_price": 30000,
+      "buy_price": 30000,
+      "sell_price": 15000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "metal",
+        "heavy_armor",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.body"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 7,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_lightbringer_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 50,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_lightbringer_body"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_lightbringer_hands",
+      "display_name": "圣光使者圣光护手",
+      "description": "护甲AC+1、攻击+1；合格主动近战武器命中附加1D6光耀；圣光触摸每日3次。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "is_stackable": false,
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "metal",
+        "heavy_armor",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.hands"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_lightbringer_hands"
+        },
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_lightbringer_hands"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "armor_lightbringer_feet",
+      "display_name": "圣光使者圣行靴",
+      "description": "护甲AC+1、移动容量+1；四类强制位移距离减少1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "is_stackable": false,
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "metal",
+        "heavy_armor",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.feet"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_lightbringer_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "armor_lightbringer_feet"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "armor",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_lightbringer_cloak",
+      "display_name": "圣光使者光辉披风",
+      "description": "宗教检定+2；4格普通圣光；光耀伤害减半。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "is_stackable": false,
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.cloak"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_lightbringer_necklace",
+      "display_name": "圣光使者圣徽项链",
+      "description": "宗教检定+3、意志+2、法力上限+100；圣光治愈每日一次。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "is_stackable": false,
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.necklace"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 2,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_lightbringer_necklace"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 100,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_lightbringer_necklace"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_lightbringer_ring_1",
+      "display_name": "圣光使者净化之戒",
+      "description": "攻击+1；净化之光每日一次。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.ring_1"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_lightbringer_ring_1"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_lightbringer_ring_2",
+      "display_name": "圣光使者守护之戒",
+      "description": "意志豁免+1；护持之光每战一次。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "is_stackable": false,
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.ring_2"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_lightbringer_trinket",
+      "display_name": "圣光使者圣光之烛",
+      "description": "法力上限+100；续燃与不灭灯域共享每日一次。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "is_stackable": false,
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.trinket"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 100,
+          "value_per_rank": 0,
+          "source_type": "equipment",
+          "source_id": "acc_lightbringer_trinket"
+        }
+      ],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    },
+    {
+      "item_id": "acc_lightbringer_badge",
+      "display_name": "圣光使者徽章",
+      "description": "宗教检定+1；2格内友方对毒豁免+2。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "is_stackable": false,
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "lightbringer_set",
+        "world_unique_equipment"
+      ],
+      "crafting_groups": [],
+      "quest_groups": [],
+      "trait_ids": [
+        "equipment.lightbringer.badge"
+      ],
+      "trait_roll_groups": [],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "attribute_modifiers": [],
+      "granted_skill_id": "",
+      "occupied_slot_ids": [],
+      "equip_requirement": null,
+      "equipment_type_id": "accessory",
+      "weapon_profile": null,
+      "max_dex_bonus": -1
+    }
+  ]
+}

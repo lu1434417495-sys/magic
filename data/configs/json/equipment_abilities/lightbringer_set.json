@@ -1,0 +1,947 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "lightbringer_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "lightbringer_set",
+      "schema_version": 1,
+      "load_order": 80,
+      "dependencies": [],
+      "bindings": [
+        {
+          "binding_id": "lightbringer_head",
+          "trait_id": "equipment.lightbringer.head",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "lightbringer.head.attack",
+              "replacement_group_id": "lightbringer_fiend_attack",
+              "radius": 0,
+              "attack_bonus": 1,
+              "save_bonus": 0,
+              "require_line_of_sight": true,
+              "self_only": true,
+              "attack_target_creature_tags": [
+                "undead",
+                "fiend"
+              ]
+            }
+          ],
+          "illumination_auras": [
+            {
+              "aura_id": "lightbringer_head.light",
+              "radius": 3,
+              "require_line_of_sight": true,
+              "suppress_magical_darkness": false
+            }
+          ]
+        },
+        {
+          "binding_id": "lightbringer_hands",
+          "trait_id": "equipment.lightbringer.hands",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.lightbringer.hands",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": {
+                "mode": "all",
+                "negate": false,
+                "conditions": [
+                  {
+                    "condition_id": "condition.lightbringer.opposing",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": false,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "fact_id": "",
+                        "subject": "",
+                        "binding_id": "",
+                        "state_key": "",
+                        "status_id": "",
+                        "require_source_unit_match": false,
+                        "attribute_id": "",
+                        "aggregation": "",
+                        "value_kind": "bool",
+                        "bool_literal": true,
+                        "int_literal": 0,
+                        "float_literal": 0,
+                        "string_name_literal": ""
+                      }
+                    }
+                  }
+                ],
+                "groups": []
+              },
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.lightbringer.hands",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6,
+                          "count_bonus_fact": null,
+                          "count_bonus_multiplier": 0,
+                          "max_dice_count": 0
+                        }
+                      ],
+                      "flat_bonus": 0,
+                      "preview_policy": ""
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": true,
+                    "allow_equipment_triggered_skill": false,
+                    "once_per_command_target": true,
+                    "subtract": false,
+                    "replacement_group_id": "lightbringer_radiant_die",
+                    "replacement_priority": 10,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "mitigation_bypass_damage_tags": [],
+                    "mitigation_bypass_tiers": [],
+                    "melee_only": true,
+                    "require_active_command": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.touch",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_touch",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "usage_group_id": "holy_touch",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": []
+        },
+        {
+          "binding_id": "lightbringer_cloak",
+          "trait_id": "equipment.lightbringer.cloak",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "lightbringer_lightbringer_cloak_religion",
+              "kind": "ability_check_bonus",
+              "check_kind": "religion",
+              "bonus": 2,
+              "environment_tag": "",
+              "replacement_group_id": ""
+            }
+          ],
+          "illumination_auras": [
+            {
+              "aura_id": "lightbringer_cloak.light",
+              "radius": 4,
+              "require_line_of_sight": true,
+              "suppress_magical_darkness": false
+            }
+          ]
+        },
+        {
+          "binding_id": "lightbringer_necklace",
+          "trait_id": "equipment.lightbringer.necklace",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.mass_heal",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_mass_heal",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "holy_mass_heal",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "lightbringer_lightbringer_necklace_religion",
+              "kind": "ability_check_bonus",
+              "check_kind": "religion",
+              "bonus": 3,
+              "environment_tag": "",
+              "replacement_group_id": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "lightbringer_ring_2",
+          "trait_id": "equipment.lightbringer.ring_2",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.cleanse",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_cleanse",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "holy_cleanse",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "temporary_hit_points": []
+        },
+        {
+          "binding_id": "lightbringer_badge",
+          "trait_id": "equipment.lightbringer.badge",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "lightbringer.badge.poison",
+              "replacement_group_id": "holy_lantern_poison_save",
+              "radius": 2,
+              "attack_bonus": 0,
+              "save_bonus": 2,
+              "save_tags": [
+                "poison"
+              ],
+              "require_line_of_sight": true
+            }
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "lightbringer_lightbringer_badge_religion",
+              "kind": "ability_check_bonus",
+              "check_kind": "religion",
+              "bonus": 1,
+              "environment_tag": "",
+              "replacement_group_id": ""
+            }
+          ]
+        },
+        {
+          "binding_id": "lightbringer_five",
+          "trait_id": "gear_set.lightbringer.5.rescue_hand",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.rescue",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_rescue",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "lantern_rescue",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "lightbringer.five.attack",
+              "replacement_group_id": "lightbringer_fiend_attack",
+              "radius": 0,
+              "attack_bonus": 2,
+              "save_bonus": 0,
+              "require_line_of_sight": true,
+              "self_only": true,
+              "attack_target_creature_tags": [
+                "undead",
+                "fiend"
+              ]
+            }
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "lightbringer_direct_heal",
+              "damage_tag": "",
+              "direct_heal_percent_bonus": 25
+            }
+          ]
+        },
+        {
+          "binding_id": "lightbringer_ten",
+          "trait_id": "gear_set.lightbringer.10.eternal_lantern",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "lightbringer.ten.passive",
+              "replacement_group_id": "holy_lantern_dr",
+              "radius": 2,
+              "attack_bonus": 0,
+              "save_bonus": 0,
+              "require_line_of_sight": true,
+              "damage_reduction": 3,
+              "damage_tags": []
+            }
+          ]
+        },
+        {
+          "binding_id": "lightbringer_trinket",
+          "trait_id": "equipment.lightbringer.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.candle_heal",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_candle_heal",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "lantern_prayer",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": []
+        },
+        {
+          "binding_id": "lightbringer_burst",
+          "trait_id": "gear_set.lightbringer.8.light_burst",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [
+            "equipment.lightbringer.trinket"
+          ],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.burst",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_burst",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "lantern_burst",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "excluded_effective_trait_ids": [
+            "gear_set.lightbringer.10.eternal_lantern"
+          ]
+        },
+        {
+          "binding_id": "lightbringer_domain",
+          "trait_id": "equipment.lightbringer.trinket",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [
+            "gear_set.lightbringer.10.eternal_lantern"
+          ],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [
+            {
+              "reaction_id": "reaction.lightbringer.domain.activate",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_root_settled",
+              "priority": 100,
+              "once_scope": "",
+              "requires_player_confirmation": false,
+              "condition_group": null,
+              "roll_gate": null,
+              "outcome_table": null,
+              "projected_effect_categories": [],
+              "actions": [
+                {
+                  "action_id": "action.lightbringer.domain.activate",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "lightbringer_domain",
+                    "duration_turns": 0,
+                    "duration_tu": 300,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "不灭灯域",
+                    "attack_roll_penalty": 0,
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "override_heal_multiplier_percent": false,
+                    "heal_multiplier_percent": 100,
+                    "move_point_capacity_delta": 0,
+                    "forced_move_immune": false,
+                    "damage_tag": "",
+                    "damage_tags": [],
+                    "mitigation_tier": "",
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "undispellable": false,
+                    "dispellable_magic": true,
+                    "dispellable_harmful_magic": false,
+                    "dispellable_beneficial_magic": true,
+                    "lock_counterattack": false,
+                    "lock_guard": false,
+                    "lock_dodge_bonus": false,
+                    "tick_interval_tu": 0,
+                    "timeline_damage_dice_count": 0,
+                    "timeline_damage_dice_sides": 0,
+                    "timeline_damage_flat_bonus": 0,
+                    "save_dc": 0,
+                    "save_ability": "",
+                    "save_tag": "",
+                    "apply_on_save_failure": false,
+                    "remove_on_source_deactivated": true
+                  },
+                  "condition_group": null,
+                  "roll_gate": null
+                }
+              ]
+            }
+          ],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.domain",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_domain",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "lantern_prayer",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [
+            {
+              "aura_id": "lightbringer.ten.active",
+              "replacement_group_id": "holy_lantern_dr",
+              "radius": 3,
+              "attack_bonus": 0,
+              "save_bonus": 0,
+              "require_line_of_sight": true,
+              "damage_reduction": 6,
+              "damage_tags": [],
+              "required_status_id": "lightbringer_domain"
+            },
+            {
+              "aura_id": "lightbringer.domain.mental",
+              "replacement_group_id": "holy_lantern_mental_saves",
+              "radius": 3,
+              "attack_bonus": 0,
+              "save_bonus": 2,
+              "save_tags": [
+                "frightened",
+                "charm"
+              ],
+              "require_line_of_sight": true,
+              "required_status_id": "lightbringer_domain"
+            }
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "lightbringer.domain.lifetime",
+              "required_status_id": "lightbringer_domain",
+              "initial_action_progress": 0,
+              "refill_charge_pool_id": "",
+              "refill_on_skill_id": "",
+              "prepared_move_skill_id": "",
+              "prepared_move_bonus": 0,
+              "movement_capacity_bonus": 0,
+              "environment_tag": "",
+              "replacement_group_id": "",
+              "damage_aura_radius": 0,
+              "damage_aura_dice_count": 0,
+              "damage_aura_dice_sides": 0,
+              "damage_aura_tag": "",
+              "damage_aura_interval_tu": 0
+            }
+          ]
+        },
+        {
+          "binding_id": "lightbringer_ring_1",
+          "trait_id": "equipment.lightbringer.ring_1",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.purification",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_purification",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "purification_cone",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": []
+        },
+        {
+          "binding_id": "lightbringer_body",
+          "trait_id": "equipment.lightbringer.body",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": []
+        },
+        {
+          "binding_id": "lightbringer_feet",
+          "trait_id": "equipment.lightbringer.feet",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": []
+        },
+        {
+          "binding_id": "lightbringer_burst_exalted",
+          "trait_id": "gear_set.lightbringer.10.eternal_lantern",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [
+            "equipment.lightbringer.trinket"
+          ],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.lightbringer.burst_exalted",
+              "granted_kind": "skill",
+              "skill_id": "equipment_lightbringer_burst_exalted",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "lantern_burst",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "availability_conditions": null,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": []
+        },
+        {
+          "binding_id": "lightbringer_two",
+          "trait_id": "gear_set.lightbringer.2.heart_light",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "spell_modifiers": [
+            {
+              "modifier_id": "lightbringer_mp_cost",
+              "damage_tag": "",
+              "mp_cost_reduction_percent": 15
+            }
+          ]
+        },
+        {
+          "binding_id": "lightbringer_domain_status",
+          "trait_id": "equipment.lightbringer.status.domain",
+          "override_mode": "add",
+          "replaces_binding_id": "",
+          "allowed_source_kinds": [],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [
+            "gear_set.lightbringer.10.eternal_lantern",
+            "equipment.lightbringer.trinket"
+          ],
+          "required_item_tags": [],
+          "supported_equipment_type_ids": [],
+          "activation_status_id": "lightbringer_domain",
+          "state_schemas": [],
+          "reactions": [],
+          "fatal_intercepts": [],
+          "mitigation_auras": [
+            {
+              "aura_id": "lightbringer.domain.negative_energy",
+              "radius": 3,
+              "target_team_filter": "ally",
+              "damage_tag": "negative_energy",
+              "mitigation_tier": "half",
+              "label": "不灭灯域",
+              "require_line_of_sight": true
+            },
+            {
+              "aura_id": "lightbringer.domain.poison",
+              "radius": 3,
+              "target_team_filter": "ally",
+              "damage_tag": "poison",
+              "mitigation_tier": "half",
+              "label": "不灭灯域",
+              "require_line_of_sight": true
+            }
+          ],
+          "movement_trails": [],
+          "granted_actions": [],
+          "temporal_progress_modifiers": [],
+          "cognition_ceiling_modifiers": [],
+          "weapon_profile_overlays": [],
+          "world_effects": [],
+          "check_auras": [],
+          "temporal_profiles": [],
+          "illumination_auras": [
+            {
+              "aura_id": "lightbringer.domain.light",
+              "radius": 3,
+              "require_line_of_sight": true,
+              "suppress_magical_darkness": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

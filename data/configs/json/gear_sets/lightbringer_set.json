@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "lightbringer_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "lightbringer_set",
+      "display_name": "永恒之光·最后的持灯人",
+      "description": "世界唯一传奇套装；阈值为2、5、8、10件。",
+      "member_item_ids": [
+        "armor_lightbringer_head",
+        "armor_lightbringer_body",
+        "armor_lightbringer_hands",
+        "armor_lightbringer_feet",
+        "acc_lightbringer_cloak",
+        "acc_lightbringer_necklace",
+        "acc_lightbringer_ring_1",
+        "acc_lightbringer_ring_2",
+        "acc_lightbringer_trinket",
+        "acc_lightbringer_badge"
+      ],
+      "usage_anchor_item_id": "acc_lightbringer_trinket",
+      "thresholds": [
+        {
+          "threshold_id": "unwavering_flame",
+          "required_piece_count": 2,
+          "display_name": "不灭之焰",
+          "description": "免疫新施加的恐惧，光耀伤害减半，正常主动法术法力费用减少15%。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.lightbringer.2.heart_light"
+          ]
+        },
+        {
+          "threshold_id": "lantern_rescue",
+          "required_piece_count": 5,
+          "display_name": "持灯救护",
+          "description": "对亡灵或邪魔攻击+2，正常主动法术直接治疗+25%，持灯救护每战两次。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.lightbringer.5.rescue_hand"
+          ]
+        },
+        {
+          "threshold_id": "lightburst",
+          "required_piece_count": 8,
+          "display_name": "圣光爆发",
+          "description": "圣烛在位时，每战一次圣光爆发。",
+          "mandatory_member_item_ids": [
+            "acc_lightbringer_trinket"
+          ],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.lightbringer.8.light_burst"
+          ]
+        },
+        {
+          "threshold_id": "undying_lantern",
+          "required_piece_count": 10,
+          "display_name": "不灭灯域",
+          "description": "常驻2格DR3，爆发升级；可开启每日不灭灯域。",
+          "mandatory_member_item_ids": [
+            "acc_lightbringer_trinket"
+          ],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.lightbringer.10.eternal_lantern"
+          ]
+        }
+      ],
+      "minimum_main_character_highest_profession_rank": 12
+    }
+  ]
+}

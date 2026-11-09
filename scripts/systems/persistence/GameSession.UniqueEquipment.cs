@@ -25,6 +25,7 @@ public partial class GameSession
                 "star_weaver_11_set",
                 "void_walker_set",
                 "abyss_gazer_set",
+                "lightbringer_set",
             }
         );
 
