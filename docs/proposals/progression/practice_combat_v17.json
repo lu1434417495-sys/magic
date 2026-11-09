@@ -1,0 +1,1260 @@
+{
+  "version": 17,
+  "status": "controlled_assumption",
+  "production_ready": false,
+  "date": "2026-10-29",
+  "authority": "practice_combat_parameters_v17.md",
+  "resource_revision": 16,
+  "activation": {
+    "unlock_base_capacity": 100,
+    "open_ap": 1,
+    "close_ap": 0,
+    "common_attack_roll_bonus": 1,
+    "first_interval_included": true,
+    "price_scale": "C_Aura(character_level)/80",
+    "rounding": "ceil_each_price",
+    "cost_window": "[0,H)",
+    "hard_control_ends": true,
+    "time_stasis_freezes": true,
+    "switch_in_battle": false
+  },
+  "methods": [
+    {
+      "id": "basic_meditation",
+      "name": "基础冥想法",
+      "kind": "mp",
+      "tier": 0,
+      "role": "稳定节流",
+      "specialties": [
+        {
+          "id": "basic_meditation_core",
+          "name": "守一节流",
+          "kind": "mp_discount",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "unit": "scaled_mp_cap",
+          "values": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            8
+          ],
+          "stackGroup": "practice_mp_discount"
+        }
+      ]
+    },
+    {
+      "id": "meditation_single_flame",
+      "name": "烛心冥想法",
+      "kind": "mp",
+      "tier": 0,
+      "role": "火系专精与快速追赶",
+      "specialties": [
+        {
+          "id": "meditation_single_flame_core",
+          "name": "烛火专精",
+          "kind": "damage_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "damageTags": [
+            "fire"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_damage",
+          "values": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ],
+          "stackGroup": "practice_damage"
+        }
+      ]
+    },
+    {
+      "id": "meditation_deep_reservoir",
+      "name": "深池冥想法",
+      "kind": "mp",
+      "tier": 1,
+      "role": "深池与定量护盾",
+      "specialties": [
+        {
+          "id": "meditation_deep_reservoir_core",
+          "name": "深池护持",
+          "kind": "shield_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "unit": "fixed_shield_hp",
+          "values": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            3
+          ],
+          "stackGroup": "practice_shield"
+        },
+        {
+          "id": "deep_constitution",
+          "name": "沉渊定息",
+          "kind": "save_bonus",
+          "unlockLevel": 3,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "selector": {
+            "saveAbilities": [
+              "constitution"
+            ]
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "practice_save"
+        }
+      ]
+    },
+    {
+      "id": "meditation_clear_stream",
+      "name": "清流冥想法",
+      "kind": "mp",
+      "tier": 1,
+      "role": "治疗与投射法术",
+      "specialties": [
+        {
+          "id": "meditation_clear_stream_core",
+          "name": "清流济生",
+          "kind": "healing_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "unit": "fixed_healing_hp",
+          "values": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5
+          ],
+          "stackGroup": "practice_healing"
+        },
+        {
+          "id": "clear_projectile",
+          "name": "明澈导引",
+          "kind": "spell_attack_bonus",
+          "unlockLevel": 3,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "selector": {
+            "attackDelivery": "projectile_spell"
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "practice_attack"
+        }
+      ]
+    },
+    {
+      "id": "meditation_ordered_mind",
+      "name": "定序观想法",
+      "kind": "mp",
+      "tier": 2,
+      "role": "心灵攻防与识妄",
+      "specialties": [
+        {
+          "id": "meditation_ordered_mind_core",
+          "name": "定序心镜",
+          "kind": "damage_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "damageTags": [
+            "psychic"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_damage",
+          "values": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ],
+          "stackGroup": "practice_damage"
+        },
+        {
+          "id": "ordered_mental_save",
+          "name": "定序识妄",
+          "kind": "save_bonus",
+          "unlockLevel": 2,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "selector": {
+            "saveTags": [
+              "charm",
+              "illusion"
+            ]
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            1,
+            1,
+            2,
+            2
+          ],
+          "stackGroup": "practice_save"
+        },
+        {
+          "id": "ordered_psychic_guard",
+          "name": "反式心防",
+          "kind": "direct_damage_reduction",
+          "unlockLevel": 5,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "damageTags": [
+            "psychic"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_guard",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            2
+          ],
+          "stackGroup": "guard_block"
+        }
+      ]
+    },
+    {
+      "id": "meditation_returning_tide",
+      "name": "回潮观想法",
+      "kind": "mp",
+      "tier": 2,
+      "role": "返蓝与冰酸防护",
+      "specialties": [
+        {
+          "id": "meditation_returning_tide_core",
+          "name": "回潮返照",
+          "kind": "mp_refund",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "unit": "scaled_mp_cap",
+          "values": [
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "stackGroup": "practice_mp_refund"
+        },
+        {
+          "id": "tide_flow_guard",
+          "name": "潮退留岸",
+          "kind": "direct_damage_reduction",
+          "unlockLevel": 2,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "damageTags": [
+            "freeze",
+            "acid"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_guard",
+          "values": [
+            null,
+            null,
+            1,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "guard_block"
+        },
+        {
+          "id": "tide_control_save",
+          "name": "逆潮净念",
+          "kind": "save_bonus",
+          "unlockLevel": 5,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "selector": {
+            "saveTags": [
+              "temporal",
+              "petrification"
+            ]
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            2
+          ],
+          "stackGroup": "practice_save"
+        }
+      ]
+    },
+    {
+      "id": "meditation_unified_mind",
+      "name": "归一冥想法",
+      "kind": "mp",
+      "tier": 3,
+      "role": "多用途施法",
+      "specialties": [
+        {
+          "id": "meditation_unified_mind_core",
+          "name": "万法归一",
+          "kind": "damage_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "damageTags": [],
+          "damageScope": "all",
+          "unit": "fixed_damage",
+          "values": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            3
+          ],
+          "stackGroup": "practice_damage"
+        },
+        {
+          "id": "unified_healing",
+          "name": "合流济生",
+          "kind": "healing_bonus",
+          "unlockLevel": 1,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "unit": "fixed_healing_hp",
+          "values": [
+            null,
+            1,
+            1,
+            2,
+            2,
+            3
+          ],
+          "stackGroup": "practice_healing"
+        },
+        {
+          "id": "unified_shield",
+          "name": "归一护持",
+          "kind": "shield_bonus",
+          "unlockLevel": 3,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "unit": "fixed_shield_hp",
+          "values": [
+            null,
+            null,
+            null,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "practice_shield"
+        },
+        {
+          "id": "unified_accuracy",
+          "name": "万法定准",
+          "kind": "spell_attack_bonus",
+          "unlockLevel": 5,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "selector": {
+            "allSpellAttackRolls": true
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            1
+          ],
+          "stackGroup": "practice_attack"
+        }
+      ]
+    },
+    {
+      "id": "meditation_boundless_vault",
+      "name": "寰宇观想法",
+      "kind": "mp",
+      "tier": 3,
+      "role": "大池、力场与射程",
+      "specialties": [
+        {
+          "id": "meditation_boundless_vault_core",
+          "name": "寰宇力场",
+          "kind": "damage_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "damageTags": [
+            "force"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_damage",
+          "values": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ],
+          "stackGroup": "practice_damage"
+        },
+        {
+          "id": "boundless_range",
+          "name": "寰宇定标",
+          "kind": "spell_range_bonus",
+          "unlockLevel": 1,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "selector": {
+            "targetModes": [
+              "unit",
+              "ground"
+            ],
+            "minimumBaseRange": 2,
+            "finiteRange": true,
+            "excludesMovement": true
+          },
+          "unit": "tiles",
+          "values": [
+            null,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "stackGroup": "spell_range"
+        },
+        {
+          "id": "boundless_force_guard",
+          "name": "星海灵幕",
+          "kind": "direct_damage_reduction",
+          "unlockLevel": 3,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "damageTags": [
+            "force"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_guard",
+          "values": [
+            null,
+            null,
+            null,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "guard_block"
+        },
+        {
+          "id": "boundless_will",
+          "name": "大术定心",
+          "kind": "save_bonus",
+          "unlockLevel": 5,
+          "effectMode": "passive",
+          "activationGate": "current_method",
+          "selector": {
+            "saveAbilities": [
+              "willpower"
+            ]
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            2
+          ],
+          "stackGroup": "practice_save"
+        }
+      ]
+    },
+    {
+      "id": "basic_cultivation",
+      "name": "基础吐纳法",
+      "kind": "aura",
+      "tier": 0,
+      "role": "低负担省体力",
+      "specialties": [
+        {
+          "id": "basic_cultivation_core",
+          "name": "稳息省力",
+          "kind": "stamina_discount",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "unit": "fixed_stamina_cap",
+          "values": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            3
+          ],
+          "stackGroup": "practice_stamina_discount"
+        }
+      ],
+      "activation": {
+        "open_base_by_level": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "upkeep_base_by_level": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "interval_tu_by_level": [
+          40,
+          40,
+          40,
+          40,
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "cultivation_quick_breath",
+      "name": "疾息吐纳法",
+      "kind": "aura",
+      "tier": 0,
+      "role": "低开启、短时穿刺",
+      "specialties": [
+        {
+          "id": "cultivation_quick_breath_core",
+          "name": "疾息穿锋",
+          "kind": "martial_damage_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "damageTags": [
+            "physical_pierce"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_damage",
+          "values": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            3
+          ],
+          "stackGroup": "practice_damage"
+        }
+      ],
+      "activation": {
+        "open_base_by_level": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "upkeep_base_by_level": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "interval_tu_by_level": [
+          20,
+          20,
+          20,
+          20,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "id": "cultivation_tempered_breath",
+      "name": "锻息诀",
+      "kind": "aura",
+      "tier": 1,
+      "role": "斩钝重击与站稳",
+      "specialties": [
+        {
+          "id": "cultivation_tempered_breath_core",
+          "name": "锻劲重击",
+          "kind": "martial_damage_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "damageTags": [
+            "physical_slash",
+            "physical_blunt"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_damage",
+          "values": [
+            1,
+            2,
+            2,
+            3,
+            3,
+            4
+          ],
+          "stackGroup": "practice_damage"
+        },
+        {
+          "id": "tempered_anchor",
+          "name": "盘桩定根",
+          "kind": "forced_move_reduction",
+          "unlockLevel": 3,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "forcedMoveModes": [
+              "knockback",
+              "wind_push",
+              "airborne_pull",
+              "pull_toward_source"
+            ]
+          },
+          "unit": "tiles",
+          "values": [
+            null,
+            null,
+            null,
+            1,
+            1,
+            1
+          ],
+          "stackGroup": "forced_move_reduction"
+        }
+      ],
+      "activation": {
+        "open_base_by_level": [
+          20,
+          20,
+          20,
+          20,
+          20,
+          20
+        ],
+        "upkeep_base_by_level": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "interval_tu_by_level": [
+          60,
+          60,
+          60,
+          60,
+          60,
+          60
+        ]
+      }
+    },
+    {
+      "id": "cultivation_flowing_breath",
+      "name": "行气诀",
+      "kind": "aura",
+      "tier": 1,
+      "role": "物理防护与卸力",
+      "specialties": [
+        {
+          "id": "cultivation_flowing_breath_core",
+          "name": "行气卸力",
+          "kind": "direct_damage_reduction",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "damageTags": [
+            "physical_slash",
+            "physical_pierce",
+            "physical_blunt"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_guard",
+          "values": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+          ],
+          "stackGroup": "guard_block"
+        },
+        {
+          "id": "flowing_balance",
+          "name": "随势化步",
+          "kind": "save_bonus",
+          "unlockLevel": 3,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "forcedMoveOrProne": true
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "practice_save"
+        }
+      ],
+      "activation": {
+        "open_base_by_level": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "upkeep_base_by_level": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "interval_tu_by_level": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "id": "cultivation_inner_furnace",
+      "name": "内炉诀",
+      "kind": "aura",
+      "tier": 2,
+      "role": "火武技与抗火",
+      "specialties": [
+        {
+          "id": "cultivation_inner_furnace_core",
+          "name": "内炉炽息",
+          "kind": "martial_damage_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "damageTags": [
+            "fire"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_damage",
+          "values": [
+            1,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "stackGroup": "practice_damage"
+        },
+        {
+          "id": "furnace_fireball_save",
+          "name": "炉心镇焰",
+          "kind": "save_bonus",
+          "unlockLevel": 2,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "saveTags": [
+              "fireball"
+            ]
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            1,
+            1,
+            2,
+            2
+          ],
+          "stackGroup": "practice_save"
+        },
+        {
+          "id": "furnace_fire_resistance",
+          "name": "火脉炼身",
+          "kind": "resistance_tier",
+          "unlockLevel": 5,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "damageTags": [
+            "fire"
+          ],
+          "damageScope": "listed",
+          "unit": "tier",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "half"
+          ],
+          "stackGroup": "damage_resistance"
+        }
+      ],
+      "activation": {
+        "open_base_by_level": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ],
+        "upkeep_base_by_level": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "interval_tu_by_level": [
+          40,
+          40,
+          40,
+          40,
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "cultivation_returning_breath",
+      "name": "回元诀",
+      "kind": "aura",
+      "tier": 2,
+      "role": "低维护、返气与休息",
+      "specialties": [
+        {
+          "id": "cultivation_returning_breath_core",
+          "name": "回元归息",
+          "kind": "aura_refund",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "unit": "percent",
+          "values": [
+            10,
+            12,
+            14,
+            16,
+            18,
+            20
+          ],
+          "stackGroup": "practice_aura_refund",
+          "cap_base_by_level": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            4
+          ]
+        },
+        {
+          "id": "returning_rest_stamina",
+          "name": "绵息复力",
+          "kind": "rest_stamina_bonus",
+          "unlockLevel": 2,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "unit": "percent",
+          "values": [
+            null,
+            null,
+            10,
+            15,
+            20,
+            25
+          ],
+          "stackGroup": "practice_rest_stamina"
+        },
+        {
+          "id": "returning_control_save",
+          "name": "守神归元",
+          "kind": "save_bonus",
+          "unlockLevel": 5,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "controlSave": true
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            2
+          ],
+          "stackGroup": "practice_save"
+        }
+      ],
+      "activation": {
+        "open_base_by_level": [
+          13,
+          13,
+          13,
+          13,
+          13,
+          13
+        ],
+        "upkeep_base_by_level": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "interval_tu_by_level": [
+          60,
+          60,
+          60,
+          60,
+          60,
+          60
+        ]
+      }
+    },
+    {
+      "id": "cultivation_unbroken_cycle",
+      "name": "周天归元诀",
+      "kind": "aura",
+      "tier": 3,
+      "role": "元素武技与命中",
+      "specialties": [
+        {
+          "id": "cultivation_unbroken_cycle_core",
+          "name": "周天附灵",
+          "kind": "martial_damage_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "damageTags": [
+            "fire",
+            "freeze",
+            "lightning",
+            "acid",
+            "poison",
+            "thunder"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_damage",
+          "values": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ],
+          "stackGroup": "practice_damage"
+        },
+        {
+          "id": "cycle_accuracy",
+          "name": "周天贯劲",
+          "kind": "martial_attack_bonus",
+          "unlockLevel": 1,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "allMartialAttackRolls": true
+          },
+          "unit": "points",
+          "values": [
+            null,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "stackGroup": "practice_attack"
+        },
+        {
+          "id": "cycle_element_guard",
+          "name": "六炁护身",
+          "kind": "direct_damage_reduction",
+          "unlockLevel": 3,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "damageTags": [
+            "fire",
+            "freeze",
+            "lightning",
+            "acid",
+            "poison",
+            "thunder"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_guard",
+          "values": [
+            null,
+            null,
+            null,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "guard_block"
+        },
+        {
+          "id": "cycle_element_save",
+          "name": "周天镇厄",
+          "kind": "save_bonus",
+          "unlockLevel": 5,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "saveTags": [
+              "poison",
+              "dragon_breath",
+              "fireball",
+              "chain_lightning"
+            ]
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            2
+          ],
+          "stackGroup": "practice_save"
+        }
+      ],
+      "activation": {
+        "open_base_by_level": [
+          36,
+          36,
+          36,
+          36,
+          36,
+          36
+        ],
+        "upkeep_base_by_level": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "interval_tu_by_level": [
+          40,
+          40,
+          40,
+          40,
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "cultivation_mountain_sea",
+      "name": "山海藏气诀",
+      "kind": "aura",
+      "tier": 3,
+      "role": "大池、定量盾与抗推",
+      "specialties": [
+        {
+          "id": "cultivation_mountain_sea_core",
+          "name": "山海坚壁",
+          "kind": "martial_shield_bonus",
+          "unlockLevel": 0,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "unit": "fixed_shield_hp",
+          "values": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            8
+          ],
+          "stackGroup": "practice_shield"
+        },
+        {
+          "id": "mountain_anchor",
+          "name": "山岳定步",
+          "kind": "forced_move_reduction",
+          "unlockLevel": 1,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "forcedMoveModes": [
+              "knockback",
+              "wind_push",
+              "airborne_pull",
+              "pull_toward_source"
+            ]
+          },
+          "unit": "tiles",
+          "values": [
+            null,
+            1,
+            1,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "forced_move_reduction"
+        },
+        {
+          "id": "mountain_constitution",
+          "name": "海纳固本",
+          "kind": "save_bonus",
+          "unlockLevel": 3,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "saveAbilities": [
+              "constitution"
+            ]
+          },
+          "unit": "points",
+          "values": [
+            null,
+            null,
+            null,
+            1,
+            1,
+            2
+          ],
+          "stackGroup": "practice_save"
+        },
+        {
+          "id": "mountain_shield_guard",
+          "name": "藏气护骨",
+          "kind": "shielded_physical_guard",
+          "unlockLevel": 5,
+          "effectMode": "passive",
+          "activationGate": "battle_aura_active",
+          "selector": {
+            "requiresShield": true
+          },
+          "damageTags": [
+            "physical_slash",
+            "physical_pierce",
+            "physical_blunt"
+          ],
+          "damageScope": "listed",
+          "unit": "fixed_guard",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            2
+          ],
+          "stackGroup": "guard_block"
+        }
+      ],
+      "activation": {
+        "open_base_by_level": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          50
+        ],
+        "upkeep_base_by_level": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "interval_tu_by_level": [
+          80,
+          80,
+          80,
+          80,
+          80,
+          80
+        ]
+      }
+    }
+  ]
+}
