@@ -30,6 +30,7 @@ public partial class GameSession
                 "blood_moon_hunter_set",
                 "rusted_gear_set",
                 "desert_scorpion_set",
+                "highland_eagle_set",
             }
         );
 

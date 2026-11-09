@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_highland_eagle",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_highland_eagle_ascent",
+      "icon_id": "warrior_jump_slash",
+      "display_name": "振翼登高",
+      "description": "每战两次，10体力，首次0 AP、第二次1 AP，最多跳跃4格，冷却40 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "highland_eagle_set"
+      ],
+      "combat_profile": {
+        "target_mode": "ground",
+        "target_team_filter": "self",
+        "target_selection_mode": "single_coord",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 10,
+        "cooldown_tu": 40,
+        "attack_resolution_mode": "direct_effect",
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "forced_move_mode": "jump",
+            "forced_move_distance": 4,
+            "jump_base_budget": 8,
+            "jump_str_scale": 0,
+            "jump_arc_ratio": 0.5,
+            "jump_max_height_delta": 2
+          }
+        ],
+        "skill_id": "equipment_highland_eagle_ascent"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_highland_eagle_wind_blade",
+      "icon_id": "mage_memory_spike",
+      "display_name": "鹰啸风刃",
+      "description": "2 AP，4格锥形，6D6挥砍，敏捷DC18成功半伤，每日两次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "highland_eagle_set"
+      ],
+      "combat_profile": {
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "target_selection_mode": "single_coord",
+        "range_value": 4,
+        "area_pattern": "cone",
+        "area_value": 4,
+        "area_origin_mode": "caster",
+        "area_direction_mode": "target_vector",
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_slash",
+            "damage_tags": [
+              "physical_slash"
+            ],
+            "dice_count": 6,
+            "dice_sides": 6,
+            "effect_target_team_filter": "any",
+            "save_dc": 18,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ],
+        "skill_id": "equipment_highland_eagle_wind_blade"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_highland_eagle_steady",
+      "icon_id": "warrior_shadow_hide_stance",
+      "display_name": "稳弦待发",
+      "description": "0 AP，120 TU内下一条合格远程命令的首次攻击检定+2，每战一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "highland_eagle_set"
+      ],
+      "combat_profile": {
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": false,
+        "attack_resolution_mode": "direct_effect",
+        "skill_id": "equipment_highland_eagle_steady"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_highland_eagle_mark",
+      "icon_id": "warrior_shadow_hide_stance",
+      "display_name": "鹰眼锁敌",
+      "description": "0 AP，锁定12格内可观察敌人300 TU，每战一次；观察目标死亡后可手动转标。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "highland_eagle_set"
+      ],
+      "combat_profile": {
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 12,
+        "ap_cost": 0,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "skill_id": "gear_set_highland_eagle_mark"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

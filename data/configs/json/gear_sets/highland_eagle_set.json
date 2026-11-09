@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "highland_eagle_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "highland_eagle_set",
+      "display_name": "高山雄鹰",
+      "description": "世界唯一十件中甲套装，阈值为2/3/6/9/10件。",
+      "member_item_ids": [
+        "armor_highland_eagle_head",
+        "armor_highland_eagle_body",
+        "armor_highland_eagle_hands",
+        "armor_highland_eagle_feet",
+        "acc_highland_eagle_cloak",
+        "acc_highland_eagle_necklace",
+        "acc_highland_eagle_ring_1",
+        "acc_highland_eagle_ring_2",
+        "acc_highland_eagle_trinket",
+        "acc_highland_eagle_badge"
+      ],
+      "usage_anchor_item_id": "acc_highland_eagle_badge",
+      "thresholds": [
+        {
+          "threshold_id": "eagle_2",
+          "required_piece_count": 2,
+          "display_name": "鹰目远弦",
+          "description": "感知检定+3，远程武器射程+3。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.highland_eagle.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "eagle_3",
+          "required_piece_count": 3,
+          "display_name": "占高压制",
+          "description": "高地远程攻击+1；正常行动首击高地追加2D8穿刺。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.highland_eagle.3.bonus"
+          ]
+        },
+        {
+          "threshold_id": "eagle_6",
+          "required_piece_count": 6,
+          "display_name": "制空射界",
+          "description": "远程攻击+2；正常行动首击平地2D8、高地4D8穿刺。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.highland_eagle.6.bonus"
+          ]
+        },
+        {
+          "threshold_id": "eagle_9",
+          "required_piece_count": 9,
+          "display_name": "鹰眼锁敌",
+          "description": "0 AP锁定12格内可观察敌人300 TU；目标死亡后可在剩余期限内手动转标。标记目标首击增加2D8。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.highland_eagle.9.bonus"
+          ]
+        },
+        {
+          "threshold_id": "eagle_10",
+          "required_piece_count": 10,
+          "display_name": "鹰王俯击",
+          "description": "首击平地3D8、高地6D8，标记再增2D8；每战两次高地俯击追加两份武器骰及4D8穿刺。",
+          "mandatory_member_item_ids": [],
+          "attribute_modifiers": [],
+          "granted_trait_ids": [
+            "gear_set.highland_eagle.10.bonus"
+          ]
+        }
+      ],
+      "minimum_main_character_highest_profession_rank": 12
+    }
+  ]
+}
