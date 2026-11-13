@@ -297,7 +297,9 @@ public partial class run_equipment_spatial_runtime_regression : LifecycleTestSce
             _test.True(first > 1 && second > 1, "Deterministic fixture avoids failed-save status processing.");
             long expectedNextRandom = TrueRandomSeedService.GenerateSeed();
             TrueRandomSeedService.ConfigureDeterministicForTests(764);
-            runtime._timeline_driver.ApplyTimelineStep(batch, 300);
+            BattleReactionRootTestHelper.ExecuteInReactionRoot(runtime, batch,
+                BattleEffectOrigin.Timeline("timeline_tick"),
+                () => runtime._timeline_driver.ApplyTimelineStep(batch, 300));
             _test.Eq(TrueRandomSeedService.GenerateSeed(), expectedNextRandom, "One coarse 300 TU step executes exactly the 120 and 240 TU saves before expiry.");
             _test.Eq(state.timeline.current_tu, 300, "Coarse stepping preserves the requested total elapsed TU.");
             _test.False(BattleEquipmentSpatialRules.IsFormActive(unit, 300), "Form expires at 300 TU after both checkpoints.");

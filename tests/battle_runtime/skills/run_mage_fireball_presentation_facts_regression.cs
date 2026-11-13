@@ -295,7 +295,7 @@ public partial class run_mage_fireball_presentation_facts_regression : Lifecycle
     }
 
     private static bool ExecuteAutomatic(BattleRuntimeModule runtime, AutoCastRequest request, BattleEventBatch batch)
-        => FireballPresentationReactionFixture.ExecuteAutoCast(runtime, request, batch);
+        => FireballPresentationReactionFixture.ExecuteAutoCastInReactionRoot(runtime, request, batch);
 
     private sealed class Fixture : IDisposable
     {

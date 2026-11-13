@@ -23,13 +23,16 @@ public partial class
             ["ApplyGroundUnitEffectsResultTyped"] = Paths(
                 "tests/battle_runtime/runtime/run_battle_ground_effect_typed_sets_regression.cs",
                 "tests/battle_runtime/runtime/run_combat_effect_heal_floor_target_limiter_regression.cs",
-                "tests/battle_runtime/skills/run_mage_gust_of_wind_regression.cs"
+                "tests/battle_runtime/skills/run_mage_gust_of_wind_regression.cs",
+                "tests/world_map/runtime/run_azure_dragon_presentation_regression.cs"
             ),
             ["_apply_ground_unit_effects_result"] = Paths(
                 "tests/battle_runtime/runtime/run_battle_ground_effect_typed_sets_regression.cs"
             ),
             ["handle_charge_skill_command_result"] = Paths(
-                "tests/battle_runtime/ai/run_battle_ai_charge_path_aoe_behavior_regression.cs"
+                "tests/battle_runtime/ai/run_battle_ai_charge_path_aoe_behavior_regression.cs",
+                "tests/battle_runtime/runtime/run_equipment_aura_movement_regression.cs",
+                "tests/battle_runtime/runtime/run_equipment_unit_enter_radius_regression.cs"
             ),
             ["ResolveSpellReactionsAfterCost"] = Paths(
                 "tests/battle_runtime/skills/run_archer_disrupting_arrow_regression.cs"
@@ -39,11 +42,14 @@ public partial class
                 "tests/battle_runtime/skills/run_mage_molten_burst_regression.cs",
                 "tests/battle_runtime/skills/run_warrior_heavy_blow_windup_regression.cs",
                 "tests/battle_runtime/runtime/run_prismatic_sphere_special_entry_regression.cs",
-                "tests/battle_runtime/runtime/run_prismatic_sphere_regression.cs"
+                "tests/battle_runtime/runtime/run_prismatic_sphere_regression.cs",
+                "tests/battle_runtime/helpers/FireballPresentationReactionFixture.cs",
+                "tests/battle_runtime/runtime/run_temporary_skill_runtime_regression.cs"
             ),
             ["ResolvePendingCast"] = Paths(
                 "tests/battle_runtime/runtime/run_prismatic_sphere_special_entry_regression.cs",
-                "tests/battle_runtime/runtime/run_prismatic_sphere_regression.cs"
+                "tests/battle_runtime/runtime/run_prismatic_sphere_regression.cs",
+                "tests/battle_runtime/runtime/run_equipment_ambush_regression.cs"
             ),
             ["_handle_ground_skill_command"] = Paths(
                 "tests/battle_runtime/skills/run_mage_gust_of_wind_regression.cs"
@@ -56,12 +62,23 @@ public partial class
                 "tests/battle_runtime/skills/run_time_stasis_regression.cs",
                 "tests/battle_runtime/runtime/run_plague_tongue_weapon_ability_regression.cs",
                 "tests/battle_runtime/runtime/run_temporal_status_semantics_regression.cs",
-                "tests/battle_runtime/runtime/run_void_axe_weapon_ability_regression.cs"
+                "tests/battle_runtime/runtime/run_void_axe_weapon_ability_regression.cs",
+                "tests/battle_runtime/presentation/capture_viper_domain_native.cs",
+                "tests/battle_runtime/runtime/run_battle_runtime_borrower_teardown_regression.cs",
+                "tests/battle_runtime/runtime/run_equipment_spatial_runtime_regression.cs",
+                "tests/battle_runtime/runtime/run_equipment_temporal_regression.cs",
+                "tests/battle_runtime/runtime/run_frost_warden_set_regression.cs",
+                "tests/battle_runtime/runtime/run_status_completion_healing_regression.cs",
+                "tests/battle_runtime/runtime/run_viper_moving_domain_regression.cs"
             ),
             ["ActivateNextReadyUnit"] = Paths(
                 "tests/battle_runtime/skills/run_mage_sleep_dust_regression.cs",
                 "tests/battle_runtime/runtime/run_sands_time_weapon_ability_regression.cs",
-                "tests/battle_runtime/runtime/run_temporal_status_semantics_regression.cs"
+                "tests/battle_runtime/runtime/run_temporal_status_semantics_regression.cs",
+                "tests/battle_runtime/runtime/run_equipment_temporal_regression.cs",
+                "tests/battle_runtime/runtime/run_iron_bulwark_damage_contract_regression.cs",
+                "tests/battle_runtime/skills/run_ground_control_mastery_regression.cs",
+                "tests/battle_runtime/skills/run_shadow_stitch_facing_regression.cs"
             ),
             ["EndActiveTurn"] = Paths(),
         };

@@ -103,11 +103,15 @@ public partial class run_status_completion_healing_regression : LifecycleTestSce
         fixture.ApplyCompletionStatus();
 
         BattleEventBatch batch = new();
-        fixture.Runtime._timeline_driver.ApplyTimelineStep(batch, 50);
+        BattleReactionRootTestHelper.ExecuteInReactionRoot(fixture.Runtime, batch,
+            BattleEffectOrigin.Timeline("timeline_tick"),
+            () => fixture.Runtime._timeline_driver.ApplyTimelineStep(batch, 50));
         _test.Eq(fixture.Holder.GetCurrentHp(), 1, "Completion must not heal before its absolute due TU.");
         _test.True(fixture.Holder.GetStatusEffect(RuntimeFixture.StatusId) != null, "Completion status should remain before due TU.");
 
-        fixture.Runtime._timeline_driver.ApplyTimelineStep(batch, 10);
+        BattleReactionRootTestHelper.ExecuteInReactionRoot(fixture.Runtime, batch,
+            BattleEffectOrigin.Timeline("timeline_tick"),
+            () => fixture.Runtime._timeline_driver.ApplyTimelineStep(batch, 10));
         _test.Eq(fixture.Holder.GetCurrentHp(), 17, "Natural completion should apply one 2D8 maximum healing roll.");
         _test.True(fixture.Holder.GetStatusEffect(RuntimeFixture.StatusId) == null, "Natural completion should consume its status transaction.");
         _test.Eq(fixture.Resolver.DamageDieRollCount, 2, "Natural completion should roll exactly two healing dice.");

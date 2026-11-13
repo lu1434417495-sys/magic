@@ -427,20 +427,8 @@ public partial class run_equipment_aura_movement_regression : LifecycleTestScene
 
         internal void InBoundary(BattleEventBatch batch, Action action)
         {
-            using var boundary = Runtime.BeginReactionBoundary(batch);
-            using var originScope = Runtime.EffectExecutionContext.Push(
-                BattleEffectOrigin.PlayerCommand()
-            );
-            try
-            {
-                action();
-                boundary.Complete();
-            }
-            catch
-            {
-                Runtime.AbortActiveReactionBoundary();
-                throw;
-            }
+            BattleReactionRootTestHelper.ExecuteInReactionRoot(Runtime, batch,
+                BattleEffectOrigin.PlayerCommand(), action);
         }
 
         public void Dispose() => BattleTestFixture.DisposeBattleFixture(Runtime, State);

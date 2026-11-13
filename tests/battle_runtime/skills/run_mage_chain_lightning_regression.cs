@@ -1080,7 +1080,7 @@ public partial class run_mage_chain_lightning_regression : LifecycleTestSceneTre
         }
         _test.False(fact.Hops.Any(hop => hop.TargetBefore.UnitId == extra.unit_id),
             "反应额外参与者不会冒充链的直接跳目标。");
-        FireballPresentationReactionFixture.ExecuteAutoCast(fixture.Runtime,
+        FireballPresentationReactionFixture.ExecuteAutoCastInReactionRoot(fixture.Runtime,
             FireballPresentationReactionFixture.CreateRequest(reactor, second.GetAnchorCoord(), 1), batch);
         _test.Eq(batch.ActionPresentations.Count, 2, "父scope关闭后的独立自动动作仍正常排队。");
     }

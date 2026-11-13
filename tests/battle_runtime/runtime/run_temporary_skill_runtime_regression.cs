@@ -186,12 +186,9 @@ public partial class run_temporary_skill_runtime_regression : LifecycleTestScene
         // Internal work descended from a reproduced command inherits its scope;
         // this does not change ordinary learned auto-cast progression semantics.
         using var reproducedProgression = f.Target.EnterSkillProgressionScope(SkillProgressionEligibility.Ineligible);
-        using (var boundary = f.Runtime.BeginReactionBoundary(batch))
-        {
-            using (f.Runtime.EffectExecutionContext.Push(BattleEffectOrigin.AutoCast(request)))
-                _test.True(f.Runtime._skill_orchestrator.ExecuteAutoCast(request, batch), "The formal automatic route still resolves its original spell.");
-            boundary.Complete();
-        }
+        BattleReactionRootTestHelper.ExecuteInReactionRoot(f.Runtime, batch,
+            BattleEffectOrigin.AutoCast(request),
+            () => _test.True(f.Runtime._skill_orchestrator.ExecuteAutoCast(request, batch), "The formal automatic route still resolves its original spell."));
         _test.False(f.Target.GetStatusEffect("blurred_form")?.HasEligibleProgression ?? true, "Internal status contributions descended from reproduction retain no-growth origin.");
         _test.Eq(f.Actor.TemporarySkills.Observations.Count, 0, "An automatic completed spell never enters observed candidates.");
         _test.Eq(f.Actor.TemporarySkills.Grants.Count, 1, "An unrelated automatic cast cannot consume the manual page.");

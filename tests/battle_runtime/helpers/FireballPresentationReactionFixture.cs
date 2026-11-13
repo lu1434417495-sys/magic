@@ -41,14 +41,14 @@ internal sealed class FireballPresentationReactionFixture : IBattleEquipmentComb
         if (Fired || context?.IsPreview != false || context.SourceUnit != _outerCaster) return false;
         if (++_outerDamageCount < _triggerOnDamageNumber) return false;
         Fired = true;
-        Applied = ExecuteAutoCast(_runtime, CreateRequest(_reactor, _targetCoord, _castLevel), context.Batch);
+        Applied = ExecuteAutoCastInReactionRoot(_runtime, CreateRequest(_reactor, _targetCoord, _castLevel), context.Batch);
         // The enclosing presentation scope consumes this child action on exit. Retain
         // its immutable outcome here only to verify damage provenance in the tests.
         NestedImpact = context.Batch.Presentations<BattleGroundImpactPresentation>().LastOrDefault(fact => fact.SourceBefore.UnitId == _reactor.unit_id);
         return Applied;
     }
 
-    internal static bool ExecuteAutoCast(BattleRuntimeModule runtime, AutoCastRequest request, BattleEventBatch batch)
+    internal static bool ExecuteAutoCastInReactionRoot(BattleRuntimeModule runtime, AutoCastRequest request, BattleEventBatch batch)
     {
         bool applied = false;
         BattleReactionRootTestHelper.ExecuteInReactionRoot(runtime, batch, BattleEffectOrigin.AutoCast(request),

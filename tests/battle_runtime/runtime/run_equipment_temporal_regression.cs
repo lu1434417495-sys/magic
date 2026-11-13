@@ -83,9 +83,9 @@ public partial class run_equipment_temporal_regression : LifecycleTestSceneTree
         _test.Eq(f.Enemy.GetCurrentHp(), hp - 1, "Form immediately contacts nearby enemy once.");
         f.Runtime.ProcessTimedEquipmentEffects(new BattleEventBatch());
         _test.Eq(f.Enemy.GetCurrentHp(), hp - 1, "Repeated queries in the same TU cannot pulse again.");
-        f.Runtime._timeline_driver.ApplyTimelineStep(new BattleEventBatch(), 120);
+        f.AdvanceTimeline(120);
         _test.Eq(f.Enemy.GetCurrentHp(), hp - 2, "Coarse tick still reaches exact 120 TU pulse.");
-        f.Runtime._timeline_driver.ApplyTimelineStep(new BattleEventBatch(), 120);
+        f.AdvanceTimeline(120);
         _test.False(f.Unit.HasStatusEffect("form"), "Status expires exactly at 240 TU.");
         _test.Eq(f.Enemy.GetCurrentHp(), hp - 2, "Expiry resolves before the otherwise due 240 TU pulse.");
         _test.Eq(f.Unit.EquipmentTemporalState.Auras.Count, 0, "Expiry clears all source target clocks.");
@@ -119,12 +119,14 @@ public partial class run_equipment_temporal_regression : LifecycleTestSceneTree
         f.Granted("tailwind", "prepare");
         f.Unit.SetStatusEffect(new BattleStatusEffectState { status_id = "time_stasis", duration = 60, stacks = 1 });
         f.State.timeline.ready_unit_ids.Add(f.Unit.unit_id);
-        f.Boundary(batch => f.Runtime._timeline_driver.ActivateNextReadyUnit(batch));
+        f.Boundary(batch => f.Runtime._timeline_driver.ActivateNextReadyUnit(batch),
+            BattleEffectOrigin.Timeline("ready_unit_activation"));
         _test.True(f.Unit.EquipmentTemporalState.HasMovePreparation("prepare"), "Stasis does not create an activation or consume preparation.");
         f.Unit.EraseStatusEffect("time_stasis");
         f.Unit.SetStatusEffect(new BattleStatusEffectState { status_id = "paralyzed", duration = 60, stacks = 1 });
         f.State.timeline.ready_unit_ids.Add(f.Unit.unit_id);
-        f.Boundary(batch => f.Runtime._timeline_driver.ActivateNextReadyUnit(batch));
+        f.Boundary(batch => f.Runtime._timeline_driver.ActivateNextReadyUnit(batch),
+            BattleEffectOrigin.Timeline("ready_unit_activation"));
         _test.False(f.Unit.EquipmentTemporalState.HasMovePreparation("prepare"), "A control-skipped activation consumes and clears preparation.");
         _test.Eq(f.Unit.GetMovePointCapacity(), 9, "Skipped activation cannot leak the capacity bonus.");
     }
@@ -181,7 +183,7 @@ public partial class run_equipment_temporal_regression : LifecycleTestSceneTree
         f.InstallForm();
         f.Granted("form_binding", "form_skill");
         f.Unit.SetStatusEffect(new BattleStatusEffectState { status_id = "time_stasis", duration = 600, stacks = 1 });
-        f.Runtime._timeline_driver.ApplyTimelineStep(new BattleEventBatch(), 240);
+        f.AdvanceTimeline(240);
         _test.False(f.Unit.HasStatusEffect("form"), "Stasis cannot extend the absolute form deadline.");
         _test.Eq(f.Enemy.GetCurrentHp(), 98, "A stationary form has only its immediate and 120 TU pulses during stasis.");
     }
@@ -243,13 +245,15 @@ public partial class run_equipment_temporal_regression : LifecycleTestSceneTree
             source_provenance_unit_id = Unit.unit_id, source_provenance_binding_id = "form_binding",
             source_provenance_effective_key = "instance:form_binding", source_provenance_source_kind = "player_persistent_equipment",
         });
-        internal void Boundary(Action<BattleEventBatch> action)
+        internal void Boundary(Action<BattleEventBatch> action, BattleEffectOrigin origin = null)
         {
-            var batch = new BattleEventBatch();
-            using var boundary = Runtime.BeginReactionBoundary(batch);
-            action(batch);
-            boundary.Complete();
+            using var batch = new BattleEventBatch();
+            BattleReactionRootTestHelper.ExecuteInReactionRoot(Runtime, batch,
+                origin ?? BattleEffectOrigin.PlayerCommand(), () => action(batch));
         }
+        internal void AdvanceTimeline(int tuDelta) => Boundary(
+            batch => Runtime._timeline_driver.ApplyTimelineStep(batch, tuDelta),
+            BattleEffectOrigin.Timeline("timeline_tick"));
         internal void Granted(StringName binding, StringName skill) => Boundary(batch => Runtime.OnEquipmentTemporalGrantedSkill(new BattleEquipmentAbilityGrantedSkillUsedContext { SourceUnit = Unit, BindingId = binding, SkillId = skill, BattleState = State, Batch = batch }));
         internal void RemoveBinding(StringName binding)
         {

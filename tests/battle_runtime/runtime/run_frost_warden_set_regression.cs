@@ -511,7 +511,10 @@ public partial class run_frost_warden_set_regression : LifecycleTestSceneTree
         );
         _test.Eq(holder.GetCurrentHp(), 1, "冰封庇护期间标准伤害应被 immune 完全阻止。");
 
-        fixture.Runtime._timeline_driver.ApplyTimelineStep(new BattleEventBatch(), 60);
+        using var timelineBatch = new BattleEventBatch();
+        BattleReactionRootTestHelper.ExecuteInReactionRoot(fixture.Runtime, timelineBatch,
+            BattleEffectOrigin.Timeline("timeline_tick"),
+            () => fixture.Runtime._timeline_driver.ApplyTimelineStep(timelineBatch, 60));
         _test.Eq(holder.GetCurrentHp(), 17, "庇护满 60 TU 应且仅应完成一次 2D8 最大值治疗。");
         _test.True(holder.GetStatusEffect(ShelterStatusId) == null, "完成治疗后庇护状态应原子消费。");
     }

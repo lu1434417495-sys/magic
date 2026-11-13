@@ -89,7 +89,10 @@ public partial class capture_viper_domain_native : LifecycleTestSceneTree
             _test.True(BattleEquipmentAreaVisualSnapshotCapture.Capture(_state).Single().Cells.Contains(new(9, 5)),
                 "来源移动后正式投影同步新边界。");
             await Capture(directory, "03-domain-follows-holder.png");
-            _runtime._timeline_driver.ApplyTimelineStep(new BattleEventBatch(), 240);
+            using var timelineBatch = new BattleEventBatch();
+            BattleReactionRootTestHelper.ExecuteInReactionRoot(_runtime, timelineBatch,
+                BattleEffectOrigin.Timeline("timeline_tick"),
+                () => _runtime._timeline_driver.ApplyTimelineStep(timelineBatch, 240));
             _test.Eq(BattleEquipmentAreaVisualSnapshotCapture.Capture(_state).Count, 0, "到期移除正式范围投影。");
             await Capture(directory, "04-domain-expired.png");
             Cleanup();

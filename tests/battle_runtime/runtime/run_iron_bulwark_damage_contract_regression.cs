@@ -40,6 +40,7 @@ public partial class run_iron_bulwark_damage_contract_regression : LifecycleTest
         f.State.timeline.ready_unit_ids.Add(wearer.unit_id);
         using var batch = new BattleEventBatch();
         BattleReactionRootTestHelper.ExecuteInReactionRoot(f.Runtime, batch,
+            BattleEffectOrigin.Timeline("ready_unit_activation"),
             () => f.Runtime._timeline_driver.ActivateNextReadyUnit(batch));
         _test.Eq(wearer.EquipmentDefenseState.Preparations.Count, 1,
             "A real control-skipped timeline activation does not expire the prepared defense.");
@@ -49,6 +50,7 @@ public partial class run_iron_bulwark_damage_contract_regression : LifecycleTest
         f.State.timeline.ready_unit_ids.Add(wearer.unit_id);
         using var acceptedBatch = new BattleEventBatch();
         BattleReactionRootTestHelper.ExecuteInReactionRoot(f.Runtime, acceptedBatch,
+            BattleEffectOrigin.Timeline("ready_unit_activation"),
             () => f.Runtime._timeline_driver.ActivateNextReadyUnit(acceptedBatch));
         _test.Eq(wearer.EquipmentDefenseState.Preparations.Count, 0,
             "The next accepted normal activation expires the unused preparation.");

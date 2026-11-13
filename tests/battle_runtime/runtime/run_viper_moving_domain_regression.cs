@@ -58,7 +58,10 @@ public partial class run_viper_moving_domain_regression : LifecycleTestSceneTree
         fixture.Move(fixture.Enemy, new Vector2I(3, 2));
         _test.Eq(fixture.Enemy.GetCurrentHp(), 98, "同TU离开重进不得绕过共享目标节流。" );
 
-        fixture.Runtime._timeline_driver.ApplyTimelineStep(new BattleEventBatch(), 240);
+        using var timelineBatch = new BattleEventBatch();
+        BattleReactionRootTestHelper.ExecuteInReactionRoot(fixture.Runtime, timelineBatch,
+            BattleEffectOrigin.Timeline("timeline_tick"),
+            () => fixture.Runtime._timeline_driver.ApplyTimelineStep(timelineBatch, 240));
         _test.Eq(fixture.Enemy.GetCurrentHp(), 92, "[0,240)只应在0/60/120/180结算四次，不补240端点跳。" );
         _test.Eq(fixture.State.EquipmentMovingAreaState.Activations.Count, 0, "240TU应先撤销领域。" );
         _test.False(fixture.Holder.HasStatusEffect("viper_venom_avatar"), "领域到期应精确清理化身marker。" );

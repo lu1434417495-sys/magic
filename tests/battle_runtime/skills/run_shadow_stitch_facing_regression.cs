@@ -199,6 +199,7 @@ public partial class run_shadow_stitch_facing_regression : LifecycleTestSceneTre
         fixture.State.timeline.ready_unit_ids.Add(actor.unit_id);
         using var batch = new BattleEventBatch();
         BattleReactionRootTestHelper.ExecuteInReactionRoot(fixture.Runtime, batch,
+            BattleEffectOrigin.Timeline("ready_unit_activation"),
             () => fixture.Runtime._timeline_driver.ActivateNextReadyUnit(batch));
         _test.True(BattleFacingRules.IsFacingLocked(actor), "硬控跳过的激活不消费正常行动结束状态");
         _test.Eq(fixture.State.PhaseKind, BattlePhaseKind.TimelineRunning, "硬控单位不滞留在选向阶段");

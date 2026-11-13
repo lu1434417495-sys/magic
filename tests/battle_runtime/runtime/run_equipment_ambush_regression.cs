@@ -167,7 +167,8 @@ public partial class run_equipment_ambush_regression : LifecycleTestSceneTree
             var pending = actor.ClearPendingCast();
             pending.RemainingCastProgress = 0;
             int before = target.GetCurrentHp();
-            BattleReactionRootTestHelper.ExecuteInReactionRoot(runtime, batch, () =>
+            BattleReactionRootTestHelper.ExecuteInReactionRoot(runtime, batch,
+                BattleEffectOrigin.Timeline("ready_unit_activation"), () =>
                 runtime._skill_orchestrator.ResolvePendingCast(actor, pending, batch));
             _test.True(before - target.GetCurrentHp() > 30, "canonical completion uses original level/agility/unseen package");
             _test.True(actor.ConcealmentState.Invisible != null, "pending ambush completion rehides only after its reaction root finishes");
