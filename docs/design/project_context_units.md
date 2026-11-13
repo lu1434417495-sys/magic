@@ -137,6 +137,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `project.godot`
   - `scripts/systems/lifecycle/*.cs`
   - `scripts/systems/persistence/*.cs`（save schema 版本号唯一权威：`SaveSchemaVersions.cs`）
+  - `scripts/systems/persistence/GameSession.RuntimeSaveCheckpoint.cs`
   - `scripts/systems/world/WorldRuntimeData.cs`
   - `scripts/systems/world/WorldRuntimeSaveSchema.cs`
   - `scripts/systems/world/WorldUniqueEquipmentPoolState.cs`
@@ -219,6 +220,8 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/player/progression/QuestContentValidator.cs`
   - `scripts/player/progression/QuestProviderContentRules.cs`
   - `scripts/systems/progression/QuestAcceptRequirementEvaluator.cs`
+
+- 事务边界：session 拥有不透明的保存 checkpoint，runtime 事务不读取保存锁、dirty 或重试标记的内部字段。完整快照接纳队伍后，由 runtime 同步采用 session 的 canonical party 并重绑角色与仓库服务；该接纳动作不受事务 dirty scope 限制。
 
 ### CU-03 世界 JSON 配置与预设数据
 
@@ -384,6 +387,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/ui/PartyManagementWindow.cs`
   - `scripts/ui/PartyManagementWindow.Details.cs`
   - `scripts/systems/game_runtime/PartyManagementViewData.cs`
+  - `scripts/systems/game_runtime/ContingencySetupViewData.cs`
   - `scripts/systems/progression/CharacterManagementModule.PartyPresentation.cs`
   - `scripts/systems/progression/PartyRosterRules.cs`
   - `docs/design/ui/party_management_data_boundary.md`
@@ -399,6 +403,8 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 边界：窗口只渲染当前状态并通过 signal 提交意图，不直接改 `PartyMemberState`；`PartyManagementWindow` 只接收 detached `PartyManagementViewData`，装备页读取快照构建器预先查询的套装评价，不持有真实 `PartyState` 或 `CharacterManagementModule`，并与战斗人物信息共用 `GameRuntimeCharacterInfoBuilder.BuildGearSetEntries(...)` 的套装摘要投影，granted action 剩余次数/disabled reason 经 `GearSetGrantedActionProjection`（bindings 与 world step 由 `WorldMapSystem` 注入窗口）计算，不在 UI 内复制成员计数或阈值规则。`PromotionChoiceWindow` 直接读取递归 plain promotion prompt，并把 choice/selection 保存在 CLR graph 中。卡片构建只在同步 `SelectionCardBuilder.BuildCard(...)` 调用期间创建 Request-domain projection lease；selection signal 也只在同步 subscriber 回调内投影，当前 `WorldMapSystem` consumer 必须在回调返回前转成 `PromotionCommitRequest`，wrapper 不得逃逸到 deferred connection 或下一帧。
 - 适合：队伍窗口、转职 UI、触发术 setup UI、角色奖励弹窗。
 - 邻接单元：CU-06、CU-10、CU-11、CU-12、CU-14。
+
+- 触发术窗口边界：`WorldMapRuntimeProxy` 经 `ContingencySetupViewBuilder` 捕获不可变展示事实，窗口只接收 `ContingencySetupViewData`，不借用成员或角色管理服务。模板切换继续使用同一份捕获的成员属性，提交只发送稳定 ID。
 
 ### CU-10 队伍共享背包、物品定义与装备基础流转
 
@@ -665,6 +671,8 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 ### CU-15 战斗运行时总编排
 
+- 装配边界：组合根先绑定全部 runtime ports，再注入消费者；消费者不操作根的 borrower set。技能预览只借用 `BattleStateReadView` 和窄查询，需修改的模拟显式使用 detached scope，不从 read view 取回真实可写 owner。
+
 - 跨单位准备移动：`BattleEquipmentAbilityRuntimeService.PreparedMovement` 发放来源明确的准备，`BattlePreparedMovementRules` 与 `BattleEquipmentTemporalState.PreparedMovement` 拥有观察后合法性、正常行动窗口和独立额度；`BattleRuntimeModule.PreparedMovement` 通过正式移动链提交。命令、HUD/文本、AI 与范围绘制消费同一规则，旧额外撤步保留独立机会与结束意图。具体读集、生命周期和验证见[海盗船长](progression/pirate_captain_set.md)。
 
 - 额外撤步：`BattleRuntimeModule.BonusStep` 在命令根反应排空后持有原行动的待完成意图；`ChoosingBonusStep` 只接受撤步/跳过，再恢复原面向/结束流程。`BattleBonusStepRules`/移动服务拥有逐格合法性与接触，`BattleSessionFacade`、`GameRuntimeBattleSelection`、`BattleMapPanel.BonusStep`与AI共用该命令/预览。来源与状态规则见[沙漠蝎刺](progression/desert_scorpion_set.md)。
@@ -852,7 +860,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 战斗规则边界：伤害上下文正式链是 `DamageResolutionContext`，写回前 hook 边界是 `DamageApplicationProjection` / `IBattleDamageApplicationHook`（hook / release suppression 由战斗 runtime 的 contingency owner 管理，不入 damage payload / AI 评分 / save schema）。`BattleUnitState` 状态效果正式源是 `BattleStatusEffectCollection`，状态上的一次性攻击优势、攻击/豁免加值与 `armor_class_bonus_per_stack` 由 `BattleStatusEffectState` typed 字段声明；真实攻击检定消耗和状态 AC 汇总归 `BattleDamageResolver` / `BattleHitResolver`，真实豁免消耗归 `BattleSaveResolver`，preview/probability 不消费。持续状态的 typed `upkeep_*` 配置和 `upkeep_elapsed_tu` 快照归 `BattleStatusEffectState`，定时扣费、硬控/断供终止、终止惩罚及终止冷却归 `BattleRuntimeSkillTurnResolver`，近战连击层的命中生成归 `BattleDamageResolver`、按层攻击检定归 `BattleHitResolver`；execute effect 的 `soul_fracture_duration_tu = 0` 明确表示不施加灵魂裂隙，正数才生成该状态；typed unit save modifier真相源是 `BattleUnitSaveModifierState`，damage mitigation 真相源是 `BattleUnitDamageResistanceState`；技能的 `requires_weapon` 效果要求 `equipped` 武器投影，或要求技能显式 `allows_natural_weapon` 且当前投影为 `natural`；若技能同时带 `melee` 标签，则 `BattleRangeService` 进一步要求武器投影的 `weapon_range_type == melee`，不再用射程阈值猜测近远程。`required_weapon_families` 用于宽泛武器家族门禁，`required_weapon_type_ids` 精确匹配战斗武器投影的 `weapon_profile_type_id`，两者均不替代近战类型判断；`vault_behind_target` 的落点与两段 edge/barrier 合法性唯一归 `BattleVaultBehindTargetRules`，`BattleSkillTargetValidationService` 在付费前校验并投影最终落点，`BattleSpecialSkillResolver` 只在命中后提交使用者移动，AI 对此效果强制走 canonical preview；layered barrier 真相源是 `BattleBarrierStore` / `BattleBarrierInstanceState`，单位边界穿越与投射逐格边界的只读判定由 `BattleBarrierBoundaryRules` 拥有，只消费调用方传入的 `BattleState` / `BattleGridService`；移动、位移、直线攻击规则与 AI 候选直接调用它，不持有屏障服务，也不经 `BattleRuntimeModule` 读取当前战场。`BattleBarrierService` 同时拥有单位边界穿越、投射效果显式起点检查、投射地面效果的逐格 allowed/blocked 裁剪、当前层破解提交、只读指定锚点预览判定与 special profile 豁免；barrier changed-coord 提交直接消费 CLR `IEnumerable<Vector2I>` typed overload，不创建临时 Godot Array，效果服务也不得按单位锚点或地形格再次复制屏障规则。临时边特征真相源是 `BattleTemporaryEdgeFeatureState`，由 `BattleEdgeService` 叠加进 runtime edge face，移动/占位/寻路仍消费统一 edge face；authored 格上边特征（墙/门/闸门）已于 2026-08-16 移除，游戏不再有任何 LOS 阻断机制。`BattleStatusSemanticTable` 拥有通用状态语义（如 `paralyzed` 的行动、移动与 pending cast 阻断），不在具体武器能力中硬编码。`BattleFateEventBus` 事件 surface 是 typed `BattleFateEventPayload`，misfortune 直接触发用 `MisfortuneTriggerRequest`。fixed schema 名称（combat resource id / damage tag / mitigation tier / target-team filter / save tag/ability / forced-move mode 等）由 enum/typed utility 解析；伤害 `bonus_condition` 闭集由 `BattleDamageBonusConditionKind` / `BattleTypedNames` 唯一投影，条件语义统一归 `BattleDamageBonusConditionRules`，正式伤害与 AI 估值共同消费该 owner，不各自维护字符串分支。
 - 伤害来源上下文边界：`BattleDamageOriginKind` closed domain 归 `BattleDamageOriginContentRules`；`DamageResolutionContext` 默认携带 fail-closed 的 `Unknown` 并在不可变 clone 链中显式保留。`ResolveProducerOrigin(...)` 只把同一单位的显式 `MainDirectEffect` 规范化为 `SelfDamage`，不从 skill、item、binding id 或调用深度猜测来源。
 - 蓄力规则边界：`BattleWindupRules` 唯一拥有自然挡位上限、力量 TU 阶梯、动态体力和最终 W 倍率换算；`BattleSkillPreviewService` 与正式开始共同消费同一 quote，正式完成只使用开始时冻结的 `BattleWindupSnapshot`。武器固定加值、装备附伤和反应不随 W 倍率复制；蓄力完成仍作为一次标准武器攻击经过命中、重击、护甲、格挡、装备 on-hit 与反击链。AI 为每个合法挡位建立独立 canonical-preview 候选，并显式计入动态体力与延迟代价；Contingency、装备即时攻击与 `trigger_skill` 自动路径不支持蓄力。
-- 伤害应用生命周期边界：`DamageApplicationInput` / `DamageApplicationProjection` / hook context/result 与 `BattleDamagePreviewResult` 是 plain typed value，shield/hp/fatal preview、hook 和业务结果不长期保存 Godot Dictionary。仍要求 Dictionary 的同步 adapter 在入口立即归一化；caller 调用 `DamageApplicationInput.ToDictionaryLease()`，由该方法从 `BuildSnapshotPlain()` 创建 Request-domain projection lease，并在调用返回后关闭。preview/result payload 直接从 plain damage event 构造，不缓存 wrapper 到 `BattleDamageResolver`、event batch 或下一次效果结算。普通致死在 fatal trait 与 Last Stand 之后、唯一 `MarkDead` 之前调用 `IBattleFatalInterceptArbiter`；候选按显式 order 稳定排序，受 death protection priority、per-battle/per-world usage 和 roll gate 约束。preview 使用含 units/cells/temporary edges/environment/world step 的当前规则所需 `BattleDetachedPreviewState` 子集，按候选输出 reach/success/contribution 概率、期望恢复和动作摘要，不推进正式 RNG/usage；objective、barrier、target mark 与 backpack/report 等尚未进入该 detached owner。saving throw 成功/失败分支分别推演后再按概率合并，不能以平均伤害抹去仅一条分支的致死候选。正式伤害与致死仲裁全部完成且目标仍存活后，defender 侧 `OnDamageTakenFinalized` reaction 才读取最终生命；typed fact 包含 raw/final damage、damage tag、伤害前 HP/百分比、equipment-generated 与 self-damage 来源标记。finalized preview 的确定动作只写 detached state，条件动作仅报告概率，无法安全投影的动作返回 typed unsupported reason。
+- 伤害应用生命周期边界：`DamageApplicationInput` / `DamageApplicationProjection` / hook context/result 与 `BattleDamagePreviewResult` 是 plain typed value，shield/hp/fatal preview、hook 和业务结果不长期保存 Godot Dictionary。仍要求 Dictionary 的同步 adapter 在入口立即归一化；caller 调用 `DamageApplicationInput.ToDictionaryLease()`，由该方法从 `BuildSnapshotPlain()` 创建 Request-domain projection lease，并在调用返回后关闭。preview/result payload 直接从 plain damage event 构造，不缓存 wrapper 到 `BattleDamageResolver`、event batch 或下一次效果结算。普通致死在 fatal trait 与 Last Stand 之后、唯一 `MarkDead` 之前调用 `IBattleFatalInterceptArbiter`；候选按显式 order 稳定排序，受 death protection priority、per-battle/per-world usage 和 roll gate 约束。preview 使用含 units/cells/temporary edges/environment/world step 的当前规则所需 `BattleDetachedPreviewState` 子集，按候选输出 reach/success/contribution 概率、期望恢复和动作摘要，不推进正式 RNG/usage；objective 与 report 等尚未进入该 detached owner；背包、屏障与目标标记由同一 detached snapshot 深拷贝，换装预览不得借用正式背包实例。saving throw 成功/失败分支分别推演后再按概率合并，不能以平均伤害抹去仅一条分支的致死候选。正式伤害与致死仲裁全部完成且目标仍存活后，defender 侧 `OnDamageTakenFinalized` reaction 才读取最终生命；typed fact 包含 raw/final damage、damage tag、伤害前 HP/百分比、equipment-generated 与 self-damage 来源标记。finalized preview 的确定动作只写 detached state，条件动作仅报告概率，无法安全投影的动作返回 typed unsupported reason。
 - 多段致死预览边界：`BattleDamagePreviewWorkingSet` 保存 continuation frontier；每个分支在正式 consume-on-attempt / consume-on-success 时点只改自己的 detached usage，成功分支恢复并执行受支持 success/finalized 动作，失败或死亡分支只要未来仍可能拦截就继续进入下一段。完整 unit detached snapshot、per-battle charge 与 world step 构成当前等价签名。frontier 当前无硬上限；本地概率 finalized 状态动作只汇总 conditional action、不延续状态分裂。正式凤凰内容使用 branch-local 确定动作，已由连续致死与披风二段回归覆盖；未来扩展必须同时补 bounded/truncated 结果。
 - 致死成功动作边界：equipment fatal arbiter 在候选恢复生命且确认目标存活后才执行受限的 `apply_status` / `trigger_skill` success action，然后返回首个成功候选；这些内部技能继续走 canonical effect、范围、减伤与死亡规则，但不会取得只面向攻击主直接伤害段的装备附伤。preview 只对 100% 且属于受支持安全子集的成功动作应用 detached 投影，概率动作保持 conditional，ground/mixed skill 与递归超过一层的内部技能明确 unsupported，不污染确定的 `target_preview_after`。
 - 伤害段边界：`BattleDamageResolver` 负责把 `CombatEffectDefinition.ExtraDamageSegments` 结算为同一次 damage effect 下的额外 `DamageEventResult`；额外段复用该 effect 的 save result 与目标倍率规则，但不继承武器骰或装备追加骰。`CombatDamageSegmentDef.double_dice_on_critical` 默认 false；显式 true 时仅为该段自身骰池追加一组暴击骰，flat bonus 不重复。目标分类倍率只通过 `BattleUnitState.HasCreatureTypeTag(...)` 读取 `BattleUnitCreatureTypeState`，不回查敌人模板或物品/trait catalog。
