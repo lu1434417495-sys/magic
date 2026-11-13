@@ -928,7 +928,15 @@ public partial class run_phoenix_rebirth_single_item_behavior_regression
             );
             BattleEventBatch chargeBatch = fixture.Runtime.IssueCommand(charge);
             _test.True(chargeBatch != null, "火焰冲锋应通过正式装备技能入口执行。 ");
-            _test.Eq(holder.GetAnchorCoord(), new Vector2I(6, 0), "火焰冲锋应移动完整6格。 ");
+            var chargeStopReasons = new List<string>();
+            foreach (BattlePathSweepPresentation sweep in chargeBatch?.Presentations<BattlePathSweepPresentation>()
+                ?? Array.Empty<BattlePathSweepPresentation>())
+                chargeStopReasons.Add(sweep.StopReason);
+            _test.Eq(holder.GetAnchorCoord(), new Vector2I(6, 0),
+                $"火焰冲锋应移动完整6格。 hp={holder.GetCurrentHp()} "
+                + $"preview_anchor={chargePreview?.resolved_anchor_coord} "
+                + $"sweep_stops=[{string.Join(",", chargeStopReasons)}] "
+                + $"logs={string.Join(" | ", chargeBatch?.LogLinesTyped ?? Array.Empty<string>())}");
             _test.Eq(holder.GetCurrentAp(), 0, "火焰冲锋应消耗2 AP。 ");
             _test.Eq(holder.GetCurrentMp(), mpBefore, "火焰冲锋不应消耗MP。 ");
             _test.Eq(holder.GetCurrentStamina(), staminaBefore, "火焰冲锋不应消耗体力。 ");

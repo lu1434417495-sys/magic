@@ -169,12 +169,7 @@ internal static class BattleApproachAttackRules
                     toCoord
                 ),
             (fromCoord, toCoord) =>
-                BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(
-                    state,
-                    gridService,
-                    sourceUnit.UnsafeUnitForReadOnlyRules,
-                    fromCoord,
-                    toCoord
+                sourceUnit.HasBoundaryBarrier(state, gridService, fromCoord, toCoord
                 )
         );
     }

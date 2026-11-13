@@ -24,11 +24,36 @@ public partial class run_battle_change_equipment_requirement_regression : Lifecy
 
     public override void _Initialize()
     {
+        TestDetachedPreviewPreservesBackpackWithoutSharingInstances();
         TestBattleChangeEquipmentEnforcesItemRequirement();
         TestBattleRequirementIgnoresTemporaryAndDisplacedAttributes();
         TestDuplicateSameItemBattleEquipAndUnequipPreservesInstance();
         TestChangeEquipmentRejectsInactiveCommandUnitWithTypedReport();
         RequestTestExit(_test.Finish("Battle change equipment requirement regression"));
+    }
+
+    private void TestDetachedPreviewPreservesBackpackWithoutSharingInstances()
+    {
+        BattleState state = BuildState("change_equipment_backpack_copy_regression");
+        EquipmentInstanceState instance = MakeEquipmentInstance(RestrictedHelmInstanceId, RestrictedHelmId);
+        instance.current_durability = 12;
+        state.GetPartyBackpackView().AddEquipmentInstance(instance);
+
+        BattleState detached = BattleDetachedPreviewState.Create(state).State;
+        EquipmentInstanceState copy = FindBackpackInstance(detached.GetPartyBackpackView(), RestrictedHelmInstanceId);
+        _test.True(copy != null, "独立预览应保留正式背包装备实例。");
+        if (copy != null)
+        {
+            copy.current_durability = 1;
+            detached.GetPartyBackpackView().RemoveEquipmentInstanceAt(0);
+        }
+        _test.Eq(instance.current_durability, 12, "独立预览修改实例耐久不得污染原背包实例。");
+        AssertSequenceEq(BackpackInstanceIdSignature(state.GetPartyBackpackView()),
+            new[] { RestrictedHelmInstanceId.ToString() }, "独立预览移除实例不得污染原背包列表。");
+
+        state.party_backpack_view = null;
+        _ = BattleDetachedPreviewState.Create(state);
+        _test.True(state.party_backpack_view == null, "创建独立预览不得懒初始化源背包。");
     }
 
     private void TestBattleChangeEquipmentEnforcesItemRequirement()
@@ -115,6 +140,12 @@ public partial class run_battle_change_equipment_requirement_regression : Lifecy
             allowedPreview != null && allowedPreview.allowed,
             $"成员满足需求后同一 battle-local 装备 preview 应通过。 log={JoinLines(allowedPreview?.log_lines)}"
         );
+        _test.True(runtime.PreviewCommand(command).allowed, "重复换装 preview 应保持可执行，不得消费背包实例。");
+        AssertSequenceEq(BackpackInstanceIdSignature(state.GetPartyBackpackView()), backpackBefore,
+            "成功及重复 preview 不应移动真实背包实例。");
+        _test.Eq(unit.GetEquipmentView().GetEquippedInstanceId("head").ToString(), "",
+            "成功及重复 preview 不应提前装备真实实例。");
+        _test.Eq(unit.GetCurrentAp(), 2, "成功及重复 preview 不应扣除真实 AP。");
         BattleEventBatch successBatch = runtime.IssueCommand(command);
         IReadOnlyDictionary<string, object> successReport = FindChangeEquipmentReport(successBatch.report_entries);
         AssertFormalChangeEquipmentReportShape(successReport, "需求满足 report");

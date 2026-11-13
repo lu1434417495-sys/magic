@@ -350,7 +350,7 @@ internal partial class BattleBarrierService
         if (!sourceUnit.IsValid || !targetUnit.IsValid)
             return new BattleBarrierInteractionResult(false, false);
         return _ResolveProjectedEffectBarrierInteractionResult(
-            sourceUnit.UnsafeUnitForReadOnlyRules,
+            sourceUnit,
             sourceUnit.Coord,
             targetUnit.Coord,
             targetUnit.DisplayName,
@@ -377,7 +377,7 @@ internal partial class BattleBarrierService
         if (!sourceUnit.IsValid || !targetUnit.IsValid)
             return new BattleBarrierInteractionResult(false, false);
         return _ResolveProjectedEffectBarrierInteractionResult(
-            sourceUnit.UnsafeUnitForReadOnlyRules,
+            sourceUnit,
             effectOriginCoord,
             effectTargetCoord,
             targetUnit.DisplayName,
@@ -529,7 +529,7 @@ internal partial class BattleBarrierService
     )
     {
         return _ResolveGroundEffectBarrierClipResult(
-            sourceUnit.IsValid ? sourceUnit.UnsafeUnitForReadOnlyRules : null,
+            sourceUnit,
             sourceUnit.IsValid ? sourceUnit.Coord : new Vector2I(-1, -1),
             sourceUnit.DisplayName,
             skillDefinition,
@@ -577,7 +577,7 @@ internal partial class BattleBarrierService
     )
     {
         return _ResolveGroundEffectBarrierClipResult(
-            sourceUnit.IsValid ? sourceUnit.UnsafeUnitForReadOnlyRules : null,
+            sourceUnit,
             effectOriginCoord,
             sourceUnit.DisplayName,
             skillDefinition,
@@ -591,7 +591,7 @@ internal partial class BattleBarrierService
     }
 
     private BattleGroundEffectBarrierClipResult _ResolveGroundEffectBarrierClipResult(
-        BattleUnitState sourceUnit,
+        BattleUnitReadView sourceUnit,
         Vector2I sourceCoord,
         string sourceDisplayName,
         SkillDefinition skillDefinition,
@@ -625,15 +625,12 @@ internal partial class BattleBarrierService
         if (
             runtime != null
             && runtime._state != null
-            && sourceUnit != null
+            && sourceUnit.IsValid
             && !_IsProjectedBarrierExempt(skillDefinition)
         )
         {
             IReadOnlyList<StringName> projectedWeaponCategories = hasUnitEffects
-                ? runtime
-                    .GetEquipmentAbilityRuntimeService()
-                    .CollectProjectedWeaponEffectCategories(
-                        sourceUnit,
+                ? runtime.GetEquipmentAbilityRuntimeService().CollectProjectedWeaponEffectCategories(sourceUnit.DuplicateForPreview(),
                         normalizedUnitEffects,
                         skillDefinition,
                         castVariantDefinition
@@ -825,7 +822,7 @@ internal partial class BattleBarrierService
     }
 
     private BattleBarrierInteractionResult _ResolveProjectedEffectBarrierInteractionResult(
-        BattleUnitState sourceUnit,
+        BattleUnitReadView sourceUnit,
         Vector2I effectOriginCoord,
         Vector2I targetCoord,
         string targetLabel,
@@ -844,7 +841,7 @@ internal partial class BattleBarrierService
         if (
             runtime == null
             || runtime._state == null
-            || sourceUnit == null
+            || !sourceUnit.IsValid
         )
             return new BattleBarrierInteractionResult(false, false);
         IReadOnlyList<CombatEffectDefinition> normalizedEffects =
@@ -852,10 +849,7 @@ internal partial class BattleBarrierService
             ?? new List<CombatEffectDefinition>(
                 effectDefinitions ?? System.Array.Empty<CombatEffectDefinition>()
             );
-        IReadOnlyList<StringName> projectedWeaponCategories = runtime
-            .GetEquipmentAbilityRuntimeService()
-            .CollectProjectedWeaponEffectCategories(
-                sourceUnit,
+        IReadOnlyList<StringName> projectedWeaponCategories = runtime.GetEquipmentAbilityRuntimeService().CollectProjectedWeaponEffectCategories(sourceUnit.DuplicateForPreview(),
                 normalizedEffects,
                 skillDefinition,
                 castVariantDefinition
@@ -893,7 +887,7 @@ internal partial class BattleBarrierService
             if (_SkillBreaksLayer(skillDefinition, activeLayer, normalizedEffects))
             {
                 string activeBreakerPreviewText =
-                    $"{sourceUnit.display_name} 的 {(skillDefinition != null ? skillDefinition.DisplayName : "效果")} 会破解{_GetBarrierLabel(barrier)}的 {_GetLayerLabel(activeLayer)}，但本次跨界效果仍被阻挡。";
+                    $"{sourceUnit.DisplayName} 的 {(skillDefinition != null ? skillDefinition.DisplayName : "效果")} 会破解{_GetBarrierLabel(barrier)}的 {_GetLayerLabel(activeLayer)}，但本次跨界效果仍被阻挡。";
                 if (commit)
                     _BreakActiveLayer(barrierKey, barrier, activeLayer, batch);
                 else if (previewSession != null)
@@ -922,7 +916,7 @@ internal partial class BattleBarrierService
             if (_SkillBreaksAnyRemainingLayer(skillDefinition, barrier, normalizedEffects))
             {
                 string deeperBreakerPreviewText =
-                    $"{sourceUnit.display_name} 试图破解{_GetBarrierLabel(barrier)}，但必须先处理外层 {_GetLayerLabel(activeLayer)}。";
+                    $"{sourceUnit.DisplayName} 试图破解{_GetBarrierLabel(barrier)}，但必须先处理外层 {_GetLayerLabel(activeLayer)}。";
                 if (commit)
                     _AppendLog(batch, deeperBreakerPreviewText);
                 return new BattleBarrierInteractionResult(
@@ -943,7 +937,7 @@ internal partial class BattleBarrierService
             if (blockingLayer == null)
                 continue;
             string blockingPreviewText =
-                $"{sourceUnit.display_name} 的 {(skillDefinition != null ? skillDefinition.DisplayName : "效果")} 被{_GetBarrierLabel(barrier)}的 {_GetLayerLabel(blockingLayer)} 阻挡，无法影响 {targetLabel}。";
+                $"{sourceUnit.DisplayName} 的 {(skillDefinition != null ? skillDefinition.DisplayName : "效果")} 被{_GetBarrierLabel(barrier)}的 {_GetLayerLabel(blockingLayer)} 阻挡，无法影响 {targetLabel}。";
             if (commit)
                 _AppendLog(batch, blockingPreviewText);
             return new BattleBarrierInteractionResult(true, commit, blockingPreviewText,

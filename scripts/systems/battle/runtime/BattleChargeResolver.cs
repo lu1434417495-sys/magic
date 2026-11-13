@@ -2408,7 +2408,7 @@ internal sealed class BattleChargeResolver
             return 0;
         }
         int skillLevel = activeUnit.GetKnownSkillLevel(skillDefinition.SkillId);
-        BattleUnitState state = activeUnit.UnsafeUnitForReadOnlyRules;
+        BattleUnitState state = activeUnit.DuplicateForPreview();
         return BattleRangeService.ResolveConfiguredSkillRange(
             activeUnit,
             skillDefinition,

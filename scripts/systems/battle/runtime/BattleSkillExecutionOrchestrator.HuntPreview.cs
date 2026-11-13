@@ -18,7 +18,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         ordinaryCommand.HuntCaptureMode = EquipmentHuntCaptureMode.None;
         ordinaryCommand.HuntCaptureQuote = null;
         var ordinaryPreview = new BattlePreview();
-        _skillPreviewService._preview_skill_command(ordinaryActor, ordinaryCommand, ordinaryPreview);
+        using var ordinaryScope = new BattleDetachedUnitPreviewScope(ordinaryActor);
+        _skillPreviewService._preview_skill_command(ordinaryScope, ordinaryCommand, ordinaryPreview);
         var ordinary = BattleEquipmentDefenseCommandPreviewRules.ResolveExpected(Runtime._state, ordinaryActor, skill, effects,
             preview.TargetUnitIdsTyped, Runtime.GetDamageResolver(), Runtime.GetGridService(), stages, true,
             hitProbabilities: ordinaryPreview.hit_preview);

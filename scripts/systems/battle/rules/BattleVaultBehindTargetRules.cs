@@ -56,7 +56,7 @@ internal static class BattleVaultBehindTargetRules
         return BuildPlanCore(
             state,
             gridService,
-            sourceUnit.UnsafeUnitForReadOnlyRules,
+            sourceUnit,
             sourceUnit.Coord,
             sourceUnit.FootprintSize,
             sourceUnit.UnitId,
@@ -67,7 +67,7 @@ internal static class BattleVaultBehindTargetRules
     private static BattleVaultBehindTargetPlan BuildPlanCore(
         BattleState state,
         BattleGridService gridService,
-        BattleUnitState sourceUnit,
+        BattleUnitReadView sourceUnit,
         Vector2I sourceCoord,
         Vector2I sourceFootprint,
         StringName sourceUnitId,
@@ -80,13 +80,7 @@ internal static class BattleVaultBehindTargetRules
 
         Vector2I destination = targetCoord + direction;
         if (
-            !gridService.CanPlaceFootprint(
-                state,
-                destination,
-                sourceFootprint,
-                sourceUnitId,
-                sourceUnit
-            )
+            !sourceUnit.CanPlaceFootprint(state, gridService, destination)
         )
             return BattleVaultBehindTargetPlan.Denied("目标身后没有可供落脚的位置。");
 
@@ -97,17 +91,15 @@ internal static class BattleVaultBehindTargetRules
             return BattleVaultBehindTargetPlan.Denied("墙体或高差阻挡了越肩路径。");
 
         if (
-            BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(
+            sourceUnit.HasBoundaryBarrier(
                 state,
                 gridService,
-                sourceUnit,
                 sourceCoord,
                 targetCoord
             )
-            || BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(
+            || sourceUnit.HasBoundaryBarrier(
                 state,
                 gridService,
-                sourceUnit,
                 targetCoord,
                 destination
             )

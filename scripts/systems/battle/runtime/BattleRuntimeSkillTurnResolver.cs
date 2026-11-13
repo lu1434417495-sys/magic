@@ -333,7 +333,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             skillDefinition,
             skillLevel
         );
-        var spellSource = active_unit.UnsafeUnitForReadOnlyRules;
+        var spellSource = active_unit.DuplicateForPreview();
         costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(_runtime?._state, spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
         var spell = spellSource?.EquipmentSpellCast;
         if (spell == null || spell.SkillId != skillDefinition.SkillId)
@@ -609,13 +609,11 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         BattleSkillCastBlockReasonKind blockReason
     )
     {
-        string stealthReason = BattleEquipmentStealthRules.GetBlockReason(_runtime?._state, _runtime?._grid_service,
-            active_unit.UnsafeUnitForReadOnlyRules, skillDefinition?.SkillId ?? Empty);
+        string stealthReason = active_unit.StealthBlockReason(_runtime?._state, _runtime?._grid_service, skillDefinition?.SkillId ?? Empty);
         if (stealthReason != "") return stealthReason;
-        string categoryReason = BattleCommandCategoryLockRules.GetBlockReason(active_unit.UnsafeUnitForReadOnlyRules, skillDefinition, castVariant);
+        string categoryReason = active_unit.CommandCategoryBlockReason(skillDefinition, castVariant);
         if (categoryReason != "") return categoryReason;
-        string spatialReason = BattleEquipmentSpatialRules.GetGrantedSkillBlockReason(_runtime?._state,
-            active_unit.UnsafeUnitForReadOnlyRules, skillDefinition?.SkillId ?? Empty);
+        string spatialReason = active_unit.SpatialSkillBlockReason(_runtime?._state, skillDefinition?.SkillId ?? Empty);
         if (spatialReason != "") return spatialReason;
         if (BattleSkillCastBlockReasonKinds.IsBlocked(blockReason))
         {
@@ -1219,7 +1217,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             ResolveSkillRuleLevel(active_unit, skillDefinition),
             targetSlotCount
         );
-        BattleUnitState spellSource = active_unit.UnsafeUnitForReadOnlyRules;
+        BattleUnitState spellSource = active_unit.DuplicateForPreview();
         costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
         costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(spellSource, skillDefinition.SkillId, costs.ApCost) };
         costs = costs with { ApCost = BattleEquipmentRetargetRules.ApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition.SkillId, costs.ApCost) };

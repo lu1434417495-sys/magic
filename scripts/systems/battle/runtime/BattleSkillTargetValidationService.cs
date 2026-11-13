@@ -376,8 +376,7 @@ internal sealed partial class BattleSkillTargetValidationService
         foreach (StringName targetUnitId in targetUnitIds)
         {
             BattleUnitReadView targetUnit = stateView.GetUnit(targetUnitId);
-            var huntProfile = BattleEquipmentHuntRules.FindDesignateProfile(state, active_unit.UnsafeUnitForReadOnlyRules, skillDefinition.SkillId);
-            if (huntProfile != null && !BattleEquipmentHuntRules.CanDesignate(state, Runtime.GetGridService(), active_unit.UnsafeUnitForReadOnlyRules, targetUnit.UnsafeUnitForReadOnlyRules, huntProfile))
+            if (!active_unit.CanDesignateHuntTarget(state, Runtime.GetGridService(), skillDefinition.SkillId, targetUnit))
                 return BattleUnitSkillPreviewValidationResult.Denied("猎物目标不满足锁定条件。");
             string specialValidationMessage = _get_unit_skill_target_validation_message(
                 active_unit,
@@ -406,7 +405,7 @@ internal sealed partial class BattleSkillTargetValidationService
         }
 
         string effectApplicabilityMessage = GetEffectApplicabilityValidationMessage(
-            targetUnits.ConvertAll(unit => unit.UnsafeUnitForReadOnlyRules),
+            targetUnits.ConvertAll(unit => unit.DuplicateForPreview()),
             skillDefinition
         );
         if (!string.IsNullOrEmpty(effectApplicabilityMessage))
@@ -814,9 +813,9 @@ internal sealed partial class BattleSkillTargetValidationService
             && combatProfile.TargetSelectionModeKind == BattleTargetSelectionMode.MultiUnit;
     }
 
-    private bool CanTargetEquipmentDefense(BattleUnitState source, BattleUnitState target, SkillDefinition skill)
+    private bool CanTargetEquipmentDefense(BattleUnitReadView source, BattleUnitReadView target, SkillDefinition skill)
     {
-        foreach (var entry in BattleEquipmentDefenseRules.ActiveSources(source))
+        foreach (var entry in source.ActiveDefenseSources())
         {
             if (BattleEquipmentDefenseActivationRules.ActivationSkill(entry.Profile) != skill?.SkillId) continue;
             int radius = entry.Profile switch
@@ -825,9 +824,9 @@ internal sealed partial class BattleSkillTargetValidationService
                 EquipmentDamageRedirectDefenseDefinition redirect => redirect.TargetRadius,
                 _ => -1,
             };
-            if (radius >= 0 && (source.unit_id == target.unit_id
+            if (radius >= 0 && (source.UnitId == target.UnitId
                 || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally")
-                || !BattleEquipmentDefenseRules.InReach(Runtime?._state, Runtime?.GetGridService(), source, target, radius))) return false;
+                || !source.InDefenseReach(Runtime?._state, Runtime?.GetGridService(), target, radius))) return false;
         }
         return true;
     }
@@ -940,7 +939,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return false;
         }
-        if (!SatisfiesRevivalTarget(active_unit.UnsafeUnitForReadOnlyRules, target_unit.UnsafeUnitForReadOnlyRules, skillDefinition, cast_variant)) return false;
+        if (!SatisfiesRevivalTarget(active_unit, target_unit, skillDefinition, cast_variant)) return false;
         bool allowDeadTargets = SkillAllowsDeadUnitTargets(skillDefinition, cast_variant);
         if (
             !BattleSkillTargetPlanRules._is_unit_valid_for_effect(
@@ -979,9 +978,8 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return false;
         }
-        if (!CanTargetEquipmentDefense(active_unit.UnsafeUnitForReadOnlyRules, target_unit.UnsafeUnitForReadOnlyRules, skillDefinition)) return false;
-        if (!BattleObservationRules.CanTarget(Runtime?._state, Runtime?.GetGridService(),
-            active_unit.UnsafeUnitForReadOnlyRules, target_unit.UnsafeUnitForReadOnlyRules)) return false;
+        if (!CanTargetEquipmentDefense(active_unit, target_unit, skillDefinition)) return false;
+        if (!active_unit.CanObserveTarget(Runtime?._state, Runtime?.GetGridService(), target_unit)) return false;
         BattleGridService gridService = Runtime?.GetGridService();
         if (
             gridService == null
@@ -994,11 +992,11 @@ internal sealed partial class BattleSkillTargetValidationService
         return true;
     }
 
-    private bool SatisfiesRevivalTarget(BattleUnitState source, BattleUnitState target,
+    private bool SatisfiesRevivalTarget(BattleUnitReadView source, BattleUnitReadView target,
         SkillDefinition skill, CombatCastVariantDefinition variant)
     {
         foreach (var effect in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(skill, variant, source))
-            if (effect?.HealFatalDeadOnly == true && !BattleRevivalRules.CanRevive(Runtime?._state, target)) return false;
+            if (effect?.HealFatalDeadOnly == true && !target.CanRevive(Runtime?._state)) return false;
         return true;
     }
 
@@ -1339,9 +1337,7 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
-        string stealthMessage = BattleEquipmentStealthRules.GetBlockReason(Runtime?._state,
-            Runtime?.GetGridService(), active_unit.UnsafeUnitForReadOnlyRules,
-            skillDefinition?.SkillId ?? "", target_unit.UnsafeUnitForReadOnlyRules);
+        string stealthMessage = active_unit.StealthBlockReason(Runtime?._state, Runtime?.GetGridService(), skillDefinition?.SkillId ?? "", target_unit);
         if (stealthMessage != "") return stealthMessage;
         string lineOfSightMessage = GetFacingLockLineOfSightValidationMessage(
             active_unit, target_unit, skillDefinition, cast_variant);

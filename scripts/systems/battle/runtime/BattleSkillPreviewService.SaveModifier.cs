@@ -2,15 +2,6 @@ using Godot;
 
 internal sealed partial class BattleSkillPreviewService
 {
-    private BattleSaveContext BuildPreviewSaveContext(StringName skillId)
-    {
-        IBattleSkillPreviewRuntimePort runtime = Runtime;
-        return BattleSaveContext.ForSkill(skillId)
-            .WithEquipmentSaveModifierPorts(
-                runtime?.GetStateForReadOnlyRules(),
-                runtime?.GetEquipmentSaveModifierQuery(),
-                null,
-                isPreview: true
-            );
-    }
+    // The bridge binds live save-query dependencies only while evaluating a result.
+    private static BattleSaveContext BuildPreviewSaveContext(StringName skillId) => BattleSaveContext.ForSkill(skillId);
 }

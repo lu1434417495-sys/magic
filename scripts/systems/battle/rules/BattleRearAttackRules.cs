@@ -100,8 +100,7 @@ internal static class BattleRearAttackRules
         BattleState state, BattleGridService grid, BattleUnitReadView source,
         BattleUnitReadView target, Vector2I destination, int originHeight, CombatRearAttackDefinition profile)
     {
-        if (!grid.CanPlaceFootprint(state, destination, source.FootprintSize,
-                source.UnitId, source.UnsafeUnitForReadOnlyRules)) return false;
+        if (!source.CanPlaceFootprint(state, grid, destination)) return false;
         if (BattleRangeService.GetWeaponAttackRange(source) < 1) return false;
         bool adjacent = false;
         foreach (Vector2I cell in grid.GetFootprintCoords(destination, source.FootprintSize))
@@ -113,8 +112,7 @@ internal static class BattleRearAttackRules
                 if (Math.Abs(cell.X - targetCell.X) + Math.Abs(cell.Y - targetCell.Y) != 1) continue;
                 // An adjacent target across a wall is not a reachable weapon target.
                 if (grid.CanCrossEdgeBetween(state, cell, targetCell)
-                    && !BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(state, grid,
-                        source.UnsafeUnitForReadOnlyRules, destination, destination + targetCell - cell))
+                    && !source.HasBoundaryBarrier(state, grid, destination, destination + targetCell - cell))
                     adjacent = true;
             }
         }
@@ -125,8 +123,8 @@ internal static class BattleRearAttackRules
         BattleState state, BattleGridService grid, BattleUnitReadView source,
         Vector2I from, Vector2I to, int originHeight, CombatRearAttackDefinition profile)
     {
-        if (!grid.CanFitFootprintIgnoringOccupants(state, to, source.FootprintSize, source.UnsafeUnitForReadOnlyRules)
-            || BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(state, grid, source.UnsafeUnitForReadOnlyRules, from, to))
+        if (!source.CanFitFootprintIgnoringOccupants(state, grid, to, source.FootprintSize)
+            || source.HasBoundaryBarrier(state, grid, from, to))
             return false;
         foreach (Vector2I cell in grid.GetFootprintCoords(from, source.FootprintSize))
         {
@@ -140,7 +138,7 @@ internal static class BattleRearAttackRules
 
     internal static BattleUnitState ProjectSource(BattleUnitReadView source, Vector2I destination)
     {
-        BattleUnitState projected = source.UnsafeUnitForReadOnlyRules.DuplicateForPreview();
+        BattleUnitState projected = source.DuplicateForPreview();
         projected.SetAnchorCoord(destination);
         return projected;
     }

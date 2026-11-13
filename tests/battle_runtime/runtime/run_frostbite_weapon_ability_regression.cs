@@ -272,6 +272,19 @@ public partial class run_frostbite_weapon_ability_regression : LifecycleTestScen
             new StringName("ice"),
             "冰封之路应将相邻 1 格水域改成冰层。"
         );
+        _test.Eq(
+            grid.GetCellBaseTerrainId(state, adjacentLand),
+            new StringName("land"),
+            "冰封之路不应改变未选中的相邻陆地。"
+        );
+        _test.True(
+            BattleTerrainRules.IsWaterTerrain(grid.GetCellBaseTerrainId(state, farWater)),
+            "冰封之路不应冻结未选中的远处水域；水域拓扑分类仍按正式规则重算。"
+        );
+        _test.True(
+            new HashSet<Vector2I>(batch?.ChangedCoordsTyped ?? Array.Empty<Vector2I>()).Contains(adjacentWater),
+            "冰封之路必须为实际冻结格发布地格变更。"
+        );
         _test.Eq(holder.GetCurrentStamina(), staminaBefore - 60, "冰封之路应消耗 60 体力。");
         _test.Eq(holder.GetCooldownTyped(IceboundPathSkillId), 120, "冰封之路应设置 120TU 冷却表示一回合一次。");
 

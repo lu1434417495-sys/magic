@@ -42,6 +42,7 @@ public partial class run_battle_runtime_borrower_teardown_regression : Lifecycle
         {
             ContentFixture content = LoadContentFixture();
             TestQueriesDoNotRebindServices(content);
+            TestSidecarBehaviorSurvivesRepeatedDependencyRebind(content);
             TestContentRebindClearsAiBorrowers(content);
             TestStateRebindClearsAiPlanAndDecisionContext(content);
             TestEquipmentAbilityServiceDisposeRequiresExplicitRebind();
@@ -132,6 +133,92 @@ public partial class run_battle_runtime_borrower_teardown_regression : Lifecycle
         try { runtime.GetUnitReachableMoveCoordsTyped(null); }
         catch (ObjectDisposedException) { rejected = true; }
         _test.True(rejected, "A query must not resurrect disposed runtime services.");
+    }
+
+    private void TestSidecarBehaviorSurvivesRepeatedDependencyRebind(ContentFixture content)
+    {
+        var runtime = new BattleRuntimeModule();
+        IBattleGroundEffectRuntimePort groundPort = runtime._moduleBorrowers.GroundEffectBridge;
+        IBattleChargeRuntimePort chargePort = runtime._moduleBorrowers.ChargeBridge;
+        IBattleTimelineRuntimePort timelinePort = runtime._moduleBorrowers.TimelineBridge;
+        try
+        {
+            _test.True(runtime.HasRuntimeSidecarBindings,
+                "Construction must leave runtime sidecars ready before the first query.");
+            _test.True(ReferenceEquals(groundPort.GetDamageResolver(), runtime.GetDamageResolver())
+                && ReferenceEquals(chargePort.GetDamageResolver(), runtime.GetDamageResolver()),
+                "Construction must bind ground and charge ports to the current damage resolver.");
+            AssertSidecarBehavior(runtime, content.SkillDefinitions["mage_arcane_aegis"]);
+
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                SetupRuntime(runtime, content);
+                var replacement = new BattleDamageResolver();
+                runtime.ConfigureDamageResolverForTests(replacement);
+                _test.True(ReferenceEquals(groundPort.GetDamageResolver(), replacement)
+                    && ReferenceEquals(chargePort.GetDamageResolver(), replacement),
+                    "Repeated setup and dependency replacement must expose the current resolver.");
+                AssertSidecarBehavior(runtime, content.SkillDefinitions["mage_arcane_aegis"]);
+            }
+        }
+        finally
+        {
+            runtime.Dispose();
+        }
+        int generation = runtime.RuntimeSidecarBindingGeneration;
+        bool rejected = false;
+        try { runtime.GetUnitReachableMoveCoordsTyped(null); }
+        catch (ObjectDisposedException) { rejected = true; }
+        _test.True(rejected, "A post-dispose query must reject access.");
+        _test.False(runtime.HasRuntimeSidecarBindings, "A rejected query must leave sidecars unbound.");
+        _test.Eq(runtime.RuntimeSidecarBindingGeneration, generation,
+            "A rejected query must not create a new dependency binding generation.");
+        _test.True(groundPort.GetBattleState() == null && chargePort.GetBattleState() == null
+            && timelinePort.GetBattleState() == null,
+            "A query after disposal must not resurrect ground, charge or timeline borrowers.");
+    }
+
+    private void AssertSidecarBehavior(BattleRuntimeModule runtime, SkillDefinition skill)
+    {
+        BattleState state = BuildState(out BattleUnitState actor);
+        state.map_size = new Vector2I(2, 1);
+        state.timeline.tu_per_tick = BattleTimeRules.TuGranularity;
+        state.SetCell(new BattleCellState { coord = Vector2I.Zero, occupant_unit_id = actor.unit_id });
+        state.SetCell(new BattleCellState { coord = Vector2I.Right });
+        actor.SetCurrentMovePoints(2);
+        actor.SetKnownSkillLevelTyped(skill.SkillId, 3);
+        runtime.SetupStateForTests(state);
+        int generation = runtime.RuntimeSidecarBindingGeneration;
+        bool canReachNeighbor = false;
+        foreach (Vector2I coord in runtime.GetUnitReachableMoveCoordsTyped(actor))
+            if (coord == Vector2I.Right) canReachNeighbor = true;
+        _test.True(canReachNeighbor, "The movement query must resolve a legal neighboring cell.");
+        _test.Eq(runtime._ground_effect_service._get_unit_skill_level(actor, skill.SkillId), 3,
+            "The ground-effect consumer must resolve the current unit skill level.");
+        var variant = new CombatCastVariantDefinition("borrower_probe", "", "", 1,
+            "ground", "single", 1, Array.Empty<StringName>(), Array.Empty<CombatEffectDefinition>());
+        SkillDefinition chargeSkill = TestSkillDefinitionProjection.LoadSkillDefinition("charge");
+        actor.SetKnownSkillLevelTyped(chargeSkill.SkillId, 1);
+        var baseChargeResult = BattleGroundSkillValidationResult.Denied("unresolved charge");
+        BattleGroundSkillValidationResult charge = runtime._charge_resolver.ValidateChargeCommandResult(
+            (BattleUnitReadView)actor, chargeSkill, variant, new[] { Vector2I.Right }, baseChargeResult);
+        _test.True(charge.Allowed, "The bound charge consumer must validate a legal orthogonal target.");
+        _test.Eq(charge.ResolvedAnchorCoord, Vector2I.Right,
+            "A charge across the current open map must resolve its neighboring landing cell.");
+        BattleGroundSkillValidationResult outsideCharge = runtime._charge_resolver.ValidateChargeCommandResult(
+            (BattleUnitReadView)actor, chargeSkill, variant, new[] { new Vector2I(2, 0) }, baseChargeResult);
+        _test.False(outsideCharge.Allowed, "A denied out-of-map charge must remain denied.");
+        _test.True(outsideCharge.Message != baseChargeResult.Message,
+            "The bound charge consumer must query the current map and replace the unresolved denial.");
+        int previousTu = state.timeline.current_tu;
+        using var batch = new BattleEventBatch();
+        BattleReactionRootTestHelper.ExecuteInReactionRoot(runtime, batch,
+            BattleEffectOrigin.Timeline("timeline_tick"),
+            () => runtime._timeline_driver.ApplyTimelineStep(batch, BattleTimeRules.TuGranularity));
+        _test.Eq(state.timeline.current_tu, previousTu + BattleTimeRules.TuGranularity,
+            "The timeline consumer must advance the newly bound battle state.");
+        _test.Eq(runtime.RuntimeSidecarBindingGeneration, generation,
+            "Movement, ground, charge and timeline operations must not recompose runtime sidecars.");
     }
 
     private void TestStateRebindClearsAiPlanAndDecisionContext(ContentFixture content)

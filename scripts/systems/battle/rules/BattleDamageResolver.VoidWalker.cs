@@ -70,10 +70,9 @@ public partial class BattleDamageResolver
         DamageResolutionContext damageContext,
         Action<string> limitationSink = null
     ) =>
-        !_skillDefinitionIndex.TryGetValue(skillId, out SkillDefinition skill)
-        || TryResolveIncomingAttackSpatialReactionPreview(
+        TryResolveIncomingAttackSpatialReactionPreview(
             workingSet,
-            skill,
+            GetSkillDefinitionTyped(skillId),
             effects,
             damageContext,
             limitationSink

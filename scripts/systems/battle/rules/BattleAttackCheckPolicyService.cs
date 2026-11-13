@@ -66,9 +66,7 @@ internal class BattleAttackCheckPolicyService
         if (terrainDisadvantage.IsValid && ModifierApplies(terrainDisadvantage.Spec, context))
             filteredSpecs.Add(terrainDisadvantage.Spec);
 
-        if (_observationGrid != null && BattleObservationRules.HasVisualAttackDisadvantage(
-            context.battle_state, _observationGrid,
-            context.attacker_view.UnsafeUnitForReadOnlyRules, context.target_view.UnsafeUnitForReadOnlyRules))
+        if (_observationGrid != null && context.attacker_view.VisualAttackDisadvantage(context.battle_state, _observationGrid, context.target_view))
             filteredSpecs.Add(new BattleAttackRollModifierSpec
             {
                 source_domain = "observation", source_id = "unseen_target", source_instance_id = "unseen_target",
@@ -221,8 +219,8 @@ internal class BattleAttackCheckPolicyService
     private static void CompleteDetachedPrecisionPreviewCheck(BattleAttackCheckPolicyContext context, AttackPreviewData result)
     {
         if (context == null) return;
-        var source = context.attacker ?? context.attacker_view.UnsafeUnitForReadOnlyRules;
-        var target = context.target ?? context.target_view.UnsafeUnitForReadOnlyRules;
+        var source = context.attacker;
+        var target = context.target;
         if (source?.EquipmentRangedCommandState?.PreviewOnly == true && source.EquipmentRangedCommandState.Qualified
             && context.force_hit_no_crit == false && result?.Stages?.Count > 0)
             BattleEquipmentCommandSupportRules.ConsumePrecisionOnAttackCheck(context.battle_state,

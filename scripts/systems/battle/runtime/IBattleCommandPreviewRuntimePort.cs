@@ -14,8 +14,11 @@ internal interface IBattleCommandPreviewRuntimePort
 {
     void EnsureSidecarsReady();
 
-    BattleState GetBattleState();
-    BattleBonusStepPathPreview PreviewBonusStepPath(BattleUnitState actor, IReadOnlyList<Vector2I> path) => null;
+    BattleStateReadView GetStateView();
+    BattleDetachedPreviewState CreateDetachedReactionPreview(StringName sourceId);
+    BattleSourceRetreatPlan BuildBonusStepPlan(BattleUnitReadView actor, Vector2I target);
+    BattlePreparedMovementPlan BuildPreparedMovementPlan(BattleUnitReadView actor, Vector2I target);
+    BattleBonusStepPathPreview PreviewBonusStepPath(BattleUnitReadView actor, IReadOnlyList<Vector2I> path) => null;
 
     void PreviewCancelCast(BattleCommand command, BattlePreview preview);
     void PreviewPredeterminedRoll(BattleCommand command, BattlePreview preview);

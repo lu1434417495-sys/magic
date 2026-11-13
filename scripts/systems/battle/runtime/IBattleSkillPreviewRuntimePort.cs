@@ -4,11 +4,8 @@ using Godot;
 /// Runtime queries consumed by preview. Execution orchestration is not a preview dependency.
 internal interface IBattleSkillPreviewRuntimePort
 {
-    // Borrowed only for rules that have not yet adopted BattleStateReadView.
-    BattleState GetStateForReadOnlyRules();
-    BattleAttackCheckPolicyService GetAttackCheckPolicyService();
-    BattleRepeatAttackResolver GetRepeatAttackResolver();
-    bool IsMovementBlocked(BattleUnitState sourceUnit);
+    BattleStateReadView GetStateView();
+    CombatEffectDefinition FindRepeatAttackEffect(IEnumerable<CombatEffectDefinition> effects);
     string GetSkillCommandBlockReason(
         BattleUnitReadView unit,
         SkillDefinition skill,
@@ -33,15 +30,19 @@ internal interface IBattleSkillPreviewRuntimePort
         bool backlashTriggered
     );
 
-    BattleGridService GetGridService();
+    BattleUnitReadView GetUnitAtCoord(Vector2I coord);
 
-    BattleLayeredBarrierService GetLayeredBarrierService();
+    IBattleSkillBarrierPreviewQuery GetBarrierPreviewQuery();
 
-    BattleSkillResolutionRules GetSkillResolutionRules();
+    IBattleSkillResolutionPreviewQuery GetSkillResolutionQuery();
 
-    BattleChargeResolver GetChargeResolver();
+    CombatEffectDefinition GetChargePathStepAoeEffectDefinition(CombatCastVariantDefinition variant,
+        SkillDefinition skill, BattleUnitReadView actor);
+    List<Vector2I> BuildChargeStepAoePreviewCoords(BattleUnitReadView actor, SkillDefinition skill,
+        Vector2I direction, int distance, CombatEffectDefinition effect, CombatCastVariantDefinition variant);
+    AttackPreviewData BuildChargePathStepAttackPreview(BattleUnitReadView actor, SkillDefinition skill,
+        CombatCastVariantDefinition variant, BattleGroundSkillValidationResult validation);
 
-    IBattleEquipmentSaveModifierQuery GetEquipmentSaveModifierQuery();
 
     SkillDefinition GetSkillDefinition(StringName skillId);
     BattleEquipmentAuraActivationPreview CaptureEquipmentAuraActivationPreview(BattleUnitState source, BattleCommand command, BattleAvailableSkillEntry entry) => null;
@@ -57,8 +58,6 @@ internal interface IBattleSkillPreviewRuntimePort
         DamageResolutionContext context,
         System.Action<string> limitationSink
     );
-
-    IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefIndex();
 
     BattleSpecialProfileGateResult PreviewSpecialProfileSkill(
         SkillDefinition skillDefinition,
@@ -91,7 +90,6 @@ internal interface IBattleSkillPreviewRuntimePort
     );
 
     BattleTargetCollectionResult CollectCombatProfileTargetCoords(
-        BattleState state,
         Vector2I sourceCoord,
         CombatSkillDefinition combatProfile,
         IEnumerable<Vector2I> targetCoords,
@@ -133,5 +131,33 @@ internal interface IBattleSkillPreviewRuntimePort
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
         IReadOnlyList<Vector2I> effectCoords
     );
+
+    BattleSequentialLineHitPreviewPlan BuildSequentialLineHitPlan(StringName sourceId, StringName targetId, SkillDefinition skill);
+    BattleLineThroughAttackPreviewPlan BuildLineThroughAttackPlan(StringName sourceId, StringName targetId, SkillDefinition skill);
+    BattleDirectionalPiercingPreviewPlan BuildDirectionalPiercingPlan(StringName sourceId, SkillDefinition skill, Vector2I target, int range);
+    AttackPreviewData BuildAttackPreview(BattleUnitReadView source, BattleUnitReadView target, SkillDefinition skill,
+        StringName rollKind, bool forceHit, IReadOnlyList<CombatEffectDefinition> effects, int flatBonus = 0,
+        BattleState detachedState = null, BattleDetachedUnitPreviewScope actorScope = null);
+    AttackPreviewData BuildRepeatAttackPreview(BattleUnitReadView source, BattleUnitReadView target, SkillDefinition skill,
+        IReadOnlyList<BattleRepeatAttackStageSpec> stages, BattleState detachedState = null, BattleDetachedUnitPreviewScope actorScope = null);
+    BattleHuntDesignationPreview BuildHuntDesignationPreview(BattleUnitReadView source, BattleCommand command);
+    BattleDetachedPreviewState CreateDetachedAttackPreview(BattleUnitReadView source, BattleUnitReadView target);
+    BattleDamagePreviewWorkingSet CreateDetachedDamagePreview(StringName sourceId, StringName targetId);
+    BattlePositionSwapPlan BuildPositionSwapPlan(BattleUnitReadView source, BattleUnitReadView target);
+    BattleAirbornePullPlan BuildAirbornePullPlan(BattleUnitReadView source, BattleUnitReadView target, CombatEffectDefinition effect, Vector2I destination);
+    bool CanObserveTarget(BattleUnitReadView source, BattleUnitReadView target);
+    bool CanRevive(BattleUnitReadView target);
+    BattleForcedMovePreviewData BuildPullTowardSourcePreview(BattleUnitReadView source, BattleUnitReadView target,
+        IReadOnlyList<CombatEffectDefinition> effects, BattleSaveContext saveContext);
+    BattleForcedMovePreviewData BuildPullTowardCoordPreview(BattleUnitReadView source, IReadOnlyList<StringName> targets,
+        Vector2I center, IReadOnlyList<CombatEffectDefinition> effects, BattleSaveContext saveContext);
+    BattleForcedMovePreviewData BuildWindPushPreview(BattleUnitReadView source, CombatEffectDefinition effect,
+        IReadOnlyList<StringName> targets, Vector2I direction, StringName skillId, BattleSaveContext saveContext);
+    BattleSaveProbabilityResult EstimateSave(BattleUnitReadView source, BattleUnitReadView target,
+        CombatEffectDefinition effect, BattleSaveContext context);
+    BattleGradedSaveGradeDistribution EstimateGradedSave(BattleUnitReadView source, BattleUnitReadView target,
+        CombatEffectDefinition effect, BattleSaveContext context);
+    BattleEquipmentDurabilityPreviewData BuildDurabilityPreview(BattleUnitReadView source, BattleUnitReadView target,
+        CombatEffectDefinition effect, StringName skillId);
 
 }

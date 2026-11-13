@@ -76,18 +76,8 @@ internal static class BattlePositionSwapRules
         Vector2I sourceFrom = sourceUnit.Coord;
         Vector2I targetFrom = targetUnit.Coord;
         if (
-            !gridService.CanFitFootprintIgnoringOccupants(
-                state,
-                targetFrom,
-                sourceUnit.FootprintSize,
-                sourceUnit.UnsafeUnitForReadOnlyRules
-            )
-            || !gridService.CanFitFootprintIgnoringOccupants(
-                state,
-                sourceFrom,
-                targetUnit.FootprintSize,
-                targetUnit.UnsafeUnitForReadOnlyRules
-            )
+            !sourceUnit.CanFitFootprintIgnoringOccupants(state, gridService, targetFrom, sourceUnit.FootprintSize)
+            || !targetUnit.CanFitFootprintIgnoringOccupants(state, gridService, sourceFrom, targetUnit.FootprintSize)
         )
             return BattlePositionSwapPlan.Denied("至少一方无法合法占据对方原位置。");
 
@@ -106,19 +96,9 @@ internal static class BattlePositionSwapRules
             return BattlePositionSwapPlan.Denied("对方原位置没有足够的完整落脚空间。");
 
         if (
-            BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(
-                state,
-                gridService,
-                sourceUnit.UnsafeUnitForReadOnlyRules,
-                sourceFrom,
-                targetFrom
+            sourceUnit.HasBoundaryBarrier(state, gridService, sourceFrom, targetFrom
             )
-            || BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(
-                state,
-                gridService,
-                targetUnit.UnsafeUnitForReadOnlyRules,
-                targetFrom,
-                sourceFrom
+            || targetUnit.HasBoundaryBarrier(state, gridService, targetFrom, sourceFrom
             )
         )
             return BattlePositionSwapPlan.Denied("墙体或屏障阻止了位置交换。");

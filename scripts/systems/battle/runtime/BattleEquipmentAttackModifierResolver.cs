@@ -1406,13 +1406,17 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     {
         if (context == null)
             return null;
-        return context.attacker ?? context.attacker_view.UnsafeUnitForReadOnlyRules;
+        if (context.attacker == null) context.attacker = context.attacker_view.DuplicateForPreview();
+        return context.attacker;
     }
 
     private static BattleUnitState ResolveContextTarget(BattleAttackCheckPolicyContext context)
     {
         if (context == null)
             return null;
-        return context.target ?? context.target_view.UnsafeUnitForReadOnlyRules;
+        if (context.target == null)
+            context.target = context.target_view.UnitId == context.attacker_view.UnitId
+                ? ResolveContextAttacker(context) : context.target_view.DuplicateForPreview();
+        return context.target;
     }
 }

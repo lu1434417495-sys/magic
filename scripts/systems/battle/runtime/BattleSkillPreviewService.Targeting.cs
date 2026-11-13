@@ -29,19 +29,12 @@ internal sealed partial class BattleSkillPreviewService
         preview.ClearDamagePreview();
         preview.hit_preview = null;
 
-        BattleUnitState sourceUnit = Runtime?.GetStateForReadOnlyRules()?.GetAliveUnit(activeUnit.UnitId);
-        BattleUnitState primaryTarget = ResolveSingleCommandTarget(command);
-        BattleSequentialLineHitPlan plan = BattleSequentialLineHitRules.BuildPlan(
-            Runtime?.GetStateForReadOnlyRules(),
-            Runtime?.GetGridService(),
-            sourceUnit,
-            primaryTarget,
-            skillDefinition
-        );
+        BattleSequentialLineHitPreviewPlan plan = Runtime.BuildSequentialLineHitPlan(
+            activeUnit.UnitId, ResolveSingleCommandTargetId(command), skillDefinition);
         foreach (Vector2I coord in plan.PathCoords)
             preview.AddTargetCoord(coord);
-        foreach (BattleUnitState target in plan.Targets)
-            preview.AddTargetUnitId(target.unit_id);
+        foreach (BattleUnitReadView target in plan.Targets)
+            preview.AddTargetUnitId(target.UnitId);
         if (!plan.Allowed)
         {
             preview.AddLogLine(plan.Message);
@@ -61,15 +54,14 @@ internal sealed partial class BattleSkillPreviewService
         int continuationRange = profile.GetContinuationRange(skillLevel);
         CombatSkillResourceCosts costs =
             skillDefinition.CombatProfile.GetEffectiveResourceCostValues(skillLevel);
-        BattleAttackCheckPolicyService attackPolicy = Runtime?.GetAttackCheckPolicyService();
-        BattleLayeredBarrierService layeredBarrierService = Runtime?.GetLayeredBarrierService();
+        IBattleSkillBarrierPreviewQuery layeredBarrierService = Runtime?.GetBarrierPreviewQuery();
         BattleBarrierPreviewSession barrierSession =
             layeredBarrierService?.BeginSkillBarrierPreviewSession();
         var stages = new List<AttackPreviewStage>();
         int reachBasisPoints = 10000;
         for (int targetIndex = 0; targetIndex < plan.Targets.Count; targetIndex++)
         {
-            BattleUnitReadView targetView = new(plan.Targets[targetIndex]);
+            BattleUnitReadView targetView = plan.Targets[targetIndex];
             BattleBarrierInteractionResult barrierResult =
                 layeredBarrierService?.PreviewSkillBarrierInteractionResult(
                     activeUnit,
@@ -83,7 +75,6 @@ internal sealed partial class BattleSkillPreviewService
                 barrierResult.Blocked
                     ? BuildBlockedSequentialLineHitPreview(barrierResult.PreviewText)
                     : BuildSequentialLineHitAttackPreview(
-                        attackPolicy,
                         activeUnit,
                         targetView,
                         skillDefinition,
@@ -121,7 +112,7 @@ internal sealed partial class BattleSkillPreviewService
         };
 
         var potentialEffects = new List<CombatEffectDefinition>();
-        foreach (BattleUnitState _ in plan.Targets)
+        foreach (BattleUnitReadView _ in plan.Targets)
             potentialEffects.AddRange(baseEffects);
         preview.SetDamagePreview(
             BattleDamagePreviewRangeService.BuildSkillDamagePreview(
@@ -145,7 +136,6 @@ internal sealed partial class BattleSkillPreviewService
     }
 
     private AttackPreviewData BuildSequentialLineHitAttackPreview(
-        BattleAttackCheckPolicyService attackPolicy,
         BattleUnitReadView activeUnit,
         BattleUnitReadView targetUnit,
         SkillDefinition skillDefinition,
@@ -153,20 +143,10 @@ internal sealed partial class BattleSkillPreviewService
         IReadOnlyList<CombatEffectDefinition> effectDefinitions
     )
     {
-        if (attackPolicy == null || !activeUnit.IsValid || !targetUnit.IsValid)
+        if (!activeUnit.IsValid || !targetUnit.IsValid)
             return new AttackPreviewData();
-        BattleAttackCheckPolicyContext context =
-            attackPolicy.BuildSkillDefinitionAttackContext(
-                Runtime?.GetStateForReadOnlyRules(),
-                activeUnit,
-                targetUnit,
-                skillDefinition,
-                new StringName("sequential_line_hit_preview"),
-                new StringName("hud_preview"),
-                false,
-                effectDefinitions
-            );
-        return attackPolicy.BuildAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(context), flatAttackBonus, 0);
+        return Runtime?.BuildAttackPreview(activeUnit, targetUnit, skillDefinition,
+            "sequential_line_hit_preview", false, effectDefinitions, flatAttackBonus, actorScope: _activePreviewScope);
     }
 
     private static AttackPreviewStage BuildSequentialLineHitStage(
@@ -226,22 +206,14 @@ internal sealed partial class BattleSkillPreviewService
         preview.ClearDamagePreview();
         preview.hit_preview = null;
 
-        BattleUnitState sourceUnit = Runtime?.GetStateForReadOnlyRules()?.GetAliveUnit(activeUnit.UnitId);
-        BattleUnitState primaryTarget = ResolveSingleCommandTarget(command);
-        BattleLineThroughAttackPlan plan = BattleLineThroughAttackRules.BuildPlan(
-            Runtime?.GetStateForReadOnlyRules(),
-            Runtime?.GetGridService(),
-            sourceUnit,
-            primaryTarget,
-            skillDefinition,
-            Runtime?.IsMovementBlocked(sourceUnit) == true
-        );
+        BattleLineThroughAttackPreviewPlan plan = Runtime.BuildLineThroughAttackPlan(
+            activeUnit.UnitId, ResolveSingleCommandTargetId(command), skillDefinition);
         foreach (Vector2I coord in plan.AnchorPath)
             preview.AddTargetCoord(coord);
-        foreach (BattleUnitState target in plan.IntermediateTargets)
-            preview.AddTargetUnitId(target.unit_id);
-        if (plan.PrimaryTarget != null)
-            preview.AddTargetUnitId(plan.PrimaryTarget.unit_id);
+        foreach (BattleUnitReadView target in plan.IntermediateTargets)
+            preview.AddTargetUnitId(target.UnitId);
+        if (plan.PrimaryTarget.IsValid)
+            preview.AddTargetUnitId(plan.PrimaryTarget.UnitId);
         if (!plan.Allowed)
         {
             preview.AddLogLine(plan.Message);
@@ -262,15 +234,13 @@ internal sealed partial class BattleSkillPreviewService
             skillDefinition.CombatProfile.GetEffectiveResourceCostValues(skillLevel);
         var stages = new List<AttackPreviewStage>();
         var hitRates = new List<int>();
-        BattleAttackCheckPolicyService attackPolicy =
-            Runtime?.GetAttackCheckPolicyService();
-        BattleLayeredBarrierService layeredBarrierService =
-            Runtime?.GetLayeredBarrierService();
+        IBattleSkillBarrierPreviewQuery layeredBarrierService =
+            Runtime?.GetBarrierPreviewQuery();
         BattleBarrierPreviewSession barrierSession =
             layeredBarrierService?.BeginSkillBarrierPreviewSession();
-        foreach (BattleUnitState target in plan.IntermediateTargets)
+        foreach (BattleUnitReadView target in plan.IntermediateTargets)
         {
-            BattleUnitReadView targetView = new(target);
+            BattleUnitReadView targetView = target;
             IReadOnlyList<CombatEffectDefinition> targetEffects =
                 BuildLineThroughAttackEffects(
                     baseEffects,
@@ -289,7 +259,6 @@ internal sealed partial class BattleSkillPreviewService
                 barrierResult.Blocked
                     ? BuildBlockedLineThroughAttackPreview(barrierResult.PreviewText)
                     : BuildLineThroughAttackHitPreview(
-                        attackPolicy,
                         activeUnit,
                         targetView,
                         skillDefinition,
@@ -311,7 +280,7 @@ internal sealed partial class BattleSkillPreviewService
         double[] stateProbabilities = BuildCappedSuccessProbabilities(hitRates, successCap);
         double weightedPrimaryHitRate = 0.0;
         int weightedPrimaryBaseHitRate = 0;
-        BattleUnitReadView primaryTargetView = new(plan.PrimaryTarget);
+        BattleUnitReadView primaryTargetView = plan.PrimaryTarget;
         IReadOnlyList<CombatEffectDefinition> maximumPrimaryEffects =
             BuildLineThroughAttackEffects(
                 baseEffects,
@@ -348,7 +317,6 @@ internal sealed partial class BattleSkillPreviewService
                         primaryBarrierResult.PreviewText
                     )
                     : BuildLineThroughAttackHitPreview(
-                        attackPolicy,
                         activeUnit,
                         primaryTargetView,
                         skillDefinition,
@@ -389,7 +357,7 @@ internal sealed partial class BattleSkillPreviewService
         };
 
         var potentialEffects = new List<CombatEffectDefinition>();
-        foreach (BattleUnitState _ in plan.IntermediateTargets)
+        foreach (BattleUnitReadView _ in plan.IntermediateTargets)
         {
             potentialEffects.AddRange(
                 BuildLineThroughAttackEffects(
@@ -454,7 +422,6 @@ internal sealed partial class BattleSkillPreviewService
     }
 
     private AttackPreviewData BuildLineThroughAttackHitPreview(
-        BattleAttackCheckPolicyService attackPolicy,
         BattleUnitReadView activeUnit,
         BattleUnitReadView targetUnit,
         SkillDefinition skillDefinition,
@@ -462,20 +429,10 @@ internal sealed partial class BattleSkillPreviewService
         IReadOnlyList<CombatEffectDefinition> effectDefinitions
     )
     {
-        if (attackPolicy == null || !activeUnit.IsValid || !targetUnit.IsValid)
+        if (!activeUnit.IsValid || !targetUnit.IsValid)
             return new AttackPreviewData();
-        BattleAttackCheckPolicyContext context =
-            attackPolicy.BuildSkillDefinitionAttackContext(
-                Runtime?.GetStateForReadOnlyRules(),
-                activeUnit,
-                targetUnit,
-                skillDefinition,
-                new StringName("line_through_attack_preview"),
-                new StringName("hud_preview"),
-                false,
-                effectDefinitions
-            );
-        return attackPolicy.BuildAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(context), flatAttackBonus, 0);
+        return Runtime?.BuildAttackPreview(activeUnit, targetUnit, skillDefinition,
+            "line_through_attack_preview", false, effectDefinitions, flatAttackBonus, actorScope: _activePreviewScope);
     }
 
     private static AttackPreviewData BuildBlockedLineThroughAttackPreview(string reason)
@@ -517,12 +474,12 @@ internal sealed partial class BattleSkillPreviewService
         return probabilities;
     }
 
-    private BattleUnitState ResolveSingleCommandTarget(BattleCommand command)
+    private static StringName ResolveSingleCommandTargetId(BattleCommand command)
     {
         StringName targetUnitId = command?.target_unit_id ?? new StringName("");
         if (targetUnitId == "" && command?.TargetUnitIdsTyped?.Count == 1)
             targetUnitId = command.TargetUnitIdsTyped[0];
-        return Runtime?.GetStateForReadOnlyRules()?.GetAliveUnit(targetUnitId);
+        return targetUnitId;
     }
 
     internal bool TryPreviewDirectionalPiercingSkill(
@@ -560,19 +517,13 @@ internal sealed partial class BattleSkillPreviewService
             );
             return true;
         }
-        BattleUnitState sourceUnit = Runtime?.GetStateForReadOnlyRules()?.GetAliveUnit(activeUnit.UnitId);
-        BattleDirectionalPiercingPlan plan = BattleDirectionalPiercingRules.BuildPlan(
-            Runtime?.GetStateForReadOnlyRules(),
-            Runtime?.GetGridService(),
-            sourceUnit,
-            skillDefinition,
-            validation.TargetCoords[0],
-            BattleRangeService.GetEffectiveSkillRange(activeUnit, skillDefinition)
-        );
+        BattleDirectionalPiercingPreviewPlan plan = Runtime.BuildDirectionalPiercingPlan(
+            activeUnit.UnitId, skillDefinition, validation.TargetCoords[0],
+            BattleRangeService.GetEffectiveSkillRange(activeUnit, skillDefinition));
         foreach (Vector2I pathCoord in plan.PathCoords)
             preview.AddTargetCoord(pathCoord);
-        foreach (BattleUnitState targetUnit in plan.Targets)
-            preview.AddTargetUnitId(targetUnit.unit_id);
+        foreach (BattleUnitReadView targetUnit in plan.Targets)
+            preview.AddTargetUnitId(targetUnit.UnitId);
         if (!plan.Allowed)
         {
             preview.AddLogLine(plan.Message);
@@ -581,7 +532,7 @@ internal sealed partial class BattleSkillPreviewService
 
         var firstTarget = new List<BattleUnitReadView>
         {
-            new(plan.Targets[0]),
+            plan.Targets[0],
         };
         preview.hit_preview = _build_unit_skill_hit_preview(
             activeUnit,
@@ -677,12 +628,10 @@ internal sealed partial class BattleSkillPreviewService
             castVariantDefinition,
             active_unit
         );
-        BattleRepeatAttackResolver repeatAttackResolver = Runtime?.GetRepeatAttackResolver();
         CombatEffectDefinition repeatAttackEffect =
-            repeatAttackResolver?.get_repeat_attack_effect_def(effectDefinitions);
-        BattleAttackCheckPolicyService attackPolicy = Runtime?.GetAttackCheckPolicyService();
-        BattleSkillResolutionRules skillResolutionRules = Runtime?.GetSkillResolutionRules();
-        if (attackPolicy == null || skillResolutionRules == null)
+            Runtime?.FindRepeatAttackEffect(effectDefinitions);
+        IBattleSkillResolutionPreviewQuery skillResolutionRules = Runtime?.GetSkillResolutionQuery();
+        if (skillResolutionRules == null)
         {
             return null;
         }
@@ -699,17 +648,9 @@ internal sealed partial class BattleSkillPreviewService
             {
                 return null;
             }
-            BattleAttackCheckPolicyContext attackContext = attackPolicy.BuildSkillDefinitionAttackContext(
-                battleStateOverride ?? Runtime?.GetStateForReadOnlyRules(),
-                active_unit,
-                targetUnit,
-                skillDefinition,
-                new StringName("skill_attack_preview"),
-                new StringName("hud_preview"),
-                skillResolutionRules.IsForceHitNoCritSkill(skillDefinition, active_unit),
-                effectDefinitions
-            );
-            return attackPolicy.BuildAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(attackContext));
+            return Runtime?.BuildAttackPreview(active_unit, targetUnit, skillDefinition,
+                "skill_attack_preview", skillResolutionRules.IsForceHitNoCritSkill(skillDefinition, active_unit),
+                effectDefinitions, detachedState: battleStateOverride, actorScope: _activePreviewScope);
         }
         List<BattleRepeatAttackStageSpec> stageSpecs =
             BattleRepeatAttackResolver.BuildStageSpecsFromRepeatAttackEffect(
@@ -719,16 +660,7 @@ internal sealed partial class BattleSkillPreviewService
             -1,
             true
         );
-        BattleAttackCheckPolicyContext repeatContext = attackPolicy.BuildRepeatAttackStageContext(
-            battleStateOverride ?? Runtime?.GetStateForReadOnlyRules(),
-            active_unit,
-            targetUnit,
-            skillDefinition,
-            default,
-            new StringName("repeat_attack_preview"),
-            new StringName("hud_preview")
-        );
-        return attackPolicy.BuildRepeatAttackPreview(BattleAttackCheckPolicyService.AsPrimaryCommandPreview(repeatContext), stageSpecs);
+        return Runtime?.BuildRepeatAttackPreview(active_unit, targetUnit, skillDefinition, stageSpecs, battleStateOverride, _activePreviewScope);
     }
 
     internal void _append_damage_preview_line(BattlePreview preview)
@@ -751,8 +683,8 @@ internal sealed partial class BattleSkillPreviewService
         BattleUnitReadView active_unit
     )
     {
-        return Runtime?.GetSkillResolutionRules() != null
-            ? Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
+        return Runtime?.GetSkillResolutionQuery() != null
+            ? Runtime.GetSkillResolutionQuery().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 active_unit
@@ -772,7 +704,7 @@ internal sealed partial class BattleSkillPreviewService
         return units;
     }
 
-    private BattleState RtState() => Runtime?.GetStateForReadOnlyRules();
+    private BattleStateReadView RtState() => Runtime?.GetStateView() ?? default;
 
     private IReadOnlyList<BattleUnitState> CollectUnitsInCoords(IReadOnlyList<Vector2I> coords)
     {
@@ -780,7 +712,7 @@ internal sealed partial class BattleSkillPreviewService
         var seen = new HashSet<StringName>();
         foreach (Vector2I coord in coords ?? Array.Empty<Vector2I>())
         {
-            BattleUnitState unit = Runtime?.GetGridService()?.GetUnitAtCoord(RtState(), coord);
+            BattleUnitState unit = (Runtime?.GetUnitAtCoord(coord) ?? default).DuplicateForPreview();
             if (unit != null && unit.IsAlive() && seen.Add(unit.unit_id)) units.Add(unit);
         }
         return units;
@@ -816,7 +748,7 @@ internal sealed partial class BattleSkillPreviewService
                 castVariantDefinition
             )
             ?? Array.Empty<Vector2I>();
-        BattleGroundEffectBarrierClipResult clipResult = Runtime?.GetLayeredBarrierService()
+        BattleGroundEffectBarrierClipResult clipResult = Runtime?.GetBarrierPreviewQuery()
             ?.PreviewGroundEffectBarrierClipResult(
                 activeUnit,
                 skillDefinition,

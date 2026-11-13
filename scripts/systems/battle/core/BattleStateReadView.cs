@@ -14,7 +14,7 @@ internal readonly struct BattleStateReadView
     internal StringName BattleId => _state?.battle_id ?? "";
     internal Vector2I MapSize => _state?.map_size ?? Vector2I.Zero;
     internal StringName ActiveUnitId => _state?.active_unit_id ?? "";
-    internal BattleBonusStepOpportunity BonusStep => _state?.BonusStep;
+    internal BattleBonusStepOpportunity BonusStep => _state?.BonusStep?.Copy();
     internal bool BonusStepEndsActivation => _state?.BonusStepEndsActivation ?? false;
     internal BattlePhaseKind PhaseKind => _state?.PhaseKind ?? BattlePhaseKind.Unknown;
     internal BattleModalStateKind ModalStateKind =>
@@ -38,6 +38,9 @@ internal readonly struct BattleStateReadView
         new(_state?.GetAliveUnit(unitId));
 
     internal BattleUnitReadView GetActiveUnit() => GetAliveUnit(ActiveUnitId);
+
+    internal BattleUnitReadView GetUnitAtCoord(BattleGridService grid, Vector2I coord) =>
+        new(grid?.GetUnitAtCoord(_state, coord));
 
     internal BattleCellReadView GetCell(Vector2I coord) =>
         new(_state?.GetCell(coord));
@@ -70,7 +73,7 @@ internal readonly struct BattleStateReadView
     }
 }
 
-internal readonly struct BattleUnitReadView
+internal readonly partial struct BattleUnitReadView
 {
     private readonly BattleUnitState _unit;
 
@@ -84,7 +87,11 @@ internal readonly struct BattleUnitReadView
     public static implicit operator BattleUnitReadView(BattleUnitState unit) => new(unit);
 
     internal bool IsValid => _unit != null;
-    internal BattleUnitState UnsafeUnitForReadOnlyRules => _unit;
+    // A mutable rule input must be explicitly detached; no caller can recover the borrowed owner.
+    internal BattleUnitState DuplicateForPreview() => _unit?.DuplicateForPreview();
+    internal BattleUnitControlMode ControlModeKind => _unit?.ControlModeKind ?? BattleUnitControlMode.Unknown;
+    internal SkillProgressionEligibility CurrentSkillProgressionEligibility =>
+        _unit?.CurrentSkillProgressionEligibility ?? default;
     internal StringName UnitId => _unit?.unit_id ?? "";
     internal int CharacterLevel => _unit?.CharacterLevel ?? 0;
     internal double? ChallengeRating => _unit?.ChallengeRating;

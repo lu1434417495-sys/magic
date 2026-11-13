@@ -38,7 +38,7 @@ internal static class BattleCognitionRules
         BattleUnitReadView unit
     ) =>
         unit.IsValid
-            ? ResolveEffective(unit.UnsafeUnitForReadOnlyRules)
+            ? unit.EffectiveCognitionKind
             : BattleCognitionKind.Unknown;
 
     internal static bool MeetsMinimum(

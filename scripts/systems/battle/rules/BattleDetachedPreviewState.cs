@@ -56,6 +56,7 @@ internal sealed class BattleDetachedPreviewState
             detached.active_unit_id = sourceState.active_unit_id;
             detached.modal_state = sourceState.modal_state;
             detached.ReplaceEnvironmentSnapshot(sourceState.GetEnvironmentSnapshot());
+            detached.SetPartyBackpackView(sourceState.party_backpack_view);
 
             var cells = new List<BattleCellState>();
             foreach (BattleState.BattleCellEntry entry in sourceState.GetCellEntriesTyped())

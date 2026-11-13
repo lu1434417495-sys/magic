@@ -144,12 +144,7 @@ internal static class BattleSkillLineOfSightRules
         Vector2I to
     ) =>
         grid.CanCrossEdgeBetween(state, from, to)
-        && grid.CanFitFootprintIgnoringOccupants(
-            state,
-            to,
-            Vector2I.One,
-            source.UnsafeUnitForReadOnlyRules
-        );
+        && source.CanFitFootprintIgnoringOccupants(state, grid, to, Vector2I.One);
 
     private static List<Vector2I> SortCoords(IReadOnlyList<Vector2I> coords)
     {

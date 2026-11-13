@@ -44,7 +44,7 @@ internal static class BattleChainDamagePreparationRules
             candidate =>
                 BattleSkillTargetPlanRules._is_unit_valid_for_effect(
                     sourceUnit,
-                    candidate.UnsafeUnitForReadOnlyRules,
+                    candidate,
                     targetFilter
                 )
         );

@@ -180,12 +180,7 @@ internal static class BattleAirbornePullRules
             () => BlocksEnemyForcedMove(sourceUnit, targetUnit),
             coord => gridService.CanPlaceUnit(state, targetUnit, coord, ignore_height: true),
             (fromCoord, toCoord) =>
-                BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(
-                    state,
-                    gridService,
-                    targetUnit.UnsafeUnitForReadOnlyRules,
-                    fromCoord,
-                    toCoord
+                targetUnit.HasBoundaryBarrier(state, gridService, fromCoord, toCoord
                 )
         );
     }
@@ -430,7 +425,7 @@ internal static class BattleAirbornePullRules
         {
             return false;
         }
-        if (BattleEquipmentDefenseRules.ForcedMoveImmune(targetUnit.UnsafeUnitForReadOnlyRules)) return true;
+        if (targetUnit.EquipmentForcedMoveImmune()) return true;
         foreach (BattleStatusReadView status in targetUnit.StatusEffects())
         {
             if (status.IsValid && status.Stacks > 0 && status.ForcedMoveImmune)

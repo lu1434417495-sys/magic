@@ -330,14 +330,14 @@ internal sealed class BattleRuntimeServices : IDisposable
 
     internal void SetupRuntimeSidecars(
         BattleRuntimeModule runtime,
-        IBattleContingencyRuntimePort contingencyRuntimePort
+        IBattleContingencyRuntimePort contingencyRuntimePort,
+        IBattleGroundEffectRuntimePort groundEffectRuntimePort
     )
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        // 就地绑定 bridge（经 IsBoundTo 幂等）：本方法可能早于 _moduleBorrowers.Setup 跑到，
-        // 不保证的话地面效果服务族会拿到未绑定的端口而静默 no-op。
-        runtime._moduleBorrowers.GroundEffectBridge.Setup(runtime);
-        GroundEffects.Setup(runtime._moduleBorrowers.GroundEffectBridge);
+        ArgumentNullException.ThrowIfNull(runtime);
+        ArgumentNullException.ThrowIfNull(groundEffectRuntimePort);
+        GroundEffects.Setup(groundEffectRuntimePort);
         SpecialSkills.Setup(runtime);
         Movement.Setup(runtime);
         Movement.VoluntaryStepPaymentSink = runtime.OnVoluntaryTerrainStepPaid;

@@ -22,13 +22,15 @@
 | 地面屏障裁剪事实 | `core/BattleGroundEffectBarrierClipContext.cs` | 执行、预览、裁剪规则 |
 | 连锁准备结果 | `core/BattlePreparedChainDamage.cs` | 执行、预览 |
 
-预览端口的 `GetStateForReadOnlyRules()` 仍借出当前 `BattleState`，供尚未采用 `BattleStateReadView` 的现有规则读取。该能力不得用于提交状态；需要模拟变化的预览继续使用 detached working set。预览不消费正式 RNG、资源、状态次数或装备 usage。同步伤害与装备反应的嵌套调用顺序没有改为异步事件。
+预览端口只提供 `BattleStateReadView` 和按用途划分的规则查询，不返回真实 `BattleState`。单位 read view 不提供恢复可写 owner 的入口；需要可写输入的数值探针显式取得 detached 单位或 working set。精密射击等连续预览消耗由同一个 `BattleDetachedUnitPreviewScope` 维护，嵌套调用结束后恢复父作用域，避免同一预览内多副本破坏消耗顺序。预览不消费正式 RNG、资源、状态次数或装备 usage。同步伤害与装备反应的嵌套调用顺序没有改为异步事件。
 
 执行期伤害日志直接调用 `BattleReportFormatter`，不通过预览服务转发。技能、目标、状态的投影字段及伤害范围文案保持现有合同。
 
 ## 模块绑定与查询
 
 `BattleRuntimeModule.BindRuntimeSidecars()` 集中绑定模块级服务，在构造完成、`FinishSetup` 和显式更换 damage resolver 时调用。构造后的模块即拥有可用服务图；内容索引由同一模块持有，内容同步更新索引并重建 AI 决策借用。
+
+组合根先统一绑定 borrower ports，再向 ground、charge、timeline 与 skill-preview 消费者注入已就绪依赖。消费者不访问或自行绑定根的 borrower set；释放继续按依赖的逆序进行。
 
 普通查询与命令入口调用 `AssertRuntimeAvailable()`，只检查模块生命周期和是否完成组合，不重新调用整组 `Setup`。`RuntimeSidecarBindingGeneration` 用于观察显式重新组合；反复移动查询不会增加该值。
 

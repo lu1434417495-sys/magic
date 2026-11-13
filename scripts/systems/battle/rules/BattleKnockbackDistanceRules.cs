@@ -20,8 +20,8 @@ internal static class BattleKnockbackDistanceRules
         BattleUnitReadView targetUnit,
         BattleForcedMoveMode mode,
         int authoredDistance
-    ) => BattleTargetTeamRules.IsUnitValidForFilter(sourceUnit.UnsafeUnitForReadOnlyRules, targetUnit.UnsafeUnitForReadOnlyRules, "enemy")
-        && BattleEquipmentDefenseRules.ForcedMoveImmune(targetUnit.UnsafeUnitForReadOnlyRules, mode == BattleForcedMoveMode.Knockback)
+    ) => BattleTargetTeamRules.IsUnitValidForFilter(sourceUnit, targetUnit, "enemy")
+        && targetUnit.EquipmentForcedMoveImmune(mode == BattleForcedMoveMode.Knockback)
         ? 0 : BattleForcedMoveResistanceRules.ResolveDistance(
         targetUnit,
         mode,

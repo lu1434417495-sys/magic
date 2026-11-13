@@ -48,10 +48,10 @@ internal sealed class BattleEquipmentSpellCast
 
     internal BattleEquipmentSpellCast Clone() => new()
     {
-        TemporarySkillObservations = TemporarySkillObservations,
+        TemporarySkillObservations = new List<BattleTemporarySkillObservationFact>(TemporarySkillObservations).AsReadOnly(),
         CanProvideTemporaryObservation = CanProvideTemporaryObservation, ObservationSkillLevel = ObservationSkillLevel,
         SkillId = SkillId, IsSpell = IsSpell, IsEquipmentTriggered = IsEquipmentTriggered, IsDirectSpell = IsDirectSpell,
-        Tags = new(Tags), DirectTags = new(DirectTags), HostilePrimaryEffects = HostilePrimaryEffects, Sources = Sources, ReadySources = new(ReadySources),
+        Tags = new(Tags), DirectTags = new(DirectTags), HostilePrimaryEffects = new List<CombatEffectDefinition>(HostilePrimaryEffects).AsReadOnly(), Sources = new List<BattleEquipmentSpellSource>(Sources).AsReadOnly(), ReadySources = new(ReadySources),
         DamagedEnemies = new(DamagedEnemies), BonusTargets = new(BonusTargets),
         OptionalModifierId = OptionalModifierId, PaidMp = PaidMp, FrozenWillpowerModifier = FrozenWillpowerModifier,
         PreparedModifierId = PreparedModifierId, PreparedBaseMpCost = PreparedBaseMpCost,

@@ -211,7 +211,7 @@ internal static class BattleCombatEffectTargetRules
             selected.Sort((left, right) =>
             {
                 int fearOrder = effectDefinition.TargetOrderKind == CombatEffectTargetOrder.FrightenedThenLowestHpPercentThenUnitId
-                    ? right.UnsafeUnitForReadOnlyRules.HasStatusEffect("frightened").CompareTo(left.UnsafeUnitForReadOnlyRules.HasStatusEffect("frightened")) : 0;
+                    ? right.HasStatusEffect("frightened").CompareTo(left.HasStatusEffect("frightened")) : 0;
                 return fearOrder != 0 ? fearOrder : CompareTargets(left, right);
             });
             if (selected.Count > effectDefinition.MaxAffectedTargets)
@@ -244,9 +244,17 @@ internal static class BattleCombatEffectTargetRules
             );
     }
 
+    private static int CompareHpRatios(BattleUnitReadView left, BattleUnitReadView right)
+    {
+        int leftMax = Math.Max(left.GetAttributeValue(HpMaxAttributeId), 1);
+        int rightMax = Math.Max(right.GetAttributeValue(HpMaxAttributeId), 1);
+        return ((long)Math.Max(left.IsValid ? left.CurrentHp : leftMax, 0) * rightMax)
+            .CompareTo((long)Math.Max(right.IsValid ? right.CurrentHp : rightMax, 0) * leftMax);
+    }
+
     private static int CompareTargets(BattleUnitReadView left, BattleUnitReadView right)
     {
-        int hpPercentOrder = CompareHpRatios(left.UnsafeUnitForReadOnlyRules, right.UnsafeUnitForReadOnlyRules);
+        int hpPercentOrder = CompareHpRatios(left, right);
         return hpPercentOrder != 0
             ? hpPercentOrder
             : string.Compare(

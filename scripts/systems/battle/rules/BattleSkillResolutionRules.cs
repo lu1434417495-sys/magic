@@ -1121,8 +1121,15 @@ public sealed class BattleSkillResolutionRules : IDisposable
         return ApplySpatialFormUpgrades(effectDefinitions, activeUnit);
     }
 
-    private static List<CombatEffectDefinition> ApplySpatialFormUpgrades(List<CombatEffectDefinition> effects, BattleUnitReadView unit) =>
-        ApplySpatialFormUpgrades(effects, unit.UnsafeUnitForReadOnlyRules);
+    private static List<CombatEffectDefinition> ApplySpatialFormUpgrades(List<CombatEffectDefinition> effects, BattleUnitReadView unit)
+    {
+        if (!unit.IsValid) return effects;
+        for (int i = 0; i < effects.Count; i++)
+            if (effects[i].SpatialFormUpgrade is SpatialFormUpgradeDefinition upgrade
+                && unit.HasActiveSpatialFormGroup(upgrade.GroupId))
+                effects[i] = effects[i].WithSpatialFormUpgrade();
+        return effects;
+    }
 
     private static List<CombatEffectDefinition> ApplySpatialFormUpgrades(List<CombatEffectDefinition> effects, BattleUnitState unit)
     {

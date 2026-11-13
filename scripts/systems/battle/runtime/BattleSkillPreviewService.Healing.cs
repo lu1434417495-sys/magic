@@ -9,9 +9,10 @@ internal sealed partial class BattleSkillPreviewService
         SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects, IReadOnlyList<StringName> targetIds)
     {
         var state = RtState();
-        var source = sourceView.UnsafeUnitForReadOnlyRules;
-        if (state == null || source == null) return;
-        var candidates = targetIds.Select(state.GetUnit).Where(t => t != null).ToArray();
+        var copies = new BattlePreviewUnitCopies(state);
+        var source = copies.Get(sourceView);
+        if (!state.IsValid || source == null) return;
+        var candidates = targetIds.Select(copies.GetUnit).Where(t => t != null).ToArray();
         var plan = BattleSkillTargetPlanRules.BuildUnitEffectTargetPlan(source, skill, effects, candidates);
         var cast = Runtime.CaptureHealingPreviewCast(source, skill, command);
         var entries = new List<BattleHealingPreviewEntry>();
@@ -56,7 +57,9 @@ internal sealed partial class BattleSkillPreviewService
                 }
                 else if (effect.HealFatalDeadOnly)
                 {
-                    revives = BattleRevivalRules.CanRevive(state, target);
+                    // Revival eligibility includes canonical roster identity; detached healing
+                    // inputs cannot satisfy that check against the live battle state.
+                    revives = Runtime.CanRevive(state.GetUnit(target.unit_id));
                     minimum = maximum = revives ? 1 : 0;
                     preview.AddLogLine(revives ? $"{target.display_name}：复起至 1 HP，本次 AP/移动为 0，正常等待下次行动。" : $"{target.display_name}：无法复起。");
                 }

@@ -39,7 +39,7 @@ internal sealed class BattleCommandPreviewService
             preview.AddLogLine("装备近战附伤选项只适用于近战攻击技能。");
             return preview;
         }
-        if (Runtime.GetBattleState().ModalStateKind != BattleModalStateKind.None)
+        if (Runtime.GetStateView().ModalStateKind != BattleModalStateKind.None)
         {
             preview.AddLogLine(_get_battle_interaction_block_message());
             return preview;
@@ -47,19 +47,18 @@ internal sealed class BattleCommandPreviewService
         BattleUnitReadView activeUnit = ResolvePreviewActiveUnit(command);
         if (!activeUnit.IsValid || !activeUnit.IsAlive)
             return preview;
-        BattleState state = Runtime.GetBattleState();
+        BattleStateReadView state = Runtime.GetStateView();
         if (state.PhaseKind == BattlePhaseKind.ChoosingBonusStep
             || command.CommandKind is BattleCommandKind.BonusStep or BattleCommandKind.SkipBonusStep)
         {
-            if (state.active_unit_id != command.unit_id) return preview;
+            if (state.ActiveUnitId != command.unit_id) return preview;
             if (command.CommandKind == BattleCommandKind.SkipBonusStep)
                 preview.allowed = state.BonusStep != null || state.PhaseKind == BattlePhaseKind.ChoosingBonusStep;
             else if (command.CommandKind == BattleCommandKind.BonusStep)
             {
-                var plan = BattleBonusStepRules.BuildPlan(state, new BattleGridService(),
-                    activeUnit.UnsafeUnitForReadOnlyRules, command.target_coord, Runtime.IsMovementBlocked(activeUnit));
+                var plan = Runtime.BuildBonusStepPlan(activeUnit, command.target_coord);
                 preview.allowed = plan.Allowed;
-                if (plan.Allowed) preview.BonusStepPath = Runtime.PreviewBonusStepPath(activeUnit.UnsafeUnitForReadOnlyRules, plan.Path);
+                if (plan.Allowed) preview.BonusStepPath = Runtime.PreviewBonusStepPath(activeUnit, plan.Path);
                 preview.resolved_anchor_coord = plan.FinalCoord;
                 preview.SetSourceRetreatPath(plan.Path);
                 foreach (var coord in plan.Path) preview.AddTargetCoord(coord);
@@ -69,22 +68,22 @@ internal sealed class BattleCommandPreviewService
         }
         if (command.CommandKind == BattleCommandKind.PreparedMove)
         {
-            var plan = BattlePreparedMovementRules.BuildPlan(state, new BattleGridService(), activeUnit.UnsafeUnitForReadOnlyRules, command.target_coord);
+            var plan = Runtime.BuildPreparedMovementPlan(activeUnit, command.target_coord);
             preview.allowed = plan.Allowed;
             preview.resolved_anchor_coord = plan.FinalCoord;
             preview.SetSourceRetreatPath(plan.Path);
             foreach (var coord in plan.Path) preview.AddTargetCoord(coord);
-            if (plan.Allowed) preview.BonusStepPath = Runtime.PreviewBonusStepPath(activeUnit.UnsafeUnitForReadOnlyRules, plan.Path);
+            if (plan.Allowed) preview.BonusStepPath = Runtime.PreviewBonusStepPath(activeUnit, plan.Path);
             preview.AddLogLine(plan.Allowed ? "登船步不消耗AP或普通移动点，仅此次命令免借机；逐格承受地形，提交时重验。" : plan.Message);
             return preview;
         }
         if (state.PhaseKind == BattlePhaseKind.ChoosingFacing)
         {
-            preview.allowed = state.active_unit_id == command.unit_id
+            preview.allowed = state.ActiveUnitId == command.unit_id
                 && !BattleFacingRules.IsFacingLocked(activeUnit)
-                && activeUnit.UnsafeUnitForReadOnlyRules.ControlModeKind == BattleUnitControlMode.Manual
+                && activeUnit.ControlModeKind == BattleUnitControlMode.Manual
                 && (command.CommandKind == BattleCommandKind.ConfirmFacing && BattleFacingRules.IsValid(command.Facing)
-                    || command.CommandKind == BattleCommandKind.CancelFacing && activeUnit.UnsafeUnitForReadOnlyRules.GetCurrentAp() > 0);
+                    || command.CommandKind == BattleCommandKind.CancelFacing && activeUnit.CurrentAp > 0);
             return preview;
         }
 
@@ -104,11 +103,11 @@ internal sealed class BattleCommandPreviewService
             PreviewWaitCommand(activeUnit, preview);
         else if (command.CommandKind == BattleCommandKind.Search)
         {
-            preview.allowed = Runtime.GetBattleState().PhaseKind == BattlePhaseKind.UnitActing
-                && Runtime.GetBattleState().active_unit_id == activeUnit.UnitId
-                && activeUnit.UnsafeUnitForReadOnlyRules.GetCurrentAp() > 0
-                && !activeUnit.UnsafeUnitForReadOnlyRules.IsTurnCastingExhaustedTyped()
-                && !BattleStatusSemanticTable.HasSkipTurnControl(activeUnit.UnsafeUnitForReadOnlyRules);
+            preview.allowed = Runtime.GetStateView().PhaseKind == BattlePhaseKind.UnitActing
+                && Runtime.GetStateView().ActiveUnitId == activeUnit.UnitId
+                && activeUnit.CurrentAp > 0
+                && !activeUnit.TurnCastingExhausted
+                && !activeUnit.HasSkipTurnControl;
             preview.AddLogLine(preview.allowed ? "消耗1 AP，搜索6格内可观察区域。" : "当前无法搜索。");
         }
         else if (command.IsInteract())
@@ -122,14 +121,14 @@ internal sealed class BattleCommandPreviewService
 
     private bool CanPreviewCommand(BattleCommand command)
     {
-        BattleState state = Runtime?.GetBattleState();
-        return state != null && command != null && state.PhaseKind != BattlePhaseKind.BattleEnded;
+        BattleStateReadView state = Runtime?.GetStateView() ?? default;
+        return state.IsValid && command != null && state.PhaseKind != BattlePhaseKind.BattleEnded;
     }
 
     private BattleUnitReadView ResolvePreviewActiveUnit(BattleCommand command)
     {
         return command != null
-            ? Runtime.GetBattleState().AsReadView().GetUnit(command.unit_id)
+            ? Runtime.GetStateView().GetUnit(command.unit_id)
             : default;
     }
 
@@ -225,28 +224,27 @@ internal sealed class BattleCommandPreviewService
         BattlePreview preview
     )
     {
-        BattleState state = Runtime?.GetBattleState();
+        BattleStateReadView state = Runtime?.GetStateView() ?? default;
         if (
             command == null
             || entry?.EntryRef == null
             || entry.EquipmentBindingId == ""
             || entry.EquipmentGrantedActionId == ""
-            || state == null
+            || !state.IsValid
         )
         {
             return;
         }
         if (
-            !state.TryGetUnitTyped(command.unit_id, out BattleUnitState canonicalSource)
-            || canonicalSource == null
+            !state.GetUnit(command.unit_id).IsValid
         )
         {
             return;
         }
 
         BattleDetachedPreviewState detached =
-            BattleDetachedPreviewState.Create(state, canonicalSource);
-        BattleUnitState sourcePreview = detached.GetUnit(canonicalSource.unit_id);
+            Runtime.CreateDetachedReactionPreview(command.unit_id);
+        BattleUnitState sourcePreview = detached.GetUnit(command.unit_id);
         BattleUnitState targetPreview = ResolvePreviewPrimaryTarget(
             detached.State,
             command
@@ -366,8 +364,8 @@ internal sealed class BattleCommandPreviewService
 
     internal string _get_battle_interaction_block_message()
     {
-        BattleState state = Runtime?.GetBattleState();
-        if (state == null)
+        BattleStateReadView state = Runtime?.GetStateView() ?? default;
+        if (!state.IsValid)
             return "当前无法操作。";
         return state.ModalStateKind switch
         {

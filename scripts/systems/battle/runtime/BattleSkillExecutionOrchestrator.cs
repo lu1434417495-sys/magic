@@ -19,6 +19,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     private int _scopedCommandSkillLevel;
     private WeakReference<BattleRuntimeModule> _runtimeRef;
     private readonly BattleSkillPreviewService _skillPreviewService = new();
+    private BattleWeaponAttackOutcomeCommitter _weaponAttackOutcomeCommitter;
+    private BattleEquipmentDurabilityResultProjector _durabilityResultProjector;
     private readonly BattleSkillTargetValidationService _targetValidationService = new();
     private readonly BattleChainDamageService _chainDamageService = new();
     private readonly BattleRandomChainSkillService _randomChainSkillService = new();
@@ -35,16 +37,21 @@ internal sealed partial class BattleSkillExecutionOrchestrator
 
     private BattleRuntimeModule Runtime => _runtime;
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(
+        BattleRuntimeModule runtime,
+        IBattleSkillPreviewRuntimePort previewRuntimePort,
+        BattleWeaponAttackOutcomeCommitter weaponAttackOutcomeCommitter,
+        BattleEquipmentDurabilityResultProjector durabilityResultProjector
+    )
     {
+        ArgumentNullException.ThrowIfNull(runtime);
+        ArgumentNullException.ThrowIfNull(previewRuntimePort);
+        ArgumentNullException.ThrowIfNull(weaponAttackOutcomeCommitter);
+        ArgumentNullException.ThrowIfNull(durabilityResultProjector);
         _runtime = runtime;
-        // 就地绑定 bridge：Borrower.Setup 经 IsBoundTo 幂等，orchestrator 的 Setup 可能早于
-        // _moduleBorrowers.Setup 跑到，不在这里保证的话预览服务会拿到未绑定的端口而静默 no-op。
-        runtime._moduleBorrowers.SkillPreviewBridge.Setup(runtime);
-        _skillPreviewService.Setup(
-            runtime._moduleBorrowers.SkillPreviewBridge,
-            _targetValidationService
-        );
+        _weaponAttackOutcomeCommitter = weaponAttackOutcomeCommitter;
+        _durabilityResultProjector = durabilityResultProjector;
+        _skillPreviewService.Setup(previewRuntimePort, _targetValidationService);
         _targetValidationService.Setup(runtime, _get_unit_skill_level);
         _chainDamageService.Setup(runtime, this);
         _randomChainSkillService.Setup(runtime, this, _targetValidationService);
@@ -56,6 +63,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         _skillPreviewService.DisposeRuntime();
         _randomChainSkillService.DisposeRuntime();
         _targetValidationService.DisposeRuntime();
+        _weaponAttackOutcomeCommitter = null;
+        _durabilityResultProjector = null;
         _runtime = null;
     }
 
@@ -66,12 +75,13 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleAvailableSkillEntry skillEntry = null
     )
     {
-        BattleUnitState detached = active_unit.UnsafeUnitForReadOnlyRules?.DuplicateForPreview();
+        using var previewScope = new BattleDetachedUnitPreviewScope(active_unit);
+        BattleUnitState detached = previewScope.Actor;
         // This detached actor is the command's effective-level projection, never the learned-skill owner.
         if (skillEntry != null && detached != null)
         {
             detached.CurrentSkillProgressionEligibility = ResolveEntryProgressionEligibility(
-                active_unit.UnsafeUnitForReadOnlyRules, skillEntry);
+                detached, skillEntry);
             detached.SetKnownSkillLevelTyped(skillEntry.EntryRef.SkillId, skillEntry.SkillLevel);
         }
         bool hasMeleeOptions = command.equipment_discharge_pool_id != ""
@@ -118,13 +128,28 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             preview.AddLogLine("本次法术强化不可用或每日次数已用尽。");
             return;
         }
-        _skillPreviewService._preview_skill_command(detached, command, preview, skillEntry);
+        _skillPreviewService._preview_skill_command(previewScope, command, preview, skillEntry);
         // Damage projection belongs to the command scope: spell options and prepared
         // bonuses must remain frozen until every projection has finished. The generic
         // projection includes the frozen ranged main multiplier but not its post-hit
         // supplements; ApplyPreview appends those once, after this base projection.
+        IReadOnlyList<CombatEffectDefinition> effectivePreviewEffects = policy?.EffectDefinitions;
         if (preview.allowed)
         {
+            // Reprojection must use the same effective level, costs and W quote as
+            // the initial preview, while leaving the resolution policy unchanged.
+            if (skill?.CombatProfile?.Windup != null)
+            {
+                if (!BattleWindupRules.TryBuildQuote(detached, skill, command.windup_tier,
+                    out BattleWindupQuote windupQuote, out string windupBlockReason))
+                {
+                    preview.allowed = false;
+                    preview.AddLogLine(windupBlockReason);
+                    return;
+                }
+                effectivePreviewEffects = BattleWindupRules.ApplyWeaponDiceMultiplier(
+                    effectivePreviewEffects, windupQuote.WeaponDiceMultiplier);
+            }
             bool hasEquipmentDamage = hasMeleeOptions
                 || Runtime.GetEquipmentAbilityRuntimeService().CollectActiveBindings(detached)
                     .Any(active => active.Binding.DamageResonances.Count > 0
@@ -136,12 +161,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                     || Runtime.GetDamageResolver().RequiresCommandScopedPreview(detached)
                     || Runtime.GetDamageResolver().HasImmunityRecoveryPreview(Runtime._state)
                 )
-                && ProjectDefenseDamageRange(detached, command, policy?.EffectDefinitions, preview);
+                && ProjectDefenseDamageRange(detached, command, effectivePreviewEffects, preview);
             if (!defenseProjected && hasEquipmentDamage)
-                ProjectEquipmentDamageRange(detached, command, policy?.EffectDefinitions, preview);
-            ProjectHuntCaptureExpectedDamage(detached, command, skill, policy?.EffectDefinitions, preview);
-            ProjectRitualAttackPreview(detached, command, skill, policy?.EffectDefinitions, preview);
-            ProjectStealthBenefits(detached, skill, policy?.EffectDefinitions, preview,
+                ProjectEquipmentDamageRange(detached, command, effectivePreviewEffects, preview);
+            ProjectHuntCaptureExpectedDamage(detached, command, skill, effectivePreviewEffects, preview);
+            ProjectRitualAttackPreview(detached, command, skill, effectivePreviewEffects, preview);
+            ProjectStealthBenefits(detached, skill, effectivePreviewEffects, preview,
                 Runtime.IsBonusStepEligibleCommand(command));
             if (detached?.EquipmentSpellCast is { InsightTargetId: var insightTarget, InsightProfile: not null } insightCast
                 && insightTarget != "")
@@ -154,7 +179,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
         Runtime?._equipmentRangedRuntimeService?.ApplyPreview(
             detached,
-            policy?.EffectDefinitions,
+            effectivePreviewEffects,
             preview
         );
     }
@@ -166,6 +191,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattlePreview preview
     )
     {
+        if (preview.TargetUnitIdsTyped.Count == 0)
+            return;
         IReadOnlyList<CombatEffectDefinition> effects = commandEffects
             ?? Array.Empty<CombatEffectDefinition>();
         CombatEffectDefinition repeat = effects.FirstOrDefault(effect =>
@@ -1138,6 +1165,18 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             return false;
         }
 
+        // This collector keeps every effective kind, including ground terrain and precast movement.
+        if (
+            CollectUnitSkillEffectDefinitions(
+                runtime.GetSkillDefinitionTyped(command.skill_id),
+                policy.ExecutionCastVariantDefinition,
+                unit
+            ).Count > 0
+        )
+        {
+            return false;
+        }
+
         BattleSkillAccessResult accessResult = CreateSkillAvailabilityService()
             .ValidateSkillEntryAccess(
                 new BattleSkillAvailabilityQuery
@@ -1813,13 +1852,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             ?? throw new InvalidOperationException(
                 "battle runtime is not bound"
             );
-        BattleAttackDeliveryKind deliveryKind = skillDefinition?.CombatProfile?.AttackDeliveryKind
-            == BattleSpellAttackDeliveryKind.ProjectileSpell ? BattleAttackDeliveryKind.ProjectileSpell
-            : BattleAttackDeliveryRules.Resolve(
-                effectDefinitions
-                    ?? Array.Empty<CombatEffectDefinition>(),
-                sourceUnit.GetWeaponProjectionReadViewTyped()
-            );
+        BattleAttackDeliveryKind deliveryKind = BattleAttackDeliveryRules.Resolve(
+            skillDefinition,
+            effectDefinitions ?? Array.Empty<CombatEffectDefinition>(),
+            sourceUnit
+        );
         return runtime.BeginLogicalAttack(deliveryKind);
     }
 
@@ -2762,12 +2799,10 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             );
         BattleWeaponAttackOutcomeCommitter
             weaponAttackOutcomeCommitter =
-                runtime._moduleBorrowers
-                    .WeaponAttackOutcomeCommitter;
+                _weaponAttackOutcomeCommitter;
         BattleEquipmentDurabilityResultProjector
             durabilityResultProjector =
-                runtime._moduleBorrowers
-                    .EquipmentDurabilityResultProjector;
+                _durabilityResultProjector;
         bool isWeaponAttack =
             BattleAttackDeliveryRules.IncludesWeaponDamage(
                 effectDefinitions

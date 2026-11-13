@@ -16,11 +16,18 @@ internal sealed class BattleCommandPreviewBridgeService
     void IBattleCommandPreviewRuntimePort.EnsureSidecarsReady() =>
         _runtime?.AssertRuntimeAvailable();
 
-    BattleState IBattleCommandPreviewRuntimePort.GetBattleState() => _runtime?._state;
-    BattleBonusStepPathPreview IBattleCommandPreviewRuntimePort.PreviewBonusStepPath(BattleUnitState actor, IReadOnlyList<Vector2I> path)
+    BattleStateReadView IBattleCommandPreviewRuntimePort.GetStateView() => _runtime?._state?.AsReadView() ?? default;
+    BattleDetachedPreviewState IBattleCommandPreviewRuntimePort.CreateDetachedReactionPreview(StringName sourceId) =>
+        BattleDetachedPreviewState.Create(_runtime?._state, _runtime?._state?.GetUnit(sourceId));
+    BattleSourceRetreatPlan IBattleCommandPreviewRuntimePort.BuildBonusStepPlan(BattleUnitReadView actor, Vector2I target) =>
+        actor.BuildBonusStepPlan(_runtime?._state, _runtime?.GetGridService(), target,
+            _runtime?._movement_service?.IsMovementBlocked(actor) == true);
+    BattlePreparedMovementPlan IBattleCommandPreviewRuntimePort.BuildPreparedMovementPlan(BattleUnitReadView actor, Vector2I target) =>
+        actor.BuildPreparedMovementPlan(_runtime?._state, _runtime?.GetGridService(), target);
+    BattleBonusStepPathPreview IBattleCommandPreviewRuntimePort.PreviewBonusStepPath(BattleUnitReadView actor, IReadOnlyList<Vector2I> path)
     {
-        var detached = BattleDetachedPreviewState.Create(_runtime._state, actor);
-        var unit = detached.GetUnit(actor.unit_id);
+        var detached = actor.CreateDetachedAttackPreview(_runtime._state, actor);
+        var unit = detached.GetUnit(actor.UnitId);
         var saveContext = _runtime.GetDamageResolver().AttachEquipmentSaveModifierPorts(
             BattleSaveContext.Empty, detached.State, isPreview: true);
         return BattleBonusStepTerrainPreview.Project(detached.State, new BattleGridService(), unit, path, saveContext);
@@ -49,7 +56,7 @@ internal sealed class BattleCommandPreviewBridgeService
         _runtime?._movement_service?.IsMovementBlocked(activeUnit) == true;
 
     IReadOnlyList<string> IBattleCommandPreviewRuntimePort.DescribeOpportunityAttacks(BattleUnitReadView actor, IReadOnlyList<Vector2I> path) =>
-        _runtime?._movement_service?.BuildOpportunityPreviewLines(actor.UnsafeUnitForReadOnlyRules, path) ?? Array.Empty<string>();
+        _runtime?._movement_service?.BuildOpportunityPreviewLines(actor.DuplicateForPreview(), path) ?? Array.Empty<string>();
 
     BattleMovePathResult IBattleCommandPreviewRuntimePort.ResolveMovePathResult(
         BattleUnitReadView activeUnit,

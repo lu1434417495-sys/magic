@@ -20,7 +20,7 @@ internal static class BattleEquipmentStealthRules
     internal static bool RequiresObservedLanding(BattleUnitState unit, StringName skillId) => ForSkill(unit, skillId).Any(s => s.Profile.RequireObservedLanding);
     internal static int RearAttackBonus(BattleUnitReadView actor, BattleUnitReadView target) =>
         BattleFacingRules.GetAttackSide(actor, target) == BattleAttackSide.Rear
-            ? ActiveSources(actor.UnsafeUnitForReadOnlyRules).Select(s => s.Profile.RearAttackBonus).DefaultIfEmpty(0).Max() : 0;
+            ? actor.StealthRearAttackBonus : 0;
 
     internal static int ApCost(BattleUnitState unit, StringName skillId, int original) =>
         ForSkill(unit, skillId).Where(s => s.Profile.ApCostOverride >= 0)

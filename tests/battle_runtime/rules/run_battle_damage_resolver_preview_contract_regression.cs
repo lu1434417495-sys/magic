@@ -18,6 +18,7 @@ public partial class run_battle_damage_resolver_preview_contract_regression : Li
         try
         {
             TestPreviewDamageEffectUsesSharedDamageMathWithoutMutatingUnits();
+            TestSpatialReactionPreviewWithoutSkillKeepsDamageEstimate();
             TestPreviewWorkingSetReusesDetachedUnitsAcrossDamageSequence();
             TestPreviewWorkingSetCopiesAttributeSnapshotExactly();
             TestCompactScorePreviewMatchesFullPreview();
@@ -111,6 +112,43 @@ public partial class run_battle_damage_resolver_preview_contract_regression : Li
             target.equipment_view == null && !target.equipment_view_initialized,
             "Preview should not lazily initialize target equipment state."
         );
+    }
+
+    private void TestSpatialReactionPreviewWithoutSkillKeepsDamageEstimate()
+    {
+        using var resolver = new BattleDamageResolver();
+        BattleUnitState source = MakeUnit("unbound_preview_source", "player");
+        BattleUnitState target = MakeUnit("unbound_preview_target", "enemy");
+        CombatEffectDefinition effect = MakeDamageEffect("force", 7);
+
+        foreach (StringName skillId in new StringName[] { default, new StringName("") })
+        {
+            BattleDamagePreviewWorkingSet workingSet =
+                BattleDamagePreviewWorkingSet.CreateDetached(source, target);
+            DamageResolutionContext context = DamageResolutionContext
+                .ForSkill(skillId)
+                .WithBattleState(workingSet.BattleState)
+                .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
+                .WithDetachedPreviewMode();
+
+            _test.True(
+                resolver.TryResolveIncomingAttackSpatialReactionPreview(
+                    workingSet,
+                    skillId,
+                    new[] { effect },
+                    context
+                ),
+                "An attack estimate without a skill should continue without a skill-specific spatial reaction."
+            );
+            BattleDamagePreviewResult preview = resolver.PreviewDamageEffectOnWorkingSetTyped(
+                workingSet,
+                effect,
+                context
+            );
+            _test.Eq(preview.HpDamage, 7, "An unbound attack estimate should retain normal damage.");
+            _test.Eq(target.GetCurrentHp(), 30, "An unbound attack estimate must not mutate live target HP.");
+            _test.Eq(source.GetCurrentHp(), 30, "An unbound attack estimate must not mutate live source HP.");
+        }
     }
 
     private void TestPreviewWorkingSetReusesDetachedUnitsAcrossDamageSequence()

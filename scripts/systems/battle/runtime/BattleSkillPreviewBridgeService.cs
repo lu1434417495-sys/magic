@@ -8,19 +8,13 @@ using Godot;
 /// BattleRuntimeModule。与 <see cref="BattleTimelineBridgeService"/> 同一套模式。
 ///
 /// 全部成员为显式接口实现：本类不提供 hub 之外的额外能力面。
-internal sealed class BattleSkillPreviewBridgeService
+internal sealed partial class BattleSkillPreviewBridgeService
     : BattleRuntimeModuleBorrower,
-        IBattleSkillPreviewRuntimePort
+        IBattleSkillPreviewRuntimePort, IBattleSkillBarrierPreviewQuery, IBattleSkillResolutionPreviewQuery
 {
-    BattleState IBattleSkillPreviewRuntimePort.GetStateForReadOnlyRules() => _runtime?._state;
-    BattleAttackCheckPolicyService IBattleSkillPreviewRuntimePort.GetAttackCheckPolicyService() =>
-        _runtime?.GetAttackCheckPolicyService();
-
-    BattleRepeatAttackResolver IBattleSkillPreviewRuntimePort.GetRepeatAttackResolver() =>
-        _runtime?._repeat_attack_resolver;
-
-    bool IBattleSkillPreviewRuntimePort.IsMovementBlocked(BattleUnitState sourceUnit) =>
-        _runtime?._movement_service?.IsMovementBlocked(sourceUnit) == true;
+    BattleStateReadView IBattleSkillPreviewRuntimePort.GetStateView() => _runtime?._state?.AsReadView() ?? default;
+    CombatEffectDefinition IBattleSkillPreviewRuntimePort.FindRepeatAttackEffect(IEnumerable<CombatEffectDefinition> effects) =>
+        _runtime?._repeat_attack_resolver?.get_repeat_attack_effect_def(effects);
 
     string IBattleSkillPreviewRuntimePort.GetSkillCommandBlockReason(
         BattleUnitReadView unit,
@@ -48,30 +42,29 @@ internal sealed class BattleSkillPreviewBridgeService
         SkillDefinition skill,
         IReadOnlyList<CombatEffectDefinition> effects,
         bool backlashTriggered
-    ) => BattleChainDamagePreparationRules.BuildPreparedPlan(
+    ) => source.PreparedChainPreview(
         _runtime?._state,
-        source.UnsafeUnitForReadOnlyRules,
-        target.UnsafeUnitForReadOnlyRules,
+        target,
         skill,
         effects,
         backlashTriggered
     );
 
-    BattleGridService IBattleSkillPreviewRuntimePort.GetGridService() =>
-        _runtime?.GetGridService();
-
-    BattleLayeredBarrierService IBattleSkillPreviewRuntimePort.GetLayeredBarrierService() =>
-        _runtime?._layered_barrier_service;
-
-    BattleSkillResolutionRules IBattleSkillPreviewRuntimePort.GetSkillResolutionRules() =>
-        _runtime?._skill_resolution_rules;
-
-    BattleChargeResolver IBattleSkillPreviewRuntimePort.GetChargeResolver() =>
-        _runtime?._charge_resolver;
-
-    IBattleEquipmentSaveModifierQuery
-        IBattleSkillPreviewRuntimePort.GetEquipmentSaveModifierQuery() =>
-            _runtime?._equipment_ability_runtime_service?.SaveModifierQuery;
+    BattleUnitReadView IBattleSkillPreviewRuntimePort.GetUnitAtCoord(Vector2I coord) =>
+        new(_runtime?.GetGridService()?.GetUnitAtCoord(_runtime._state, coord));
+    IBattleSkillBarrierPreviewQuery IBattleSkillPreviewRuntimePort.GetBarrierPreviewQuery() =>
+        _runtime?._layered_barrier_service != null ? this : null;
+    IBattleSkillResolutionPreviewQuery IBattleSkillPreviewRuntimePort.GetSkillResolutionQuery() =>
+        _runtime?._skill_resolution_rules != null ? this : null;
+    CombatEffectDefinition IBattleSkillPreviewRuntimePort.GetChargePathStepAoeEffectDefinition(
+        CombatCastVariantDefinition variant, SkillDefinition skill, BattleUnitReadView actor) =>
+        _runtime?._charge_resolver?.GetChargePathStepAoeEffectDefinition(variant, skill, actor);
+    List<Vector2I> IBattleSkillPreviewRuntimePort.BuildChargeStepAoePreviewCoords(BattleUnitReadView actor,
+        SkillDefinition skill, Vector2I direction, int distance, CombatEffectDefinition effect, CombatCastVariantDefinition variant) =>
+        _runtime?._charge_resolver?.BuildChargeStepAoePreviewCoords(actor, skill, direction, distance, effect, variant) ?? new();
+    AttackPreviewData IBattleSkillPreviewRuntimePort.BuildChargePathStepAttackPreview(BattleUnitReadView actor,
+        SkillDefinition skill, CombatCastVariantDefinition variant, BattleGroundSkillValidationResult validation) =>
+        _runtime?._charge_resolver?.BuildChargePathStepAttackPreview(actor, skill, variant, validation);
 
     BattleEquipmentAuraActivationPreview IBattleSkillPreviewRuntimePort.CaptureEquipmentAuraActivationPreview(
         BattleUnitState source, BattleCommand command, BattleAvailableSkillEntry entry) =>
@@ -108,9 +101,6 @@ internal sealed class BattleSkillPreviewBridgeService
             context,
             limitationSink
         ) != false;
-
-    IReadOnlyDictionary<StringName, ItemDefinition> IBattleSkillPreviewRuntimePort.GetItemDefIndex() =>
-        _runtime?.GetItemDefIndexTyped();
 
     BattleSpecialProfileGateResult IBattleSkillPreviewRuntimePort.PreviewSpecialProfileSkill(
         SkillDefinition skillDefinition,
@@ -167,7 +157,6 @@ internal sealed class BattleSkillPreviewBridgeService
             ?.BuildApproachAttackPlan(sourceUnit, targetUnit, skillDefinition);
 
     BattleTargetCollectionResult IBattleSkillPreviewRuntimePort.CollectCombatProfileTargetCoords(
-        BattleState state,
         Vector2I sourceCoord,
         CombatSkillDefinition combatProfile,
         IEnumerable<Vector2I> targetCoords,
@@ -178,7 +167,7 @@ internal sealed class BattleSkillPreviewBridgeService
     {
         BattleRuntimeModule runtime = _runtime;
         return runtime?._target_collection_service?.CollectCombatProfileTargetCoords(
-            state,
+            runtime._state,
             runtime.GetGridService(),
             sourceCoord,
             combatProfile,

@@ -14,6 +14,7 @@ internal sealed partial class BattleSkillPreviewService
 
     private WeakReference<IBattleSkillPreviewRuntimePort> _runtimeRef;
     private BattleSkillTargetValidationService _targetValidationService;
+    private BattleDetachedUnitPreviewScope _activePreviewScope;
 
     private IBattleSkillPreviewRuntimePort _runtime
     {
@@ -41,43 +42,47 @@ internal sealed partial class BattleSkillPreviewService
     internal void DisposeRuntime()
     {
         _runtime = null;
+        _activePreviewScope = null;
         _targetValidationService = null;
     }
 
     internal void _preview_skill_command(
-        BattleUnitReadView active_unit,
+        BattleDetachedUnitPreviewScope previewScope,
         BattleCommand command,
         BattlePreview preview,
         BattleAvailableSkillEntry skillEntry = null
     )
     {
-        using BattleAiTraceSpan trace = new("preview:skill.orchestrator");
-        _preview_skill_command_impl(active_unit, command, preview, skillEntry);
-        if (preview.allowed)
+        var parentScope = _activePreviewScope;
+        _activePreviewScope = previewScope;
+        try
         {
-            var huntState = Runtime?.GetStateForReadOnlyRules();
-            var huntSkill = Runtime?.GetSkillDefinition(command.skill_id);
-            preview.HuntDesignation = BattleEquipmentHuntPresentation.Preview(huntState, Runtime?.GetGridService(),
-                active_unit.UnsafeUnitForReadOnlyRules, huntState?.GetUnit(command.target_unit_id), command.skill_id,
-                huntSkill == null ? 0 : Runtime.GetEffectiveSkillResourceCosts(active_unit, huntSkill, battleStateOverride: huntState).ApCost);
-            if (preview.HuntDesignation is { } hunt)
-                preview.AddLogLine($"锁定该猎物 {hunt.DurationTu} TU，消耗 {hunt.ApCost} AP；标记不揭示隐藏信息。");
-            preview.EquipmentAuraActivation = Runtime?.CaptureEquipmentAuraActivationPreview(
-                active_unit.UnsafeUnitForReadOnlyRules, command, skillEntry);
-            if (preview.EquipmentAuraActivation is { } aura)
+            using BattleAiTraceSpan trace = new("preview:skill.orchestrator");
+            BattleUnitReadView active_unit = previewScope.ReadView;
+            _preview_skill_command_impl(active_unit, command, preview, skillEntry);
+            if (preview.allowed)
             {
-                preview.AddLogLine($"领域在根命令结算后、来源仍有效时建立，持续 {aura.DurationTu} TU；以下为当前位置防护变化。");
-                foreach (var benefit in aura.Benefits)
+                preview.HuntDesignation = Runtime?.BuildHuntDesignationPreview(active_unit, command);
+                if (preview.HuntDesignation is { } hunt)
+                    preview.AddLogLine($"锁定该猎物 {hunt.DurationTu} TU，消耗 {hunt.ApCost} AP；标记不揭示隐藏信息。");
+                preview.EquipmentAuraActivation = Runtime?.CaptureEquipmentAuraActivationPreview(
+                    active_unit.DuplicateForPreview(), command, skillEntry);
+                if (preview.EquipmentAuraActivation is { } aura)
                 {
-                    if (benefit.ActivatedReduction > benefit.PreviousReduction)
-                        preview.AddLogLine($"{benefit.TargetUnitId}：{benefit.DamageTag} 主直接段 DR {benefit.PreviousReduction}→{benefit.ActivatedReduction}。");
-                    if (benefit.ActivatedDamageAt100 < benefit.PreviousDamageAt100)
-                        preview.AddLogLine($"{benefit.TargetUnitId}：100 点 {benefit.DamageTag} 主直接段预计承受 {benefit.PreviousDamageAt100}→{benefit.ActivatedDamageAt100}（含既有抗性与固定减伤）。");
-                    if (benefit.ActivatedSaveBonus > benefit.PreviousSaveBonus)
-                        preview.AddLogLine($"{benefit.TargetUnitId}：{benefit.SaveTag} 光环豁免 +{benefit.PreviousSaveBonus}→+{benefit.ActivatedSaveBonus}。");
+                    preview.AddLogLine($"领域在根命令结算后、来源仍有效时建立，持续 {aura.DurationTu} TU；以下为当前位置防护变化。");
+                    foreach (var benefit in aura.Benefits)
+                    {
+                        if (benefit.ActivatedReduction > benefit.PreviousReduction)
+                            preview.AddLogLine($"{benefit.TargetUnitId}：{benefit.DamageTag} 主直接段 DR {benefit.PreviousReduction}→{benefit.ActivatedReduction}。");
+                        if (benefit.ActivatedDamageAt100 < benefit.PreviousDamageAt100)
+                            preview.AddLogLine($"{benefit.TargetUnitId}：100 点 {benefit.DamageTag} 主直接段预计承受 {benefit.PreviousDamageAt100}→{benefit.ActivatedDamageAt100}（含既有抗性与固定减伤）。");
+                        if (benefit.ActivatedSaveBonus > benefit.PreviousSaveBonus)
+                            preview.AddLogLine($"{benefit.TargetUnitId}：{benefit.SaveTag} 光环豁免 +{benefit.PreviousSaveBonus}→+{benefit.ActivatedSaveBonus}。");
+                    }
                 }
             }
         }
+        finally { _activePreviewScope = parentScope; }
     }
 
     internal void _preview_skill_command_impl(
@@ -143,7 +148,7 @@ internal sealed partial class BattleSkillPreviewService
         using (new BattleAiTraceSpan("preview:skill.resolve_options"))
         {
             bool allowRepeat = skillDefinition.CombatProfile.AllowRepeatTarget;
-            policy = Runtime?.GetSkillResolutionRules()
+            policy = Runtime?.GetSkillResolutionQuery()
                 ?.BuildSkillResolutionPolicy(
                     skillDefinition,
                     active_unit,
@@ -236,9 +241,7 @@ internal sealed partial class BattleSkillPreviewService
         }
 
         foreach (
-            BattleEquipmentDefenseSource source in BattleEquipmentDefenseRules.ActiveSources(
-                activeUnit.UnsafeUnitForReadOnlyRules
-            )
+            BattleEquipmentDefenseSource source in activeUnit.ActiveDefenseSources()
         )
         {
             if (
@@ -277,7 +280,7 @@ internal sealed partial class BattleSkillPreviewService
         preview.ClearShieldPreview();
         preview.ClearEquipmentDurabilityPreview();
         preview.ClearStatusContributionPreviews();
-        castVariantDefinition ??= Runtime?.GetSkillResolutionRules()
+        castVariantDefinition ??= Runtime?.GetSkillResolutionQuery()
             ?.ResolveUnitCastVariantDefinition(
                 skillDefinition,
                 active_unit,
@@ -412,8 +415,8 @@ internal sealed partial class BattleSkillPreviewService
                     skillEntry,
                     previewEffectDefinitions
                 );
-            BattleLayeredBarrierService layeredBarrierService =
-                Runtime?.GetLayeredBarrierService();
+            IBattleSkillBarrierPreviewQuery layeredBarrierService =
+                Runtime?.GetBarrierPreviewQuery();
             if (hasDeterministicTargets)
             {
                 deterministicBarrierPreviewSession =
@@ -512,9 +515,9 @@ internal sealed partial class BattleSkillPreviewService
             }
             else
             {
-                BattleState state = RtState();
+                BattleStateReadView state = RtState();
                 BattleStateReadView stateView =
-                    state != null ? state.AsReadView() : default;
+                    state;
                 var breakerBlockedTargetUnits = new List<BattleUnitReadView>();
                 foreach (StringName candidateUnitId in validation.RandomChainCandidateUnitIds)
                 {
@@ -667,10 +670,8 @@ internal sealed partial class BattleSkillPreviewService
                 skillDefinition,
                 castVariantDefinition
             );
-            var pullPreview = BattlePullTowardSourceRules.BuildPreview(
-                RtState(), Runtime?.GetGridService(),
-                active_unit.UnsafeUnitForReadOnlyRules,
-                previewTargetUnits[0].UnsafeUnitForReadOnlyRules,
+            var pullPreview = Runtime?.BuildPullTowardSourcePreview(
+                active_unit, previewTargetUnits[0],
                 CollectUnitSkillEffectDefinitions(skillDefinition, castVariantDefinition, active_unit),
                 BuildPreviewSaveContext(skillDefinition.SkillId).WithForcedMoveRider());
             if (pullPreview != null)
@@ -706,7 +707,7 @@ internal sealed partial class BattleSkillPreviewService
                 bool incomingAttackStillLegal = true;
                 if (
                     previewTargetUnits.Count == 1
-                    && Runtime?.GetSkillResolutionRules()
+                    && Runtime?.GetSkillResolutionQuery()
                         ?.ShouldResolveUnitSkillAsFateAttack(
                             active_unit,
                             previewTargetUnits[0],
@@ -716,11 +717,7 @@ internal sealed partial class BattleSkillPreviewService
                 )
                 {
                     BattleDetachedPreviewState detachedAttack =
-                        BattleDetachedPreviewState.Create(
-                            RtState(),
-                            active_unit.UnsafeUnitForReadOnlyRules,
-                            previewTargetUnits[0].UnsafeUnitForReadOnlyRules
-                        );
+                        Runtime.CreateDetachedAttackPreview(active_unit, previewTargetUnits[0]);
                     BattleUnitState detachedSource = detachedAttack?.GetUnit(
                         active_unit.UnitId
                     );
@@ -1011,8 +1008,8 @@ internal sealed partial class BattleSkillPreviewService
             );
         if (!normalPrepared.IsConfigured)
             return null;
-        BattleLayeredBarrierService barrierService = Runtime?.GetLayeredBarrierService();
-        BattleStateReadView state = RtState()?.AsReadView() ?? default;
+        IBattleSkillBarrierPreviewQuery barrierService = Runtime?.GetBarrierPreviewQuery();
+        BattleStateReadView state = RtState();
         List<BattleChainDamagePreviewHopData> normalHops = BuildChainPreviewHops(
             normalPrepared,
             sourceUnit,
@@ -1092,7 +1089,7 @@ internal sealed partial class BattleSkillPreviewService
         SkillDefinition skillDefinition,
         CombatCastVariantDefinition castVariantDefinition,
         BattleBarrierPreviewSession barrierSession,
-        BattleLayeredBarrierService barrierService,
+        IBattleSkillBarrierPreviewQuery barrierService,
         BattleStateReadView state,
         List<BattleUnitReadView> previewTargetUnits,
         List<StringName> previewTargetUnitIds,
@@ -1194,9 +1191,7 @@ internal sealed partial class BattleSkillPreviewService
         );
         if (effect == null)
             return;
-        BattlePositionSwapPlan plan = BattlePositionSwapRules.BuildPlan(
-            RtState(),
-            Runtime?.GetGridService(),
+        BattlePositionSwapPlan plan = Runtime.BuildPositionSwapPlan(
             sourceUnit,
             targetUnit
         );
@@ -1204,9 +1199,9 @@ internal sealed partial class BattleSkillPreviewService
             return;
 
         BattleSaveProbabilityResult probability = plan.RequiresEnemySave
-            ? BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
-                sourceUnit.UnsafeUnitForReadOnlyRules,
-                targetUnit.UnsafeUnitForReadOnlyRules,
+            ? Runtime.EstimateSave(
+                sourceUnit,
+                targetUnit,
                 effect,
                 BuildPreviewSaveContext(skillDefinition.SkillId)
             )
@@ -1325,9 +1320,7 @@ internal sealed partial class BattleSkillPreviewService
         );
         if (effect == null)
             return;
-        BattleAirbornePullPlan plan = BattleAirbornePullRules.BuildPlan(
-            RtState(),
-            Runtime?.GetGridService(),
+        BattleAirbornePullPlan plan = Runtime.BuildAirbornePullPlan(
             sourceUnit,
             targetUnit,
             effect,
@@ -1404,14 +1397,13 @@ internal sealed partial class BattleSkillPreviewService
         IReadOnlyList<BattleUnitReadView> targetUnits
     )
     {
-        BattleState state = RtState();
+        BattleStateReadView state = RtState();
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
-        if (state == null || !activeUnit.IsValid || combatProfile == null)
+        if (!state.IsValid || !activeUnit.IsValid || combatProfile == null)
             return Array.Empty<Vector2I>();
         IReadOnlyList<Vector2I> emptyTargetCoords = Array.Empty<Vector2I>();
         BattleTargetCollectionResult collectedTargetCoords =
             Runtime?.CollectCombatProfileTargetCoords(
-                state,
                 activeUnit.Coord,
                 combatProfile,
                 emptyTargetCoords,
@@ -1459,7 +1451,7 @@ internal sealed partial class BattleSkillPreviewService
         preview.ClearDamagePreview();
         preview.ClearStatusContributionPreviews();
         preview.hit_preview = null;
-        castVariantDefinition ??= Runtime?.GetSkillResolutionRules()
+        castVariantDefinition ??= Runtime?.GetSkillResolutionQuery()
             ?.ResolveGroundCastVariantDefinition(
                 skillDefinition,
                 active_unit,
@@ -1529,9 +1521,9 @@ internal sealed partial class BattleSkillPreviewService
             preview.resolved_anchor_coord = validation.ResolvedAnchorCoord;
             allowed = validation.Allowed;
             bool chargePathPreview = false;
-            if (allowed && Runtime?.GetChargeResolver() != null)
+            if (allowed && Runtime != null)
             {
-                chargePathStepAoeEffect = Runtime.GetChargeResolver()
+                chargePathStepAoeEffect = Runtime
                     .GetChargePathStepAoeEffectDefinition(
                         castVariantDefinition,
                         skillDefinition,
@@ -1540,7 +1532,7 @@ internal sealed partial class BattleSkillPreviewService
                 if (chargePathStepAoeEffect != null)
                 {
                     chargePathPreview = true;
-                    previewCoords = Runtime.GetChargeResolver().BuildChargeStepAoePreviewCoords(
+                    previewCoords = Runtime.BuildChargeStepAoePreviewCoords(
                         active_unit,
                         skillDefinition,
                         validation.Direction,
@@ -1589,24 +1581,23 @@ internal sealed partial class BattleSkillPreviewService
                 ) ?? Array.Empty<StringName>();
             var observedUnitIds = new List<StringName>();
             foreach (var id in previewUnitIds)
-                if (BattleObservationRules.CanTarget(Runtime?.GetStateForReadOnlyRules(), Runtime?.GetGridService(),
-                    active_unit.UnsafeUnitForReadOnlyRules, Runtime?.GetStateForReadOnlyRules()?.GetUnit(id))) observedUnitIds.Add(id);
+                if (Runtime?.CanObserveTarget(active_unit, RtState().GetUnit(id)) == true) observedUnitIds.Add(id);
             preview.SetTargetUnitIds(observedUnitIds);
         }
         if (allowed && chargePathStepAoeEffect?.ResolveAsWeaponAttack == true)
         {
-            preview.hit_preview = Runtime?.GetChargeResolver()?.BuildChargePathStepAttackPreview(
+            preview.hit_preview = Runtime?.BuildChargePathStepAttackPreview(
                 active_unit,
                 skillDefinition,
                 castVariantDefinition,
                 validation
             );
         }
-        if (allowed && Runtime?.GetChargeResolver() != null)
+        if (allowed && Runtime != null)
         {
             using (new BattleAiTraceSpan("preview:ground_skill.path_step_aoe"))
             {
-                CombatEffectDefinition pathStepAoeEffect = Runtime.GetChargeResolver()
+                CombatEffectDefinition pathStepAoeEffect = Runtime
                     .GetChargePathStepAoeEffectDefinition(
                         castVariantDefinition,
                         skillDefinition,
@@ -1615,7 +1606,7 @@ internal sealed partial class BattleSkillPreviewService
                 if (pathStepAoeEffect != null)
                 {
                     StringName pathStepTargetFilter =
-                        Runtime?.GetSkillResolutionRules()?.ResolveEffectTargetFilter(
+                        Runtime?.GetSkillResolutionQuery()?.ResolveEffectTargetFilter(
                             skillDefinition,
                             pathStepAoeEffect
                         ) ?? new StringName("");
@@ -1639,8 +1630,7 @@ internal sealed partial class BattleSkillPreviewService
                         {
                             continue;
                         }
-                        if (!BattleObservationRules.CanTarget(Runtime?.GetStateForReadOnlyRules(), Runtime?.GetGridService(),
-                            active_unit.UnsafeUnitForReadOnlyRules, targetUnit.UnsafeUnitForReadOnlyRules)) continue;
+                        if (Runtime?.CanObserveTarget(active_unit, targetUnit) != true) continue;
                         preview.AddTargetUnitId(targetUnit.UnitId);
                     }
                 }
@@ -1659,8 +1649,8 @@ internal sealed partial class BattleSkillPreviewService
             );
             if (validation.TargetCoords.Count > 0)
             {
-                var pullPreview = BattlePullTowardCoordRules.BuildPreview(
-                    RtState(), Runtime?.GetGridService(), active_unit.UnsafeUnitForReadOnlyRules,
+                var pullPreview = Runtime?.BuildPullTowardCoordPreview(
+                    active_unit,
                     preview.TargetUnitIdsTyped, validation.TargetCoords[0], previewUnitEffectDefinitions,
                     BuildPreviewSaveContext(skillDefinition.SkillId).WithForcedMoveRider());
                 if (pullPreview != null) preview.SetForcedMovePreview(pullPreview);
@@ -1780,13 +1770,12 @@ internal sealed partial class BattleSkillPreviewService
         CombatEffectDefinition windPushEffect = BattleWindPushRules.FindEffect(
             effectDefinitions
         );
-        BattleState state = RtState();
+        BattleStateReadView state = RtState();
         if (
             preview == null
             || windPushEffect == null
-            || state == null
-            || !state.TryGetUnitTyped(sourceUnit.UnitId, out BattleUnitState mutableSource)
-            || mutableSource == null
+            || !state.IsValid
+            || !state.GetUnit(sourceUnit.UnitId).IsValid
         )
         {
             return;
@@ -1795,10 +1784,8 @@ internal sealed partial class BattleSkillPreviewService
             targetCoords != null && targetCoords.Count > 0
                 ? targetCoords[0] - sourceUnit.Coord
                 : Vector2I.Zero;
-        BattleForcedMovePreviewData windPreview = BattleWindPushRules.BuildPreview(
-            state,
-            Runtime?.GetGridService(),
-            mutableSource,
+        BattleForcedMovePreviewData windPreview = Runtime.BuildWindPushPreview(
+            sourceUnit,
             windPushEffect,
             preview.TargetUnitIdsTyped,
             direction,
@@ -1840,7 +1827,7 @@ internal sealed partial class BattleSkillPreviewService
         }
 
         CombatEffectDefinition effectDefinition = FindFirstValidGradedSaveExecuteEffect(
-            Runtime?.GetSkillResolutionRules()?.CollectGroundUnitEffectDefinitions(
+            Runtime?.GetSkillResolutionQuery()?.CollectGroundUnitEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1852,17 +1839,18 @@ internal sealed partial class BattleSkillPreviewService
             return null;
         }
 
-        BattleState state = RtState();
+        BattleStateReadView state = RtState();
+        var copies = new BattlePreviewUnitCopies(state);
         if (
-            state == null
-            || !state.TryGetUnitTyped(activeUnit.UnitId, out BattleUnitState sourceUnit)
+            !state.IsValid
+            || !copies.TryGetUnit(activeUnit.UnitId, out BattleUnitState sourceUnit)
         )
         {
             return null;
         }
 
         StringName targetFilter =
-            Runtime?.GetSkillResolutionRules()?.ResolveEffectTargetFilter(
+            Runtime?.GetSkillResolutionQuery()?.ResolveEffectTargetFilter(
                 skillDefinition,
                 effectDefinition
             ) ?? new StringName("");
@@ -1887,7 +1875,7 @@ internal sealed partial class BattleSkillPreviewService
         {
             if (
                 BattleSkillTargetPlanRules.StringNameIsEmpty(targetUnitId)
-                || !state.TryGetUnitTyped(targetUnitId, out BattleUnitState targetUnit)
+                || !copies.TryGetUnit(targetUnitId, out BattleUnitState targetUnit)
                 || !_is_unit_valid_for_effect(sourceUnit, targetUnit, targetFilter)
             )
             {
@@ -1906,7 +1894,7 @@ internal sealed partial class BattleSkillPreviewService
             }
 
             BattleGradedSaveGradeDistribution distribution =
-                PhantasmalKillExecutionRules.EstimateGradeDistribution(
+                Runtime.EstimateGradedSave(
                     sourceUnit,
                     targetUnit,
                     effectDefinition,
@@ -2091,7 +2079,7 @@ internal sealed partial class BattleSkillPreviewService
         {
             return null;
         }
-        List<CombatEffectDefinition> effectDefinitions = Runtime?.GetSkillResolutionRules()
+        List<CombatEffectDefinition> effectDefinitions = Runtime?.GetSkillResolutionQuery()
             ?.CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
@@ -2145,8 +2133,8 @@ internal sealed partial class BattleSkillPreviewService
     {
         if (!effects.Any(effect => effect.EffectKind == BattleEffectKind.AdvanceStatusTicks))
             return;
-        BattleState state = RtState();
-        if (state == null || !state.TryGetUnitTyped(actor.UnitId, out var caster))
+        BattleStateReadView state = RtState();
+        if (!state.IsValid || !state.GetUnit(actor.UnitId).IsValid)
             return;
         if (Runtime == null)
             return;
@@ -2155,11 +2143,11 @@ internal sealed partial class BattleSkillPreviewService
         bool found = false;
         foreach (var targetId in targets)
         {
-            if (!state.TryGetUnitTyped(targetId, out var target))
-                continue;
-            var averageSet = BattleDamagePreviewWorkingSet.CreateDetached(caster, target, state);
-            var minimumSet = BattleDamagePreviewWorkingSet.CreateDetached(caster, target, state);
-            var maximumSet = BattleDamagePreviewWorkingSet.CreateDetached(caster, target, state);
+            var target = state.GetUnit(targetId);
+            if (!target.IsValid) continue;
+            var averageSet = Runtime.CreateDetachedDamagePreview(actor.UnitId, target.UnitId);
+            var minimumSet = Runtime.CreateDetachedDamagePreview(actor.UnitId, target.UnitId);
+            var maximumSet = Runtime.CreateDetachedDamagePreview(actor.UnitId, target.UnitId);
             foreach (var effect in effects)
             {
                 if (effect.EffectKind != BattleEffectKind.AdvanceStatusTicks)
@@ -2170,7 +2158,7 @@ internal sealed partial class BattleSkillPreviewService
                 var high = Runtime.PreviewStatusTickAdvance(maximumSet, effect, BattleStatusTickAdvancePreviewMode.Maximum);
                 minimum += low.HpDamage;
                 maximum += high.HpDamage;
-                preview.AddLogLine($"预计对 {target.display_name} 提前结算 {average.SourceCount} 个来源的 {average.TickCount} 次持续伤害，造成 {average.HpDamage} 生命伤害、消耗 {average.ShieldAbsorbed} 护盾；施放后将扣除对应的后续结算。");
+                preview.AddLogLine($"预计对 {target.DisplayName} 提前结算 {average.SourceCount} 个来源的 {average.TickCount} 次持续伤害，造成 {average.HpDamage} 生命伤害、消耗 {average.ShieldAbsorbed} 护盾；施放后将扣除对应的后续结算。");
             }
         }
         if (found)
@@ -2187,12 +2175,13 @@ internal sealed partial class BattleSkillPreviewService
         )
     {
         var result = new List<BattleStatusContributionPreviewData>();
-        BattleState state = RtState();
+        BattleStateReadView state = RtState();
+        var copies = new BattlePreviewUnitCopies(state);
         if (
-            state == null
+            !state.IsValid
             || !activeUnit.IsValid
             || skillDefinition == null
-            || !state.TryGetUnitTyped(activeUnit.UnitId, out BattleUnitState sourceUnit)
+            || !copies.TryGetUnit(activeUnit.UnitId, out BattleUnitState sourceUnit)
         )
         {
             return result;
@@ -2221,7 +2210,7 @@ internal sealed partial class BattleSkillPreviewService
         var targetUnits = new List<BattleUnitState>();
         foreach (StringName targetUnitId in targetUnitIds ?? Array.Empty<StringName>())
         {
-            if (state.TryGetUnitTyped(targetUnitId, out BattleUnitState targetUnit))
+            if (copies.TryGetUnit(targetUnitId, out BattleUnitState targetUnit))
                 targetUnits.Add(targetUnit);
         }
         IReadOnlyDictionary<CombatEffectDefinition, IReadOnlyList<BattleUnitState>> targetPlan =
@@ -2269,7 +2258,7 @@ internal sealed partial class BattleSkillPreviewService
                     existing,
                     statusId,
                     sourceIdentity,
-                    activeUnit.UnsafeUnitForReadOnlyRules.CurrentSkillProgressionEligibility
+                    activeUnit.CurrentSkillProgressionEligibility
                 );
                 if (
                     semantic.StackingScope != BattleStatusStackingScope.SourceDefinition
@@ -2392,17 +2381,18 @@ internal sealed partial class BattleSkillPreviewService
         }
 
         IReadOnlyList<CombatEffectDefinition> effectDefinitions =
-            Runtime?.GetSkillResolutionRules()?.CollectUnitSkillEffectDefinitions(
+            Runtime?.GetSkillResolutionQuery()?.CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
             ) ?? new List<CombatEffectDefinition>();
 
-        BattleState state = RtState();
+        BattleStateReadView state = RtState();
+        var copies = new BattlePreviewUnitCopies(state);
         if (
-            state == null
-            || !state.TryGetUnitTyped(activeUnit.UnitId, out BattleUnitState sourceState)
-            || !state.TryGetUnitTyped(targetUnit.UnitId, out BattleUnitState targetState)
+            !state.IsValid
+            || !copies.TryGetUnit(activeUnit.UnitId, out BattleUnitState sourceState)
+            || !copies.TryGetUnit(targetUnit.UnitId, out BattleUnitState targetState)
         )
         {
             return null;
@@ -2425,7 +2415,7 @@ internal sealed partial class BattleSkillPreviewService
             if ((effectDefinition?.SaveFailureStatusOutcomes?.Count ?? 0) == 0)
                 continue;
             BattleSaveProbabilityResult weightedProbability =
-                BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
+                Runtime.EstimateSave(
                     sourceState,
                     targetState,
                     effectDefinition,
@@ -2491,7 +2481,7 @@ internal sealed partial class BattleSkillPreviewService
         }
 
         BattleSaveProbabilityResult probability =
-            BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
+            Runtime.EstimateSave(
                 sourceState,
                 targetState,
                 lookup.Effect,
@@ -2526,14 +2516,14 @@ internal sealed partial class BattleSkillPreviewService
     }
 
     private BattleSaveBranchPreviewData BuildPredeterminedDamageSaveBranchPreview(
-        BattleState state,
+        BattleStateReadView state,
         BattleUnitState source,
         BattleUnitState target,
         StringName skillId,
         IReadOnlyList<CombatEffectDefinition> effects
     )
     {
-        if (state == null || source == null || target == null || Runtime == null)
+        if (!state.IsValid || source == null || target == null || Runtime == null)
             return null;
         BattleSaveContext saveContext = BuildPreviewSaveContext(skillId).WithForcedMoveRider(
             effects?.Any(effect =>
@@ -2546,7 +2536,7 @@ internal sealed partial class BattleSkillPreviewService
             if (effect?.EffectKind != BattleEffectKind.Damage)
                 continue;
             BattleSaveProbabilityResult probability =
-                BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
+                Runtime.EstimateSave(
                     source,
                     target,
                     effect,
@@ -2684,11 +2674,12 @@ internal sealed partial class BattleSkillPreviewService
         IReadOnlyList<StringName> targetUnitIds
     )
     {
-        BattleState state = RtState();
+        BattleStateReadView state = RtState();
+        var copies = new BattlePreviewUnitCopies(state);
         if (
-            state == null
+            !state.IsValid
             || !activeUnit.IsValid
-            || !state.TryGetUnitTyped(activeUnit.UnitId, out BattleUnitState sourceUnit)
+            || !copies.TryGetUnit(activeUnit.UnitId, out BattleUnitState sourceUnit)
         )
         {
             return null;
@@ -2696,7 +2687,7 @@ internal sealed partial class BattleSkillPreviewService
         var targetUnits = new List<BattleUnitState>();
         foreach (StringName targetUnitId in targetUnitIds ?? Array.Empty<StringName>())
         {
-            if (state.TryGetUnitTyped(targetUnitId, out BattleUnitState targetUnit))
+            if (copies.TryGetUnit(targetUnitId, out BattleUnitState targetUnit))
             {
                 targetUnits.Add(targetUnit);
             }
@@ -2739,14 +2730,15 @@ internal sealed partial class BattleSkillPreviewService
         IReadOnlyList<StringName> targetUnitIds
     )
     {
-        BattleState state = RtState();
+        BattleStateReadView state = RtState();
+        var copies = new BattlePreviewUnitCopies(state);
         if (
-            state == null
+            !state.IsValid
             || !activeUnit.IsValid
-            || !state.TryGetUnitTyped(activeUnit.UnitId, out BattleUnitState sourceUnit)
+            || !copies.TryGetUnit(activeUnit.UnitId, out BattleUnitState sourceUnit)
             || targetUnitIds == null
             || targetUnitIds.Count == 0
-            || !state.TryGetUnitTyped(targetUnitIds[0], out BattleUnitState targetUnit)
+            || !copies.TryGetUnit(targetUnitIds[0], out BattleUnitState targetUnit)
         )
         {
             return null;
@@ -2758,14 +2750,7 @@ internal sealed partial class BattleSkillPreviewService
         {
             if (effectDefinition?.EffectKind != BattleEffectKind.EquipmentDurabilityDamage)
                 continue;
-            return new BattleEquipmentDurabilityResolver().BuildPreview(
-                sourceUnit,
-                targetUnit,
-                effectDefinition,
-                skillDefinition?.SkillId ?? "",
-                Runtime?.GetItemDefIndex(),
-                BuildPreviewSaveContext(skillDefinition?.SkillId ?? "")
-            );
+            return Runtime.BuildDurabilityPreview(sourceUnit, targetUnit, effectDefinition, skillDefinition?.SkillId ?? "");
         }
         return null;
     }

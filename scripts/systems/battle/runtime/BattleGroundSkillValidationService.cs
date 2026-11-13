@@ -131,9 +131,8 @@ internal class BattleGroundSkillValidationService
         {
             return "位移落点无效。";
         }
-        if (BattleEquipmentStealthRules.RequiresObservedLanding(activeUnit.UnsafeUnitForReadOnlyRules, skillDefinition.SkillId))
-            return BattleObservationRules.GetObservedLandingBlockReason(State, GridService,
-                activeUnit.UnsafeUnitForReadOnlyRules, targetCoords[0], relocationEffectDefinition.ForcedMoveDistance);
+        if (activeUnit.RequiresObservedLanding(skillDefinition.SkillId))
+            return activeUnit.ObservedLandingBlockReason(State, GridService, targetCoords[0], relocationEffectDefinition.ForcedMoveDistance);
         return _relocationService._can_use_ground_relocation(
             activeUnit,
             targetCoords[0],
@@ -433,8 +432,8 @@ internal class BattleGroundSkillValidationService
             {
                 return deniedResult with { Message = "存在超出战场范围的目标地格。" };
             }
-            int targetDistance = BattleEquipmentStealthRules.RequiresObservedLanding(activeUnit.UnsafeUnitForReadOnlyRules, skillDefinition.SkillId)
-                ? BattleObservationRules.GetLandingFootprintDistance(GridService, activeUnit.UnsafeUnitForReadOnlyRules, coord)
+            int targetDistance = activeUnit.RequiresObservedLanding(skillDefinition.SkillId)
+                ? activeUnit.LandingFootprintDistance(GridService, coord)
                 : relocationEffectDefinition != null
                     ? GridService.GetChebyshevDistance(
                         activeUnit.Coord,
@@ -888,7 +887,7 @@ internal class BattleGroundSkillValidationService
             return "";
         }
         return GetGroundLosValidationMessageCore(
-            activeUnit.UnsafeUnitForReadOnlyRules,
+            activeUnit,
             activeUnit,
             skillDefinition,
             castVariantDefinition,
@@ -897,7 +896,7 @@ internal class BattleGroundSkillValidationService
     }
 
     private string GetGroundLosValidationMessageCore(
-        BattleUnitState sourceState,
+        BattleUnitReadView sourceState,
         BattleUnitReadView sourceView,
         SkillDefinition skillDefinition,
         CombatCastVariantDefinition castVariantDefinition,

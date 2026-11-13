@@ -1818,13 +1818,14 @@ public sealed partial class BattleRuntimeModule : IDisposable
     private void BindRuntimeSidecars()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        // The composition root prepares every port before binding any sidecar consumer.
+        _moduleBorrowers.Setup(this);
         _terrain_effect_system.Setup(this);
         _delayed_area_effect_system.Setup(this);
         _skill_outcome_committer ??= new BattleSkillOutcomeCommitter();
         _skill_outcome_committer.Setup(this);
         _battle_rating_system.Setup(this, _skill_mastery_service);
         _unit_factory.Setup(this);
-        _moduleBorrowers.ChargeBridge.Setup(this);
         _charge_resolver.Setup(_moduleBorrowers.ChargeBridge, _skill_mastery_service);
         _repeat_attack_resolver.Setup(this, _skill_mastery_service);
         _change_equipment_resolver.Setup(this);
@@ -1832,14 +1833,12 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _skill_turn_resolver.Setup(this);
         _metrics_collector.Setup(this);
         _shield_service.Setup(this);
-        _runtime_services.SetupRuntimeSidecars(this, _contingencyBridgeService);
+        _runtime_services.SetupRuntimeSidecars(this, _contingencyBridgeService, _moduleBorrowers.GroundEffectBridge);
         _layered_barrier_service.Setup(this, _barrierProfileIndex);
-        // Bind the timeline bridge before its consumer, including constructor-time composition.
-        _moduleBorrowers.TimelineBridge.Setup(this);
         _timeline_driver.Setup(_moduleBorrowers.TimelineBridge);
-        _skill_orchestrator.Setup(this);
+        _skill_orchestrator.Setup(this, _moduleBorrowers.SkillPreviewBridge,
+            _moduleBorrowers.WeaponAttackOutcomeCommitter, _moduleBorrowers.EquipmentDurabilityResultProjector);
         _casting_time_service.Setup(this);
-        _moduleBorrowers.Setup(this);
         EnsureReactionRuntimeReady();
         RuntimeSidecarBindingGeneration++;
     }
@@ -2841,7 +2840,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         ArmReactionRuntimeForBoundBattle();
         _battleCacheEpoch = _battleCacheEpoch == long.MaxValue ? 1 : _battleCacheEpoch + 1;
         _runtime_services.BeginBattle(_battleCacheEpoch);
-        _runtime_services.SetupRuntimeSidecars(this, _contingencyBridgeService);
+        _runtime_services.SetupRuntimeSidecars(this, _contingencyBridgeService, _moduleBorrowers.GroundEffectBridge);
     }
 
     private void StopReactionRuntimeForBattleTransition()

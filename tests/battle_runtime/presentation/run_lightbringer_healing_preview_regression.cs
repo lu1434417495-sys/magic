@@ -154,7 +154,21 @@ public partial class run_lightbringer_healing_preview_regression : LifecycleTest
     private void RevivalPreviewShowsOneHpAndNormalWait()
     {
         using var fixture = new LightbringerHealingPreviewFixture();
+        int hpBefore = fixture.Fallen.GetCurrentHp();
+        int apBefore = fixture.Fallen.GetCurrentAp();
+        int moveBefore = fixture.Fallen.GetCurrentMovePoints();
+        int progressBefore = fixture.Fallen.GetActionProgressTyped();
         BattlePreview preview = fixture.Preview("revive", fixture.Fallen);
+        BattleHealingPreviewEntry revival = preview.HealingPreviews.SingleOrDefault(
+            entry => entry.TargetUnitId == fixture.Fallen.unit_id);
+        _test.True(revival != null && revival.Revives,
+            "Canonical healing facts recognize the roster corpse even though healing calculations use detached units.");
+        _test.Eq(revival?.MinimumHealing ?? -1, 1, "Canonical revival minimum is one HP.");
+        _test.Eq(revival?.MaximumHealing ?? -1, 1, "Canonical revival maximum is one HP.");
+        int threshold = fixture.Fallen.GetActionThresholdTyped();
+        _test.Eq(revival?.ReviveRecoveryDelayTu ?? -1,
+            threshold > 0 ? threshold : BattleUnitState.DefaultActionThreshold,
+            "Canonical revival facts preserve the corpse's normal action threshold.");
         BattleHoverSnapshot hover = fixture.Hover("revive", fixture.Fallen.GetAnchorCoord(), preview);
         _test.Eq(hover.TargetUnit?.UnitId.ToString() ?? "", fixture.Fallen.unit_id.ToString(),
             "The healing target fact supplies the selected corpse to the hover presentation.");
@@ -168,6 +182,10 @@ public partial class run_lightbringer_healing_preview_regression : LifecycleTest
             string text = overlay.GetNode<Label>("HoverLayout/TargetHpLabel").Text;
             _test.True(text.Contains("复起后 1") && text.Contains("正常等待（行动阈值"), "The native HP row shows one-HP revival and its nominal normal-action threshold.");
             _test.False(fixture.Fallen.IsAlive(), "Revival preview leaves the dead unit unchanged.");
+            _test.Eq(fixture.Fallen.GetCurrentHp(), hpBefore, "Revival preview preserves canonical corpse HP.");
+            _test.Eq(fixture.Fallen.GetCurrentAp(), apBefore, "Revival preview preserves canonical corpse AP.");
+            _test.Eq(fixture.Fallen.GetCurrentMovePoints(), moveBefore, "Revival preview preserves canonical corpse movement.");
+            _test.Eq(fixture.Fallen.GetActionProgressTyped(), progressBefore, "Revival preview preserves canonical corpse action progress.");
         }
         finally { Root.RemoveChild(overlay); overlay.Free(); }
     }

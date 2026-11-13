@@ -41,14 +41,13 @@ public static class BattleDamagePreviewRangeService
             // The range describes raw, non-critical dice. Include the selected target's
             // conditional weapon dice without duplicating the weapon's flat bonus.
             if (targetUnit.IsValid && effectDefinition.BonusWeaponDiceMultiplier > 0
-                && BattleDamageBonusConditionRules.IsMet(effectDefinition,
-                    sourceUnit.UnsafeUnitForReadOnlyRules, targetUnit.UnsafeUnitForReadOnlyRules))
+                && sourceUnit.DamageBonusConditionMet(effectDefinition, targetUnit))
                 effectDefinition = effectDefinition.WithWeaponDiceMultiplier(
                     (int)Math.Min((long)effectDefinition.WeaponDiceMultiplier
                         + effectDefinition.BonusWeaponDiceMultiplier, int.MaxValue));
             return BuildDamageEffectRange(sourceUnit, effectDefinition, 0);
         }, targetUnit.IsValid && sourceUnit.UnitId == targetUnit.UnitId
-            ? null : sourceUnit.UnsafeUnitForReadOnlyRules?.EquipmentSpellCast);
+            ? null : sourceUnit.DuplicateSpellCastForPreview());
         return ApplyResourceSiphonMpPreview(
             damagePreview,
             sourceUnit,
@@ -64,12 +63,11 @@ public static class BattleDamagePreviewRangeService
         IReadOnlyList<CombatEffectDefinition> effects
     )
     {
-        BattleUnitState target = targetUnit.UnsafeUnitForReadOnlyRules;
         int targetMaxMp = Math.Max(
-            target?.attribute_snapshot?.GetValue(AttributeService.MP_MAX) ?? 0,
+            targetUnit.GetAttributeValue(AttributeService.MP_MAX),
             0
         );
-        if (target == null || targetMaxMp <= 0)
+        if (!targetUnit.IsValid || targetMaxMp <= 0)
             return preview;
 
         var retainedRanges = new List<BattleDamageEffectRange>();
@@ -103,15 +101,14 @@ public static class BattleDamagePreviewRangeService
                 return preview;
         }
 
-        int targetCurrentMp = Math.Max(target.GetCurrentMp(), 0);
+        int targetCurrentMp = Math.Max(targetUnit.CurrentMp, 0);
         int drainedMinimum = Math.Min(targetCurrentMp, Math.Max(siphonMinimum, 0));
         int drainedMaximum = Math.Min(targetCurrentMp, Math.Max(siphonMaximum, 0));
-        BattleUnitState source = sourceUnit.UnsafeUnitForReadOnlyRules;
-        int sourceCurrentMp = Math.Max(source?.GetCurrentMp() ?? 0, 0);
+        int sourceCurrentMp = Math.Max(sourceUnit.CurrentMp, 0);
         int sourceMaxMp = Math.Max(
-            source?.attribute_snapshot?.HasValue(AttributeService.MP_MAX_UNRESERVED) == true
-                ? source.attribute_snapshot.GetValue(AttributeService.MP_MAX_UNRESERVED)
-                : source?.attribute_snapshot?.GetValue(AttributeService.MP_MAX) ?? 0,
+            sourceUnit.HasAttributeValue(AttributeService.MP_MAX_UNRESERVED)
+                ? sourceUnit.GetAttributeValue(AttributeService.MP_MAX_UNRESERVED)
+                : sourceUnit.GetAttributeValue(AttributeService.MP_MAX),
             sourceCurrentMp
         );
         int sourceMissingMp = Math.Max(sourceMaxMp - sourceCurrentMp, 0);
