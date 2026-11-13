@@ -1080,8 +1080,22 @@ public partial class BattleMapPanel : Control
 
     public void _on_battle_board_cell_hovered(Vector2I coord)
     {
+        if (!CanHandleBattleBoardHover())
+            return;
         if (!HandlePreparedMovementHover(coord))
             EmitSignal(SignalName.battle_cell_hovered, coord);
+    }
+
+    private bool CanHandleBattleBoardHover()
+    {
+        // Children exit before this panel disconnects their signals. A viewport
+        // MouseExited during teardown must not restart HUD work for an exited board.
+        return IsInsideTree()
+            && !IsQueuedForDeletion()
+            && GodotObject.IsInstanceValid(_battle_board)
+            && _battle_board.IsInsideTree()
+            && !_battle_board.IsQueuedForDeletion()
+            && _battle_board._controller != null;
     }
 
     public BattlePreview UpdateHoverPreview(
@@ -1098,7 +1112,7 @@ public partial class BattleMapPanel : Control
         {
             _clear_hover_preview_state();
             hover_overlay.Clear();
-            _battle_board?._controller.ShowTerrainAttackRayPreview(null);
+            _battle_board?._controller?.ShowTerrainAttackRayPreview(null);
             _battle_board?.SetEffectPreviewCoords(null);
             _request_map_viewport_update();
             return null;
@@ -1106,7 +1120,7 @@ public partial class BattleMapPanel : Control
         if (hover_coord == InvalidHoverCoord)
         {
             _hover_source_present = false;
-            _battle_board?._controller.ShowTerrainAttackRayPreview(null);
+            _battle_board?._controller?.ShowTerrainAttackRayPreview(null);
             _battle_board?.SetEffectPreviewCoords(null);
             _request_map_viewport_update();
             return null;
@@ -1232,7 +1246,8 @@ public partial class BattleMapPanel : Control
     private void _on_map_hover_exited()
     {
         _hover_source_present = false;
-        _battle_board?.ClearHover();
+        if (CanHandleBattleBoardHover())
+            _battle_board.ClearHover();
     }
 
     internal void RefreshCurrentHover(BattleState battleState)
