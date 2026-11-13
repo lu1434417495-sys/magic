@@ -1,5 +1,9 @@
 using System;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 public sealed class AttributeModifierDefinition
 {
@@ -27,6 +31,7 @@ public sealed class AttributeModifierDefinition
     public StringName SourceType { get; }
     public StringName SourceId { get; }
 
+#if !CONTENT_JSON_OFFLINE
     internal static AttributeModifierDefinition FromDiagnosticFixture(AttributeModifier source) =>
         source == null
             ? null
@@ -38,6 +43,7 @@ public sealed class AttributeModifierDefinition
                 source.source_type,
                 source.source_id
             );
+#endif
 
     public int GetValueForRank(int rank) =>
         Value + ValuePerRank * (Math.Max(rank, 1) - 1);

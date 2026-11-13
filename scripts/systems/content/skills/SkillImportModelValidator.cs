@@ -4,8 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
-using GdStringArray = Godot.Collections.Array<string>;
+#endif
 
 /// <summary>
 /// Domain-local skill validation entry point for the normalized plain import graph.
@@ -17,6 +20,48 @@ internal sealed class SkillImportModelValidator
     internal const string DomainRuleId = "skill.validation.domain_rule";
     internal const string AttributeGrowthTotalRuleId =
         "skill.validation.attribute_growth_total";
+    internal const string MasteryCurveLengthRuleId = "skill.validation.mastery_curve_length";
+    internal const string MasteryThresholdRuleId = "skill.validation.mastery_threshold";
+
+    private sealed record ValidationIssue(
+        string Message,
+        string RuleId = DomainRuleId,
+        string RelativePointer = "",
+        string Expected = "",
+        string Actual = ""
+    );
+
+    // Existing nested rules append ordinary messages. Rules with field metadata
+    // record it at the failure site, without interpreting the rendered message.
+    private sealed class ValidationMessages : Collection<string>
+    {
+        internal List<ValidationIssue> Issues { get; } = new();
+        internal void AddIssue(ValidationIssue issue)
+        {
+            base.InsertItem(Count, issue.Message);
+            Issues.Add(issue);
+        }
+        protected override void InsertItem(int index, string message)
+        {
+            base.InsertItem(index, message);
+            Issues.Insert(index, new ValidationIssue(message));
+        }
+        protected override void SetItem(int index, string message)
+        {
+            base.SetItem(index, message);
+            Issues[index] = new ValidationIssue(message);
+        }
+        protected override void RemoveItem(int index)
+        {
+            base.RemoveItem(index);
+            Issues.RemoveAt(index);
+        }
+        protected override void ClearItems()
+        {
+            base.ClearItems();
+            Issues.Clear();
+        }
+    }
     private static readonly StringName[] PracticeTrackTags =
     {
         "meditation",
@@ -39,63 +84,32 @@ internal sealed class SkillImportModelValidator
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(import);
-        IReadOnlyList<string> messages = ValidateMessages(import);
+        ValidationMessages messages = CollectMessages(import);
         return new ReadOnlyCollection<ContentJsonDiagnostic>(
-            messages.Select(message => ProjectDiagnostic(context, import, message))
+            messages.Issues.Select(issue => new ContentJsonDiagnostic(
+                issue.RuleId, issue.Message, context.SourceLabel,
+                context.JsonPointer + issue.RelativePointer, issue.Expected, issue.Actual))
                 .ToList()
         );
     }
 
-    private static ContentJsonDiagnostic ProjectDiagnostic(
-        JsonContentEntryContext context,
-        SkillImportModel import,
-        string message
-    )
+    private static void AddIssue(ICollection<string> errors, ValidationIssue issue)
     {
-        long actualGrowthTotal = import.AttributeGrowthProgress.Values.Sum(
-            static amount => (long)amount
-        );
-        string growthTierWire = SkillRootCombatImportValueRules.GetWireValue(
-            import.GrowthTier
-        );
-        int expectedGrowthTotal = AttributeGrowthContentRules.GetTierBudget(
-            new StringName(growthTierWire)
-        );
-        if (
-            expectedGrowthTotal > 0
-            && actualGrowthTotal != expectedGrowthTotal
-            && message.EndsWith(
-                $"attribute_growth_progress total must equal {expectedGrowthTotal} "
-                    + $"for growth_tier {growthTierWire}.",
-                StringComparison.Ordinal
-            )
-        )
-        {
-            return new ContentJsonDiagnostic(
-                AttributeGrowthTotalRuleId,
-                message,
-                context.SourceLabel,
-                context.JsonPointer + "/attribute_growth_progress",
-                $"sum equal to {expectedGrowthTotal} for growth_tier "
-                    + growthTierWire,
-                $"sum={actualGrowthTotal}"
-            );
-        }
-        return new ContentJsonDiagnostic(
-            DomainRuleId,
-            message,
-            context.SourceLabel,
-            context.JsonPointer
-        );
+        if (errors is ValidationMessages messages) messages.AddIssue(issue);
+        else errors.Add(issue.Message);
     }
 
     internal IReadOnlyList<string> ValidateMessages(SkillImportModel import)
     {
+        return System.Array.AsReadOnly(CollectMessages(import).ToArray());
+    }
+
+    private ValidationMessages CollectMessages(SkillImportModel import)
+    {
         ArgumentNullException.ThrowIfNull(import);
-        SkillDefinition skill = SkillDefinitionProjector.Project(import);
-        var errors = new GdStringArray();
-        AppendSkillValidationErrors(errors, skill);
-        return System.Array.AsReadOnly(errors.ToArray());
+        var errors = new ValidationMessages();
+        AppendSkillValidationErrors(errors, SkillDefinitionProjector.Project(import));
+        return errors;
     }
 
     internal IReadOnlyList<string> ValidateBatchMessages(
@@ -117,12 +131,12 @@ internal sealed class SkillImportModelValidator
     }
 
     private void AppendSkillValidationErrors(
-        GdStringArray errors,
+        ICollection<string> errors,
         SkillDefinition skill
     )
     {
         StringName skillId = skill.SkillId;
-        if ((skill.DisplayName ?? "").StripEdges().Length == 0)
+        if ((skill.DisplayName ?? "").Trim().Length == 0)
             errors.Add($"Skill {skillId} is missing display_name.");
         if (skill.MaxLevel < 0 && skill.DynamicMaxLevelStatId == "")
             errors.Add($"Skill {skillId} must have max_level >= 0.");
@@ -142,11 +156,16 @@ internal sealed class SkillImportModelValidator
             && skill.DynamicMaxLevelStatId == ""
         )
         {
-            errors.Add($"Skill {skillId} mastery_curve size must match max_level.");
+            AddIssue(errors, new ValidationIssue(
+                $"Skill {skillId} mastery_curve size must match max_level.",
+                MasteryCurveLengthRuleId, "/mastery_curve",
+                $"{skill.MaxLevel} thresholds", $"{skill.MasteryCurve.Count} thresholds"));
         }
         AppendDynamicMaxLevelValidationErrors(errors, skillId, skill);
         if (skill.MasteryCurve.Any(value => value <= 0))
-            errors.Add($"Skill {skillId} has a non-positive mastery threshold.");
+            AddIssue(errors, new ValidationIssue(
+                $"Skill {skillId} has a non-positive mastery threshold.",
+                MasteryThresholdRuleId, "/mastery_curve", "positive thresholds"));
         if (skill.MasteryUnitScale != 1 && skill.MasteryUnitScale != 2)
             errors.Add($"Skill {skillId} mastery_unit_scale must be 1 or 2.");
 
@@ -186,7 +205,7 @@ internal sealed class SkillImportModelValidator
     }
 
     private static void AppendDynamicMaxLevelValidationErrors(
-        GdStringArray errors,
+        ICollection<string> errors,
         StringName skillId,
         SkillDefinition skill
     )
@@ -218,7 +237,7 @@ internal sealed class SkillImportModelValidator
     }
 
     private static void AppendPracticeSkillValidationErrors(
-        GdStringArray errors,
+        ICollection<string> errors,
         StringName skillId,
         SkillDefinition skill
     )
@@ -254,7 +273,7 @@ internal sealed class SkillImportModelValidator
     }
 
     private static void AppendAttributeGrowthValidationErrors(
-        GdStringArray errors,
+        ICollection<string> errors,
         StringName skillId,
         SkillDefinition skill
     )
@@ -268,7 +287,7 @@ internal sealed class SkillImportModelValidator
             );
             return;
         }
-        int progressTotal = 0;
+        long progressTotal = 0;
         foreach ((StringName attributeId, int amount) in skill.AttributeGrowthProgress)
         {
             if (!AttributeGrowthContentRules.IsValidAttributeId(attributeId))
@@ -288,9 +307,11 @@ internal sealed class SkillImportModelValidator
         int expectedTotal = AttributeGrowthContentRules.GetTierBudget(skill.GrowthTier);
         if (progressTotal != expectedTotal)
         {
-            errors.Add(
-                $"Skill {skillId} attribute_growth_progress total must equal {expectedTotal} for growth_tier {skill.GrowthTier}."
-            );
+            AddIssue(errors, new ValidationIssue(
+                $"Skill {skillId} attribute_growth_progress total must equal {expectedTotal} for growth_tier {skill.GrowthTier}.",
+                AttributeGrowthTotalRuleId, "/attribute_growth_progress",
+                $"sum equal to {expectedTotal} for growth_tier {skill.GrowthTier}",
+                $"sum={progressTotal}"));
         }
     }
 

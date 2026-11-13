@@ -96,6 +96,12 @@ snapshot publication 前必须由 `EngineAssetResolver` 解析为已发布 `Text
 纯 CLR document、parser、ImportModel 和 domain validator；它不引用 Godot、不构建
 snapshot，也不执行跨域或 BattleSim 校验。
 
+技能域的完整本地 validator 与 immutable-value projector 由两端共享源码执行；独立编译以
+纯 CLR `ContentValidationName` 承载标识值，正式构建保持 `Godot.StringName` API。
+mastery、成长、combat profile、cast variant 与嵌套效果规则不因离线模式而跳过。
+Godot `Expression.Parse` 仍是正式导入的引擎专属门禁：离线工具共享表达式边界、引号和括号校验，
+其成功不代表已经验证完整 Godot 表达式语法。跨技能引用、资产及快照发布继续由正式门禁负责。
+
 workspace 只关联 JSON 与 tracked schema。schema regression 对重新导出结果做
 byte-exact 比较；离线 CLI 对每个域输出带 `source_label`、JSON pointer 和稳定 rule ID
 的 JSON/NDJSON 诊断。

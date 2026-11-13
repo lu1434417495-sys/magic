@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum BattleAttackRollModifierStackMode
 {
@@ -191,6 +195,7 @@ public class BattleAttackRollModifierSpec
         };
     }
 
+#if !CONTENT_JSON_OFFLINE
     internal static BattleAttackRollModifierSpec FromDictionary(Godot.Collections.Dictionary payload)
     {
         if (payload == null)
@@ -273,7 +278,9 @@ public class BattleAttackRollModifierSpec
             applies_to = appliesToName,
         };
     }
+#endif
 
+#if !CONTENT_JSON_OFFLINE
     internal static BattleAttackRollModifierSpec FromPartialDictionary(Godot.Collections.Dictionary payload)
     {
         if (payload == null)
@@ -353,6 +360,7 @@ public class BattleAttackRollModifierSpec
             applies_to = appliesTo,
         };
     }
+#endif
 
     private static BattleAttackRollModifierStackMode ToStackMode(StringName value)
     {
@@ -476,6 +484,7 @@ public class BattleAttackRollModifierSpec
             _ => "",
         };
 
+#if !CONTENT_JSON_OFFLINE
     private static bool HasExactSchema(Godot.Collections.Dictionary payload)
     {
         if (payload.Count != SchemaKeys.Length)
@@ -559,4 +568,5 @@ public class BattleAttackRollModifierSpec
         return value.VariantType == Variant.Type.Int ? value.AsInt32() : fallback;
     }
 
+#endif
 }

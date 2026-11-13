@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum EquipmentSlotKind
 {
@@ -61,6 +65,7 @@ public static class EquipmentRules
         return ToSlotKind(slot_id) != EquipmentSlotKind.Unknown;
     }
 
+#if !CONTENT_JSON_OFFLINE
     internal static bool HasValidEquipmentPlacement(
         StringName entrySlotId,
         EquipmentState equipment,
@@ -91,6 +96,7 @@ public static class EquipmentRules
                 return false;
         return true;
     }
+#endif
 
     public static IReadOnlyList<StringName> NormalizeSlotIdsTyped(
         IEnumerable<StringName> values
@@ -138,7 +144,7 @@ public static class EquipmentRules
 
     public static string GetSlotLabel(StringName slot_id)
     {
-        return ToSlotKind(ProgressionDataUtils.to_string_name(slot_id)) switch
+        return ToSlotKind(SkillContentNameRules.Normalize(slot_id)) switch
         {
             EquipmentSlotKind.MainHand => "主手",
             EquipmentSlotKind.OffHand => "副手",

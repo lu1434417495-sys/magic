@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 public sealed class EquipmentAbilityEquipmentTargetRef
 {
@@ -22,6 +26,7 @@ public sealed class EquipmentSlotWeightDefinition
     public int Weight { get; init; }
 }
 
+#if !CONTENT_JSON_OFFLINE
 internal sealed class EquipmentDurabilityCommitRequest
 {
     public BattleUnitState SourceUnit { get; init; }
@@ -73,3 +78,5 @@ internal sealed class EquipmentDurabilityCommitResult
             NoOpReason = reason,
         };
 }
+
+#endif

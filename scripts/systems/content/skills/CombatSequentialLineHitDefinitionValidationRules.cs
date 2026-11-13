@@ -1,12 +1,16 @@
 using System.Linq;
 using System;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal static class CombatSequentialLineHitDefinitionValidationRules
 {
     internal static void AppendValidationErrors(
-        Godot.Collections.Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile,
         SkillDefinition skillDef
@@ -190,7 +194,7 @@ internal static class CombatSequentialLineHitDefinitionValidationRules
         && damage.MitigationBypassTiers.Count == 0;
 
     private static void ValidateCurve(
-        Godot.Collections.Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string profilePath,
         string fieldName,

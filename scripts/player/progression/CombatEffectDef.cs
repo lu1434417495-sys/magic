@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum CombatEffectTriggerEvent
 {
@@ -29,6 +33,7 @@ internal enum CombatEffectLifetimePolicy
     Battle,
 }
 
+#if !CONTENT_JSON_OFFLINE
 [GlobalClass]
 public partial class CombatEffectDef : RefCounted
 {
@@ -753,3 +758,5 @@ public partial class CombatEffectDef : RefCounted
     }
 
 }
+
+#endif

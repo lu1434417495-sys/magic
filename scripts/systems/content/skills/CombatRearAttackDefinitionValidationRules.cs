@@ -1,10 +1,14 @@
+using System.Collections.Generic;
 using System;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
-using Godot.Collections;
+#endif
 
 internal static class CombatRearAttackDefinitionValidationRules
 {
-    internal static void AppendValidationErrors(Array<string> errors, StringName id,
+    internal static void AppendValidationErrors(ICollection<string> errors, StringName id,
         CombatSkillDefinition combat, SkillDefinition skill)
     {
         if (combat.RearAttack == null) return;

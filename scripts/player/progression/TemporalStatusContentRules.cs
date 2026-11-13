@@ -1,4 +1,8 @@
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal static class TemporalStatusContentRules
 {
@@ -10,7 +14,7 @@ internal static class TemporalStatusContentRules
 
     internal static bool IsTemporalStatusId(StringName statusId)
     {
-        StringName normalized = ProgressionDataUtils.to_string_name(statusId);
+        StringName normalized = SkillContentNameRules.Normalize(statusId);
         return normalized == TimeStasisStatusId
             || normalized == TimeSlowStatusId
             || normalized == TimeReverberationStatusId;
@@ -18,7 +22,7 @@ internal static class TemporalStatusContentRules
 
     internal static bool IsTemporalReleaseTargetStatusId(StringName statusId)
     {
-        StringName normalized = ProgressionDataUtils.to_string_name(statusId);
+        StringName normalized = SkillContentNameRules.Normalize(statusId);
         return normalized == TimeStasisStatusId || normalized == TimeSlowStatusId;
     }
 

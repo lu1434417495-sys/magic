@@ -9,6 +9,7 @@ public sealed class CombatApproachAttackDefinition
 
     public int MaximumPathHeightDeltaFromOrigin { get; }
 
+#if !CONTENT_JSON_OFFLINE
     public static CombatApproachAttackDefinition FromDiagnosticFixture(
         CombatApproachAttackDef source
     ) =>
@@ -17,4 +18,5 @@ public sealed class CombatApproachAttackDefinition
             : new CombatApproachAttackDefinition(
                 source.maximum_path_height_delta_from_origin
             );
+#endif
 }

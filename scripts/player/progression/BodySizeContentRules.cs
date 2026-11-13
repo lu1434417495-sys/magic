@@ -1,4 +1,8 @@
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum BodySizeCategoryKind
 {
@@ -42,6 +46,7 @@ internal static class BodySizeContentRules
     internal static bool BodySizeMatchesCategory(StringName category, int bodySize) =>
         IsValidBodySizeCategory(category) && GetBodySizeForCategory(category) == bodySize;
 
+#if !CONTENT_JSON_OFFLINE
     internal static Vector2I GetFootprintForBodySize(int bodySize) =>
         ToCanonicalCategoryKind(bodySize) switch
         {
@@ -52,6 +57,8 @@ internal static class BodySizeContentRules
 
     internal static Vector2I GetFootprintForCategory(StringName category) =>
         GetFootprintForBodySize(GetBodySizeForCategory(category));
+
+#endif
 
     internal static BodySizeCategoryKind ToCategoryKind(StringName category)
     {

@@ -1,5 +1,9 @@
 using System;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum CombatUnitTargetResolutionMode
 {
@@ -15,7 +19,7 @@ internal static class CombatUnitTargetResolutionContentRules
 
     internal static CombatUnitTargetResolutionMode ToMode(StringName value)
     {
-        StringName normalized = ProgressionDataUtils.to_string_name(value);
+        StringName normalized = SkillContentNameRules.Normalize(value);
         if (normalized == Aggregate || normalized == "")
             return CombatUnitTargetResolutionMode.Aggregate;
         if (normalized == OrderedSlots)

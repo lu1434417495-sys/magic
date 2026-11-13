@@ -1,4 +1,8 @@
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 public enum BattleCognitionKind
 {
@@ -11,7 +15,7 @@ public enum BattleCognitionKind
 internal static class BattleCognitionContentRules
 {
     internal static BattleCognitionKind ToKind(StringName value) =>
-        ProgressionDataUtils.to_string_name(value).ToString() switch
+        SkillContentNameRules.Normalize(value).ToString() switch
         {
             "mindless" => BattleCognitionKind.Mindless,
             "instinctive" => BattleCognitionKind.Instinctive,

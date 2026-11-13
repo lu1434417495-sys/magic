@@ -1,5 +1,9 @@
 using System;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 [Flags]
 public enum BattleCommandCategory { None = 0, Attack = 1, Spell = 2, Move = 4 }

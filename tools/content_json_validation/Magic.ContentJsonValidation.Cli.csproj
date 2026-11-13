@@ -14,6 +14,68 @@
 
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="../../scripts/player/progression/SkillContentNameRules.cs" Link="Shared/SkillContentNameRules.cs" />
+    <Compile Include="../../scripts/systems/content/ContentValueNormalizer.cs" Link="Shared/ContentValueNormalizer.cs" />
+    <Compile Include="../../scripts/player/progression/WeaponMaterialContentRules.cs" Link="Shared/WeaponMaterialContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/CombatStatusSourceContentRules.cs" Link="Shared/CombatStatusSourceContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/CombatEffectCategoryContentRules.cs" Link="Shared/CombatEffectCategoryContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/CombatTargetTeamContentRules.cs" Link="Shared/CombatTargetTeamContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/AttributeModifier.cs" Link="Shared/AttributeModifier.cs" />
+    <Compile Include="../../scripts/player/progression/AttributeModifierContentRules.cs" Link="Shared/AttributeModifierContentRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatSkillAttackDefenseMode.cs" Link="Shared/CombatSkillAttackDefenseMode.cs" />
+    <Compile Include="../../scripts/player/progression/CombatProjectileContentRules.cs" Link="Shared/CombatProjectileContentRules.cs" />
+    <Compile Include="../../scripts/systems/battle/rules/EquipmentDurabilityCommitTypes.cs" Link="Shared/EquipmentDurabilityCommitTypes.cs" />
+    <Compile Include="../../scripts/player/progression/AttributeSnapshot.cs" Link="Shared/AttributeSnapshot.cs" />
+    <Compile Include="../../scripts/systems/battle/core/BattleCognitionKind.cs" Link="Shared/BattleCognitionKind.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatTerrainContactMode.cs" Link="Shared/CombatTerrainContactMode.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatUnitTargetSlotRules.cs" Link="Shared/CombatUnitTargetSlotRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatWeaponRangePolicy.cs" Link="Shared/CombatWeaponRangePolicy.cs" />
+    <Compile Include="../../scripts/player/progression/definitions/AuthoredMindReadFactsDefinition.cs" Link="Shared/AuthoredMindReadFactsDefinition.cs" />
+    <Compile Include="../../scripts/player/progression/CombatChainDamageDefinition.cs" Link="Shared/CombatChainDamageDefinition.cs" />
+    <Compile Include="../../scripts/player/progression/CombatSkillResourceCosts.cs" Link="Shared/CombatSkillResourceCosts.cs" />
+    <Compile Include="../../scripts/player/progression/CombatCastVariantDef.cs" Link="Shared/CombatCastVariantDef.cs" />
+    <Compile Include="../../scripts/player/progression/CombatEffectDef.cs" Link="Shared/CombatEffectDef.cs" />
+    <Compile Include="../../scripts/player/progression/CombatSkillDef.cs" Link="Shared/CombatSkillDef.cs" />
+    <Compile Include="../../scripts/player/progression/SkillDef.cs" Link="Shared/SkillDef.cs" />
+    <Compile Include="ContentValidationName.cs" />
+    <Compile Include="../../scripts/player/progression/SkillDefinition.cs" Link="Shared/SkillDefinition.cs" />
+    <Compile Include="../../scripts/player/progression/AttributeModifierDefinition.cs" Link="Shared/AttributeModifierDefinition.cs" />
+    <Compile Include="../../scripts/player/progression/AttributeGrowthContentRules.cs" Link="Shared/AttributeGrowthContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/BattleSaveContentRules.cs" Link="Shared/BattleSaveContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/TemporalStatusContentRules.cs" Link="Shared/TemporalStatusContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/DamageTagContentRules.cs" Link="Shared/DamageTagContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/DamageNatureContentRules.cs" Link="Shared/DamageNatureContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/BodySizeContentRules.cs" Link="Shared/BodySizeContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/CombatSkillTargetingContentRules.cs" Link="Shared/CombatSkillTargetingContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/CombatEffectContentRules.cs" Link="Shared/CombatEffectContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/SkillContentRules.cs" Link="Shared/SkillContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/MisfortuneContentRules.cs" Link="Shared/MisfortuneContentRules.cs" />
+    <Compile Include="../../scripts/player/progression/UnitBaseAttributes.cs" Link="Shared/UnitBaseAttributes.cs" />
+    <Compile Include="../../scripts/player/progression/definitions/CombatEffectPayloadDefinition.cs" Link="Shared/CombatEffectPayloadDefinition.cs" />
+    <Compile Include="../../scripts/player/progression/definitions/CombatSupplementalEffectDefinition.cs" Link="Shared/CombatSupplementalEffectDefinition.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillDefinitionProjector.cs" Link="Shared/SkillDefinitionProjector.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillDefinitionCombatProfileValidator.cs" Link="Shared/SkillDefinitionCombatProfileValidator.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillDefinitionDamageEffectValidator.cs" Link="Shared/SkillDefinitionDamageEffectValidator.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillDefinitionExecuteEffectValidator.cs" Link="Shared/SkillDefinitionExecuteEffectValidator.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillDefinitionValidationRules.cs" Link="Shared/SkillDefinitionValidationRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillImportModelValidator.cs" Link="Shared/SkillImportModelValidator.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillLevelDescriptionDefinitionValidationRules.cs" Link="Shared/SkillLevelDescriptionDefinitionValidationRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillAccuracyModifierRuntimeProjection.cs" Link="Shared/SkillAccuracyModifierRuntimeProjection.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SaveTagListDefinitionValidationRules.cs" Link="Shared/SaveTagListDefinitionValidationRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatRearAttackDefinitionValidationRules.cs" Link="Shared/CombatRearAttackDefinitionValidationRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatLineThroughAttackDefinitionValidationRules.cs" Link="Shared/CombatLineThroughAttackDefinitionValidationRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatSequentialLineHitDefinitionValidationRules.cs" Link="Shared/CombatSequentialLineHitDefinitionValidationRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatApproachAttackDefinition.cs" Link="Shared/CombatApproachAttackDefinition.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatRearAttackDefinition.cs" Link="Shared/CombatRearAttackDefinition.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatDirectionalPiercingDefinition.cs" Link="Shared/CombatDirectionalPiercingDefinition.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatLineThroughAttackDefinition.cs" Link="Shared/CombatLineThroughAttackDefinition.cs" />
+    <Compile Include="../../scripts/systems/content/skills/CombatSequentialLineHitDefinition.cs" Link="Shared/CombatSequentialLineHitDefinition.cs" />
+    <Compile Include="../../scripts/systems/content/skills/BattleAttackRollModifierSpec.cs" Link="Shared/BattleAttackRollModifierSpec.cs" />
+    <Compile Include="../../scripts/systems/battle/_interop/BattleTypedEnums.cs" Link="Shared/BattleTypedEnums.cs" />
+    <Compile Include="../../scripts/systems/battle/core/CombatResourceKind.cs" Link="Shared/CombatResourceKind.cs" />
+    <Compile Include="../../scripts/player/equipment/EquipmentRules.cs" Link="Shared/EquipmentRules.cs" />
+    <Compile Include="../../scripts/systems/content/skills/SkillSupplementalEffectJson.cs" Link="Shared/SkillSupplementalEffectJson.cs" />
+    <Compile Include="../../scripts/systems/content/json/AuthoredMindReadFactsJson.cs" Link="Shared/AuthoredMindReadFactsJson.cs" />
     <Compile Include="ContentJsonCliFileSystemSourceReader.cs" />
     <Compile Include="../../scripts/systems/content/json/ContentJsonDocumentContracts.cs" Link="Shared/ContentJsonDocumentContracts.cs" />
     <Compile Include="../../scripts/systems/content/json/ContentJsonDocumentLoader.cs" Link="Shared/ContentJsonDocumentLoader.cs" />

@@ -1,5 +1,10 @@
+using System;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 public sealed class CombatLineThroughAttackDefinition
 {
@@ -13,19 +18,19 @@ public sealed class CombatLineThroughAttackDefinition
         IReadOnlyList<int> successfulIntermediateHitBonusCapCurve
     )
     {
-        MaximumWeaponRange = Mathf.Max(maximumWeaponRange, 1);
-        IntermediateWeaponDiceMultiplier = Mathf.Max(intermediateWeaponDiceMultiplier, 1);
+        MaximumWeaponRange = Math.Max(maximumWeaponRange, 1);
+        IntermediateWeaponDiceMultiplier = Math.Max(intermediateWeaponDiceMultiplier, 1);
         PrimaryWeaponDiceMultiplierCurve = SkillDefinitionCollectionFreeze.List(
             primaryWeaponDiceMultiplierCurve
         );
         PrimaryAttackRollBonusCurve = SkillDefinitionCollectionFreeze.List(
             primaryAttackRollBonusCurve
         );
-        SuccessfulIntermediateHitBonusWeaponDice = Mathf.Max(
+        SuccessfulIntermediateHitBonusWeaponDice = Math.Max(
             successfulIntermediateHitBonusWeaponDice,
             0
         );
-        SuccessfulIntermediateHitAttackRollBonus = Mathf.Max(
+        SuccessfulIntermediateHitAttackRollBonus = Math.Max(
             successfulIntermediateHitAttackRollBonus,
             0
         );
@@ -43,18 +48,18 @@ public sealed class CombatLineThroughAttackDefinition
     public IReadOnlyList<int> SuccessfulIntermediateHitBonusCapCurve { get; }
 
     public int GetPrimaryWeaponDiceMultiplier(int skillLevel) =>
-        Mathf.Max(ReadCurveValue(PrimaryWeaponDiceMultiplierCurve, skillLevel, 1), 1);
+        Math.Max(ReadCurveValue(PrimaryWeaponDiceMultiplierCurve, skillLevel, 1), 1);
 
     public int GetPrimaryAttackRollBonus(int skillLevel) =>
-        Mathf.Max(ReadCurveValue(PrimaryAttackRollBonusCurve, skillLevel, 0), 0);
+        Math.Max(ReadCurveValue(PrimaryAttackRollBonusCurve, skillLevel, 0), 0);
 
     public int GetSuccessfulIntermediateHitBonusCap(int skillLevel) =>
-        Mathf.Max(ReadCurveValue(SuccessfulIntermediateHitBonusCapCurve, skillLevel, 0), 0);
+        Math.Max(ReadCurveValue(SuccessfulIntermediateHitBonusCapCurve, skillLevel, 0), 0);
 
     public int GetPrimaryWeaponDiceMultiplier(int skillLevel, int successfulIntermediateHits)
     {
-        int countedHits = Mathf.Min(
-            Mathf.Max(successfulIntermediateHits, 0),
+        int countedHits = Math.Min(
+            Math.Max(successfulIntermediateHits, 0),
             GetSuccessfulIntermediateHitBonusCap(skillLevel)
         );
         return GetPrimaryWeaponDiceMultiplier(skillLevel)
@@ -63,14 +68,15 @@ public sealed class CombatLineThroughAttackDefinition
 
     public int GetPrimaryAttackRollBonus(int skillLevel, int successfulIntermediateHits)
     {
-        int countedHits = Mathf.Min(
-            Mathf.Max(successfulIntermediateHits, 0),
+        int countedHits = Math.Min(
+            Math.Max(successfulIntermediateHits, 0),
             GetSuccessfulIntermediateHitBonusCap(skillLevel)
         );
         return GetPrimaryAttackRollBonus(skillLevel)
             + countedHits * SuccessfulIntermediateHitAttackRollBonus;
     }
 
+#if !CONTENT_JSON_OFFLINE
     internal static CombatLineThroughAttackDefinition FromDiagnosticFixture(
         CombatLineThroughAttackDef source
     ) =>
@@ -85,6 +91,7 @@ public sealed class CombatLineThroughAttackDefinition
                 source.successful_intermediate_hit_attack_roll_bonus,
                 source.successful_intermediate_hit_bonus_cap_curve
             );
+#endif
 
     private static int ReadCurveValue(
         IReadOnlyList<int> curve,
@@ -94,7 +101,7 @@ public sealed class CombatLineThroughAttackDefinition
     {
         if (curve == null || curve.Count == 0)
             return fallback;
-        int index = Mathf.Clamp(skillLevel, 0, curve.Count - 1);
+        int index = Math.Clamp(skillLevel, 0, curve.Count - 1);
         return curve[index];
     }
 }

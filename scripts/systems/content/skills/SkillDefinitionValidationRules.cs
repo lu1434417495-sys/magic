@@ -4,8 +4,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
-using Godot.Collections;
+#endif
 
 /// <summary>
 /// Plain-value helpers shared by the migrated skill validator. These helpers never
@@ -20,7 +23,7 @@ internal static class SkillDefinitionValidationRules
         value >= 0 && (value == 0 || value % TuGranularity == 0);
 
     internal static void RequireStringName(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string fieldLabel,
         StringName actual,
@@ -32,7 +35,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static void RequireInt(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string fieldLabel,
         int actual,
@@ -44,7 +47,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static void RequireBool(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string fieldLabel,
         bool actual,
@@ -60,7 +63,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static void RequireRange(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string fieldLabel,
         int actual,
@@ -77,7 +80,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static void RequireStringNameParam(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         IReadOnlyDictionary<string, object> parameters,
         string contextLabel,
@@ -87,7 +90,7 @@ internal static class SkillDefinitionValidationRules
     {
         if (!TryGetParameter(parameters, paramName, out object? rawValue))
             return;
-        StringName actual = ProgressionDataUtils.to_string_name(rawValue);
+        StringName actual = SkillContentNameRules.Normalize(rawValue);
         if (actual != expected)
         {
             errors.Add(
@@ -97,7 +100,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static void RequirePositiveIntParam(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         IReadOnlyDictionary<string, object> parameters,
         string contextLabel,
@@ -123,7 +126,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static void RequireNonNegativeIntParam(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         IReadOnlyDictionary<string, object> parameters,
         string contextLabel,
@@ -149,7 +152,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static void RequireIntRangeParam(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         IReadOnlyDictionary<string, object> parameters,
         string contextLabel,
@@ -177,7 +180,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static void RequirePositiveTuParam(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         IReadOnlyDictionary<string, object> parameters,
         string contextLabel,
@@ -203,7 +206,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     private static bool TryReadStrictIntParam(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         IReadOnlyDictionary<string, object> parameters,
         string contextLabel,
@@ -225,7 +228,7 @@ internal static class SkillDefinitionValidationRules
     }
 
     internal static bool TryReadLevelOverrideInt(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         object overrideLevelKey,
         IReadOnlyDictionary<string, object> overrideValues,

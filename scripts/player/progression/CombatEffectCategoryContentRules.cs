@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal static class CombatEffectCategoryContentRules
 {

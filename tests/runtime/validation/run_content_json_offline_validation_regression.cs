@@ -13,6 +13,7 @@ public partial class run_content_json_offline_validation_regression : LifecycleT
             TestRegisteredPipelineMergesAndValidatesWithoutSnapshot();
             TestEntryDiagnosticsAggregateWithStableProvenanceAndFailClosedPublication();
             TestSkillPilotDomainUsesSealedParserWithStableProvenance();
+            TestSkillDomainSemanticsMatchProductionValidator();
             TestJsonAndNdjsonProtocolsAreByteStable();
         }
         catch (Exception exception)
@@ -262,6 +263,54 @@ public partial class run_content_json_offline_validation_regression : LifecycleT
             ),
             $"diagnostic should match rule={ruleId} source={sourceLabel} pointer={jsonPointer}"
         );
+    }
+
+    private void TestSkillDomainSemanticsMatchProductionValidator()
+    {
+        var cases = new[]
+        {
+            (MaxLevel: 2, Curve: "[100]", WeaponTag: true,
+                Rule: SkillImportModelValidator.MasteryCurveLengthRuleId),
+            (MaxLevel: 1, Curve: "[0]", WeaponTag: true,
+                Rule: SkillImportModelValidator.MasteryThresholdRuleId),
+            (MaxLevel: 0, Curve: "[]", WeaponTag: false,
+                Rule: SkillImportModelValidator.DomainRuleId),
+            (MaxLevel: 0, Curve: "[]", WeaponTag: true, Rule: ""),
+        };
+        var validator = new SkillImportModelValidator();
+        foreach (var fixture in cases)
+        {
+            string entry = $$$"""
+                {"skill_id":"semantic_probe","display_name":"Semantic probe",
+                 "max_level":{{{fixture.MaxLevel}}},"mastery_curve":{{{fixture.Curve}}},
+                 "learn_source":"innate","tags":["basic","melee","output"],
+                 "combat_profile":{"skill_id":"semantic_probe","stamina_cost":8,
+                   "mastery_trigger_mode":"weapon_attack_quality","projectile_kind":"current_weapon",
+                   "effect_defs":[{"effect_type":"damage","payload":{},"add_weapon_dice":true,
+                     "use_weapon_physical_damage_tag":{{{fixture.WeaponTag.ToString().ToLowerInvariant()}}}
+                   }]
+                 }
+                }
+                """;
+            var context = new JsonContentEntryContext(
+                "skills", "semantic_probe", "semantic.json#semantic_probe", "/entries/0");
+            ContentImportStageResult<SkillImportModel> parsed = SkillJsonImportParser.Parse(context, entry);
+            _test.True(parsed.HasValue, "semantic fixture must pass the strict parser before domain rules");
+            if (!parsed.HasValue) continue;
+
+            IReadOnlyList<ContentJsonDiagnostic> production = validator.ValidateDomainLocal(context, parsed.Value);
+            string document = "{\"schema\":1,\"domain\":\"skills\",\"family\":\"fixture\",\"templates\":{},\"entries\":[" + entry + "]}";
+            ContentJsonOfflineValidationReport offline = ContentJsonOfflineValidationCatalog.Require("skills")
+                .Validate("res://fixtures/skills", new FakeSourceReader(
+                    new ContentJsonSourceText("res://fixtures/skills/semantic.json", document)));
+            _test.True(offline.Diagnostics.SequenceEqual(production),
+                "offline domain and production validator must return identical structured semantic diagnostics");
+            _test.True(validator.ValidateMessages(parsed.Value).SequenceEqual(production.Select(item => item.Message)),
+                "production registry message API must use the same local failures");
+            _test.Eq(offline.Success, fixture.Rule == "", "validity must follow the semantic contract");
+            if (fixture.Rule != "")
+                _test.True(production.Any(item => item.RuleId == fixture.Rule), "semantic failure must retain its rule identity");
+        }
     }
 
     private static string Document(string templates = "{}", string entries = "[]") =>

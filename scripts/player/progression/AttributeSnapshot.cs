@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum AttributeSnapshotIdKind
 {
@@ -16,10 +20,13 @@ internal enum AttributeSnapshotIdKind
 
 public class AttributeSnapshot
 {
+#if !CONTENT_JSON_OFFLINE
     internal readonly record struct BaseAttackProgressionPair(
         int Rank,
         ProfessionBaseAttackProgression Progression
     );
+
+#endif
 
     private static readonly StringName StrengthModifier = "strength_modifier";
     private static readonly StringName AgilityModifier = "agility_modifier";
@@ -34,7 +41,9 @@ public class AttributeSnapshot
     private const int BabRateHalf = 2;
     private const int BabDenominator = 8;
 
+#if !CONTENT_JSON_OFFLINE
     private System.Collections.Generic.Dictionary<StringName, int> _values = new();
+#endif
 
     internal static StringName ToStringName(AttributeSnapshotIdKind kind)
     {
@@ -79,6 +88,7 @@ public class AttributeSnapshot
             && kind <= AttributeSnapshotIdKind.WillpowerModifier;
     }
 
+#if !CONTENT_JSON_OFFLINE
     public void SetValue(StringName attribute_id, int value)
     {
         _values[attribute_id] = value;
@@ -172,4 +182,5 @@ public class AttributeSnapshot
             _ => 0,
         };
     }
+#endif
 }

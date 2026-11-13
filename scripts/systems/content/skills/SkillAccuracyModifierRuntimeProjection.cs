@@ -1,8 +1,14 @@
+using System.Collections.Generic;
 #nullable enable
 
 using System;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
+#if !CONTENT_JSON_OFFLINE
 internal static partial class SkillDiagnosticFixtureProjection
 {
     private static CombatAccuracyModifierJsonDto? AccuracyModifier(
@@ -25,10 +31,12 @@ internal static partial class SkillDiagnosticFixtureProjection
     }
 }
 
+#endif
+
 internal static class SkillAccuracyModifierDefinitionValidationRules
 {
     internal static void AppendValidationErrors(
-        Godot.Collections.Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition? effect,
         string contextLabel

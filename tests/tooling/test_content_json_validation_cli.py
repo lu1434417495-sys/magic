@@ -1,4 +1,6 @@
+import copy
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -16,6 +18,9 @@ CLI_DLL = (
     / "net8.0"
     / "Magic.ContentJsonValidation.Cli.dll"
 )
+CLI_ARTIFACTS = os.environ.get("MAGIC_CONTENT_JSON_CLI_ARTIFACTS")
+if CLI_ARTIFACTS:
+    CLI_DLL = Path(CLI_ARTIFACTS) / "bin" / "Debug" / "net8.0" / CLI_DLL.name
 
 
 def document(entries, templates=None):
@@ -153,8 +158,14 @@ def equipment_document(**binding_fields):
 class ContentJsonValidationCliTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        build_arguments = []
+        if CLI_ARTIFACTS:
+            build_arguments = [
+                "-p:BaseOutputPath=" + str(Path(CLI_ARTIFACTS) / "bin") + "/",
+                "-p:BaseIntermediateOutputPath=" + str(Path(CLI_ARTIFACTS) / "obj") + "/",
+            ]
         completed = subprocess.run(
-            ["dotnet", "build", str(PROJECT), "--nologo", "--verbosity", "quiet"],
+            ["dotnet", "build", str(PROJECT), "--nologo", "--verbosity", "quiet", *build_arguments],
             cwd=ROOT,
             text=True,
             encoding="utf-8",
@@ -380,6 +391,7 @@ class ContentJsonValidationCliTests(unittest.TestCase):
                     templates={
                         "ward_base": {
                             "max_level": 5,
+                            "mastery_curve": [100, 200, 300, 400, 500],
                             "combat_profile": {
                                 "skill_id": "mage_prismatic_red_ward",
                                 "target_team_filter": "self",
@@ -414,6 +426,36 @@ class ContentJsonValidationCliTests(unittest.TestCase):
         self.assertTrue(payload["success"])
         self.assertEqual(payload["validated_entry_count"], 1)
         self.assertEqual(payload["diagnostic_count"], 0)
+
+    def test_skill_domain_semantic_failures_are_rejected(self):
+        source = json.loads((ROOT / "data/configs/json/skills/misc_01.json").read_text(encoding="utf-8"))
+        basic_attack = next(entry for entry in source["entries"] if entry["skill_id"] == "basic_attack")
+        cases = [
+            ("mastery length", {"max_level": 2, "mastery_curve": [100]}, None),
+            ("mastery threshold", {"max_level": 1, "mastery_curve": [0]}, None),
+            ("nested damage contract", {}, {"use_weapon_physical_damage_tag": False}),
+        ]
+        for label, fields, effect_fields in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as temporary_directory:
+                entry = copy.deepcopy(basic_attack)
+                entry.update(fields)
+                if effect_fields:
+                    entry["combat_profile"]["effect_defs"][0].update(effect_fields)
+                input_path = Path(temporary_directory) / "skill_semantic.json"
+                self.write_json(input_path, skill_document([entry]))
+                completed = self.run_cli(input_path, domain="skills")
+                self.assertEqual(completed.returncode, 1, completed.stdout + completed.stderr)
+                payload = json.loads(completed.stdout)
+                self.assertFalse(payload["success"])
+                self.assertGreater(payload["diagnostic_count"], 0)
+                self.assertTrue(all(d["source_label"] == "skill_semantic.json#basic_attack" for d in payload["diagnostics"]))
+
+    def test_skill_domain_accepts_entire_production_directory(self):
+        completed = self.run_cli(ROOT / "data/configs/json/skills", domain="skills")
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        payload = json.loads(completed.stdout)
+        self.assertTrue(payload["success"])
+        self.assertGreater(payload["validated_entry_count"], 100)
 
     def run_equipment(self, payload):
         with tempfile.TemporaryDirectory() as temporary_directory:

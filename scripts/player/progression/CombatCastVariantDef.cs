@@ -1,4 +1,8 @@
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum CombatCastFootprintPattern
 {
@@ -9,6 +13,7 @@ internal enum CombatCastFootprintPattern
     Unordered,
 }
 
+#if !CONTENT_JSON_OFFLINE
 [GlobalClass]
 public partial class CombatCastVariantDef : RefCounted
 {
@@ -70,3 +75,5 @@ public partial class CombatCastVariantDef : RefCounted
         return CombatSkillTargetingContentRules.ToFootprintPatternId(pattern);
     }
 }
+
+#endif

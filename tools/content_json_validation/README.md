@@ -37,3 +37,18 @@ checks, resolve engine assets, run BattleSim, or build a runtime snapshot.
 All registered production domains are JSON direct-load domains. Their offline success proves
 schema and domain-local validity only; publication and generated-content admission must still run
 the repository's cross-domain and simulation gates.
+
+The skills domain runs the complete production local validator and canonical immutable-value
+projector, including mastery curves, growth/practice rules, combat profiles, cast variants,
+passive effects and nested effects. The standalone build compiles those same sources with the
+ordinal CLR `ContentValidationName` value adapter; it does not load Godot or construct native
+collections. No local combat validator is skipped under `CONTENT_JSON_OFFLINE`.
+
+One engine-specific gate remains: Godot `Expression.Parse` for `{=...}` description expressions
+is performed only by production. Both hosts check template/configuration structure, expression
+token boundaries, quotes and balanced delimiters; standalone success does not prove acceptance
+by Godot's full expression grammar. Spell-reaction skill references and other catalog/asset
+references remain production batch/cross-domain checks.
+
+Tooling tests accept `MAGIC_CONTENT_JSON_CLI_ARTIFACTS` as an absolute external build directory
+to isolate their CLI `bin/` and `obj/` from concurrent work.

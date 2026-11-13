@@ -1,6 +1,12 @@
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
+#if !CONTENT_JSON_OFFLINE
 using GdDictionary = Godot.Collections.Dictionary;
+#endif
 
 internal enum SkillTypeKind
 {
@@ -47,6 +53,7 @@ internal enum CoreSkillTransitionMode
     ReplaceSourcesWithResult,
 }
 
+#if !CONTENT_JSON_OFFLINE
 [GlobalClass]
 public partial class SkillDef : RefCounted
 {
@@ -967,3 +974,5 @@ public partial class SkillDef : RefCounted
         }
     }
 }
+
+#endif

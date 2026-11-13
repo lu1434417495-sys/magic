@@ -1,8 +1,10 @@
 using System.Linq;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
-using Godot.Collections;
-using VT = Godot.Variant.Type;
+#endif
 
 internal sealed class SkillDefinitionDamageEffectValidator
 {
@@ -27,7 +29,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     internal void AppendDamageEffectValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -194,7 +196,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     private static void AppendExtraDamageSegmentValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -255,7 +257,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
             }
             for (int damageTagIndex = 0; damageTagIndex < segment.DamageTags.Count; damageTagIndex++)
             {
-                StringName damageTag = ProgressionDataUtils.to_string_name(
+                StringName damageTag = SkillContentNameRules.Normalize(
                     segment.DamageTags[damageTagIndex]
                 );
                 if (
@@ -279,7 +281,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     private static void AppendDamageSegmentMitigationBypassValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         CombatDamageSegmentDefinition segment,
@@ -298,7 +300,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
         }
         for (int index = 0; index < damageTagCount; index++)
         {
-            StringName bypassDamageTag = ProgressionDataUtils.to_string_name(
+            StringName bypassDamageTag = SkillContentNameRules.Normalize(
                 segment.MitigationBypassDamageTags[index]
             );
             if (DamageTagContentRules.ToDamageTagKind(bypassDamageTag) == DamageTagKind.Unknown)
@@ -310,7 +312,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
         }
         for (int index = 0; index < tierCount; index++)
         {
-            StringName tier = ProgressionDataUtils.to_string_name(
+            StringName tier = SkillContentNameRules.Normalize(
                 segment.MitigationBypassTiers[index]
             );
             if (
@@ -326,7 +328,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     private static void AppendTargetDamageMultiplierRuleValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -385,7 +387,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     private static void AppendStringNameListValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         string fieldLabel,
@@ -397,7 +399,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
         var seen = new HashSet<StringName>();
         for (int index = 0; index < values.Count; index++)
         {
-            StringName value = ProgressionDataUtils.to_string_name(values[index]);
+            StringName value = SkillContentNameRules.Normalize(values[index]);
             if (value == "")
             {
                 errors.Add(
@@ -415,7 +417,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     private static void AppendDamageEffectMitigationBypassValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -433,7 +435,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
         }
         for (int index = 0; index < damageTagCount; index++)
         {
-            StringName bypassDamageTag = ProgressionDataUtils.to_string_name(
+            StringName bypassDamageTag = SkillContentNameRules.Normalize(
                 effectDef.MitigationBypassDamageTags[index]
             );
             if (DamageTagContentRules.ToDamageTagKind(bypassDamageTag) == DamageTagKind.Unknown)
@@ -445,7 +447,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
         }
         for (int index = 0; index < tierCount; index++)
         {
-            StringName tier = ProgressionDataUtils.to_string_name(
+            StringName tier = SkillContentNameRules.Normalize(
                 effectDef.MitigationBypassTiers[index]
             );
             if (
@@ -461,7 +463,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     internal void AppendStatusDamageFilterValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -481,7 +483,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
         }
         for (int index = 0; index < effectDef.DamageTags.Count; index++)
         {
-            StringName damageTag = ProgressionDataUtils.to_string_name(effectDef.DamageTags[index]);
+            StringName damageTag = SkillContentNameRules.Normalize(effectDef.DamageTags[index]);
             if (
                 damageTag == ""
                 || DamageTagContentRules.ToDamageTagKind(damageTag) == DamageTagKind.Unknown
@@ -515,7 +517,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     internal void AppendEquipmentDurabilityDamageValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -564,7 +566,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     private void _append_equipment_slot_array_validation_errors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         IReadOnlyList<StringName> slotValues
@@ -575,7 +577,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
         var seenSlots = new HashSet<StringName>();
         foreach (StringName rawSlotId in slotValues)
         {
-            var slotId = ProgressionDataUtils.to_string_name(rawSlotId);
+            var slotId = SkillContentNameRules.Normalize(rawSlotId);
             if (!EquipmentRules.IsValidSlot(slotId))
             {
                 errors.Add(
@@ -591,7 +593,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     private void _append_equipment_slot_weight_validation_errors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         IReadOnlyList<EquipmentSlotWeightDefinition> slotWeights
@@ -610,7 +612,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
                 );
                 continue;
             }
-            var slotId = ProgressionDataUtils.to_string_name(slotWeight.SlotId);
+            var slotId = SkillContentNameRules.Normalize(slotWeight.SlotId);
             if (!EquipmentRules.IsValidSlot(slotId))
             {
                 errors.Add(
@@ -633,7 +635,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     internal void AppendPathStepAoeValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -703,7 +705,7 @@ internal sealed class SkillDefinitionDamageEffectValidator
     }
 
     internal void AppendJumpEffectValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel

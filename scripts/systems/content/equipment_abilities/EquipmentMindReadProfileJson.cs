@@ -26,6 +26,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
     internal static EquipmentMindReadProfileJsonDto ToMindReadProfileDto(EquipmentMindReadProfileImportModel value) => new()
     { ActivationSkillId = value.activation_skill_id, SaveDcSourceAbility = value.save_dc_source_ability, SaveDcBonus = value.save_dc_bonus, Range = value.range };
 }
+#if !CONTENT_JSON_OFFLINE
 internal sealed partial class EquipmentAbilityBindingValidator
 {
     internal static void ValidateMindReadProfiles(EquipmentAbilityBindingImportModel binding,
@@ -42,3 +43,5 @@ internal sealed partial class EquipmentAbilityBindingValidator
                     EquipmentAbilityContentRegistry.BindingPath(binding) + ".mind_read_profiles", "Mind read requires a declared granted skill, caster ability and positive range.");
     }
 }
+
+#endif

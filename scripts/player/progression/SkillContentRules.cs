@@ -1,4 +1,8 @@
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal static class SkillContentRules
 {
@@ -119,6 +123,16 @@ internal static class SkillContentRules
 
 internal static class CombatSkillContentRules
 {
+    private static readonly StringName SpellCriticalMpRefund = "mp_refund";
+    internal static CombatSpellCriticalMode ToSpellCriticalMode(StringName value)
+    {
+        if (value == "")
+            return CombatSpellCriticalMode.None;
+        if (value == SpellCriticalMpRefund)
+            return CombatSpellCriticalMode.MpRefund;
+        return CombatSpellCriticalMode.Unknown;
+    }
+
     private static readonly StringName SpellFateControlRoll = "control_roll";
     private static readonly StringName BacklashGroundAnchorDrift = "ground_anchor_drift";
     private static readonly StringName AttackResolutionModeAuto = "auto";

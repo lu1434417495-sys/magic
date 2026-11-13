@@ -1,5 +1,9 @@
 using System;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 public enum WeaponMaterialKind { Unspecified = 0, Ordinary, Silver }
 

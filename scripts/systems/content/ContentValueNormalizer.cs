@@ -3,9 +3,15 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
+#if !CONTENT_JSON_OFFLINE
 using GArray = Godot.Collections.Array;
 using GDictionary = Godot.Collections.Dictionary;
+#endif
 
 internal static class ContentValueNormalizer
 {
@@ -15,6 +21,7 @@ internal static class ContentValueNormalizer
         );
     private static readonly IReadOnlyList<object> EmptyList = Array.Empty<object>();
 
+#if !CONTENT_JSON_OFFLINE
     internal static object NormalizeVariant(Variant value, string path) =>
         NormalizeVariant(value, NormalizePath(path), new HashSet<object>(ReferenceEqualityComparer.Instance));
 
@@ -25,6 +32,8 @@ internal static class ContentValueNormalizer
 
     internal static IReadOnlyList<object> NormalizeArray(GArray source, string path) =>
         NormalizeGodotArray(source, NormalizePath(path), new HashSet<object>(ReferenceEqualityComparer.Instance));
+
+#endif
 
     internal static object NormalizeValue(object value, string path) =>
         NormalizeManagedValue(value, NormalizePath(path), new HashSet<object>(ReferenceEqualityComparer.Instance));
@@ -39,6 +48,7 @@ internal static class ContentValueNormalizer
         string path
     ) => NormalizeManagedList(source, NormalizePath(path), new HashSet<object>(ReferenceEqualityComparer.Instance));
 
+#if !CONTENT_JSON_OFFLINE
     private static object NormalizeVariant(
         Variant value,
         string path,
@@ -173,6 +183,8 @@ internal static class ContentValueNormalizer
         }
     }
 
+#endif
+
     private static object NormalizeManagedValue(
         object value,
         string path,
@@ -184,11 +196,14 @@ internal static class ContentValueNormalizer
         {
             case null:
                 return null;
+#if !CONTENT_JSON_OFFLINE
             case Variant variant:
                 return NormalizeVariant(variant, path, activeContainers);
+#endif
             case bool:
             case string:
             case StringName:
+#if !CONTENT_JSON_OFFLINE
             case Vector2:
             case Vector2I:
             case Rect2:
@@ -205,6 +220,7 @@ internal static class ContentValueNormalizer
             case Transform3D:
             case Projection:
             case Color:
+#endif
                 return value;
             case sbyte signedByte:
                 return (long)signedByte;
@@ -232,10 +248,12 @@ internal static class ContentValueNormalizer
                 return value;
             case Enum enumValue:
                 return Convert.ToInt64(enumValue);
+#if !CONTENT_JSON_OFFLINE
             case GDictionary dictionary:
                 return NormalizeGodotDictionary(dictionary, path, activeContainers);
             case GArray array:
                 return NormalizeGodotArray(array, path, activeContainers);
+#endif
             case IReadOnlyDictionary<string, object> dictionary:
                 return NormalizeManagedDictionary(dictionary, path, activeContainers);
             case IDictionary dictionary:
@@ -412,8 +430,11 @@ internal static class ContentValueNormalizer
         }
     }
 
+#if !CONTENT_JSON_OFFLINE
     private static InvalidDataException UnsupportedVariant(string path, Variant.Type type) =>
         new($"Content value at '{path}' has unsupported Variant type {type}.");
+
+#endif
 
     private static void EnsureDepth(string path)
     {

@@ -1,16 +1,18 @@
 using System.Linq;
 using System;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
-using Godot.Collections;
-using VT = Godot.Variant.Type;
+#endif
 
 internal sealed class SkillDefinitionCombatProfileValidator
 {
     // Keep the supported execution surface explicit until ordered mixtures and
     // alternative targeting have canonical preview and AI consumers.
     private static void AppendStatusTickAdvanceProfileErrors(
-        Godot.Collections.Array<string> errors, string skillId,
+        ICollection<string> errors, string skillId,
         SkillDefinition skill, CombatSkillDefinition profile)
     {
         bool HasAdvance(IReadOnlyList<CombatEffectDefinition> effects) =>
@@ -40,7 +42,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     private readonly SkillDefinitionExecuteEffectValidator _executeEffectValidator;
 
     private static void AppendGroundPresentationErrors(
-        Array<string> errors, StringName skillId, CombatSkillDefinition profile, SkillDefinition skill)
+        ICollection<string> errors, StringName skillId, CombatSkillDefinition profile, SkillDefinition skill)
     {
         if (!Enum.IsDefined(profile.AttackDeliveryKind))
             errors.Add($"Skill {skillId} combat_profile.attack_delivery_kind must be registered.");
@@ -78,7 +80,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
         {
             if (profile.GetEffectiveCastingTimeTu(level) != 0)
                 errors.Add($"Skill {skillId} combat_profile.ground_presentation_style requires immediate ground release at level {level}.");
-            if (arrowRain && (string.IsNullOrEmpty(profile.AnimationProfileId)
+            if (arrowRain && (string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                 || profile.GetEffectiveAreaPattern(level) != "radius"
                 || profile.EffectDefinitions.Count(e => e.IsUnlockedAtSkillLevel(level) && e.EffectKind == BattleEffectKind.Damage) != 1
                 || profile.EffectDefinitions.Any(e => e.IsUnlockedAtSkillLevel(level)
@@ -86,7 +88,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
                         || (e.EffectKind == BattleEffectKind.Damage && !e.ResolveAsWeaponAttack)))))
                 errors.Add($"Skill {skillId} arrow rain requires a radius, an explicit animation profile, one weapon damage effect and optional terrain effects at level {level}.");
             if (profile.GroundPresentationStyle is BattleGroundPresentationStyle.FrostCollapse or BattleGroundPresentationStyle.RadialWave
-                && (string.IsNullOrEmpty(profile.AnimationProfileId)
+                && (string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                     || profile.GetEffectiveAreaPattern(level) != "radius"
                     || profile.EffectDefinitions.Count(e => e.IsUnlockedAtSkillLevel(level)) != 1
                     || profile.EffectDefinitions.Any(e => e.IsUnlockedAtSkillLevel(level)
@@ -120,7 +122,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
                 || profile.GroundPresentationStyle == BattleGroundPresentationStyle.ColdSnap
                 || profile.GroundPresentationStyle == BattleGroundPresentationStyle.DispelWave
                 || profile.GroundPresentationStyle == BattleGroundPresentationStyle.PermafrostField)
-                && (string.IsNullOrEmpty(profile.AnimationProfileId)
+                && (string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                     || profile.GetEffectiveAreaPattern(level) != "radius"
                     || profile.EffectDefinitions.Count(e => e.IsUnlockedAtSkillLevel(level) && e.EffectKind == BattleEffectKind.Damage) != 1
                     || profile.EffectDefinitions.Any(e => e.IsUnlockedAtSkillLevel(level)
@@ -151,7 +153,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
             };
             if (directionalShape != "" && (profile.GetEffectiveAreaPattern(level) != directionalShape
                 || profile.AreaDirectionMode != "target_vector"
-                || string.IsNullOrEmpty(profile.AnimationProfileId)
+                || string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                 || profile.EffectDefinitions.Count(e => e.IsUnlockedAtSkillLevel(level)
                     && e.EffectKind == BattleEffectKind.Damage) != 1
                 || profile.EffectDefinitions.Any(e => e.IsUnlockedAtSkillLevel(level)
@@ -168,7 +170,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
             {
                 string shape = profile.GetEffectiveAreaPattern(level).ToString();
                 if ((shape != "single" && shape != "cross" && shape != "diamond")
-                    || string.IsNullOrEmpty(profile.AnimationProfileId)
+                    || string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                     || profile.EffectDefinitions.Count(e => e.IsUnlockedAtSkillLevel(level)
                         && e.EffectKind == BattleEffectKind.Damage) != 1
                     || profile.EffectDefinitions.Any(e => e.IsUnlockedAtSkillLevel(level)
@@ -178,7 +180,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
             // Pure status areas share the same authoritative cells/contact snapshots.
             // Their templates cannot quietly add weapon hits, damage or terrain ticks.
             if (profile.GroundPresentationStyle is BattleGroundPresentationStyle.ArcaneAegis or BattleGroundPresentationStyle.ManaFont or BattleGroundPresentationStyle.MassHypnosis or BattleGroundPresentationStyle.NullZone or BattleGroundPresentationStyle.SleepDust or BattleGroundPresentationStyle.SpellTotem or BattleGroundPresentationStyle.Spellward
-                && (string.IsNullOrEmpty(profile.AnimationProfileId)
+                && (string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                     || profile.GetEffectiveAreaPattern(level) != "radius"
                     || profile.GetEffectiveAttackResolutionMode(level) != CombatSkillAttackResolutionMode.DirectEffect
                     || !profile.EffectDefinitions.Any(e => e.IsUnlockedAtSkillLevel(level))
@@ -186,7 +188,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
                         && (e.ResolveAsWeaponAttack || e.EffectKind != BattleEffectKind.Status))))
                 errors.Add($"Skill {skillId} {profile.GroundPresentationStyle} requires an immediate radius of status effects and an explicit animation profile at level {level}.");
             if (profile.GroundPresentationStyle is BattleGroundPresentationStyle.RimeBurst or BattleGroundPresentationStyle.Sandstorm
-                && (string.IsNullOrEmpty(profile.AnimationProfileId)
+                && (string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                     || profile.GetEffectiveAreaPattern(level) != "radius"
                     || profile.EffectDefinitions.Count(e => e.IsUnlockedAtSkillLevel(level) && e.EffectKind == BattleEffectKind.Damage) != 1
                     || profile.EffectDefinitions.Count(e => e.IsUnlockedAtSkillLevel(level) && e.EffectKind == BattleEffectKind.TerrainEffect) > 1
@@ -204,14 +206,14 @@ internal sealed class SkillDefinitionCombatProfileValidator
             if (profile.GroundPresentationStyle is BattleGroundPresentationStyle.FrostCone or BattleGroundPresentationStyle.FlameCone
                 && (profile.GetEffectiveAreaPattern(level) != (profile.GroundPresentationStyle == BattleGroundPresentationStyle.FlameCone ? "cone" : "narrow_cone")
                     || profile.AreaDirectionMode != "target_vector"
-                    || string.IsNullOrEmpty(profile.AnimationProfileId)
+                    || string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                     || profile.EffectDefinitions.Count(e => e.IsUnlockedAtSkillLevel(level) && e.EffectKind == BattleEffectKind.Damage) != 1
                     || profile.EffectDefinitions.Any(e => e.IsUnlockedAtSkillLevel(level)
                         && (e.ResolveAsWeaponAttack || e.EffectKind is not (BattleEffectKind.Damage or BattleEffectKind.Status)))))
                 errors.Add($"Skill {skillId} {profile.GroundPresentationStyle} requires its target-vector cone shape, an explicit animation profile, one direct damage effect and optional status effects at level {level}.");
             if (profile.GroundPresentationStyle == BattleGroundPresentationStyle.DirectionalBeam
                 && (profile.GetEffectiveAreaPattern(level) != "line" || profile.AreaDirectionMode != "target_vector"
-                    || string.IsNullOrEmpty(profile.AnimationProfileId)
+                    || string.IsNullOrEmpty(profile.AnimationProfileId.ToString())
                     || profile.EffectDefinitions.Where(e => e.IsUnlockedAtSkillLevel(level)).Count() != 1
                     || profile.EffectDefinitions.Any(e => e.IsUnlockedAtSkillLevel(level)
                         && (e.EffectKind != BattleEffectKind.Damage || e.ResolveAsWeaponAttack))))
@@ -320,7 +322,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
         };
 
     internal void AppendCombatProfileValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile
     )
@@ -329,7 +331,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     internal void AppendCombatProfileValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile,
         SkillDefinition skillDef
@@ -886,7 +888,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
             );
         }
         _executeEffectValidator.AppendExecuteCombatProfileValidationErrors(errors, skillId, skillDef, combatProfile);
-        AppendStatusTickAdvanceProfileErrors(errors, skillId, skillDef, combatProfile);
+        AppendStatusTickAdvanceProfileErrors(errors, skillId.ToString(), skillDef, combatProfile);
 
         for (int effectIndex = 0; effectIndex < combatProfile.EffectDefinitions.Count; effectIndex++)
             AppendEffectValidationErrors(
@@ -1030,7 +1032,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendDamageSaveFollowUpValidationErrors(
-        Godot.Collections.Array<string> errors, StringName skillId,
+        ICollection<string> errors, StringName skillId,
         SkillDefinition skill, CombatSkillDefinition profile)
     {
         bool IsFollowUp(CombatEffectDefinition effect) =>
@@ -1061,7 +1063,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendDirectionalPiercingValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile,
         SkillDefinition skillDef
@@ -1192,7 +1194,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendApproachAttackValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile,
         SkillDefinition skillDef
@@ -1311,7 +1313,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendSpellReactionValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile,
         SkillDefinition skillDef
@@ -1388,7 +1390,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendRangedWeaponReactionValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile,
         SkillDefinition skillDef
@@ -1550,7 +1552,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendSourceRetreatProfileValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         SkillDefinition skillDef,
         CombatSkillDefinition combatProfile
@@ -1638,7 +1640,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendAirbornePullProfileValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         SkillDefinition skillDef,
         CombatSkillDefinition combatProfile
@@ -1793,7 +1795,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private void AppendSpellFateValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile
     )
@@ -1858,7 +1860,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     internal void AppendEffectValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel,
@@ -2221,7 +2223,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
             || effectDef.ConsumeAfterNormalTurn
             || effectDef.StatusReapplicationPolicy != CombatStatusReapplicationPolicy.Refresh
             || effectDef.BreakOnPositiveDamage
-            || ProgressionDataUtils.to_string_name(effectDef.OnRemovedStatusId) != ""
+            || SkillContentNameRules.Normalize(effectDef.OnRemovedStatusId) != ""
             || effectDef.OnRemovedStatusDurationTu != 0
             || effectDef.OnRemovedStatusNaturalExpireOnly
             || (effectDef.OnRemovedStatusSaveImmunityTags?.Count ?? 0) > 0
@@ -2274,7 +2276,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
                 errors.Add(
                     $"Skill {skillId} status effect in {contextLabel} skip_turn requires positive duration_tu."
                 );
-            StringName onRemovedStatusId = ProgressionDataUtils.to_string_name(
+            StringName onRemovedStatusId = SkillContentNameRules.Normalize(
                 effectDef.OnRemovedStatusId
             );
             bool hasOnRemovedStatusConfiguration =
@@ -2310,7 +2312,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
             if (
                 onRemovedStatusId != ""
                 && onRemovedStatusId
-                    == ProgressionDataUtils.to_string_name(effectDef.StatusId)
+                    == SkillContentNameRules.Normalize(effectDef.StatusId)
             )
                 errors.Add(
                     $"Skill {skillId} status effect in {contextLabel} on_removed_status_id must differ from status_id."
@@ -2366,7 +2368,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
                         $"Skill {skillId} status effect in {contextLabel} source_bound_weapon_bonus_damage_dice_sides must be positive."
                     );
             }
-            StringName comboAttackStatusId = ProgressionDataUtils.to_string_name(
+            StringName comboAttackStatusId = SkillContentNameRules.Normalize(
                 effectDef.ComboAttackBonusStatusId
             );
             if (
@@ -2378,7 +2380,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
                     $"Skill {skillId} status effect in {contextLabel} combo_attack_bonus_status_id and positive combo_attack_bonus_stack_divisor must be configured together."
                 );
             }
-            StringName upkeepResource = ProgressionDataUtils.to_string_name(
+            StringName upkeepResource = SkillContentNameRules.Normalize(
                 effectDef.UpkeepResource
             );
             bool hasUpkeep = upkeepResource != "";
@@ -2435,7 +2437,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
             if (
                 (hasUpkeep || effectDef.BreakOnHardControl)
                 && (
-                    ProgressionDataUtils.to_string_name(effectDef.TerminationStatusId) == ""
+                    SkillContentNameRules.Normalize(effectDef.TerminationStatusId) == ""
                     || effectDef.TerminationStatusDurationTu <= 0
                     || effectDef.TerminationAttackRollPenalty <= 0
                     || effectDef.TerminationCooldownTu <= 0
@@ -2847,7 +2849,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     internal void AppendPhantasmalKillLevelDescriptionValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         SkillDefinition skillDef
     )
@@ -2867,7 +2869,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     internal void AppendPhantasmalKillCombatProfileValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         SkillDefinition skillDef
     )
@@ -2915,7 +2917,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private void AppendSaveValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -2927,11 +2929,11 @@ internal sealed class SkillDefinitionCombatProfileValidator
         BattleSaveDcMode saveDcMode = effectDef.SaveDcModeKind;
         bool dynamicSaveDc = saveDcMode == BattleSaveDcMode.CasterSpell;
         bool hasSaveDc = saveDc > 0 || dynamicSaveDc;
-        var saveAbility = ProgressionDataUtils.to_string_name(effectDef.SaveAbility);
-        var saveDcSourceAbility = ProgressionDataUtils.to_string_name(
+        var saveAbility = SkillContentNameRules.Normalize(effectDef.SaveAbility);
+        var saveDcSourceAbility = SkillContentNameRules.Normalize(
             effectDef.SaveDcSourceAbility
         );
-        var saveTag = ProgressionDataUtils.to_string_name(effectDef.SaveTag);
+        var saveTag = SkillContentNameRules.Normalize(effectDef.SaveTag);
         bool hasWeightedFailureOutcomes =
             effectDef.SaveFailureStatusOutcomes != null
             && effectDef.SaveFailureStatusOutcomes.Count > 0;
@@ -3032,7 +3034,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private void AppendWeightedSaveFailureOutcomeValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -3067,7 +3069,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
                 errors.Add($"Skill {skillId} effect {outcomeLabel} is null.");
                 continue;
             }
-            StringName outcomeId = ProgressionDataUtils.to_string_name(outcome.OutcomeId);
+            StringName outcomeId = SkillContentNameRules.Normalize(outcome.OutcomeId);
             if (outcomeId == "")
                 errors.Add(
                     $"Skill {skillId} effect {outcomeLabel}.outcome_id must be non-empty."
@@ -3141,7 +3143,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendPayloadCompatibilityErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -3176,7 +3178,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private void AppendChainDamageValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -3241,7 +3243,7 @@ internal sealed class SkillDefinitionCombatProfileValidator
     }
 
     private static void AppendChainDamageLevelWindowValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
 IReadOnlyList<CombatEffectDefinition> effectDefs,
         string contextLabel
@@ -3273,7 +3275,7 @@ IReadOnlyList<CombatEffectDefinition> effectDefs,
     }
 
     private void AppendAttributeScaledDiceValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -3315,7 +3317,7 @@ IReadOnlyList<CombatEffectDefinition> effectDefs,
     }
 
     private void AppendStringNameArrayValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string fieldLabel,
 IReadOnlyList<StringName> values
@@ -3330,7 +3332,7 @@ IReadOnlyList<StringName> values
     }
 
     private void AppendUniqueStringNameArrayValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string fieldLabel,
 IReadOnlyList<StringName> values
@@ -3349,7 +3351,7 @@ IReadOnlyList<StringName> values
     }
 
     private static void AppendProjectileCategoryOwnershipErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string fieldLabel,
 IReadOnlyList<StringName> values
@@ -3381,7 +3383,7 @@ IReadOnlyList<StringName> values
     }
 
     private void AppendCastingTimeCompatibilityErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile,
         SkillDefinition skillDef,
@@ -3439,7 +3441,7 @@ IReadOnlyList<StringName> values
     }
 
     private void AppendCastingTimeEffectCompatibilityErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
 IReadOnlyList<CombatEffectDefinition> effectDefs,
         string contextLabel

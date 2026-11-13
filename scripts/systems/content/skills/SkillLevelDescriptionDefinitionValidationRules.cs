@@ -2,7 +2,11 @@
 
 using System;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal static class SkillLevelDescriptionDefinitionValidationRules
 {
@@ -15,7 +19,7 @@ internal static class SkillLevelDescriptionDefinitionValidationRules
         if (skill == null)
             return errors;
 
-        string template = (skill.LevelDescriptionTemplate ?? "").StripEdges();
+        string template = (skill.LevelDescriptionTemplate ?? "").Trim();
         IReadOnlyDictionary<int, SkillDescriptionVariables> configs =
             skill.LevelDescriptionConfigs;
         bool hasTemplate = template.Length > 0;
@@ -107,6 +111,8 @@ internal static class SkillLevelDescriptionDefinitionValidationRules
                 continue;
             }
 
+            AppendExpressionLexicalErrors(skillId, expressionText, errors);
+#if !CONTENT_JSON_OFFLINE
             using var expressionScope = new NativeLeaseScope(
                 "skill-level-description-definition-validation",
                 LifetimeDomain.Request
@@ -121,7 +127,47 @@ internal static class SkillLevelDescriptionDefinitionValidationRules
                     $"Skill {skillId} level_description_template expression '{{={expressionText}}}' is invalid: {expression.GetErrorText()}"
                 );
             }
+#endif
             searchIndex = tokenEnd + 1;
         }
+    }
+
+    private static void AppendExpressionLexicalErrors(
+        StringName skillId,
+        string expression,
+        List<string> errors
+    )
+    {
+        var delimiters = new Stack<char>();
+        char quote = '\0';
+        bool escaped = false;
+        foreach (char character in expression)
+        {
+            if (quote != '\0')
+            {
+                if (escaped) escaped = false;
+                else if (character == '\\') escaped = true;
+                else if (character == quote) quote = '\0';
+                continue;
+            }
+            if (character is '\'' or '"') quote = character;
+            else if (character is '(' or '[') delimiters.Push(character);
+            else if (character is ')' or ']')
+            {
+                char expected = character == ')' ? '(' : '[';
+                if (delimiters.Count == 0 || delimiters.Pop() != expected)
+                {
+                    errors.Add($"Skill {skillId} level_description_template expression has mismatched delimiters.");
+                    return;
+                }
+            }
+            else if (char.IsControl(character) && !char.IsWhiteSpace(character))
+            {
+                errors.Add($"Skill {skillId} level_description_template expression contains a control character.");
+                return;
+            }
+        }
+        if (quote != '\0' || delimiters.Count != 0)
+            errors.Add($"Skill {skillId} level_description_template expression has an unclosed quote or delimiter.");
     }
 }

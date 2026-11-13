@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum CombatSpellFateMode
 {
@@ -47,6 +51,7 @@ internal enum CombatAreaDirectionMode
     CasterFacing,
 }
 
+#if !CONTENT_JSON_OFFLINE
 [GlobalClass]
 public partial class CombatSkillDef : RefCounted
 {
@@ -705,14 +710,8 @@ public partial class CombatSkillDef : RefCounted
         return CombatSpellFateMode.Unknown;
     }
 
-    internal static CombatSpellCriticalMode ToSpellCriticalMode(StringName value)
-    {
-        if (value == "")
-            return CombatSpellCriticalMode.None;
-        if (value == SpellCriticalMpRefund)
-            return CombatSpellCriticalMode.MpRefund;
-        return CombatSpellCriticalMode.Unknown;
-    }
+    internal static CombatSpellCriticalMode ToSpellCriticalMode(StringName value) =>
+        CombatSkillContentRules.ToSpellCriticalMode(value);
 
     internal static CombatSkillBacklashMode ToBacklashMode(StringName value)
     {
@@ -844,3 +843,5 @@ public partial class CombatSkillDef : RefCounted
         return normalized;
     }
 }
+
+#endif

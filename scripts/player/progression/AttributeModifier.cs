@@ -1,4 +1,8 @@
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal enum AttributeModifierMode
 {
@@ -7,6 +11,7 @@ internal enum AttributeModifierMode
     Percent,
 }
 
+#if !CONTENT_JSON_OFFLINE
 [GlobalClass]
 public partial class AttributeModifier : RefCounted
 {
@@ -65,3 +70,5 @@ public partial class AttributeModifier : RefCounted
     internal AttributeModifierDefinition ToDefinition() =>
         AttributeModifierDefinition.FromDiagnosticFixture(this);
 }
+
+#endif

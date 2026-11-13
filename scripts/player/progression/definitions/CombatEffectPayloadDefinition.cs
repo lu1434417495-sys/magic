@@ -3,7 +3,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 public enum CombatEffectPayloadKind
 {

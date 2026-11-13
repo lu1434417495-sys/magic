@@ -1,12 +1,16 @@
 using System.Linq;
 using System;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 internal static class CombatLineThroughAttackDefinitionValidationRules
 {
     internal static void AppendValidationErrors(
-        Godot.Collections.Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile,
         SkillDefinition skillDef
@@ -162,7 +166,7 @@ internal static class CombatLineThroughAttackDefinitionValidationRules
     }
 
     private static void ValidateCurve(
-        Godot.Collections.Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string fieldName,
         IReadOnlyList<int> curve,

@@ -1,7 +1,13 @@
 using System.Collections.Generic;
 using System;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
+#if !CONTENT_JSON_OFFLINE
 using GDictionary = Godot.Collections.Dictionary;
+#endif
 
 internal enum UnitBaseAttributeKind
 {
@@ -43,6 +49,7 @@ public class UnitBaseAttributes
         WillpowerId,
     };
 
+#if !CONTENT_JSON_OFFLINE
     public int strength;
     public int agility;
     public int constitution;
@@ -50,6 +57,8 @@ public class UnitBaseAttributes
     public int intelligence;
     public int willpower;
     public UnitCustomStatMap custom_stats { get; private set; } = new();
+
+#endif
 
     public static IReadOnlyList<StringName> GetBaseAttributeIdsTyped() => BaseAttributeIds;
 
@@ -102,6 +111,7 @@ public class UnitBaseAttributes
         return UnitBaseAttributeKind.Unknown;
     }
 
+#if !CONTENT_JSON_OFFLINE
     public int GetAttributeValue(StringName attribute_id)
     {
         switch (ToAttributeKind(attribute_id))
@@ -287,4 +297,5 @@ public class UnitBaseAttributes
         return true;
     }
 
+#endif
 }

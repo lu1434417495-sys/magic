@@ -1,8 +1,10 @@
 using System.Linq;
 using System.Collections.Generic;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
-using Godot.Collections;
-using VT = Godot.Variant.Type;
+#endif
 
 internal sealed class SkillDefinitionExecuteEffectValidator
 {
@@ -32,7 +34,7 @@ internal sealed class SkillDefinitionExecuteEffectValidator
     );
 
     internal void AppendExecuteCombatProfileValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         SkillDefinition skillDef,
         CombatSkillDefinition combatProfile
@@ -101,7 +103,7 @@ internal sealed class SkillDefinitionExecuteEffectValidator
     }
 
     private bool ValidateExecuteEffectSet(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
 IReadOnlyList<CombatEffectDefinition> baseEffects,
         CombatCastVariantDefinition castVariant,
@@ -146,7 +148,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     internal void AppendExecuteEffectValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -184,7 +186,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
                 $"Skill {skillId} effect {contextLabel}.save_dc must be 0 for caster_spell execute saves."
             );
         }
-        StringName saveDcSourceAbility = ProgressionDataUtils.to_string_name(
+        StringName saveDcSourceAbility = SkillContentNameRules.Normalize(
             effectDef.SaveDcSourceAbility
         );
         if (saveDcMode == BattleSaveDcMode.CasterSpell)
@@ -291,7 +293,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     internal void AppendGradedSaveExecuteValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -384,7 +386,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     private static void RequirePayloadName(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         string fieldName,
@@ -399,7 +401,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     private static void RequirePayloadNonNegative(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         string fieldName,
@@ -413,7 +415,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     private static void RequirePayloadRange(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         string fieldName,
@@ -429,7 +431,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     private static void RequirePayloadPositive(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         string fieldName,
@@ -443,7 +445,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     private static void RequirePayloadPositiveTu(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         string contextLabel,
         string fieldName,
@@ -457,7 +459,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     internal void AppendSaveBonusByTagValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
@@ -479,14 +481,14 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
     }
 
     internal void AppendTemporalStatusEffectValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatEffectDefinition effectDef,
         string contextLabel
     )
     {
         BattleEffectKind effectKind = effectDef.EffectKind;
-        StringName statusId = ProgressionDataUtils.to_string_name(effectDef.StatusId);
+        StringName statusId = SkillContentNameRules.Normalize(effectDef.StatusId);
         StringName temporalTag = TemporalStatusContentRules.TemporalStatusTag;
         bool isStatusKind =
             effectKind == BattleEffectKind.Status || effectKind == BattleEffectKind.ApplyStatus;
@@ -506,7 +508,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
                 errors.Add(
                     $"Skill {skillId} effect {contextLabel} applying {statusId} must declare effect_tags temporal."
                 );
-            if (ProgressionDataUtils.to_string_name(effectDef.SaveTag) != temporalTag)
+            if (SkillContentNameRules.Normalize(effectDef.SaveTag) != temporalTag)
                 errors.Add(
                     $"Skill {skillId} effect {contextLabel} applying {statusId} must use save_tag temporal."
                 );
@@ -539,7 +541,7 @@ IReadOnlyList<CombatEffectDefinition> baseEffects,
 
     // temporal-only 解控技能：含 temporal release 效果的技能不得混入伤害、治疗、位移或普通状态。
     internal void AppendTemporalReleaseSkillValidationErrors(
-        Array<string> errors,
+        ICollection<string> errors,
         StringName skillId,
         CombatSkillDefinition combatProfile
     )

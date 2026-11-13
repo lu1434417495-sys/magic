@@ -3,7 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class EquipmentSpellAbsorptionProfileJsonDto
@@ -89,6 +93,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
     };
 }
 
+#if !CONTENT_JSON_OFFLINE
 internal static class EquipmentSpellAbsorptionProfileRules
 {
     internal static void ValidateSpellAbsorptionProfiles(
@@ -145,3 +150,4 @@ internal static class EquipmentSpellAbsorptionProfileRules
         }
     }
 }
+#endif

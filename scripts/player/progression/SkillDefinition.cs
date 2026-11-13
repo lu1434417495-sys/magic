@@ -2,7 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+#if CONTENT_JSON_OFFLINE
+using StringName = ContentValidationName;
+#else
 using Godot;
+#endif
 
 public enum SkillRuntimeBehaviorKind
 {
@@ -237,7 +241,7 @@ public sealed class SkillDefinition
         if (MasteryCurve.Count == 1)
             return MasteryCurve[0];
         int lastIndex = MasteryCurve.Count - 1;
-        int delta = Mathf.Max(MasteryCurve[lastIndex] - MasteryCurve[lastIndex - 1], 1);
+        int delta = Math.Max(MasteryCurve[lastIndex] - MasteryCurve[lastIndex - 1], 1);
         return MasteryCurve[lastIndex] + delta * (level - lastIndex);
     }
 
@@ -251,6 +255,7 @@ public sealed class SkillDefinition
         return false;
     }
 
+#if !CONTENT_JSON_OFFLINE
     internal static SkillDefinition FromDiagnosticFixture(SkillDef source)
     {
         if (source == null)
@@ -279,7 +284,9 @@ public sealed class SkillDefinition
                 + string.Join(" | ", details)
         );
     }
+#endif
 
+#if !CONTENT_JSON_OFFLINE
     internal static IReadOnlyDictionary<StringName, SkillDefinition> ProjectIndex(
         IReadOnlyDictionary<StringName, SkillDef> source
     )
@@ -297,6 +304,7 @@ public sealed class SkillDefinition
         }
         return new ReadOnlyDictionary<StringName, SkillDefinition>(result);
     }
+#endif
 
 }
 
@@ -388,7 +396,7 @@ public sealed class CombatWindupDefinition
         ReadCurveValue(SkillLevelTierCaps, skillLevel, 1);
 
     public int GetBaseWeaponDiceMultiplier(int skillLevel) =>
-        Mathf.Max(ReadCurveValue(BaseWeaponDiceMultipliers, skillLevel, 1), 1);
+        Math.Max(ReadCurveValue(BaseWeaponDiceMultipliers, skillLevel, 1), 1);
 
     private static int ReadCurveValue(
         IReadOnlyList<int> curve,
@@ -398,7 +406,7 @@ public sealed class CombatWindupDefinition
     {
         if (curve == null || curve.Count == 0)
             return fallback;
-        return curve[Mathf.Clamp(skillLevel, 0, curve.Count - 1)];
+        return curve[Math.Clamp(skillLevel, 0, curve.Count - 1)];
     }
 
 }
@@ -421,12 +429,12 @@ public sealed class CombatSpellReactionDefinition
         bool expireOnOwnerTurnStart
     )
     {
-        TriggerDeliveryCategory = ProgressionDataUtils.to_string_name(triggerDeliveryCategory);
-        ReactionSkillId = ProgressionDataUtils.to_string_name(reactionSkillId);
-        ReadinessStatusId = ProgressionDataUtils.to_string_name(readinessStatusId);
-        RequiredWeaponFamily = ProgressionDataUtils.to_string_name(requiredWeaponFamily);
-        SaveAbility = ProgressionDataUtils.to_string_name(saveAbility);
-        SaveTag = ProgressionDataUtils.to_string_name(saveTag);
+        TriggerDeliveryCategory = SkillContentNameRules.Normalize(triggerDeliveryCategory);
+        ReactionSkillId = SkillContentNameRules.Normalize(reactionSkillId);
+        ReadinessStatusId = SkillContentNameRules.Normalize(readinessStatusId);
+        RequiredWeaponFamily = SkillContentNameRules.Normalize(requiredWeaponFamily);
+        SaveAbility = SkillContentNameRules.Normalize(saveAbility);
+        SaveTag = SkillContentNameRules.Normalize(saveTag);
         BaseSaveDc = baseSaveDc;
         HpDamageDivisor = hpDamageDivisor;
         AttackRollBonusBySkillLevel = SkillDefinitionCollectionFreeze.List(
@@ -464,7 +472,7 @@ public sealed class CombatSpellReactionDefinition
     {
         if (values == null || values.Count == 0)
             return 0;
-        return values[Mathf.Clamp(skillLevel, 0, values.Count - 1)];
+        return values[Math.Clamp(skillLevel, 0, values.Count - 1)];
     }
 
 }
@@ -483,10 +491,10 @@ public sealed class CombatRangedWeaponReactionDefinition
         bool allowCritical
     )
     {
-        ReadinessStatusId = ProgressionDataUtils.to_string_name(readinessStatusId);
+        ReadinessStatusId = SkillContentNameRules.Normalize(readinessStatusId);
         TriggerWeaponFamilies = SkillDefinitionCollectionFreeze.List(triggerWeaponFamilies);
-        DamageTag = ProgressionDataUtils.to_string_name(damageTag);
-        AttackDefenseMode = ProgressionDataUtils.to_string_name(attackDefenseMode);
+        DamageTag = SkillContentNameRules.Normalize(damageTag);
+        AttackDefenseMode = SkillContentNameRules.Normalize(attackDefenseMode);
         AttackRollBonusBySkillLevel = SkillDefinitionCollectionFreeze.List(
             attackRollBonusBySkillLevel
         );
@@ -514,7 +522,7 @@ public sealed class CombatRangedWeaponReactionDefinition
         if (AttackRollBonusBySkillLevel == null || AttackRollBonusBySkillLevel.Count == 0)
             return 0;
         return AttackRollBonusBySkillLevel[
-            Mathf.Clamp(skillLevel, 0, AttackRollBonusBySkillLevel.Count - 1)
+            Math.Clamp(skillLevel, 0, AttackRollBonusBySkillLevel.Count - 1)
         ];
     }
 
@@ -857,7 +865,7 @@ public sealed class CombatSkillDefinition
     internal CombatProjectileKind ProjectileKindTyped =>
         CombatProjectileContentRules.ToProjectileKind(ProjectileKind);
     internal CombatSpellCriticalMode SpellCriticalModeKind =>
-        CombatSkillDef.ToSpellCriticalMode(SpellCriticalMode);
+        CombatSkillContentRules.ToSpellCriticalMode(SpellCriticalMode);
     internal CombatSkillBacklashMode BacklashModeKind =>
         CombatSkillContentRules.ToBacklashMode(BacklashMode);
     internal CombatAreaOriginMode AreaOriginModeKind =>
@@ -1109,8 +1117,8 @@ public sealed class CombatSkillDefinition
     {
         if (FumbleProtectionCurve.Count == 0)
             return 0;
-        int index = Mathf.Clamp(skillLevel, 0, FumbleProtectionCurve.Count - 1);
-        return Mathf.Max(FumbleProtectionCurve[index], 0);
+        int index = Math.Clamp(skillLevel, 0, FumbleProtectionCurve.Count - 1);
+        return Math.Max(FumbleProtectionCurve[index], 0);
     }
 
     public bool UsesGroundAnchorDriftBacklash() =>
@@ -1131,6 +1139,7 @@ public sealed class CombatSkillDefinition
             : EmptyCastVariants;
     }
 
+#if !CONTENT_JSON_OFFLINE
     internal static CombatSkillDefinition FromDiagnosticFixture(
         CombatSkillDef source,
         StringName fallbackSkillId,
@@ -1159,6 +1168,7 @@ public sealed class CombatSkillDefinition
         }
         throw BuildAdaptationFailure(sourceLabel, adapted.Diagnostics);
     }
+#endif
 
     private static InvalidDataException BuildAdaptationFailure(
         string sourceLabel,
@@ -1348,6 +1358,7 @@ public sealed class CombatTargetDamageMultiplierRuleDefinition
     public IReadOnlyList<StringName> ExcludedCreatureTypeTags { get; }
     public int MultiplierPercent { get; }
 
+#if !CONTENT_JSON_OFFLINE
     internal bool Matches(BattleUnitState targetUnit)
     {
         if (targetUnit == null)
@@ -1381,6 +1392,7 @@ public sealed class CombatTargetDamageMultiplierRuleDefinition
         }
         return false;
     }
+#endif
 
 }
 
@@ -1392,7 +1404,7 @@ public sealed class CombatWeightedStatusOutcomeDefinition
         CombatEffectDefinition statusEffect
     )
     {
-        OutcomeId = ProgressionDataUtils.to_string_name(outcomeId);
+        OutcomeId = SkillContentNameRules.Normalize(outcomeId);
         Weight = weight;
         StatusEffect = statusEffect;
     }
@@ -1637,7 +1649,7 @@ public sealed partial class CombatEffectDefinition
     {
         EffectType = effectType;
         EffectTargetTeamFilter = effectTargetTeamFilter;
-        RequiredTargetCreatureTypeTag = ProgressionDataUtils.to_string_name(
+        RequiredTargetCreatureTypeTag = SkillContentNameRules.Normalize(
             requiredTargetCreatureTypeTag
         );
         RequiredTargetMinCognition =
@@ -1673,7 +1685,7 @@ public sealed partial class CombatEffectDefinition
         BonusWeaponDiceMultiplier = bonusWeaponDiceMultiplier;
         BonusCondition = bonusCondition;
         BonusConditionCreatureTypeTag = bonusConditionCreatureTypeTag;
-        BonusConditionTargetStatusId = ProgressionDataUtils.to_string_name(
+        BonusConditionTargetStatusId = SkillContentNameRules.Normalize(
             bonusConditionTargetStatusId
         );
         BonusConditionTargetStatusMinStacks = bonusConditionTargetStatusMinStacks;
@@ -1688,17 +1700,17 @@ public sealed partial class CombatEffectDefinition
         BonusDamageDiceBonus = bonusDamageDiceBonus;
         BonusDamageSeparateEvent = bonusDamageSeparateEvent;
         MeleeComboStackGainBonus = meleeComboStackGainBonus;
-        ComboAttackBonusStatusId = ProgressionDataUtils.to_string_name(
+        ComboAttackBonusStatusId = SkillContentNameRules.Normalize(
             comboAttackBonusStatusId
         );
         ComboAttackBonusStackDivisor = comboAttackBonusStackDivisor;
-        UpkeepResource = ProgressionDataUtils.to_string_name(upkeepResource);
+        UpkeepResource = SkillContentNameRules.Normalize(upkeepResource);
         UpkeepIntervalTu = upkeepIntervalTu;
         UpkeepBaseCost = upkeepBaseCost;
         UpkeepEscalationIntervalTu = upkeepEscalationIntervalTu;
         UpkeepCostMultiplier = upkeepCostMultiplier;
         BreakOnHardControl = breakOnHardControl;
-        TerminationStatusId = ProgressionDataUtils.to_string_name(terminationStatusId);
+        TerminationStatusId = SkillContentNameRules.Normalize(terminationStatusId);
         TerminationStatusDurationTu = terminationStatusDurationTu;
         TerminationAttackRollPenalty = terminationAttackRollPenalty;
         TerminationCooldownTu = terminationCooldownTu;
@@ -1742,7 +1754,7 @@ public sealed partial class CombatEffectDefinition
         SelfSaveBeforeTimelineTick = selfSaveBeforeTimelineTick;
         MaxAffectedTargets = maxAffectedTargets;
         ExcludeSource = excludeSource;
-        TargetOrder = ProgressionDataUtils.to_string_name(targetOrder);
+        TargetOrder = SkillContentNameRules.Normalize(targetOrder);
         RangeBonus = rangeBonus;
         ForcedMoveDistance = forcedMoveDistance;
         ForcedMoveMaxTargetBodySize = forcedMoveMaxTargetBodySize;
@@ -1756,8 +1768,8 @@ public sealed partial class CombatEffectDefinition
         DiceSidesBase = diceSidesBase;
         DiceSidesPerConstitutionMod = diceSidesPerConstitutionMod;
         DiceSidesPerWillpowerMod = diceSidesPerWillpowerMod;
-        ShieldFamily = ProgressionDataUtils.to_string_name(shieldFamily);
-        ShieldAttributeModifierId = ProgressionDataUtils.to_string_name(
+        ShieldFamily = SkillContentNameRules.Normalize(shieldFamily);
+        ShieldAttributeModifierId = SkillContentNameRules.Normalize(
             shieldAttributeModifierId
         );
         ShieldAttributeModifierKind = AttributeSnapshot.ToIdKind(
@@ -1785,7 +1797,7 @@ public sealed partial class CombatEffectDefinition
         MitigationBypassTiers = SkillDefinitionCollectionFreeze.List(
             mitigationBypassTiers
         );
-        MitigationBypassRequiredTraitId = ProgressionDataUtils.to_string_name(
+        MitigationBypassRequiredTraitId = SkillContentNameRules.Normalize(
             mitigationBypassRequiredTraitId
         );
         UseWeaponPhysicalDamageTag = useWeaponPhysicalDamageTag;
@@ -1802,13 +1814,13 @@ public sealed partial class CombatEffectDefinition
         RemoveBeneficial = removeBeneficial;
         RemoveBeneficialFromEnemies = removeBeneficialFromEnemies;
         RequireDamageApplied = requireDamageApplied;
-        RequiredActualHpLossDamageTag = ProgressionDataUtils.to_string_name(
+        RequiredActualHpLossDamageTag = SkillContentNameRules.Normalize(
             requiredActualHpLossDamageTag
         );
-        DispelRequiredSaveTag = ProgressionDataUtils.to_string_name(
+        DispelRequiredSaveTag = SkillContentNameRules.Normalize(
             dispelRequiredSaveTag
         );
-        DispelRequiredStatusId = ProgressionDataUtils.to_string_name(dispelRequiredStatusId);
+        DispelRequiredStatusId = SkillContentNameRules.Normalize(dispelRequiredStatusId);
         MaxStatusRemoved = maxStatusRemoved;
         MinHpAfterDamage = minHpAfterDamage;
         DeathPreventionPriority = deathPreventionPriority;
@@ -1852,7 +1864,7 @@ public sealed partial class CombatEffectDefinition
         ConsumeAfterNormalTurn = consumeAfterNormalTurn;
         StatusReapplicationPolicy = statusReapplicationPolicy;
         BreakOnPositiveDamage = breakOnPositiveDamage;
-        OnRemovedStatusId = ProgressionDataUtils.to_string_name(onRemovedStatusId);
+        OnRemovedStatusId = SkillContentNameRules.Normalize(onRemovedStatusId);
         OnRemovedStatusDurationTu = onRemovedStatusDurationTu;
         OnRemovedStatusNaturalExpireOnly = onRemovedStatusNaturalExpireOnly;
         OnRemovedStatusSaveImmunityTags = SkillDefinitionCollectionFreeze.List(
@@ -2162,7 +2174,7 @@ public sealed partial class CombatEffectDefinition
         {
             return 0;
         }
-        int index = Mathf.Clamp(skillLevel, 0, FollowUpAttackRollBonusCurve.Count - 1);
+        int index = Math.Clamp(skillLevel, 0, FollowUpAttackRollBonusCurve.Count - 1);
         return System.Math.Max(FollowUpAttackRollBonusCurve[index], 0);
     }
     internal BattleSaveDcMode SaveDcModeKind =>
@@ -2658,6 +2670,7 @@ public sealed partial class CombatEffectDefinition
         ) { DamageNature = DamageNature, CommandLockCategory = CommandLockCategory, ResourceSiphon = ResourceSiphon, SpatialFormUpgrade = SpatialFormUpgrade };
     }
 
+#if !CONTENT_JSON_OFFLINE
     internal static CombatEffectDefinition FromDiagnosticFixture(
         CombatEffectDef source,
         string path,
@@ -2686,6 +2699,7 @@ public sealed partial class CombatEffectDefinition
             return SkillDefinitionProjector.ProjectEffect(adapted.Value);
         throw BuildAdaptationFailure(sourceLabel, adapted.Diagnostics);
     }
+#endif
 
     private static InvalidDataException BuildAdaptationFailure(
         string sourceLabel,
