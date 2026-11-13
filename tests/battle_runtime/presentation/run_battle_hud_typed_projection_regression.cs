@@ -7,11 +7,11 @@ using GDictionary = Godot.Collections.Dictionary;
 public partial class run_battle_hud_typed_projection_regression : LifecycleTestSceneTree
 {
     private const string HudRootKeys =
-        "header_title|header_subtitle|objective_progress|round_badge|mode_text|queue_entries|focus_unit|skill_title|selected_skill_variant_name|skill_subtitle|skill_slots|tile_text|selected_skill_hit_preview_text|selected_skill_hit_preview_payload|selected_skill_hit_badge_text|selected_skill_hit_stage_rates|selected_skill_damage_preview_text|selected_skill_damage_min|selected_skill_damage_max|selected_skill_save_branch_preview_payload|selected_skill_save_branch_preview_text|selected_skill_fate_preview_text|selected_skill_fate_badges|selected_skill_preview_tooltip_text|selected_skill_target_selection_mode|selected_skill_target_min_count|selected_skill_target_max_count|selected_skill_target_count|selected_skill_confirm_ready|selected_skill_auto_cast_ready|command_dock|hint_text|recent_battle_log_lines|equipment_panel|equipment_melee_status|gear_set_summaries|barriers|barrier_summary_text";
+        "header_title|header_subtitle|objective_progress|round_badge|mode_text|queue_entries|focus_unit|skill_title|selected_skill_variant_name|skill_subtitle|skill_slots|tile_text|selected_skill_hit_preview_text|selected_skill_hit_preview_payload|selected_skill_hit_badge_text|selected_skill_hit_stage_rates|selected_skill_damage_preview_text|selected_skill_damage_min|selected_skill_damage_max|selected_skill_save_branch_preview_payload|selected_skill_save_branch_preview_text|selected_skill_fate_preview_text|selected_skill_fate_badges|selected_skill_preview_tooltip_text|ambush_status_previews|selected_skill_target_selection_mode|selected_skill_target_min_count|selected_skill_target_max_count|selected_skill_target_count|selected_skill_confirm_ready|selected_skill_auto_cast_ready|command_dock|hint_text|recent_battle_log_lines|equipment_panel|equipment_melee_status|gear_set_summaries|barriers|barrier_summary_text";
     private const string ObjectiveProgressKeys =
         "mode|title|progress_text|target_actor_id|target_unit_id|target_display_name|target_alive|require_all_hostiles_defeated|target_secured|target_reached_exit|required_unit_ids|alive_required_unit_ids|reached_exit_unit_ids|required_unit_count|alive_required_unit_count|reached_exit_unit_count|exit_zone_id|exit_edge|exit_depth|exit_coords|current_tu|start_tu|deadline_tu|remaining_tu|enemy_unit_count|alive_enemy_unit_count|operation_nodes|operation_node_count|completed_operation_node_count|incomplete_operation_node_count|control_zones|control_zone_count|player_control_score|hostile_control_score|control_score_target";
     private const string HoverRootKeys =
-        "hover_coord|hover_is_valid_target|has_selected_skill|hit_preview|hit_stage_rates|hit_badge_text|fate_badges|save_branch_preview|save_branch_preview_text|damage_min|damage_max|damage_text|target_unit|terrain_text";
+        "hover_coord|hover_is_valid_target|has_selected_skill|hit_preview|hit_stage_rates|hit_badge_text|fate_badges|save_branch_preview|save_branch_preview_text|damage_min|damage_max|damage_text|healing_text|healing_min|healing_max|revives|revive_recovery_delay_tu|target_unit|terrain_text";
     private const string QueueEntryKeys =
         "slot_index|name|glyph|portrait_key|primary_color|secondary_color|edge_color|hp_ratio|hp_text|ap_text|is_active|is_ready|is_enemy";
     private const string SkillSlotKeys =
@@ -301,6 +301,17 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
             AssertArrayElementType(lease, hitPreviewPayload, "attack_roll_modifier_breakdown", Variant.Type.Dictionary, "attack modifier breakdown");
             AssertArrayElementType(lease, projectedEquipmentSlot, "occupied_slot_ids", Variant.Type.String, "equipment occupied ids");
             AssertArrayElementType(lease, projectedBackpackEntry, "allowed_slot_labels", Variant.Type.String, "backpack allowed labels");
+            AssertArrayElementType(lease, root, "ambush_status_previews", Variant.Type.Dictionary, "ambush status previews");
+            GArray ambushStatuses = ArrayValue(lease, root, "ambush_status_previews");
+            GDictionary ambushStatus = DictionaryItem(lease, ambushStatuses, 0, "ambush status");
+            _test.Eq(ambushStatus["status_id"].VariantType, Variant.Type.StringName, "ambush status ID should retain its typed ID.");
+            _test.Eq(ambushStatus["status_id"].AsStringName(), new StringName("poisoned"), "ambush payload should retain its status.");
+            _test.Eq(ambushStatus["duration_tu"].VariantType, Variant.Type.Int, "ambush duration should project as an integer.");
+            _test.Eq(ambushStatus["duration_tu"].AsInt32(), 80, "ambush payload should retain its duration.");
+            _test.Eq(ambushStatus["application_probability_basis_points"].VariantType, Variant.Type.Int, "ambush application probability should project as an integer.");
+            _test.Eq(ambushStatus["application_probability_basis_points"].AsInt32(), 6500, "ambush payload should retain conditional application probability.");
+            ambushStatus["duration_tu"] = -1;
+            ambushStatuses.Clear();
 
             root["header_title"] = "污染";
             queue.Clear();
@@ -311,6 +322,9 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
         {
             _test.Eq(repeatedLease.Value["header_title"].AsString(), "固定标题", "lease mutation must not mutate the typed snapshot.");
             _test.Eq(ArrayValue(repeatedLease, repeatedLease.Value, "queue_entries").Count, 2, "nested lease mutation must not mutate the typed snapshot.");
+            GArray ambushStatuses = ArrayValue(repeatedLease, repeatedLease.Value, "ambush_status_previews");
+            _test.Eq(ambushStatuses.Count, 1, "ambush array lease mutation must not mutate the typed snapshot.");
+            _test.Eq(DictionaryItem(repeatedLease, ambushStatuses, 0, "repeated ambush status")["duration_tu"].AsInt32(), 80, "ambush entry lease mutation must not mutate the typed snapshot.");
         }
         AssertAuditBaseline(baseline, "repeated HUD lease");
 
@@ -324,8 +338,15 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
             _test.Eq((int)target["temporary_hp_current"], 18, "hover target projection preserves temporary HP.");
             _test.Eq((int)target["temporary_hp_remaining_tu"], 120, "hover target projection preserves remaining temporary HP TU.");
             AssertArrayElementType(hoverLease, root, "hit_stage_rates", Variant.Type.Int, "hover hit stage rates");
+            AssertHealingProjection(root);
+            root["healing_min"] = -1;
+            root["revives"] = false;
         }
         AssertAuditBaseline(baseline, "filled hover lease");
+
+        using (GodotProjectionLease<GDictionary> repeatedHoverLease = hover.BuildLease())
+            AssertHealingProjection(repeatedHoverLease.Value);
+        AssertAuditBaseline(baseline, "repeated healing hover lease");
 
         using (GodotProjectionLease<GDictionary> emptyTargetLease = BuildHoverSnapshot(false).BuildLease())
             _test.Eq(Dict(emptyTargetLease, emptyTargetLease.Value, "target_unit").Count, 0, "empty hover target union must remain an empty dictionary.");
@@ -1057,7 +1078,17 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
             equipment,
             barriers,
             barrierSummaryText
-        );
+        )
+        {
+            AmbushStatusPreviews = new[]
+            {
+                new BattlePresentationPayload(new BattleAmbushStatusPreview(
+                    "hover_target", "test_ambush_binding", "test_ambush_action",
+                    "poisoned", 80, 6500, "slowed", 40, 3500,
+                    9000, 14, "constitution", "poison"
+                ).ToPlainSnapshot()),
+            },
+        };
     }
 
     private static BattleHudBarrierSnapshot BuildBarrierSnapshot() =>
@@ -1121,8 +1152,26 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
             3,
             8,
             "伤害 3-8",
-            target
+            target,
+            healingText: "复起 12–18 HP",
+            healingMin: 12,
+            healingMax: 18,
+            revives: true,
+            reviveRecoveryDelayTu: 90
         );
+    }
+
+    private void AssertHealingProjection(GDictionary root)
+    {
+        _test.Eq(root["healing_text"].VariantType, Variant.Type.String, "hover healing text should project as a string.");
+        _test.Eq(root["healing_text"].AsString(), "复起 12–18 HP", "hover should retain its healing summary.");
+        foreach (string key in new[] { "healing_min", "healing_max", "revive_recovery_delay_tu" })
+            _test.Eq(root[key].VariantType, Variant.Type.Int, $"hover {key} should project as an integer.");
+        _test.Eq(root["healing_min"].AsInt32(), 12, "hover should retain minimum healing.");
+        _test.Eq(root["healing_max"].AsInt32(), 18, "hover should retain maximum healing.");
+        _test.Eq(root["revives"].VariantType, Variant.Type.Bool, "hover revive flag should project as a boolean.");
+        _test.True(root["revives"].AsBool(), "hover should retain its revival branch.");
+        _test.Eq(root["revive_recovery_delay_tu"].AsInt32(), 90, "hover should retain revival recovery timing.");
     }
 
     private void AssertArrayElementType(

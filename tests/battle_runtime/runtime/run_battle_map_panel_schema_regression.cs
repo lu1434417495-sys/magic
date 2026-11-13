@@ -589,18 +589,26 @@ public partial class run_battle_map_panel_schema_regression : LifecycleTestScene
                 _test.True(panel.bottom_panel.Size.Y <= 224,
                     $"大量技能和状态应在固定区域内查看：{panel.bottom_panel.Size}。");
                 var scroll = panel.GetNode<ScrollContainer>("%SkillScroll");
-                _test.True(scroll.GetVScrollBar().Visible, "超过两行的技能应可以滚动查看。");
+                var pager = scroll.GetParent().GetNode<HBoxContainer>("SkillPageControls");
+                var nextPage = pager.GetNode<Button>("NextSkillPage");
+                var previousPage = pager.GetNode<Button>("PreviousSkillPage");
+                _test.Eq(panel.skill_grid.GetChildCount(), 20, "大量技能的首页应显示20项。");
+                _test.True(pager.Visible && previousPage.Disabled && !nextPage.Disabled,
+                    "超过20项的技能应通过分页查看，首页只能向后翻页。");
                 int beforeHudClick = boardMousePresses;
                 float beforeZoom = panel._battle_board.GetCameraZoom();
                 for (int i = 0; i < 12; i++) await input.ClickAsync(scroll, MouseButton.WheelDown);
-                _test.True(scroll.ScrollVertical > 0, "真实滚轮应滚动技能区。");
                 _test.Eq(panel._battle_board.GetCameraZoom(), beforeZoom, "技能区滚轮不得缩放棋盘。");
-                var lastSlot = panel.skill_grid.GetChild<Control>(35);
+                await input.ClickAsync(nextPage);
+                await wait.FramesAsync(8);
+                _test.Eq(panel.skill_grid.GetChildCount(), 16, "真实翻页输入应显示剩余16项技能。");
+                _test.True(nextPage.Disabled && !previousPage.Disabled, "末页只能向前翻页。");
+                var lastSlot = panel.skill_grid.GetChild<Control>(15);
                 var button = lastSlot.FindChildren("*", "Control", true, false)
                     .OfType<BattleSkillSlotButton>().Single();
                 await input.ClickAsync(button);
-                _test.Eq(selectedIndex, 35, "滚动后仍应能点击末行技能并提交原索引。");
-                _test.Eq(boardMousePresses, beforeHudClick, "技能点击和滚轮不得穿透到全屏棋盘。");
+                _test.Eq(selectedIndex, 35, "翻页后仍应能点击末行技能并提交原索引。");
+                _test.Eq(boardMousePresses, beforeHudClick, "技能、分页点击和滚轮不得穿透到全屏棋盘。");
 
                 var statuses = panel.GetNode<HFlowContainer>(
                     "HudRoot/BottomPanel/BottomBand/UnitCard/CardLayout/InfoColumn/StatusBadgeRow");

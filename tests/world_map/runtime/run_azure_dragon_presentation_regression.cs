@@ -243,20 +243,32 @@ public partial class run_azure_dragon_presentation_regression : LifecycleTestSce
         _test.Eq(fact.Contacts.Count, 1, "提交后的屏障裁剪只留下前方目标。");
         _test.True(fact.BarrierContacts.Count > 0 && fact.AllowedCells.Count < fact.Path.Count, "冻结真实交界点与有效格。");
         _test.True(_targets.Skip(1).All(u => u.GetCurrentHp() == 200), "屏障后方没有伤害。");
-        _test.True(Panel.PlayPresentation(batch.ActionPresentations), "提交后的屏障事实通过正式面板播放。");
+        _test.True(fact.BarrierInteractions.Count > 0
+            && fact.BarrierInteractions.All(contact => batch.ActionPresentations.Any(action => ReferenceEquals(action, contact))),
+            "原始事件批保留攻击已嵌入的屏障接触引用，交由正式投影去重。");
+        var delta = BattlePresentationDeltaFactory.Create(batch);
+        _test.Eq(delta.ActionPresentations.Count, 1, "正式投影只排入一次贯穿动作，屏障接触随动作播放。");
+        _test.True(delta.ActionPresentations.Any(action => ReferenceEquals(action, fact))
+            && !delta.ActionPresentations.OfType<BattleBarrierPresentation>().Any(),
+            "正式队列保留原始贯穿事实并移除已嵌入的独立屏障接触。");
+        _test.True(Panel.PlayPresentation(delta.ActionPresentations), "提交后的屏障事实通过正式面板播放。");
         var player = (BattleDirectionalBeamPresentationPlayer)Board._controller.CurrentActionPlayer;
         var barrier = fact.BarrierContacts.OrderBy(c => c.ContactCoord.DistanceSquaredTo(_actor.GetAnchorCoord())).First();
         Vector2 displacement = Board._controller.PresentationGroundPosition(barrier.ContactCoord, barrier.Height)
             - Board._controller.PresentationGroundPosition(fact.SourceBefore.Anchor, fact.SourceBefore.Height);
         _test.True((player.EndPoint - player.ReleasePoint).IsEqualApprox(displacement),
             "龙首停在冻结的屏障交界点。");
-        for (int frame = 0; Board._controller.IsPresentationPlaying && frame < 100; frame++)
+        const double stepSeconds = .02;
+        int maximumFrames = (int)Math.Ceiling((player.DurationSeconds + .1) / stepSeconds);
+        int frame = 0;
+        for (; Board._controller.IsPresentationPlaying && frame < maximumFrames; frame++)
         {
             if (frame == 50) await Capture("barrier_050");
-            Panel._Process(.02); await _wait.NextFrameAsync();
+            Panel._Process(stepSeconds); await _wait.NextFrameAsync();
         }
         await _wait.FramesAsync(2);
-        _test.False(Board._controller.IsPresentationPlaying, "屏障分支完成。");
+        _test.False(Board._controller.IsPresentationPlaying, $"屏障分支完成。duration={player.DurationSeconds:F3}; elapsed={frame * stepSeconds:F3}; "
+            + $"initial={player.GetType().Name}; current={Board._controller.CurrentActionPlayer?.GetType().Name}; stage={Board._controller.CurrentActionStage}");
         _test.False(Board.unit_layer.GetChildren().Any(n => n.Name.ToString().StartsWith("DirectionalBeam")), "屏障分支释放资源。");
     }
 

@@ -156,7 +156,9 @@ public partial class run_world_map_runtime_log_dock_regression : LifecycleTestSc
         );
         _test.True(runtimeLogDock.meta_label.Text.Contains("战斗记录"), "进入战斗后共享日志窗口元信息应切到战斗记录摘要。");
         _test.True(runtimeLogDock.meta_label.TooltipText.Contains("log_entries="), "战斗日志元信息提示应披露记录数量。");
-        _test.True(runtimeLogDock.meta_label.TooltipText.Contains("text_budget="), "战斗日志元信息提示应披露文本占用。");
+        _test.True(runtimeLogDock.meta_label.TooltipText.Contains(
+            $"log_entries={BattleObservedLogProjection.Build(runtime.GetBattleState()).Count}"),
+            "战斗日志元信息数量应来自同一可观察日志投影。");
         _test.True(runtimeLogDock.IsCollapsed(), "进入战斗应把世界态展开的日志收成小入口。");
         _test.True(runtimeLogDock.Size.X <= 96 && runtimeLogDock.Size.Y <= 40,
             $"战斗日志默认只占用紧凑按钮空间，actual={runtimeLogDock.Size}。");

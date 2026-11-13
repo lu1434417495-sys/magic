@@ -726,12 +726,24 @@ public partial class run_game_runtime_snapshot_builder_regression : LifecycleTes
             );
             foreach (object serviceValue in services)
             {
-                _test.True(
-                    serviceValue is PlainDictionary service
-                    && string.Join(",", service.Keys)
-                        == "action_id,facility_name,npc_name,service_type,interaction_script_id",
-                    "headless settlement service facts 应保持严格五字段顺序。"
-                );
+                if (serviceValue is not PlainDictionary service)
+                {
+                    _test.Fail("headless settlement service fact 应为 plain dictionary。");
+                    continue;
+                }
+                bool practice = StringValue(service, "interaction_script_id") == "service_practice_focus";
+                _test.Eq(string.Join(",", service.Keys),
+                    "action_id,facility_name,npc_name,service_type,interaction_script_id" + (practice ? ",track" : ""),
+                    "headless settlement service facts 应保持各类型的字段顺序。");
+                if (practice)
+                {
+                    string action = StringValue(service, "action_id");
+                    string expectedTrack = action == GameRuntimeSettlementCommandHandler.PracticeMpActionId
+                        ? "meditation" : action == GameRuntimeSettlementCommandHandler.PracticeAuraActionId
+                            ? "cultivation" : "";
+                    _test.True(expectedTrack != "", "潜修服务应使用已知 action ID。");
+                    _test.Eq(StringValue(service, "track"), expectedTrack, "潜修服务应暴露对应的功法类别。");
+                }
             }
 
             string facadeJson;

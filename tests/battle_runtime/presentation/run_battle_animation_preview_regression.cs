@@ -538,7 +538,22 @@ public partial class run_battle_animation_preview_regression : LifecycleTestScen
                     _ => _preview.Board._controller.CurrentActionPlayer is BattleStormCallPresentationPlayer,
                 };
                 _test.True(correctPlayer, $"{kind} preview uses its production player.");
-                _test.True(_preview.Playback.Duration > .5, $"{kind} exposes its full playback duration.");
+                double? nativeDuration = _preview.Board._controller.CurrentActionPlayer switch
+                {
+                    BattleThunderclapPresentationPlayer thunderclap => thunderclap.DurationSeconds,
+                    BattleOrganicBurstPresentationPlayer organicPlayer => organicPlayer.DurationSeconds,
+                    _ => null,
+                };
+                if (nativeDuration is double clipDuration)
+                {
+                    // Interrupted clips may be shorter than half a second. The tool
+                    // must cover the actual player and allow only a small clock margin.
+                    _test.True(_preview.Playback.Duration >= clipDuration
+                        && _preview.Playback.Duration <= clipDuration + .05,
+                        $"{kind}/{result} exposes its full playback duration: native={clipDuration:F6}, preview={_preview.Playback.Duration:F6}.");
+                }
+                else
+                    _test.True(_preview.Playback.Duration > .5, $"{kind}/{result} exposes its full playback duration.");
                 _preview.Seek(_preview.Playback.Duration);
                 _test.True(_preview.Playback.Finished, $"{kind} forward seek reaches cleanup.");
                 _preview.Seek(0);

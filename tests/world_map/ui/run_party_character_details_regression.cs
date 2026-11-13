@@ -7,7 +7,7 @@ using Godot;
 public partial class run_party_character_details_regression : LifecycleTestSceneTree
 {
     private readonly TestHarness _test = new();
-    private static readonly string[] Tabs = { "概览", "属性", "种族", "职业", "技能", "装备", "特性", "成就" };
+    private static readonly string[] Tabs = { "概览", "属性", "种族", "职业", "技能", "装备", "特性", "成就", "探索" };
     public override void _Initialize() => RunAfterProcessStartup(Run);
 
     private async void Run()
@@ -98,7 +98,7 @@ public partial class run_party_character_details_regression : LifecycleTestScene
             window.ShowParty(PartyManagementViewBuilder.Capture(party, manager));
             await Frames();
             var tabs = window.GetNode<TabContainer>("%DetailsTabs");
-            _test.Eq(tabs.GetTabCount(), Tabs.Length, "人物档案包含八个独立页签。");
+            _test.Eq(tabs.GetTabCount(), Tabs.Length, "人物档案包含九个独立页签。");
             for (int i = 0; i < Tabs.Length; i++)
                 _test.Eq(tabs.GetTabTitle(i), Tabs[i], "页签顺序符合档案分类。");
             _test.True(window.race_label.Text.Contains(content.IdentityCatalog.RaceDefs["elf"].Description), "种族页展示正式种族说明。");
