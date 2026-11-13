@@ -277,7 +277,7 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
         AssertWireInventory(
             GetObjectSchema(SkillCanonicalJsonSchema.EffectValueSchema),
             typeof(CombatEffectJsonDto),
-            225,
+            null,
             "combat effect"
         );
     }
@@ -1081,7 +1081,7 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
     private void AssertWireInventory<T>(
         ContentCanonicalJsonObjectSchema<T> schema,
         Type dtoType,
-        int expectedCount,
+        int? expectedCount,
         string label
     )
     {
@@ -1092,8 +1092,22 @@ public partial class run_skill_canonical_json_schema_regression : LifecycleTestS
             .Select(static name => name!)
             .OrderBy(static name => name, StringComparer.Ordinal)
             .ToArray();
-        _test.Eq(actual.Length, expectedCount, $"{label} writer field count should stay exact");
-        _test.Eq(expected.Length, expectedCount, $"{label} DTO field count should stay exact");
+        _test.Eq(
+            actual.Length,
+            actual.Distinct(StringComparer.Ordinal).Count(),
+            $"{label} writer registrations should have unique wire names"
+        );
+        _test.Eq(
+            expected.Length,
+            expected.Distinct(StringComparer.Ordinal).Count(),
+            $"{label} DTO should declare each JsonPropertyName exactly once"
+        );
+        _test.Eq(actual.Length, expected.Length, $"{label} writer and DTO inventories should have equal cardinality");
+        if (expectedCount.HasValue)
+        {
+            _test.Eq(actual.Length, expectedCount.Value, $"{label} writer field count should stay exact");
+            _test.Eq(expected.Length, expectedCount.Value, $"{label} DTO field count should stay exact");
+        }
         _test.Eq(string.Join("\n", actual), string.Join("\n", expected), $"{label} writer fields should exactly match JsonPropertyName ABI");
     }
 

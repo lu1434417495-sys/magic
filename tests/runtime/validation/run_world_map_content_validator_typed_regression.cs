@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Nodes;
 using Godot;
 
 public partial class run_world_map_content_validator_typed_regression : LifecycleTestSceneTree
@@ -287,11 +288,11 @@ public partial class run_world_map_content_validator_typed_regression : Lifecycl
             "generation 引用缺失 shared_content_id 时 registry 应拒绝发布。"
         );
 
-        string cyclicGenerations = generations.Replace(
-            "\"generation_id\": \"ashen_wastes\",\n          \"return_hint_text\"",
-            "\"generation_id\": \"ashen_intersection\",\n          \"return_hint_text\"",
-            StringComparison.Ordinal
-        );
+        JsonNode cyclicDocument = JsonNode.Parse(generations);
+        JsonNode cyclicGeneration = cyclicDocument["entries"].AsArray().Single(entry =>
+            entry["generation_id"].GetValue<string>() == "ashen_intersection");
+        cyclicGeneration["mounted_submaps"].AsArray()[0]["generation_id"] = "ashen_intersection";
+        string cyclicGenerations = cyclicDocument.ToJsonString();
         var cycleRegistry = new WorldContentRegistry(
             new DirectoryReader(ReadPresets(), cyclicGenerations, ReadShared())
         );

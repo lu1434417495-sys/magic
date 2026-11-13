@@ -17,7 +17,8 @@ public partial class run_skill_generation_stage3_admission_regression
                 "mage_generated_force_needle",
                 "res://tests/fixtures/skill_generation/stage3_batch/accepted_force_needle/generated_stage3_force_needle.json",
                 "res://data/configs/json/skills/generated_stage3_force_needle.json",
-                "FAAB6BABB122123FDF76915C76BBE5B98C0B2D8B8DCB44611E9E1CACD9A5FB9E"
+                "FAAB6BABB122123FDF76915C76BBE5B98C0B2D8B8DCB44611E9E1CACD9A5FB9E",
+                BattleSpellAttackDeliveryKind.ProjectileSpell
             ),
             new AdmissionCase(
                 "mage_generated_ember_orb",
@@ -64,9 +65,16 @@ public partial class run_skill_generation_stage3_admission_regression
                     $"{admissionCase.SkillId} should use its registered production icon"
                 );
                 productionSkill.Remove("icon_id");
+                if (admissionCase.ProductionAttackDeliveryKind is { } deliveryKind)
+                {
+                    // The accepted candidate bytes retain their provenance hash. The
+                    // published spell additionally declares its projectile attack lane.
+                    sourceDocument["entries"]![0]!["combat_profile"]!["attack_delivery_kind"] =
+                        SkillRootCombatImportValueRules.GetWireValue(deliveryKind);
+                }
                 _test.True(
                     JsonNode.DeepEquals(sourceDocument, productionDocument),
-                    $"{admissionCase.SkillId} production JSON may add its icon but must preserve every accepted gameplay field"
+                    $"{admissionCase.SkillId} production JSON must preserve every accepted gameplay field with only its declared production additions"
                 );
                 if (
                     !snapshot.Skills.TryGetValue(
@@ -87,6 +95,12 @@ public partial class run_skill_generation_stage3_admission_regression
                     $"{admissionCase.SkillId} should remain an internal active spell"
                 );
                 CombatSkillDefinition combat = skill.CombatProfile!;
+                if (admissionCase.ProductionAttackDeliveryKind is { } expectedDeliveryKind)
+                    _test.Eq(
+                        combat.AttackDeliveryKind,
+                        expectedDeliveryKind,
+                        $"{admissionCase.SkillId} must project its published attack delivery lane"
+                    );
                 _test.Eq(skill.IconId, admissionCase.SkillId,
                     $"{admissionCase.SkillId} should project its authored icon into the production definition");
                 CombatSkillResourceCosts costs =
@@ -141,6 +155,7 @@ public partial class run_skill_generation_stage3_admission_regression
         StringName SkillId,
         string SourcePath,
         string ProductionPath,
-        string ExpectedSha256
+        string ExpectedSha256,
+        BattleSpellAttackDeliveryKind? ProductionAttackDeliveryKind = null
     );
 }

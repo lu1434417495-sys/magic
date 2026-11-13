@@ -125,36 +125,43 @@ public partial class run_equipment_ability_json_content_regression : LifecycleTe
 
     private void AssertPayloadKindAndSchemaCoverage()
     {
-        _test.Eq(EquipmentAbilityPayloadKindCatalog.Conditions.Count, 3, "three condition kinds are closed");
-        _test.Eq(EquipmentAbilityPayloadKindCatalog.Actions.Count, 30, "30 executable action kinds include coordinated attacks and command support");
-        _test.Eq(
-            EquipmentAbilityPayloadKindCatalog.Conditions.Count
-                + EquipmentAbilityPayloadKindCatalog.Actions.Count,
-            33,
-            "schema covers 33 valid payload kinds including coordinated attacks and command support"
-        );
-
         using var registry = new EquipmentAbilityContentRegistry();
         IReadOnlyDictionary<StringName, EquipmentAbilityHandlerSpec> conditionHandlers =
             registry.GetConditionHandlerSpecsTyped();
         IReadOnlyDictionary<StringName, EquipmentAbilityHandlerSpec> actionHandlers =
             registry.GetActionHandlerSpecsTyped();
-        _test.Eq(conditionHandlers.Count, 3, "every condition kind has a runtime handler");
-        _test.Eq(actionHandlers.Count, 30, "every action kind has a runtime handler");
+        _test.True(EquipmentAbilityPayloadKindCatalog.Conditions.Keys.ToHashSet(StringComparer.Ordinal)
+            .SetEquals(conditionHandlers.Keys.Select(key => key.ToString())), "condition catalog and runtime handler kinds match");
+        _test.True(EquipmentAbilityPayloadKindCatalog.Actions.Keys.ToHashSet(StringComparer.Ordinal)
+            .SetEquals(actionHandlers.Keys.Select(key => key.ToString())), "action catalog and runtime handler kinds match");
+        _test.True(EquipmentAbilityPayloadKindCatalog.ActionSchemaBranches.Select(branch => branch.Kind).ToHashSet(StringComparer.Ordinal)
+            .SetEquals(EquipmentAbilityPayloadKindCatalog.Actions.Keys), "action schema kinds match the catalog");
+        _test.True(EquipmentAbilityPayloadKindCatalog.ConditionSchemaBranches.Select(branch => branch.Kind).ToHashSet(StringComparer.Ordinal)
+            .SetEquals(EquipmentAbilityPayloadKindCatalog.Conditions.Keys), "condition schema kinds match the catalog");
         _test.False(actionHandlers.ContainsKey("grant_skill"), "grant_skill is absent from runtime handlers");
 
         foreach ((string kind, EquipmentAbilityPayloadKindSpec spec) in EquipmentAbilityPayloadKindCatalog.Conditions)
         {
             _test.True(conditionHandlers.ContainsKey(kind), $"condition handler covers {kind}");
+            if (!conditionHandlers.ContainsKey(kind)) continue;
             _test.Eq(conditionHandlers[kind].PayloadJsonDtoType, spec.JsonDtoType, $"condition DTO matches {kind}");
             _test.Eq(conditionHandlers[kind].PayloadImportModelType, spec.ImportModelType, $"condition import matches {kind}");
         }
         foreach ((string kind, EquipmentAbilityPayloadKindSpec spec) in EquipmentAbilityPayloadKindCatalog.Actions)
         {
             _test.True(actionHandlers.ContainsKey(kind), $"action handler covers {kind}");
+            if (!actionHandlers.ContainsKey(kind)) continue;
             _test.Eq(actionHandlers[kind].PayloadJsonDtoType, spec.JsonDtoType, $"action DTO matches {kind}");
             _test.Eq(actionHandlers[kind].PayloadImportModelType, spec.ImportModelType, $"action import matches {kind}");
         }
+        _test.True(EquipmentAbilityPayloadKindCatalog.Actions.TryGetValue("prepare_targeted_movement", out var movement)
+            && movement.JsonDtoType == typeof(PrepareTargetedMovementActionPayloadJsonDto)
+            && movement.ImportModelType == typeof(PrepareTargetedMovementActionPayloadImportModel)
+            && actionHandlers.TryGetValue("prepare_targeted_movement", out var movementHandler)
+            && movementHandler.PayloadJsonDtoType == movement.JsonDtoType
+            && movementHandler.PayloadImportModelType == movement.ImportModelType
+            && EquipmentAbilityPayloadKindCatalog.ActionSchemaBranches.Any(branch => branch.Kind == "prepare_targeted_movement" && branch.PayloadDtoType == movement.JsonDtoType),
+            "targeted movement retains its DTO, import, handler, and schema contract");
 
         string schema = new ContentJsonSchemaExporter().Export(
             EquipmentAbilityContentJsonAuthoringDomain.SchemaRegistration

@@ -33,7 +33,7 @@ public partial class run_trait_json_content_regression : LifecycleTestSceneTree
             AssertCanonicalJson(canonicalJson);
             AssertPureContracts();
             AssertRoundTrip(canonicalJson);
-            _test.Eq(TraitValidationRules.Inventory.Count, 62, "trait import boundary pins 62 strict DTO/domain rules");
+            _test.Eq(TraitValidationRules.Inventory.Count, 63, "trait import boundary pins 63 strict DTO/domain rules");
 
             if (OS.GetEnvironment("MAGIC_TRAIT_JSON_EMIT") == "1")
                 EmitArtifacts(canonicalJson, schema, inventory, diagnosticGolden);
@@ -151,6 +151,21 @@ public partial class run_trait_json_content_regression : LifecycleTestSceneTree
                 suffixDiagnostics.Any(value => value.RuleId == TraitValidationRules.SaveTagBare),
                 "validator rejects removed *_immunity suffix and requires the bare save tag"
             );
+            TraitImportModel WithMovementTags(params string[] tags) => new(
+                valid.TraitId, valid.DisplayName, valid.Description, valid.Categories,
+                valid.AllowedSourceKinds, valid.EffectType, valid.TriggerType, valid.StackPolicy,
+                valid.ChargeScope, valid.ChargeResetTiming, valid.HighestRollCompareKey,
+                valid.VisionRange, valid.ProficiencyChoiceCount, valid.AttributeModifiers,
+                valid.SaveAdvantageTags, valid.SaveDisadvantageTags, valid.SaveImmunityTags,
+                valid.DamageResistanceEntries, valid.SaveBonusEntries, valid.SaveTagBonusEntries,
+                valid.PassiveStatusEffects, valid.RollValueSchema, grantedMovementTags: tags
+            );
+            bool HasMovementError(TraitImportModel value) => new TraitImportModelValidator()
+                .ValidateDomainLocal(new JsonContentEntryContext("traits", value.TraitId, "movement.json#fixture", "/entries/0"), value)
+                .Any(diagnostic => diagnostic.RuleId == TraitValidationRules.GrantedMovementTag);
+            _test.False(HasMovementError(WithMovementTags("swim")), "registered movement tag is accepted");
+            _test.True(HasMovementError(WithMovementTags("swim", "swim")), "duplicate movement tags are rejected");
+            _test.True(HasMovementError(WithMovementTags("unknown_movement")), "unknown movement tags are rejected");
         }
     }
 

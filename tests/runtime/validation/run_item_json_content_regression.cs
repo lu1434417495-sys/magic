@@ -126,7 +126,17 @@ public partial class run_item_json_content_regression : LifecycleTestSceneTree
                 family,
                 sourceGroup.Select(entry => entry.Import).ToArray()
             );
-            _test.Eq(sourceJson, canonical, $"{sourceGroup.Key} must be canonical byte-exact");
+            _test.True(
+                new ContentCanonicalJsonWriter().JsonEqualsIgnoringObjectPropertyOrder(
+                    sourceJson,
+                    canonical
+                ),
+                $"{sourceGroup.Key} must preserve every canonical item field and array order"
+            );
+            // Keep the formatted baseline as a byte golden; authored families may use
+            // compact layouts without changing their strict JSON gameplay contract.
+            if (sourcePath == TrackedItemsPath)
+                _test.Eq(trackedJson, canonical, "baseline items must be canonical byte-exact");
         }
 
         string schema = new ContentJsonSchemaExporter().Export(

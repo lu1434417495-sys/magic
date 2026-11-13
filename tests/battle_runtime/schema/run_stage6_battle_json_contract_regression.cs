@@ -55,7 +55,24 @@ public partial class run_stage6_battle_json_contract_regression : LifecycleTestS
                 .Import();
         _test.Eq(batch.Diagnostics.Count, 0,
             $"Battle encounters must import strictly: {FormatDiagnostics(batch.Diagnostics)}");
-        _test.Eq(batch.Entries.Count, 11, "Battle encounter JSON entry parity must stay 11.");
+        IReadOnlyDictionary<StringName, BattleEncounterDefinition> definitions =
+            GameSessionTestFactory.GetProcessSnapshot().BattleEncounters;
+        var importedIds = batch.Entries.Select(entry => new StringName(entry.Import.EncounterId)).ToArray();
+        _test.Eq(importedIds.Distinct().Count(), importedIds.Length,
+            "Imported encounter IDs must be unique.");
+        _test.True(importedIds.ToHashSet().SetEquals(definitions.Keys),
+            "Imported encounter IDs must match the production snapshot definitions.");
+        foreach (var entry in batch.Entries)
+        {
+            StringName id = new(entry.Import.EncounterId);
+            if (!definitions.TryGetValue(id, out BattleEncounterDefinition definition))
+                continue;
+            BattleEncounterDefinition projected = BattleEncounterDefinitionProjector.Project(entry.Import);
+            _test.Eq(definition.RosterProfileId, projected.RosterProfileId,
+                $"Encounter {id} must preserve its roster identity.");
+            _test.Eq(definition.Objective.Mode, projected.Objective.Mode,
+                $"Encounter {id} must preserve its objective mode.");
+        }
         BattleObjectiveKind[] kinds = batch.Entries
             .Select(entry => entry.Import.Objective.Kind)
             .Distinct()

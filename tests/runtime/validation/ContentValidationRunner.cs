@@ -155,6 +155,7 @@ internal static class ContentValidationRunner
         using SubraceContentRegistry subraceRegistry = BuildSubraceRegistry(subraceDirectories);
         using TraitContentRegistry traitRegistry = BuildTraitRegistry(traitDirectories);
         using AgeContentRegistry ageRegistry = BuildAgeRegistry(ageProfileDirectories);
+        using RacialGrowthContentRegistry racialGrowthRegistry = new();
         using BloodlineContentRegistry bloodlineRegistry =
             BuildBloodlineRegistry(bloodlineDirectories);
         using AscensionContentRegistry ascensionRegistry =
@@ -167,6 +168,7 @@ internal static class ContentValidationRunner
         AppendUniqueErrors(errors, subraceRegistry.Validate());
         AppendUniqueErrors(errors, traitRegistry.Validate());
         AppendUniqueErrors(errors, ageRegistry.Validate());
+        AppendUniqueErrors(errors, racialGrowthRegistry.Validate());
         AppendUniqueErrors(errors, bloodlineRegistry.Validate());
         AppendUniqueErrors(errors, ascensionRegistry.Validate());
         AppendUniqueErrors(errors, stageAdvancementRegistry.Validate());
@@ -179,6 +181,7 @@ internal static class ContentValidationRunner
             subraceRegistry,
             traitRegistry,
             ageRegistry,
+            racialGrowthRegistry,
             bloodlineRegistry,
             ascensionRegistry,
             stageAdvancementRegistry
@@ -457,6 +460,7 @@ internal static class ContentValidationRunner
         SubraceContentRegistry subraceRegistry,
         TraitContentRegistry traitRegistry,
         AgeContentRegistry ageRegistry,
+        RacialGrowthContentRegistry racialGrowthRegistry,
         BloodlineContentRegistry bloodlineRegistry,
         AscensionContentRegistry ascensionRegistry,
         StageAdvancementContentRegistry stageAdvancementRegistry
@@ -470,6 +474,7 @@ internal static class ContentValidationRunner
                 SubraceDefinitions = subraceRegistry.GetSubraceDefsTyped(),
                 TraitDefinitions = traitRegistry.GetTraitDefsTyped(),
                 AgeProfileDefinitions = ageRegistry.GetAgeProfileDefsTyped(),
+                RacialGrowthProfileDefinitions = racialGrowthRegistry.GetDefinitionsTyped(),
                 BloodlineDefinitions = bloodlineRegistry.GetBloodlineDefsTyped(),
                 BloodlineStageDefinitions = bloodlineRegistry.GetBloodlineStageDefsTyped(),
                 AscensionDefinitions = ascensionRegistry.GetAscensionDefsTyped(),

@@ -24,7 +24,7 @@ public partial class run_full_combat_effect_import_contract_regression
             TestAdvanceStatusTicksPayloadProjection();
             TestRepeatPayloadPreservesTypedAbiAndFrozenMap();
             TestRawContractFailuresAreExactAndFailClosed();
-            TestResourceDtoModelInventoriesAreExact();
+            TestDtoModelInventoriesAndDiagnosticResourceSurface();
             TestPayloadDtoContractsAreExact();
             TestImportGraphStaysPlainAndReadOnly();
         }
@@ -108,7 +108,7 @@ public partial class run_full_combat_effect_import_contract_regression
         string effect = "{" +
             "\"effect_type\":\"damage\",\"payload\":{}," +
             "\"tick_effect_type\":\"damage\",\"lifetime_policy\":\"battle\"," +
-            "\"damage_tag\":\"fire\",\"damage_tags\":[\"force\"]," +
+            "\"damage_tag\":\"fire\",\"damage_tags\":[\"force\"],\"self_save_before_timeline_tick\":true," +
             "\"mitigation_bypass_tiers\":[\"half\"],\"damage_category\":\"spell\"," +
             "\"path_step_area_pattern\":\"cross\",\"effect_target_team_filter\":\"inherit\"," +
             "\"save_ability\":\"willpower\",\"save_tag\":\"magic\"," +
@@ -125,6 +125,9 @@ public partial class run_full_combat_effect_import_contract_regression
             return;
 
         CombatEffectImportModel value = result.Value.CombatProfile!.EffectDefs[0];
+        _test.True(value.SelfSaveBeforeTimelineTick, "JSON-only fields must normalize without diagnostic Resource exports");
+        _test.True(SkillDefinitionProjector.ProjectEffect(value).SelfSaveBeforeTimelineTick,
+            "JSON-only fields must reach immutable effect definitions");
         _test.Eq(value.TickEffectType, CombatTickEffectImportKind.Damage, "tick type should be typed");
         _test.Eq(value.LifetimePolicy, CombatEffectLifetimeImportKind.Battle, "lifetime should be typed");
         _test.Eq(value.DamageTag, DamageTagImportKind.Fire, "damage tag should be typed");
@@ -230,7 +233,7 @@ public partial class run_full_combat_effect_import_contract_regression
         _test.True(Throws<NotSupportedException>(() => ((IList<DamageTagImportKind>)tags).Add(DamageTagImportKind.Force)), "effect collections should be read-only");
     }
 
-    private void TestResourceDtoModelInventoriesAreExact()
+    private void TestDtoModelInventoriesAndDiagnosticResourceSurface()
     {
         AssertProjectionInventory(typeof(CombatEffectDef), typeof(CombatEffectJsonDto), typeof(CombatEffectImportModel), "effect", new Dictionary<string, string>
         {
@@ -397,9 +400,14 @@ public partial class run_full_combat_effect_import_contract_regression
             .Select(property => property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? "<missing>")
             .OrderBy(value => value, StringComparer.Ordinal)
             .ToArray();
-        _test.Eq(string.Join("|", actualWire), string.Join("|", expectedWire), $"{label} DTO wire inventory should exactly match Resource exports");
+        _test.False(actualWire.Contains("<missing>"), $"{label} DTO fields must declare their wire names");
+        _test.Eq(actualWire.Distinct(StringComparer.Ordinal).Count(), actualWire.Length,
+            $"{label} DTO wire names must be unique");
+        // Resources are diagnostic fixture inputs; the production JSON contract can grow independently.
+        _test.True(expectedWire.All(name => actualWire.Contains(name, StringComparer.Ordinal)),
+            $"{label} diagnostic Resource fields must remain representable in the production DTO");
 
-        string[] expectedModel = exports.Select(value => modelOverrides.TryGetValue(value, out string? mapped) ? mapped : SnakeToPascal(value))
+        string[] expectedModel = actualWire.Select(value => modelOverrides.TryGetValue(value == "payload" ? "params" : value, out string? mapped) ? mapped : SnakeToPascal(value))
             .OrderBy(value => value, StringComparer.Ordinal)
             .ToArray();
         string[] actualModel = modelType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
@@ -407,7 +415,7 @@ public partial class run_full_combat_effect_import_contract_regression
             .Select(property => property.Name)
             .OrderBy(value => value, StringComparer.Ordinal)
             .ToArray();
-        _test.Eq(string.Join("|", actualModel), string.Join("|", expectedModel), $"{label} model inventory should exactly match Resource exports");
+        _test.Eq(string.Join("|", actualModel), string.Join("|", expectedModel), $"{label} model inventory should exactly match the production DTO");
     }
 
     private void AssertPayloadContract(Type dtoType, IReadOnlyList<PayloadField> expected)

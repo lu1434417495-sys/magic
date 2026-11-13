@@ -954,6 +954,10 @@ public partial class run_status_effect_semantics_regression : LifecycleTestScene
 
     private void TestStatusEffectFromDictRequiresExplicitStatusId()
     {
+        _test.True(
+            BattleStatusEffectState.FromDictionary(BuildStatusEffectPayload()) != null,
+            "完整当前 schema 的状态夹具应能反序列化，再单独验证 status_id 门禁。"
+        );
         GDictionary missingStatusIdPayload = BuildStatusEffectPayload();
         missingStatusIdPayload.Remove("status_id");
         _test.True(
@@ -1077,6 +1081,8 @@ public partial class run_status_effect_semantics_regression : LifecycleTestScene
             ["power"] = 2,
             ["params"] = new GDictionary(),
             ["stacks"] = 1,
+            ["skill_progression_eligibility"] = (int)SkillProgressionEligibility.Eligible,
+            ["skill_progression_remaining_tu"] = -1,
         };
 
     private static void ApplyStatus(

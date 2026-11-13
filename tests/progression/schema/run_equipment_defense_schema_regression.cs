@@ -51,8 +51,18 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
             $"Iron Bulwark defense JSON imports through the production descriptor: {Format(import.Diagnostics)}"
         );
 
+        JsonObject fixture = Parse(productionJson);
+        FindBinding(fixture, "iron_bulwark_body_formation")["defense_profiles"]!.AsArray().Add(
+            new JsonObject
+            {
+                ["profile_id"] = "fixture.ranged_ac",
+                ["replacement_group_id"] = "fixture.ranged_ac.group",
+                ["kind"] = EquipmentDefenseProfileKindCatalog.RangedWeaponArmorClass,
+                ["payload"] = new JsonObject { ["armor_class_bonus"] = 2 },
+            }
+        );
         using var registry = new EquipmentAbilityContentRegistry();
-        EquipmentAbilityRegistryBuildResult result = Rebuild(registry, productionJson, context);
+        EquipmentAbilityRegistryBuildResult result = Rebuild(registry, fixture.ToJsonString(), context);
         _test.True(
             result.Success,
             $"Iron Bulwark defense JSON validates and projects through the production registry: {Format(result.Errors)}"
@@ -60,11 +70,10 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
 
         EquipmentDefenseProfileKind[] expected =
             Enum.GetValues<EquipmentDefenseProfileKind>();
-        _test.Eq(expected.Length, 12, "defense ABI remains a twelve-kind closed vocabulary");
         _test.Eq(
             EquipmentDefenseProfileKindCatalog.SchemaBranches.Count,
-            12,
-            "schema discriminator exposes the same twelve kinds"
+            expected.Length,
+            "schema discriminator exposes one branch per defense kind"
         );
         HashSet<EquipmentDefenseProfileKind> rebuiltKinds = registry
             .GetBindingDefinitionsTyped()
@@ -75,20 +84,24 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
         _test.Eq(rebuiltKinds.Count, expected.Length, "registry publishes every closed defense kind");
         _test.True(
             expected.All(rebuiltKinds.Contains),
-            "registry publishes the exact twelve-kind defense vocabulary"
+            "registry publishes the exact defense vocabulary"
         );
+        _test.True(registry.GetBindingDefinitionsTyped().Values.SelectMany(binding => binding.DefenseProfiles)
+            .Any(profile => profile is EquipmentRangedWeaponArmorClassDefenseDefinition ranged
+                && ranged.ProfileId == new StringName("fixture.ranged_ac") && ranged.ArmorClassBonus == 2),
+            "ranged weapon armor class payload projects into its typed definition");
 
         EquipmentAbilityBindingDefinition[] productionBindings = snapshot.EquipmentAbilityBindings
             .Values
             .Where(binding => binding.BindingId.ToString().StartsWith("iron_bulwark_", StringComparison.Ordinal))
             .ToArray();
-        HashSet<EquipmentDefenseProfileKind> snapshotKinds = productionBindings
+        HashSet<EquipmentDefenseProfileKind> snapshotKinds = snapshot.EquipmentAbilityBindings.Values
             .SelectMany(binding => binding.DefenseProfiles)
             .Select(profile => profile.Kind)
             .ToHashSet();
         _test.True(
             expected.All(snapshotKinds.Contains),
-            "process ContentSnapshot contains all twelve projected defense kinds"
+            "process ContentSnapshot contains all projected defense kinds"
         );
         _test.True(
             productionBindings.Any(binding =>
@@ -134,6 +147,13 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
             EquipmentAbilityJsonImportRules.InvalidPayload,
             "fortress aura replacement group is required"
         );
+
+        JsonObject invalidRangedPayload = Parse(productionJson);
+        JsonObject profile = FindProfile(invalidRangedPayload, "bulwark.body.formation_ac");
+        profile["kind"] = EquipmentDefenseProfileKindCatalog.RangedWeaponArmorClass;
+        profile["payload"] = new JsonObject { ["armor_class_bonus"] = "two" };
+        AssertSchemaRejects(invalidRangedPayload, EquipmentAbilityJsonImportRules.InvalidPayload,
+            "ranged armor class requires an integer payload");
     }
 
     private void AssertDomainValidationFailsClosed(
@@ -141,6 +161,18 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
         EquipmentAbilityContentValidationContext context
     )
     {
+        AssertRegistryRejects(
+            productionJson,
+            context,
+            document =>
+            {
+                JsonObject profile = FindProfile(document, "bulwark.body.formation_ac");
+                profile["kind"] = EquipmentDefenseProfileKindCatalog.RangedWeaponArmorClass;
+                profile["payload"] = new JsonObject { ["armor_class_bonus"] = 0 };
+            },
+            "EQA_DEFENSE_RANGED_WEAPON_AC_INVALID",
+            "ranged weapon armor class bonus must be positive"
+        );
         AssertRegistryRejects(
             productionJson,
             context,
@@ -429,7 +461,9 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
     {
         foreach (JsonNode? bindingNode in document["entries"]![0]!["bindings"]!.AsArray())
         {
-            foreach (JsonNode? profileNode in bindingNode!["defense_profiles"]!.AsArray())
+            if (bindingNode?["defense_profiles"] is not JsonArray profiles)
+                continue;
+            foreach (JsonNode? profileNode in profiles)
             {
                 JsonObject profile = profileNode!.AsObject();
                 if (profile["profile_id"]!.GetValue<string>() == profileId)

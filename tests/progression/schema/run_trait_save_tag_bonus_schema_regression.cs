@@ -99,6 +99,11 @@ public partial class run_trait_save_tag_bonus_schema_regression : LifecycleTestS
             0,
             $"valid save tag bonus entries should pass validation: {Format(errors)}"
         );
+        TraitImportModel penalty = MakeTraitImport("penalty_trait", MakeEntry("frightened", -2, "add"));
+        _test.Eq(Validate(penalty).Count, 0, "negative additive save tag bonuses are valid penalties.");
+        TraitSaveTagBonusEntryDefinition projected = TraitDefinitionProjector.Project(penalty).SaveTagBonusEntries[0];
+        _test.Eq(projected.Bonus, -2, "negative save tag penalty survives projection.");
+        _test.Eq(projected.StackMode, new StringName("add"), "penalty retains additive stacking.");
     }
 
     private void TestInvalidEntriesAreRejected()
@@ -108,17 +113,17 @@ public partial class run_trait_save_tag_bonus_schema_regression : LifecycleTestS
             MakeEntry("frightened", 0, "add")
         );
         _test.True(
-            Contains(Validate(zeroBonus), "bonus must be positive"),
+            Contains(Validate(zeroBonus), "bonus must be non-zero"),
             "zero bonus should be rejected."
         );
 
         TraitImportModel negativeBonus = MakeTraitImport(
             "negative_bonus_trait",
-            MakeEntry("frightened", -2, "add")
+            MakeEntry("frightened", -2, "highest")
         );
         _test.True(
-            Contains(Validate(negativeBonus), "bonus must be positive"),
-            "negative bonus should be rejected."
+            Contains(Validate(negativeBonus), "negative penalties require stack_mode add"),
+            "negative bonuses with highest stacking should be rejected."
         );
 
         TraitImportModel duplicate = MakeTraitImport(

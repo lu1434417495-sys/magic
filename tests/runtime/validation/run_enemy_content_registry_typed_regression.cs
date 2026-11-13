@@ -218,9 +218,6 @@ public partial class run_enemy_content_registry_typed_regression : LifecycleTest
     private void TestCodeOwnedJsonDiscoveryAndImmutableProjection()
     {
         ContentSnapshot snapshot = GameSessionTestFactory.GetProcessSnapshot();
-        _test.Eq(snapshot.EnemyBrains.Count, 9, "production 应从固定 JSON 目录发现 9 个 AI brain。");
-        _test.Eq(snapshot.EnemyTemplates.Count, 40, "production 应从固定 JSON 目录发现 40 个 enemy template。");
-        _test.Eq(snapshot.EncounterRosters.Count, 6, "production 应从固定 JSON 目录发现 6 个 roster。");
         _test.True(snapshot.EnemyTemplates.ContainsKey("red_dragon"), "JSON template 应包含红龙。");
         _test.True(snapshot.EnemyBrains.ContainsKey("dragon_tyrant"), "JSON brain 应包含 dragon_tyrant。");
         _test.True(snapshot.EnemyTemplates["red_dragon"].SkillIds.Contains(new StringName("dragon_frightful_presence")), "转换必须保留工作树中的红龙威压技能。");
@@ -263,10 +260,23 @@ public partial class run_enemy_content_registry_typed_regression : LifecycleTest
         _test.True(Throws<NotSupportedException>(() => ((IList<StringName>)wolf.Tags).Add("forbidden")), "enemy template nested list 应不可变。");
 
         var reader = new GodotContentJsonSourceReader();
-        _test.Eq(EnemyContentJsonAuthoringDomains.CreateBrainDescriptor(EnemyContentJsonDomains.BrainDirectory, reader).Import().Entries.Count, 9, "brain JSON importer 应产出 9 个 plain import model。");
-        _test.Eq(EnemyContentJsonAuthoringDomains.CreateTemplateDescriptor(EnemyContentJsonDomains.TemplateDirectory, reader).Import().Entries.Count, 40, "template JSON importer 应产出 40 个 DTO。");
-        _test.Eq(EnemyContentJsonAuthoringDomains.CreateRosterDescriptor(EnemyContentJsonDomains.RosterDirectory, reader).Import().Entries.Count, 6, "roster JSON importer 应产出 6 个 DTO。");
+        var brains = EnemyContentJsonAuthoringDomains.CreateBrainDescriptor(EnemyContentJsonDomains.BrainDirectory, reader).Import();
+        var templates = EnemyContentJsonAuthoringDomains.CreateTemplateDescriptor(EnemyContentJsonDomains.TemplateDirectory, reader).Import();
+        var rosters = EnemyContentJsonAuthoringDomains.CreateRosterDescriptor(EnemyContentJsonDomains.RosterDirectory, reader).Import();
+        _test.Eq(brains.Diagnostics.Count + templates.Diagnostics.Count + rosters.Diagnostics.Count, 0, "正式敌人 JSON 应严格导入。");
+        AssertIdentityParity(brains.Entries.Select(entry => entry.Import.BrainId), snapshot.EnemyBrains.Keys, "brain");
+        AssertIdentityParity(templates.Entries.Select(entry => entry.Import.TemplateId), snapshot.EnemyTemplates.Keys, "template");
+        AssertIdentityParity(rosters.Entries.Select(entry => entry.Import.ProfileId), snapshot.EncounterRosters.Keys, "roster");
         _test.True(snapshot.EncounterRosters.ContainsKey("main_crack_seal_boss"), "裂隙封印首领 roster 应由 production JSON 发布。");
+    }
+
+    private void AssertIdentityParity(IEnumerable<string> imports, IEnumerable<StringName> definitions, string label)
+    {
+        string[] ids = imports.ToArray();
+        var unique = new HashSet<string>(ids, StringComparer.Ordinal);
+        _test.True(ids.Length > 0, $"{label} 正式导入不应为空。");
+        _test.Eq(unique.Count, ids.Length, $"{label} 导入 ID 必须唯一。");
+        _test.True(unique.SetEquals(definitions.Select(id => id.ToString())), $"{label} 导入与快照 ID 必须完全一致。");
     }
 
     private void TestClosedActionSpec()

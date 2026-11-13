@@ -16,7 +16,7 @@ internal static class SkillValidatorDiagnosticGoldenHarness
     private const string CollateralPath =
         "res://tests/fixtures/skill_validator_diagnostic_golden/fixture_collateral_diagnostics.tsv";
     private const int ExpectedFixtureCount = 75;
-    private const int ExpectedOccurrenceCount = 519;
+    private const int ExpectedOccurrenceCount = 520;
     private const int ExpectedCollateralDiagnosticCount = 48;
 
     internal static void AssertRuleHitSet()
@@ -40,29 +40,42 @@ internal static class SkillValidatorDiagnosticGoldenHarness
         }
 
         var validator = new SkillImportModelValidator();
+        var failures = new List<string>();
         foreach (string fixtureId in fixtureIds)
         {
-            IReadOnlyDictionary<StringName, SkillImportModel> imports =
-                LoadFixtureImports(fixtureId);
-            List<string> actual = validator.ValidateBatchMessages(imports)
-                .OrderBy(value => value, StringComparer.Ordinal)
-                .ToList();
-            if (collateralByFixture.TryGetValue(fixtureId, out List<string>? collateral))
+            try
             {
-                foreach (string diagnostic in collateral)
+                IReadOnlyDictionary<StringName, SkillImportModel> imports =
+                    LoadFixtureImports(fixtureId);
+                List<string> actual = validator.ValidateBatchMessages(imports)
+                    .OrderBy(value => value, StringComparer.Ordinal)
+                    .ToList();
+                if (collateralByFixture.TryGetValue(fixtureId, out List<string>? collateral))
                 {
-                    int index = actual.FindIndex(value => value == diagnostic);
-                    if (index < 0)
+                    foreach (string diagnostic in collateral)
                     {
-                        throw new InvalidOperationException(
-                            $"Fixture {fixtureId} no longer emits reviewed construction collateral: {diagnostic}"
-                        );
+                        int index = actual.FindIndex(value => value == diagnostic);
+                        if (index < 0)
+                        {
+                            throw new InvalidOperationException(
+                                $"Fixture {fixtureId} no longer emits reviewed construction collateral: {diagnostic}"
+                            );
+                        }
+                        actual.RemoveAt(index);
                     }
-                    actual.RemoveAt(index);
                 }
+                AssertExactMultiset(fixtureId, actual, expectedByFixture[fixtureId]);
             }
-            AssertExactMultiset(fixtureId, actual, expectedByFixture[fixtureId]);
+            catch (InvalidOperationException exception)
+            {
+                failures.Add(exception.Message);
+            }
         }
+        if (failures.Count > 0)
+            throw new InvalidOperationException(
+                $"Skill diagnostic golden failed for {failures.Count}/{fixtureIds.Length} fixtures.\n"
+                    + string.Join("\n", failures)
+            );
     }
 
     private static IReadOnlyDictionary<StringName, SkillImportModel> LoadFixtureImports(

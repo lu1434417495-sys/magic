@@ -107,6 +107,7 @@
   "MasteryCurve": [
    20
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 1,
   "NonCoreMaxLevel": 1,
   "RetainSourceSkillsOnUnlock": true,
@@ -260,6 +261,7 @@
   "MasteryCurve": [
    20
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 1,
   "NonCoreMaxLevel": 1,
   "RetainSourceSkillsOnUnlock": true,
@@ -451,6 +453,7 @@
    9500,
    13000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -1167,6 +1170,7 @@
    9500,
    13000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -2877,6 +2881,7 @@
    9500,
    13000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -3447,6 +3452,7 @@
    9500,
    13000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -3649,6 +3655,7 @@
    1700,
    2300
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -4040,6 +4047,7 @@
    9500,
    13000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -4467,6 +4475,7 @@
    9500,
    13000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -4806,6 +4815,7 @@
    270,
    350
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -5093,6 +5103,7 @@
    16000,
    21000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 9,
   "NonCoreMaxLevel": 7,
   "RetainSourceSkillsOnUnlock": true,
@@ -5267,6 +5278,7 @@
    9500,
    13000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -5655,6 +5667,7 @@
    9500,
    13000
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -5917,6 +5930,7 @@
    3600,
    5760
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 5,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -6022,6 +6036,7 @@
   "MasteryCurve": [
    20
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 1,
   "RetainSourceSkillsOnUnlock": true,
   "SkillId": "titan_colossus_form",
@@ -6136,6 +6151,7 @@
    3800,
    5300
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -6281,6 +6297,7 @@
    250,
    550
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 3,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -6484,6 +6501,7 @@
    1600,
    2600
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 5,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -6588,6 +6606,7 @@
    250,
    550
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 3,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -6910,6 +6929,7 @@
    1600,
    2600
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 5,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -7057,6 +7077,7 @@
    250,
    550
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 3,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -7351,6 +7372,7 @@
    "last_stand_triggered",
    "critical_survival"
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -7555,6 +7577,7 @@
    1000,
    1600
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 5,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -7700,6 +7723,7 @@
    250,
    550
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 3,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -7851,6 +7875,7 @@
    250,
    550
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 3,
   "NonCoreMaxLevel": 3,
   "RetainSourceSkillsOnUnlock": true,
@@ -7888,6 +7913,7 @@
   "MasteryCurve": [
    1
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 1,
   "NonCoreMaxLevel": 1,
   "RetainSourceSkillsOnUnlock": true,
@@ -8088,6 +8114,7 @@
    3800,
    5300
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 7,
   "NonCoreMaxLevel": 5,
   "RetainSourceSkillsOnUnlock": true,
@@ -8309,6 +8336,7 @@
    10320,
    13200
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 9,
   "NonCoreMaxLevel": 7,
   "RetainSourceSkillsOnUnlock": true,
@@ -8412,6 +8440,7 @@
   "MasteryCurve": [
    20
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 1,
   "NonCoreMaxLevel": 1,
   "RetainSourceSkillsOnUnlock": true,
@@ -8523,6 +8552,7 @@
   "MasteryCurve": [
    20
   ],
+  "MasteryUnitScale": 1,
   "MaxLevel": 1,
   "NonCoreMaxLevel": 1,
   "RetainSourceSkillsOnUnlock": true,
