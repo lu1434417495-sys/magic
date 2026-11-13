@@ -40,6 +40,7 @@ public partial class ContingencySetupWindow : ModalWindowShell
     private StringName _selected_payload_name = "";
     private bool _charged;
     private bool _selected_template_saved;
+    private ContingencySetupViewData _view;
     private IReadOnlyDictionary<StringName, SkillDefinition> _skillDefinitions = new Dictionary<StringName, SkillDefinition>();
     private IReadOnlyDictionary<StringName, ItemDefinition> _itemDefinitions = new Dictionary<StringName, ItemDefinition>();
 
@@ -79,13 +80,11 @@ public partial class ContingencySetupWindow : ModalWindowShell
 
     protected override void _on_modal_close_requested() => CloseWindow();
 
-    public void ShowForMember(
-        PartyMemberState member,
-        CharacterManagementModule characterManagement,
-        IReadOnlyDictionary<StringName, ContingencySetupTemplateDefinition> templateDefinitions
-    )
+    internal void ShowView(ContingencySetupViewData view)
     {
-        SetTemplateDefinitions(templateDefinitions);
+        ArgumentNullException.ThrowIfNull(view);
+        _view = view;
+        _templates = view.Templates;
         // 静默 HideWindow 会让玩家点开应变设置时"什么都没发生"，既无日志也无提示。
         // 模板为空只可能是内容或装配缺陷，必须报出来。
         ContingencySetupTemplateDefinition defaultTemplate =
@@ -95,8 +94,8 @@ public partial class ContingencySetupWindow : ModalWindowShell
                     + "definitions."
             );
         Visible = true;
-        _member_id = member?.member_id ?? new StringName("");
-        ContingencyMatrixSetupState setup = ResolveSetup(member);
+        _member_id = view.MemberId;
+        ContingencyStoredSetupView setup = view.Setup;
         // 成员没存过设置时落到默认模板是正常的；但存过、模板却查不到，说明存档与内容
         // 已经漂移。此时套默认模板会渲染出跟 _setup_id 不是一回事的数据，玩家看不出来。
         ContingencySetupTemplateDefinition template =
@@ -112,16 +111,14 @@ public partial class ContingencySetupWindow : ModalWindowShell
         _charged = setup?.Charged ?? false;
         _selected_template_saved = setup != null;
 
-        member_status_label.Text = member?.display_name ?? "未选择成员";
+        member_status_label.Text = view.MemberDisplayName;
         PopulateTriggerOptions(template);
-        RenderTemplateState(template, setup, characterManagement, member);
+        RenderTemplateState(template, setup);
     }
 
     private void RenderTemplateState(
         ContingencySetupTemplateDefinition template,
-        ContingencyMatrixSetupState setup,
-        CharacterManagementModule characterManagement,
-        PartyMemberState member
+        ContingencyStoredSetupView setup
     )
     {
         setup_status_label.Text =
@@ -135,24 +132,21 @@ public partial class ContingencySetupWindow : ModalWindowShell
         );
         UiOptionButtonUtils.SetSingle(
             target_resolver_selector,
-            UiDisplayLabels.ContingencyTarget(ContingencyContractRules.ToTargetResolverKind(ResolveTargetResolver(setup) ?? ResolveTargetResolver(template)))
+            UiDisplayLabels.ContingencyTarget(setup?.StoredSpells.Count > 0
+                ? setup.StoredSpells[0].TargetKind
+                : ContingencyContractRules.ToTargetResolverKind(ResolveTargetResolver(template)))
         );
         stored_spell_list.Clear();
         if (setup != null && setup.SetupId == template.TemplateId)
-            foreach (ContingencyStoredSpellEntryState spell in setup.StoredSpells)
-                AddStoredSpell(spell.StoredSkillId, spell.CastLevel, spell.TargetResolver?.ResolverKind ?? ContingencyTargetResolverKind.Unknown);
+            foreach (ContingencyStoredSpellView spell in setup.StoredSpells)
+                AddStoredSpell(spell.SkillId, spell.CastLevel, spell.TargetKind);
         else
             foreach (ContingencyStoredSpellTemplateDefinition spell in template.StoredSpells)
                 AddStoredSpell(spell.StoredSkillId, spell.MaxCastLevel, spell.TargetResolver?.ResolverKind ?? ContingencyTargetResolverKind.Unknown);
 
         int matrixLoad = setup?.SetupId == template.TemplateId ? setup.MatrixLoad : template.MatrixLoad;
         int reservedMpMax = setup?.SetupId == template.TemplateId ? setup.ReservedMpMax : 0;
-        int effectiveMpMax = Mathf.Max(
-            characterManagement?.GetMemberAttributeSnapshot(_member_id)?.GetValue(AttributeService.MP_MAX)
-                ?? member?.current_mp
-                ?? 0,
-            0
-        );
+        int effectiveMpMax = _view.EffectiveMpMax;
         matrix_preview_label.Text =
             $"矩阵负载 {matrixLoad}  ·  预留魔力 {reservedMpMax}  ·  可用魔力上限 {effectiveMpMax}";
         material_preview_label.Text = BuildMaterialPreview(
@@ -175,34 +169,12 @@ public partial class ContingencySetupWindow : ModalWindowShell
         _selected_payload_name = "";
         _charged = false;
         _selected_template_saved = false;
+        _view = null;
         if (clear_charge_confirmation_label != null)
             clear_charge_confirmation_label.Text = "";
     }
 
-    private static ContingencyMatrixSetupState ResolveSetup(PartyMemberState member)
-    {
-        if (member == null)
-            return null;
-        ContingencyMatrixSetupState first = null;
-        foreach (ContingencyMatrixSetupState setup in member.GetContingencySetupsTyped())
-        {
-            if (setup == null)
-                continue;
-            first ??= setup;
-            if (setup.Charged)
-                return setup;
-        }
-        return first;
-    }
-
-    private static string ResolveTargetResolver(ContingencyMatrixSetupState setup)
-    {
-        if (setup == null || setup.StoredSpells.Count == 0)
-            return null;
-        return setup.StoredSpells[0].TargetResolver?.Type.ToString() ?? "self";
-    }
-
-    private ContingencySetupTemplateDefinition ResolveTemplate(ContingencyMatrixSetupState setup)
+    private ContingencySetupTemplateDefinition ResolveTemplate(ContingencyStoredSetupView setup)
     {
         if (setup == null)
             return null;
@@ -319,21 +291,10 @@ public partial class ContingencySetupWindow : ModalWindowShell
         _setup_id = template.TemplateId;
         _charged = false;
         _selected_template_saved = false;
-        RenderTemplateState(template, null, null, null);
+        RenderTemplateState(template, null);
     }
 
     private ContingencySetupTemplateDefinition DefaultTemplate =>
         _templates.Count > 0 ? _templates[0] : null;
 
-    private void SetTemplateDefinitions(
-        IReadOnlyDictionary<StringName, ContingencySetupTemplateDefinition> definitions
-    )
-    {
-        _templates = definitions == null
-            ? Array.Empty<ContingencySetupTemplateDefinition>()
-            : definitions.Values
-                .Where(definition => definition != null)
-                .OrderBy(definition => definition.TemplateId.ToString(), StringComparer.Ordinal)
-                .ToArray();
-    }
 }

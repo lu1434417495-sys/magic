@@ -1249,15 +1249,12 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     {
         if (contingency_setup_window == null || _runtime_proxy == null)
             return;
-        PartyState partyState = _runtime_proxy.GetPartyState();
-        PartyMemberState member = partyState?.GetMemberState(memberId);
-        if (member == null)
-            return;
-        contingency_setup_window.ShowForMember(
-            member,
-            _runtime_proxy.GetCharacterManagement(),
-            _game_session.GetContingencySetupTemplatesTyped()
+        ContingencySetupViewData view = _runtime_proxy.GetContingencySetupViewDataTyped(
+            memberId, _game_session.GetContingencySetupTemplatesTyped()
         );
+        if (view == null)
+            return;
+        contingency_setup_window.ShowView(view);
     }
 
     public void _on_party_button_pressed()

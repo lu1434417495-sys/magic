@@ -878,4 +878,11 @@ internal sealed class WorldMapRuntimeProxy
     internal PartyManagementViewData GetPartyManagementViewDataTyped() =>
         PartyManagementViewBuilder.Capture(GetPartyState(), GetCharacterManagement());
 
+    internal ContingencySetupViewData GetContingencySetupViewDataTyped(
+        StringName memberId,
+        IReadOnlyDictionary<StringName, ContingencySetupTemplateDefinition> templates
+    ) => ContingencySetupViewBuilder.Capture(
+        GetPartyState()?.GetMemberState(memberId), GetCharacterManagement(), templates
+    );
+
 }

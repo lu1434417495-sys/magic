@@ -71,7 +71,11 @@ public partial class run_contingency_setup_window_regression : LifecycleTestScen
         var saveRequests = new List<(StringName MemberId, StringName PayloadName)>();
         window.save_requested += (memberId, payloadName) => saveRequests.Add((memberId, payloadName));
 
-        window.ShowForMember(member, manager, BuildTemplateDefinitions());
+        ContingencySetupViewData view = ContingencySetupViewBuilder.Capture(member, manager, BuildTemplateDefinitions());
+        _test.True(view.EffectiveMpMax > 0, "回归前置：成员应有正数魔力上限。");
+        window.ShowView(view);
+        member.current_mp = 1;
+        member.display_name = "Changed after capture";
         await ProcessFrames(1);
         int ownerTurnIndex = FindOptionIndex(window.trigger_selector, "自身回合开始");
         _test.True(ownerTurnIndex >= 0, "trigger selector should expose owner_turn_started template.");
@@ -83,6 +87,19 @@ public partial class run_contingency_setup_window_regression : LifecycleTestScen
         }
         window.save_button.EmitSignal(Button.SignalName.Pressed);
         await ProcessFrames(1);
+
+        _test.True(window.matrix_preview_label.Text.Contains($"可用魔力上限 {view.EffectiveMpMax}"),
+            "切换模板后应保留捕获的魔力上限，不再降为零。");
+        _test.Eq(window.member_status_label.Text, view.MemberDisplayName,
+            "窗口不得借用可被外部修改的成员展示状态。");
+        string captureDirectory = OS.GetEnvironment("MAGIC_ARCHITECTURE_UI_CAPTURE_DIR");
+        if (!string.IsNullOrEmpty(captureDirectory) && DisplayServer.GetName() != "headless")
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using Image image = Root.GetViewport().GetTexture().GetImage();
+            _test.Eq(image.SavePng(System.IO.Path.Combine(captureDirectory, "contingency-template-switch.png")),
+                Error.Ok, "原生模板切换状态应能捕获。");
+        }
 
         _test.Eq(saveRequests.Count, 1, "uncharged save action should emit one save request.");
         if (saveRequests.Count > 0)
@@ -100,6 +117,15 @@ public partial class run_contingency_setup_window_regression : LifecycleTestScen
         );
         _test.True(setup != null && !setup.Charged, "UI save signal should leave original setup uncharged.");
 
+        window.HideWindow();
+        ContingencySetupViewData reopened = ContingencySetupViewBuilder.Capture(member, manager, BuildTemplateDefinitions());
+        window.ShowView(reopened);
+        await ProcessFrames(1);
+        _test.Eq(window.member_status_label.Text, "Changed after capture",
+            "重新打开窗口应采用新快照，不能残留上一份成员展示。");
+        _test.True(window.matrix_preview_label.Text.Contains($"可用魔力上限 {reopened.EffectiveMpMax}"),
+            "重新打开后的模板渲染必须保留完整成员属性。");
+
         await DisposeNode(window);
     }
 
@@ -109,7 +135,7 @@ public partial class run_contingency_setup_window_regression : LifecycleTestScen
         PartyMemberState member = MakeMember("hero", "Hero", UnchargedSetup());
         using CharacterManagementModule manager = BuildManager(member);
 
-        window.ShowForMember(member, manager, BuildTemplateDefinitions());
+        window.ShowView(ContingencySetupViewBuilder.Capture(member, manager, BuildTemplateDefinitions()));
         await ProcessFrames(1);
 
         _test.True(window.Visible, "ShowForMember should show the contingency setup window.");
@@ -136,7 +162,7 @@ public partial class run_contingency_setup_window_regression : LifecycleTestScen
         PartyMemberState member = MakeMember("hero", "Hero", ChargedSetup());
         using CharacterManagementModule manager = BuildManager(member);
 
-        window.ShowForMember(member, manager, BuildTemplateDefinitions());
+        window.ShowView(ContingencySetupViewBuilder.Capture(member, manager, BuildTemplateDefinitions()));
         await ProcessFrames(1);
 
         _test.True(window.save_button.Disabled, "charged setup should disable direct save/edit.");
@@ -161,7 +187,7 @@ public partial class run_contingency_setup_window_regression : LifecycleTestScen
         window.charge_requested += (memberId, setupId) => chargeRequests.Add((memberId, setupId));
         window.clear_charge_requested += (memberId, setupId) => clearRequests.Add((memberId, setupId));
 
-        window.ShowForMember(member, manager, BuildTemplateDefinitions());
+        window.ShowView(ContingencySetupViewBuilder.Capture(member, manager, BuildTemplateDefinitions()));
         await ProcessFrames(1);
         window.clear_charge_button.EmitSignal(Button.SignalName.Pressed);
         await ProcessFrames(1);
