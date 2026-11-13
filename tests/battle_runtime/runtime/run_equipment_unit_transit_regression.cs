@@ -15,8 +15,9 @@ public partial class run_equipment_unit_transit_regression : LifecycleTestSceneT
             var actor = Unit("actor", new(0, 1));
             var blocker = Unit("blocker", new(1, 1));
             BattleTestFixture.InstallUnits(state, new[] { actor }, new[] { blocker });
-            actor.EquipmentStealthState.Sources = new[] { new BattleEquipmentStealthSource("pass", "owner", "binding",
+            var transitSources = new[] { new BattleEquipmentStealthSource("pass", "owner", "binding",
                 new EquipmentStealthProfileDefinition { ProfileId = "pass", IgnoreUnitObstacles = true }) };
+            actor.EquipmentStealthState.Sources = transitSources;
             _test.True(grid.CanUnitStepBetweenAnchors(state, actor, new(0, 1), new(1, 1)), "transit path may pass intermediate unit");
             _test.False(grid.CanPlaceUnit(state, actor, new(1, 1)), "the same occupied cell is never a valid landing");
             using (var transit = new BattleGridService.UnitTransitScope(grid, state, actor, true))
@@ -30,6 +31,10 @@ public partial class run_equipment_unit_transit_regression : LifecycleTestSceneT
             }
             _test.Eq(actor.GetAnchorCoord(), new Vector2I(2, 1), "successful transit ends on the legal destination");
             _test.Eq(grid.GetCellState(state, new(0, 1)).occupant_unit_id, new StringName(""), "successful landing releases previous reserve");
+            using (var expiredSource = new BattleGridService.UnitTransitScope(grid, state, actor, true))
+                _test.False(expiredSource.Move(new(1, 1), false), "a new transit scope cannot reuse expired ordinary permission just because enabled is true");
+            _test.Eq(actor.GetAnchorCoord(), new Vector2I(2, 1), "rejected unqualified transit leaves the legal anchor unchanged");
+            actor.EquipmentStealthState.Sources = transitSources;
             using (var interrupted = new BattleGridService.UnitTransitScope(grid, state, actor, true))
                 _test.True(interrupted.Move(new(1, 1), false), "interrupted segment entered occupied cell");
             _test.Eq(actor.GetAnchorCoord(), new Vector2I(2, 1), "interrupt restores the last legal empty anchor");
@@ -53,11 +58,37 @@ public partial class run_equipment_unit_transit_regression : LifecycleTestSceneT
             _test.False(actor.EquipmentStealthState.OpportunityAvailable, "preview refresh cannot change real opportunity");
             actor.EquipmentStealthState.BeginAcceptedAction();
             _test.True(actor.EquipmentStealthState.OpportunityAvailable, "accepted action refreshes opportunity");
+            TestMixedTransitPermissions();
             TestCanonicalOpportunityMovement();
         }
         catch (Exception exception) { _test.Fail(exception.ToString()); }
         finally { BattleTestFixture.DisposeBattleFixture(null, state); }
         RequestTestExit(_test.Finish("Equipment unit transit regression"));
+    }
+
+    private void TestMixedTransitPermissions()
+    {
+        using var grid = new BattleGridService();
+        BattleState state = BattleTestFixture.BuildFlatState("mixed_unit_transit", new(3, 1));
+        try
+        {
+            var actor = Unit("mixed_actor", new(0, 0));
+            var blocker = Unit("mixed_blocker", new(1, 0));
+            BattleTestFixture.InstallUnits(state, new[] { actor }, new[] { blocker });
+            actor.EquipmentStealthState.Sources = new[] { new BattleEquipmentStealthSource("pass", "owner", "binding",
+                new EquipmentStealthProfileDefinition { ProfileId = "pass", IgnoreUnitObstacles = true }) };
+            actor.EquipmentSpatialState.Permissions["phase"] = new("phase", 60, false, 0, 1, 0);
+            using (var transit = new BattleGridService.UnitTransitScope(grid, state, actor, true))
+            {
+                _test.True(transit.Move(new(1, 0), false), "combined ordinary and phase permission enters an occupied intermediate cell");
+                actor.EquipmentStealthState.Sources = Array.Empty<BattleEquipmentStealthSource>();
+                actor.EquipmentSpatialState.Permissions.Clear();
+                _test.True(transit.Move(new(2, 0), true), "losing phase does not erase independently committed ordinary unit transit");
+            }
+            _test.Eq(actor.GetAnchorCoord(), new Vector2I(2, 0), "combined permission transit finishes at its free destination");
+            _test.Eq(state.GetCell(new(1, 0)).occupant_unit_id, blocker.unit_id, "combined permission transit preserves the blocker");
+        }
+        finally { BattleTestFixture.DisposeBattleFixture(null, state); }
     }
 
     private void TestCanonicalOpportunityMovement()

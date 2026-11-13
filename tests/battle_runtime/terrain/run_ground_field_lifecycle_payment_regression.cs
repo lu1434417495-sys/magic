@@ -49,6 +49,7 @@ public partial class run_ground_field_lifecycle_payment_regression : LifecycleTe
         var source = BattleUnitTestBuilder.Create("caster").At(new Vector2I(6,0)).WithVitals(100,100).Build();
         var target = BattleUnitTestBuilder.Create("mover").InFaction("enemy").At(Vector2I.Zero)
             .WithVitals(100,100).WithResources(movePoints: 6, ap: 2).Build();
+        target.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 4);
         state.SetUnit(source); state.SetUnit(target); state.active_unit_id = target.unit_id;
         runtime._grid_service.PlaceUnit(state, source, source.GetAnchorCoord(), true);
         runtime._grid_service.PlaceUnit(state, target, target.GetAnchorCoord(), true);

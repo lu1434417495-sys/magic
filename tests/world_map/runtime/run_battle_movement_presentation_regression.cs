@@ -93,6 +93,7 @@ public partial class run_battle_movement_presentation_regression : LifecycleTest
         _mover.control_mode = "manual";
         _mover.battle_sprite_asset_id = "battle.unit.player.warrior";
         _mover.ResetTurnStateForTurnStartTyped();
+        _mover.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 8);
         _mover.SetCurrentMovePoints(10);
         _mover.SetCurrentAp(2);
         _mover.SetFacing(BattleFacing.North);
@@ -101,6 +102,8 @@ public partial class run_battle_movement_presentation_regression : LifecycleTest
         ((IGameRuntimeBattleSessionPort)Runtime).SetBattleSelectedCoord(_start);
         Runtime.CommandBattleClearSkillTyped();
         Runtime.RefreshBattleRuntimeState();
+        _test.Eq(_mover.GetMovePointCapacity(), 10, "移动展示案例应显式提供10点移动力容量。");
+        _test.Eq(_mover.GetCurrentMovePoints(), 10, "刷新后的移动点应保留足够支付绕路路径的10点预算。");
     }
 
     private async Task RenderBoard()

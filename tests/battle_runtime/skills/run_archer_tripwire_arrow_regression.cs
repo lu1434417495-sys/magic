@@ -234,7 +234,8 @@ public partial class run_archer_tripwire_arrow_regression : LifecycleTestSceneTr
             "第一次失败只应扣除一次阻挡。"
         );
         _test.Eq(gateway.Grants.Count, 1, "第一次实际拦停应授予一次熟练度。" );
-        _test.Eq(gateway.Grants[0].MasteryAmount, 3, "Boss拦停应复用标准目标阶级熟练度倍率。" );
+        if (gateway.Grants.Count > 0)
+            _test.Eq(gateway.Grants[0].MasteryAmount, 3, "Boss拦停应复用标准目标阶级熟练度倍率。" );
 
         enemy.ResetTurnStateForTurnStartTyped();
         enemy.SetCurrentMovePoints(6);
@@ -253,7 +254,8 @@ public partial class run_archer_tripwire_arrow_regression : LifecycleTestSceneTr
         _test.True(FindTripwire(fixture, new Vector2I(3, 1)) == null, "上格也必须同步移除。" );
         _test.True(FindTripwire(fixture, new Vector2I(3, 3)) == null, "下格也必须同步移除。" );
         _test.Eq(gateway.Grants.Count, 2, "第二次实际拦停应再授予一次熟练度。" );
-        _test.Eq(gateway.Grants[1].MasteryAmount, 3, "同一Boss第二次被拦停仍应按目标阶级计熟练度。" );
+        if (gateway.Grants.Count > 1)
+            _test.Eq(gateway.Grants[1].MasteryAmount, 3, "同一Boss第二次被拦停仍应按目标阶级计熟练度。" );
         BattleTestFixture.DisposeBattleCommand(firstMove);
         BattleTestFixture.DisposeBattleCommand(secondMove);
     }
@@ -595,6 +597,7 @@ public partial class run_archer_tripwire_arrow_regression : LifecycleTestSceneTr
             faction_id = faction,
         }.WithCombatResourcesForTest(hp: 50, ap: 2, stamina: 100, isAlive: true);
         unit.attribute_snapshot.SetValue(AttributeService.HP_MAX, 50);
+        unit.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 4);
         unit.SetCurrentMovePoints(6);
         unit.SetAnchorCoord(coord);
         return unit;

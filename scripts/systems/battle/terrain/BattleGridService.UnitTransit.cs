@@ -11,10 +11,20 @@ public sealed partial class BattleGridService
         private readonly BattleGridService _grid;
         private readonly BattleState _state;
         private readonly BattleUnitState _unit;
+        private readonly bool _committedIgnoreUnitObstacles;
         private Vector2I _reservedAnchor;
         internal bool Enabled { get; }
         internal UnitTransitScope(BattleGridService grid, BattleState state, BattleUnitState unit, bool enabled)
-        { _grid = grid; _state = state; _unit = unit; Enabled = enabled; _reservedAnchor = unit.GetAnchorCoord(); }
+        {
+            _grid = grid;
+            _state = state;
+            _unit = unit;
+            Enabled = enabled;
+            _reservedAnchor = unit.GetAnchorCoord();
+            // Ordinary unit transit is committed for this segment; phase permission and
+            // its wall budget remain live and cannot supply this frozen qualification.
+            _committedIgnoreUnitObstacles = enabled && BattleEquipmentStealthRules.IgnoreUnitObstacles(unit);
+        }
 
         internal bool ValidateSegment(IReadOnlyList<Vector2I> path, int start)
         {
@@ -35,7 +45,7 @@ public sealed partial class BattleGridService
         {
             if (!Enabled) return _grid.MoveUnit(_state, _unit, destination);
             bool phase = BattleEquipmentSpatialRules.IsPhaseActive(_unit, BattleObservationRules.Now(_state));
-            if (!phase && !BattleEquipmentStealthRules.IgnoreUnitObstacles(_unit)) return false;
+            if (!phase && !_committedIgnoreUnitObstacles) return false;
             int used = 0;
             if (phase && !_grid.CanPhaseStep(_state, _unit, _unit.GetAnchorCoord(), destination,
                 BattleEquipmentSpatialRules.WallBudget(_unit, BattleObservationRules.Now(_state)), out used)) return false;

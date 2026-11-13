@@ -867,6 +867,7 @@ public partial class run_archer_backstep_shot_regression : LifecycleTestSceneTre
         unit.attribute_snapshot.SetValue(AttributeService.HP_MAX, 100);
         unit.attribute_snapshot.SetValue(AttributeService.ARMOR_CLASS, 1);
         unit.attribute_snapshot.SetValue(AttributeService.STAMINA_MAX, 100);
+        unit.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 1);
         unit.SetCurrentHp(100);
         unit.SetCurrentAp(2);
         unit.SetCurrentStamina(100);

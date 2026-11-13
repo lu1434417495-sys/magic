@@ -46,6 +46,7 @@ public partial class run_battle_ai_advantage_behavior_regression : LifecycleTest
             brainId: BrainId,
             stateId: StateId
         );
+        actor.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 2);
         actor.SetCurrentMovePoints(4);
         BattleUnitState threat = BuildUnit(
             "survival_position_threat",
@@ -168,6 +169,7 @@ public partial class run_battle_ai_advantage_behavior_regression : LifecycleTest
             brainId: BrainId,
             stateId: StateId
         );
+        actor.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 2);
         actor.SetCurrentMovePoints(4);
         BattleUnitState threat = BuildUnit(
             "already_safe_threat",
@@ -234,6 +236,7 @@ public partial class run_battle_ai_advantage_behavior_regression : LifecycleTest
             brainId: BrainId,
             stateId: StateId
         );
+        actor.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 2);
         actor.SetCurrentMovePoints(4);
         BattleUnitState nearestSafeThreat = BuildUnit(
             "nearest_safe_threat",

@@ -89,6 +89,8 @@ public partial class run_prismatic_sphere_presentation_regression : LifecycleTes
         unit.display_name = name; unit.battle_sprite_asset_id = sprite; unit.control_mode = "manual";
         unit.attribute_snapshot.SetValue("action_points", 4); unit.attribute_snapshot.SetValue("mp_max", 5000);
         unit.attribute_snapshot.SetValue("stamina_max", 5000); unit.attribute_snapshot.SetValue("intelligence", 20);
+        // Crossing scenarios explicitly grant ten MP; reconciliation honors capacity.
+        unit.attribute_snapshot.SetValue(AttributeContentRules.MovePointCapacityBonus, 8);
         unit.UnlockCombatResource("mp"); unit.UnlockCombatResource("stamina");
         unit.SetCurrentMp(5000); unit.SetCurrentStamina(5000);
         StringName[] known = { "mage_prismatic_sphere", "mage_arcane_missile", "mage_chain_lightning", "mage_fireball" };
@@ -132,10 +134,11 @@ public partial class run_prismatic_sphere_presentation_regression : LifecycleTes
     private void Issue(BattleCommand command)
     {
         var preview = _world._runtime_proxy.PreviewBattleCommand(command);
-        _test.True(preview.allowed, $"命令合法：{string.Join(" | ", preview.LogLinesTyped)}");
+        _test.True(preview.allowed, $"命令合法：{command.CommandKind} {command.unit_id} → {command.target_coord}；{string.Join(" | ", preview.LogLinesTyped)}");
         var result = _world._runtime_proxy.IssueBattleCommand(command);
         _test.True(result.Ok, "真实技能命令成功。");
-        _test.True(Panel.IsPresentationPlaying, "自动进入正式公共播放队列。");
+        _test.True(Panel.IsPresentationPlaying, $"自动进入正式公共播放队列：{command.CommandKind} {command.unit_id} → {command.target_coord}；"
+            + $"facts={string.Join(",", Runtime.GetLastCommandBattlePresentationDelta().ActionPresentations.Select(fact => fact.GetType().Name))}");
     }
 
     private async Task Cast()
