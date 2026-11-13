@@ -243,6 +243,7 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
             rank = professionRank,
         };
         progression.SetProfessionProgress(profession);
+        progression.UnlockCombatResource("mp");
         progression.SetSkillProgress(
             new UnitSkillProgress
             {
@@ -256,8 +257,11 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
         {
             member_id = memberId,
             display_name = "Abyss MP Fixture",
+            race_id = "human",
+            subrace_id = "common_human",
             progression = progression,
         };
+        member.SetAgeProjection(18, 18, 0, 0);
         member.SetVitals(20, currentMp, 0);
         PartyState party = new()
         {
@@ -277,9 +281,10 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
             session.GetQuestDefsTyped(),
             session.GetTraitDefsTyped(),
             null,
-            new ProgressionIdentityCatalogData(),
+            GameSessionTestFactory.GetProcessSnapshot().IdentityCatalog,
             gearSets
         );
+        manager.ConfigurePractice(GameSessionTestFactory.GetProcessSnapshot().Practice);
         _test.True(
             session.GetSkillDefinitionsTyped().ContainsKey(meditationSkillId),
             "production content should publish the basic meditation skill used by daily growth"
@@ -339,6 +344,12 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
             );
             _test.Eq(profession.rank, professionRank, "equipping the set should not change profession rank");
 
+            PracticeTrackSnapshot practice = manager.GetPracticeSnapshot(memberId, PracticeGrowthResource.Mp);
+            _test.True(practice != null, "the learned meditation should resolve a production practice track");
+            if (practice == null)
+                return;
+            progression.PracticeState.Mp.PricingThreshold = practice.Threshold;
+            progression.PracticeState.Mp.InvestedWork = PracticeGrowthRules.Price(baseMpMax, practice.Threshold) - 1;
             manager.ApplyDailyPracticeGrowthTyped(1);
             int grownBaseMpMax = progression.unit_base_attributes.GetAttributeValue(
                 AttributeService.MP_MAX

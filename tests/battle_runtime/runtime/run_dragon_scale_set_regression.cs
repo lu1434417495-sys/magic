@@ -346,11 +346,6 @@ public partial class run_dragon_scale_set_regression : LifecycleTestSceneTree
     {
         using DragonScaleFixture fixture = DragonScaleFixture.Build(Array.Empty<int>());
         BattleUnitState holder = fixture.BuildSetUnit("hands_only", MemberSlice(2, 3));
-        holder.SetUnarmedWeaponProjectionTyped(
-            "physical_slash",
-            new WeaponDice { dice_count = 1, dice_sides = 6, flat_bonus = 0 },
-            1
-        );
         BattleUnitState dragon = BuildEnemyUnit("hands_dragon", new Vector2I(4, 3), withDragonTag: true);
         BattleUnitState plain = BuildEnemyUnit("hands_plain", new Vector2I(4, 4), withDragonTag: false);
         BattleState state = fixture.SetupBattle(
@@ -358,6 +353,12 @@ public partial class run_dragon_scale_set_regression : LifecycleTestSceneTree
             new[] { holder },
             new[] { dragon, plain },
             worldStep: 0
+        );
+        // Install the deterministic D6 after admission reconciles the authored weapon.
+        holder.SetUnarmedWeaponProjectionTyped(
+            "physical_slash",
+            new WeaponDice { dice_count = 1, dice_sides = 6, flat_bonus = 0 },
+            1
         );
 
         // 近战武器命中 dragon：三段逐段触发，每段 1D4（固定骰 max=4）。

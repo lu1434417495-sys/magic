@@ -153,13 +153,13 @@ public partial class run_party_equipment_regression : LifecycleTestSceneTree
         AssertStringNameSeqEq(ironScaleMail?.GetFinalOccupiedSlotIdsTyped("body"), Names("body"), "iron_scale_mail occupied slot.");
         _test.Eq(ironScaleMail?.GetMaxDexBonus() ?? -2, 3, "iron_scale_mail max dex.");
 
-        AssertStringNameSeqEq(bronzeSword?.GetTagsTyped(), Names("weapon", "melee", "one_handed", "shortsword", "sword", "weapon_class_sword", "weapon_type_shortsword"), "bronze_sword tags.");
-        AssertStringNameSeqEq(militiaAxe?.GetTagsTyped(), Names("weapon", "melee", "one_handed", "handaxe", "axe", "weapon_class_axe", "weapon_type_handaxe"), "militia_axe tags.");
+        AssertStringNameSeqEq(bronzeSword?.GetTagsTyped(), Names("weapon", "melee", "one_handed", "shortsword", "sword", "weapon_class_sword", "weapon_type_shortsword", "metal"), "bronze_sword tags.");
+        AssertStringNameSeqEq(militiaAxe?.GetTagsTyped(), Names("weapon", "melee", "one_handed", "handaxe", "axe", "weapon_class_axe", "weapon_type_handaxe", "metal"), "militia_axe tags.");
         _test.Eq(militiaAxe?.GetBuyPrice() ?? -1, 145, "militia_axe buy price.");
         _test.Eq(militiaAxe?.GetSellPrice() ?? -1, 70, "militia_axe sell price.");
         AssertStringNameSeqEq(militiaAxe?.GetEquipmentSlotIdsTyped(), Names("main_hand"), "militia_axe slot.");
         AssertStringNameSeqEq(militiaAxe?.GetFinalOccupiedSlotIdsTyped("main_hand"), Names("main_hand"), "militia_axe occupied slot.");
-        AssertStringNameSeqEq(watchmanMace?.GetTagsTyped(), Names("weapon", "melee", "one_handed", "mace", "weapon_class_mace", "weapon_type_mace"), "watchman_mace tags.");
+        AssertStringNameSeqEq(watchmanMace?.GetTagsTyped(), Names("weapon", "melee", "one_handed", "mace", "weapon_class_mace", "weapon_type_mace", "metal"), "watchman_mace tags.");
         _test.Eq(watchmanMace?.GetBuyPrice() ?? -1, 175, "watchman_mace buy price.");
         _test.Eq(watchmanMace?.GetSellPrice() ?? -1, 85, "watchman_mace sell price.");
 

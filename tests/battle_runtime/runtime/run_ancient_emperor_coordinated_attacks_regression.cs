@@ -833,6 +833,7 @@ public partial class run_ancient_emperor_coordinated_attacks_regression
                 runtime,
                 new FixedHitMaxDamageResolver()
             );
+            BattleTestFixture.ConfigureHitResolverForTests(runtime, new FixedHitResolver());
             return new EmperorFixture(characters, party, runtime, snapshot);
         }
 

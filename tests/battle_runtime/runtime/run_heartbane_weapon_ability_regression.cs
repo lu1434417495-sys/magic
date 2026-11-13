@@ -419,6 +419,11 @@ public partial class run_heartbane_weapon_ability_regression : LifecycleTestScen
             "心碎爆发效果应通过 typed 字段要求目标至少 3 层情感撕裂。"
         );
 
+        WeaponAbilityCommandTestSupport.PrimeActionResources(holder);
+        BattleState state = WeaponAbilityCommandTestSupport.BuildFlatState(
+            "heartbane_burst", holder, target
+        );
+        fixture.Runtime.SetupStateForTests(state);
         BattleSkillAvailabilityService availabilityService =
             new(fixture.SkillDefs, fixture.Bindings);
         BattleSkillAvailabilityView availability =
@@ -430,6 +435,7 @@ public partial class run_heartbane_weapon_ability_regression : LifecycleTestScen
                     IncludeKnownSkills = false,
                     Consumer = BattleSkillAvailabilityConsumer.ManualSelection,
                     WorldStep = 0,
+                    BattleState = state,
                 }
             );
         _test.True(
@@ -438,6 +444,7 @@ public partial class run_heartbane_weapon_ability_regression : LifecycleTestScen
         );
         if (entry == null)
             return;
+        _test.True(entry.IsSelectable, "当前战斗未使用过的心碎爆发应可选。");
         _test.Eq(
             entry.EntryRef.SourceKind,
             BattleSkillEntrySourceKind.EquipmentSkill,
@@ -456,14 +463,8 @@ public partial class run_heartbane_weapon_ability_regression : LifecycleTestScen
         _test.Eq(entry.EquipmentMaxUsesPerPeriod, 1, "心碎爆发每场战斗限 1 次。");
 
         int blockedHpBefore = target.GetCurrentHp();
-        BattleEventBatch blocked = WeaponAbilityCommandTestSupport.IssueUnitSkill(
-            fixture.Runtime,
-            holder,
-            target,
-            entry,
-            HeartbreakBurstSkillId,
-            "heartbane_burst_blocked",
-            previewCommand: false
+        BattleEventBatch blocked = fixture.Runtime.IssueCommand(
+            WeaponAbilityCommandTestSupport.BuildUnitSkillCommand(holder, target, entry, HeartbreakBurstSkillId)
         );
         _test.True(blocked != null, "没有 3 层情感撕裂时心碎爆发 IssueCommand 应返回 batch。");
         _test.True(
@@ -481,6 +482,7 @@ public partial class run_heartbane_weapon_ability_regression : LifecycleTestScen
                     IncludeKnownSkills = false,
                     Consumer = BattleSkillAvailabilityConsumer.ManualSelection,
                     WorldStep = 0,
+                    BattleState = state,
                 }
             );
         _test.True(
@@ -505,14 +507,8 @@ public partial class run_heartbane_weapon_ability_regression : LifecycleTestScen
         );
 
         int appliedHpBefore = target.GetCurrentHp();
-        BattleEventBatch applied = WeaponAbilityCommandTestSupport.IssueUnitSkill(
-            fixture.Runtime,
-            holder,
-            target,
-            entry,
-            HeartbreakBurstSkillId,
-            "heartbane_burst_applied",
-            previewCommand: false
+        BattleEventBatch applied = fixture.Runtime.IssueCommand(
+            WeaponAbilityCommandTestSupport.BuildUnitSkillCommand(holder, target, entry, HeartbreakBurstSkillId)
         );
         _test.True(applied != null, "3 层情感撕裂时心碎爆发 IssueCommand 应返回 batch。");
         _test.True(
@@ -534,6 +530,7 @@ public partial class run_heartbane_weapon_ability_regression : LifecycleTestScen
                     IncludeKnownSkills = false,
                     Consumer = BattleSkillAvailabilityConsumer.ManualSelection,
                     WorldStep = 0,
+                    BattleState = state,
                 }
             );
         _test.True(

@@ -272,6 +272,7 @@ public partial class run_tremor_weapon_ability_regression : LifecycleTestSceneTr
         );
         BattleEventBatch batch = fixture.Runtime.IssueCommand(command);
         _test.True(batch != null, "震击 IssueCommand 应返回事件 batch。");
+        _test.True(holder.IsAlive(), "豁免行为案例的施法者必须在自身范围伤害后存活，才能继续结算其余目标。");
 
         int failedDamage = failedBefore - failedEnemy.GetCurrentHp();
         int successDamage = successBefore - successAlly.GetCurrentHp();
@@ -569,7 +570,9 @@ public partial class run_tremor_weapon_ability_regression : LifecycleTestSceneTr
                 display_name = memberId.ToString(),
                 progression = new UnitProgress(),
                 equipment_state = new EquipmentState(),
+                current_hp = 100,
             };
+            memberState.progression.unit_base_attributes.SetAttributeValue(AttributeService.HP_MAX, 100);
             partyState.SetMemberState(memberState);
             partyState.active_member_ids.Add(memberId);
             partyState.leader_member_id = memberId;

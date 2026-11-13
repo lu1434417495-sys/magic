@@ -210,8 +210,12 @@ public partial class run_blood_knight_set_regression : LifecycleTestSceneTree
         BattleUnitState living = BuildEnemyUnit("drink_living", new Vector2I(4, 3));
         BattleUnitState undead = BuildEnemyUnit("drink_undead", new Vector2I(3, 4), "undead");
         BattleState state = fixture.SetupBattle("blood_knight_drink", holder, living, undead);
+        // Admission reconciles the authored weapon projection. This damage fixture
+        // deliberately uses a fixed D6, so install it after that reconciliation.
+        SetFixedMeleeWeapon(holder);
 
         ResolveWeaponHit(fixture, holder, living, state, power: 4);
+        _test.Eq(living.GetCurrentHp(), 290, "吸血比例夹具应先实际造成10点生命伤害。");
         _test.Eq(holder.GetCurrentHp(), 52, "近战命中有血目标 10 点伤害应吸血 floor(20%)=2。");
 
         ResolveWeaponHit(fixture, holder, undead, state, power: 4);
@@ -945,6 +949,11 @@ public partial class run_blood_knight_set_regression : LifecycleTestSceneTree
         unit.attribute_snapshot.SetValue(AttributeService.HP_MAX, maxHp);
         unit.SetCombatResources(hp, mp: 30, stamina: 30, aura: 0, ap: 3, movePoints: 4);
         unit.SetAnchorCoord(new Vector2I(3, 3));
+        SetFixedMeleeWeapon(unit);
+    }
+
+    private static void SetFixedMeleeWeapon(BattleUnitState unit)
+    {
         unit.SetUnarmedWeaponProjectionTyped(
             "physical_slash",
             new WeaponDice { dice_count = 1, dice_sides = 6, flat_bonus = 0 },

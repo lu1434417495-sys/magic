@@ -247,20 +247,22 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
             Enumerable.Range(0, 10)
         );
         PrimeUnit(holder, new Vector2I(3, 3));
-        holder.ApplyWeaponProjectionTyped(new WeaponProjection
+        foreach (EquipmentState equipment in new[]
         {
-            weapon_profile_kind = "equipped",
-            weapon_item_id = "storm_three_segment_test_blade",
-            weapon_instance_id = "storm_three_segment_test_blade",
-            weapon_profile_type_id = "test_blade",
-            weapon_range_type = "melee",
-            weapon_family = "sword",
-            weapon_current_grip = "one_handed",
-            weapon_attack_range = 1,
-            weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 6 },
-            weapon_two_handed_dice = new WeaponDice(),
-            weapon_physical_damage_tag = "physical_slash",
-        });
+            fixture.PartyState.GetMemberState("hero").equipment_state,
+            holder.GetEquipmentView(),
+        })
+        {
+            _test.True(
+                equipment.SetEquippedEntry(
+                    "main_hand",
+                    "bronze_sword",
+                    new[] { new StringName("main_hand") },
+                    EquipmentInstanceState.CreateInstance("bronze_sword", "storm_three_segment_blade")
+                ),
+                "三连斩夹具应在队伍和战斗装备视图装备同一青铜短剑实例。"
+            );
+        }
         holder.attribute_snapshot.SetValue(AttributeService.STAMINA_MAX, 100);
         holder.SetCurrentStamina(100);
         holder.AddKnownActiveSkill(skillId);
@@ -277,6 +279,7 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
             enemy,
             storm: true
         );
+        fixture.Runtime._unit_factory.RefreshWeaponProjection(holder);
         ForceUnitActing(state, holder);
         fixture.Runtime.ConfigureHitResolverForTests(new FixedHitResolver(10));
 

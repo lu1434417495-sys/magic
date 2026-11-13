@@ -347,7 +347,7 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
             "enemy battle-only 装备技能应能用 effective key 提交同回合使用。"
         );
         StringName expectedTurnUseKey = new(
-            $"equipment_skill_turn_use:{source.EffectiveInstanceKey}:grant.enemy_flame_equipment_skill"
+            $"equipment_skill_turn_use:{EquipmentAbilityUsageRuntime.ResolveOwner(unit, source).StableKey}:grant.enemy_flame_equipment_skill"
         );
         _test.True(
             unit.HasPerTurnChargeTyped(expectedTurnUseKey),

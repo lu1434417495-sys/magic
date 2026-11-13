@@ -35,7 +35,9 @@ public partial class run_promotion_auto_prompt_regression : LifecycleTestSceneTr
         foreach (StringName id in new StringName[] { "warrior_heavy_strike", "warrior_guard", "warrior_backstep" })
             if (manager.GetMemberState(MemberId).progression.GetSkillProgress(id)?.is_learned != true)
                 _test.True(manager.LearnSkill(MemberId, id), "Learn through the character owner.");
-        manager.GrantBattleMastery(MemberId, "warrior_heavy_strike", 899);
+        SetOneUnitBeforeMilestone(manager, "warrior_heavy_strike");
+        SetOneUnitBeforeMilestone(manager, "warrior_guard");
+        runtime.SetPartyState(runtime.GetPartyState());
         runtime.advance(0);
         _test.Eq(runtime.GetPromotionReadyMemberCount(), 0, "Below the milestone there is no notification.");
         return runtime;
@@ -45,7 +47,7 @@ public partial class run_promotion_auto_prompt_regression : LifecycleTestSceneTr
     {
         var runtime = NewCharacter(runner);
         Check(runner, "party open");
-        runtime.GetCharacterManagement().GrantBattleMastery(MemberId, "warrior_heavy_strike", 1);
+        GrantMilestoneReward(runtime.GetCharacterManagement(), MemberId, "warrior_heavy_strike");
         runtime.advance(0);
         _test.Eq(runtime.GetActiveModalKind(), RuntimeModalKind.Party, "A new opportunity must not replace an existing window.");
         _test.Eq(runtime.GetPromotionReadyMemberCount(), 1, "A blocked prompt still exposes a persistent notification.");
@@ -62,7 +64,7 @@ public partial class run_promotion_auto_prompt_regression : LifecycleTestSceneTr
         _test.True(runtime.GetStatusText().Contains("可晋升"), "An unrelated status update cannot erase the remaining opportunity.");
         _test.Eq(runtime.GetCharacterManagement().GetMemberState(MemberId).progression.character_level, 0, "Closing consumes no growth.");
 
-        runtime.GetCharacterManagement().GrantBattleMastery(MemberId, "warrior_guard", 2700);
+        GrantMilestoneReward(runtime.GetCharacterManagement(), MemberId, "warrior_guard");
         runtime.advance(0);
         _test.Eq(runtime.GetActiveModalKind(), RuntimeModalKind.Promotion, "A different newly qualified trigger opens even while an older one was deferred.");
         Check(runner, "promotion choose warrior warrior_heavy_strike");
@@ -80,7 +82,7 @@ public partial class run_promotion_auto_prompt_regression : LifecycleTestSceneTr
     private void TestReload(GameTextCommandRunner runner)
     {
         var runtime = NewCharacter(runner);
-        runtime.GetCharacterManagement().GrantBattleMastery(MemberId, "warrior_heavy_strike", 1);
+        GrantMilestoneReward(runtime.GetCharacterManagement(), MemberId, "warrior_heavy_strike");
         runtime.advance(0);
         var previous = Request(runtime, "warrior_heavy_strike");
         Check(runner, "promotion defer");
@@ -103,7 +105,7 @@ public partial class run_promotion_auto_prompt_regression : LifecycleTestSceneTr
             Check(runner, "battle confirm");
         var batch = new BattleEventBatch();
         // Accelerated mastery reaches the real post-resolution batch boundary.
-        batch.AddProgressionDelta(runtime.GetCharacterManagement().GrantBattleMastery(MemberId, "warrior_heavy_strike", 1));
+        batch.AddProgressionDelta(GrantMilestoneReward(runtime.GetCharacterManagement(), MemberId, "warrior_heavy_strike"));
         runtime.ApplyBattleBatch(batch);
         _test.Eq(runtime.GetActiveModalKind(), RuntimeModalKind.Promotion, "A battle mastery batch opens promotion automatically.");
         var state = runtime.GetBattleRuntime().GetState();
@@ -140,7 +142,7 @@ public partial class run_promotion_auto_prompt_regression : LifecycleTestSceneTr
         party.reserve_member_ids.Add(dead.member_id);
         runtime.SetPartyState(party);
         foreach (StringName id in new[] { MemberId, companion.member_id, dead.member_id })
-            runtime.GetCharacterManagement().GrantBattleMastery(id, "warrior_heavy_strike", 1);
+            GrantMilestoneReward(runtime.GetCharacterManagement(), id, "warrior_heavy_strike");
         runtime.advance(0);
         _test.Eq(runtime.GetPromotionReadyMemberCount(), 2, "Living eligible members are counted; a dead member is excluded.");
         _test.Eq((string)runtime.GetCurrentPromotionPromptSnapshotPlain()["member_id"], MemberId.ToString(),
@@ -158,6 +160,46 @@ public partial class run_promotion_auto_prompt_regression : LifecycleTestSceneTr
     {
         for (int i = 0; i < 20 && runtime.GetActiveModalKind() == RuntimeModalKind.Reward; i++)
             Check(runner, "reward confirm");
+    }
+
+    private void SetOneUnitBeforeMilestone(CharacterManagementModule manager, StringName skillId)
+    {
+        UnitProgress progress = manager.GetMemberState(MemberId).progression;
+        UnitSkillProgress skill = progress.GetSkillProgress(skillId).DuplicateState();
+        SkillDefinition definition = GameSessionTestFactory.GetProcessSnapshot().Skills[skillId];
+        int milestone = PromotionEligibilityRules.GetMilestoneLevel(definition, progress);
+        // This fixture tests prompt scheduling, not mastery gain arithmetic. Set a
+        // consistent typed training ledger; the actual trigger below still uses
+        // the public battle gateway, including identity multipliers and unit scale.
+        skill.skill_level = milestone - 1;
+        skill.current_mastery = definition.GetMasteryRequiredForLevel(skill.skill_level) - 1;
+        skill.total_mastery_earned = skill.current_mastery;
+        for (int level = 0; level < skill.skill_level; level++)
+            skill.total_mastery_earned += definition.GetMasteryRequiredForLevel(level);
+        skill.mastery_from_training = skill.total_mastery_earned;
+        skill.mastery_from_battle = 0;
+        progress.SetSkillProgress(skill);
+        _test.False(PromotionEligibilityRules.HasReachedMilestone(definition, progress.GetSkillProgress(skillId), progress),
+            $"The setup remains below promotion eligibility: skill={skillId}, level={skill.skill_level}, milestone={milestone}, remaining=1.");
+    }
+
+    private CharacterProgressionDelta GrantMilestoneReward(CharacterManagementModule manager, StringName memberId, StringName skillId)
+    {
+        UnitProgress progress = manager.GetMemberState(memberId).progression;
+        UnitSkillProgress before = progress.GetSkillProgress(skillId).DuplicateState();
+        SkillDefinition definition = GameSessionTestFactory.GetProcessSnapshot().Skills[skillId];
+        CharacterProgressionDelta delta = manager.GrantBattleMastery(memberId, skillId, 1);
+        UnitSkillProgress after = progress.GetSkillProgress(skillId);
+        int appliedAmount = 0;
+        foreach (CharacterMasteryChangeFact fact in delta.MasteryChangesTyped)
+            appliedAmount += fact.MasteryAmount;
+        string receipt = $"skill={skillId}, previous={before.skill_level}/{before.current_mastery}, requested=1, applied={appliedAmount}, scale={definition.MasteryUnitScale}, result={after.skill_level}/{after.current_mastery}";
+        _test.True(appliedAmount > 0, $"The battle gateway accepts the reward: {receipt}.");
+        _test.Eq(after.total_mastery_earned - before.total_mastery_earned, appliedAmount * definition.MasteryUnitScale,
+            $"Stored mastery agrees with the public award receipt: {receipt}.");
+        _test.True(PromotionEligibilityRules.HasReachedMilestone(definition, after, progress),
+            $"The battle reward crosses the promotion milestone: {receipt}.");
+        return delta;
     }
 
     private void Check(GameTextCommandRunner runner, string command)
