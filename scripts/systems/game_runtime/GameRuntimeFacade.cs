@@ -2521,8 +2521,7 @@ public sealed partial class GameRuntimeFacade
         if (partyError != (int)Error.Ok)
             return partyError;
 
-        _party_state = _game_session.GetPartyState();
-        SyncPartyStateServices();
+        SetPartyState(_game_session.GetPartyState());
         _RefreshFog();
         return (int)Error.Ok;
     }
@@ -2548,13 +2547,11 @@ public sealed partial class GameRuntimeFacade
             reason
         );
         if (
-            transaction.PersistPartyState
+            transaction.HasChanges
             && result.PartyError == (int)Error.Ok
             && _game_session != null
         )
         {
-            _party_state = _game_session.GetPartyState();
-            SyncPartyStateServices();
             _RefreshFog();
         }
         return result;
@@ -2568,7 +2565,8 @@ public sealed partial class GameRuntimeFacade
                 _materialize_active_world_state_to_root();
                 return _world_map_data_context.RootRuntimeData;
             },
-            () => _player_coord
+            () => _player_coord,
+            SetPartyState
         );
 
     internal int FlushCanonicalRuntimeState(StringName reason)
@@ -2583,15 +2581,13 @@ public sealed partial class GameRuntimeFacade
         if (_game_session.IsBattleSaveLocked())
             return (int)Error.Busy;
 
-        RuntimeCommitResult result = new RuntimeTransaction()
-            .MarkPartyChanged()
-            .MarkWorldChanged()
-            .MarkPlayerCoordChanged()
-            .Commit(
-                _game_session,
-                BuildRuntimeStateSource(),
-                reason == "" ? new StringName("runtime.flush_canonical") : reason
-            );
+        RuntimeCommitResult result = CommitRuntimeTransaction(
+            new RuntimeTransaction()
+                .MarkPartyChanged()
+                .MarkWorldChanged()
+                .MarkPlayerCoordChanged(),
+            reason == "" ? new StringName("runtime.flush_canonical") : reason
+        );
         return result.FirstError();
     }
 

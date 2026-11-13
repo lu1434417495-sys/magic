@@ -437,7 +437,7 @@ public sealed partial class GameRuntimeFacade
                 RollbackBattleFinalization(rollbackTransaction, rollbackState, battleRollbackState, battle_resolution_result);
                 return false;
             }
-            partyPersistError = _game_session.SetPartyState(_party_state);
+            partyPersistError = StagePartyStateInternal();
             if (partyPersistError != (int)Error.Ok)
             {
                 UpdateStatusInternal(
@@ -657,8 +657,8 @@ public sealed partial class GameRuntimeFacade
             && _game_session.HasActiveWorld()
         )
         {
-            _game_session.SetPartyState(_party_state);
-            _flush_game_state_with_world_sync();
+            if (StagePartyStateInternal() == (int)Error.Ok)
+                _flush_game_state_with_world_sync();
         }
         return unlockedIds;
     }

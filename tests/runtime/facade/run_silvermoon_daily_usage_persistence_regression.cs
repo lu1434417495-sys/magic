@@ -51,6 +51,7 @@ public partial class run_silvermoon_daily_usage_persistence_regression : Lifecyc
         );
 
         AssertPartyUsage(fixture.Session.GetPartyState(), 1, 1, "结算后的 GameSession 内存态");
+        AssertCanonicalPartyBindings(fixture, "成功结算后");
         ReloadActiveSave(fixture);
         AssertReloadedAvailability(fixture, "成功结算并卸载重载后");
     }
@@ -83,9 +84,19 @@ public partial class run_silvermoon_daily_usage_persistence_regression : Lifecyc
             "清除可控写入故障后，同一战斗结算应可重试成功。"
         );
         AssertPartyUsage(fixture.Session.GetPartyState(), 1, 1, "重试成功后的 GameSession 内存态");
+        AssertCanonicalPartyBindings(fixture, "失败重试成功后");
 
         ReloadActiveSave(fixture);
         AssertReloadedAvailability(fixture, "失败后重试并卸载重载后");
+    }
+
+    private void AssertCanonicalPartyBindings(IsolatedRuntimeFixture fixture, string context)
+    {
+        PartyState canonical = fixture.Session.GetPartyState();
+        _test.True(ReferenceEquals(canonical, fixture.Runtime.GetPartyState()),
+            $"{context} session 与 runtime 必须采用同一队伍聚合。");
+        _test.True(ReferenceEquals(canonical, fixture.Runtime.GetCharacterManagement().GetPartyState()),
+            $"{context}角色服务必须采用 session 接纳的聚合。");
     }
 
     private IsolatedRuntimeFixture CreateFixture(string suffix)

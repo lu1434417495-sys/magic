@@ -18,6 +18,7 @@ public partial class run_world_map_save_transaction_regression : LifecycleTestSc
     {
         TestPlainWorldMoveStagesWithoutDiskWrite();
         TestResourceHarvestRollbackOnPersistFailure();
+        TestWorldOnlyCommitAdoptsCanonicalParty();
 
         RequestTestExit(_test.Finish("World map save transaction regression"));
     }
@@ -184,6 +185,45 @@ public partial class run_world_map_save_transaction_regression : LifecycleTestSc
         }
     }
 
+    private void TestWorldOnlyCommitAdoptsCanonicalParty()
+    {
+        using RuntimeContext context = CreateRuntimeContext();
+        if (context == null)
+            return;
+
+        PartyState candidate = context.Facade.GetPartyState().DuplicateState();
+        context.Facade.SetPartyState(candidate);
+        RuntimeCommitResult result = context.Facade.CommitRuntimeTransaction(
+            new RuntimeTransaction().MarkWorldChanged(), "test.world_only_canonical_party"
+        );
+        _test.True(result.Ok, "仅world范围的事务仍应能提交完整快照。");
+        PartyState accepted = context.GameSession.GetPartyState();
+        _test.False(ReferenceEquals(candidate, accepted), "session 应规范化候选聚合。");
+        _test.True(ReferenceEquals(accepted, context.Facade.GetPartyState()),
+            "完整快照接纳队伍后必须采用它，不受事务 dirty scope 限制。");
+        _test.True(ReferenceEquals(accepted, context.Facade.GetCharacterManagement().GetPartyState()),
+            "仅world范围的提交也必须重新绑定角色服务。");
+
+        var scopes = new RuntimeTransaction().MarkWorldChanged();
+        RuntimeTransactionRollbackState rollback = RuntimeTransactionRollbackState.Capture(context.Facade, scopes);
+        context.Facade.SetPartyState(accepted.DuplicateState());
+        try
+        {
+            context.GameSession.fail_payload_write = true;
+            RuntimeCommitResult failed = context.Facade.CommitRuntimeTransaction(scopes, "test.world_only_failed_commit");
+            _test.Eq((Error)failed.CommitError, Error.CantCreate, "测试必须命中保存失败路径。");
+            scopes.Rollback(context.Facade, rollback);
+            _test.True(ReferenceEquals(context.GameSession.GetPartyState(), context.Facade.GetPartyState()),
+                "仅world范围回滚也不得留下两张队伍图。");
+            _test.True(ReferenceEquals(context.GameSession.GetPartyState(), context.Facade.GetCharacterManagement().GetPartyState()),
+                "仅world范围失败后服务仍须采用session聚合。");
+        }
+        finally
+        {
+            context.GameSession.fail_payload_write = false;
+        }
+    }
+
     private static WorldMapResourceNodeData FindHarvestableResourceNode(
         GameRuntimeFacade facade
     )
@@ -287,7 +327,7 @@ public partial class run_world_map_save_transaction_regression : LifecycleTestSc
         gameSession.Free();
     }
 
-    private sealed class RuntimeContext
+    private sealed class RuntimeContext : IDisposable
     {
         public RuntimeContext(GameSession gameSession, GameRuntimeFacade facade)
         {

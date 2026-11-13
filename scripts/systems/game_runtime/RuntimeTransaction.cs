@@ -6,16 +6,19 @@ internal sealed class RuntimeStateSource
     private readonly Func<PartyState> _partyStateProvider;
     private readonly Func<WorldRuntimeData> _worldDataProvider;
     private readonly Func<Vector2I> _playerCoordProvider;
+    private readonly Action<PartyState> _adoptPartyState;
 
     internal RuntimeStateSource(
         Func<PartyState> partyStateProvider,
         Func<WorldRuntimeData> worldDataProvider,
-        Func<Vector2I> playerCoordProvider
+        Func<Vector2I> playerCoordProvider,
+        Action<PartyState> adoptPartyState
     )
     {
         _partyStateProvider = partyStateProvider;
         _worldDataProvider = worldDataProvider;
         _playerCoordProvider = playerCoordProvider;
+        _adoptPartyState = adoptPartyState ?? throw new ArgumentNullException(nameof(adoptPartyState));
     }
 
     internal PartyState GetPartyStateForCommit() => _partyStateProvider?.Invoke();
@@ -25,6 +28,8 @@ internal sealed class RuntimeStateSource
 
     internal Vector2I GetPlayerCoordForCommit() =>
         _playerCoordProvider?.Invoke() ?? Vector2I.Zero;
+
+    internal void AdoptPartyState(PartyState partyState) => _adoptPartyState(partyState);
 }
 
 internal sealed class RuntimeCommitResult
@@ -55,49 +60,10 @@ internal sealed class RuntimeCommitResult
 
 internal sealed class RuntimeTransactionRollbackState
 {
-    private sealed class SessionRollbackSnapshot
-    {
-        private readonly bool _battleSaveLockEnabled;
-        private readonly bool _battleSaveDirty;
-        private readonly bool _runtimeSaveDirty;
-        private readonly StringNameList _runtimeSaveDirtyScopes;
-        private readonly int _lastSaveError;
-        private readonly StringName _lastSaveErrorReason;
-        private readonly bool _postDecodeSavePending;
-        private readonly StringNameList _postDecodeSaveReasons;
-
-        internal SessionRollbackSnapshot(GameSession session)
-        {
-            _battleSaveLockEnabled = session?._battle_save_lock_enabled ?? false;
-            _battleSaveDirty = session?._battle_save_dirty ?? false;
-            _runtimeSaveDirty = session?._runtime_save_dirty ?? false;
-            _runtimeSaveDirtyScopes = new StringNameList(session?._runtime_save_dirty_scopes);
-            _lastSaveError = session?._last_save_error ?? (int)Error.Ok;
-            _lastSaveErrorReason = session?._last_save_error_reason ?? "";
-            _postDecodeSavePending = session?._post_decode_save_pending ?? false;
-            _postDecodeSaveReasons = new StringNameList(session?._post_decode_save_reasons);
-        }
-
-        internal void Restore(GameSession session)
-        {
-            if (session == null)
-                return;
-
-            session._battle_save_lock_enabled = _battleSaveLockEnabled;
-            session._battle_save_dirty = _battleSaveDirty;
-            session._runtime_save_dirty = _runtimeSaveDirty;
-            session._runtime_save_dirty_scopes = _runtimeSaveDirtyScopes.Duplicate();
-            session._last_save_error = _lastSaveError;
-            session._last_save_error_reason = _lastSaveErrorReason;
-            session._post_decode_save_pending = _postDecodeSavePending;
-            session._post_decode_save_reasons = _postDecodeSaveReasons.Duplicate();
-        }
-    }
-
     private readonly PartyState _partyState;
     private readonly WorldRuntimeData _worldData;
     private readonly Vector2I _playerCoord;
-    private readonly SessionRollbackSnapshot _sessionSnapshot;
+    private readonly GameSession.RuntimeSaveCheckpoint _sessionSnapshot;
     private readonly bool _capturedPartyState;
     private readonly bool _capturedWorldData;
 
@@ -116,7 +82,7 @@ internal sealed class RuntimeTransactionRollbackState
         _partyState = partyState?.DuplicateState();
         _worldData = worldData ?? WorldRuntimeData.Empty();
         _playerCoord = playerCoord;
-        _sessionSnapshot = session != null ? new SessionRollbackSnapshot(session) : null;
+        _sessionSnapshot = session?.CaptureRuntimeSaveCheckpoint();
         _capturedPartyState = capturedPartyState;
         _capturedWorldData = capturedWorldData;
     }
@@ -191,7 +157,8 @@ internal sealed class RuntimeTransactionRollbackState
             );
             if (restoreWorld)
                 session.SetWorldData(_worldData);
-            _sessionSnapshot?.Restore(session);
+            if (_sessionSnapshot != null)
+                session.RestoreRuntimeSaveCheckpoint(_sessionSnapshot);
         }
 
         if (restoreParty && _partyState != null)
@@ -273,6 +240,8 @@ internal sealed class RuntimeTransaction
         // every canonical owner first, otherwise a delayed world/fog update in the runtime
         // would be overwritten by the session's older total-save payload.
         int partyError = session.SetPartyState(source.GetPartyStateForCommit());
+        if (partyError == (int)Error.Ok)
+            source.AdoptPartyState(session.GetPartyState());
         int worldError = session.SetWorldData(source.GetWorldDataForCommit());
         int playerError = session.SetPlayerCoord(source.GetPlayerCoordForCommit());
 

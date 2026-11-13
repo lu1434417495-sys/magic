@@ -162,15 +162,15 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
     private readonly ConditionalWeakTable<PartyState, object> _retiredPartyStates = new();
     private static readonly object RetiredPartyStateMarker = new();
     internal bool _has_active_world;
-    internal bool _battle_save_lock_enabled;
-    internal bool _battle_save_dirty;
-    internal bool _runtime_save_dirty;
-    internal StringNameList _runtime_save_dirty_scopes = new();
-    internal int _last_save_error = (int)Error.Ok;
-    internal StringName _last_save_error_reason = "";
+    private bool _battle_save_lock_enabled;
+    private bool _battle_save_dirty;
+    private bool _runtime_save_dirty;
+    private StringNameList _runtime_save_dirty_scopes = new();
+    private int _last_save_error = (int)Error.Ok;
+    private StringName _last_save_error_reason = "";
     private StringName _pending_load_error_reason = "";
-    internal bool _post_decode_save_pending;
-    internal StringNameList _post_decode_save_reasons = new();
+    private bool _post_decode_save_pending;
+    private StringNameList _post_decode_save_reasons = new();
 
     private ContentSnapshot _contentSnapshot;
     private ProcessContentHost _contentBorrowerHost;

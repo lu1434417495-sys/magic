@@ -509,7 +509,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
             _game_session.DiscardPendingSave();
         }
 
-        SetPartyState(restoredPartyState);
+        SetPartyState(_game_session?.GetPartyState() ?? restoredPartyState);
         _party_selected_member_id = snapshot.SelectedMemberId;
         RestoreWarehouseWorldDataContext(restoredWorldData);
         return true;

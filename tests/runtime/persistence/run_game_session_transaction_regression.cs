@@ -27,6 +27,7 @@ public partial class run_game_session_transaction_regression : LifecycleTestScen
         TestExistingSaveKeepsPayloadCommitWhenIndexWriteFails();
         TestUnloadCommitsPendingRuntimeState();
         TestReloadRetiresPreviousPartyGraph();
+        TestSessionOwnsReusableSaveCheckpoint();
 
         RequestTestExit(_test.Finish("GameSession transaction regression"));
     }
@@ -368,6 +369,58 @@ public partial class run_game_session_transaction_regression : LifecycleTestScen
         finally
         {
             CleanupTestSession(gameSession);
+        }
+    }
+
+    private void TestSessionOwnsReusableSaveCheckpoint()
+    {
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameSession other = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        try
+        {
+            _test.Eq((Error)session.CreateNewSave(TestWorldConfig), Error.Ok,
+                "保存checkpoint回归应能创建存档。");
+            session.QueuePostDecodeSave("checkpoint.baseline");
+            session.SetBattleSaveLock(true);
+            session.SetPlayerCoord(session.GetPlayerCoord() + Vector2I.Right);
+            _test.Eq((Error)session.FlushGameState(), Error.Busy,
+                "checkpoint 应能捕获带有错误信息的待保存状态。");
+            GameSession.RuntimeSaveCheckpoint checkpoint = session.CaptureRuntimeSaveCheckpoint();
+
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                session.DiscardPendingSave();
+                session.SetBattleSaveLock(false);
+                session.QueuePostDecodeSave("checkpoint.later");
+                session.RestoreRuntimeSaveCheckpoint(checkpoint);
+
+                _test.True(session.IsBattleSaveLocked(), "checkpoint 应还原战斗保存锁。");
+                _test.True(session.HasPendingSave(), "checkpoint 应还原待保存状态。");
+                using GodotProjectionLease<GDictionary> status = session.GetSaveStatusLease();
+                _test.Eq(DictError(status.Value, "last_error", Error.Ok), Error.Busy,
+                    "checkpoint 应还原捕获时的错误。");
+                _test.Eq(status.Value["last_error_reason"].AsString(), "flush_game_state",
+                    "checkpoint 应还原错误来源。");
+                _test.True(status.Value["post_decode_save_pending"].AsBool(),
+                    "checkpoint 应还原解码后保存标记。");
+                _test.True(ArrayHasStringName(status.Value["dirty_scopes"], "player_coord"),
+                    "checkpoint 应还原dirty scopes。");
+                _test.True(ArrayHasStringName(status.Value["post_decode_save_reasons"], "checkpoint.baseline"),
+                    "checkpoint 应保留捕获时的原因。");
+                _test.False(ArrayHasStringName(status.Value["post_decode_save_reasons"], "checkpoint.later"),
+                    "重复恢复不得受到后续修改影响。");
+            }
+
+            bool rejected = false;
+            try { other.RestoreRuntimeSaveCheckpoint(checkpoint); }
+            catch (InvalidOperationException) { rejected = true; }
+            _test.True(rejected, "checkpoint 不得恢复到另一个session。");
+        }
+        finally
+        {
+            session.SetBattleSaveLock(false);
+            CleanupTestSession(session);
+            CleanupTestSession(other);
         }
     }
 
