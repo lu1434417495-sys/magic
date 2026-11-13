@@ -159,6 +159,17 @@ public partial class run_low_luck_relic_regression : LifecycleTestSceneTree
             "黑星楔钉未击杀目标时应给佩戴者挂上 1 回合破绽。"
         );
 
+        wedgeSource.ai_blackboard = new BattleAiBlackboard();
+        using GodotProjectionLease<GDictionary> repeatedWedgeLease =
+            AttackEffectResolutionResultReader.BuildGodotPayloadLease(resolver.ResolveEffects(
+                wedgeSource,
+                BuildGuardedTarget("第二个守住的敌人"),
+                new[] { BuildDamageEffect(18) },
+                DamageResolutionContext.Empty()
+            ));
+        _test.Eq(DictInt(ExtractFirstDamageEvent(repeatedWedgeLease.Value), "guard_ignore_applied"), 0,
+            "替换 AI 记忆后，已消耗的黑星楔钉不能再次忽略格挡。");
+
         BattleUnitState enemyAttacker = BuildBattleUnit("报复者", "enemy");
         BattleUnitState normalTarget = BuildBattleUnit("普通持有者", "player");
         BattleUnitState exposedTarget = wedgeSource;

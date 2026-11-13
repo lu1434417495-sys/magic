@@ -6,77 +6,25 @@ public sealed class BattleAiUnitBlackboardSnapshot
 {
     public bool madness_ai_control;
     public bool madness_target_any_team;
-    public bool low_luck_reverse_fate_used;
-    public bool low_luck_black_star_wedge_used;
     public bool meteor_protected_ally;
     public bool protected_ally;
-    public bool summoned;
-    public bool temporary_unit;
-    public StringName summon_source_unit_id = "";
-    public StringName summon_source_equipment_instance_id = "";
-    public StringName summon_binding_id = "";
-    public StringName summon_state_key = "";
-    public int summon_expires_at_tu = -1;
 
-    internal static BattleAiUnitBlackboardSnapshot FromBlackboard(BattleAiBlackboard blackboard)
+    internal static BattleAiUnitBlackboardSnapshot FromBlackboard(BattleAiBlackboard blackboard) => new()
     {
-        if (blackboard == null)
-            return new BattleAiUnitBlackboardSnapshot();
-
-        return new BattleAiUnitBlackboardSnapshot
-        {
-            madness_ai_control = blackboard.madness_ai_control,
-            madness_target_any_team = blackboard.madness_target_any_team,
-            low_luck_reverse_fate_used = blackboard.low_luck_reverse_fate_used,
-            low_luck_black_star_wedge_used = blackboard.low_luck_black_star_wedge_used,
-            meteor_protected_ally = blackboard.meteor_protected_ally,
-            protected_ally = blackboard.protected_ally,
-            summoned = blackboard.summoned,
-            temporary_unit = blackboard.temporary_unit,
-            summon_source_unit_id = ProgressionDataUtils.to_string_name(
-                blackboard.summon_source_unit_id
-            ),
-            summon_source_equipment_instance_id = ProgressionDataUtils.to_string_name(
-                blackboard.summon_source_equipment_instance_id
-            ),
-            summon_binding_id = ProgressionDataUtils.to_string_name(
-                blackboard.summon_binding_id
-            ),
-            summon_state_key = ProgressionDataUtils.to_string_name(
-                blackboard.summon_state_key
-            ),
-            summon_expires_at_tu = blackboard.summon_expires_at_tu,
-        };
-    }
+        madness_ai_control = blackboard?.madness_ai_control ?? false,
+        madness_target_any_team = blackboard?.madness_target_any_team ?? false,
+        meteor_protected_ally = blackboard?.meteor_protected_ally ?? false,
+        protected_ally = blackboard?.protected_ally ?? false,
+    };
 
     internal IReadOnlyDictionary<string, object> BuildPayloadPlain()
     {
         var result = new Dictionary<string, object>(StringComparer.Ordinal);
-        AddBool(result, "madness_ai_control", madness_ai_control);
-        AddBool(result, "madness_target_any_team", madness_target_any_team);
-        AddBool(result, "low_luck_reverse_fate_used", low_luck_reverse_fate_used);
-        AddBool(result, "low_luck_black_star_wedge_used", low_luck_black_star_wedge_used);
-        AddBool(result, "meteor_protected_ally", meteor_protected_ally);
-        AddBool(result, "protected_ally", protected_ally);
-        AddBool(result, "summoned", summoned);
-        AddBool(result, "temporary_unit", temporary_unit);
-        if (summon_source_unit_id != "")
-            result["summon_source_unit_id"] = summon_source_unit_id;
-        if (summon_source_equipment_instance_id != "")
-            result["summon_source_equipment_instance_id"] = summon_source_equipment_instance_id;
-        if (summon_binding_id != "")
-            result["summon_binding_id"] = summon_binding_id;
-        if (summon_state_key != "")
-            result["summon_state_key"] = summon_state_key;
-        if (summon_expires_at_tu >= 0)
-            result["summon_expires_at_tu"] = summon_expires_at_tu;
+        if (madness_ai_control) result["madness_ai_control"] = true;
+        if (madness_target_any_team) result["madness_target_any_team"] = true;
+        if (meteor_protected_ally) result["meteor_protected_ally"] = true;
+        if (protected_ally) result["protected_ally"] = true;
         return result;
-    }
-
-    private static void AddBool(IDictionary<string, object> result, string key, bool value)
-    {
-        if (value)
-            result[key] = true;
     }
 }
 
@@ -122,6 +70,9 @@ public sealed class BattleAiUnitSnapshot
     public Dictionary<StringName, int> cooldowns = new();
 
     public BattleAiUnitBlackboardSnapshot ai_blackboard = new();
+
+    public BattleRelicUsageState RelicUsage { get; private set; } = new();
+    public BattleSummonState SummonState { get; private set; } = new();
 
     public List<StringName> status_ids = new();
 
@@ -192,6 +143,8 @@ public sealed class BattleAiUnitSnapshot
         snapshot.cooldowns = unitState.GetCooldownsTyped();
 
         snapshot.ai_blackboard = BattleAiUnitBlackboardSnapshot.FromBlackboard(unitState.ai_blackboard);
+        snapshot.RelicUsage = unitState.RelicUsage.Clone();
+        snapshot.SummonState = unitState.SummonState.Clone();
 
         snapshot.status_ids = CopyStringNameList(unitState.GetSortedStatusEffectIdsTyped());
 
@@ -224,6 +177,8 @@ public sealed class BattleAiUnitSnapshot
             ["cooldowns"] = new Dictionary<StringName, int>(cooldowns),
             ["ai_blackboard"] = ai_blackboard?.BuildPayloadPlain()
                 ?? new Dictionary<string, object>(StringComparer.Ordinal),
+            ["relic_usage"] = RelicUsage.ToPlainSnapshot(),
+            ["summon_state"] = SummonState.ToPlainSnapshot(),
             ["status_ids"] = new List<StringName>(status_ids),
         };
     }

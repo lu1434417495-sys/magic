@@ -510,11 +510,11 @@ internal sealed class BattleBarrierOutcomeResolver
             return false;
         if (unitState.HasStatusEffect("summoned"))
             return true;
-        if (unitState.ai_blackboard?.summoned == true)
+        if (unitState.SummonState?.IsSummoned == true)
             return true;
-        if (unitState.ai_blackboard?.temporary_unit == true)
+        if (unitState.SummonState?.IsTemporary == true)
             return true;
-        return unitState.ai_blackboard?.summon_source_unit_id != "";
+        return unitState.SummonState?.SourceUnitId != "";
     }
 
     private BattleUnitState _GetBarrierSourceUnit(BattleBarrierInstanceState barrier)

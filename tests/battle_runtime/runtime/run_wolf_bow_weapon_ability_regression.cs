@@ -153,18 +153,18 @@ public partial class run_wolf_bow_weapon_ability_regression : LifecycleTestScene
         _test.True(state.GetUnit(wolf.unit_id) == wolf, "幽灵狼必须进入 BattleState unit store。");
         _test.True(state.ally_unit_ids.Contains(wolf.unit_id), "玩家持有者召唤的幽灵狼应进入友方列表。");
         _test.Eq(wolf.faction_id, holder.faction_id, "幽灵狼阵营应跟随来源单位。");
-        _test.True(wolf.ai_blackboard?.summoned == true, "幽灵狼应标记 summoned。");
-        _test.True(wolf.ai_blackboard?.temporary_unit == true, "幽灵狼应标记 temporary。");
+        _test.True(wolf.SummonState?.IsSummoned == true, "幽灵狼应标记 summoned。");
+        _test.True(wolf.SummonState?.IsTemporary == true, "幽灵狼应标记 temporary。");
         _test.Eq(
             wolf.GetBaseCognitionKindTyped(),
             BattleCognitionKind.Instinctive,
             "幽灵狼应由 summon payload 数据驱动为野兽心智。"
         );
-        _test.Eq(wolf.ai_blackboard?.summon_source_unit_id ?? new StringName(""), holder.unit_id, "幽灵狼应记录来源单位。");
-        _test.Eq(wolf.ai_blackboard?.summon_source_equipment_instance_id ?? new StringName(""), new StringName("eq_wolf_summon"), "幽灵狼应记录来源装备实例。");
-        _test.Eq(wolf.ai_blackboard?.summon_binding_id ?? new StringName(""), WolfSpiritBindingId, "幽灵狼应记录来源 binding。");
-        _test.Eq(wolf.ai_blackboard?.summon_state_key ?? new StringName(""), WolfStateKey, "幽灵狼应记录 summon state key。");
-        _test.Eq(wolf.ai_blackboard?.summon_expires_at_tu ?? -1, 70, "幽灵狼应在当前 TU + 60 到期。");
+        _test.Eq(wolf.SummonState?.SourceUnitId ?? new StringName(""), holder.unit_id, "幽灵狼应记录来源单位。");
+        _test.Eq(wolf.SummonState?.SourceEquipmentInstanceId ?? new StringName(""), new StringName("eq_wolf_summon"), "幽灵狼应记录来源装备实例。");
+        _test.Eq(wolf.SummonState?.BindingId ?? new StringName(""), WolfSpiritBindingId, "幽灵狼应记录来源 binding。");
+        _test.Eq(wolf.SummonState?.StateKey ?? new StringName(""), WolfStateKey, "幽灵狼应记录 summon state key。");
+        _test.Eq(wolf.SummonState?.ExpiresAtTu ?? -1, 70, "幽灵狼应在当前 TU + 60 到期。");
         _test.True(
             wolf.KnowsActiveSkill(WeaponAbilityCommandTestSupport.BasicAttackSkillId),
             "幽灵狼应拥有 basic_attack。"
@@ -228,9 +228,20 @@ public partial class run_wolf_bow_weapon_ability_regression : LifecycleTestScene
         _test.False(exhaustedEntry?.IsSelectable ?? true, "每日一次用尽后狼灵召唤应不可用。");
         _test.Eq(exhaustedEntry?.DisabledReason ?? new StringName(""), new StringName("equipment_skill_usage_exhausted"), "跨行动回合后同日第 2 次应返回每日次数耗尽。");
 
+        wolf.ai_blackboard = new BattleAiBlackboard();
+        holder.ai_blackboard = new BattleAiBlackboard();
         BattleSkillAvailabilityView nextDayView = BuildEquipmentSkillView(fixture, holder, state, 15);
         _test.True(TryFindSkillEntry(nextDayView, WolfSpiritSkillId, out BattleAvailableSkillEntry nextDayEntry), "次日狼灵召唤入口应仍能解析。");
-        _test.True(nextDayEntry?.IsSelectable == true, "跨世界日后狼灵召唤应恢复可用。");
+        _test.Eq(EquipmentAbilityUsageRuntime.GetUsedCount(instance, WolfSpiritGrantId,
+            EquipmentAbilityUsagePeriodKind.PerWorldDay, WorldTimeSystem.StepToDay(15)), 0,
+            "跨世界日后每日使用次数应恢复。");
+        _test.False(nextDayEntry?.IsSelectable ?? true, "已有幽灵狼存活时仍应受到召唤数量上限限制。");
+        _test.Eq(nextDayEntry?.DisabledReason ?? new StringName(""), new StringName("summon_capacity_full"),
+            "次日应由存活召唤物上限阻止再次召唤。");
+        fixture.Runtime.RemoveSummonedUnitFromBattle(wolf, null);
+        BattleSkillAvailabilityView nextDayAfterRemoval = BuildEquipmentSkillView(fixture, holder, state, 15);
+        _test.True(TryFindSkillEntry(nextDayAfterRemoval, WolfSpiritSkillId, out BattleAvailableSkillEntry restoredEntry)
+            && restoredEntry.IsSelectable, "次日移除存活幽灵狼后应恢复可用。");
     }
 
     private void TestGhostWolfBasicAttack()
@@ -302,6 +313,7 @@ public partial class run_wolf_bow_weapon_ability_regression : LifecycleTestScene
                 status_tags = new List<StringName> { "temporal" },
             });
         }
+        wolf.ai_blackboard = new BattleAiBlackboard();
         EndManualTurn(fixture.Runtime, holder);
         using BattleEventBatch beforeExpiry = fixture.Runtime.advance(completesCast ? 10 : 11);
         BattlePendingCastState pendingCast = null;
@@ -387,13 +399,24 @@ public partial class run_wolf_bow_weapon_ability_regression : LifecycleTestScene
     private void TestSimultaneousSummonExpiryCompletesObjectiveAtomically()
     {
         using WolfFixture fixture = WolfFixture.Build();
-        BattleUnitState ally = BuildAlly("last_ally_summon", new Vector2I(1, 1), 10);
-        BattleUnitState enemy = BuildEnemy("last_enemy_summon", new Vector2I(3, 3), 10);
+        BattleUnitState ally = fixture.BuildWolfUnit("simultaneous_ally");
+        BattleUnitState enemy = fixture.BuildWolfUnit("simultaneous_enemy");
+        ally.unit_id = "last_ally_summon";
+        ally.faction_id = "player";
+        ally.SetAnchorCoord(new Vector2I(1, 1));
+        enemy.unit_id = "last_enemy_summon";
+        enemy.faction_id = "enemy";
+        enemy.SetAnchorCoord(new Vector2I(3, 3));
         foreach (BattleUnitState unit in new[] { ally, enemy })
         {
-            unit.ai_blackboard.summoned = true;
-            unit.ai_blackboard.temporary_unit = true;
-            unit.ai_blackboard.summon_expires_at_tu = 10;
+            unit.SummonState.IsSummoned = true;
+            unit.SummonState.IsTemporary = true;
+            unit.SummonState.SourceUnitId = unit.unit_id;
+            unit.SummonState.SourceEquipmentInstanceId = unit == ally
+                ? "eq_wolf_simultaneous_ally" : "eq_wolf_simultaneous_enemy";
+            unit.SummonState.BindingId = WolfSpiritBindingId;
+            unit.SummonState.StateKey = WolfStateKey;
+            unit.SummonState.ExpiresAtTu = 10;
             unit.SetActionThresholdTyped(10);
         }
         BattleState state = BuildState("simultaneous_summon_expiry", ally, enemy, worldStep: 0, currentTu: 0);
@@ -402,6 +425,15 @@ public partial class run_wolf_bow_weapon_ability_regression : LifecycleTestScene
         state.timeline.tu_per_tick = BattleTimeRules.TuGranularity;
         fixture.Runtime.SetupStateForTests(state);
 
+        foreach (BattleUnitState unit in new[] { ally, enemy })
+        {
+            _test.True(unit.IsAlive() && state.GetUnit(unit.SummonState.SourceUnitId) == unit,
+                "到期 fixture 的召唤来源必须是战斗中存活的自身。");
+            _test.True(fixture.Runtime.GetEquipmentAbilityRuntimeService().CollectActiveBindings(unit).Any(
+                active => active.Binding.BindingId == unit.SummonState.BindingId
+                    && active.Source.SourceEquipmentInstanceId == unit.SummonState.SourceEquipmentInstanceId),
+                "到期 fixture 的召唤来源必须拥有匹配的活动装备能力。");
+        }
         using BattleEventBatch beforeExpiry = fixture.Runtime.advance(1);
         _test.True(ally.IsAlive() && enemy.IsAlive(), "双方召唤物到期前应维持歼灭战进行中。");
         using BattleEventBatch expiryBatch = fixture.Runtime.advance(1);
@@ -739,10 +771,10 @@ public partial class run_wolf_bow_weapon_ability_regression : LifecycleTestScene
             if (
                 unit != null
                 && unit.IsAlive()
-                && unit.ai_blackboard?.summoned == true
-                && unit.ai_blackboard.summon_source_unit_id == (holder?.unit_id ?? new StringName(""))
-                && unit.ai_blackboard.summon_binding_id == WolfSpiritBindingId
-                && unit.ai_blackboard.summon_state_key == WolfStateKey
+                && unit.SummonState?.IsSummoned == true
+                && unit.SummonState.SourceUnitId == (holder?.unit_id ?? new StringName(""))
+                && unit.SummonState.BindingId == WolfSpiritBindingId
+                && unit.SummonState.StateKey == WolfStateKey
             )
             {
                 result.Add(unit);

@@ -73,6 +73,13 @@ public partial class BattleUnitState
             new(key, Scope.DetachedOnly, (context, mode) => encode(accessor(context), mode), null);
 
         // Declaration order is wire order; there is no second root-key list.
+        // Canonical payloads are unit seeds; battle-local ledgers are detached only.
+        private static readonly Field<BattleRelicUsageState> RelicUsage =
+            Detached<BattleRelicUsageState>("relic_usage",
+                c => c.Unit.RelicUsage, (v, _) => v.ToPlainSnapshot());
+        private static readonly Field<BattleSummonState> SummonState =
+            Detached<BattleSummonState>("summon_state",
+                c => c.Unit.SummonState, (v, _) => v.ToPlainSnapshot());
         private static readonly Field<AuthoredMindReadFactsDefinition> MindReadFacts =
             Detached<AuthoredMindReadFactsDefinition>("mind_read_facts",
                 c => c.Unit.MindReadFacts, (v, _) => v?.ToPlainSnapshot());

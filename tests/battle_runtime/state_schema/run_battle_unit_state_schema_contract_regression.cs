@@ -24,7 +24,8 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         TestRootReaderPreservesEstablishedCoercions();
         TestDetachedOwnerSnapshotsPreserveFlatValues();
         TestClonePreservesEphemeralRuntimeState();
-        TestClonePreservesAiBlackboardOneShotMarkers();
+        TestClonePreservesGameplayLedgers();
+        TestAiMemoryReplacementPreservesGameplayLedgers();
         TestEffectiveTraitPayloadRoundtripAndClone();
         TestEquipmentAbilitySourcePayloadRoundtripAndClone();
         TestGearSetSourceIdentityRoundtrip();
@@ -371,10 +372,11 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             BattleUnitStatePlainSnapshot.Build(unit);
 
         _test.Eq(canonical.Count, 82, "canonical unit payload 应包含 82 个 Shared 字段。");
-        _test.Eq(detached.Count, 97, "detached unit snapshot 应包含 82 个 Shared 与十五个扩展字段。");
+        _test.Eq(detached.Count, 99, "detached unit snapshot 应包含 82 个 Shared 与十七个扩展字段。");
 
         var extensionKeys = new HashSet<string>(StringComparer.Ordinal)
         {
+            "relic_usage", "summon_state",
             "mind_read_facts", "equipment_charge_state", "equipment_temporal_state", "equipment_defense_state",
             "equipment_spatial_state", "equipment_spell_absorption_state", "equipment_ritual_state", "equipment_insight_state",
             "concealment_state", "equipment_stealth_state", "ambush_usage", "pending_ambush_plan",
@@ -384,8 +386,8 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
 
         var detachedKeys = new List<string>(detached.Keys);
         _test.Eq(
-            string.Join(",", detachedKeys.GetRange(0, 11)),
-            "mind_read_facts,equipment_charge_state,equipment_temporal_state,equipment_insight_state,equipment_ritual_state,equipment_spatial_state,equipment_spell_absorption_state,temporary_skills,predetermined_rolls,equipment_defense_state,unit_id",
+            string.Join(",", detachedKeys.GetRange(0, 13)),
+            "relic_usage,summon_state,mind_read_facts,equipment_charge_state,equipment_temporal_state,equipment_insight_state,equipment_ritual_state,equipment_spatial_state,equipment_spell_absorption_state,temporary_skills,predetermined_rolls,equipment_defense_state,unit_id",
             "detached 扩展与 Shared 字段应保持当前声明顺序，不能假设扩展全部位于前缀。"
         );
         foreach (string key in extensionKeys)
@@ -395,30 +397,40 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         }
         _test.Eq(
             detachedKeys[0],
-            "mind_read_facts",
-            "detached snapshot 首项应为 authored mind-read facts 扩展。"
+            "relic_usage",
+            "detached snapshot 首项应为战斗遗物消耗账本扩展。"
         );
         _test.Eq(
             detachedKeys[1],
-            "equipment_charge_state",
-            "detached snapshot 第二项应为 equipment charge 扩展。"
+            "summon_state",
+            "detached snapshot 第二项应为召唤身份与寿命账本扩展。"
         );
         _test.Eq(
-            detachedKeys[7],
+            detachedKeys[2],
+            "mind_read_facts",
+            "detached snapshot 第三项应为 authored mind-read facts 扩展。"
+        );
+        _test.Eq(
+            detachedKeys[3],
+            "equipment_charge_state",
+            "detached snapshot 第四项应为 equipment charge 扩展。"
+        );
+        _test.Eq(
+            detachedKeys[9],
             "temporary_skills",
-            "detached snapshot 第八项应为 Shared 临时法术状态。"
+            "detached snapshot 第十项应为 Shared 临时法术状态。"
         );
         _test.True(canonical.ContainsKey("temporary_skills"), "canonical payload 应包含 Shared 临时法术状态。");
         _test.Eq(
-            detachedKeys[8],
+            detachedKeys[10],
             "predetermined_rolls",
-            "detached snapshot 第九项应为 Shared 预兆准备状态。"
+            "detached snapshot 第十一项应为 Shared 预兆准备状态。"
         );
         _test.True(canonical.ContainsKey("predetermined_rolls"), "canonical payload 应包含 Shared 预兆准备状态。");
         _test.Eq(
-            detachedKeys[9],
+            detachedKeys[11],
             "equipment_defense_state",
-            "detached snapshot 第十项应为 equipment defense 扩展。"
+            "detached snapshot 第十二项应为 equipment defense 扩展。"
         );
         _test.False(
             canonical.ContainsKey("equipment_charge_state"),
@@ -1273,34 +1285,78 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         );
     }
 
-    private void TestClonePreservesAiBlackboardOneShotMarkers()
+    private void TestClonePreservesGameplayLedgers()
     {
         BattleUnitState unit = BuildMinimalUnit();
-        unit.ai_blackboard.low_luck_reverse_fate_used = true;
-        unit.ai_blackboard.low_luck_black_star_wedge_used = true;
+        unit.RelicUsage.ReverseFateUsed = true;
+        unit.RelicUsage.BlackStarWedgeUsed = true;
         unit.ai_blackboard.madness_ai_control = true;
 
         BattleUnitState cloned = unit.clone();
         _test.True(
-            cloned.ai_blackboard.low_luck_reverse_fate_used,
-            "clone 应携带黑板一次性标记(逆命护符已用),否则预览把已消耗遗物当可用。"
+            cloned.RelicUsage.ReverseFateUsed,
+            "clone 应携带逆命护符消耗账本，避免预览重新使用遗物。"
         );
         _test.True(
-            cloned.ai_blackboard.low_luck_black_star_wedge_used,
+            cloned.RelicUsage.BlackStarWedgeUsed,
             "clone 应携带黑星楔已用标记。"
         );
         _test.True(cloned.ai_blackboard.madness_ai_control, "clone 应携带疯狂控制标记。");
 
-        cloned.ai_blackboard.low_luck_reverse_fate_used = false;
+        cloned.RelicUsage.ReverseFateUsed = false;
         cloned.ai_blackboard.madness_ai_control = false;
         _test.True(
-            unit.ai_blackboard.low_luck_reverse_fate_used,
-            "clone 的黑板必须是拷贝:改克隆体不应影响原单位的一次性标记。"
+            unit.RelicUsage.ReverseFateUsed,
+            "clone 的遗物账本必须独立，修改克隆体不影响原单位。"
         );
         _test.True(
             unit.ai_blackboard.madness_ai_control,
             "clone 的黑板必须是拷贝:改克隆体不应影响原单位的疯狂标记。"
         );
+    }
+
+    private void TestAiMemoryReplacementPreservesGameplayLedgers()
+    {
+        BattleUnitState unit = BuildMinimalUnit();
+        unit.RelicUsage.ReverseFateUsed = true;
+        unit.RelicUsage.BlackStarWedgeUsed = true;
+        unit.SummonState.IsSummoned = true;
+        unit.SummonState.IsTemporary = true;
+        unit.SummonState.SourceUnitId = "summoner";
+        unit.SummonState.SourceEquipmentInstanceId = "equipment";
+        unit.SummonState.BindingId = "binding";
+        unit.SummonState.StateKey = "summon_capacity";
+        unit.SummonState.CommandTargetUnitId = "enemy";
+        unit.SummonState.ExpiresAtTu = 70;
+        unit.ai_blackboard.SetInt("turn_decision_count", 3);
+        unit.ai_blackboard.Remove("turn_decision_count");
+        unit.ai_blackboard = new BattleAiBlackboard();
+
+        _test.True(unit.RelicUsage.ReverseFateUsed && unit.RelicUsage.BlackStarWedgeUsed,
+            "清空或替换 AI 记忆不应恢复遗物消耗。");
+        _test.True(unit.SummonState.IsSummoned && unit.SummonState.IsTemporary,
+            "替换 AI 记忆不应改变召唤身份。");
+        BattleUnitState preview = unit.DuplicateForPreview();
+        _test.Eq(preview.SummonState.SourceEquipmentInstanceId, new StringName("equipment"), "预览保留召唤来源装备。");
+        _test.Eq(preview.SummonState.CommandTargetUnitId, new StringName("enemy"), "预览保留召唤命令目标。");
+        _test.Eq(preview.SummonState.ExpiresAtTu, 70, "预览保留召唤寿命。");
+        preview.RelicUsage.BlackStarWedgeUsed = false;
+        preview.SummonState.ExpiresAtTu = 5;
+        preview.SummonState.SourceUnitId = "other";
+        _test.True(unit.RelicUsage.BlackStarWedgeUsed, "预览消耗账本与真实单位隔离。");
+        _test.Eq(unit.SummonState.ExpiresAtTu, 70, "预览召唤寿命与真实单位隔离。");
+        _test.Eq(unit.SummonState.SourceUnitId, new StringName("summoner"), "预览召唤身份与真实单位隔离。");
+        _test.True(PreviewBranchSignature(unit) != PreviewBranchSignature(preview),
+            "预览分支签名必须区分遗物消耗及召唤寿命变化。");
+        Dictionary<string, object> detached = unit.BuildPlainSnapshotDetached();
+        _test.True(detached.ContainsKey("relic_usage") && detached.ContainsKey("summon_state"),
+            "detached 投影必须包含玩法账本。");
+        GDictionary canonical = Project(unit);
+        _test.False(canonical.ContainsKey("relic_usage") || canonical.ContainsKey("summon_state"),
+            "canonical unit seed 继续省略战斗瞬态账本。");
+        BattleUnitState seed = BattleUnitState.FromDictionary(canonical);
+        _test.True(seed != null && !seed.RelicUsage.ReverseFateUsed && !seed.SummonState.IsSummoned,
+            "canonical unit seed 继续重建默认战斗瞬态状态。");
     }
 
     private void TestEffectiveTraitPayloadRoundtripAndClone()

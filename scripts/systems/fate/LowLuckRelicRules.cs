@@ -51,9 +51,6 @@ internal static class LowLuckRelicRules
     private static readonly StringName StatusBlackStarWedgeExposed =
         "low_luck_black_star_wedge_exposed";
 
-    internal const string BattleFlagReverseFateUsed = "low_luck_reverse_fate_used";
-    internal const string BattleFlagBlackStarWedgeUsed = "low_luck_black_star_wedge_used";
-
     internal const int ReverseFateDurationTu = 120;
     internal const double ReverseFateDamageMultiplier = 0.75;
     internal const int BlackStarWedgeGuardIgnoreFlat = 4;

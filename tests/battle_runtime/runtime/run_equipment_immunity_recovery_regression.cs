@@ -160,7 +160,7 @@ public partial class run_equipment_immunity_recovery_regression : LifecycleTestS
     {
         using var f = new Fixture();
         f.Target.SetDamageResistanceTyped("poison", "half");
-        f.Source.ai_blackboard.summon_source_unit_id = f.Target.unit_id;
+        f.Source.SummonState.SourceUnitId = f.Target.unit_id;
         f.Target.SetCurrentHp(100);
         f.Hit(20);
         _test.Eq(f.Target.GetCurrentHp(), 100,

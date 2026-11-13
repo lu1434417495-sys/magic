@@ -62,8 +62,8 @@ public partial class run_abyss_gazer_commands_regression : LifecycleTestSceneTre
         BattleCommand liveCommand = fixture.GroundCommand(RitualSkillId, freeCoord);
         using BattleEventBatch committed = fixture.Runtime.IssueCommand(liveCommand);
         BattleUnitState summon = fixture.State.GetUnitsTyped()
-            .SingleOrDefault(unit => unit?.ai_blackboard?.summoned == true
-                && unit.ai_blackboard.summon_source_unit_id == fixture.Wearer.unit_id);
+            .SingleOrDefault(unit => unit?.SummonState?.IsSummoned == true
+                && unit.SummonState.SourceUnitId == fixture.Wearer.unit_id);
         _test.True(summon != null,
             $"A legal production ritual command should create one owned summon. logs={JoinLogs(committed)}");
         _test.Eq(summon?.GetAnchorCoord() ?? new Vector2I(-1, -1), freeCoord,

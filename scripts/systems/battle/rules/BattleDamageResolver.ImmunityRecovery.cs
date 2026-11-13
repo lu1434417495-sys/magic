@@ -48,7 +48,7 @@ public partial class BattleDamageResolver
             || damage.ConvertedDamageTag != null && damage.ConvertedDamageTag != ""
             || context?.DamageOriginKind is not (BattleDamageOriginKind.MainDirectEffect or BattleDamageOriginKind.TimelineUpkeep)
             || context.DamageApplicationHookOrigin?.IsEquipmentGenerated == true
-            || source.ai_blackboard?.summon_source_unit_id == target.unit_id
+            || source.SummonState?.SourceUnitId == target.unit_id
             || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "enemy")) return;
         foreach (var candidate in damage.ImmunityRecoveryTiers ?? Array.Empty<BattleEquipmentImmunityRecoveryTier>())
         {

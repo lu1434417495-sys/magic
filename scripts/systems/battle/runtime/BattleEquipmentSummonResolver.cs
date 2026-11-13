@@ -298,7 +298,7 @@ internal sealed class BattleEquipmentSummonResolver
                 : _runtime?.GetEquipmentRitualRuntime();
             if (ritualRuntime?.Begin(context.SourceUnit, createdUnits[0],
                 activeBinding.Source, binding, payload.RitualProfile,
-                createdUnits[0].ai_blackboard.summon_expires_at_tu, frozenDc,
+                createdUnits[0].SummonState.ExpiresAtTu, frozenDc,
                 _runtime.GetDamageResolver()?.AttachEquipmentSaveModifierPorts(
                     BattleSaveContext.Empty, state, true, BattleDamageOriginKind.EquipmentDirectReaction)
                     ?? BattleSaveContext.Empty) != true)
@@ -394,7 +394,7 @@ internal sealed class BattleEquipmentSummonResolver
             return false;
         foreach (BattleUnitState summon in summons)
         {
-            summon.ai_blackboard.summon_command_target_unit_id = targetUnit.unit_id;
+            summon.SummonState.CommandTargetUnitId = targetUnit.unit_id;
             context.Batch?.AddChangedUnitId(summon.unit_id);
         }
         context.Batch?.AddLogLine(
@@ -454,18 +454,18 @@ internal sealed class BattleEquipmentSummonResolver
         bool changed = false;
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
-            BattleAiBlackboard blackboard = unit?.ai_blackboard;
+            BattleSummonState summonState = unit?.SummonState;
             if (
                 unit == null
                 || !unit.IsAlive()
-                || blackboard?.summoned != true
+                || summonState?.IsSummoned != true
             )
             {
                 continue;
             }
-            bool sourceValid = HasValidSummonSource(state, blackboard);
-            bool expired = blackboard.summon_expires_at_tu >= 0
-                && currentTu >= blackboard.summon_expires_at_tu;
+            bool sourceValid = HasValidSummonSource(state, summonState);
+            bool expired = summonState.ExpiresAtTu >= 0
+                && currentTu >= summonState.ExpiresAtTu;
             if (sourceValid && !expired)
                 continue;
             RemoveSummonedUnit(
@@ -479,20 +479,20 @@ internal sealed class BattleEquipmentSummonResolver
         return changed;
     }
 
-    private bool HasValidSummonSource(BattleState state, BattleAiBlackboard blackboard)
+    private bool HasValidSummonSource(BattleState state, BattleSummonState summonState)
     {
-        if (state == null || blackboard == null
-            || blackboard.summon_source_unit_id == ""
-            || !state.TryGetUnitTyped(blackboard.summon_source_unit_id, out BattleUnitState sourceUnit)
+        if (state == null || summonState == null
+            || summonState.SourceUnitId == ""
+            || !state.TryGetUnitTyped(summonState.SourceUnitId, out BattleUnitState sourceUnit)
             || sourceUnit?.IsAlive() != true)
             return false;
         foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
             in _runtime?.GetEquipmentAbilityRuntimeService()?.CollectActiveBindings(sourceUnit)
                 ?? Array.Empty<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>())
         {
-            if (active.Binding.BindingId == blackboard.summon_binding_id
+            if (active.Binding.BindingId == summonState.BindingId
                 && active.Source.SourceEquipmentInstanceId
-                    == blackboard.summon_source_equipment_instance_id)
+                    == summonState.SourceEquipmentInstanceId)
                 return true;
         }
         return false;
@@ -740,14 +740,14 @@ internal sealed class BattleEquipmentSummonResolver
                     : payload.NaturalWeaponFamily
             );
         }
-        unit.ai_blackboard.summoned = true;
-        unit.ai_blackboard.temporary_unit = true;
-        unit.ai_blackboard.summon_source_unit_id = sourceUnit.unit_id;
-        unit.ai_blackboard.summon_source_equipment_instance_id =
+        unit.SummonState.IsSummoned = true;
+        unit.SummonState.IsTemporary = true;
+        unit.SummonState.SourceUnitId = sourceUnit.unit_id;
+        unit.SummonState.SourceEquipmentInstanceId =
             source?.SourceEquipmentInstanceId ?? "";
-        unit.ai_blackboard.summon_binding_id = binding.BindingId;
-        unit.ai_blackboard.summon_state_key = payload.StateKey;
-        unit.ai_blackboard.summon_expires_at_tu = payload.DurationTu > 0
+        unit.SummonState.BindingId = binding.BindingId;
+        unit.SummonState.StateKey = payload.StateKey;
+        unit.SummonState.ExpiresAtTu = payload.DurationTu > 0
             ? Math.Max(state.timeline?.current_tu ?? 0, 0) + payload.DurationTu
             : -1;
         return unit;

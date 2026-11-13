@@ -148,10 +148,10 @@ public partial class run_ravenplume_weapon_ability_regression : LifecycleTestSce
         _test.True(crow != null, "至少应能找到一个召唤乌鸦单位。");
         if (crow == null)
             return;
-        _test.True(crow.ai_blackboard?.summoned == true, "乌鸦应标记为 summoned。");
-        _test.Eq(crow.ai_blackboard?.summon_source_unit_id ?? new StringName(""), holder.unit_id, "乌鸦应记录召唤来源单位。");
-        _test.Eq(crow.ai_blackboard?.summon_binding_id ?? new StringName(""), CrowSummonBindingId, "乌鸦应记录召唤来源 binding。");
-        _test.Eq(crow.ai_blackboard?.summon_state_key ?? new StringName(""), CrowStateKey, "乌鸦应记录召唤 state key。");
+        _test.True(crow.SummonState?.IsSummoned == true, "乌鸦应标记为 summoned。");
+        _test.Eq(crow.SummonState?.SourceUnitId ?? new StringName(""), holder.unit_id, "乌鸦应记录召唤来源单位。");
+        _test.Eq(crow.SummonState?.BindingId ?? new StringName(""), CrowSummonBindingId, "乌鸦应记录召唤来源 binding。");
+        _test.Eq(crow.SummonState?.StateKey ?? new StringName(""), CrowStateKey, "乌鸦应记录召唤 state key。");
         _test.True(state.GetUnit(crow.unit_id) == crow, "乌鸦必须进入 BattleState unit store，而不是只写计数。");
         _test.True(state.ally_unit_ids.Contains(crow.unit_id), "玩家持有者召唤的乌鸦应进入友方单位列表。");
         _test.Eq(crow.GetCurrentHp(), 1, "乌鸦当前 HP 应为 1。");
@@ -447,10 +447,10 @@ public partial class run_ravenplume_weapon_ability_regression : LifecycleTestSce
     private static bool IsLivingCrow(BattleUnitState unit, BattleUnitState holder) =>
         unit != null
         && unit.IsAlive()
-        && unit.ai_blackboard?.summoned == true
-        && unit.ai_blackboard.summon_source_unit_id == (holder?.unit_id ?? new StringName(""))
-        && unit.ai_blackboard.summon_binding_id == CrowSummonBindingId
-        && unit.ai_blackboard.summon_state_key == CrowStateKey;
+        && unit.SummonState?.IsSummoned == true
+        && unit.SummonState.SourceUnitId == (holder?.unit_id ?? new StringName(""))
+        && unit.SummonState.BindingId == CrowSummonBindingId
+        && unit.SummonState.StateKey == CrowStateKey;
 
     private static BattleSkillAvailabilityView BuildEquipmentSkillAvailability(
         RavenplumeFixture fixture,

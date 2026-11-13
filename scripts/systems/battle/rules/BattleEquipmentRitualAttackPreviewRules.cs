@@ -12,9 +12,9 @@ internal static class BattleEquipmentRitualAttackPreviewRules
     internal static BattleEquipmentRitualAttackEffects Capture(BattleState state,
         BattleUnitState summon, BattleUnitState target, int now, StringName skillId)
     {
-        if (summon?.IsAlive() != true || summon.ai_blackboard?.summoned != true
+        if (summon?.IsAlive() != true || summon.SummonState?.IsSummoned != true
             || target?.IsAlive() != true || state == null
-            || !state.TryGetUnitTyped(summon.ai_blackboard.summon_source_unit_id, out var owner)
+            || !state.TryGetUnitTyped(summon.SummonState.SourceUnitId, out var owner)
             || owner?.IsAlive() != true)
             return default;
         var ritual = owner.EquipmentRitualState;

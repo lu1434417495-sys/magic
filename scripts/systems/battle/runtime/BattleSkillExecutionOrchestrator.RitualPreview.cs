@@ -9,7 +9,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects, BattlePreview preview)
     {
         if (preview?.allowed != true || skill == null
-            || actor?.ai_blackboard?.summoned != true || preview.hit_preview == null) return;
+            || actor?.SummonState?.IsSummoned != true || preview.hit_preview == null) return;
         var rows = new List<BattleEquipmentRitualTargetPreview>();
         int commandMinimum = 0, commandMaximum = 0;
         foreach (var id in preview.TargetUnitIdsTyped)

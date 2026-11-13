@@ -1424,12 +1424,12 @@ public class BattleHitResolver : IDisposable
         {
             return false;
         }
-        BattleAiBlackboard aiBlackboard = source_unit.ai_blackboard;
-        if (aiBlackboard == null || aiBlackboard.low_luck_reverse_fate_used)
+        BattleRelicUsageState relicUsage = source_unit.RelicUsage;
+        if (relicUsage.ReverseFateUsed)
         {
             return false;
         }
-        aiBlackboard.low_luck_reverse_fate_used = true;
+        relicUsage.ReverseFateUsed = true;
         _apply_runtime_debuff_status(
             source_unit,
             LowLuckRelicRules.ToStringName(LowLuckRelicStatusKind.ReverseFateWeakened),

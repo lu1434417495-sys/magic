@@ -52,8 +52,8 @@ public partial class run_equipment_ritual_preview_regression : LifecycleTestScen
             summon.ResetTurnStateForTurnStartTyped();
             state.PhaseKind = BattlePhaseKind.UnitActing;
             state.active_unit_id = summon.unit_id;
-            summon.ai_blackboard.summoned = true;
-            summon.ai_blackboard.summon_source_unit_id = owner.unit_id;
+            summon.SummonState.IsSummoned = true;
+            summon.SummonState.SourceUnitId = owner.unit_id;
             var profile = new EquipmentRitualProfileDefinition
             {
                 OrdinaryAttackSkillId = skill.SkillId,

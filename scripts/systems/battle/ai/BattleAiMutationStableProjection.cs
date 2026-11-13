@@ -6,6 +6,28 @@ using Godot;
 
 internal static class BattleAiMutationStableProjection
 {
+    internal static StableValue RelicUsage(BattleRelicUsageState state)
+    {
+        StableMap result = new();
+        result.Set("reverse_fate_used", StableValue.FromBool(state.ReverseFateUsed));
+        result.Set("black_star_wedge_used", StableValue.FromBool(state.BlackStarWedgeUsed));
+        return StableValue.FromMap(result);
+    }
+
+    internal static StableValue SummonState(BattleSummonState state)
+    {
+        StableMap result = new();
+        result.Set("is_summoned", StableValue.FromBool(state.IsSummoned));
+        result.Set("is_temporary", StableValue.FromBool(state.IsTemporary));
+        result.Set("source_unit_id", StableNullableStringName(state.SourceUnitId));
+        result.Set("source_equipment_instance_id", StableNullableStringName(state.SourceEquipmentInstanceId));
+        result.Set("binding_id", StableNullableStringName(state.BindingId));
+        result.Set("state_key", StableNullableStringName(state.StateKey));
+        result.Set("command_target_unit_id", StableNullableStringName(state.CommandTargetUnitId));
+        result.Set("expires_at_tu", StableValue.FromInteger(state.ExpiresAtTu));
+        return StableValue.FromMap(result);
+    }
+
     internal static StableMap StableReactionStateRaw(
         BattleUnitReactionSnapshot snapshot
     )

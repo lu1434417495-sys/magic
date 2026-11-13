@@ -46,8 +46,8 @@ internal sealed class BattleEquipmentRitualRuntime
 
     internal BattleUnitState FindRitualOwner(BattleUnitState summon)
     {
-        if (summon?.ai_blackboard?.summoned != true) return null;
-        if (!_state.TryGetUnitTyped(summon.ai_blackboard.summon_source_unit_id, out var owner)) return null;
+        if (summon?.SummonState?.IsSummoned != true) return null;
+        if (!_state.TryGetUnitTyped(summon.SummonState.SourceUnitId, out var owner)) return null;
         return owner?.EquipmentRitualState?.SummonUnitId == summon.unit_id ? owner : null;
     }
 

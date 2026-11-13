@@ -29,7 +29,7 @@ public partial class run_battle_ai_unit_snapshot_regression : LifecycleTestScene
         _test.Eq(snapshot.cooldowns[new StringName("fireball")], 2, "cooldown 应复制为 int map。");
         _test.True(snapshot.ai_blackboard.madness_target_any_team, "blackboard bool 应复制。");
         _test.True(snapshot.ai_blackboard.protected_ally, "protected ally bool 应复制。");
-        _test.Eq(snapshot.ai_blackboard.summon_source_unit_id, new StringName("summoner"), "summon source 应复制。");
+        _test.Eq(snapshot.SummonState.SourceUnitId, new StringName("summoner"), "summon source 应复制。");
         _test.True(snapshot.status_ids.Contains(new StringName("burning")), "status id 应复制到 typed list。");
 
         BattleUnitGeometrySnapshot geometry =
@@ -52,6 +52,8 @@ public partial class run_battle_ai_unit_snapshot_regression : LifecycleTestScene
         unit.SetKnownSkillLevelTyped("fireball", 1);
         unit.SetCooldownTyped("fireball", 7);
         unit.ai_blackboard.protected_ally = false;
+        unit.SummonState.SourceUnitId = "changed_source";
+        _test.Eq(snapshot.SummonState.SourceUnitId, new StringName("summoner"), "AI unit snapshot 召唤身份与真实owner隔离。");
         unit.SetFacing(BattleFacing.East);
         _test.Eq(snapshot.Facing, BattleFacing.North, "AI快照面向与运行时写入隔离。");
 
@@ -92,11 +94,9 @@ public partial class run_battle_ai_unit_snapshot_regression : LifecycleTestScene
             (IReadOnlyDictionary<string, object>)payload["ai_blackboard"];
         _test.True((bool)blackboard["madness_target_any_team"], "payload blackboard 应保留 madness flag。");
         _test.True((bool)blackboard["protected_ally"], "payload blackboard 应保留 protected flag。");
-        _test.Eq(
-            (StringName)blackboard["summon_source_unit_id"],
-            new StringName("summoner"),
-            "payload blackboard 应保留 summon source。"
-        );
+        _test.False(blackboard.ContainsKey("summon_source_unit_id"), "AI 记忆边界不再持有召唤来源。");
+        var summon = (IReadOnlyDictionary<string, object>)payload["summon_state"];
+        _test.Eq((string)summon["source_unit_id"], "summoner", "payload 独立召唤账本应保留来源。");
     }
 
     private static BattleUnitState BuildUnit()
@@ -134,7 +134,7 @@ public partial class run_battle_ai_unit_snapshot_regression : LifecycleTestScene
         unit.SetCooldownTyped("fireball", 2);
         unit.ai_blackboard.madness_target_any_team = true;
         unit.ai_blackboard.protected_ally = true;
-        unit.ai_blackboard.summon_source_unit_id = "summoner";
+        unit.SummonState.SourceUnitId = "summoner";
         unit.SetStatusEffect(
             new BattleStatusEffectState
             {

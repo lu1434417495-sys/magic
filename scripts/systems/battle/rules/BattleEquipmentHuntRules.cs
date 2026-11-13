@@ -110,6 +110,7 @@ internal static partial class BattleEquipmentHuntRules
         }
         if (profile.RetargetPolicy == EquipmentHuntRetargetPolicyKind.PreserveMarkExpiry)
         {
+            if (GetActiveMark(state, owner, profile.LogicalGroupId) != null) return false;
             if (state?.PhaseKind != BattlePhaseKind.UnitActing || state.active_unit_id != owner.unit_id
                 || owner.IsTurnCastingExhaustedTyped() || BattleStatusSemanticTable.HasSkipTurnControl(owner)
                 ) return false;
@@ -190,7 +191,7 @@ internal static partial class BattleEquipmentHuntRules
 
     internal static bool IsQualifiedWeaponSegment(BattleUnitState owner, BattleUnitState target,
         BattleAttackActionContext action, BattleAttackDeliveryKind delivery, BattleDamageOriginKind origin)
-        => owner?.IsAlive() == true && owner.ai_blackboard?.summoned != true && target != null && owner.unit_id != target.unit_id
+        => owner?.IsAlive() == true && owner.SummonState?.IsSummoned != true && target != null && owner.unit_id != target.unit_id
             && owner.faction_id != "" && target.faction_id != "" && owner.faction_id != target.faction_id
             && action?.Origin?.OriginKind == "player_command" && action.SegmentRole == BattleAttackSegmentRole.Primary
             && origin == BattleDamageOriginKind.MainDirectEffect
@@ -237,7 +238,7 @@ internal static partial class BattleEquipmentHuntRules
     internal static int AttackBonus(BattleState state, BattleGridService grid, BattleUnitState owner,
         BattleUnitState target, BattleAttackActionContext action, BattleAttackDeliveryKind delivery, string replacementGroup = null, bool firstWeaponStage = true)
     {
-        if (owner?.IsAlive() != true || owner.ai_blackboard?.summoned == true || target == null
+        if (owner?.IsAlive() != true || owner.SummonState?.IsSummoned == true || target == null
             || owner.faction_id == "" || target.faction_id == "" || owner.faction_id == target.faction_id
             || action?.Origin?.OriginKind != "player_command" || action.SegmentRole != BattleAttackSegmentRole.Primary) return 0;
         bool qualifiedWeapon = IsQualifiedWeaponSegment(owner, target, action, delivery, BattleDamageOriginKind.MainDirectEffect);

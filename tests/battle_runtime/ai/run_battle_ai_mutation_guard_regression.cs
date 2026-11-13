@@ -150,6 +150,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             TestCellAndTerrainRawAuthorityIsDetected();
             TestBarrierRawAuthorityIsDetected();
             TestBlackboardRawPresenceIsDetected();
+            TestGameplayLedgerMutationIsDetected();
             TestPlainPayloadTypeIdentityIsDetected();
             TestRawUnitProjectionMutationIsDetectedWithoutNormalization();
             TestSkillDefinitionGraphAndIndexMutationsAreDetected();
@@ -3894,7 +3895,6 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             last_brain_id = null,
             turn_started_tu = 37,
             turn_decision_count = 41,
-            summon_expires_at_tu = -9,
         };
         BattleAiMutationSnapshot snapshot = BattleAiMutationSnapshot.Capture(
             fixture.Context
@@ -3912,6 +3912,29 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             "has_turn_started_tu",
             "has_turn_decision_count"
         );
+    }
+
+    private void TestGameplayLedgerMutationIsDetected()
+    {
+        using Fixture fixture = BuildFixture(MakeMutationAction("none"));
+        fixture.Actor.SummonState.SourceUnitId = null;
+        fixture.Actor.SummonState.ExpiresAtTu = -9;
+        BattleAiMutationSnapshot snapshot = BattleAiMutationSnapshot.Capture(fixture.Context);
+        fixture.Actor.RelicUsage.ReverseFateUsed = true;
+        fixture.Actor.RelicUsage.BlackStarWedgeUsed = true;
+        fixture.Actor.SummonState.IsSummoned = true;
+        fixture.Actor.SummonState.IsTemporary = true;
+        fixture.Actor.SummonState.SourceUnitId = "";
+        fixture.Actor.SummonState.SourceEquipmentInstanceId = "equipment";
+        fixture.Actor.SummonState.BindingId = "binding";
+        fixture.Actor.SummonState.StateKey = "capacity";
+        fixture.Actor.SummonState.CommandTargetUnitId = "enemy";
+        fixture.Actor.SummonState.ExpiresAtTu = -1;
+        AssertDiffContainsAll(snapshot.CompareCurrentState(fixture.Context), "独立玩法账本 raw mutation",
+            "relic_usage", "reverse_fate_used", "black_star_wedge_used", "summon_state",
+            "is_summoned", "is_temporary", "source_unit_id", "source_equipment_instance_id",
+            "binding_id", "state_key", "command_target_unit_id", "expires_at_tu");
+        _test.Eq(fixture.Actor.SummonState.ExpiresAtTu, -1, "诊断不应回滚玩法账本 mutation。");
     }
 
     private void TestPlainPayloadTypeIdentityIsDetected()

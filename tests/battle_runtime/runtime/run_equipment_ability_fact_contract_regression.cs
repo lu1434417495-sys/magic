@@ -992,12 +992,12 @@ public partial class run_equipment_ability_fact_contract_regression : LifecycleT
             BattleUnitState summon = Unit(unitId, "heroes", coord);
             if (!alive)
                 summon.WithCombatResourcesForTest(hp: 0, isAlive: false);
-            summon.ai_blackboard.summoned = true;
-            summon.ai_blackboard.summon_source_unit_id = (owner ?? Holder).unit_id;
-            summon.ai_blackboard.summon_source_equipment_instance_id =
+            summon.SummonState.IsSummoned = true;
+            summon.SummonState.SourceUnitId = (owner ?? Holder).unit_id;
+            summon.SummonState.SourceEquipmentInstanceId =
                 instanceId ?? _source.SourceEquipmentInstanceId.ToString();
-            summon.ai_blackboard.summon_binding_id = bindingId ?? BindingId;
-            summon.ai_blackboard.summon_state_key = stateKey ?? SummonStateKey;
+            summon.SummonState.BindingId = bindingId ?? BindingId;
+            summon.SummonState.StateKey = stateKey ?? SummonStateKey;
             State.SetUnit(summon);
             State.ally_unit_ids.Add(summon.unit_id);
         }

@@ -331,9 +331,9 @@ internal sealed class BattleAiTypedActionHelper
         IReadOnlyList<BattleUnitState> candidates
     )
     {
-        StringName targetUnitId = actor?.ai_blackboard?.summon_command_target_unit_id ?? "";
+        StringName targetUnitId = actor?.SummonState?.CommandTargetUnitId ?? "";
         if (
-            actor?.ai_blackboard?.summoned != true
+            actor?.SummonState?.IsSummoned != true
             || targetUnitId == ""
             || context?.state == null
             || context.grid_service == null

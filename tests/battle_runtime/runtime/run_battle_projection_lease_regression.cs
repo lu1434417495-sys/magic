@@ -69,6 +69,8 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
         AssertStableBatchProjection(baseline, batch);
         AssertStablePreviewProjection(baseline, preview);
         AssertStableDamageResultProjection(baseline);
+        AssertExtendedPreviewProjection(baseline);
+        AssertExtendedDamageProjection(baseline);
         AssertReturnedToBaseline(baseline, "all battle projections");
         RequestTestExit(_test.Finish("Battle projection lease regression"));
     }
@@ -159,7 +161,7 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
             );
             AssertOrder(
                 lease.Value,
-                "allowed,log_lines,target_unit_ids,target_coords,has_ground_terrain_effect_coords,ground_terrain_effect_coords,source_retreat_path,source_advance_path,random_chain_candidate_unit_ids,resolved_anchor_coord,move_cost,hit_preview,damage_preview,status_contribution_previews,fate_preview,save_branch_preview,equipment_ability_preview,terrain_contact_preview,shield_preview,equipment_durability_preview,forced_move_preview,position_swap_preview,ranged_weapon_reaction_preview,chain_damage_preview,special_profile_gate_result,special_profile_preview_facts",
+                "allowed,bonus_step_endpoint_coords,bonus_step_endpoint_probability_basis_points,bonus_step_expected_contact_damage,stealth_probability_basis_points,stealth_duration_tu,stealth_is_invisibility,ambush_completion_invisibility_probability_basis_points,ambush_completion_invisibility_duration_tu,ambush_status_previews,ambush_preparation_expected_additional_damage,ambush_preparation_reachable_target_count,log_lines,target_unit_ids,target_coords,has_ground_terrain_effect_coords,ground_terrain_effect_coords,source_retreat_path,source_advance_path,random_chain_candidate_unit_ids,resolved_anchor_coord,move_cost,hit_preview,damage_preview,healing_previews,status_contribution_previews,fate_preview,save_branch_preview,equipment_ability_preview,terrain_contact_preview,shield_preview,equipment_durability_preview,forced_move_preview,position_swap_preview,ranged_weapon_reaction_preview,chain_damage_preview,special_profile_gate_result,special_profile_preview_facts",
                 "preview"
             );
             using GDictionary shieldPreview =
@@ -198,11 +200,10 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
                 "Preview residual StringName values must keep their Variant type."
             );
             AssertPreviewNestedSchema(lease.Value);
-            // Ground-field geometry contributes the two fields after target_coords.
-            // Removing their default false/[] fragment restores the prior golden exactly.
+            // Freeze the current complete wire payload, including default optional-mechanic facts.
             AssertGolden(
                 lease.Value,
-                "2984:9622212f5a86e1a37c326090f637bc15e09bd41de7d6eb1e124f1968e89eb770",
+                "3671:1886bc5f3229d8b8e284b150833eba619b2f2e33812ed9e281db1216daf726c6",
                 "preview fixed JSON golden"
             );
             fingerprint = Json.Stringify(lease.Value);
@@ -237,32 +238,7 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
 
     private void AssertStableDamageResultProjection(LifecycleAuditSnapshot baseline)
     {
-        BattleDamagePreviewSaveEstimate saveEstimate =
-            BattleDamagePreviewSaveEstimate.Create(
-                hasSave: true,
-                damageBeforeSave: 7,
-                damageAfterSave: 5,
-                damageAfterSaveEstimate: 5,
-                damageAfterSaveWorst: 7,
-                damageOnSaveFailure: 7,
-                damageOnSaveSuccess: 3,
-                savePartialOnSuccess: true,
-                saveSuccessProbabilityBasisPoints: 6200,
-                saveSuccessRatePercent: 62,
-                saveFailureProbabilityBasisPoints: 3800,
-                dc: 14,
-                ability: "dexterity",
-                saveTag: "reflex",
-                advantageState: "advantage",
-                abilityValue: 16,
-                abilityModifier: 3,
-                bonus: 2,
-                immune: false,
-                sources: new[]
-                {
-                    new BattleSaveSource("status_haste", "status", "reflex", "bonus"),
-                }
-            );
+        BattleDamagePreviewSaveEstimate saveEstimate = BuildSaveEstimate();
         BattleDamagePreviewResult damage = BattleDamagePreviewResult.Create(
             applied: true,
             rollMode: "average",
@@ -301,26 +277,21 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
             );
             AssertOrder(
                 lease.Value,
-                "applied,pre_save_damage,post_save_damage,damage,hp_damage,healing,incoming_budget_damage,shield_absorbed,shield_broken,shield_hp_before,shield_hp_after,damage_events,equipment_durability_events,dispel_events,damage_dice_high_total_roll,skill_damage_dice_is_max,weapon_damage_dice_is_max,status_effect_ids,removed_status_effect_ids,source_status_effect_ids,terrain_effect_ids,height_delta,diagnostics,save_estimates,stable_lethal,lethal_probability_basis_points,fatal_intercept_probability_basis_points,expected_survival_hp,fatal_intercept_preview,equipment_action_previews,roll_mode,save_mode,save_estimate,source_preview_after,target_preview_after",
+                "applied,pre_save_damage,post_save_damage,damage,hp_damage,healing,incoming_budget_damage,shield_absorbed,temporary_hp_absorbed,resource_transfer_kind,resource_drained,resource_restored,shield_broken,shield_hp_before,shield_hp_after,damage_events,equipment_durability_events,dispel_events,damage_dice_high_total_roll,skill_damage_dice_is_max,weapon_damage_dice_is_max,status_effect_ids,removed_status_effect_ids,source_status_effect_ids,terrain_effect_ids,height_delta,diagnostics,save_estimates,stable_lethal,lethal_probability_basis_points,fatal_intercept_probability_basis_points,expected_survival_hp,fatal_intercept_preview,equipment_action_previews,roll_mode,save_mode,save_estimate,source_preview_after,target_preview_after",
                 "damage result"
             );
             using GDictionary sourceAfter =
                 lease.Value["source_preview_after"].AsGodotDictionary();
             AssertOrder(
                 sourceAfter,
-                "equipment_charge_state,equipment_temporal_state,unit_id,source_member_id,enemy_template_id,encounter_actor_id,display_name,battle_sprite_asset_id,faction_id,control_mode,ai_brain_id,ai_state_id,cognition_kind,coord,facing,body_size,body_size_category,footprint_size,occupied_coords,is_alive,attribute_snapshot,equipment_view,current_hp,current_mp,current_stamina,current_aura,aura_max,current_ap,current_move_points,unlocked_combat_resource_ids,stamina_recovery_progress,is_resting,has_taken_action_this_turn,can_use_locked_move_points_this_turn,current_shield_hp,shield_max_hp,shield_duration,shield_family,shield_source_unit_id,shield_source_skill_id,action_progress,action_threshold,known_active_skill_ids,known_skill_level_map,known_skill_lock_hit_bonus_map,movement_tags,vision_tags,proficiency_tags,save_advantage_tags,save_disadvantage_tags,save_immunity_tags,damage_resistances,save_bonus_by_ability,save_bonus_by_tag,effective_trait_instances,effective_trait_ids,equipment_ability_sources,creature_type_tags,versatility_pick,weapon_profile_kind,weapon_item_id,weapon_profile_type_id,weapon_range_type,weapon_family,weapon_current_grip,weapon_attack_range,weapon_one_handed_dice,weapon_two_handed_dice,weapon_is_versatile,weapon_uses_two_hands,weapon_physical_damage_tag,cooldowns,last_turn_tu,status_effects,reaction_state,counterattack_capability_state",
+                string.Join(",", BattleUnitStatePlainSnapshot.Build(damage.SourcePreviewAfter).Keys),
                 "damage source unit snapshot"
             );
             AssertDamageNestedSchema(lease.Value);
-            // 2026-08-15 行动节奏敏捷派生：payload 含两个单位的 action_threshold，
-            // 默认值 120 -> 40，各短 1 字符。
-            // 2026-08-16 单位快照新增 save_bonus_by_tag flat key：payload 含两个单位，
-            // 各多一个空 map key（含分隔逗号各 23 字符）。
-            // Detached source/target snapshots each add the default charge/temporal
-            // state (292 bytes); removing both fragments restores the prior golden.
+            // Freeze the complete current payload, including UnitCodec's detached ledgers.
             AssertGolden(
                 lease.Value,
-                "6661:48c6c3bd882038836b886c07104d64b83b05b1717f6b481a964d160b73a5d03e",
+                "12510:938d6c9af3757c71b18453fb76042deb7cde1bc114121e9310e84270522da1d3",
                 "damage result fixed JSON golden"
             );
             fingerprint = Json.Stringify(lease.Value);
@@ -340,6 +311,135 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
             fingerprint,
             "Repeated damage result projection must preserve its fingerprint."
         );
+    }
+
+    private void AssertExtendedPreviewProjection(LifecycleAuditSnapshot baseline)
+    {
+        var endpoints = new List<BattleBonusStepEndpoint> { new(new Vector2I(3, 4), 6500) };
+        var cleansed = new List<StringName> { "poisoned" };
+        var protectedStatuses = new List<StringName> { "curse" };
+        var healing = new List<BattleHealingPreviewEntry>
+        {
+            new("fallen", 1, 5, true, cleansed, protectedStatuses, 40),
+        };
+        var ambushStatuses = new List<BattleAmbushStatusPreview>
+        {
+            new("target", "binding", "action", "poisoned", 60, 7200,
+                "rooted", 20, 3100, 9000, 15, "constitution", "poison"),
+        };
+        BattlePreview preview = BuildPreview();
+        preview.BonusStepPath = new(endpoints, 6);
+        preview.StealthBenefit = new(7300, 80, true);
+        preview.AmbushCompletionBenefit = new(6400, 50, true);
+        preview.AmbushPreparationBenefit = new(9, 2);
+        preview.AmbushStatusPreviews = ambushStatuses;
+        preview.HealingPreviews = healing;
+        preview.hit_preview.DefenderCriticalDowngradeBasisPoints = 2500;
+        preview.SetFatePreview(new BattleFatePreviewData { DefenderCriticalDowngradeBasisPoints = 3500 });
+        preview.SetDamagePreview(new BattleSkillDamagePreview(true, 3, 8,
+            new[] { BuildDamageRange() }, "mp", 2, 6, 1, 3));
+
+        using (GodotProjectionLease<GDictionary> lease = BattlePreviewProjection.BuildLease(preview))
+        {
+            LifecycleAuditSnapshot active = LifecycleAuditRegistry.Shared.CaptureSnapshot();
+            AssertSingleRootLease(baseline, active, "extended preview");
+            _test.Eq(active.ActiveOwnerCount - baseline.ActiveOwnerCount, CountContainers(lease.Value),
+                "Every extended preview container must belong to its root lease.");
+
+            endpoints.Clear();
+            cleansed[0] = "changed";
+            protectedStatuses.Clear();
+            healing.Clear();
+            ambushStatuses.Clear();
+            preview.StealthBenefit = default;
+            preview.AmbushCompletionBenefit = default;
+            preview.AmbushPreparationBenefit = default;
+            preview.hit_preview.DefenderCriticalDowngradeBasisPoints = 0;
+
+            foreach (var (key, value) in new (string, int)[]
+            {
+                ("bonus_step_expected_contact_damage", 6), ("stealth_probability_basis_points", 7300),
+                ("stealth_duration_tu", 80), ("ambush_completion_invisibility_probability_basis_points", 6400),
+                ("ambush_completion_invisibility_duration_tu", 50),
+                ("ambush_preparation_expected_additional_damage", 9), ("ambush_preparation_reachable_target_count", 2),
+            })
+                _test.Eq(lease.Value[key].AsInt32(), value, $"Extended preview must retain captured {key}.");
+            _test.True(lease.Value["stealth_is_invisibility"].AsBool(), "Stealth kind must be captured.");
+            using GArray coords = lease.Value["bonus_step_endpoint_coords"].AsGodotArray();
+            using GArray probabilities = lease.Value["bonus_step_endpoint_probability_basis_points"].AsGodotArray();
+            _test.Eq(coords.Count, 1, "Endpoint projection must detach the source list.");
+            _test.Eq(coords[0].AsVector2I(), new Vector2I(3, 4), "Endpoint coordinate must retain its Variant type.");
+            _test.Eq(probabilities[0].AsInt32(), 6500, "Endpoint probability must match its coordinate.");
+            using GArray ambush = lease.Value["ambush_status_previews"].AsGodotArray();
+            _test.Eq(ambush.Count, 1, "Ambush projection must detach the source list.");
+            using GDictionary status = ambush[0].AsGodotDictionary();
+            _test.Eq(status["status_id"].AsStringName(), new StringName("poisoned"), "Ambush status id must retain its type.");
+            _test.Eq(status["additional_application_probability_basis_points"].AsInt32(), 3100,
+                "Ambush additional status probability must survive projection.");
+            using GArray heals = lease.Value["healing_previews"].AsGodotArray();
+            _test.Eq(heals.Count, 1, "Healing projection must detach the source list.");
+            using GDictionary heal = heals[0].AsGodotDictionary();
+            _test.Eq(heal["target_unit_id"].AsStringName(), new StringName("fallen"), "Healing target must retain its type.");
+            _test.True(heal["revives"].AsBool(), "Revival fact must survive projection.");
+            _test.Eq(heal["minimum_healing"].AsInt32(), 1, "Minimum healing must survive projection.");
+            _test.Eq(heal["maximum_healing"].AsInt32(), 5, "Maximum healing must survive projection.");
+            _test.Eq(heal["revive_recovery_delay_tu"].AsInt32(), 40, "Revival recovery clock must survive projection.");
+            using GArray projectedCleansed = heal["cleansed_status_ids"].AsGodotArray();
+            using GArray projectedProtected = heal["protected_status_ids"].AsGodotArray();
+            _test.Eq(projectedCleansed[0].AsStringName(), new StringName("poisoned"), "Cleansed ids must detach source mutations.");
+            _test.Eq(projectedProtected[0].AsStringName(), new StringName("curse"), "Protected ids must detach source mutations.");
+            using GDictionary hit = lease.Value["hit_preview"].AsGodotDictionary();
+            using GDictionary fate = lease.Value["fate_preview"].AsGodotDictionary();
+            _test.Eq(hit["defender_critical_downgrade_basis_points"].AsInt32(), 2500, "Hit downgrade probability must be captured.");
+            _test.Eq(fate["defender_critical_downgrade_basis_points"].AsInt32(), 3500, "Fate downgrade probability must be projected.");
+            using GDictionary transfer = lease.Value["damage_preview"].AsGodotDictionary();
+            _test.Eq(transfer["resource_transfer_kind"].AsString(), "mp", "Range transfer kind must use the authored wire name.");
+            foreach (var (key, value) in new (string, int)[]
+            {
+                ("min_resource_drained", 2), ("max_resource_drained", 6),
+                ("min_resource_restored", 1), ("max_resource_restored", 3),
+            })
+                _test.Eq(transfer[key].AsInt32(), value, $"Range projection must retain {key}.");
+        }
+        AssertReturnedToBaseline(baseline, "extended preview projection");
+    }
+
+    private void AssertExtendedDamageProjection(LifecycleAuditSnapshot baseline)
+    {
+        BattleUnitState source = BuildUnit("source", "player", new Vector2I(1, 2));
+        source.RelicUsage.ReverseFateUsed = true;
+        source.SummonState.SourceUnitId = "summoner";
+        BattleDamagePreviewSaveEstimate save = BuildSaveEstimate(predeterminedNaturalRoll: 17);
+        BattleDamagePreviewResult damage = BattleDamagePreviewResult.Create(
+            applied: true, temporaryHpAbsorbed: 3, resourceTransferKind: "mp", resourceDrained: 7,
+            resourceRestored: 5, saveEstimate: save, saveEstimates: new[] { save }, sourcePreviewAfter: source);
+        using (GodotProjectionLease<GDictionary> lease = BattleDamagePreviewProjection.BuildLease(damage))
+        {
+            LifecycleAuditSnapshot active = LifecycleAuditRegistry.Shared.CaptureSnapshot();
+            AssertSingleRootLease(baseline, active, "extended damage result");
+            _test.Eq(active.ActiveOwnerCount - baseline.ActiveOwnerCount, CountContainers(lease.Value),
+                "Every extended damage container must belong to its root lease.");
+            source.SetCurrentHp(1);
+            source.RelicUsage.ReverseFateUsed = false;
+            source.SummonState.SourceUnitId = "changed";
+            _test.Eq(lease.Value["temporary_hp_absorbed"].AsInt32(), 3, "Temporary HP absorption must survive projection.");
+            _test.Eq(lease.Value["resource_transfer_kind"].AsStringName(), new StringName("mp"), "Damage resource kind must retain its type.");
+            _test.Eq(lease.Value["resource_drained"].AsInt32(), 7, "Drained resource amount must survive projection.");
+            _test.Eq(lease.Value["resource_restored"].AsInt32(), 5, "Restored resource amount must survive projection.");
+            using GDictionary estimate = lease.Value["save_estimate"].AsGodotDictionary();
+            _test.Eq(estimate["predetermined_natural_roll"].AsInt32(), 17, "Save estimate must preserve the fixed natural roll.");
+            _test.True(estimate["reroll_locked_by_predetermined"].AsBool(), "A fixed natural roll must retain its reroll lock.");
+            using GArray estimates = lease.Value["save_estimates"].AsGodotArray();
+            using GDictionary listEstimate = estimates[0].AsGodotDictionary();
+            _test.Eq(listEstimate["predetermined_natural_roll"].AsInt32(), 17, "Save estimate lists must preserve the same fixed roll.");
+            using GDictionary sourceAfter = lease.Value["source_preview_after"].AsGodotDictionary();
+            _test.Eq(sourceAfter["current_hp"].AsInt32(), 12, "Projected unit resources must detach the typed owner.");
+            using GDictionary relic = sourceAfter["relic_usage"].AsGodotDictionary();
+            using GDictionary summon = sourceAfter["summon_state"].AsGodotDictionary();
+            _test.True(relic["reverse_fate_used"].AsBool(), "Projected relic ledger must detach the typed owner.");
+            _test.Eq(summon["source_unit_id"].AsString(), "summoner", "Projected summon ledger must detach the typed owner.");
+        }
+        AssertReturnedToBaseline(baseline, "extended damage result projection");
     }
 
     private void AssertMutationIsolation()
@@ -554,13 +654,13 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
         using GDictionary hit = root["hit_preview"].AsGodotDictionary();
         AssertOrder(
             hit,
-            "summary_text,source,hit_rate_percent,success_rate_percent,base_hit_rate_percent,force_hit_no_crit,force_critical_on_hit,crit_locked,stage_hit_rates,stage_success_rates,stage_base_hit_rates,stage_required_rolls,stage_preview_texts,stage_reach_probability_basis_points,stage_damage_multiplier_percent,repeat_attack_expected_damage_basis_points,repeat_attack_potential_damage_basis_points,attack_roll_modifier_breakdown",
+            "summary_text,source,hit_rate_percent,success_rate_percent,base_hit_rate_percent,force_hit_no_crit,force_critical_on_hit,defender_critical_downgrade_basis_points,crit_locked,stage_hit_rates,stage_success_rates,stage_base_hit_rates,stage_required_rolls,stage_preview_texts,stage_reach_probability_basis_points,stage_damage_multiplier_percent,repeat_attack_expected_damage_basis_points,repeat_attack_potential_damage_basis_points,attack_roll_modifier_breakdown",
             "preview hit facts"
         );
         using GDictionary damage = root["damage_preview"].AsGodotDictionary();
         AssertOrder(
             damage,
-            "has_damage,min_damage,max_damage,summary_text,damage_ranges",
+            "has_damage,min_damage,max_damage,resource_transfer_kind,min_resource_drained,max_resource_drained,min_resource_restored,max_resource_restored,summary_text,damage_ranges",
             "preview damage range summary"
         );
         using GArray ranges = damage["damage_ranges"].AsGodotArray();
@@ -574,7 +674,7 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
         using GDictionary fate = root["fate_preview"].AsGodotDictionary();
         AssertOrder(
             fate,
-            "uses_fate_attack,force_hit_no_crit,force_critical_on_hit,is_disadvantage,effective_luck,crit_gate_die,fumble_low_end,crit_threshold,crit_locked,mercy_active",
+            "uses_fate_attack,force_hit_no_crit,force_critical_on_hit,defender_critical_downgrade_basis_points,is_disadvantage,effective_luck,crit_gate_die,fumble_low_end,crit_threshold,crit_locked,mercy_active",
             "preview fate facts"
         );
         using GDictionary save = root["save_branch_preview"].AsGodotDictionary();
@@ -618,7 +718,7 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
         using GDictionary estimate = root["save_estimate"].AsGodotDictionary();
         AssertOrder(
             estimate,
-            "has_save,damage_before_save,damage_after_save,damage_after_save_estimate,damage_after_save_worst,damage_on_save_failure,damage_on_save_success,save_partial_on_success,save_success_probability_basis_points,save_success_rate_percent,save_failure_probability_basis_points,dc,ability,save_tag,advantage_state,ability_value,ability_modifier,bonus,immune,sources,save_failure_status_outcomes",
+            "has_save,damage_before_save,damage_after_save,damage_after_save_estimate,damage_after_save_worst,damage_on_save_failure,damage_on_save_success,save_partial_on_success,save_success_probability_basis_points,save_success_rate_percent,save_failure_probability_basis_points,dc,ability,save_tag,advantage_state,ability_value,ability_modifier,bonus,immune,predetermined_natural_roll,reroll_locked_by_predetermined,sources,save_failure_status_outcomes",
             "damage save estimate"
         );
         _test.True(estimate["has_save"].AsBool(), "Damage golden must exercise HasSave.");
@@ -885,6 +985,31 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
             new List<string> { "fixture" };
         return preview;
     }
+
+    private static BattleDamagePreviewSaveEstimate BuildSaveEstimate(int predeterminedNaturalRoll = 0) =>
+        BattleDamagePreviewSaveEstimate.Create(
+            hasSave: true,
+            damageBeforeSave: 7,
+            damageAfterSave: 5,
+            damageAfterSaveEstimate: 5,
+            damageAfterSaveWorst: 7,
+            damageOnSaveFailure: 7,
+            damageOnSaveSuccess: 3,
+            savePartialOnSuccess: true,
+            saveSuccessProbabilityBasisPoints: 6200,
+            saveSuccessRatePercent: 62,
+            saveFailureProbabilityBasisPoints: 3800,
+            dc: 14,
+            ability: "dexterity",
+            saveTag: "reflex",
+            advantageState: "advantage",
+            abilityValue: 16,
+            abilityModifier: 3,
+            bonus: 2,
+            immune: false,
+            sources: new[] { new BattleSaveSource("status_haste", "status", "reflex", "bonus") },
+            predeterminedNaturalRoll: predeterminedNaturalRoll
+        );
 
     private static BattleDamageEffectRange BuildDamageRange() =>
         new(

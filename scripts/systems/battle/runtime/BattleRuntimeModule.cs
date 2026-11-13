@@ -1955,7 +1955,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         if (
             unitState == null
             || unitState.source_member_id == ""
-            || unitState.ai_blackboard?.temporary_unit == true
+            || unitState.SummonState?.IsTemporary == true
         )
             return false;
         return _characterGateway?.GetMemberState(unitState.source_member_id) != null;

@@ -35,14 +35,14 @@ internal static class BattleEquipmentSummonAvailabilityRules
         int living = 0;
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
-            BattleAiBlackboard blackboard = unit?.ai_blackboard;
+            BattleSummonState summonState = unit?.SummonState;
             if (
                 unit?.IsAlive() == true
-                && blackboard?.summoned == true
-                && blackboard.summon_source_unit_id == sourceUnit.unit_id
-                && blackboard.summon_source_equipment_instance_id == source.SourceEquipmentInstanceId
-                && blackboard.summon_binding_id == binding.BindingId
-                && blackboard.summon_state_key == payload.StateKey
+                && summonState?.IsSummoned == true
+                && summonState.SourceUnitId == sourceUnit.unit_id
+                && summonState.SourceEquipmentInstanceId == source.SourceEquipmentInstanceId
+                && summonState.BindingId == binding.BindingId
+                && summonState.StateKey == payload.StateKey
             )
             {
                 living++;

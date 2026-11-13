@@ -279,21 +279,21 @@ internal static class EquipmentAbilitySharedFacts
         StringName stateKey
     )
     {
-        BattleAiBlackboard blackboard = unit?.ai_blackboard;
-        if (unit == null || !unit.IsAlive() || blackboard?.summoned != true)
+        BattleSummonState summonState = unit?.SummonState;
+        if (unit == null || !unit.IsAlive() || summonState?.IsSummoned != true)
             return false;
-        if (ownerUnitId != "" && blackboard.summon_source_unit_id != ownerUnitId)
+        if (ownerUnitId != "" && summonState.SourceUnitId != ownerUnitId)
             return false;
         if (
             sourceEquipmentInstanceId != ""
-            && blackboard.summon_source_equipment_instance_id != sourceEquipmentInstanceId
+            && summonState.SourceEquipmentInstanceId != sourceEquipmentInstanceId
         )
         {
             return false;
         }
-        if (bindingId != "" && blackboard.summon_binding_id != bindingId)
+        if (bindingId != "" && summonState.BindingId != bindingId)
             return false;
-        if (stateKey != "" && blackboard.summon_state_key != stateKey)
+        if (stateKey != "" && summonState.StateKey != stateKey)
             return false;
         return true;
     }

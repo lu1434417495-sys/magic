@@ -551,9 +551,9 @@ public partial class run_vipers_kiss_set_regression : LifecycleTestSceneTree
             TrueRandomSeedService.ClearDeterministicForTests();
         }
         List<BattleUnitState> snakes = state.GetUnitsTyped().Where(unit =>
-            unit?.IsAlive() == true && unit.ai_blackboard?.summoned == true
-            && unit.ai_blackboard.summon_source_unit_id == holder.unit_id
-            && unit.ai_blackboard.summon_state_key == "viper_snakes").ToList();
+            unit?.IsAlive() == true && unit.SummonState?.IsSummoned == true
+            && unit.SummonState.SourceUnitId == holder.unit_id
+            && unit.SummonState.StateKey == "viper_snakes").ToList();
         _test.Eq(snakes.Count, 8, "固定正式随机源后2D4召唤应达到8条容量上限。");
         holder.ResetPerTurnCharges(); holder.SetCurrentAp(20); state.active_unit_id = holder.unit_id;
         BattleAvailableSkillEntry commandEntry = FindSkill(
@@ -563,13 +563,13 @@ public partial class run_vipers_kiss_set_regression : LifecycleTestSceneTree
         _test.Eq(
             state.GetUnitsTyped().Count(unit =>
                 unit?.IsAlive() == true
-                && unit.ai_blackboard?.summoned == true
-                && unit.ai_blackboard.summon_source_unit_id == holder.unit_id
-                && unit.ai_blackboard.summon_state_key == "viper_snakes"),
+                && unit.SummonState?.IsSummoned == true
+                && unit.SummonState.SourceUnitId == holder.unit_id
+                && unit.SummonState.StateKey == "viper_snakes"),
             8,
             "满8条蛇时指挥技能不应误触召唤或改变召唤数量。"
         );
-        _test.True(snakes.All(unit => unit.ai_blackboard.summon_command_target_unit_id == enemy.unit_id),
+        _test.True(snakes.All(unit => unit.SummonState.CommandTargetUnitId == enemy.unit_id),
             "指挥蛇群应把可见6格内敌人写入全部同源蛇的优先目标。");
         BattleUnitState snake = FindSnakeWithAdjacentTarget(
             fixture.Runtime,
@@ -648,7 +648,7 @@ public partial class run_vipers_kiss_set_regression : LifecycleTestSceneTree
         using BattleEventBatch batch = fixture.Runtime.IssueCommand(
             SkillCommand(holder, holder, entry, SummonSkillId));
         _test.Eq(holder.GetCurrentAp(), ap, "无空间拒绝不得消耗AP。");
-        _test.False(state.GetUnitsTyped().Any(unit => unit?.ai_blackboard?.summoned == true),
+        _test.False(state.GetUnitsTyped().Any(unit => unit?.SummonState?.IsSummoned == true),
             "无空间拒绝不得产生部分召唤物。");
     }
 

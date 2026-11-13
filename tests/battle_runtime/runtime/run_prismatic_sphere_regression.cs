@@ -1947,7 +1947,7 @@ public partial class run_prismatic_sphere_regression : LifecycleTestSceneTree
         );
 
         BattleUnitState summon = BuildUnit("summon", "召唤物", "enemy", new Vector2I(6, 2));
-        summon.ai_blackboard.summoned = true;
+        summon.SummonState.IsSummoned = true;
         AddUnit(runtime, state, summon, true);
         BattleBarrierInteractionResult summonResult =
             runtime._layered_barrier_service.ResolveUnitBoundaryCrossingResult(

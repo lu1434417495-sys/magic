@@ -128,6 +128,8 @@ public partial class BattleUnitState
     private BattleCognitionKind _baseCognitionKind =
         BattleCognitionKind.Sapient;
     internal BattleAiBlackboard ai_blackboard = new();
+    public BattleRelicUsageState RelicUsage { get; private set; } = new();
+    public BattleSummonState SummonState { get; private set; } = new();
     private BattleUnitGeometryState _geometryState = new();
     public AttributeSnapshot attribute_snapshot = NewAttributeSnapshot();
     public EquipmentState equipment_view = NewEquipmentState();
@@ -1991,6 +1993,8 @@ public partial class BattleUnitState
             ai_state_id = ai_state_id,
             _baseCognitionKind = _baseCognitionKind,
             ai_blackboard = ai_blackboard?.Clone() ?? new BattleAiBlackboard(),
+            RelicUsage = RelicUsage.Clone(),
+            SummonState = SummonState.Clone(),
             GeometryState = canonicalizeSource
                 ? GeometryState.DuplicateState()
                 : _geometryState?.DuplicateState() ?? new BattleUnitGeometryState(),

@@ -831,11 +831,40 @@ public partial class run_battle_ai_trace_projection_lease_regression : Lifecycle
         );
         unit.SetCooldownTyped("arc_bolt", 9);
         unit.SetStatusEffect(status);
+        unit.RelicUsage.ReverseFateUsed = true;
+        unit.SummonState.IsSummoned = true;
+        unit.SummonState.SourceUnitId = "summoner";
+        unit.SummonState.ExpiresAtTu = 77;
 
         Dictionary<string, object> snapshot = BattleUnitStatePlainSnapshot.Build(unit);
         rollValue.string_name_value = "cold";
         unit.SetCooldownTyped("arc_bolt", 1);
         status.save_bonus_by_tag["spell"] = 8;
+        unit.RelicUsage.ReverseFateUsed = false;
+        unit.SummonState.IsSummoned = false;
+        unit.SummonState.SourceUnitId = "changed_summoner";
+        unit.SummonState.ExpiresAtTu = 101;
+
+        var relicUsage = (IReadOnlyDictionary<string, object>)snapshot["relic_usage"];
+        _test.True(
+            (bool)relicUsage["reverse_fate_used"],
+            "Unit snapshot relic usage must be detached from the typed owner."
+        );
+        var summonState = (IReadOnlyDictionary<string, object>)snapshot["summon_state"];
+        _test.True(
+            (bool)summonState["is_summoned"],
+            "Unit snapshot summon identity must be detached from the typed owner."
+        );
+        _test.Eq(
+            (string)summonState["source_unit_id"],
+            "summoner",
+            "Unit snapshot summon source must be detached from the typed owner."
+        );
+        _test.Eq(
+            (int)summonState["expires_at_tu"],
+            77,
+            "Unit snapshot summon lifetime must be detached from the typed owner."
+        );
 
         var traits = (List<object>)snapshot["effective_trait_instances"];
         var traitPayload = (Dictionary<string, object>)traits[0];
@@ -869,10 +898,33 @@ public partial class run_battle_ai_trace_projection_lease_regression : Lifecycle
                 "real-unit-snapshot-test"
             ))
         {
+            // UnitCodec owns the root schema; projection must retain its captured insertion order.
             AssertKeyOrder(
                 lease.Value,
-                "equipment_charge_state,equipment_temporal_state,unit_id,source_member_id,enemy_template_id,encounter_actor_id,display_name,battle_sprite_asset_id,faction_id,control_mode,ai_brain_id,ai_state_id,cognition_kind,coord,facing,body_size,body_size_category,footprint_size,occupied_coords,is_alive,attribute_snapshot,equipment_view,current_hp,current_mp,current_stamina,current_aura,aura_max,current_ap,current_move_points,unlocked_combat_resource_ids,stamina_recovery_progress,is_resting,has_taken_action_this_turn,can_use_locked_move_points_this_turn,current_shield_hp,shield_max_hp,shield_duration,shield_family,shield_source_unit_id,shield_source_skill_id,action_progress,action_threshold,known_active_skill_ids,known_skill_level_map,known_skill_lock_hit_bonus_map,movement_tags,vision_tags,proficiency_tags,save_advantage_tags,save_disadvantage_tags,save_immunity_tags,damage_resistances,save_bonus_by_ability,save_bonus_by_tag,effective_trait_instances,effective_trait_ids,equipment_ability_sources,creature_type_tags,versatility_pick,weapon_profile_kind,weapon_item_id,weapon_profile_type_id,weapon_range_type,weapon_family,weapon_current_grip,weapon_attack_range,weapon_one_handed_dice,weapon_two_handed_dice,weapon_is_versatile,weapon_uses_two_hands,weapon_physical_damage_tag,cooldowns,last_turn_tu,status_effects,reaction_state,counterattack_capability_state",
-                "real unit snapshot"
+                string.Join(",", snapshot.Keys),
+                "real unit snapshot projection"
+            );
+            using GDictionary projectedRelicUsage =
+                lease.Value["relic_usage"].AsGodotDictionary();
+            _test.True(
+                projectedRelicUsage["reverse_fate_used"].AsBool(),
+                "Unit projection must retain captured relic usage."
+            );
+            using GDictionary projectedSummonState =
+                lease.Value["summon_state"].AsGodotDictionary();
+            _test.True(
+                projectedSummonState["is_summoned"].AsBool(),
+                "Unit projection must retain captured summon identity."
+            );
+            _test.Eq(
+                projectedSummonState["source_unit_id"].AsString(),
+                "summoner",
+                "Unit projection must retain captured summon source."
+            );
+            _test.Eq(
+                projectedSummonState["expires_at_tu"].AsInt32(),
+                77,
+                "Unit projection must retain captured summon lifetime."
             );
             using GDictionary projectedCooldowns =
                 lease.Value["cooldowns"].AsGodotDictionary();
@@ -1163,7 +1215,7 @@ public partial class run_battle_ai_trace_projection_lease_regression : Lifecycle
         _test.Eq(
             string.Join(",", keys),
             expected,
-            $"{label} must preserve the fixed legacy key order."
+            $"{label} must preserve the expected key order."
         );
     }
 

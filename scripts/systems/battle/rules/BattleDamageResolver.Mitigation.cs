@@ -781,12 +781,12 @@ public partial class BattleDamageResolver
         {
             return false;
         }
-        BattleAiBlackboard aiBlackboard = sourceUnit.ai_blackboard;
-        if (aiBlackboard == null || aiBlackboard.low_luck_black_star_wedge_used)
+        BattleRelicUsageState relicUsage = sourceUnit.RelicUsage;
+        if (relicUsage.BlackStarWedgeUsed)
         {
             return false;
         }
-        aiBlackboard.low_luck_black_star_wedge_used = true;
+        relicUsage.BlackStarWedgeUsed = true;
         mitigation.ApplyGuardIgnore(LowLuckRelicRules.BlackStarWedgeGuardIgnoreFlat);
         mitigation.LowLuckBlackStarWedgeTriggered = true;
         return true;

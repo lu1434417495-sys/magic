@@ -675,6 +675,8 @@ internal sealed class BattleUnitFieldsSnapshot
     private StringName _aiBrainId = "";
     private StringName _aiStateId = "";
     private BattleAiBlackboardSnapshot _aiBlackboard = new();
+    private BattleRelicUsageState _relicUsage = new();
+    private BattleSummonState _summonState = new();
     private bool _geometryStateOwnerPresent = true;
     private Vector2I _coord = Vector2I.Zero;
     private BattleFacing _facing;
@@ -838,6 +840,8 @@ internal sealed class BattleUnitFieldsSnapshot
         snapshot._aiBlackboard = unit.ai_blackboard == null
             ? null
             : BattleAiBlackboardSnapshot.Capture(unit.ai_blackboard);
+        snapshot._relicUsage = unit.RelicUsage.Clone();
+        snapshot._summonState = unit.SummonState.Clone();
         BattleUnitGeometrySnapshot geometry =
             unit.CaptureGeometryForMutationSnapshotExact();
         snapshot._geometryStateOwnerPresent =
@@ -1132,6 +1136,8 @@ internal sealed class BattleUnitFieldsSnapshot
                 ? StableValue.Nil()
                 : StableValue.FromMap(_aiBlackboard.ToStableMap())
         );
+        result.Set("relic_usage", BattleAiMutationStableProjection.RelicUsage(_relicUsage));
+        result.Set("summon_state", BattleAiMutationStableProjection.SummonState(_summonState));
         result.Set("facing", StableValue.FromInteger((int)_facing));
         result.Set("coord", StableGeometryCoord());
         result.Set("body_size", StableValue.FromInteger(_bodySize));
@@ -1610,18 +1616,8 @@ internal sealed class BattleAiBlackboardSnapshot
     private bool _hasTurnDecisionCount;
     private bool _madnessAiControl;
     private bool _madnessTargetAnyTeam;
-    private bool _lowLuckReverseFateUsed;
-    private bool _lowLuckBlackStarWedgeUsed;
     private bool _meteorProtectedAlly;
     private bool _protectedAlly;
-    private bool _summoned;
-    private bool _temporaryUnit;
-    private StringName _summonSourceUnitId = "";
-    private StringName _summonSourceEquipmentInstanceId = "";
-    private StringName _summonBindingId = "";
-    private StringName _summonStateKey = "";
-    private StringName _summonCommandTargetUnitId = "";
-    private int _summonExpiresAtTu = -1;
 
     public static BattleAiBlackboardSnapshot Capture(BattleAiBlackboard blackboard)
     {
@@ -1645,19 +1641,8 @@ internal sealed class BattleAiBlackboardSnapshot
         snapshot._turnDecisionCount = blackboard.turn_decision_count;
         snapshot._madnessAiControl = blackboard.madness_ai_control;
         snapshot._madnessTargetAnyTeam = blackboard.madness_target_any_team;
-        snapshot._lowLuckReverseFateUsed = blackboard.low_luck_reverse_fate_used;
-        snapshot._lowLuckBlackStarWedgeUsed = blackboard.low_luck_black_star_wedge_used;
         snapshot._meteorProtectedAlly = blackboard.meteor_protected_ally;
         snapshot._protectedAlly = blackboard.protected_ally;
-        snapshot._summoned = blackboard.summoned;
-        snapshot._temporaryUnit = blackboard.temporary_unit;
-        snapshot._summonSourceUnitId = blackboard.summon_source_unit_id;
-        snapshot._summonSourceEquipmentInstanceId =
-            blackboard.summon_source_equipment_instance_id;
-        snapshot._summonBindingId = blackboard.summon_binding_id;
-        snapshot._summonStateKey = blackboard.summon_state_key;
-        snapshot._summonCommandTargetUnitId = blackboard.summon_command_target_unit_id;
-        snapshot._summonExpiresAtTu = blackboard.summon_expires_at_tu;
         return snapshot;
     }
 
@@ -1690,33 +1675,8 @@ internal sealed class BattleAiBlackboardSnapshot
         result.Set("turn_decision_count", StableValue.FromInteger(_turnDecisionCount));
         result.Set("madness_ai_control", StableValue.FromBool(_madnessAiControl));
         result.Set("madness_target_any_team", StableValue.FromBool(_madnessTargetAnyTeam));
-        result.Set(
-            "low_luck_reverse_fate_used",
-            StableValue.FromBool(_lowLuckReverseFateUsed)
-        );
-        result.Set(
-            "low_luck_black_star_wedge_used",
-            StableValue.FromBool(_lowLuckBlackStarWedgeUsed)
-        );
         result.Set("meteor_protected_ally", StableValue.FromBool(_meteorProtectedAlly));
         result.Set("protected_ally", StableValue.FromBool(_protectedAlly));
-        result.Set("summoned", StableValue.FromBool(_summoned));
-        result.Set("temporary_unit", StableValue.FromBool(_temporaryUnit));
-        result.Set(
-            "summon_source_unit_id",
-            BattleAiMutationStableProjection.StableNullableStringName(_summonSourceUnitId)
-        );
-        result.Set(
-            "summon_source_equipment_instance_id",
-            BattleAiMutationStableProjection.StableNullableStringName(_summonSourceEquipmentInstanceId)
-        );
-        result.Set("summon_binding_id", BattleAiMutationStableProjection.StableNullableStringName(_summonBindingId));
-        result.Set("summon_state_key", BattleAiMutationStableProjection.StableNullableStringName(_summonStateKey));
-        result.Set(
-            "summon_command_target_unit_id",
-            BattleAiMutationStableProjection.StableNullableStringName(_summonCommandTargetUnitId)
-        );
-        result.Set("summon_expires_at_tu", StableValue.FromInteger(_summonExpiresAtTu));
         return result;
     }
 }
