@@ -381,6 +381,9 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         BattleEquipmentRangedCommandState command = source?.EquipmentRangedCommandState;
         if (command?.PreviewOnly != true || !command.Qualified || preview?.allowed != true)
             return;
+        if (preview.TargetUnitIdsTyped.Count == 0
+            && preview.RandomChainImpactCandidateUnitIdsTyped.Count == 0)
+            return;
 
         BattleSkillDamagePreview current = preview.DamagePreviewTyped
             ?? new BattleSkillDamagePreview(false, 0, 0, Array.Empty<BattleDamageEffectRange>());

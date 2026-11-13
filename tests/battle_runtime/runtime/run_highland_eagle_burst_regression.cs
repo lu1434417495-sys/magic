@@ -47,10 +47,13 @@ public partial class run_highland_eagle_burst_regression : LifecycleTestSceneTre
         _test.Eq(option.BurstBonusDice.Terms.Single().DiceCount, 4, "published fixed supplement contains four dice");
         _test.Eq(option.BurstBonusDice.Terms.Single().DiceSides, 8, "published fixed supplement uses d8");
         var preview = boosted.Runtime.PreviewCommand(burst);
+        var ordinaryPreview = baseline.Runtime.PreviewCommand(ordinary);
+        _test.True(ordinaryPreview.allowed, "The same production shot remains legal without Burst.");
         _test.True(preview.allowed, $"Burst production preview allows {skill}: {string.Join(" | ", preview.LogLinesTyped)}");
         _test.Eq(boosted.Used, 0, "preview cannot spend a Burst use");
         _test.Eq(boosted.Reservations, 0, "preview cannot reserve a live Burst use");
         int hp = burstTarget.GetCurrentHp();
+        int ordinaryHp = baseTarget.GetCurrentHp();
         using (var ignored = baseline.Runtime.IssueCommand(ordinary)) { }
         using (var ignored = boosted.Runtime.IssueCommand(burst)) { }
         if (threeWeaponPools)
@@ -92,8 +95,13 @@ public partial class run_highland_eagle_burst_regression : LifecycleTestSceneTre
             "Phoenix bow fire-arrow dice are unchanged by Burst");
         _test.Eq(boosted.Used, 1, "weapon and fixed supplements share one committed use");
         _test.Eq(boosted.Reservations, 0, "completed Burst releases its reservation exactly once");
-        if (!critical) _test.Eq(preview.DamagePreviewTyped?.MaxDamage ?? -1, hp - burstTarget.GetCurrentHp(),
-            "canonical maximum preview equals controlled maximum production execution");
+        if (!critical)
+        {
+            _test.Eq(preview.DamagePreviewTyped?.MaxDamage ?? -1, hp - burstTarget.GetCurrentHp(),
+                $"{skill} tier={burst.windup_tier}: canonical maximum preview equals controlled maximum production execution");
+            _test.Eq(ordinaryPreview.DamagePreviewTyped?.MaxDamage ?? -1, ordinaryHp - baseTarget.GetCurrentHp(),
+                $"{skill} tier={ordinary.windup_tier}: ordinary maximum preview equals controlled maximum production execution without Burst");
+        }
         int used = boosted.Used;
         boosted.Runtime._equipmentRangedRuntimeService.CompleteCommand(boosted.Source);
         boosted.Runtime._equipmentRangedRuntimeService.CompleteCommand(boosted.Source);
@@ -101,6 +109,7 @@ public partial class run_highland_eagle_burst_regression : LifecycleTestSceneTre
         boosted.Advance(5);
         _test.Eq(boosted.Used, used, "later timeline completion cannot charge a completed Burst again");
         BattleRuntimeModule.DisposeBattlePreview(preview);
+        BattleRuntimeModule.DisposeBattlePreview(ordinaryPreview);
     }
 
     private void TestTwoUsesAndPreviewIsolation()
@@ -247,14 +256,16 @@ public partial class run_highland_eagle_burst_regression : LifecycleTestSceneTre
         var forgedPreview = fixture.Runtime.PreviewCommand(forged);
         _test.False(forgedPreview.allowed, "forged no-W Burst fails canonical preview");
         int hp = target.GetCurrentHp();
-        using (var batch = fixture.Runtime.IssueCommand(forged)) { }
+        using (var forgedBatch = fixture.Runtime.IssueCommand(forged)) { }
         _test.Eq(target.GetCurrentHp(), hp, "forged no-W Burst is rejected before original damage");
         _test.Eq(fixture.Used, 0, "rejected no-W selection spends no use");
         fixture.NextAction("archer_far_horizon");
-        using (var batch = fixture.Runtime.IssueCommand(fixture.Command("archer_far_horizon", target, burst: false))) { }
+        using var batch = fixture.Runtime.IssueCommand(fixture.Command("archer_far_horizon", target, burst: false));
         _test.True(fixture.Resolver.Events.Any(e => e.Damage.IsEquipmentFollowup && e.Damage.BonusDamageDice.Sides == 8
             && e.Damage.DamageSourceGroup != "equipment_weapon_burst"),
-            "ordinary fixed arrow still receives its independent action opening package");
+            "ordinary fixed arrow still receives its independent action opening package; "
+                + $"logs={string.Join(" | ", batch.LogLinesTyped)}; "
+                + $"events={string.Join(" | ", fixture.Resolver.Events.Select(e => $"{e.TargetId}:followup={e.Damage.IsEquipmentFollowup},dice={e.Damage.BonusDamageDice.Count}d{e.Damage.BonusDamageDice.Sides}"))}");
         _test.Eq(fixture.Used, 0, "ordinary fixed arrow cannot spend a Burst use");
         BattleRuntimeModule.DisposeBattlePreview(forgedPreview);
     }

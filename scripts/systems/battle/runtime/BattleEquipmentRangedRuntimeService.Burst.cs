@@ -126,6 +126,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService
 
         command.BurstCommitted = true;
         return new(modifier.BurstWeaponDiceCopies, modifier.BurstBonusDice,
-            modifier.BurstDamageTag, selected.StableStateKey.ToString());
+            modifier.BurstDamageTag, BattleEquipmentAbilityRuntimeService.ChargeSourceKey(
+                selected.EffectiveInstanceKey, selected.BindingId));
     }
 }

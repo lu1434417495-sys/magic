@@ -43,6 +43,10 @@ public partial class run_highland_eagle_mark_regression : LifecycleTestSceneTree
         _test.False(f.Entry().IsSelectable, "The first mark spends its wearer/set battle allowance.");
         _test.False(BattleEquipmentHuntRules.CanDesignate(f.State, f.Grid, f.Source, f.NextPrey, f.Profile),
             "A live mark cannot be replaced by a fresh designation.");
+        _test.False(BattleEquipmentHuntRules.TryDesignate(f.State, f.Grid, f.Source, f.NextPrey, Fixture.MarkSkill, out _),
+            "The canonical designation writer also rejects replacement before the prey dies.");
+        _test.Eq(BattleEquipmentHuntRules.GetActiveMark(f.State, f.Source, Fixture.Group)?.TargetUnitId ?? new StringName(""),
+            f.Prey.unit_id, "A rejected live-mark replacement preserves the original prey.");
         f.State.RemoveEquipmentTargetMark(mark.SourceUnitId, mark.SourceEquipmentInstanceId, mark.BindingId, mark.StateKey);
         f.Runtime.ReconcileEquipmentTemporalState();
         _test.False(f.Entry().IsSelectable, "Ordinary mark removal cannot refund the first designation.");
@@ -152,7 +156,11 @@ public partial class run_highland_eagle_mark_regression : LifecycleTestSceneTree
         f.Begin();
         _test.False(f.Runtime.PreviewCommand(f.Command(f.Ally)).allowed, "A friendly first target is rejected before usage.");
         _test.True(f.Entry().IsSelectable, "Invalid first target preserves the initial use.");
-        f.State.GetCell(new(3, 2)).SetPassable(false);
+        f.BlockPersonalObservation(true);
+        _test.False(BattleObservationRules.CanPersonallyObserve(f.State, f.Grid, f.Source, f.Prey),
+            "The raised intermediate cell really blocks the wearer's personal observation path.");
+        _test.True(BattleObservationRules.CanPersonallyObserve(f.State, f.Grid, f.Ally, f.Prey),
+            "The teammate still personally observes the prey without crossing that blocker.");
         _test.True(BattleObservationRules.CanTarget(f.State, f.Grid, f.Source, f.Prey),
             "The ordinary faction surface can know the prey from another observer.");
         _test.False(BattleEquipmentHuntRules.CanDesignate(f.State, f.Grid, f.Source, f.Prey, f.Profile),
@@ -162,7 +170,7 @@ public partial class run_highland_eagle_mark_regression : LifecycleTestSceneTree
         using (f.Runtime.IssueCommand(f.Command(f.Prey))) { }
         _test.True(f.Entry().IsSelectable && BattleEquipmentHuntRules.GetActiveMark(f.State, f.Source, Fixture.Group) == null,
             "A blocked production command spends no first use and installs no mark.");
-        f.State.GetCell(new(3, 2)).SetPassable(true);
+        f.BlockPersonalObservation(false);
         var barrier = new BattleBarrierInstanceState { BarrierInstanceId = "eagle_test_barrier", ProfileId = "test",
             AnchorCoord = f.Prey.GetAnchorCoord(), RadiusCells = 0, RemainingTu = 120, CatchAllProjectedEffects = true };
         barrier.SetLayers(new[] { new BattleBarrierLayerState { LayerId = "opaque" } });
@@ -192,7 +200,7 @@ public partial class run_highland_eagle_mark_regression : LifecycleTestSceneTree
         {
             using var f = new Fixture();
             f.Begin(); f.Mark();
-            if (cause == "blocked_observer") f.State.GetCell(new(3, 2)).SetPassable(false);
+            if (cause == "blocked_observer") f.BlockPersonalObservation(true);
             if (cause == "invisible")
                 new BattleConcealmentService(f.State, f.Grid, () => 20).GrantInvisibility(f.Prey, "unseen_death", 120);
             f.State.timeline.current_tu = cause == "expired" ? 300 : 40;
@@ -283,6 +291,7 @@ public partial class run_highland_eagle_mark_regression : LifecycleTestSceneTree
             Runtime.SetupStateForTests(State);
         }
         internal void Prime() { Source.SetCurrentAp(3); Source.ResetPerTurnCharges(); State.PhaseKind = BattlePhaseKind.UnitActing; State.active_unit_id = Source.unit_id; }
+        internal void BlockPersonalObservation(bool blocked) => Grid.SetHeightOffset(State, new(3, 2), blocked ? 2 : 0);
         internal void Begin() { Prime(); Runtime.OnEquipmentActivationStarted(Source); Runtime.OnEquipmentActivationAccepted(Source); }
         internal BattleAvailableSkillEntry Entry() => new BattleSkillAvailabilityService(_snapshot.Skills, _snapshot.EquipmentAbilityBindings, _snapshot.Items)
             .BuildView(new BattleSkillAvailabilityQuery { User = Source, IncludeKnownSkills = false, IncludeEquipmentSkills = true,

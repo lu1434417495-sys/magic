@@ -26,6 +26,7 @@ public partial class run_highland_eagle_mark_schema_regression : LifecycleTestSc
                     ["skill.hunt"] = TestSkillDefinitionProjection.BuildSkill("skill.hunt", combatProfile:
                         TestSkillDefinitionProjection.BuildCombatProfile("skill.hunt")),
                 },
+                KnownStatusIds = new HashSet<StringName>(),
             };
             foreach (var entry in new[] { ("next_normal_action", 0, true), ("next_normal_action", 60, false),
                 ("preserve_mark_expiry", 60, true), ("preserve_mark_expiry", 0, false), ("unknown", 60, false) })
@@ -43,7 +44,7 @@ public partial class run_highland_eagle_mark_schema_regression : LifecycleTestSc
                 _test.True(roundTrip.require_personal_observation, "JSON graph mapper retains personal-observation policy.");
                 var pack = new EquipmentAbilityContentPackImportModel
                 {
-                    pack_id = "test.hunt", bindings = new[] { new EquipmentAbilityBindingImportModel
+                    schema_version = 1, pack_id = "test.hunt", bindings = new[] { new EquipmentAbilityBindingImportModel
                     {
                         binding_id = "binding.hunt", trait_id = "trait.hunt", override_mode = "add",
                         allowed_source_kinds = new[] { "gear_set_threshold" }, hunt_profiles = new[] { profile },

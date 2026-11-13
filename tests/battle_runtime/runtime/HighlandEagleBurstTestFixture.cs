@@ -33,10 +33,10 @@ internal sealed class HighlandEagleBurstTestFixture : IDisposable
 
     internal void SetHighGround(bool high)
     {
-        // A two-step slope keeps the current formal LOS path usable.
-        State.GetCell(new(1, 3)).current_height = high ? 2 : 0;
-        State.GetCell(new(2, 3)).current_height = high ? 1 : 0;
-        State.GetCell(new(3, 3)).current_height = 0;
+        // Two layers above the flat fixture's base height, with a usable LOS slope.
+        Runtime.GetGridService().SetHeightOffset(State, new(1, 3), high ? 2 : 0);
+        Runtime.GetGridService().SetHeightOffset(State, new(2, 3), high ? 1 : 0);
+        Runtime.GetGridService().SetHeightOffset(State, new(3, 3), 0);
     }
 
     internal void Learn(StringName id, int level = 1) => _inner.Learn(id, level);

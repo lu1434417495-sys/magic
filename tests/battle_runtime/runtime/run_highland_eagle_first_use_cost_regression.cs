@@ -74,6 +74,25 @@ public partial class run_highland_eagle_first_use_cost_regression : LifecycleTes
                 "Transferring the same spent instance cannot renew its first-use discount.");
             enemy.ReplaceEquipmentAbilityProjectionTyped(Array.Empty<BattleEquipmentAbilitySourceState>(), null);
             actor.SetCooldownTyped(skillId, 0); actor.SetCurrentAp(2); actor.SetCurrentStamina(100);
+            int instanceCooldown = EquipmentAbilityUsageRuntime.GetPerBattleCooldownRemainingTu(actor, Entry(), state);
+            _test.Eq(instanceCooldown, 40, "The committed instance retains the published forty-TU cooldown.");
+            _test.False(Entry().IsSelectable, "Clearing the unit cooldown cannot bypass the instance cooldown.");
+            state.timeline.current_tu += instanceCooldown;
+            _test.Eq(EquipmentAbilityUsageRuntime.GetPerBattleCooldownRemainingTu(actor, Entry(), state), 0,
+                "The instance cooldown expires at its formal timeline deadline.");
+            _test.Eq(Entry().DisabledReason, EquipmentAbilityUsageRuntime.PerActionTurnUseExhaustedReason,
+                "Passing the cooldown deadline does not renew the same activation's granted action.");
+            runtime.OnEquipmentActivationEnded(actor);
+            actor.ResetPerTurnCharges();
+            actor.ResetTurnStateForTurnStartTyped();
+            state.PhaseKind = BattlePhaseKind.UnitActing; state.active_unit_id = actor.unit_id;
+            runtime.OnEquipmentActivationStarted(actor);
+            runtime.OnEquipmentActivationAccepted(actor);
+            var secondEntry = Entry();
+            _test.True(secondEntry.IsSelectable, "The second use becomes selectable in a new activation after the cooldown deadline. "
+                + $"disabled={secondEntry.DisabledReason}; tu={state.timeline.current_tu}; "
+                + $"instance_cooldown={EquipmentAbilityUsageRuntime.GetPerBattleCooldownRemainingTu(actor, secondEntry, state)}; "
+                + $"unit_cooldown={actor.GetCooldownTyped(skillId)}; uses={Used()}");
             _test.Eq(Cost(), 1, "The second quote uses the normal one AP cost.");
             using (runtime.IssueCommand(Command(new(6, 2)))) { }
             _test.Eq(actor.GetAnchorCoord(), new Vector2I(6, 2), "The second command also moves the wearer.");

@@ -55,7 +55,7 @@ public partial class run_highland_eagle_opening_regression : LifecycleTestSceneT
                     foreach (bool marked in new[] { false, true })
                     {
                         Attach(source, "ring", row.Item1, "mark");
-                        state.GetCell(source.GetAnchorCoord()).current_height = high ? 2 : 0;
+                        runtime.GetGridService().SetHeightOffset(state, source.GetAnchorCoord(), high ? 2 : 0);
                         source.EquipmentDefenseState.ActivationEnded(); source.EquipmentDefenseState.ActivationAccepted();
                         var packets = service.ConsumeNormalWeaponHitBonuses(source, marked ? target : other,
                             state, false, BattleAttackDeliveryKind.RangedWeapon);
@@ -66,7 +66,7 @@ public partial class run_highland_eagle_opening_regression : LifecycleTestSceneT
                     }
             }
             Attach(source, "ring", "ten", "mark");
-            state.GetCell(source.GetAnchorCoord()).current_height = 2;
+            runtime.GetGridService().SetHeightOffset(state, source.GetAnchorCoord(), 2);
             Next();
             _test.Eq(service.ConsumeNormalWeaponHitBonuses(source, other, state, false,
                 BattleAttackDeliveryKind.RangedWeapon).Single().DiceCount, 6, "unmarked high hit claims six dice");
@@ -116,16 +116,16 @@ public partial class run_highland_eagle_opening_regression : LifecycleTestSceneT
                 var check = new BattleAttackCheckPolicyContext { battle_state = state, attacker = source, target = target,
                     attack_action = new BattleAttackActionContext(new(5), 5, BattleEffectOrigin.PlayerCommand(), BattleAttackDeliveryKind.RangedWeapon),
                     delivery_kind = BattleAttackDeliveryKind.RangedWeapon };
-                state.GetCell(source.GetAnchorCoord()).current_height = 1;
+                grid.SetHeightOffset(state, source.GetAnchorCoord(), 1);
                 _test.Eq(policy.BuildModifierBundle(check).TotalBonus, 0, "height difference one grants no attack bonus");
-                state.GetCell(source.GetAnchorCoord()).current_height = 2;
+                grid.SetHeightOffset(state, source.GetAnchorCoord(), 2);
                 _test.Eq(policy.BuildModifierBundle(check).TotalBonus, 3, "height difference two takes highest attack candidate once");
                 var previewCheck = BattleAttackCheckPolicyService.AsPrimaryCommandPreview(new BattleAttackCheckPolicyContext
                 { battle_state = state, attacker = source, target = target, delivery_kind = BattleAttackDeliveryKind.RangedWeapon });
                 _test.Eq(policy.BuildModifierBundle(previewCheck).TotalBonus, 3, "canonical attack preview shares high-ground query");
                 policy.Dispose();
             }
-            TestHeight(state, source, target);
+            TestHeight(runtime.GetGridService(), state, source, target);
 
             void Next() { source.EquipmentDefenseState.ActivationEnded(); source.EquipmentDefenseState.ActivationAccepted(); }
             DamageResolutionContext Context(bool success, long id) => DamageResolutionContext.Create(false, success, success,
@@ -137,20 +137,22 @@ public partial class run_highland_eagle_opening_regression : LifecycleTestSceneT
         RequestTestExit(_test.Finish("Highland eagle opening regression"));
     }
 
-    private void TestHeight(BattleState state, BattleUnitState source, BattleUnitState target)
+    private void TestHeight(BattleGridService grid, BattleState state, BattleUnitState source, BattleUnitState target)
     {
         source.RestoreBodyShapeProjection("large", 2, new(2, 1), new[] { new Vector2I(1, 1), new Vector2I(2, 1) });
         target.RestoreBodyShapeProjection("large", 2, new(2, 1), new[] { new Vector2I(4, 1), new Vector2I(5, 1) });
-        state.GetCell(new(1, 1)).current_height = 4; state.GetCell(new(2, 1)).current_height = 2;
-        state.GetCell(new(4, 1)).current_height = 0; state.GetCell(new(5, 1)).current_height = 1;
+        Height(new(1, 1), 4); Height(new(2, 1), 2);
+        Height(new(4, 1), 0); Height(new(5, 1), 1);
         _test.False(BattleEquipmentHeightRules.HasMinimumHeightAdvantage(state, source, target, 2), "best cell pair cannot override conservative difference one");
-        state.GetCell(new(2, 1)).current_height = 3;
+        Height(new(2, 1), 3);
         _test.True(BattleEquipmentHeightRules.HasMinimumHeightAdvantage(state, source, target, 2), "full footprints with minimum difference two qualify");
-        state.GetCell(new(2, 1)).current_height = 2;
+        Height(new(2, 1), 2);
         _test.False(BattleEquipmentHeightRules.HasMinimumHeightAdvantage(state, source, target, 2), "dynamic terrain change immediately removes high ground");
         _test.True(BattleEquipmentHeightRules.HasMinimumHeightAdvantage(state, target, source, 0), "zero requirement is unconditional even when lower");
         source.SetAnchorCoord(new(-1, 1));
         _test.False(BattleEquipmentHeightRules.HasMinimumHeightAdvantage(state, source, target, 2), "missing footprint cell fails closed");
+
+        void Height(Vector2I coord, int height) => grid.SetHeightOffset(state, coord, height - state.GetCell(coord).base_height);
     }
 
     private static EquipmentAbilityBindingDefinition Binding(string id, EquipmentNormalWeaponHitBonusDefinition bonus) =>

@@ -6,7 +6,10 @@ using Godot;
 internal sealed partial class BattleEquipmentAbilityRuntimeService
 {
     internal static string ChargeSourceKey(ActiveEquipmentAbilityBinding active) =>
-        $"{active.Source.EffectiveInstanceKey}::{active.Binding.BindingId}";
+        ChargeSourceKey(active.Source.EffectiveInstanceKey, active.Binding.BindingId);
+
+    internal static string ChargeSourceKey(StringName effectiveInstanceKey, StringName bindingId) =>
+        $"{effectiveInstanceKey}::{bindingId}";
 
     internal void InitializeCharges(BattleUnitState unit)
     {
