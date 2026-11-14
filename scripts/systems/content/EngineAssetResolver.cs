@@ -62,9 +62,11 @@ internal sealed class EngineAssetResolver : IDisposable
             return _catalogRoot;
         }
 
+        // Keep this catalog and its inline entries independent while sharing
+        // external assets, including the base texture of each atlas frame.
         EngineAssetCatalogDef loaded = ResourceLoader.Load<EngineAssetCatalogDef>(
             canonicalPath,
-            cacheMode: ResourceLoader.CacheMode.IgnoreDeep
+            cacheMode: ResourceLoader.CacheMode.Ignore
         );
         if (loaded == null)
         {

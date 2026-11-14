@@ -32,6 +32,7 @@ public partial class run_engine_asset_catalog_regression : LifecycleTestSceneTre
             AssertMissingTargetRejected();
             AssertSnapshotBuildFailureKeepsCatalogWhole();
             AssertTypedLookupOptionalAndLifecycle();
+            AssertCatalogDependencySharing();
         }
         catch (Exception exception)
         {
@@ -323,6 +324,62 @@ public partial class run_engine_asset_catalog_regression : LifecycleTestSceneTre
             auditBaseline,
             "resolver shutdown restores the process-root baseline"
         );
+    }
+
+    private void AssertCatalogDependencySharing()
+    {
+        LifecycleAuditSnapshot baseline = LifecycleAuditRegistry.Shared.CaptureSnapshot();
+        var first = new EngineAssetResolver();
+        var second = new EngineAssetResolver();
+        var other = new EngineAssetResolver();
+        try
+        {
+            string path = FixtureRoot + "shared_atlas_catalog_a.tres";
+            EngineAssetCatalogDef firstRoot = first.LoadAndPublishCatalogBorrowed(path);
+            AtlasTexture left = first.ResolveContentAssetBorrowed<AtlasTexture>("test.atlas.left");
+            AtlasTexture right = first.ResolveContentAssetBorrowed<AtlasTexture>("test.atlas.right");
+            _test.True(left.GetInstanceId() != right.GetInstanceId(), "distinct atlas frames remain distinct resources");
+            _test.Eq(left.Region, new Rect2(0, 0, 4, 8), "left atlas frame retains its region");
+            _test.Eq(right.Region, new Rect2(4, 0, 4, 8), "right atlas frame retains its region");
+            _test.True(left.Atlas.GetInstanceId() == right.Atlas.GetInstanceId(),
+                "distinct external atlas frames share their external base texture");
+
+            // The audit tracks one root per catalog path; release the first owner while
+            // retaining its borrowed root before loading the same path again.
+            first.Dispose();
+            EngineAssetCatalogDef secondRoot = second.LoadAndPublishCatalogBorrowed(path);
+            _test.True(firstRoot.GetInstanceId() != secondRoot.GetInstanceId(),
+                "separate catalog loads retain independent roots");
+            _test.True(firstRoot.texture_assets[0].GetInstanceId() != secondRoot.texture_assets[0].GetInstanceId(),
+                "separate catalog loads retain independent inline entries");
+            firstRoot.texture_assets.RemoveAt(0);
+            _test.Eq(secondRoot.texture_assets.Count, 2, "catalog entry arrays are independent");
+
+            EngineAssetCatalogDef otherRoot = other.LoadAndPublishCatalogBorrowed(
+                FixtureRoot + "shared_atlas_catalog_b.tres"
+            );
+            AtlasTexture secondFrame = second.ResolveContentAssetBorrowed<AtlasTexture>("test.atlas.left");
+            AtlasTexture otherFrame = other.ResolveContentAssetBorrowed<AtlasTexture>("test.atlas.left");
+            _test.True(secondFrame.Atlas.GetInstanceId() == otherFrame.Atlas.GetInstanceId(),
+                "different catalog owners share the external base texture");
+            second.Dispose();
+            AtlasTexture surviving = other.ResolveContentAssetBorrowed<AtlasTexture>("test.atlas.left");
+            _test.Eq(surviving.Region, new Rect2(0, 0, 4, 8), "remaining owner resolves its frame after peer disposal");
+            _test.Eq(surviving.Atlas.GetSize(), new Vector2(8, 8), "shared base remains readable after peer disposal");
+            _test.True(otherRoot.texture_assets.Count == 2, "remaining catalog stays readable after peer disposal");
+        }
+        finally
+        {
+            first.Dispose();
+            second.Dispose();
+            other.Dispose();
+        }
+
+        LifecycleAuditSnapshot after = LifecycleAuditRegistry.Shared.CaptureSnapshot();
+        _test.Eq(after.EngineAssetRootCount, baseline.EngineAssetRootCount,
+            "shared atlas catalog cleanup restores engine root baseline");
+        _test.Eq(after.ViolationCount, baseline.ViolationCount,
+            "shared atlas catalog cleanup adds no lifecycle violations");
     }
 
     private static bool Throws<TException>(Action action)

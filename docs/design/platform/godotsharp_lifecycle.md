@@ -274,7 +274,8 @@ content registry 直接发现 strict JSON、投影 plain ImportModel/Definition�
 `ProcessContentHost` 的规则：
 
 - `EngineAssetCatalogBootstrap` 是唯一允许的 catalog path load；resolver 以
-  `ResourceLoader.CacheMode.IgnoreDeep` 加载 catalog，发布 `asset_id -> borrowed typed Resource` 正向索引；
+  `ResourceLoader.CacheMode.Ignore` 独立加载 catalog 根及内嵌 entry，外部资产依赖递归复用引擎缓存，
+  使各 AtlasTexture 帧共享同一底图；发布 `asset_id -> borrowed typed Resource` 正向索引；
 - 不提供 content path load、basename fallback、authored-path reverse lookup 或动态 catalog 注册；
 - engine-asset catalog 发布后、content snapshot 提交前，`ContentIconAssetCatalogValidator` 与
   `EnemySpriteAssetCatalogValidator` 在同一 publication project 中验证非空 asset ID；失败不得设置
