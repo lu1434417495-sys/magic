@@ -26,6 +26,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                         DamageResolutionContext.Empty().WithBattleState(state)
                             .WithDamageOriginKind(BattleDamageOriginKind.EquipmentDirectReaction)
                             .WithDamageApplicationHookContext(batch, BattleEffectOrigin.EquipmentDirectReaction()));
+                    _runtime?.MarkAppliedStatusesForTurnTiming(target, result.StatusEffectIds);
                     batch?.AddChangedUnitId(target.unit_id);
                     _runtime?.AppendDamageResultLogLines(batch, "装备伏击", target.display_name, result);
                 }

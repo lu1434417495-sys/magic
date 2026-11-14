@@ -16,6 +16,9 @@ public partial class run_battle_status_source_contribution_regression
             TestSameSourceCapsAndDifferentSourcesStackIndependently();
             TestSourceDurationsAdvanceIndependently();
             TestRuntimeTicksSourcesIndependentlyAfterSourceDeath();
+            TestApplicationAnchorsAndRefreshPreserveIndependentTicks();
+            TestAggregateApplicationAndRefreshPreserveTick();
+            TestApplicationCallbackPreservesOtherPeriodicClocks();
             TestSnapshotRoundTripPreservesDetachedContributions();
             TestAggregateEraseRemovesEveryContribution();
         }
@@ -299,6 +302,119 @@ public partial class run_battle_status_source_contribution_regression
             target.GetStatusEffect("burning") == null,
             "驱散/删除聚合燃烧时必须一次移除全部来源贡献。"
         );
+    }
+
+    private void TestApplicationAnchorsAndRefreshPreserveIndependentTicks()
+    {
+        using BattleRuntimeModule runtime = new();
+        runtime.setup();
+        BattleState state = BuildFlatState(new Vector2I(5, 3));
+        BattleUnitState target = BuildUnit("anchored_burning_target", "enemy", new Vector2I(3, 1));
+        BattleUnitState casterA = BuildUnit("caster_a", "player", new Vector2I(0, 1));
+        BattleUnitState casterB = BuildUnit("caster_b", "player", new Vector2I(1, 1));
+        AddUnit(runtime, state, casterA);
+        AddUnit(runtime, state, casterB);
+        AddUnit(runtime, state, target);
+        runtime.SetupStateForTests(state);
+        AdvanceTimelineTu(runtime, state, 30);
+        CombatEffectDefinition effect = TestSkillDefinitionProjection.BuildEffect("status", statusId: "burning",
+            power: 1, durationTu: 180, tickIntervalTu: 60, damageTag: "fire");
+        BattleStatusSourceIdentity sourceA = BattleStatusSourceIdentity.Skill("caster_a", "skill_a");
+        BattleStatusSourceIdentity sourceB = BattleStatusSourceIdentity.EquipmentAbility("caster_b", "binding_b");
+        target.SetStatusEffect(BattleStatusSemanticTable.MergeStatus(effect, "caster_a", sourceIdentity: sourceA));
+        runtime.MarkAppliedStatusesForTurnTiming(target, new StringName[] { "burning" });
+        _test.Eq(target.GetStatusEffect("burning").GetSourceContributionTyped(sourceA).NextTickAtTu, 90,
+            "new source applied at TU30 waits a complete 60TU interval");
+
+        AdvanceTimelineTu(runtime, state, 15);
+        BattleStatusEffectState refreshed = BattleStatusSemanticTable.MergeStatus(effect, "caster_a",
+            target.GetStatusEffect("burning"), sourceIdentity: sourceA);
+        target.SetStatusEffect(refreshed);
+        var equipmentResolver = new BattleEquipmentStatusActionResolver();
+        equipmentResolver.Setup(runtime, null, null, null);
+        var binding = new EquipmentAbilityBindingDefinition { BindingId = "binding_b" };
+        var payload = new ApplyStatusActionPayloadDefinition
+        {
+            StatusId = "burning", StackDelta = 1, DurationTu = 180,
+            TickIntervalTu = 60, DamageTag = "fire",
+        };
+        equipmentResolver.ResolveApplyStatusAction(null, binding,
+            new EquipmentAbilityActionDefinition { ActionId = "apply_burning", Kind = EquipmentAbilityActionKind.ApplyStatus,
+                PayloadDefinition = payload }, payload, casterB, target, BattleSaveContext.Empty, null, state);
+        equipmentResolver.DisposeRuntime();
+        runtime.MarkAppliedStatusesForTurnTiming(target, new StringName[] { "burning", "burning" });
+        BattleStatusEffectState anchored = target.GetStatusEffect("burning");
+        _test.Eq(anchored.GetSourceContributionTyped(sourceA).NextTickAtTu, 90,
+            "refresh preserves the first source's already scheduled tick");
+        _test.Eq(anchored.GetSourceContributionTyped(sourceB).NextTickAtTu, 105,
+            "a second equipment source applied at TU45 receives its independent TU105 tick");
+        BattleStatusEffectState clone = anchored.DuplicateState();
+        using GodotProjectionLease<GDictionary> lease = anchored.ToDictionaryLease();
+        BattleStatusEffectState restored = BattleStatusEffectState.FromDictionary(lease.Value);
+        _test.Eq(clone.GetSourceContributionTyped(sourceA).NextTickAtTu, 90, "detached clone preserves anchored source A");
+        _test.Eq(restored?.GetSourceContributionTyped(sourceB)?.NextTickAtTu ?? -1, 105,
+            "strict snapshot round trip preserves the independent source B clock");
+        clone.GetSourceContributionTyped(sourceA).NextTickAtTu = 999;
+        _test.Eq(anchored.GetSourceContributionTyped(sourceA).NextTickAtTu, 90, "clone mutation cannot move authoritative clocks");
+
+        AdvanceTimelineTu(runtime, state, 15);
+        _test.Eq(target.GetCurrentHp(), 50, "neither source ticks on the unrelated absolute TU60 boundary");
+        AdvanceTimelineTu(runtime, state, 30);
+        _test.Eq(target.GetCurrentHp(), 48, "only refreshed two-stack source A ticks at TU90");
+        AdvanceTimelineTu(runtime, state, 15);
+        _test.Eq(target.GetCurrentHp(), 47, "source B independently ticks at TU105");
+    }
+
+    private void TestAggregateApplicationAndRefreshPreserveTick()
+    {
+        using BattleRuntimeModule runtime = new();
+        runtime.setup();
+        BattleState state = BuildFlatState(new Vector2I(5, 3));
+        BattleUnitState target = BuildUnit("anchored_aggregate_target", "enemy", new Vector2I(3, 1));
+        AddUnit(runtime, state, target);
+        runtime.SetupStateForTests(state);
+        state.timeline.current_tu = 30;
+        CombatEffectDefinition effect = TestSkillDefinitionProjection.BuildEffect("status",
+            statusId: "test_periodic_damage", durationTu: 180, tickIntervalTu: 60,
+            diceCount: 1, diceSides: 1, damageTag: "poison");
+        target.SetStatusEffect(BattleStatusSemanticTable.MergeStatus(effect, "caster_a"));
+        runtime.MarkAppliedStatusesForTurnTiming(target, new StringName[] { effect.StatusId });
+        _test.Eq(target.GetStatusEffect(effect.StatusId).next_tick_at_tu, 90,
+            "typed aggregate periodic damage also waits from application time");
+        state.timeline.current_tu = 45;
+        target.SetStatusEffect(BattleStatusSemanticTable.MergeStatus(effect, "caster_a", target.GetStatusEffect(effect.StatusId)));
+        runtime.MarkAppliedStatusesForTurnTiming(target, new StringName[] { effect.StatusId });
+        _test.Eq(target.GetStatusEffect(effect.StatusId).next_tick_at_tu, 90,
+            "aggregate refresh preserves an already scheduled future tick");
+        state.timeline.current_tu = 90;
+        runtime.MarkAppliedStatusesForTurnTiming(target, new StringName[] { effect.StatusId });
+        _test.Eq(target.GetStatusEffect(effect.StatusId).next_tick_at_tu, 90,
+            "an application callback cannot postpone an already due positive tick");
+    }
+
+    private void TestApplicationCallbackPreservesOtherPeriodicClocks()
+    {
+        using BattleRuntimeModule runtime = new();
+        runtime.setup();
+        BattleState state = BuildFlatState(new Vector2I(5, 3));
+        BattleUnitState target = BuildUnit("other_periodic_clocks", "enemy", new Vector2I(3, 1));
+        AddUnit(runtime, state, target);
+        runtime.SetupStateForTests(state);
+        state.timeline.current_tu = 30;
+        BattlePeriodicHealingRules.Apply(target, "test_regeneration", "caster_a",
+            BattleHealingOriginKind.RegenerationTick, 1, 10, -1, 60);
+        target.SetStatusEffect(new BattleStatusEffectState
+        {
+            status_id = "test_maintained", stacks = 1, duration = -1,
+            upkeep_resource = "mp", upkeep_base_cost = 1, upkeep_interval_tu = 60,
+            tick_interval_tu = 60, next_tick_at_tu = 80,
+        });
+        runtime.MarkAppliedStatusesForTurnTiming(target,
+            new StringName[] { "test_regeneration", "test_maintained" });
+        _test.Eq(target.GetStatusEffect("test_regeneration").next_tick_at_tu, 70,
+            "application callback preserves the periodic-healing owner's established clock");
+        _test.Eq(target.GetStatusEffect("test_maintained").next_tick_at_tu, 80,
+            "application callback preserves an established upkeep payment clock");
     }
 
     private static CombatEffectDefinition BuildBurningEffect(int power, int durationTu) =>

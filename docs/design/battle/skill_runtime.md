@@ -91,6 +91,7 @@ skill JSON -> SkillContentJsonAuthoringDomain -> SkillJsonImportParser -> SkillI
 - Unit target validation 会在付费前应用 effect 级 `exclude_source`；若对自身所有可作用效果都排除 source，则该目标非法。死者默认不可选，只有显式 `heal_fatal` 效果才提供复活目标语义；普通 `heal` 不再被推断成可复活。
 - `CombatDamageSegmentDef.double_dice_on_critical` 默认 false；只有显式开启且段本身具有合法骰池时，extra damage segment 才在 critical 时追加同组骰，flat bonus 不重复。该开关不让额外段继承武器骰、装备附伤或其他主段暴击规则。
 - AI 技能分类逐个读取 effect 经 `BattleTargetTeamRules.ResolveEffectTargetFilter(...)` 解析后的正式目标阵营，再聚合 hostile/support affordance；同一技能同时含敌对伤害与友方治疗时保留 `mixed`，不得由第一个效果或 profile 级 `any` 提前决定整项技能意图。装备授予技能沿同一 action-plan、动态 `IsSelectable`、canonical preview 和 mutation guard 进入 AI，不建立具体装备或技能 id 分支。
+- 周期状态在语义合并时保留尚未锚定的 `next_tick_at_tu=0`，由正式应用时序入口按施加时刻加间隔初始化；不能把相对间隔预写为战场绝对 TU。刷新保留已经排定的正值时钟，多来源仅初始化新来源的时钟，装备 `apply_status` 与单体、地面技能共用此合同。克隆和诊断快照保留各自的绝对下次结算时间，已建立的恢复/维持时钟不因刷新重置。
 - `madness` 的状态语义只把有效认知上限压到 `instinctive`，不会把单位变成 `mindless`，也不会由认知规则自行随机选目标或接管 AI。需要随机攻击、敌我混淆等行为时仍由疯狂机制自己的规则拥有。
 - `taunted` 只在被影响单位的有效认知达到 `sapient` 时提供攻击劣势和 AI 强制目标。认知临时降低时，既有状态及剩余时长继续按 timeline 保存和递减但语义暂停；认知在到期前恢复后自动重新生效。挑衅 AI 不再领取通用状态/控制数量分，而按目标下一行动窗口内攻击其他友军时，命中概率从 `p` 降为 `p²` 所减少的预期伤害估值；候选攻击先投影届时冷却、AP、体力与状态，再经 `IBattleAiScoreContext` 携带的 canonical cast-block callback 检查。已处于攻击劣势、`direct_effect`、规则层 force-hit-no-crit、届时仍不可施放或没有其他友军可保护时不产生增量收益。
 - 带 `upkeep_*` typed 字段的持续状态由 `BattleRuntimeSkillTurnResolver` 按 `next_tick_at_tu` 扣除战斗资源，并用 `upkeep_elapsed_tu` 保存已维持时长；费用升档按下一次结算时点计算。资源不足或 `break_on_hard_control` 命中硬控集合时，resolver 原子移除持续状态、施加 typed 攻击检定惩罚状态，并从终止时点写入技能冷却。状态快照必须保留维持配置与已维持时长。
@@ -107,6 +108,8 @@ skill JSON -> SkillContentJsonAuthoringDomain -> SkillJsonImportParser -> SkillI
 - `directional_piercing_profile` 是直线贯穿武器技的 typed 内容契约。命令只选择相邻单位正交方向，`BattleDirectionalPiercingRules` 以当前武器完整有效射程构造唯一有序路径；单位不阻挡路径，所有阵营的存活单位都可受击，多格单位只按路径首次相交格处理一次。高度以施术者格为基准：同层不锁定，首个高度差为 `+1` 或 `-1` 的合法单位自动锁定该通道，之后跳过相反通道，绝对高度差超过 profile 上限也跳过；跳过不进行攻击检定且不推进衰减。每个纳入目标独立走标准武器攻击，只有成功攻击检定推进后续伤害衰减，倍率在减伤前应用。体力由完整有效射程与力量调整值按 profile 的平方参数动态计算，preview、HUD、执行与 AI 共用同一公式；没有合法路径目标时在支付 AP、体力和冷却前拒绝。AI 只枚举四个方向并消费 canonical plan，按 profile 自动扩展的 prior-hit 状态 DP 估计当前目标的期望衰减（当前 20%/40% 参数对应 `0/1/2/3+` 四状态），友军同样进入顺序与状态转移。
 - `sequential_line_hit_profile` 是“选择正交射线首敌、命中才继续”的 typed 法术攻击契约。`range_value` 与 profile 的等级化最短距离共同限制首目标；`BattleSequentialLineHitRules` 在付费前验证所选单位确为该方向首个存活单位，并按每段等级化续行距离构造有序敌方目标，友方/非敌对单位、战场边界或 layered barrier 都会拒绝首段或截停后续。正式执行对每个已到达阶段独立复用标准法术攻击、接触 AC、暴击、护盾、抗性与减伤链，后续阶段按 profile 施加累计攻击检定减值，任一攻击检定落空即停止。canonical preview 通过有序 `target_unit_ids`、射线路径与 `AttackPreviewStage.ReachProbabilityBasisPoints` 公开逐段命中率和到达率；AI 强制使用该 preview，并用“到达概率 × 本段命中率”缩放每个目标的期望伤害，不按技能 id 分支。
 - AI 快速评估可以使用专用 typed evaluator，但遇到会改变合法目标集合的 canonical 规则时必须委托正式 preview，而不是近似复制。单体（`SingleUnit`）unit-skill 的 `damage` / `repeat_attack_until_fail` / `fixed_repeat_attack` 也必须取得 canonical `hit_preview`，不能因快速预览缺字段而按必定命中评分。AI 的收益过滤不参与玩家施法合法性；地面强风被临时墙完全阻挡时仍允许玩家空放，并正常扣资源、启动冷却。
+
+伏击的命中后置状态也将结算返回的状态 ID 提交给正式应用时序入口。该入口除初始化周期时钟，还立即终止遇硬控应解除的维持状态；伏击麻痹不等到下一次时间推进才处理解除。只读预览不向真实单位提交此过程。
 
 ## 代表性回归
 

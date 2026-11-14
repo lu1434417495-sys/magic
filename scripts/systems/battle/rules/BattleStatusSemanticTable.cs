@@ -515,8 +515,6 @@ public static class BattleStatusSemanticTable
         if (tickIntervalTu > 0)
         {
             statusEntry.tick_interval_tu = tickIntervalTu;
-            if (statusEntry.next_tick_at_tu <= 0)
-                statusEntry.next_tick_at_tu = tickIntervalTu;
         }
         MergeProgressionWindow(statusEntry, existingEntry, sourceIdentity, effectDefinition, progressionEligibility);
         return statusEntry;
@@ -578,8 +576,6 @@ public static class BattleStatusSemanticTable
         if (incomingTickIntervalTu > 0)
         {
             contribution.TickIntervalTu = incomingTickIntervalTu;
-            if (contribution.NextTickAtTu <= 0)
-                contribution.NextTickAtTu = incomingTickIntervalTu;
         }
         StringName incomingDamageTag = ProgressionDataUtils.to_string_name(
             effectDefinition.DamageTag
@@ -612,8 +608,6 @@ public static class BattleStatusSemanticTable
         if (statusEntry.tick_interval_tu > 0)
         {
             contribution.TickIntervalTu = statusEntry.tick_interval_tu;
-            if (contribution.NextTickAtTu <= 0)
-                contribution.NextTickAtTu = statusEntry.tick_interval_tu;
         }
         contribution.TimelineDamageDiceCount =
             Math.Max(statusEntry.timeline_damage_dice_count, 0);
@@ -775,8 +769,8 @@ public static class BattleStatusSemanticTable
         if (effectDefinition.TickIntervalTu > 0)
         {
             statusEntry.tick_interval_tu = effectDefinition.TickIntervalTu;
-            if (statusEntry.next_tick_at_tu <= 0)
-                statusEntry.next_tick_at_tu = effectDefinition.TickIntervalTu;
+            // Merge has no battle-time anchor. New clocks stay uninitialized (0)
+            // until the application owner supplies current TU; refresh keeps a scheduled tick.
             statusEntry.timeline_damage_dice_count = Math.Max(
                 effectDefinition.DiceCount,
                 0

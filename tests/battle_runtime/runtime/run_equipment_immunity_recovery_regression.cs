@@ -253,8 +253,13 @@ public partial class run_equipment_immunity_recovery_regression : LifecycleTestS
         internal void Hit(int amount, BattleDamageOriginKind origin = BattleDamageOriginKind.MainDirectEffect) =>
             Resolver.ResolveEffects(Source, Target, new[] { Damage(amount) }, Context(origin));
         internal AttackEffectResolutionResult Resolve(CombatEffectDefinition effect,
-            DamageResolutionContext context = null) =>
-            Resolver.ResolveEffects(Source, Target, new[] { effect }, context ?? Context());
+            DamageResolutionContext context = null)
+        {
+            AttackEffectResolutionResult result =
+                Resolver.ResolveEffects(Source, Target, new[] { effect }, context ?? Context());
+            Runtime.MarkAppliedStatusesForTurnTiming(Target, result.StatusEffectIds);
+            return result;
+        }
         private static BattleUnitState Unit(StringName id, StringName faction, Vector2I coord)
         {
             var unit = new BattleUnitState { unit_id = id, display_name = id.ToString(), faction_id = faction };

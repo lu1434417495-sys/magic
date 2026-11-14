@@ -20,6 +20,7 @@ public partial class run_scorpion_ambush_completion_regression : LifecycleTestSc
             TestCompletionSaveAndFrozenDc();
             TestCoatingWinnerConsumptionAndActionBudget();
             TestPreviewPreservesLiveState();
+            TestCompletionImmediatelyEndsHardControlMaintainedStatus();
             TestPreparationHasReachableMarginalValue();
             TestActionBudgetOptInIsIndependentOfUnseenQualification();
         }
@@ -225,6 +226,10 @@ public partial class run_scorpion_ambush_completion_regression : LifecycleTestSc
     {
         using var fixture = new Fixture(Six, Prepared);
         fixture.Status("scorpion_prepared", Prepared, 1);
+        fixture.Target.SetStatusEffect(new BattleStatusEffectState
+        {
+            status_id = "test_maintained", duration = 120, stacks = 1, break_on_hard_control = true,
+        });
         fixture.Actor.ConcealmentState.Invisible = new BattleConcealmentSource { SourceKey = "preview", ExpiresAtTu = 600 };
         fixture.State.active_unit_id = fixture.Actor.unit_id;
         fixture.State.PhaseKind = BattlePhaseKind.UnitActing;
@@ -245,6 +250,8 @@ public partial class run_scorpion_ambush_completion_regression : LifecycleTestSc
         _test.False(fixture.Actor.AmbushUsage.IsConsumed("scorpion_sting"), "Preview does not consume live action budget.");
         _test.False(plan.IsReserved("scorpion_sting"), "Preview does not reserve its caller's plan.");
         _test.False(fixture.Target.HasStatusEffect("poisoned"), "Preview does not apply live completion statuses.");
+        _test.True(fixture.Target.HasStatusEffect("test_maintained"),
+            "Preview must not terminate the live maintained status.");
         var status = preview.AmbushStatusPreviews.Single();
         _test.Eq(status.QualifiedHpProbabilityBasisPoints, 10000,
             "Guaranteed hit with positive poison HP reaches the completion save on every branch.");
@@ -277,6 +284,30 @@ public partial class run_scorpion_ambush_completion_regression : LifecycleTestSc
             fixture.Runtime.GetGridService(), 1, true, ambushPlan: plan,
             hitProbabilities: new AttackPreviewData { HitRatePercent = 100, SuccessRatePercent = 100 });
         _test.Eq(immune.AmbushStatusPreviews.Count, 0, "Poison immunity prevents physical HP from leaking into status preview.");
+    }
+
+    private void TestCompletionImmediatelyEndsHardControlMaintainedStatus()
+    {
+        using var fixture = new Fixture(Prepared);
+        fixture.Status("scorpion_prepared", Prepared, 1);
+        fixture.Target.SetStatusEffect(new BattleStatusEffectState
+        {
+            status_id = "test_maintained", duration = 120, stacks = 1, break_on_hard_control = true,
+        });
+        long activation = fixture.State.PredeterminedRolls.BeginNormalActivation(fixture.Actor.unit_id);
+        var option = new BattlePredeterminedRollOption("test:save-low", "Test", 1, true, "", true)
+        {
+            Range = 8, DurationTu = 360, RemainingUses = 1,
+        };
+        _test.True(BattlePredeterminedRollRules.TryAssign(fixture.State, fixture.Actor, fixture.Target,
+            new BattlePredeterminedRollSelection(option.OptionId, PredeterminedCheckKind.SavingThrow),
+            activation, option, "", "", "", 0, null, out _),
+            "The fixture must deterministically assign a failed completion save.");
+        fixture.Hit();
+        _test.True(fixture.Target.HasStatusEffect("paralyzed"),
+            "The production prepared ambush applies paralysis on the failed save.");
+        _test.False(fixture.Target.HasStatusEffect("test_maintained"),
+            "Completion hard control immediately terminates the maintained status.");
     }
 
     private void TestPreparationHasReachableMarginalValue()

@@ -1626,7 +1626,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 {
                     if (contribution.TickIntervalTu <= 0)
                         continue;
-                    if (contribution.NextTickAtTu <= currentTu)
+                    if (contribution.NextTickAtTu <= 0)
                     {
                         contribution.NextTickAtTu = currentTu + contribution.TickIntervalTu;
                         contributionChanged = true;
@@ -1641,7 +1641,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             }
             if (statusEntry.tick_interval_tu <= 0)
                 continue;
-            if (statusEntry.next_tick_at_tu <= currentTu)
+            if (statusEntry.next_tick_at_tu <= 0)
             {
                 statusEntry.next_tick_at_tu = currentTu + statusEntry.tick_interval_tu;
                 target_unit.SetStatusEffect(statusEntry);
