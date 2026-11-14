@@ -117,6 +117,7 @@ public partial class run_equipment_unit_transit_regression : LifecycleTestSceneT
             BattleTestFixture.InstallUnits(state, new[] { mover }, new[] { guard });
             runtime.SetupStateForTests(state);
             runtime.ConfigureDamageResolverForTests(new FixedRollDamageResolver());
+            BattleTestFixture.ConfigureHitResolverForTests(runtime, new FixedHitResolver(10));
             using var batch = new BattleEventBatch();
             BattleReactionRootTestHelper.ExecuteInReactionRoot(runtime, batch, () =>
                 runtime._movement_service.MoveUnitAlongValidatedPathTyped(mover, new[] { new Vector2I(1, 1), new Vector2I(2, 1) }, new(2, 1), batch));

@@ -94,6 +94,7 @@ public partial class run_highland_eagle_mark_regression : LifecycleTestSceneTree
     private void AnAlliedWeaponKillAllowsTransfer()
     {
         using var f = new Fixture();
+        BattleTestFixture.ConfigureHitResolverForTests(f.Runtime, new FixedHitResolver(10));
         f.Begin(); f.Mark(); f.Prey.SetCurrentHp(1);
         f.Ally.control_mode = "manual";
         f.Ally.SetNaturalWeaponProjectionTyped("eagle_test_fang", "physical_pierce", 1,

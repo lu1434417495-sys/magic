@@ -78,6 +78,8 @@ public partial class run_blood_moon_retarget_regression : LifecycleTestSceneTree
     private void ProductionMarkFormAndContinuation()
     {
         using var f = new Fixture();
+        // Continuation is conditional on final death, so both allied attacks must hit.
+        BattleTestFixture.ConfigureHitResolverForTests(f.Runtime, new FixedHitResolver(10));
         f.Begin(f.Source);
         BattleCommand first = f.Command("designate_prey", f.Prey);
         int ap = f.Source.GetCurrentAp();
@@ -153,6 +155,7 @@ public partial class run_blood_moon_retarget_regression : LifecycleTestSceneTree
         _test.Eq(f.Source.GetCurrentAp(), freeAp, "Successful free designation spends no AP.");
         _test.False(f.Source.EquipmentTemporalState.HasRetargetToken(Fixture.Group), "Successful designation consumes exactly one token.");
         f.KillWithAlly(f.NextPrey);
+        _test.False(f.NextPrey.IsAlive(), "The second allied production attack kills the newly designated prey.");
         f.Prime(f.Source);
         _test.True(f.Source.EquipmentTemporalState.RetargetTokens.ContainsKey(Fixture.Group), "A second final death can queue another token.");
         _test.False(BattleEquipmentRetargetRules.CanUse(f.State, f.Source, Fixture.Group), "The same normal action cannot spend a second token.");

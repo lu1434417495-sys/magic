@@ -44,6 +44,8 @@ public partial class run_hunt_capture_v3_regression : LifecycleTestSceneTree
         foreach (bool removeSource in new[] { false, true })
         {
             using var f = new BountyHunterRuntimeFixture();
+            // Final-death continuation requires a hit; the separate stage test covers misses.
+            BattleTestFixture.ConfigureHitResolverForTests(f.Runtime, new FixedHitResolver(10));
             string group = f.Group;
             int originalDeadline = BattleEquipmentHuntRules.GetActiveMark(f.State, f.Source, group).ExpiresAtTu;
             f.State.timeline.current_tu = 40;

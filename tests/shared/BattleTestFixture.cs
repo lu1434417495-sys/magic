@@ -125,6 +125,10 @@ internal sealed class BattleTestFixture : IDisposable
         DisposeBattleFixture(Runtime, State);
     }
 
+    /// <summary>
+    /// Replaces damage resolution while retaining the runtime-owned hit resolver.
+    /// Tests requiring guaranteed hits must also call <see cref="ConfigureHitResolverForTests"/>.
+    /// </summary>
     public static void ConfigureDamageResolverForTests(
         BattleRuntimeModule runtime,
         BattleDamageResolver damageResolver
