@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import math
 import os
 import re
@@ -187,8 +188,12 @@ def resolve_jobs(value: str, total: int) -> int:
 
 
 def sanitize_test_path(test_path: str) -> str:
-	result = "".join(c if c.isalnum() else "_" for c in test_path)
-	return result.strip("_")[:120] or "test"
+	# Reserve Windows path space for Godot's user-data and fixture subdirectories.
+	stem = Path(test_path).stem.removeprefix("run_")
+	label = "".join(c if c.isascii() and c.isalnum() else "_" for c in stem)
+	label = label.strip("_")[:6] or "test"
+	digest = hashlib.sha256(test_path.encode("utf-8")).hexdigest()[:10]
+	return f"{label}_{digest}"
 
 
 def prepare_user_data_env(base_env: dict[str, str], user_data_dir: Path) -> dict[str, str]:

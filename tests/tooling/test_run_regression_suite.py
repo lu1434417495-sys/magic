@@ -48,6 +48,46 @@ class RegressionSuiteShardingTests(unittest.TestCase):
 				runner.select_test_shard(["a.cs"], index, count)
 
 
+class RegressionSuiteUserDataPathTests(unittest.TestCase):
+	def test_short_names_preserve_distinct_paths_with_the_same_label(self) -> None:
+		paths = [
+			"tests/equipment/run_same_long_prefix_a_regression.cs",
+			"tests/equipment/run_same_long_prefix_b_regression.cs",
+			"tests/runtime/run_same_long_prefix_a_regression.cs",
+			"tests/equipment/run_same-long-prefix_a_regression.cs",
+		]
+		names = [runner.sanitize_test_path(path) for path in paths]
+		self.assertEqual(len(paths), len(set(names)))
+		self.assertEqual(names, [runner.sanitize_test_path(path) for path in paths])
+		for name in names:
+			self.assertLessEqual(len(name), 17)
+			self.assertRegex(name, r"^[a-zA-Z0-9_]+_[0-9a-f]{10}$")
+
+	def test_isolated_process_path_reserves_room_for_nested_godot_data(self) -> None:
+		# Exercise the emitted child environment without creating any sandbox files.
+		root = Path("C:/") / ("r" * 92)
+		paths = [
+			"tests/equipment/run_" + ("persistence_" * 20) + "regression.cs",
+			"tests/runtime/run_" + ("persistence_" * 20) + "regression.cs",
+		]
+		with mock.patch.object(runner, "prepare_user_data_env", side_effect=lambda env, path: env), mock.patch.object(
+			runner, "run_godot_process", return_value=(0, "", "", ()),
+		):
+			results = [
+				runner.run_one_test("godot", Path.cwd(), path, index, 2, False, root, False, 45.0)
+				for index, path in enumerate(paths, 1)
+			]
+		self.assertEqual(2, len({result.user_data_dir for result in results}))
+		for index, result in enumerate(results, 1):
+			directory = Path(result.user_data_dir)
+			self.assertEqual(root, directory.parent)
+			self.assertTrue(directory.name.startswith(f"{index:04d}_"))
+			self.assertLessEqual(len(directory.name), 22)
+			fixture_path = directory / "AppData/Roaming/Godot/app_userdata/magic" / ("f" * 32) / ("0" * 32)
+			self.assertLess(len(str(fixture_path)), 256)
+			self.assertLess(len(str(fixture_path / "save_20261113_131701_544982.dat")), 260)
+
+
 class RegressionSuiteOutputGateTests(unittest.TestCase):
 	def test_parser_rejects_removed_finalizer_retry_option(self) -> None:
 		with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
