@@ -22,6 +22,10 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
         "equipment_phoenix_rebirth_gauntlet_fire_strike";
     private static readonly StringName GauntletBindingId =
         "binding.phoenix_rebirth.gauntlet.flames";
+    private static readonly StringName AbyssSummonSkillId =
+        "equipment_abyss_gazer_gaze_into_abyss";
+    private static readonly StringName AbyssSupportBrainId = "frontline_bulwark";
+    private static readonly StringName AbyssSupportStateId = "support";
 
     private readonly TestHarness _test = new();
 
@@ -38,6 +42,7 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
             TestQueryUsesEquipmentGrantedSkillLevel();
             TestDecisionUsesAvailabilityAndCanonicalPreview();
             TestFormalPhoenixMixedSkillsGenerateCanonicalCommandsWithoutMutation();
+            TestFormalAbyssGroundSummonUsesProductionSupportSlotAndCanonicalPreview();
             TestPhoenixGauntletGrantedSkillCandidateFollowsMainHandAvailability();
             RequestTestExit(_test.Finish("Battle AI equipment-granted skill regression"));
         }
@@ -487,6 +492,265 @@ public partial class run_battle_ai_equipment_granted_skill_regression : Lifecycl
                 fixture.Runtime._runtime_services.ClearRuntimeBindings();
             }
         }
+    }
+
+    private void TestFormalAbyssGroundSummonUsesProductionSupportSlotAndCanonicalPreview()
+    {
+        using (var fixture = new AbyssGazerCommandFixture())
+        {
+            EnemyAiBrainDefinition brain = PrepareAbyssAiFixture(
+                fixture,
+                blockAllSummonCoords: false
+            );
+            using BattleAiRuntimeActionPlan plan = new BattleAiActionAssembler().BuildUnitActionPlan(
+                fixture.Wearer,
+                brain,
+                fixture.Snapshot.Skills,
+                skillCatalog: null,
+                fixture.Snapshot.EquipmentAbilityBindings,
+                fixture.Snapshot.Items,
+                fixture.State,
+                worldStep: 0
+            );
+
+            _test.True(
+                plan.TryGetSkillAffordanceRecordTyped(
+                    AbyssSummonSkillId,
+                    out BattleAiSkillAffordanceRecord record
+                ),
+                "深渊召唤应进入正式 AI affordance plan。"
+            );
+            _test.True(
+                record?.effect_roles.Contains(new StringName("equipment_summon")) == true,
+                "深渊召唤应由装备召唤 effect role 分类。"
+            );
+            _test.True(
+                record?.affordances.Contains(new StringName("self_or_ally_buff")) == true,
+                "深渊召唤应匹配既有 support affordance。"
+            );
+            _test.True(
+                record?.action_families.Contains(new StringName("use_ground_skill")) == true,
+                "ground 装备召唤应只按正式目标模式生成 ground family。"
+            );
+            _test.False(
+                record?.action_families.Contains(new StringName("use_unit_skill")) == true,
+                "ground 装备召唤不应额外生成必然被拒绝的 unit family。"
+            );
+
+            IReadOnlyList<BattleAiRuntimeActionEntry> entries =
+                plan.GetActionEntries(AbyssSupportStateId);
+            BattleAiRuntimeActionEntry groundEntry =
+                FindGeneratedEntry<UseGroundSkillActionDefinition>(entries, AbyssSummonSkillId);
+            _test.True(
+                groundEntry != null,
+                "production frontline support slot 应为深渊召唤生成 ground action。"
+            );
+            _test.True(
+                FindGeneratedEntry<UseUnitSkillActionDefinition>(entries, AbyssSummonSkillId) == null,
+                "深渊召唤 plan 不应包含 unit action。"
+            );
+            if (groundEntry == null)
+                return;
+
+            var context = new BattleAiContext();
+            BattleAiDecision decision = null;
+            BattlePreview finalPreview = null;
+            try
+            {
+                BindAbyssAiContext(fixture, context, plan);
+                int canonicalPreviewCallCount = 0;
+                context.preview_command_callback = command =>
+                {
+                    canonicalPreviewCallCount += 1;
+                    return fixture.Runtime.PreviewCommand(command);
+                };
+
+                BattleAiMutationSnapshot before = BattleAiMutationSnapshot.Capture(context);
+                decision = new BattleAiDecisionEngine().EvaluateEntry(context, groundEntry);
+                _test.True(
+                    decision?.command != null,
+                    $"有合法空格时深渊召唤应形成 ground command。{FormatActionTraces(context)}"
+                );
+                _test.True(
+                    canonicalPreviewCallCount > 0,
+                    "effectless ground summon 必须越过快速预筛并调用 canonical preview。"
+                );
+                if (decision?.command != null)
+                {
+                    _test.Eq(
+                        decision.command.skill_id,
+                        AbyssSummonSkillId,
+                        "深渊召唤命令应保留正式技能 id。"
+                    );
+                    _test.True(
+                        !BattleRuntimeModule.IsEmpty(decision.command.skill_entry_id),
+                        "深渊召唤命令应保留具体装备 grant entry。"
+                    );
+                    _test.True(
+                        fixture.Runtime.GetGridService().GetUnitAtCoord(
+                            fixture.State,
+                            decision.command.target_coord
+                        ) == null,
+                        "深渊召唤 AI 候选必须选择当前完整空格。"
+                    );
+                    finalPreview = fixture.Runtime.PreviewCommand(decision.command);
+                    _test.True(
+                        finalPreview?.allowed == true,
+                        "AI 选择的深渊召唤命令必须通过 runtime canonical preview。"
+                    );
+                    _test.True(
+                        finalPreview?.EquipmentAbilityPreviewTyped.Actions.Any(action =>
+                            action?.Supported == true
+                            && action.Applied
+                            && action.ActionKind == new StringName("summon_units")
+                        ) == true,
+                        "canonical preview 应证明 summon_units 确实可应用，而非仅有空地坐标。"
+                    );
+                }
+
+                BattleAiScoreInput score = decision?.skill_score_input ?? decision?.score_input;
+                _test.True(
+                    score?.effective_target_count >= 1,
+                    "已应用的 summon preview 应贡献有效收益目标并通过 minimum-effective 门槛。"
+                );
+                _test.True(
+                    score?.hit_payoff_score > 0,
+                    "已应用的 summon preview 应提供正收益，即使资源成本使总分为负。"
+                );
+                _test.True(
+                    before.MatchesCurrentState(context),
+                    $"深渊召唤 AI preview 不应污染状态：{string.Join(" | ", before.CompareCurrentState(context))}"
+                );
+            }
+            finally
+            {
+                BattleTestFixture.DisposeBattlePreview(finalPreview);
+                decision?.ClearOwnedRuntimeReferences();
+                context.ClearRuntimeBindings();
+                fixture.Runtime._runtime_services.ClearRuntimeBindings();
+            }
+        }
+
+        using (var blocked = new AbyssGazerCommandFixture())
+        using (BattleAiRuntimeActionPlan blockedPlan = new BattleAiActionAssembler().BuildUnitActionPlan(
+                   blocked.Wearer,
+                   PrepareAbyssAiFixture(blocked, blockAllSummonCoords: true),
+                   blocked.Snapshot.Skills,
+                   skillCatalog: null,
+                   blocked.Snapshot.EquipmentAbilityBindings,
+                   blocked.Snapshot.Items,
+                   blocked.State,
+                   worldStep: 0
+               ))
+        {
+            BattleAiRuntimeActionEntry blockedEntry =
+                FindGeneratedEntry<UseGroundSkillActionDefinition>(
+                    blockedPlan.GetActionEntries(AbyssSupportStateId),
+                    AbyssSummonSkillId
+                );
+            _test.True(blockedEntry != null, "无空格场景仍应保留稳定的召唤 action-plan 形状。");
+            if (blockedEntry == null)
+                return;
+
+            var context = new BattleAiContext();
+            BattleAiDecision decision = null;
+            try
+            {
+                BindAbyssAiContext(blocked, context, blockedPlan);
+                context.preview_command_callback = command => blocked.Runtime.PreviewCommand(command);
+                BattleAiMutationSnapshot before = BattleAiMutationSnapshot.Capture(context);
+                decision = new BattleAiDecisionEngine().EvaluateEntry(context, blockedEntry);
+                _test.True(
+                    decision == null,
+                    $"召唤范围内没有完整合法空格时 canonical preview 应拒绝所有候选。{FormatActionTraces(context)}"
+                );
+                _test.True(
+                    before.MatchesCurrentState(context),
+                    $"拒绝的深渊召唤 preview 也不应污染状态：{string.Join(" | ", before.CompareCurrentState(context))}"
+                );
+            }
+            finally
+            {
+                decision?.ClearOwnedRuntimeReferences();
+                context.ClearRuntimeBindings();
+                blocked.Runtime._runtime_services.ClearRuntimeBindings();
+            }
+        }
+    }
+
+    private static EnemyAiBrainDefinition PrepareAbyssAiFixture(
+        AbyssGazerCommandFixture fixture,
+        bool blockAllSummonCoords
+    )
+    {
+        if (
+            fixture?.Snapshot?.EnemyBrains == null
+            || !fixture.Snapshot.EnemyBrains.TryGetValue(
+                AbyssSupportBrainId,
+                out EnemyAiBrainDefinition brain
+            )
+        )
+        {
+            throw new InvalidOperationException(
+                $"Missing production AI brain: {AbyssSupportBrainId}."
+            );
+        }
+
+        fixture.Wearer.control_mode = "ai";
+        fixture.Wearer.ai_brain_id = AbyssSupportBrainId;
+        fixture.Wearer.ai_state_id = AbyssSupportStateId;
+        if (!blockAllSummonCoords)
+            return brain;
+
+        BattleGridService grid = fixture.Runtime.GetGridService();
+        Vector2I center = fixture.Wearer.GetAnchorCoord();
+        for (int y = 0; y < fixture.State.map_size.Y; y++)
+        {
+            for (int x = 0; x < fixture.State.map_size.X; x++)
+            {
+                Vector2I coord = new(x, y);
+                if (
+                    grid.GetDistance(center, coord) > 3
+                    || grid.GetUnitAtCoord(fixture.State, coord) != null
+                )
+                {
+                    continue;
+                }
+
+                BattleUnitState blocker = BattleTestFixture.BuildUnit(
+                    $"formal_abyss_blocker_{x}_{y}",
+                    "enemy",
+                    coord,
+                    currentHp: 100
+                );
+                fixture.State.SetUnit(blocker);
+                if (!grid.PlaceUnit(fixture.State, blocker, coord, ignore_height: true))
+                    throw new InvalidOperationException($"Could not place blocker at {coord}.");
+                fixture.State.enemy_unit_ids.Add(blocker.unit_id);
+            }
+        }
+        return brain;
+    }
+
+    private static void BindAbyssAiContext(
+        AbyssGazerCommandFixture fixture,
+        BattleAiContext context,
+        BattleAiRuntimeActionPlan plan
+    )
+    {
+        context.ResetForDecision(
+            fixture.State,
+            fixture.Wearer,
+            fixture.Runtime.GetGridService(),
+            plan,
+            fixture.Snapshot.Skills,
+            traceEnabled: true,
+            skillCatalog: null,
+            barrierProfileDefinitions: fixture.Snapshot.BarrierProfiles,
+            equipmentAbilityBindings: fixture.Snapshot.EquipmentAbilityBindings,
+            itemDefinitions: fixture.Snapshot.Items
+        );
+        fixture.Runtime._bind_ai_helper_services_for_decision(fixture.Wearer, context);
     }
 
     private void AssertFormalMixedAffordances(

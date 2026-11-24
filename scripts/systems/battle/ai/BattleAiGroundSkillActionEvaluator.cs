@@ -621,13 +621,17 @@ internal sealed class BattleAiGroundSkillActionEvaluator
             }
         }
 
-        // Granted source-status activations have no immediate hit set. Canonical
-        // preview and scoring decide their conditional aura benefit instead.
+        // Effectless equipment activations have no immediate hit set. Canonical
+        // preview and scoring decide their actual equipment-action benefit instead.
         if (effectDefs.Effects.Count == 0)
         {
             var affordance = new BattleAiSkillAffordanceClassifier().ClassifySkill(skillDefinition, skillLevel,
                 context.skill_catalog, context.unit_state, context.GetEquipmentAbilityBindingIndexTyped());
-            if (affordance.effect_roles.Contains(new StringName("equipment_beneficial_status_activation")))
+            if (
+                affordance.effect_roles.Contains(new StringName("equipment_beneficial_status_activation"))
+                || affordance.effect_roles.Contains(new StringName("equipment_summon"))
+                || affordance.effect_roles.Contains(new StringName("equipment_healing_area"))
+            )
                 return result;
         }
 
@@ -985,6 +989,10 @@ internal sealed class BattleAiGroundSkillActionEvaluator
             return false;
         }
         if (scoreInput.total_score >= 0)
+        {
+            return true;
+        }
+        if (scoreInput.hit_payoff_score > 0)
         {
             return true;
         }

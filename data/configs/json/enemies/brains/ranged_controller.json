@@ -446,7 +446,8 @@
           "generation_slots": [
             {
               "action_families": [
-                "use_unit_skill"
+                "use_unit_skill",
+                "use_ground_skill"
               ],
               "allowed_affordances": [
                 "ally_heal",
@@ -575,7 +576,8 @@
           "generation_slots": [
             {
               "action_families": [
-                "use_unit_skill"
+                "use_unit_skill",
+                "use_ground_skill"
               ],
               "allowed_affordances": [
                 "ally_heal",

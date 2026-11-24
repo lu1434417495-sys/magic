@@ -125,7 +125,6 @@ internal sealed class BattleAiSkillAffordanceClassifier
                     {
                         record.AddEffectRole("equipment_summon");
                         record.AddAffordance("self_or_ally_buff");
-                        record.AddActionFamily("use_unit_skill");
                         return;
                     }
 
@@ -133,7 +132,6 @@ internal sealed class BattleAiSkillAffordanceClassifier
                     {
                         record.AddEffectRole("equipment_healing_area");
                         record.AddAffordance("self_or_ally_buff");
-                        record.AddActionFamily("use_unit_skill");
                         return;
                     }
 
