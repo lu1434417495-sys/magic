@@ -733,10 +733,6 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
         if (generationDefinition == null)
             return (int)Error.CantOpen;
 
-        using GodotProjectionLease<GDictionary> previousRuntimeStateLease =
-            CaptureRuntimeStateLease();
-        GDictionary previousRuntimeState = previousRuntimeStateLease.Value;
-        WorldGenerationDefinition previousGenerationDefinition = _generation_definition;
         _pending_load_error_reason = "";
         int loadError = LoadCurrentPayload(
             plainPayload,
@@ -765,7 +761,6 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
         {
             StringName loadErrorReason =
                 _pending_load_error_reason != "" ? _pending_load_error_reason : "load_save";
-            RestoreRuntimeState(previousRuntimeState, previousGenerationDefinition);
             RecordSaveError(loadError, loadErrorReason);
         }
         _pending_load_error_reason = "";

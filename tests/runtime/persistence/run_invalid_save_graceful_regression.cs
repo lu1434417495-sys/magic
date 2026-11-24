@@ -55,6 +55,21 @@ public partial class run_invalid_save_graceful_regression : LifecycleTestSceneTr
             return;
         }
 
+        PartyState partyBeforeLoad = gameSession.GetPartyState();
+        Vector2I coordBeforeLoad = gameSession.GetPlayerCoord() + Vector2I.Right;
+        _test.Eq(
+            (Error)gameSession.SetPlayerCoord(coordBeforeLoad),
+            Error.Ok,
+            "坏 world_data 回归前置：应能留下未提交的 session 坐标。"
+        );
+        gameSession.SetBattleSaveLock(true);
+        bool pendingBeforeLoad = gameSession.HasPendingSave();
+        _test.True(
+            pendingBeforeLoad,
+            "坏 world_data 回归前置：应存在可观察的 pending-save 状态。"
+        );
+        string activeSaveIdBeforeLoad = gameSession.GetActiveSaveId();
+
         Dictionary<string, object> payload;
         using (GodotProjectionLease<GDictionary> payloadLease = BuildPayloadForSession(gameSession))
         {
@@ -81,7 +96,36 @@ public partial class run_invalid_save_graceful_regression : LifecycleTestSceneTr
         {
             Error loadError = (Error)gameSession.LoadSave(gameSession.GetActiveSaveId());
             _test.Eq(loadError, Error.InvalidData, "坏 world_data 应通过 load_save() 返回 ERR_INVALID_DATA，不应中止进程。");
+            _test.True(
+                ReferenceEquals(partyBeforeLoad, gameSession.GetPartyState()),
+                "读档解码失败不应替换或退休当前 party graph。"
+            );
+            _test.Eq(
+                gameSession.GetActiveSaveId(),
+                activeSaveIdBeforeLoad,
+                "读档解码失败应保留当前 active save。"
+            );
+            _test.Eq(
+                gameSession.GetPlayerCoord(),
+                coordBeforeLoad,
+                "读档解码失败应保留当前未提交坐标。"
+            );
+            _test.Eq(
+                gameSession.HasPendingSave(),
+                pendingBeforeLoad,
+                "读档解码失败应保留当前 pending-save 状态。"
+            );
+            _test.True(
+                gameSession.IsBattleSaveLocked(),
+                "读档解码失败应保留当前 battle save lock。"
+            );
+            _test.Eq(
+                (Error)gameSession.SetPartyState(partyBeforeLoad),
+                Error.Ok,
+                "失败读档后的原 party graph 仍应可由当前 runtime 写回。"
+            );
         }
+        gameSession.SetBattleSaveLock(false);
         CleanupTestSession(gameSession);
     }
 

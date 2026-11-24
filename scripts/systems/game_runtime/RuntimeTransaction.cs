@@ -241,6 +241,14 @@ internal sealed class RuntimeTransaction
             if (partyError == (int)Error.Ok)
                 source.AdoptPartyState(session.GetPartyState());
         }
+        if (partyError != (int)Error.Ok)
+        {
+            return new RuntimeCommitResult
+            {
+                PartyError = partyError,
+                Message = "runtime transaction party staging failed.",
+            };
+        }
         int worldError;
         using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.WorldStage))
             worldError = session.SetWorldData(source.GetWorldDataForCommit());

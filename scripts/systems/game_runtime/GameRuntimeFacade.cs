@@ -473,18 +473,32 @@ public sealed partial class GameRuntimeFacade
         }
     }
 
-    public void Dispose() => CloseInternal(logFinalSaveFailure: true);
+    private enum RuntimeCloseMode
+    {
+        Dispose,
+        ApplicationShutdown,
+        SessionReplacement,
+    }
 
-    internal int CloseForApplicationShutdown() => CloseInternal(logFinalSaveFailure: false);
+    public void Dispose() => CloseInternal(RuntimeCloseMode.Dispose);
 
-    private int CloseInternal(bool logFinalSaveFailure)
+    internal int CloseForApplicationShutdown() =>
+        CloseInternal(RuntimeCloseMode.ApplicationShutdown);
+
+    internal int CloseAfterSessionReplacement() =>
+        CloseInternal(RuntimeCloseMode.SessionReplacement);
+
+    private int CloseInternal(RuntimeCloseMode closeMode)
     {
         if (_disposed)
         {
             return (int)Error.Ok;
         }
-        int finalSaveError = CommitPendingRuntimeStateOnDispose();
-        if (logFinalSaveFailure && finalSaveError != (int)Error.Ok)
+        bool sessionWasReplaced = closeMode == RuntimeCloseMode.SessionReplacement;
+        int finalSaveError = sessionWasReplaced
+            ? (int)Error.Ok
+            : CommitPendingRuntimeStateOnDispose();
+        if (closeMode == RuntimeCloseMode.Dispose && finalSaveError != (int)Error.Ok)
         {
             _log_runtime_event(
                 GameLogLevel.Warning,
@@ -494,10 +508,16 @@ public sealed partial class GameRuntimeFacade
                 Json.Stringify(new GDictionary { ["commit_error"] = finalSaveError })
             );
         }
+        // A successful load has already replaced the state inside this same GameSession.
+        // Detach it before recursive cleanup so no old-runtime teardown callback can write
+        // to the newly loaded session.
+        if (sessionWasReplaced)
+            _game_session = null;
         _disposed = true;
         GC.SuppressFinalize(this);
         _battle_runtime?.dispose();
-        _release_battle_save_lock();
+        if (!sessionWasReplaced)
+            _release_battle_save_lock();
         _battle_grid_service?.Dispose();
         _snapshot_builder?.Dispose();
         _command_logger?.Dispose();

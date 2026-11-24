@@ -19,6 +19,8 @@ public partial class run_world_map_save_transaction_regression : LifecycleTestSc
         TestPlainWorldMoveStagesWithoutDiskWrite();
         TestResourceHarvestRollbackOnPersistFailure();
         TestWorldOnlyCommitAdoptsCanonicalParty();
+        TestRetiredPartyStageFailureDoesNotTouchOtherOwners();
+        TestSessionReplacementCloseDoesNotWriteNewSession();
 
         RequestTestExit(_test.Finish("World map save transaction regression"));
     }
@@ -224,6 +226,209 @@ public partial class run_world_map_save_transaction_regression : LifecycleTestSc
         }
     }
 
+    private void TestRetiredPartyStageFailureDoesNotTouchOtherOwners()
+    {
+        using RuntimeContext context = CreateRuntimeContext();
+        if (context == null)
+            return;
+
+        PartyState retiredParty = context.Facade.GetPartyState();
+        string saveId = context.GameSession.GetActiveSaveId();
+        _test.Eq(
+            (Error)context.GameSession.LoadSave(saveId),
+            Error.Ok,
+            "retired party 回归前置：应能重新加载当前存档。"
+        );
+        _test.False(
+            ReferenceEquals(retiredParty, context.GameSession.GetPartyState()),
+            "成功读档应替换 session canonical party。"
+        );
+
+        int sessionWorldStep = GetSessionWorldStep(context.GameSession);
+        Vector2I sessionCoord = context.GameSession.GetPlayerCoord();
+        bool pendingBeforeCommit = context.GameSession.HasPendingSave();
+        context.Facade._world_map_data_context.SetWorldStep(sessionWorldStep + 37);
+        context.Facade.SetPlayerCoord(sessionCoord + new Vector2I(11, 7));
+
+        RuntimeCommitResult result = context.Facade.CommitRuntimeTransaction(
+            new RuntimeTransaction().MarkWorldChanged(),
+            "test.retired_party_stage_failure"
+        );
+
+        _test.Eq(
+            (Error)result.PartyError,
+            Error.InvalidData,
+            "retired party graph 应在事务首阶段被拒绝。"
+        );
+        _test.Eq(
+            (Error)result.WorldError,
+            Error.Ok,
+            "party stage 失败后不应产生额外 world stage 错误。"
+        );
+        _test.Eq(
+            (Error)result.PlayerError,
+            Error.Ok,
+            "party stage 失败后不应产生额外 player stage 错误。"
+        );
+        _test.Eq(
+            GetSessionWorldStep(context.GameSession),
+            sessionWorldStep,
+            "party stage 失败后不得把旧 runtime world 写入新 session。"
+        );
+        _test.Eq(
+            context.GameSession.GetPlayerCoord(),
+            sessionCoord,
+            "party stage 失败后不得把旧 runtime 坐标写入新 session。"
+        );
+        _test.Eq(
+            context.GameSession.HasPendingSave(),
+            pendingBeforeCommit,
+            "party stage 失败后不得改变新 session 的 pending-save 状态。"
+        );
+    }
+
+    private void TestSessionReplacementCloseDoesNotWriteNewSession()
+    {
+        GameSession gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameRuntimeFacade facade = null;
+        try
+        {
+            Error oldCreateError = (Error)gameSession.CreateNewSave(TestWorldConfig);
+            _test.Eq(
+                oldCreateError,
+                Error.Ok,
+                "session replacement 回归前置：应能创建旧 runtime 的存档。"
+            );
+            if (oldCreateError != Error.Ok)
+                return;
+            string oldSaveId = gameSession.GetActiveSaveId();
+
+            Error replacementCreateError = (Error)gameSession.CreateNewSave(TestWorldConfig);
+            _test.Eq(
+                replacementCreateError,
+                Error.Ok,
+                "session replacement 回归前置：应能创建待加载的新存档。"
+            );
+            if (replacementCreateError != Error.Ok)
+                return;
+            string replacementSaveId = gameSession.GetActiveSaveId();
+            bool hasDistinctSaveIds =
+                !string.IsNullOrEmpty(oldSaveId) && replacementSaveId != oldSaveId;
+            _test.True(
+                hasDistinctSaveIds,
+                "session replacement 回归需要两个不同的存档槽位。"
+            );
+            if (!hasDistinctSaveIds)
+                return;
+
+            const int replacementWorldStep = 23;
+            WorldRuntimeData replacementWorld = GetSessionWorldData(gameSession);
+            _test.True(replacementWorld != null, "新存档应提供 typed world fixture。");
+            if (replacementWorld == null)
+                return;
+            replacementWorld.SetWorldStep(replacementWorldStep);
+            Vector2I replacementCoord = gameSession.GetPlayerCoord() + new Vector2I(2, 1);
+            _test.Eq(
+                (Error)gameSession.SetWorldData(replacementWorld),
+                Error.Ok,
+                "session replacement 回归前置：应能设置新存档 world。"
+            );
+            _test.Eq(
+                (Error)gameSession.SetPlayerCoord(replacementCoord),
+                Error.Ok,
+                "session replacement 回归前置：应能设置新存档坐标。"
+            );
+            Error fixtureCommitError =
+                (Error)gameSession.CommitRuntimeState("test.replacement_save_fixture");
+            _test.Eq(
+                fixtureCommitError,
+                Error.Ok,
+                "session replacement 回归前置：应能提交新存档 fixture。"
+            );
+            if (fixtureCommitError != Error.Ok)
+                return;
+
+            Error oldLoadError = (Error)gameSession.LoadSave(oldSaveId);
+            _test.Eq(
+                oldLoadError,
+                Error.Ok,
+                "session replacement 回归前置：应能加载旧 runtime 的存档。"
+            );
+            if (oldLoadError != Error.Ok)
+                return;
+            facade = new GameRuntimeFacade();
+            facade.Setup(gameSession);
+            PartyState oldRuntimeParty = facade.GetPartyState();
+            facade._world_map_data_context.SetWorldStep(replacementWorldStep + 100);
+            facade.SetPlayerCoord(replacementCoord + new Vector2I(40, 40));
+
+            Error replacementLoadError = (Error)gameSession.LoadSave(replacementSaveId);
+            _test.Eq(
+                replacementLoadError,
+                Error.Ok,
+                "应能成功加载 replacement session。"
+            );
+            if (replacementLoadError != Error.Ok)
+                return;
+            _test.False(
+                ReferenceEquals(oldRuntimeParty, gameSession.GetPartyState()),
+                "成功加载 replacement session 后旧 runtime 应持有 retired party。"
+            );
+            bool pendingBeforeClose = gameSession.HasPendingSave();
+            // Rebind only the party root so a mistaken normal close would successfully
+            // stage the old runtime's world/coord and make the contamination observable.
+            facade.SetPartyState(gameSession.GetPartyState());
+
+            _test.Eq(
+                (Error)facade.CloseAfterSessionReplacement(),
+                Error.Ok,
+                "replacement close 仅清理旧 runtime，不应尝试最终提交。"
+            );
+            facade = null;
+
+            _test.Eq(
+                gameSession.GetActiveSaveId(),
+                replacementSaveId,
+                "旧 runtime 关闭后 active save 应保持 replacement session。"
+            );
+            _test.Eq(
+                GetSessionWorldStep(gameSession),
+                replacementWorldStep,
+                "旧 runtime 关闭后不得污染 replacement world。"
+            );
+            _test.Eq(
+                gameSession.GetPlayerCoord(),
+                replacementCoord,
+                "旧 runtime 关闭后不得污染 replacement 坐标。"
+            );
+            _test.Eq(
+                gameSession.HasPendingSave(),
+                pendingBeforeClose,
+                "旧 runtime 关闭后不得改变 replacement post-decode dirty 状态。"
+            );
+
+            facade = new GameRuntimeFacade();
+            facade.Setup(gameSession);
+            gameSession.SetBattleSaveLock(true);
+            _test.Eq(
+                (Error)facade.CloseAfterSessionReplacement(),
+                Error.Ok,
+                "replacement close 应能在新 session 已加锁时只清理 runtime。"
+            );
+            facade = null;
+            _test.True(
+                gameSession.IsBattleSaveLocked(),
+                "replacement close 不得释放新 session 的 battle save lock。"
+            );
+        }
+        finally
+        {
+            facade?.CloseAfterSessionReplacement();
+            gameSession.SetBattleSaveLock(false);
+            CleanupGameSession(gameSession);
+        }
+    }
+
     private static WorldMapResourceNodeData FindHarvestableResourceNode(
         GameRuntimeFacade facade
     )
@@ -262,6 +467,16 @@ public partial class run_world_map_save_transaction_regression : LifecycleTestSc
             gameSession.GetWorldDataLease();
         return FindResourceNode(WorldRuntimeData.FromDictionary(worldDataLease.Value), coord);
     }
+
+    private static WorldRuntimeData GetSessionWorldData(GameSession gameSession)
+    {
+        using GodotProjectionLease<GDictionary> worldDataLease =
+            gameSession.GetWorldDataLease();
+        return WorldRuntimeData.FromDictionary(worldDataLease.Value);
+    }
+
+    private static int GetSessionWorldStep(GameSession gameSession) =>
+        GetSessionWorldData(gameSession)?.WorldStep ?? -1;
 
     private RuntimeContext CreateRuntimeContext()
     {

@@ -123,6 +123,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         SelectSkillSlot,
         WaitOrResolve,
         ResetFocus,
+        Retreat,
     }
 
     public GameSession _game_session;
@@ -133,6 +134,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     private readonly HashSet<Key> _held_battle_camera_pan_keys = new();
     private BufferedBattleInputKind _buffered_battle_input_kind = BufferedBattleInputKind.None;
     private int _buffered_battle_skill_slot_index = -1;
+    private StringName _buffered_battle_id = "";
     private string _buffered_battle_input_hint = "";
     private bool _flushing_buffered_battle_input;
     private ApplicationLifetimeCoordinator _applicationLifetimeCoordinator;
@@ -231,7 +233,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
 
     public override void _ExitTree() => CloseRuntimeOwner();
 
-    private void CloseRuntimeOwner(ShutdownReport shutdownReport = null)
+    private void CloseRuntimeOwner(ShutdownReport shutdownReport = null, bool sessionReplaced = false)
     {
         if (_closed)
         {
@@ -266,7 +268,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             }
             finally
             {
-                if (runtime != null && shutdownReport != null)
+                if (sessionReplaced)
+                {
+                    runtime?.CloseAfterSessionReplacement();
+                }
+                else if (runtime != null && shutdownReport != null)
                 {
                     int finalSaveError = runtime.CloseForApplicationShutdown();
                     if (finalSaveError != (int)Error.Ok)
@@ -1027,7 +1033,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         string hintText
     )
     {
+        // A confirmed retreat must not be replaced by a later selection key.
+        if (_buffered_battle_input_kind == BufferedBattleInputKind.Retreat)
+            return;
         _buffered_battle_input_kind = kind;
+        _buffered_battle_id = _runtime_proxy?.GetBattleState()?.battle_id ?? "";
         _buffered_battle_skill_slot_index = kind == BufferedBattleInputKind.SelectSkillSlot
             ? skillSlotIndex
             : -1;
@@ -1038,6 +1048,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     private void ClearBufferedBattleInput(bool syncVisual)
     {
         _buffered_battle_input_kind = BufferedBattleInputKind.None;
+        _buffered_battle_id = "";
         _buffered_battle_skill_slot_index = -1;
         _buffered_battle_input_hint = "";
         if (syncVisual && battle_map_panel != null)
@@ -1067,13 +1078,12 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
 
     private void TryFlushBufferedBattleInput()
     {
-        if (_flushing_buffered_battle_input)
+        if (_flushing_buffered_battle_input || IsBattlePresentationBusy)
             return;
         BufferedBattleInputKind kind = _buffered_battle_input_kind;
         int skillSlotIndex = _buffered_battle_skill_slot_index;
-        _buffered_battle_input_kind = BufferedBattleInputKind.None;
-        _buffered_battle_skill_slot_index = -1;
-        _buffered_battle_input_hint = "";
+        StringName battleId = _buffered_battle_id;
+        ClearBufferedBattleInput(syncVisual: false);
         battle_map_panel?.SetPresentationBusyVisualState(false, -1, "");
 
         if (
@@ -1091,7 +1101,8 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         }
 
         BattleState state = _runtime_proxy.GetBattleState();
-        if (state == null || state.IsEmpty() || state.PhaseKind == BattlePhaseKind.BattleEnded)
+        if (state == null || state.IsEmpty() || state.battle_id != battleId
+            || state.PhaseKind == BattlePhaseKind.BattleEnded)
             return;
 
         _flushing_buffered_battle_input = true;
@@ -1131,6 +1142,9 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
                         preserveZoom: true,
                         instant: false
                     );
+                    break;
+                case BufferedBattleInputKind.Retreat:
+                    ExecuteBattleRetreat();
                     break;
             }
         }
@@ -2598,10 +2612,24 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
 
     private void OnBattleRetreatRequested()
     {
-        if (_runtime == null || _runtime_proxy.IsModalWindowOpen())
+        if (_runtime == null || !_runtime_proxy.IsBattleActive() || _runtime_proxy.IsModalWindowOpen())
             return;
         battle_map_panel?.TryCloseBattleSystemMenu();
-        _runtime_proxy.CommandBattleRetreat();
+        if (IsBattlePresentationBusy)
+        {
+            // Skipping can synchronously publish the final snapshot and flush this input.
+            BufferBattleInput(BufferedBattleInputKind.Retreat, -1, "正在结束演出并撤退…");
+            battle_map_panel?.SkipCurrentPresentation();
+            return;
+        }
+        ExecuteBattleRetreat();
+    }
+
+    private void ExecuteBattleRetreat()
+    {
+        RuntimeCommandResult result = _runtime_proxy.CommandBattleRetreat();
+        if (!result.Ok && battle_map_panel?.hint_label != null)
+            battle_map_panel.hint_label.Text = result.Message;
     }
 
     private void OnBattleDisplaySettingsRequested()
@@ -2695,10 +2723,16 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     {
         if (_game_session == null || string.IsNullOrWhiteSpace(saveId))
             return;
+        SceneTree sceneTree = GetTree();
+        PackedScene worldScene = EngineAssetAccess.ResolveCodeAssetBorrowed<PackedScene>(this, WorldMapScenePath);
+        if (sceneTree == null || worldScene == null)
+        {
+            GameLog.Error("WorldMapSystem 无法准备读档后的世界场景。", "worldmap.load_save.scene_unavailable", "worldmap");
+            return;
+        }
         _clear_world_move_hold();
         _clear_battle_camera_pan_hold();
         ClearBufferedBattleInput(syncVisual: false);
-        _runtime_proxy?.AbandonActiveBattleForMenuExit();
         Error loadError = (Error)_game_session.LoadSave(saveId);
         if (loadError != Error.Ok)
         {
@@ -2710,9 +2744,12 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             RenderFromRuntime(false);
             return;
         }
-        SceneTree sceneTree = GetTree();
-        if (sceneTree != null)
-            sceneTree.ChangeSceneToFile(WorldMapScenePath);
+        // The session now owns a different world. Retire every old callback before
+        // changing scenes; neither disposal nor a failed scene change may write it back.
+        CloseRuntimeOwner(sessionReplaced: true);
+        Error changeError = sceneTree.ChangeSceneToPacked(worldScene);
+        if (changeError != Error.Ok)
+            GameLog.Error($"WorldMapSystem 读档后切换场景失败，错误码 {(int)changeError}。", "worldmap.load_save.scene_failed", "worldmap");
     }
 
     private void DisconnectSignals()

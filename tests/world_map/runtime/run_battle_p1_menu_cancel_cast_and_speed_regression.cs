@@ -48,9 +48,12 @@ public partial class run_battle_p1_menu_cancel_cast_and_speed_regression : Lifec
             TestBattleReportSummaryBuilder();
             await TestCancelCastFacadeAndButton();
             await TestSystemMenuModalTwoStepConfirmAndSignals();
+            TestFailedBattleLoadPreservesRuntime();
             await TestPlaybackSpeedCycleMovementScalingAndSkipPresentation();
             TestEmptyTuGapAutoFastForwardAndDeterministicHeadlessTick();
+            TestBufferedRetreatDoesNotCrossBattleIdentity();
             await TestBattleRetreatResolutionReportAndLatestSaveQuery();
+            await TestSuccessfulBattleLoadRetiresOldRuntime();
         }
         catch (Exception ex)
         {
@@ -76,6 +79,8 @@ public partial class run_battle_p1_menu_cancel_cast_and_speed_regression : Lifec
 
     private async Task StartActiveBattleAsync()
     {
+        // The direct fixture entry bypasses the world-movement owner that normally locks saves.
+        _session.SetBattleSaveLock(true);
         Runtime.StartBattle(
             Runtime
                 .GetActiveWorldRuntimeData()
@@ -650,6 +655,92 @@ public partial class run_battle_p1_menu_cancel_cast_and_speed_regression : Lifec
         BattleAnimationTemplate.PlaybackSpeedMultiplier = 1.0f;
     }
 
+    private void TestFailedBattleLoadPreservesRuntime()
+    {
+        GameRuntimeFacade runtime = Runtime;
+        PartyState party = _session.GetPartyState();
+        BattleState battle = Runtime.GetBattleState();
+        Panel.EmitSignal(BattleMapPanel.SignalName.battle_load_save_requested);
+        _test.True(_world.save_list_window != null, "战斗读档入口应打开存档列表。");
+        _world.save_list_window.Hide();
+        _world.save_list_window.EmitSignal(SaveListWindow.SignalName.save_load_requested, "missing_save");
+        _test.True(ReferenceEquals(Runtime, runtime), "失败读档必须保留原运行时。");
+        _test.True(ReferenceEquals(_session.GetPartyState(), party), "失败读档必须保留原队伍引用。");
+        _test.True(ReferenceEquals(Runtime.GetBattleState(), battle), "失败读档必须保留原战斗。");
+        _test.True(Runtime.IsBattleActive(), "失败读档后战斗仍应可继续。");
+        _test.True(_session.IsBattleSaveLocked(), "失败读档不能提前释放战斗保存锁。");
+    }
+
+    private async Task TestSuccessfulBattleLoadRetiresOldRuntime()
+    {
+        _test.True(Runtime.TryGetLatestSaveId(out string saveId), "成功读档测试需要正式存档。");
+        Vector2I savedCoord = _session.GetPlayerCoord();
+        await StartActiveBattleAsync();
+        Runtime.SetPlayerCoord(savedCoord + Vector2I.Right);
+        WorldMapSystem previousWorld = _world;
+        CurrentScene = previousWorld;
+        Panel.EmitSignal(BattleMapPanel.SignalName.battle_load_save_requested);
+        _world.save_list_window.Hide();
+        _world.save_list_window.EmitSignal(SaveListWindow.SignalName.save_load_requested, saveId);
+        _test.True(previousWorld._runtime == null, "会话发布后必须立即关闭旧运行时，不能等待场景退出再保存。");
+        _test.Eq(_session.GetPlayerCoord(), savedCoord, "旧运行时关闭不能覆盖新读档的坐标。");
+        _world = null;
+        await _wait.UntilAsync(
+            () => CurrentScene is WorldMapSystem loaded && loaded != previousWorld && loaded._runtime != null,
+            600,
+            "读档后的世界场景"
+        );
+        _world = CurrentScene as WorldMapSystem;
+        _world.SetProcess(false);
+        _test.Eq(Runtime.GetPlayerCoord(), savedCoord, "新世界场景必须绑定存档中的坐标。");
+        _test.False(Runtime.IsBattleActive(), "读档后不应继续旧战斗。");
+        _test.False(_session.IsBattleSaveLocked(), "新读档应使用自己的保存锁状态。");
+    }
+
+    private bool StartRetreatTestPresentation()
+    {
+        BattleUnitState ally = _state.GetUnit(_state.ally_unit_ids.First());
+        Vector2I origin = ally.GetAnchorCoord();
+        Vector2I destination = origin + Vector2I.Right;
+        if (!_state.ContainsCell(destination))
+            destination = origin + Vector2I.Left;
+        return Panel.PlayMovements(new[]
+        {
+            new BattleMovementPresentation(
+                ally.unit_id,
+                new[] { origin, destination },
+                new[] { BattleFacing.East, BattleFacing.East },
+                new[] { false, false }
+            ),
+        });
+    }
+
+    private void TestBufferedRetreatDoesNotCrossBattleIdentity()
+    {
+        _world.RenderFromRuntime(false);
+        _test.True(StartRetreatTestPresentation(), "过期撤退测试应启动真实演出。");
+        WorldMapView view = _world.world_map_view;
+        StringName battleId = _state.battle_id;
+        try
+        {
+            // Delay the complete board/HUD publication to exercise the pending-input lifetime.
+            _world.world_map_view = null;
+            Panel.EmitSignal(BattleMapPanel.SignalName.battle_retreat_requested);
+            _test.True(Panel.IsPresentationBusy, "快照未发布时必须保留表现屏障。");
+            _test.True(Runtime.IsBattleActive(), "快照未发布前不能越过屏障执行撤退。");
+            _state.battle_id = "replacement_battle";
+            _world.world_map_view = view;
+            _world.RenderFromRuntime(false);
+            _test.True(Runtime.IsBattleActive(), "旧战斗的撤退不能应用到新战斗标识。");
+        }
+        finally
+        {
+            _world.world_map_view = view;
+            _state.battle_id = battleId;
+            _world.RenderFromRuntime(false);
+        }
+    }
+
     private async Task TestBattleRetreatResolutionReportAndLatestSaveQuery()
     {
         _test.True(
@@ -675,13 +766,22 @@ public partial class run_battle_p1_menu_cancel_cast_and_speed_regression : Lifec
             }
         }
 
-        RuntimeCommandResult retreatResult = Runtime.CommandBattleRetreatTyped();
+        _world.RenderFromRuntime(false);
+        await _wait.UntilAsync(
+            () => Panel.IsBattleRenderContentReady() && !Panel.IsLoadingBattle() && !Panel.IsPresentationBusy,
+            600,
+            "撤退前完整棋盘快照"
+        );
+        _test.True(StartRetreatTestPresentation(), "撤退确认前应启动真实演出。");
+        Panel.OpenBattleSystemMenu();
+        Button retreatButton = Panel.FindChild("BattleSystemMenuRetreatButton", true, false) as Button;
+        _test.True(retreatButton != null, "真实战斗菜单应存在撤退按钮。");
+        retreatButton.EmitSignal(BaseButton.SignalName.Pressed);
+        _test.True(Runtime.IsBattleActive(), "首次点击只确认，不应提前撤退。");
+        retreatButton.EmitSignal(BaseButton.SignalName.Pressed);
         await _wait.FramesAsync(2);
 
-        _test.True(
-            retreatResult.Ok,
-            $"#15 CommandBattleRetreatTyped() 应干净结算撤退，message={retreatResult.Message}"
-        );
+        _test.False(Panel.IsPresentationBusy, "确认撤退应同步结束表现屏障。");
         _test.False(Runtime.IsBattleActive(), "#15 撤退完成后不应停留在战斗中（不得软锁）。");
         _test.False(_session.IsBattleSaveLocked(), "#15 撤退完成后应解除 battle save lock。");
         _test.False(
@@ -692,6 +792,9 @@ public partial class run_battle_p1_menu_cancel_cast_and_speed_regression : Lifec
         BattleReportSummary report = Runtime.GetLastBattleReportSummary();
         _test.False(report.IsEmpty, "#15 撤退结算后 GetLastBattleReportSummary() 应保留战报摘要。");
         _test.True(report.IsRetreat, "#15 撤退战报 IsRetreat 应为 true。");
+        Panel.EmitSignal(BattleMapPanel.SignalName.battle_retreat_requested);
+        _world.RenderFromRuntime(false);
+        _test.True(ReferenceEquals(report, Runtime.GetLastBattleReportSummary()), "重复撤退信号不能重复结算或替换战报。");
         _test.Eq(report.OutcomeTitle, "战斗撤退", "#15 撤退战报标题应为“战斗撤退”。");
         _test.True(
             report.SummaryText.Contains("战斗撤退") && report.SummaryText.Contains("耗时"),
