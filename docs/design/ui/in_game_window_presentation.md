@@ -28,6 +28,7 @@
 | `scenes/ui/styles/chronicle_header_material.tres`、`assets/ui/windows/header_vignette.gdshader` | 路径资源形式共享的插画边缘淡出材质 |
 | `scripts/ui/components/UiListTheme.cs` | 动态 ItemList 与场景列表复用相同选中、悬停和键盘焦点样式 |
 | `scripts/ui/components/SelectionCardBuilder.cs` | 转职等选择卡片的薄底线、选中侧线、低对比正文底色 |
+| `scripts/ui/components/ItemSlotTile.cs`、`ItemTooltipPanel.cs`、`ItemSlotVisualData.cs`、`ItemUiStyleFactory.cs` | 共享仓库、据点商店与战后战利品结算共用的 BG3 风格 76 × 76 正方形物品槽位、悬浮详情卡（`BbcodeEnabled=false`）与凹槽/底栏/筛选样式工厂 |
 
 场景仍保留根 `Shade` 和 `CenterContainer/Panel` 路径。`HeaderArtwork` 是脚本导出属性，在 `.tscn` 中写于 `script` 绑定之后。装饰作为 PanelContainer 的首个子节点参与填充，实际内容在其后绘制。淡入仅改变面板透明度，不延迟按钮输入；隐藏与离树时取消 tween。
 
@@ -37,7 +38,11 @@
 
 ## 输入和数据边界
 
-商店交易列表在文字左侧保留 48 × 48 逻辑像素的物品图标位。`SettlementShopService` 将买入与卖出条目的 `ItemDefinition.IconAssetId` 投影到 detached 条目，`ShopWindow` 通过 `EngineAssetAccess` 借用对应纹理；图标为空的商品使用场景绑定的 `shop_item_empty.svg` 空槽。图标只参与显示，不进入交易请求或存档；共用窗口的非商品条目不显示物品空槽。
+共享仓库窗口（`party_warehouse_window.tscn` / `PartyWarehouseWindow.cs`）、据点商店模式（`shop_window.tscn` / `ShopWindow.cs` 在 `SettlementPanelKind.Shop` 下）与战后战利品结算窗口（`battle_loot_settlement_window.tscn` / `BattleLootSettlementWindow.cs`）共用同一套 BG3 风格正方形物品槽位网格（`ItemSlotTile`，固定 76 × 76 逻辑像素，按稀有度着色，支持角标、数量/价格角签、空容量方格与无图标字标回退）和视口边界内悬浮详情卡（`ItemTooltipPanel`，64 × 64 图标框、纯文本说明 `BbcodeEnabled=false`、三列指标与提示条），复用既有 `chronicle_theme.tres`、`chronicle_panel.tres`、`travel_kit_vignette.png` 与 `EngineAssetAccess` 物品图标，不新增额外图片素材。
+
+- 据点商店在 `SettlementPanelKind.Shop` 下切换为左右双栏（商店货物购买 / 行囊物品出售）方格网格、分类筛选与底栏选中预览；`SettlementShopService` 将物品图标与稀有度/耐久/分类展示事实投影到 detached 条目，不改动交易提交与 headless 快照契约。`ShopWindow` 共用的非商店服务（合约板、锻造、驿站、招募）保持原有列表与详情布局不变。相关回归见 `tests/world_map/ui/run_settlement_shop_window_schema_regression.cs`。
+- 战后战利品结算采用左右双栏（本场战利品拿取/放弃、共享仓库保留/丢弃腾位）方格网格、容量预览条与底栏操作区，保持强制确认（`DismissOnShade=false`、`DismissOnEscape=false`）与原有 `selection_changed` / `confirm_requested` 信号契约。相关回归见 `tests/world_map/ui/run_battle_loot_settlement_window_schema_regression.cs`。
+- 共享仓库相关回归见 `tests/warehouse/run_party_warehouse_window_schema_regression.cs`。
 
 窗口的确认、取消、保存、换装与服务请求仍由原有 signal / typed C# event 提交。装饰组件不持有业务数据，不发布 gameplay signal，不改变必选奖励的关闭限制。
 

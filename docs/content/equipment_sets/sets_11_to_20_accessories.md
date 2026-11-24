@@ -289,6 +289,8 @@ attribute_modifiers = [
 
 ## 套装十三：北风旅者（Northwind Traveler）饰品
 
+> 2026-11-13：以下为原作者资料；当前生产动作和日/战额度见[北风旅者 v3](../../design/progression/northwind_traveler_set.md)，主动救援改为有限净化和移动容量支援。
+
 > *"北风旅者不是在抵抗寒冷——他就是寒冷本身，而寒冷只是另一种自由。"*
 
 ---
@@ -569,6 +571,8 @@ attribute_modifiers = [
 ---
 
 ## 套装十五：自然之语（Nature's Whisper）饰品
+
+> 2026-11-13：以下为原作者资料；当前生产动作和共享日次数见[自然之语 v3](../../design/progression/natures_whisper_set.md)，世界雷达与植物交互不属于已实现能力。
 
 > *"自然之语不是在说话——她只是让风代替她说，让花代替她笑，让雨代替她哭。"*
 

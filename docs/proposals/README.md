@@ -10,6 +10,10 @@
 - [`battle/composite_objectives.md`](battle/composite_objectives.md)：`All / Any / Ordered` 与 required/optional 组合目标；当前明确暂不实现、未排期。
 - [`battle/counterattack_system.md`](battle/counterattack_system.md)：反击系统原始架构推导、逐调用点迁移与验收矩阵。P1A 运行时、状态、成长及己方预算展示已经落地；P1B 风险预览方案已取消，当前真相见 [`../design/battle/counterattack_system.md`](../design/battle/counterattack_system.md)；production capability 内容来源、最终数值、属性派生、平衡与 AI 仍另案处理。
 
+## 修炼与成长
+
+- [修炼软阈值与战斗候选交互页](progression/cultivation-soft-threshold/index.html)：项目内维护的 HTML 阅读与试算入口；资源实现见 [修炼资源闭环](../design/progression/practice_growth.md)，战斗候选见 [v17 完整设计](progression/practice_combat_parameters_v17.md) 与 [参数 JSON](progression/practice_combat_v17.json)。
+
 ## 跨系统迁移与架构整治
 
 - [`migrations/gd_cleanup.md`](migrations/gd_cleanup.md)：内部 Godot 类型传播的清理提案。Phase A-G 已于 2026-08-15 全部落地：四条窗口输入链改为 detached typed DTO 直达 UI、`ShopWindow` 以 typed C# event 提交、低幸运据点奖励 port 改 typed input/result、`GodotVariantReadExtensions` 收敛到唯一真实边界方法、`scripts/` 下 `dynamic` 归零、`[GlobalClass]` 逐类取证后删除 3 个纯 C# UI 类。

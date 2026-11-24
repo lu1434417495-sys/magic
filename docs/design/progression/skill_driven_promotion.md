@@ -6,7 +6,7 @@
 
 人物等级是职业 rank 总和。每次晋升选择一个未用于成长的已学技能，达到其基础门槛并满足职业其他条件后，人物等级增加 1，目标职业 rank 增加 1。没有额外人物经验或职业经验池。
 
-当前配置范围（2026-10-10 核对）：七个生产职业的 `max_rank` 均为 `5`；`ProfessionRuleService.EvaluatePromotionPrerequisites` 读取 `ProfessionDefinition.MaxRank` 拒绝超出配置的晋升。**每个职业的设计最高等级为 20 级**，见 [职业等级上限规范](../../proposals/progression/player_growth_system.md#职业等级上限规范2026-10-10-确认)。当前 5 级是内容配置范围，6–20 级尚未开放；不得据此把职业设计上限或完整成长评估截为 5 级。
+当前配置范围（2026-11-14 核对）：七个生产职业的 `max_rank` 均为 `20`；`ProfessionRuleService.EvaluatePromotionPrerequisites` 读取 `ProfessionDefinition.MaxRank` 拒绝超出配置的晋升。6–20阶数量、熟练深度、技能书供给与验证见[七职业1–20阶](profession_ranks_1_20.md)。1–5阶原有条件不变；职业上限为20，人物等级仍为各职业rank总和。
 
 基础门槛由 `PromotionEligibilityRules.GetMilestoneLevel` 求值：配置了正 `non_core_max_level` 时取其与有效绝对上限的较小值，否则取有效绝对上限；无正门槛则不产生机会。`IsReadyTrigger` 要求当前已学、达到门槛且历史未消费，来源／标签／知识／属性／声望／职业依赖由职业规则继续检查。
 
@@ -19,6 +19,8 @@
 当前七个职业的基础成长条件配置为 `core_qualified`。已经用 3 级技能完成晋升后，该技能即使变成 3/5，也保留支持后续晋升的资格；继续练至 5 级仍有技能本身的战斗收益。同一技能 ID 不能再次推动人物等级，核心切换、遗忘、融合移除和重学都不重置消费记录。
 
 首次晋升不要求玩家提前设置核心或活跃触发。系统只把所选 trigger 投影为核心，在提交后的槽位容量下验证首升；其他非核心支持技能保持非核心。各职业原有技能数量、来源和归属要求仍适用，例如战士首次晋升要求已学 3 个战士技能，其中 1 个达基础成长门槛。
+
+2026-11-16战士修订：触发及计数要求Book／玩家学习来源，8／12／16／20阶起core_max另加require_previous_profession_promotion及min_skill_level=5。仅提交前已归属本职业、曾在本职业触发成长且当前有效满级的旧核心计入深修；本次触发不计。其他六职业保留原core_max语义。ProgressionService.PromotionRequirements统一提供当前数、投影数及缺口，供晋升提示和职业页使用；详见[战士晋升与职业特性](warrior_rank_features.md)。
 
 ## 所有权与调用链
 

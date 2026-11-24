@@ -6,6 +6,8 @@
 
 已实现资源规则见 [practice_growth.md](../../design/progression/practice_growth.md)。本稿不重定全部主动技能费用，不改变容量曲线、回复系数、熟练度来源、教材投放或寿终规则。
 
+项目内交互入口：[修炼软阈值与战斗候选 HTML](cultivation-soft-threshold/index.html)。HTML 与候选 JSON、本文一起维护，不依赖用户目录或 `.codex/visualizations/`。
+
 ## 1. 输入卡与共同选择
 
 | 项目 | 候选规则 |
@@ -282,7 +284,7 @@ MP 减费和返还列是 L1 金额上限，实际 `cap=ceil(表值×C_MP(L)/100)
 python tools/design/assess_practice_combat.py
 ```
 
-校验16法/40专长/8价表、全部六级解锁、5TU粒度、A≥U，独立逐事件扣费与闭式公式的9600组比较、80/160/320TU拆段重开不省同等覆盖成本，以及人类累计熟练步数。可带 `--html <本地index.html>` 验证交互页内嵌候选与JSON完全相等。它只是设计算术，不重写命中/暴击/战斗引擎，不是 BattleSim 或生产回归。
+校验16法/40专长/8价表、全部六级解锁、5TU粒度、A≥U，独立逐事件扣费与闭式公式的9600组比较、80/160/320TU拆段重开不省同等覆盖成本，以及人类累计熟练步数。默认同时检查项目内 `cultivation-soft-threshold/index.html` 存在且内嵌候选与JSON完全相等；也可带 `--html <其他HTML路径>` 检查指定副本。它只是设计算术，不重写命中/暴击/战斗引擎，不是 BattleSim 或生产回归。
 
 后续落地必须覆盖这些具有行为意义的边界：
 

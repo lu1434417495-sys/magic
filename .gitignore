@@ -11,6 +11,13 @@
 !assets/main/battle/effects/fireball/fire_atlas.png.import
 # Dedicated flame-mage item icons keep mipmaps for small inventory previews.
 !assets/main/items/flame_mage_set/*.png.import
+# Icons keep their 256px import limit while original images remain unchanged.
+!assets/main/battle/skills/*.png.import
+# Intermediate UUID-named image imports remain local.
+assets/main/battle/skills/????????-????-????-????-????????????.png.import
+!assets/main/items/silvermoon_ranger/*.png.import
+!assets/main/items/storm_walker_set/*.png.import
+!assets/main/items/thunder_god_set/*.png.import
 *.translation
 
 # OS/editor noise
@@ -151,6 +158,7 @@ __pycache__/
 !.ralph/review_state.json
 
 # Local temp and editor state
+.playwright-cli/
 .worktrees/
 .tmp/
 tmp/

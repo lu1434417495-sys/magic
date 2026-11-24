@@ -26,6 +26,8 @@ GameRuntimeFacade sidecars
 
 `PartyState` 是运行期真相源；content catalog 只提供只读定义。不要把角色运行态塞回 content catalog。
 
+`CharacterManagementModule` 每次内容绑定创建一个私有、过滤后冻结的 `ProgressionContentCatalog`，由成长服务、职业分配/规则、技能融合与属性上下文共同借用技能/职业索引。工厂每次仍创建独立的 service 图并绑定对应人物进度，静态目录不包含可变人物状态。普通公开 `Setup` 输入仍防御复制；属性上下文只有可信目录与两张索引的身份全部对应时才能复用，否则重新复制。重设或释放模块只替换目录引用，不清空已有借用者的目录；装备、临时效果等动态属性输入仍保留隔离副本。
+
 ## PartyState 契约
 
 PartyState 至少包含：active members、reserve members、leader member id、warehouse、quest state、achievement progress、pending rewards、货币/声望等队伍级字段。可持久化的正常游戏态必须保持 active/reserve 成员 id 唯一、主角始终位于 active、active 非空，并由一名 active 成员担任 leader。主角死亡后的空 roster 只属于 Game Over 临时态，不得覆盖最近一次正常存档。

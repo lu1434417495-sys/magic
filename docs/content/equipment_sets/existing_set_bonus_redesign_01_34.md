@@ -187,6 +187,8 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 5 大地守护者（`earth_warden_set`）
 
+> 2026-11-13：下表保留旧方案。生产 v3 已改为驻足 DR、邻敌威压与山岳堡垒，见[当前实现](../../design/progression/earth_warden_set.md)；旧数值不与生产叠加。
+
 - **拓扑：堡垒 `4/6/8/10`。** AC12/HP15 的冻结底盘已很厚，套装层不在 2 件继续堆防御，必须投入四件才建立扎根。
 
 | 阈值 | 准确 set-bonus layer |
@@ -307,6 +309,8 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 13 北风旅者（`northwind_traveler_set`）
 
+> 2026-11-13：下表保留旧方案。生产 v3 使用消耗 AP 的主动脱缚/撤步/闪步及有限团队自由，见[当前实现](../../design/progression/northwind_traveler_set.md)；不提供旧稿自动闪避。
+
 - **拓扑：节奏/诡术 `2/3/6/9/10`。** 主题核心是不断摆脱束缚并改变路径，完整飞行与团队自由只在 10 件；冻结移动20要求避免常驻速度继续膨胀。
 
 | 阈值 | 准确 set-bonus layer |
@@ -336,6 +340,8 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 - **Typed owner**：pre-hit relocation、teleport completion、barrier/edge phase、damage nature/origin、observer reveal、command category lock、spell absorption、resource siphon 与 coordinate pull 均由通用 typed 合同拥有，不按本套 ID 分支。
 
 ### Set 15 自然之语（`natures_whisper_set`）
+
+> 2026-11-13：下表保留旧方案。生产 v3 为一只成长根卫、有限固定治疗区与共享日次数，见[当前实现](../../design/progression/natures_whisper_set.md)；不混用旧双灵与治疗预算。
 
 - **拓扑：仪式/领域 `2/5/8/10`。** 自然关系、治疗、召唤最终汇入森林领域；较弱战斗底盘允许以受控召唤和区域持续力补强。
 
@@ -457,6 +463,8 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 
 ### Set 23 丛林猎豹（`jungle_panther_set`）
 
+> 下列为历史候选，已由 [v3 当前战斗核心](../../design/progression/jungle_panther_set.md)替代；旧阈值效果与数值不叠加生效。
+
 - **拓扑：节奏/诡术 `2/3/6/9/10`。** 通过移动距离启动扑击，再把击杀转成有限连猎；不会在四件直接授予完整额外攻击循环。
 
 | 阈值 | 准确 set-bonus layer |
@@ -515,6 +523,8 @@ Set 21–30 护甲文档内的“2件套/4件套（设计预留）”与中央�
 - **Typed owner**：Hunt目标进度与MarkEpoch、根接受快照、真实伤害/状态事实、原子报价和首阶段归因；战斗记忆不进世界存档。获取需主角最高单职业rank≥12；自然12–20旅程及BattleSim仍不属于专项回归结论。
 
 ### Set 27 瘟疫医生（`plague_doctor_set`）
+
+> 2026-11-13：下表保留旧方案。生产 v3 用瞬时选区的有限感染代替持续地格毒云与传播图，见[当前实现](../../design/progression/plague_doctor_set.md)；未实现疾病分类、每目标日次数或自动传播。
 
 - **拓扑：仪式/领域 `2/5/8/10`。** 医疗与感染是同一知识的两面，满套把可控毒雾升级为有限传播的疫区；不能让每 tick 无上限复制目标。
 

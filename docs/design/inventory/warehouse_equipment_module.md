@@ -42,7 +42,7 @@ item、weapon profile/dice、trait-roll group 与 equipment requirement 的 auth
 - `EquipmentInstanceState`：实例 id、item id、rarity、durability、rolled affixes/weapon data 等；装备实例必须有唯一 id。
 - `EquipmentState`：成员各装备槽位到 equipment instance 的引用。
 
-装备实例 id 由 `GameSession.AllocateEquipmentInstanceId` 或等价 allocator 分配；战利品和商店产生装备实例也必须走同一 allocator，避免 id 碰撞。
+装备实例 id 由 `GameSession.AllocateEquipmentInstanceId` 分配。正式 runtime 的仓库、装备、战利品和据点入口统一通过 facade 的分配桥，以 runtime/session 两侧较新的序号为下界，并将新序号同步到 runtime root；后续完整保存不能把序号覆回旧值。据点不再为读取一个序号复制 session 全世界。预览仍使用独立的预览分配路径。
 
 ## 仓库服务行为
 
@@ -87,7 +87,9 @@ item、weapon profile/dice、trait-roll group 与 equipment requirement 的 auth
 
 `GameRuntimeWarehouseHandler`：打开仓库、提交 discard/use/add typed intent、解释 typed mutation result、构建 window data，并按 entry label 区分“据点服务/队伍管理”。它只弱借 `IGameRuntimeWarehousePort`，不读取 `PartyState`、仓库/物品使用 service、`GameSession`、world context 或内容 catalog。port 返回 detached `WarehouseCommandContextSnapshot` / `WarehouseWindowSnapshot`，window snapshot 已包含最终成员、容量、inventory scalar facts、trait detail 文本和技能显示名；handler 只在同步 UI/plain 输出边界生成原 payload。`PartyWarehouseWindow` 不直接修改 party state。
 
-仓库 mutation 的事务 owner 在 `GameRuntimeFacade.WarehousePort`：facade 在调用 `PartyWarehouseService` / `PartyItemUseService` 前捕获 runtime state、party、world data 与 selected member，成功后调用 `StagePartyStateInternal()`；stage 失败则在同一 port 内恢复 session/runtime canonical owner、world context 和选择状态，再交付 detached failure result。handler 不持有 rollback snapshot，也不能单独调用 service 后再决定是否 stage。打开窗口时的 service rebind 和关闭时的 `modal = None -> entry label 清空 -> status 更新 -> PresentPendingRewardIfReady()` 顺序也归 port 的语义操作。
+仓库 mutation 的事务 owner 在 `GameRuntimeFacade.WarehousePort`。加入、使用和丢弃统一复用 `RuntimeTransactionRollbackState`：mutation 前按 scope 捕获 typed runtime 状态，同时捕获 session 自有的 `RuntimeStagingCheckpoint`。丢弃、技能书使用与普通堆叠加入捕获 party；装备加入还捕获 runtime world，以恢复实例分配序号。selected member 由仓库事务外壳保存。成功后仍只调用 `StagePartyStateInternal()`，不立即写盘。
+
+stage 失败时，公共回滚分别恢复 runtime mutation 与 session 暂存基线；不会把 session 中较旧的世界覆盖到未声明改变的 runtime 世界。session 检查点保存世界/metadata 顶层私有快照、坐标和保存 bookkeeping，依赖 session 嵌套 plain 图按整体替换的所有权约束，避免完整世界的 plain/Godot 往返。替换 party 时退休旧图，随后统一重绑 canonical party 与服务；保存锁、dirty scopes、错误和 post-decode 标记保留。技能学习成功但扣书失败同样回滚。handler 不持有 rollback snapshot，也不能单独调用 service 后再决定是否 stage；窗口开关的既有顺序保持。
 
 `GameRuntimePartyCommandHandler`：队伍编成、选择成员、装备与卸装。它只弱借 `IGameRuntimePartyCommandPort`，查询使用 detached `PartyCommandSnapshot`，mutation 由 facade 的语义 port 执行；handler 不拥有仓库入口。队伍管理中的“仓库”动作仍走 `WorldMapSystem -> WorldMapRuntimeProxy -> GameRuntimeFacade.CommandOpenPartyWarehouseTyped() -> GameRuntimeWarehouseHandler`。装备错误消息由 detached `PartyEquipmentCommandResult` 解释，不从 UI payload 推断。
 

@@ -201,8 +201,9 @@ ReferenceRole:
 ```
 
 每条诊断记录还包含 `owner_id`、可选 `borrow_anchor_id`、`epoch`、`creation_reason` 和可选
-canonical path。engine-asset catalog 与其中 path-backed cached Resource 的 `owner_id` 是 Godot
-resource cache，`borrow_anchor_id` 是 `ProcessContentHost.EngineAssets`；ownership registry 继续使用弱引用。strict 模式下
+canonical path。engine-asset catalog 与按需解析的 path-backed Resource 由 Godot ResourceLoader/cache
+持有；resolver 为 catalog root 与本 resolver 已解析的 canonical path 分别登记 audit root，并以自身作为
+`borrow_anchor_id`。ownership registry 继续使用弱引用。strict 模式下
 unknown、重复 owner、跨域 retain 和关闭后注册直接失败。
 
 这里的“plain C# owner”描述 class/collection 的 ownership，不表示图中所有值都来自纯 CLR。
@@ -223,7 +224,7 @@ owner field/static ID source，不尝试跟踪每一次 struct copy。
 ```text
 ApplicationLifetimeCoordinator (autoload, last owner to leave)
 └── ProcessContentHost
-    ├── EngineAssetResolver -> typed catalog root + process-shared asset borrow
+    ├── EngineAssetResolver -> typed catalog metadata + on-demand canonical asset borrow
     └── ContentSnapshotPublication -> ContentSnapshot(epoch, typed immutable definitions)
         └── GameSession / GameRoot catalog view
             └── GameRuntimeFacade
@@ -274,22 +275,30 @@ content registry 直接发现 strict JSON、投影 plain ImportModel/Definition�
 `ProcessContentHost` 的规则：
 
 - `EngineAssetCatalogBootstrap` 是唯一允许的 catalog path load；resolver 以
-  `ResourceLoader.CacheMode.Ignore` 独立加载 catalog 根及内嵌 entry，外部资产依赖递归复用引擎缓存，
-  使各 AtlasTexture 帧共享同一底图；发布 `asset_id -> borrowed typed Resource` 正向索引；
+  `ResourceLoader.CacheMode.Ignore` 独立加载 catalog 根及内嵌 entry，entry 只保存 `asset_id` 与
+  `resource_path`。发布时构建不可变 `asset_id -> (canonical path, declared Resource type)` 描述索引，
+  并通过 `ResourceLoader.Exists`、`.import` 或文本 `.tres` 元数据核对路径与声明类型，不实例化媒体资源；
+- `GetPublishedContentAssetIds<T>` 按声明类型枚举完整 ID 集。首次 typed ID resolve 才由 ResourceLoader 加载，
+  同 resolver 的相同 canonical path 共用缓存对象，并为该 resolver 登记单独的 asset audit root；不同
+  AtlasTexture 帧的底图仍由 Godot 共享缓存。已加载资源在 Quiescing 后仍可借用，新的资源加载被拒绝；
+- 正式 item/skill 图标的 733 个 PNG import sidecar 设置 `process/size_limit=256`，仅限制 Godot 导入尺寸，
+  保留源 PNG 原样；该 import 优化不改变 catalog ID、路径或按需加载合同；
+- `project.godot` 显式关闭 `editor/export/convert_text_resources_to_binary`，使导出包保留 `.tres` 类型头；元数据校验不以通用资源扩展名代替根类型，也不为校验加载媒体。
 - 不提供 content path load、basename fallback、authored-path reverse lookup 或动态 catalog 注册；
 - engine-asset catalog 发布后、content snapshot 提交前，`ContentIconAssetCatalogValidator` 与
-  `EnemySpriteAssetCatalogValidator` 在同一 publication project 中验证非空 asset ID；失败不得设置
+  `EnemySpriteAssetCatalogValidator` 在同一 publication project 中通过 `ValidateContentAssetReference<T>`
+  验证非空 asset ID、声明类型与资源路径，不加载贴图；失败不得设置
   snapshot、epoch 或 sealed 状态；
 - host 初始化完成后进入 sealed 状态，V1 禁止在 active session 中 reload/register；
-- process shutdown 时先释放 content snapshot/session borrower，再由 resolver 清 asset ID 索引并释放
-  catalog/asset borrow anchors；不直接 Dispose cached Resource root。
+- process shutdown 时先释放 content snapshot/session borrower，再由 resolver 清 asset ID 描述索引并释放
+  catalog root 与已加载资源的 audit anchors；不直接 Dispose cached Resource。
 
 业务 definition 只保存内容 id、canonical path 或 UID，不保存 Texture、PackedScene 等 wrapper。
 引擎资产按来源分为三类：
 
-1. 内容声明的 Texture、PackedScene、AudioStream、Shader 等只携带稳定 asset ID，并由
-   `ProcessContentHost.EngineAssetResolver` 从已发布 typed catalog 返回 borrowed Resource；代码自有资产才走
-   明确命名的 canonical-path API；native owner 均仍是 Godot ResourceLoader/cache；
+1. 内容声明的 Texture、PackedScene、AudioStream、Shader 等在定义中只携带稳定 asset ID；resolver 以
+   发布的 typed path descriptor 校验引用，并在首次 ID resolve 时返回由 canonical path 缓存的 borrowed
+   Resource。代码自有资产走明确命名的 canonical-path API；native owner 均仍是 Godot ResourceLoader/cache；
 2. 由 PackedScene/exported property 随 Node graph 注入的资产由 SceneTree/native scene graph 拥有，
    项目字段只登记 `LifetimeDomain.SceneTree + ReferenceRole.Borrowed`，不 Dispose；
 3. runtime factory 创建的 pathless Image、Texture、Mesh、TileSet 等进入 `NativeLeaseScope`。
@@ -393,6 +402,13 @@ file.StoreVar(payload.Value);
 projection builder 逐个登记自己创建的 container，lease 按显式顺序释放。projection 不能缓存进
 runtime state；同步 consumer 返回后立即关闭。跨帧 UI 优先持有 plain view model并按帧投影；确实
 需要 wrapper 时，由对应 SceneTree Node 持有并在 replace/exit 时关闭 lease。
+
+`RuntimePlainPayload` 在 `minimizeStrings: true` 的单次投影调用内，以 Ordinal 文本复用不可变
+StringName Variant，供重复的字符串键和值使用；save payload 与 save index 共用这条路径。
+临时 StringName 在构造独立 Variant 后释放，缓存 Variant 在 builder 返回或异常退出时统一
+Dispose。Godot 容器插入时持有自己的 native 值副本，因此返回的 lease 仍可独立读取和写盘。
+该缓存不跨调用、不保存可变状态、不拥有调用者传入的 StringName/Variant；容器本身继续由
+原 lease 拥有，保存 schema、原子提交点和回滚流程不变。
 
 优先覆盖：
 
@@ -807,6 +823,6 @@ coordinator participant、测试退出/量测 helper 与累计 lifecycle gate �
 - V1 无运行时内容热重载。
 - 生命周期架构不自行改变 save schema；当前正式 save/index 为 `16 / 4`，旧版本无兼容路径。
 - strict JSON 是 gameplay/config 的 immutable authoring source，runtime 只消费 plain snapshot；
-  engine-asset catalog 只发布 typed borrowed Resource。
+  engine-asset catalog 只发布 typed path descriptors，资源按需 resolve 为 borrowed Resource。
 - process shutdown 必须在 Godot 存活时完成 owner drain 与 GC barrier。
 - 完整实施拆成五个顺序阶段，每阶段单独计划、直接实现、验证和提交；本轮生命周期整改不要求 TDD。

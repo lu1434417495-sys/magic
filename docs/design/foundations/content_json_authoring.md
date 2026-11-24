@@ -106,6 +106,24 @@ workspace 只关联 JSON 与 tracked schema。schema regression 对重新导出�
 byte-exact 比较；离线 CLI 对每个域输出带 `source_label`、JSON pointer 和稳定 rule ID
 的 JSON/NDJSON 诊断。
 
+### 省略默认值
+
+item、trait、gear_set、equipment_ability 域里，值等于字段默认值的 key 直接省略（`""`、`[]`、
+`0`、`false`；`max_dex_bonus` 的默认值是 `-1`，trait 的 `charge_scope` /
+`charge_reset_timing` 是 `"none"`）。显式写默认值仍合法，未知 key 仍被严格 DTO 拒绝。
+
+可空字段的默认值是 `null`，同样省略，省略等同显式 `null`：item 的 `equip_requirement`、
+`weapon_profile`；equipment_ability 中 reaction 和 action 的 `condition_group`、`roll_gate`，
+reaction 的 `outcome_table`，granted action 的 `availability_conditions`，骰子项的
+`count_bonus_fact`，fatal intercept 的 `roll_gate`、`recovery_dice`，以及召唤的
+`natural_weapon_damage_dice`。显式 `null` 仍只在 nullability policy 列出的容器路径合法。
+完整的空 condition group 是对象，不等同 `null`：AI 分类按对象处理，fatal success 会拒绝它。
+`weapon_profile_overlays` 的 `condition_group` 不可空，仍然必填。
+
+source-generated STJ 对缺失的 `init` 属性传 `default(T)`，属性初始值不生效。可省略的字符串、
+列表和非零默认值字段因此用 `{ get; set; }`，否则省略后导入得到 `null`。
+`run_content_json_omitted_defaults_regression` 同时固定省略后的导入值和生产文件不再写回空 key。
+
 ## 装备生成闭包
 
 `EquipmentClosureGenerationCatalog` 是生成方的只读输入合同，只导出：

@@ -12,7 +12,7 @@
 - `data/configs/json/equipment_abilities/death_reaper_set.json`
 - `data/configs/json/skills/equipment_death_reaper.json`（五技能；死亡之握延期，见下方"已知边界"）
 
-套装 id 为 `death_reaper_set`，次数锚点是长袍 `armor_death_reaper_body`。阈值 8 授予 `per_world_day` 动作（收割者显形），因此按通用规则锚点必须带 `world_unique_equipment`（`GearSetContentRegistry` 的 per_world_day 阈值⇒锚点唯一校验）。2026-10-19 确认改为随机获取：长袍在新世界唯一装备池中生成一件，由随机商店/装备掉落转移；其余 7 件进入城市市场与大拍卖行随机货池，不设置角色等级门槛。
+套装 id 为 `death_reaper_set`，次数锚点是长袍 `armor_death_reaper_body`。阈值 8 授予 `per_world_day` 动作（收割者显形），因此按通用规则锚点必须带 `world_unique_equipment`（`GearSetContentRegistry` 的 per_world_day 阈值⇒锚点唯一校验）。长袍由通用 `world_unique_equipment` 规则纳入新世界唯一装备池，经随机商店/装备掉落转移，不设置角色等级门槛；其余 7 件为普通装备，进入城市市场与大拍卖行随机货池。
 
 ## 通用口径
 
@@ -61,7 +61,7 @@
 - **死亡之握延期**：8 件签名主动（4D10 `negative_energy` + 失败拉近 2 格）未落地。技能内容模型中 `airborne_pull` 为纯控制——`SkillDefinitionCombatProfileValidator` 禁止其与独立结算的伤害效果同技能（`warrior_spin_throw_mv` 式"伤害+击退"只适用于远离源的 knockback/retreat，方向不可反转），装备侧亦无 forced_move 动作可拆分。技能与授予入口均不落地，见 [落地方案 §3.6-1](../../proposals/inventory/death_reaper_set_full_landing.md)。
 - 击杀治疗三档为固定优先级互斥（长袍档 > 4 件档 > 戒一档），非设计稿设想的"实掷取最高"；高意志 build 下 4 件档反超长袍档的语义未实现。
 - 恐惧光环与标记技能的 AI 估值未做验证；技能本体无直接效果（效果在装备反应里），AI 无法从技能 effect 推断用途。
-- 获取不再依赖结社宝库任务。唯一池只纳入带唯一 tag 的长袍，其余七件继续按普通装备生成，注册套装不得把它们误判成缺货的唯一装备。既有世界不补发新唯一实例。
+- 获取不再依赖结社宝库任务。唯一池按通用 `world_unique_equipment` tag 自动派生，只纳入长袍（rank ≥10），其余七件继续按普通装备生成，不受唯一掉落分支或 rank 门槛拦截。既有世界不补发新唯一实例。
 
 ## 代表性回归
 

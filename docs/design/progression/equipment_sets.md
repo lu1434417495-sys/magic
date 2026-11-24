@@ -12,7 +12,12 @@
 | 套装 | 成员/门槛 | 当前实现说明 |
 |---|---|---|
 | 凤凰重生 `phoenix_rebirth_set` | 10 件，3/5/7/10，世界唯一 | 本文下方各节 |
-| 失落工坊·不息机心 `rusted_gear_set` | 10 件，3/5/7/10，世界唯一 | [锈蚀齿轮](rusted_gear_set.md)，压力、护板、推进与过载；获取需主角最高单职业 rank ≥12 |
+| 磐石之环·不动山岳 `earth_warden_set` | 10 件，4/6/8/10，世界唯一 | [大地守护者 v3](earth_warden_set.md)，驻足减伤、邻敌威压与山岳堡垒；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
+| 无尽之路·北风长歌 `northwind_traveler_set` | 10 件，2/3/6/9/10，世界唯一 | [北风旅者 v3](northwind_traveler_set.md)，主动脱缚、撤步、闪步与有限团队自由；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
+| 翠绿之环·万物回响 `natures_whisper_set` | 10 件，2/5/8/10，世界唯一 | [自然之语 v3](natures_whisper_set.md)，成长召唤灵、固定中心治疗阵地；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
+| 乌鸦医誓·受控疫源 `plague_doctor_set` | 10 件，2/5/8/10，世界唯一 | [瘟疫医生 v3](plague_doctor_set.md)，解毒医疗与有限感染；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
+| 豹影传承·丛林猎豹 `jungle_panther_set` | 10 件，2/3/6/9/10，世界唯一 | [v3 战斗核心](jungle_panther_set.md)，移动蓄势、成长扑击、侧步与有限连猎；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
+| 失落工坊·不息机心 `rusted_gear_set` | 10 件，3/5/7/10，世界唯一 | [锈蚀齿轮](rusted_gear_set.md)，压力、护板、推进与过载；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
 | 龙鳞铠甲 `dragon_scale_set` | 4 件，2/4，世界唯一 | 落地记录见 [`dragon_scale_set_full_landing.md`](../../proposals/inventory/dragon_scale_set_full_landing.md) §15 |
 | 血骑士 `blood_knight_set` | 6 件，2/4/6，普通高级装备 | [`blood_knight_set.md`](blood_knight_set.md) |
 | 亡灵收割者 `death_reaper_set` | 8 件，2/4/6/8，锚点唯一 | [`death_reaper_set.md`](death_reaper_set.md) |
@@ -20,15 +25,19 @@
 | 无声之刃·第二十七次寂静 `shadow_assassin_set` | 10 件，2/3/6/9/10，世界唯一 | [`shadow_assassin_set.md`](shadow_assassin_set.md)，2026-10-18接入 |
 | 晨曦之手·最后的黎明 `dawn_paladin_set` | 10 件，2/5/8/10，世界唯一 | [`dawn_paladin_set.md`](dawn_paladin_set.md)，2026-10-18接入 |
 | 蛇母遗赠·万毒归一 `vipers_kiss_set` | 10 件，2/4/6/8/10，世界唯一 | [`vipers_kiss_set.md`](vipers_kiss_set.md)，加强版战斗内容与验证边界 |
-| 黄沙伏影·蝎后之刺 `desert_scorpion_set` | 10 件，2/3/6/9/10，世界唯一 | [沙漠蝎刺v2](desert_scorpion_set.md)，复合藏刺、个人识沙、敏捷伏击与耗尽AP后的两格撤步；获取需主角最高单职业rank≥12 |
+| 黄沙伏影·蝎后之刺 `desert_scorpion_set` | 10 件，2/3/6/9/10，世界唯一 | [沙漠蝎刺v2](desert_scorpion_set.md)，复合藏刺、个人识沙、敏捷伏击与耗尽AP后的两格撤步；获取需主角最高单职业rank≥12（或完成≥4★高难任务） |
 | 铁誓军团·最后一道城墙 `iron_bulwark_set` | 10 件，4/6/8/10，世界唯一 | [`iron_bulwark_set.md`](iron_bulwark_set.md)，2026-10-18已落地，19个专项及相关runner与两项原生呈现通过 |
-| 万民之冠·不落王庭 `ancient_emperor_set` | 10 件，2/5/8/10，世界唯一 | [`ancient_emperor_set.md`](ancient_emperor_set.md)，15–20 级前排支援套装；获取需主角最高单职业 rank ≥15 |
+| 万民之冠·不落王庭 `ancient_emperor_set` | 10 件，2/5/8/10，世界唯一 | [`ancient_emperor_set.md`](ancient_emperor_set.md)，15–20 级前排支援套装；获取需主角最高单职业 rank ≥15（或完成 5★ 高难任务提前解锁） |
 | 黑帆接舷·海盗船长 `pirate_captain_set` | 10 件，2/5/8/10，世界唯一 | [海盗船长 v2](pirate_captain_set.md)，地面钩索、跨单位登船准备、每战升旗；获取需主角最高单职业 rank ≥12，实际验证范围见专项文档 |
 | 锁链契约·赏金猎人 `bounty_hunter_set` | 10 件，2/4/6/8/10，世界唯一 | [赏金猎人 v3](bounty_hunter_set.md)，个人目标进度、消费压制与首阶段收网；获取需主角最高单职业 rank ≥12，实际验证范围见专项文档 |
 | 命运之织·未竟星图 `star_weaver_11_set` | 10 件，3/6/9/10，世界唯一 | [`star_weaver_11_set.md`](star_weaver_11_set.md)，固定自然骰与正常法术强化；获取需主角最高单职业 rank ≥12，专项验证见文末边界 |
 | 界外遗步·无门之径 `void_walker_set` | 10 件，3/5/7/10，世界唯一 | [`void_walker_set.md`](void_walker_set.md)，机动施法、相位、吞法与虚空化身；获取需主角最高单职业 rank ≥12 |
 | 永恒圣火·长夜明灯 `lightbringer_set` | 10 件，2/5/8/10，世界唯一 | [`lightbringer_set.md`](lightbringer_set.md)，治疗、有限净化与战斗复起；两组独立日用量，获取需主角最高单职业 rank ≥12；集成证据见专项文档 |
 | 无限之塔·未完之书 `eternal_apprentice_set` | 10 件，3/6/9/10，世界唯一 | [永恒学徒 v2](../inventory/eternal_apprentice_set.md)，个人根完成观察、预习费用选项与免费签页；开战满套每战两页并提供固定5级工具，未满套戒指每日一页；获取需主角最高单职业 rank ≥12；复现不提供永久成长，验证边界见专项文档 |
+| 41–44：太阳圣骑士、虚空守望者、自然守护者、符文铁匠 | 各10件，2/4/7/10，世界唯一 | [当前内容](sets_41_44.md)：光辉近战、防护位移、治疗缠绕、驻足铭刻；获取需主角最高单职业 rank ≥12 |
+| 45–47：灵魂收割者、时空旅者、梦境织者 | 各10件，2/4/7/10，世界唯一 | [当前内容](sets_45_47.md)：限频杀敌恢复、有限时间减缓与修复、睡眠醒转；获取需主角最高单职业 rank ≥12 |
+| 48–50：深渊潜行者、星辰观测者、混沌使者 | 各10件，2/4/7/10，世界唯一 | [当前内容](sets_48_50.md)：寒冷伏击、自然15预兆与小范围陨星、随机控制；获取需主角最高单职业 rank ≥12 |
+| 51 雷神之锤 `thunder_god_set` | 10 件，2/4/7/10，世界唯一 | [当前内容](thunder_god_set.md)：闪电半伤、限次近距雷击、十件专属图标；获取需主角最高单职业 rank ≥12 |
 
 > 风暴行者 `storm_walker_set`：十件、3/5/7/10、世界唯一；已接入正式内容，集成验收状态见 [专项文档](storm_walker_set.md)。
 
@@ -39,13 +48,13 @@
 | 层 | 当前 owner | 职责 |
 |---|---|---|
 | Authoring | `GearSetJsonContent` 的 strict DTO / plain ImportModel | 成员、阈值、必需成员、阈值属性、阈值 trait、usage 锚点 |
-| 加载与校验 | `GearSetContentJsonAuthoringDomain`、`GearSetContentRegistry` | 校验本域结构与阈值顺序，再用 item/trait/equipment-binding definition 索引验证跨域 ID，投影 immutable definition |
-| 进程内容 | `ContentSnapshot`、`GameContentCatalog` | 发布套装 definition 索引 |
+| 加载与校验 | `GearSetContentJsonAuthoringDomain`、`GearSetContentRegistry` | 校验本域结构、阈值顺序与世界唯一配置一致性（`world_unique_equipment` 须为非堆叠装备；声明 `allow_random_acquisition: false`、rank 门槛或成员门槛的套装须含对应唯一成员），再用 item/trait/equipment-binding definition 索引验证跨域 ID，投影 immutable definition |
+| 进程内容 | `ContentSnapshot`、`GameContentCatalog` | 发布套装 definition 索引及由内容自动派生的 `WorldUniqueGearSetIds`（无硬编码套装白名单） |
 | 角色聚合 | `GearSetEvaluationService`、`CharacterTraitService`、`CharacterManagementModule` | 按当前装备视图计算阈值，合并属性与有效 trait |
 | 战斗投影 | `BattleUnitFactory`、`BattleEquipmentAbilityProjectionService` | 将阈值 trait 投影为 `PlayerPersistentGearSetThreshold` 能力来源 |
 | 展示 | `GameRuntimeCharacterInfoBuilder`、`PartyManagementWindow` | 复用同一套装摘要投影，在战斗人物信息和战外人物管理装备页显示成员数与全部阈值状态 |
-| 世界唯一实例 | `WorldRuntimeData`、`WorldUniqueEquipmentPoolState`、`GameSession` | 仅在新档按注册套装目录初始化原始实例，并持久化 reserve/shop location |
-| 获取转移 | `SettlementShopService`、`GameRuntimeFacade.BattleLootPort` | 在商店刷新、买卖和随机装备掉落中转移既有实例，不重新生成唯一成员 |
+| 世界唯一实例 | `WorldRuntimeData`、`WorldUniqueEquipmentPoolState`、`GameSession`、`WorldUniqueEquipmentContentRules` | 仅在新档按通用 `world_unique_equipment` 内容规则自动收集并初始化原始实例，持久化 reserve/shop location |
+| 获取转移 | `SettlementShopService`、`GameRuntimeFacade.BattleLootPort`、`WorldUniqueEquipmentAcquisitionRules` | 在商店刷新、买卖（含狩猎套回购保留）和随机装备掉落中按门槛与套装集齐亲和权重转移既有实例，不重新生成唯一成员 |
 
 ```text
 gear-set JSON
@@ -69,7 +78,7 @@ gear-set JSON
 - 每战授予动作可显式声明 `usage_owner_kind=gear_set_battle`，由 `BattleState` 按佩戴者与套装持有用量及冷却，换锚不重置。该声明只允许 `gear_set_threshold` 来源与 `per_battle` 周期；未声明时仍按装备实例持有。
 - 战斗内换装通过 `BattleUnitFactory.RefreshEquipmentProjection(...)` 重新计算属性、trait 和装备能力来源。阈值失效后不保留其派生来源；最大生命下降沿现有资源钳制规则处理。
 - 套装定义和阈值本身不写入存档。每世界日次数复用锚点装备实例已有的 equipment-ability usage；阈值机制自身没有新增 save 字段、版本或兼容迁移。凤凰唯一实例池是独立的世界获取链字段，不属于阈值计算状态。
-- 已注册世界唯一套装可声明 `minimum_main_character_highest_profession_rank`，由 `WorldUniqueEquipmentAcquisitionRules` 在商店和战利品取出路径检查正式主角的最高单职业 rank。新档仍预先 mint 到 reserve，门槛控制取出和购买，不改变穿戴规则，也不为旧档补发实例。
+- 含世界唯一成员的套装由 `WorldUniqueEquipmentContentRules` 自动识别（`ContentSnapshot.WorldUniqueGearSetIds`），不再维护硬编码套装白名单。套装可声明 `minimum_main_character_highest_profession_rank` 与 `allow_random_acquisition`，由 `WorldUniqueEquipmentAcquisitionRules` 在随机商店报价、随机战利品掉落与商店购买/回购路径检查正式主角的最高单职业 rank。新档仍预先 mint 到 reserve，门槛控制取出与购买，不改变穿戴规则，也不为旧档补发实例；`allow_random_acquisition: false` 仅阻止随机抽取，不阻断玩家出售后的商店回购与刷新保留。
 
 ## 凤凰重生：当前已落地范围
 
@@ -126,21 +135,23 @@ gear-set JSON
 
 同理，当前属性域没有正式 owner 的 `movement_speed`、`religion_bonus`、`medicine_bonus` 等旧字段未伪装成其他战斗属性。它们需要先建立对应 typed 属性/utility query，再补资源和行为回归。
 
-## 凤凰唯一获取链
+## 世界唯一获取链
 
-只对新存档生效：`GameSession.CreateNewSave(...)` 在建档事务内按 `phoenix_rebirth_set` 的十个成员各 mint 一个传奇、稳定 `instance_id` 的原始装备实例，全部放入 `WorldRuntimeData.unique_equipment_pool` 的隐藏 reserve。十件内容带通用 `world_unique_equipment` tag；`PartyWarehouseService` 的 raw `item_id` mint、空实例 ID 或强制换新 ID 路径全部 fail closed。正式商店与掉落链只传入池中已有的稳定实例，并在 reserve/shop/玩家仓库之间转移，保留其 instance id、耐久与 trait rolls。内部 typed 实例转移目前以非空 `instance_id` 作为可信调用前置，不提供独立的池签发凭证；该 seam 不面向未受信输入，也不用于扫描、去重或拒绝玩家手改存档。
+只对新存档生效：`GameSession.CreateNewSave(...)` 在建档事务内通过 `WorldUniqueEquipmentContentRules.CollectWorldUniqueEquipmentItems(...)` 自动收集所有带 `world_unique_equipment` tag 的正式装备定义（无硬编码套装白名单），各 mint 一个传奇、稳定 `instance_id` 的原始装备实例，全部放入 `WorldRuntimeData.unique_equipment_pool` 的隐藏 reserve。`GearSetContentRegistry` 在内容发布前校验所有 `world_unique_equipment` 物品均为非堆叠装备，且声明 `allow_random_acquisition: false`、`minimum_main_character_highest_profession_rank > 0` 或 `member_acquisition_gates` 的套装必含对应唯一成员。`PartyWarehouseService` 的 raw `item_id` mint、空实例 ID 或强制换新 ID 路径全部 fail closed。正式商店与掉落链只传入池中已有的稳定实例，并在 reserve/shop/玩家仓库之间转移，保留其 instance id、耐久与 trait rolls。内部 typed 实例转移目前以非空 `instance_id` 作为可信调用前置，不提供独立的池签发凭证；该 seam 不面向未受信输入，也不用于扫描、去重或拒绝玩家手改存档。
 
-随机装备在战斗层只冻结 `item_id / quantity / drop_luck` typed request，不预生成实例；`GameRuntimeBattleLootCommitService` 在同时拥有 world-pool checkpoint、仓库容量和失败回滚的事务边界选择唯一原实例或调用普通装备生成器。商店刷新和普通随机装备掉落的凤凰注入概率当前均为 `5%`；若随机掉落明确请求凤凰成员，则只从 reserve 取对应原实例，池中不存在时不会回退到普通装备生成器复制一件。
+随机装备在战斗层只冻结 `item_id / quantity / drop_luck` typed request，不预生成实例；`GameRuntimeBattleLootCommitService` 在同时拥有 world-pool checkpoint、仓库容量和失败回滚的事务边界选择唯一原实例或调用普通装备生成器。若随机掉落明确请求唯一装备成员，则只从 reserve 取对应原实例，池中不存在时不会回退到普通装备生成器复制一件。
 
-旧存档缺少可选 `unique_equipment_pool` 字段时仍按原形加载，且不会回填凤凰套装。读取存档时只校验该字段自身的当前结构，不扫描玩家仓库、角色装备或其他存档位置，也不做全局去重；玩家手工修改存档制造出的额外凤凰实例允许保留，不属于系统唯一生成保证。
+旧存档缺少可选 `unique_equipment_pool` 字段时仍按原形加载，且不会回填唯一装备。读取存档时只校验该字段自身的当前结构，不扫描玩家仓库、角色装备或其他存档位置，也不做全局去重；玩家手工修改存档制造出的额外实例允许保留，不属于系统唯一生成保证。
 
-## 随机获取与战斗次数（2026-10-19）
+## 随机获取、分级概率与套装亲和（2026-11-23）
 
-- 新世界唯一池按注册套装的正式成员定义与 `world_unique_equipment` tag 收集实例，不要求每套恰好十件。九套十件签名套之外纳入龙鳞四件、亡灵收割者长袍一件；当前共 95 件。沿用随机商店与装备掉落转移，不设置角色等级门槛，也不向既有世界补发实例。
-- 血骑士六件、亡灵收割者其余七件进入城市市场与大拍卖行的随机货池。亡灵套仅长袍唯一：其余成员不能因套装已注册而被唯一掉落分支拦截。
-- 装备授予技能和致死拦截的每战限次由 `BattleState` 的实例账本拥有，跨角色转移不恢复次数；分离预览复制该账本。月/日额度继续随装备实例持久化。
-- 战斗 HUD 与角色信息的套装动作摘要读取同一战场账本，消耗后递减，耗尽时显示不可用；非战斗摘要描述下一场的完整额度。摘要的可用性描述次数，不替代正式技能的目标与状态校验。
-- 对应回归：`run_gear_set_battle_usage_summary_regression.cs`、`run_high_tier_set_acquisition_regression.cs`，以及下列各套装运行时回归。
+- **通用内容派生与双轨解锁**：新世界唯一池由内容自动收集全部 `world_unique_equipment` 物品，不要求每套恰好十件，也不向既有世界补发实例。早期 11 套（9 套早期十件传奇套 + 龙鳞铠甲 4 件 + 亡灵收割者唯一长袍 1 件，共 95 件）保留无职阶硬门槛（`rank = 0`），低等级在非村庄商店与战斗中同样有机会获得随机传奇件；其余声明 `rank = 12 / 14 / 15` 的套装支持**职阶达标 OR 完成高难度任务提前解锁**（经现有通用 `QuestDangerRatingResolver` 判定：完成任意 ≥4★ 任务提前解锁 Rank ≤12 随机唯一件，完成 5★ 任务提前解锁含 Rank 14–15 的全部随机唯一件）。血骑士六件与亡灵收割者其余七件仍为普通装备，进入城市市场与大拍卖行随机货池。
+- **商店分级唯一报价概率**（`data/configs/json/gameplay_configuration/core.json`）：按据点层级递增——临时补给 `village_basic_supply` `0%`、镇集交易 `town_local_trade` `5%`、城市市场 `city_market` `12%`、军需总署 `capital_military_supply` `18%`、大拍卖行 `metropolis_grand_auction` `25%`。
+- **战斗随机唯一掉落概率**：由 `WorldUniqueEquipmentAcquisitionRules.ResolveBattleRandomDropChancePercent` 按主角最高单职业 rank 或已完成任务最高危险星级取高分档——默认 `5%`、`rank ≥10 / ≥3★` 为 `8%`、`rank ≥12 / ≥4★` 为 `10%`、`rank ≥15 / 5★` 为 `12%`。
+- **套装集齐亲和权重**：商店随机报价与战斗随机掉落从 reserve 抽取时，均按队伍当前已持有（仓库 + 全队穿戴）同套装不同件数计算权重 `1 + progressPercent² / 25`（未持有该套时权重为 `1`），使已收集多件的套装剩余缺件更容易补齐。
+- **狩猎套（`allow_random_acquisition: false`）回购与刷新保留**：随机商店报价与随机战斗掉落均不抽取 `allow_random_acquisition: false` 物品；但玩家将已获狩猎套唯一件售出给商店后，商店购买/回购路径仅评估 `WorldUniqueEquipmentAcquisitionRules.Evaluate`（不拦截 `allow_random_acquisition: false`），允许直接买回，且商店刷新时仅将 `allow_random_acquisition: true` 报价退回 reserve，保留售出的狩猎套原件在商店库存中，避免永久绝版。
+- **战斗次数账本**：装备授予技能和致死拦截的每战限次由 `BattleState` 的实例账本拥有，跨角色转移不恢复次数；分离预览复制该账本。月/日额度继续随装备实例持久化。战斗 HUD 与角色信息的套装动作摘要读取同一战场账本，消耗后递减，耗尽时显示不可用；非战斗摘要描述下一场的完整额度。
+- 对应回归：`run_gear_set_battle_usage_summary_regression.cs`、`run_high_tier_set_acquisition_regression.cs`、`run_world_unique_pool_p0_fixes_regression.cs`，以及下列各套装运行时回归。
 
 ## 代表性回归
 

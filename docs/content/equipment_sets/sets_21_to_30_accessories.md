@@ -282,6 +282,8 @@ attribute_modifiers = [
 
 ## 套装二十三：丛林猎豹（Jungle Panther）饰品
 
+> v3 首批战斗核心已落地，正式单件能力与验证范围见[当前实施说明](../../design/progression/jungle_panther_set.md)。以下保留作者资料，猫科感知、猎物雷达等未实现描述不自动成为生产能力。
+
 ---
 
 ### 23.5 丛林猎豹斗篷
@@ -829,6 +831,8 @@ attribute_modifiers = [
 ---
 
 ## 套装二十七：瘟疫医生（Plague Doctor）饰品
+
+> 2026-11-13：以下为原作者资料；当前生产动作、共享日次数与固定检定见[瘟疫医生 v3](../../design/progression/plague_doctor_set.md)。病原雷达和自动造解药未实现。
 
 ---
 

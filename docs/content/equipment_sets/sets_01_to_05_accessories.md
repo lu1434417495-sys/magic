@@ -550,6 +550,8 @@ attribute_modifiers = [
 
 ## 套装五：大地守护者（Earth Warden）饰品
 
+> 2026-11-13：以下为原作者资料；当前生产能力与次数见[大地守护者 v3](../../design/progression/earth_warden_set.md)。磐石戒采用主动临时生命，种子袋采用有限治疗花，旧多选探索效果未实现。
+
 ---
 
 ### 5.5 大地守护者斗篷

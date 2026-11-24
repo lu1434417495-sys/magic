@@ -20,13 +20,13 @@
 
 ## 地面单次接触播放器基类
 
-`BattleGroundImpactPresentationPlayerBase` 是消费 `BattleGroundImpactPresentation` 的播放器基类，对应单体法术的 `BattleUnitSpellPresentationPlayerBase`。基类拥有：参与者登记与前 / 接触 / 后快照映射、施法朝向与攻击帧、释放 → 唯一接触 → 结束时间线与时钟钳制、shader 材质 lease、屏障效果去重与"阻断"飘字、接触时的血量 / 姿态投影、目标飘字、受击后仰 / 闪色 / 死亡淡出、震屏与音效，以及取消或结束时复原最终状态。测试读取的 `CastFacing`、`AppliedUnitCount`、`VisualCellCoords`、`DurationSeconds`、`ContactTime`、`UsesAttackPoses` 也由基类提供。
+`BattleGroundImpactPresentationPlayerBase` 是消费 `BattleGroundImpactPresentation` 的播放器基类，对应单体法术的 `BattleUnitSpellPresentationPlayerBase`。基类拥有：参与者登记与前 / 接触 / 后快照映射、施法朝向与攻击帧、释放 → 唯一接触 → 结束时间线与时钟钳制、shader 材质 lease、屏障效果去重与"阻断"飘字、接触时的血量 / 姿态投影、目标飘字、受击后仰 / 闪色 / 死亡淡出、震屏与音效，以及取消或结束时复原最终状态。`DurationSeconds` 已进入 `IBattleActionPresentationPlayer` 接口由全部动作播放器统一提供，预览工具 `BattleAnimationPreviewPlayback` 直接读取接口属性，不再按具体类型 switch。测试读取的 `CastFacing`、`AppliedUnitCount`、`VisualCellCoords`、`ContactTime`、`UsesAttackPoses` 也由基类提供。
 
-各技能用 `BattleGroundImpactTiming` 写明自己的接触延迟、施法姿势阈值、施法倾身、受击后仰 / 闪色 / 淡出速率、四段音效和震屏波形，基类不提供默认值。子类只负责创建效果节点、按 `BattleGroundImpactFrame` 驱动它们，以及必要的材质解绑。
+各技能用 `BattleGroundImpactTiming` 写明自己的接触延迟、施法姿势阈值、施法倾身、受击后仰 / 闪色 / 淡出速率、四段音效、震屏波形及必要的朝向 / 帧过滤 / 飘字选项，基类同时提供 `UpdateCasterPose`、`UpdateTargetHitFeedback`、`DescribeTargetResult`、`OnTargetImpacted`、`OnUnitImpactApplied`、`BarrierCaptionPosition`、`ResolveImpactShake` 等可选覆写点。子类只负责创建效果节点、按 `BattleGroundImpactFrame` 驱动它们，以及必要的材质或自定义姿态处理。
 
-目标飘字统一由 `DescribeResult` 生成：未命中 → 伤害 → 护盾 → 生效 → 免疫 → 抵消；附注依次为暴击、伤害同时被护盾吸收的部分、豁免结果、接触快照上仍可见的状态（`BattleStatusSemanticTable.GetDisplayLabel`）。已死亡目标和接触时已不可见的状态不计入"生效"。
+目标飘字默认由 `DescribeResult` 生成：未命中 → 伤害 → 护盾 → 生效（可按 `IncludeStatusOnlyResultLabel` 关闭）→ 免疫 → 抵消；附注依次为暴击、伤害同时被护盾吸收的部分、豁免结果、接触快照上仍可见的状态（`BattleStatusSemanticTable.GetDisplayLabel`）。已死亡目标和接触时已不可见的状态不计入"生效"；需保留既有专有状态文案的播放器通过 `DescribeTargetResult` 覆写。
 
-已迁入：岩刺术、日耀焚弹。其余地面播放器仍各自实现同一流程；迁入前后用下节的回放轨迹基线确认编排不变。
+已迁入：全部 47 个单次地面接触播放器（含原有 14 个、后续收敛的 32 个独立地面播放器与共享 20 项有机材质的 `BattleOrganicBurstPresentationPlayer`，全部 67 项地面回放轨迹基线零差异通过）。`Battle*PresentationPlayer` 与 `Battle*Effect` 按 `scripts/ui/battle_presentation/{ground_impact,unit_spells,actions}/` 子目录归档。仅多阶段状态机驱动的 `BattleFireballPresentationPlayer` 保持独立实现 `IBattleActionPresentationPlayer`。
 
 ## 地面播放器回放轨迹基线
 
